@@ -112,6 +112,11 @@ def main():
         time.sleep(60)
     res3 = [run(3, g, m) for g in ("G0", "G1") for m in ("M0", "MQ")]
     report("block_end", block=3, all_pass=all(res3))
+    done3 = [d for d in OUT.glob("b3_*_none") if (d / "META.json").exists() and json.loads((d / "META.json").read_text()).get("status") == "completed"]
+    if not done3:
+        report("block4_decision", admitted=False, reason="no completed block-3 run: no measured cost for block 4")
+        report("finished")
+        return
     need = block_cost_hours(4)
     left = (END - time.time()) / 3600
     report("block4_decision", worst_case_hours=round(need, 2), hours_left=round(left, 2), admitted=need <= left)
