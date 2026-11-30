@@ -86,9 +86,9 @@ BQ-HMI.
 - **Fase 1, rilevazione:** il tilt medio dipende dal flusso della regione? Candidati D0–D3 e D6.
 - **Fase 2, forma:** solo se la fase 1 rileva la dipendenza dal flusso secondo la regola sotto; allora D5 (saturante nel
   flusso) contro D2 o D3. Se la fase 1 non rileva nulla, la fase 2 non si esegue e lo si riporta.
-- **Regola di rilevazione** (la stessa dello studio di potenza L1): nel confronto principale D3 contro D1, tutte e tre
-  le penalità favoriscono D3 **e** il segno di β̂_Φ è quello stimato, riportato senza ipotesi direzionale. D2 contro D0
-  e D3 contro D2 sono descrittivi e non aprono la fase 2.
+- **Regola di rilevazione** (come nello studio di potenza L1, ma senza condizione sul segno): nel confronto principale
+  D3 contro D1, tutte e tre le penalità favoriscono D3. Per il flusso non si fissa un'ipotesi direzionale: il segno di
+  β̂_Φ si riporta com'è. D2 contro D0 e D3 contro D2 sono descrittivi e non aprono la fase 2.
 
 1. **Prima tappa, L1** (subito dopo il congelamento, come oggi):
    - massima verosimiglianza di D0–D3 e D6 sugli stessi record (D5 solo in fase 2), 20 partenze, ottimi confermati,
