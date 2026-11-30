@@ -1,8 +1,24 @@
 # Piano di lavoro BL–HMI
 
-**Ultimo aggiornamento:** 30 novembre 2026, ~10:30. Avanzamento della mattina (§1, "Avanzamento del 30 novembre").
-Versioni precedenti: 30 novembre mattina (esito del pilota del weekend); 27 novembre sera (prima versione concordata
-fra utente, Codex e Claude).
+**Ultimo aggiornamento:** 30 novembre 2026, ~17:00. Primo risultato osservativo BQ-HMI e nuovo ordine dei lavori
+(riquadro qui sotto). Versioni precedenti: 30 novembre ~10:30 (avanzamento della mattina); 30 novembre mattina (esito
+del pilota del weekend); 27 novembre sera (prima versione concordata fra utente, Codex e Claude).
+
+> **Stato al 30 novembre sera — cosa è cambiato.**
+> - **Ordine di BQ-HMI rovesciato** (decisione dell'utente con Codex): prima i fit sull'intero campione, poi le
+>   verifiche. Protocollo congelato alle 16:15 (ricevuta 187d5d6).
+> - **Primo risultato osservativo:** quenching con l'attività emisferica **non rilevato**.
+>   - BIC L1 (principale per il confronto M0/MQ, sensibilità euristica della penalizzazione): M0 favorito con tutte e
+>     tre le penalità.
+>   - L2 bayesiano: β = −2,44, intervallo al 95 % [−5,88; +1,06], P(β < 0) = 0,92.
+>   - Controllo predittivo P2: «modello non adeguato» per MQ e M0 (persistenza dei residui e code).
+>   - Nota: `docs/BQ_HMI_FIRST_RESULT_20261130.md`.
+> - **Diventano verifiche successive**, nelle finestre 18:00–09:00: validazione incrociata (verifica a 500 particelle
+>   stanotte), pacchetto P1, studio di identificabilità, studio di potenza L1 (stanotte dopo la coda BQ).
+> - **Prossimo passo sul quenching: BQ-D sui soli dati HMI** (bozza rev. 0, `docs/PROTOCOL_BQ_D_HMI_DRAFT.md`).
+> - **SFT:** campione congelato ed estratto (24 sviluppo, 48 verifica); corsa sullo sviluppo la notte 1→2 dicembre.
+> - **BQ-M:** resta rinviato, decisione separata.
+> - Le sezioni sotto descrivono il percorso precedente e restano come storico.
 
 File vivo: si aggiorna sempre questo file, con una riga qui sopra (data e motivo); le versioni precedenti restano nella
 storia di git. Il piano generale resta `docs/BL_WORK_PLAN.md`. Unica modifica rispetto al testo condiviso: la correzione degli SHA del manifesto del
