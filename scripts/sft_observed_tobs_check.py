@@ -200,6 +200,12 @@ def main():
                                t1_days=(pd.to_datetime(el.T_OBS_c) - t_ref).dt.total_seconds() / DAY,
                                keys_p=el.keys_p, keys_c=el.keys_c))
         el.reset_index(drop=True).sort_values("HARPNUM").to_csv(out / "ELIGIBLE_POOL.csv", index=False, lineterminator="\n")
+        km = sorted(set(el.keys_p) | set(el.keys_c))
+        dup_paths = {pth for x in dups for pth in x["paths"].split(";")}
+        km_rows = [dict(path=pth, sha256=hashlib.sha256((ROOT / pth).read_bytes()).hexdigest(), role="used") for pth in km]
+        km_rows += [dict(path=pth, sha256=hashlib.sha256((ROOT / pth).read_bytes()).hexdigest(), role="identical_copy")
+                    for pth in sorted(dup_paths - set(km)) if Path(pth).name in {Path(x).name for x in km}]
+        pd.DataFrame(km_rows).to_csv(out / "KEYS_MANIFEST.csv", index=False, lineterminator="\n")
         print(ga.to_string(index=False))
         geo_note = "geometric feasibility recomputed for every cell (header-only, feasibility v2); ELIGIBLE_POOL.csv written"
     d = j.dt_diff_s.dropna()

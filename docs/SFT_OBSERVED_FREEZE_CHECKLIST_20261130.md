@@ -82,13 +82,25 @@ senza ricevuta.
   permutazione, rango di split, parte provvisoria, componente, parte finale.
 - `FOOTPRINTS.csv`: per HARP, estensione dell'impronta a t₀ (lat/lon), ramo, finestra temporale.
 - `COMPONENTS.csv`: membri, HARP guida, parte.
-- `EDGES.csv`: coppie collegate con il tipo di arco (famiglia oppure tempo + spazio). **Da aggiungere allo script:**
-  oggi l'unione delle componenti non salva gli archi.
+- `EDGES.csv`: coppie collegate con il motivo dell'arco (`family`, `time_space` o entrambi). Fatto il 30/11, con il
+  controllo che le componenti ricostruite dagli archi salvati coincidano con quelle dello split.
 - `CELLS.csv`: n, N, celle prese intere, conteggi sviluppo/verifica per cella.
 - `META.json`: SHA degli input e del codice, semi, versione, SHA della ricevuta.
 
-**Da completare nel codice prima della corsa:** il ramo `--pool` di `sft_observed_sample.py` (oggi rifiuta sempre).
-Deve:
-- verificare la ricevuta di congelamento, con gli SHA del bacino eleggibile e dei keys.json;
-- scrivere i prodotti in modo atomico;
-- essere ricontato con un controllo indipendente (estrazione e componenti ricalcolate).
+**Codice completato il 30/11 e provato solo su sintetici** (selftest 9/9,
+`reviews/SFT_OBSERVED_SAMPLE_PREP_20261130/`):
+- **Ramo `--pool`** di `sft_observed_sample.py`. Esegue l'estrazione solo con la ricevuta
+  `docs/PROTOCOL_SFT_OBSERVED_EVOLUTION_FREEZE.json`, che contiene:
+  - sha256 del protocollo, catalog_sha256, eligible_pool_sha256, keys_manifest_sha256;
+  - code_sha256 per gli script del manifest;
+  - freeze_commit antenato di HEAD con lo stesso testo; not_blind.
+
+  Ogni keys.json del bacino deve risultare nel manifest con lo stesso SHA. L'albero deve essere pulito e l'uscita
+  assente. I prodotti si scrivono in modo atomico, con lo SHA della ricevuta nel META.
+- **Riconteggio indipendente** `scripts/sft_observed_sample_recount.py`. Con codice proprio ricostruisce estrazione,
+  impronte, archi con motivo, componenti, split provvisorio e finale; controlla anche gli hash dei prodotti e del
+  bacino.
+- **Prove di rifiuto superate:** bacino cambiato, keys.json cambiato, campo della ricevuta mancante, uscita
+  esistente; per il riconteggio, un arco tolto e una parte dello split spostata.
+- **Manifest dei keys.json:** lo scrive `sft_observed_tobs_check.py --all-cells-geometry` (KEYS_MANIFEST.csv: percorso,
+  SHA, uso o copia identica).

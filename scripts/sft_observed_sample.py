@@ -55,16 +55,55 @@ def boxes_for(sample, keys_p):
     return out
 
 
+def edges(sp, boxes):
+    """Every edge of the split graph with its reason ("family", "time_space" or both), with the same predicate as
+    sft_observed_pilot.split: same P1e family, or intersecting time windows AND intersecting t0 footprints."""
+    h = list(sp.HARPNUM)
+    fam = dict(zip(sp.HARPNUM, sp.family_id))
+    rows = []
+    for i, a in enumerate(h):
+        for b in h[i + 1:]:
+            ba, bb = boxes[a], boxes[b]
+            time_ok = ba[0] <= bb[1] and bb[0] <= ba[1]
+            lat_ok = ba[2] <= bb[3] and bb[2] <= ba[3]
+            dl = P.circ(0.5 * (ba[4] + ba[5]), 0.5 * (bb[4] + bb[5]))
+            lon_ok = abs(dl) <= 0.5 * (ba[5] - ba[4]) + 0.5 * (bb[5] - bb[4])
+            reasons = [r for r, c in (("family", pd.notna(fam[a]) and fam[a] == fam[b]), ("time_space", time_ok and lat_ok and lon_ok)) if c]
+            if reasons:
+                rows.append(dict(HARPNUM_a=a, HARPNUM_b=b, reason="+".join(reasons)))
+    return pd.DataFrame(rows, columns=["HARPNUM_a", "HARPNUM_b", "reason"])
+
+
+def components_from_edges(harps, e):
+    parent = {x: x for x in harps}
+
+    def find(x):
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+    for a, b in zip(e.HARPNUM_a, e.HARPNUM_b):
+        parent[find(a)] = find(b)
+    return {x: find(x) for x in harps}
+
+
 def build(pool, keys_p):
     s = P.draw(pool)
-    sp = P.split(s, boxes_for(s, keys_p))
+    bx = boxes_for(s, keys_p)
+    sp = P.split(s, bx)
+    e = edges(sp, bx)
+    ce = components_from_edges(list(sp.HARPNUM), e)
+    same = all((ce[a] == ce[b]) == (ca == cb) for a, ca in zip(sp.HARPNUM, sp.component) for b, cb in zip(sp.HARPNUM, sp.component))
+    if not same:
+        raise RuntimeError("components from the saved edges differ from the split components")
     comps = sp.groupby("component").agg(members=("HARPNUM", lambda x: ";".join(map(str, sorted(x)))), size=("HARPNUM", "size"),
                                         leader=("HARPNUM", "min"), side=("set", "first")).reset_index()
     cells = sp.groupby(["dt_class", "multiplicity"]).agg(n=("HARPNUM", "size"), N=("N_cell", "first"),
                                                          development=("set", lambda x: int((x == "development").sum())),
                                                          verification=("set", lambda x: int((x == "verification").sum()))).reset_index()
     cells["taken_whole"] = cells.n == cells.N
-    return sp, comps, cells
+    fps = pd.DataFrame([dict(HARPNUM=h, t0_days=v[0], t1_days=v[1], lat_lo=v[2], lat_hi=v[3], lon_lo=v[4], lon_hi=v[5]) for h, v in bx.items()])
+    return sp, comps, cells, e, fps
 
 
 def sha(p):
@@ -102,8 +141,8 @@ def selftest():
     pool.loc[pool.HARPNUM.isin([1010, 1020]), "family_id"] = 77                                                # same P1e family
     for h in (1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008, 1010, 1020):
         pool.loc[pool.HARPNUM == h, ["gap_d", "NOAA_NUM"]] = [1.5, 1.0]                                         # one small cell, drawn whole
-    sp, comps, cells = build(pool, keys_p)
-    sp2, _, _ = build(pool.sample(frac=1.0, random_state=3), keys_p)
+    sp, comps, cells, ed, fps = build(pool, keys_p)
+    sp2, _, _, _, _ = build(pool.sample(frac=1.0, random_state=3), keys_p)
     ok("draw: same sample and split whatever the input order (canonical HARPNUM order, seeds 36_200_000/001)",
        sp[["HARPNUM", "set", "component"]].equals(sp2[["HARPNUM", "set", "component"]]))
     ok("draw: at most 18 per cell; a cell with fewer than 18 taken whole and declared; weights N/n",
@@ -127,23 +166,167 @@ def selftest():
        "symmetric in longitude around CRVAL1, containing CRVAL2",
        fp == (float(la.min()), float(la.max()), float(lo.min()), float(lo.max())) and abs(0.5 * (fp[2] + fp[3]) - 200.0) < 1e-9
        and fp[0] < 10.0 < fp[1], str(fp))
+    ok("edges: saved with their reason; the components rebuilt from the saved edges equal the split components",
+       set(ed.reason) <= {"family", "time_space", "family+time_space"} and len(ed) > 0
+       and ((ed.HARPNUM_a == 1001) & (ed.HARPNUM_b == 1002) & (ed.reason == "time_space")).any()
+       and ((ed.HARPNUM_a == 1010) & (ed.HARPNUM_b == 1020) & (ed.reason == "family")).any(), str(ed.head(4).to_dict("records")))
+    # receipt-checked run path and independent recount, on a synthetic root (no git checks: the root is not a repository)
+    import shutil
+    import tempfile
+    import sft_observed_sample_recount as RC
+    td = Path(tempfile.mkdtemp(prefix="sft_sample_selftest_"))
+    try:
+        kp = []
+        for h in pool.HARPNUM:
+            f = td / f"keys/{h}.keys.json"
+            f.parent.mkdir(exist_ok=True)
+            f.write_text(json.dumps(keys_p[h]))
+            kp.append(f"keys/{h}.keys.json")
+        pc = pool.assign(keys_p=kp, keys_c=kp)
+        pool_csv, man, prot, cat = td / "ELIGIBLE_POOL.csv", td / "KEYS_MANIFEST.csv", td / "PROTOCOL.md", td / "CATALOG.csv"
+        pc.to_csv(pool_csv, index=False, lineterminator="\n")
+        pd.DataFrame(dict(path=kp, sha256=[sha(td / x) for x in kp], role="used")).to_csv(man, index=False, lineterminator="\n")
+        prot.write_text("synthetic protocol\n")
+        cat.write_text("synthetic catalogue\n")
+        rec = td / "FREEZE.json"
+        good = dict(sha256=sha(prot), catalog_sha256=sha(cat), eligible_pool_sha256=sha(pool_csv), keys_manifest_sha256=sha(man),
+                    code_sha256={}, freeze_commit="none", not_blind="synthetic test")
+        rec.write_text(json.dumps(good))
+        meta = run(pool_csv, td / "OUT", rec, prot, man, cat, root=td, check_git=False)
+        rc = RC.recount(td / "OUT", pool_csv, root=td)
+        refused = []
+        for lab, mutate in (("pool changed", lambda: pool_csv.write_text(pool_csv.read_text() + "\n")),
+                            ("keys.json changed", lambda: (td / kp[0]).write_text((td / kp[0]).read_text() + " ")),
+                            ("receipt field missing", lambda: rec.write_text(json.dumps({k: v for k, v in good.items() if k != "not_blind"})))):
+            snap = {pth: pth.read_bytes() for pth in (pool_csv, td / kp[0], rec)}
+            mutate()
+            try:
+                run(pool_csv, td / f"OUT_{len(refused)}", rec, prot, man, cat, root=td, check_git=False)
+                refused.append(False)
+            except PermissionError as exc:
+                refused.append(str(exc)[:60])
+            for pth, b in snap.items():
+                pth.write_bytes(b)
+        try:
+            run(pool_csv, td / "OUT", rec, prot, man, cat, root=td, check_git=False)
+            again = False
+        except FileExistsError:
+            again = True
+        ok("run path: products written atomically with the receipt hash; refused if the pool, a keys.json or a receipt field "
+           "changes, and if the output exists; the independent recount passes",
+           meta["counts"]["sample"] == len(sp) and all(refused) and again and rc == [], f"{refused} {rc}")
+        edges_csv = td / "OUT/EDGES.csv"
+        e0 = edges_csv.read_text()
+        edges_csv.write_text("\n".join(e0.splitlines()[:-1]) + "\n")
+        rc_e = RC.recount(td / "OUT", pool_csv, root=td)
+        edges_csv.write_text(e0)
+        smp = td / "OUT/SAMPLE.csv"
+        s0 = smp.read_text()
+        d0 = pd.read_csv(smp)
+        j = int(np.flatnonzero(d0["set"] == "verification")[0])
+        d0.loc[j, "set"] = "development"
+        d0.to_csv(smp, index=False, lineterminator="\n")
+        rc_s = RC.recount(td / "OUT", pool_csv, root=td)
+        smp.write_text(s0)
+        ok("recount refuses a dropped edge and a moved split side", any("edges differ" in x for x in rc_e) and any("final split" in x for x in rc_s),
+           f"{rc_e} | {rc_s}")
+    finally:
+        shutil.rmtree(td, ignore_errors=True)
     r = __import__("subprocess").run([sys.executable, __file__, "--pool", "x.csv", "--out", "y"], capture_output=True, text=True)
     ok("HMI pool refused before the freeze of §4 and of the input manifest", r.returncode != 0 and "freeze" in (r.stderr + r.stdout))
     print(f"selftest: {sum(res)}/{len(res)}")
     return all(res)
 
 
+RECEIPT_FIELDS = ("sha256", "catalog_sha256", "eligible_pool_sha256", "keys_manifest_sha256", "code_sha256", "freeze_commit", "not_blind")
+CODE = ("scripts/sft_observed_sample.py", "scripts/sft_observed_pilot.py", "scripts/sft_observed_feasibility.py",
+        "scripts/sft_observed_tobs_check.py", "scripts/sft_observed_sample_recount.py", "python/sharpbl/geometry.py",
+        "python/sharpbl/download_records.py", "python/sharpbl/sft_core.py")
+
+
+def receipt_problems(receipt, protocol, pool_csv, keys_manifest, catalog, root=ROOT, check_git=True):
+    """Problems (list) that forbid the draw: receipt fields; SHA of protocol, catalogue, eligible pool, keys manifest and
+    code equal to the receipt; every keys.json of the pool listed in the manifest with its SHA; with check_git, freeze
+    commit ancestor of HEAD holding the protocol with the same SHA and a clean tracked tree."""
+    import subprocess
+    if not Path(receipt).exists():
+        return ["freeze receipt missing"]
+    fz = json.loads(Path(receipt).read_text())
+    probs = [f"receipt field missing: {k}" for k in RECEIPT_FIELDS if k not in fz]
+    if probs:
+        return probs
+    for k, pth in (("sha256", protocol), ("catalog_sha256", catalog), ("eligible_pool_sha256", pool_csv), ("keys_manifest_sha256", keys_manifest)):
+        if fz[k] != sha(pth):
+            probs.append(f"{k} differs from {Path(pth).name}")
+    for rel, h in fz["code_sha256"].items():
+        if not (Path(root) / rel).exists() or sha(Path(root) / rel) != h:
+            probs.append(f"code differs from the receipt: {rel}")
+    man = pd.read_csv(keys_manifest)
+    listed = dict(zip(man.path, man.sha256))
+    pool = pd.read_csv(pool_csv)
+    for pth in list(pool.keys_p) + list(pool.keys_c):
+        if pth not in listed:
+            probs.append(f"keys.json not in the manifest: {pth}")
+        elif sha(Path(root) / pth) != listed[pth]:
+            probs.append(f"keys.json changed: {pth}")
+    if not (isinstance(fz["not_blind"], str) and fz["not_blind"].strip()):
+        probs.append("non-blindness declaration missing")
+    if check_git:
+        fc = str(fz["freeze_commit"])
+        anc = subprocess.run(["git", "merge-base", "--is-ancestor", fc, "HEAD"], cwd=root, capture_output=True).returncode == 0
+        blob = subprocess.run(["git", "show", f"{fc}:{Path(protocol).resolve().relative_to(Path(root).resolve())}"], cwd=root, capture_output=True)
+        if not (anc and blob.returncode == 0 and hashlib.sha256(blob.stdout).hexdigest() == fz["sha256"]):
+            probs.append("freeze commit missing, not an ancestor of HEAD, or without this protocol")
+        if subprocess.run(["git", "status", "--porcelain", "--untracked-files=no"], cwd=root, capture_output=True, text=True).stdout.strip():
+            probs.append("tracked tree not clean")
+    return probs
+
+
+def run(pool_csv, out, receipt, protocol, keys_manifest, catalog, root=ROOT, check_git=True):
+    """The draw on a frozen eligible pool: refused on any receipt problem or existing output; products written to a
+    temporary sibling directory, then renamed (no partial output)."""
+    import os
+    import tempfile
+    out = Path(out)
+    if out.exists():
+        raise FileExistsError(f"{out} exists")
+    probs = receipt_problems(receipt, protocol, pool_csv, keys_manifest, catalog, root, check_git)
+    if probs:
+        raise PermissionError("draw refused: " + "; ".join(probs))
+    pool = pd.read_csv(pool_csv)
+    keys_p = {int(h): json.loads((Path(root) / k).read_text()) for h, k in zip(pool.HARPNUM, pool.keys_p)}
+    sp, comps, cells, e, fps = build(pool, keys_p)
+    tmp = Path(tempfile.mkdtemp(prefix=f".{out.name}.tmp-", dir=out.parent))
+    prods = dict(SAMPLE=sp, COMPONENTS=comps, CELLS=cells, EDGES=e, FOOTPRINTS=fps)
+    for k, df in prods.items():
+        df.to_csv(tmp / f"{k}.csv", index=False, lineterminator="\n")
+    meta = dict(receipt_sha256=sha(receipt), eligible_pool_sha256=sha(pool_csv), keys_manifest_sha256=sha(keys_manifest),
+                seeds=dict(draw=P.SEED_DRAW, split=P.SEED_SPLIT), per_cell=P.PER_CELL,
+                products_sha256={f"{k}.csv": sha(tmp / f"{k}.csv") for k in prods},
+                counts=dict(sample=int(len(sp)), components=int(len(comps)), edges=int(len(e)),
+                            development=int((sp.set == "development").sum()), verification=int((sp.set == "verification").sum())))
+    (tmp / "META.json").write_text(json.dumps(meta, indent=2) + "\n")
+    os.replace(tmp, out)
+    return meta
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--selftest", action="store_true")
     ap.add_argument("--pool")
+    ap.add_argument("--keys-manifest")
     ap.add_argument("--out")
     a = ap.parse_args()
     if a.selftest:
         return 0 if selftest() else 1
     if not P.FREEZE.exists():
         sys.exit("refused: the §4 rules and the input manifest are not frozen (no freeze receipt); synthetic --selftest only")
-    sys.exit("run path to be completed with the freeze receipt checks (manifest of the eligible pool and of the keys.json)")
+    try:
+        meta = run(a.pool, a.out, P.FREEZE, P.PROTOCOL_DRAFT, a.keys_manifest, ROOT / "results/P1/P1_SBL_CATALOG_BY_HARP.csv")
+    except (PermissionError, FileExistsError) as exc:
+        sys.exit(str(exc))
+    print(json.dumps(meta["counts"]))
+    return 0
 
 
 if __name__ == "__main__":
