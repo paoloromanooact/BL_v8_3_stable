@@ -1,6 +1,7 @@
-# Confronto SFT con l'evoluzione osservata — BOZZA di protocollo (revisione 4, non congelata)
+# Confronto SFT con l'evoluzione osservata — BOZZA di protocollo (revisione 5, non congelata)
 
-Stato: **bozza per il congelamento, con una revisione del disegno da confermare (§12)**, 25 novembre 2026 (Claude).
+Stato: **revisione 5 del 30 novembre 2026 (Claude), testo del §4 e manifest per la revisione prima del congelamento**;
+revisione 4 del 25 novembre 2026 (Claude).
 Non autorizza simulazioni né download. Recepisce le revisioni di Codex 7f5d703 (`docs/SFT_OBSERVED_DRAFT_REVIEW_e0bba64.md`)
 ed e87fff7 (`docs/SFT_790cad1_FINAL_REVIEW.md`), e le correzioni geometriche della nota f4ad0a7
 (`docs/SFT_INDEPENDENT_CHECKS_20261125.md`). Modifiche al §13. Piano: `docs/BL_WORK_PLAN.md`, priorità 2; lista
@@ -132,31 +133,56 @@ operatore di preparazione e misura.
 
 ## 4. Popolazione, campione e separazione sviluppo/verifica
 
+- **Coppie di partenza (rev. 5):** le coppie primario/controllo del catalogo P1 con `valid_bl` = 1 e `family_rank` = 0
+  al primario, prima di qualunque filtro sul tempo (3749 coppie).
+- **Tempo (rev. 5):**
+  - T_OBS viene dai `keys.json` (i FITS non lo contengono); il file si trova dal T_REC del catalogo (nomi di
+    download_records) nelle collezioni locali `data/sharp/{fits, fits_p3, test_20240508}`;
+  - TAI; l'intervallo si calcola in secondi, senza conversione in UTC;
+  - **copie dei keys.json:** una sola copia, oppure più copie identiche byte per byte (usate e dichiarate). Copie diverse
+    contano come header mancante, senza precedenze fra collezioni;
+  - verifica del 30 novembre: 0 mancanti, 23 copie doppie tutte identiche, 0 discordanze con il catalogo (T_REC,
+    HARPNUM, NOAA_NUM); dt(T_OBS) − dt(T_REC) entro ±1 s (`reviews/SFT_OBSERVED_TOBS_20261130/`).
 - **Bacino:** HARP con record primario e di controllo distinti, controllo successivo, 1 ≤ T_OBS(controllo) −
-  T_OBS(primario) ≤ 4,5 giorni (TAI, intervalli in secondi), stessa HARP, `family_rank` = 0, `valid_bl` = 1 al
-  primario. Al controllo non si richiede `valid_bl`: una polarità sola o la scomparsa del segnale sono osservazioni
+  T_OBS(primario) ≤ 4,5 giorni (TAI, intervalli in secondi, estremi inclusi), stessa HARP, `family_rank` = 0,
+  `valid_bl` = 1 al primario. Con T_OBS: 1020 coppie, contro 1023 con T_REC. Escono 3 coppie a 4,5 g esatti nominali e 2
+  passano da 3,0 g esatti alla classe 1–3. Sono effetti della regola ai confini, non eccezioni. Al controllo non si richiede `valid_bl`: una polarità sola o la scomparsa del segnale sono osservazioni
   informative. Un tilt non definito resta mancante e non diventa mai 0.
 - **Fattibilità geometrica (criterio di popolazione, dai soli `keys.json`):** interno di C stimato dalle impronte e
-  dal margine del §3 di almeno 25 deg². Le coppie che non lo soddisfano escono dal bacino e si contano per cella. La
+  dal margine del §3 di almeno 25 deg², con il margine calcolato sul dt T_OBS di ciascuna coppia. Le coppie che non lo
+  soddisfano escono dal bacino e si contano per cella.
+- **Bacino eleggibile (rev. 5):** intersezione fra bacino T_OBS e fattibilità, **372 coppie**
+  (`reviews/SFT_OBSERVED_TOBS_ALLCELLS_20261130/ELIGIBLE_POOL.csv`; con T_REC si riproducono le 373 del §1). Per cella:
+
+  | Cella | T_REC | T_OBS |
+  |---|---|---|
+  | 1–3 g, un NOAA | 22 | **23** |
+  | 1–3 g, altro/ignoto | 19 | **19** |
+  | 3–4,5 g, un NOAA | 174 | **173** |
+  | 3–4,5 g, altro/ignoto | 158 | **157** |
+
+  Tutte le celle raggiungono 18. 36 coppie del bacino eleggibile non hanno NOAA (flag). La
   verifica sui pixel finiti si fa dopo, con lo stato «non valutabile».
-- **Strati:** Δt (1–3, 3–4,5 giorni; estremi inferiori inclusi) × molteplicità delle associazioni («un NOAA» se
-  `NOAA_NUM` = 1, «altro o ignoto» altrimenti, con un flag per NOAA assente): 4 celle, con 22 / 19 / 174 / 158 coppie
-  fattibili (stima del §1, su T_REC). Il rapporto
+- **Strati:** Δt T_OBS (1–3 se dt < 3 g, 3–4,5 altrimenti) × molteplicità delle associazioni («un NOAA» se `NOAA_NUM`
+  del primario = 1, «altro o ignoto» altrimenti, con un flag per NOAA assente): 4 celle, con 23 / 19 / 173 / 157 coppie
+  eleggibili. Il rapporto
   USFLUX(controllo)/USFLUX(primario) si riporta come covariata continua e con le due classi descrittive del §1, senza
   stratificare. Si riportano separatamente la variabile di selezione USFLUX e il flusso P1 rimisurato: sono quantità
   diverse e nessuna delle due misura soltanto l'emergenza.
 - **Numerosità:** 18 per cella, al più 72. Con la stima del §1 la cella più povera ne ha 19, al limite: con T_OBS il
   conteggio può cambiare di poco. La regola vale comunque: una cella con meno di 18 HARP si prende intera e si
   dichiara.
-- **Estrazione:** ordinamento canonico per `HARPNUM`; permutazione `numpy.random.default_rng(36_200_000)`; le prime 18
-  per cella. Zona di semi 36 200 000–36 200 999, verificata libera il 25 novembre. Pesi N/n per cella nei riepiloghi della
+- **Estrazione:** ordinamento canonico per `HARPNUM`; permutazione `numpy.random.default_rng(36_200_000)` dell'intero
+  bacino eleggibile; le prime 18 per cella. Zona di semi 36 200 000–36 200 999, verificata libera il 25 novembre. Pesi N/n per cella nei riepiloghi della
   popolazione.
 - **Separazione sviluppo/verifica, fissata prima di qualsiasi calcolo:**
   1. assegnazione provvisoria: seconda permutazione `default_rng(36_200_001)` delle HARP estratte, per cella; le prime
      ⌊n/3⌋ sono lo sviluppo, le altre la verifica;
-  2. grafo delle HARP estratte, con un arco se (a) appartengono alla stessa famiglia P1e, oppure (b) le finestre
-     temporali [T_OBS(primario), T_OBS(controllo)] si intersecano **e** le impronte in Carrington delle loro patch a t₀
-     si intersecano (longitudini con raccordo 0/360). Patch degli stessi luoghi in anni diversi non sono collegate;
+  2. grafo delle HARP estratte, con un arco se (a) appartengono alla stessa famiglia P1e (`family_id` del primario),
+     oppure (b) le finestre temporali [T_OBS(primario), T_OBS(controllo)] si intersecano **e** le impronte in Carrington
+     delle loro patch a t₀ si intersecano (longitudini con raccordo 0/360). L'impronta è l'estensione dei centri dei
+     pixel della patch CEA del primario, dall'adattatore WCS condiviso, sul ramo della patch. Patch degli stessi luoghi
+     in anni diversi non sono collegate;
   3. ogni componente connessa va interamente nella parte provvisoria della sua HARP con `HARPNUM` minimo;
   4. la proporzione finale può differire da 1/3 – 2/3: si riportano conteggi per cella, componenti e probabilità di
      assegnazione effettive, senza spostare casi; una cella senza casi di verifica non ha stima.
@@ -166,6 +192,22 @@ operatore di preparazione e misura.
     tolleranze numeriche).
   - Split e impronte si conservano prima dello sviluppo; un registro delle scelte congelate si conserva prima della
     corsa di verifica. La verifica si legge una volta.
+- **Esecuzione e prodotti (rev. 5).**
+  - L'estrazione e lo split si eseguono **solo dopo il congelamento**, con `scripts/sft_observed_sample.py --pool`.
+    Lo script rifiuta senza la ricevuta `docs/PROTOCOL_SFT_OBSERVED_EVOLUTION_FREEZE.json`, che contiene:
+    - sha256 del protocollo, catalog_sha256, eligible_pool_sha256, keys_manifest_sha256;
+    - code_sha256 degli script e dei moduli usati;
+    - freeze_commit antenato di HEAD con lo stesso testo; not_blind.
+
+    Lo script verifica anche ogni keys.json del bacino contro il manifest, l'albero pulito e l'uscita assente.
+  - **Prodotti**, scritti in modo atomico prima di aprire qualunque mappa del campione:
+    - SAMPLE (ID, T_REC e T_OBS, cella, pesi, ranghi, parte provvisoria e finale, componente);
+    - FOOTPRINTS, COMPONENTS;
+    - EDGES con il motivo dell'arco (famiglia, tempo + spazio);
+    - CELLS;
+    - META con gli SHA.
+  - **Riconteggio indipendente** con codice proprio: `scripts/sft_observed_sample_recount.py`.
+  - **Manifest proposto per la ricevuta:** `reviews/SFT_OBSERVED_FREEZE_MANIFEST_20261130/`.
 
 ## 5. Modello
 
@@ -265,11 +307,19 @@ trattamento del polar filling e della composizione temporale: protocollo separat
 ## 12. Punti aperti
 
 1. **Conferma della revisione del disegno:** margine direzionale con conversione metrica, criterio di fattibilità
-   geometrica dagli header nella popolazione, e Δt su due strati. Con le regole corrette le celle a 1–3 giorni hanno
-   22 e 19 coppie fattibili, appena sopra le 18 previste.
+   geometrica dagli header nella popolazione, e Δt su due strati. Con T_OBS le celle a 1–3 giorni hanno 23 e 19
+   coppie eleggibili, sopra le 18 previste (rev. 5).
 2. Gli altri punti delle revisioni precedenti sono chiusi secondo e87fff7 e f4ad0a7.
 
 ## 13. Modifiche
+
+**Dalla revisione 4 (30 novembre, verifiche di sola lettura dei metadati):**
+- §4:
+  - tempo da T_OBS nei keys.json, regola per le copie dei keys.json, conteggi con T_OBS (bacino 1020);
+  - fattibilità al proprio dt e bacino eleggibile di 372 coppie (23 / 19 / 173 / 157);
+  - impronta definita; molteplicità dal primario;
+  - esecuzione solo dopo il congelamento, prodotti (con gli archi e il loro motivo), riconteggio indipendente, manifest
+    proposto.
 
 **Dalla revisione 3 (690ded3), dopo la nota f4ad0a7:**
 - Fattibilità geometrica rifatta (versione 2 dello script): ramo comune di longitudine (137 coppie corrette),
