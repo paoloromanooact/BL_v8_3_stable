@@ -48,7 +48,7 @@ richiede un protocollo nuovo, dichiarato non cieco.
 **Configurazione:** quattro catene, 300 di riscaldamento, 3000 iterazioni dopo il riscaldamento, thinning 6 (§6quater.7);
 circa 14 minuti per fit; si può eseguire di giorno.
 
-**Condizioni di sblocco** (tutte su dati sintetici o sul codice, prima del congelamento):
+**Condizioni di sblocco** (tutte su dati sintetici o sul codice, prima del congelamento; elenco completo nel §7bis.B):
 
 P1. **Pacchetto sintetico mirato**, 20 repliche per caso, semi fissati ora. Le risposte sono quelle dei generatori del
 driver (`SEED_RESP + 1000·indice + replica`, repliche 0–19). Le catene usano la zona 36_462_000 + 1000·caso + 10·replica
@@ -669,6 +669,55 @@ i kernel corretti sopra, non un generico "Gibbs gaussiano".
 Bridge sampling opzionale: controllo su integrali gaussiani noti, quadratura ridotta e Savage-Dickey con
 errori numerici; separare campioni usati per costruire la proposta e per stimare l'integrale. Se i controlli
 falliscono, nessuna evidenza pubblicabile e nessun vincitore per difetto tecnico. Nessuna installazione ora.
+
+## 7bis. Sequenza dei controlli del §7 rispetto alle due tappe (proposta di rev. 6, 30 novembre)
+
+Il §7 colloca diversi controlli «prima dei dati». Con le due tappe del §00 la sequenza è la seguente. **Generatori,
+repliche, soglie, sensibilità e regole della validazione incrociata di tutte e due le tappe si fissano nel testo
+congelato, prima di vedere β;** cambia solo quando si eseguono.
+
+**A. Già superati (sintetici, prima di questa revisione):**
+- Woodbury e determinante AR(1) contro Cholesky densa (aee64df);
+- predittiva a priori sul disegno (bc366aa);
+- condizionale L2 contro il riferimento denso con λ non uniforme (selftest del fit sull'intero campione, 6/6);
+- schema SMC contro i riferimenti L1, L2 e L3;
+- riscaldamento 300 contro 1000 su G2 con v (1e5b457);
+- fit sull'intero campione su G1 con 3000 iterazioni: MQ e M0 6/6.
+
+**B. Da superare prima del primo fit osservato (tappa 1):**
+1. **Pacchetto P1 del §00:**
+   - G0, nullo con Joy costante;
+   - G1, β = −5;
+   - G2, Joy autoregressiva senza β, con fit senza v e con v HN20.
+
+   Copre «β nullo/negativo» e «v senza β, scala 20» del §7.
+2. **Controllo predittivo P2** e sua frequenza di falsi allarmi su G0/G1.
+3. **Codice P3** e manifest della tappa 1.
+4. **Diagnostica di campionamento** (R̂ ≤ 1,01, ESS bulk e di coda ≥ 400, nessuna estensione: fallimento tecnico)
+   applicata a ogni fit della tappa 1.
+5. **Proposta da decidere con Codex** (aggiungere a P1 o rinviare):
+   - (a) G1 con fit v HN20, cioè «β vero senza v con v attivo», che serve a leggere la sensibilità v HN20 della
+     tappa 1;
+   - (b) un nullo con code t₄. Il generatore attuale ha rumore gaussiano: servirebbe un generatore nuovo, da scrivere
+     e provare.
+
+**C. Dopo il primo fit, nelle finestre notturne (tappa 2), con regole fissate ora:**
+- **Studio di identificabilità esteso:** generatori G0–G4 (G4: termine di Joy proporzionale all'attività, il caso
+  indistinguibile da β·a·s, dove i test devono rivelare ambiguità e non imporre un recupero) e β positivo. Fit MQ senza
+  v, v HN5 e v HN20. Si riportano le frequenze di preferenza errata con incertezza Monte Carlo (Clopper–Pearson).
+  **Numerosità e soglie: da fissare in questa revisione prima del congelamento** (proposta: come il pilota S-ID, con
+  il numero di repliche dimensionato dallo studio pilota).
+- **Altri generatori del §7:** famiglie note, AR(1) forte, salti di livello, eteroschedasticità, dipendenza non
+  modellata, cicli assenti nel training, confondimento σ_f/σ0, scala di v 5.
+- **L3:** normalizzazione, alias e campionamento discreto dei rami.
+- **Validazione incrociata e sue sensibilità** (§6, §6ter, §6quater): 20 corse del principale, v HN20, buffer 22, L3,
+  solo in avanti.
+- **Evidenze e densità marginali** (bridge, Savage–Dickey) e i loro controlli: servono solo ai confronti della tappa 2;
+  la tappa 1 riporta posteriori, non fattori di Bayes.
+- **Controlli predittivi ulteriori del §7:** relazione con flusso e attività, vincoli angolari, gruppi.
+
+**Lettura:** finché C non è completato, β della tappa 1 resta una stima condizionata al modello. Un esito di C che
+mostri ambiguità fra β e Joy variabile si riporta accanto a β, senza ritirarlo né correggerlo.
 
 ## 8. Estensione BQ-M: requisiti prima del codice multi-strumento
 
