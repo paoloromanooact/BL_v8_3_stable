@@ -38,7 +38,7 @@ versione: `grep -rnE "36_[0-9]{3}_[0-9]{3}" scripts python`.
 | 36_411_990–992 | bq_bridge_selftest.py | test 5, 6, 7 | selftest bridge |
 | 36_504_500 + 4000·g + 40·r + 4·f + c (fino a 36_600_499) | bq_sid_study.py | studio S-ID completo (non lanciato); base spostata da 36_500_000 il 30/11 | |
 | 36_412_000–003 (catene), 36_405_099 (risposta, riuso voluto) | reviews/BQ_SID_WARMUP_20261130/run.sh | stesse catene per i due riscaldamenti (riuso voluto); risposta = quella della prova breve G2 | confronto riscaldamento 300 / 1000 su G2 con v (preparato) |
-| 36_413_000 + 1000·config + 10·draw + rep | scripts/bq_smc_particles_500.py | config 0 = 1000, 1 = 500 particelle; draw 0–7; rep 0–5 | confronto 500 / 1000 particelle (preparato) |
+| 36_413_000 + 500·config + 10·draw + rep (36_413_000–36_413_579) | scripts/bq_smc_particles_500.py | config 0 = 1000, 1 = 500 particelle; draw 0–7; rep 0–9 | confronto 500 / 1000 particelle; la prima formula (1000·config) toccava la zona HMI, corretta il 30/11 prima della corsa |
 
 | 36_414_000–36_443_999 (riservata) | BQ-HMI, fit di validazione incrociata (bozza rev. 5.1, §6quater.3) | SMC 36_414_000 + 3000·b + 1000·r + i; M0/MQ appaiati per blocco e sensibilità sugli stessi blocchi (riusi voluti) | dati reali, dopo il congelamento |
 | 36_444_000–36_444_999 (riservata) | BQ-HMI, catene del training | 36_444_000 + 100·variante + 10·b + c (variante 0–9) | |

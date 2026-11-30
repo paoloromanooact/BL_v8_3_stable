@@ -7,7 +7,8 @@ estimates of the block log density. Reported: seconds per estimate, within-draw 
 between-draw variability, and the relative SMC part of the variance of the psi-averaged density (as in the driver's
 decomposition), for 500 and 1000 particles. Every estimate is saved as soon as it ends.
 
-Seeds (docs/SEED_REGISTRY.md): 36_413_000 + 1000 * config + 10 * draw + rep, config 0 = 1000 particles, 1 = 500.
+Seeds (docs/SEED_REGISTRY.md): 36_413_000 + 500 * config + 10 * draw + rep, config 0 = 1000 particles, 1 = 500 (draw < 8,
+rep < 10: 36_413_000-36_413_579, inside the zone; the first formula, 1000 * config, reached the HMI zone 36_414_xxx).
 
     OMP_NUM_THREADS=1 .venv/bin/python scripts/bq_smc_particles_500.py --out <dir> [--reps 4]
 """
@@ -49,8 +50,8 @@ def main():
     ap.add_argument("--particles-scale", type=float, default=1.0, help="smoke tests only: multiplies the particle counts")
     ap.add_argument("--draws", type=int, default=8)
     a = ap.parse_args()
-    if a.reps > 10:
-        sys.exit("at most 10 replicates (seed formula)")
+    if a.reps > 10 or a.draws > 8:
+        sys.exit("at most 10 replicates and 8 draws (seed formula)")
     if subprocess.run(["pgrep", "-f", "scripts/bq_cv_psi_smc.py"], capture_output=True).returncode == 0:
         sys.exit("refused: an SMC run is active (one SMC run at a time)")
     out = Path(a.out)
@@ -72,7 +73,7 @@ def main():
         for ci, npart in CONFIGS:
             n = max(10, int(round(npart * a.particles_scale)))
             for r in range(a.reps):
-                seed = SEED0 + 1000 * ci + 10 * di + r
+                seed = SEED0 + 500 * ci + 10 * di + r
                 t0 = time.perf_counter()
                 res = S.smc_block(st, y[ver], "L2", n, np.random.default_rng(seed))
                 rows.append(dict(draw=di, index=i, chain=int(chain[i]), particles=n, rep=r, seed=seed, log_density=res["score"],
