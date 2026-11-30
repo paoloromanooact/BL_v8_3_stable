@@ -371,7 +371,22 @@ sintetici (voci 5, 7, 9, 11); particelle e riscaldamento per i fit HMI ancora ap
    - catene del training: 36_444_000 + 100·variante + 10·b + c.
 
    **Appaiamento intenzionale:** M0 e MQ dello stesso blocco usano gli stessi semi (numeri casuali comuni per il
-   confronto appaiato, come nel driver attuale). Le repliche di controllo hanno semi distinti dalle principali. Prima
+   confronto appaiato, come nel driver attuale). Le repliche di controllo hanno semi distinti dalle principali.
+   - **Fit sull'intero campione (punto 7):** slot dedicato 36_445_000 + 10·variante + c (c = catena 0–3). Usare b = 10
+     nella formula delle catene lo farebbe coincidere con il blocco 0 della variante successiva.
+   - **Varianti** (indice delle catene, 0–9): 0 principale, 1 v HN20, 2 buffer 22, 3 solo in avanti, 4 L3,
+     5 senza b, 6 S8, 7 v HN5, 8–9 riserva. Altre varianti, per esempio prior di β rifittate, ricevono una zona
+     dal registro al momento della loro registrazione.
+   - **Riuso dei semi SMC fra configurazioni:**
+     - le sensibilità sugli stessi dieci blocchi del principale (varianti 1, 2, 4, 5, 6, 7) **riusano di proposito**
+       la formula SMC del principale: sono numeri casuali comuni, con risultati riportati separatamente e mai
+       combinati con il principale;
+     - il confronto solo in avanti (variante 3), che ha blocchi propri, usa una zona SMC propria: 36_446_000 +
+       3000·b + 1000·r + i (b = 0–3);
+     - le catene restano distinte per variante.
+   - **Conteggi e verifica:** confronto principale con M0/MQ appaiati, 4400 semi SMC distinti al tetto, repliche di
+     controllo comprese (conteggio di Codex). Ho verificato che le sotto-zone (SMC principale, catene, intero
+     campione, solo in avanti) non si sovrappongono fra loro né con il driver. Prima
    del congelamento il manifest dei semi verifica l'assegnazione per fit, catena, estrazione e replica, con i riusi
    dichiarati. Il driver oggi ha le basi dei semi fisse nel codice: vanno rese parametri (§6quater.6). La proposta del
    25/11 (36_500_000 + 1000·catena) è sostituita, perché quella zona è dello studio S-ID.
