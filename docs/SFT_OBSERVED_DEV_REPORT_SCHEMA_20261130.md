@@ -112,7 +112,14 @@ Il runner oggi ammette solo lo sviluppo. Per la verifica servono:
    - polarità leading e segno di D confrontati a parte;
    - la distanza dal meridiano a t₁ come covariata;
 3. la scala di ripetibilità osservata del §7, dalle coppie ravvicinate escluse dal campione, oppure la dichiarazione
-   «errore non stimato»;
+   «errore non stimato». **Confronto di copertura (Codex, 30 novembre, solo metadati):**
+   - le 82 coppie C sono disponibili, nessuna è fra le 72 HARP del pilota, SHA dei 164 keys.json verificati, intervalli
+     T_OBS fra 1 e 2 ore;
+   - la distanza mediana dal meridiano a t₀ è 48,0° nel bacino C contro 0,17° nel bacino SFT eleggibile; flusso e
+     latitudine hanno mediane simili.
+
+   C resta quindi un riferimento empirico a 1–2 ore, con copertura del disco molto diversa: nel rapporto si tiene
+   separato dalla stima dell'errore a 1–4,5 giorni;
 4. il riconteggio indipendente dei riepiloghi.
 
 **Stato al 30 novembre, sera (dopo le decisioni di D):**

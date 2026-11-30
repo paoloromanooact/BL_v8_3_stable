@@ -41,8 +41,7 @@ richiede un protocollo nuovo, dichiarato non cieco.
 **Lettura:**
 - risultati condizionati al modello senza Joy variabile nel tempo;
 - nessuna affermazione sul quenching prima della tappa 2;
-- accanto a β si riporta la frequenza con cui, nel pacchetto sintetico, il modello senza v dà P(β < 0) > 0,95 quando
-  β vero è 0 e Joy varia (caso G2);
+- accanto a β si riporta l'esito descrittivo del caso 2 di P1;
 - se il controllo predittivo fallisce secondo la regola P2, il risultato porta lo stato **«modello non adeguato»**.
 
 **Configurazione:** quattro catene, 300 di riscaldamento, 3000 iterazioni dopo il riscaldamento, thinning 6 (§6quater.7);
@@ -52,13 +51,13 @@ circa 14 minuti per fit; si può eseguire di giorno.
 
 P1. **Pacchetto sintetico mirato**, 20 repliche per caso, semi fissati ora. Le risposte sono quelle dei generatori del
 driver (`SEED_RESP + 1000·indice + replica`, repliche 0–19). Le catene usano la zona 36_462_000 + 1000·caso + 10·replica
-+ catena (da registrare). Casi:
++ catena (zona registrata in `docs/SEED_REGISTRY.md`). Casi:
 
 | Caso | Generatore | Fit | Criterio |
 |---|---|---|---|
 | 0 | G0: β = 0, Joy costante | MQ L2 senza v | al massimo 3 repliche su 20 con P(β < 0) > 0,95 |
 | 1 | G1: β = −5, Joy costante | MQ L2 senza v | almeno 17 intervalli al 95 % su 20 contengono −5 |
-| 2 | G2: β = 0, Joy autoregressiva nel tempo | MQ L2 senza v | si riporta quante repliche danno P(β < 0) > 0,95; nessuna soglia |
+| 2 | G2: β = 0, Joy autoregressiva nel tempo | MQ L2 senza v | descrittivo, senza soglia di sblocco: quante repliche danno P(β < 0) > 0,95, cioè quanto spesso una variazione di Joy sembra quenching nel modello senza v |
 | 3 | G2, stessa risposta del caso 2 per replica | MQ L2 con v HN20 | al massimo 3 repliche su 20 con P(β < 0) > 0,95 |
 
 Validità tecnica e procedura:
@@ -66,19 +65,24 @@ Validità tecnica e procedura:
   coda ≥ 400 per ogni coordinata di ψ). I fallimenti si riportano a parte e il denominatore resta 20.
 - **Natura delle soglie:** operative, per individuare problemi evidenti, non intervalli di calibrazione. Anche con 0
   casi su 20 il limite superiore unilaterale al 95 % della frequenza è circa 14 %.
-- **Collaudo:** le repliche 0–4 di ogni caso si eseguono per prime. Usano gli stessi semi e quindi fanno parte delle
-  20: nessuna corsa si rifà.
+- **Collaudo dell'esecutore:** prima su un disegno sintetico piccolo, di giorno. Poi le repliche 0–4 di ogni caso
+  (20 fit, diverse ore) nella prima finestra BQ disponibile. Contano nelle 20 definitive solo se configurazione, semi e
+  criteri sono fissati prima del lancio.
 - **Esito negativo:** se un criterio fallisce, la tappa 1 non si sblocca. Si diagnostica (codice o modello) e si
   documenta, senza ritoccare il modello per far passare il criterio.
 
-P2. **Controllo predittivo a posteriori: regola da fissare** (proposta da rivedere con Codex).
-- Statistiche, calcolate sull'intero campione con repliche della risposta dalle estrazioni salvate:
-  - (a) varianza dei residui standardizzati per cella ciclo × emisfero;
-  - (b) autocorrelazione a un passo dei residui medi per CR, per la persistenza a breve termine non modellata (lezione
-    di S39b nel progetto MWO);
-  - (c) frazione di residui oltre tre scale.
-- Lo stato «modello non adeguato» scatta se una delle statistiche ha p predittivo < 0,01 o > 0,99.
-- La frequenza di falsi allarmi si misura sulle repliche G0 e G1 del pacchetto P1.
+P2. **Controllo predittivo a posteriori** (regola operativa accolta da Codex, 30 novembre).
+- Tre statistiche, calcolate con la stessa definizione dei residui sui dati e sulle repliche predittive dalle estrazioni
+  salvate, sull'intero campione:
+  - (a) **varianza dei residui standardizzati**, un'unica statistica globale. I quattro valori per cella ciclo ×
+    emisfero si conservano solo per la diagnosi.
+  - (b) **persistenza:** autocorrelazione a un passo dei residui medi per CR, solo su CR consecutivi nello stesso
+    emisfero (lezione di S39b nel progetto MWO).
+  - (c) **code:** frazione di residui oltre tre scale.
+- **Avviso** per una statistica se il suo p predittivo è < 0,01 o > 0,99, cioè 1 % per coda e per statistica.
+- **Stato «modello non adeguato»** se scatta almeno un avviso.
+- Su G0 e G1 del pacchetto P1 si riportano la frequenza degli avvisi per statistica e la frequenza con cui scatta
+  almeno un avviso: quest'ultima è la regola che assegna lo stato.
 - Codice da scrivere e provare sui sintetici.
 
 P3. **Codice:**
