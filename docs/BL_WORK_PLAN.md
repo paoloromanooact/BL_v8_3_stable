@@ -24,14 +24,24 @@ Nests sospesi finche l'utente non li riattiva; SINDy e S42 completamente separat
 Ogni nuovo compito dichiara il pilastro servito, il contributo aggiunto e lo stato (proposta, sintetici,
 misura osservata, verifica). Questo piano non congela protocolli o autorizza nuove corse/acquisizioni.
 
+### Priorità operativa BQ-HMI del 30 novembre
+
+1. Allineare la bozza BQ-HMI e congelare le regole prima di leggere i tilt osservati.
+2. Dopo la ricevuta, eseguire prima il confronto L1 M0/MQ sullo stesso campione, con verifiche
+   dell'ottimo e penalità prefissate, poi il fit bayesiano L2 sull'intero campione con diagnostica e
+   controllo predittivo P2. La prima stima di β è condizionata al modello senza Joy variabile.
+3. P1, identificabilità e validazione incrociata sono verifiche successive. Il confronto a 500
+   particelle serve alla validazione predittiva. Usare le finestre notturne per le campagne lunghe,
+   coordinandole con la corsa SFT sulle coppie di sviluppo.
+
 
 ### Finestra di calcolo condivisa da Codex e Claude
 
-**Decisione dell'utente del 30 novembre 2026.** La finestra ordinaria per le simulazioni e le corse lunghe BL–HMI è **18:00–09:00, ora locale Europe/Rome**. Tra le 09:00 e le 18:00 dare priorità ad analisi, preparazione e prove brevi utili già previste nella tabella di marcia. Se il lavoro diurno è concluso o deve attendere un esito e la macchina resterebbe libera, si può anticipare una corsa lunga già autorizzata. Prima di anticiparla, verificare le dipendenze della corsa e mantenere l'isolamento richiesto per le misure di costo.
+**Decisione dell'utente del 30 novembre 2026.** Eseguire le campagne di controllo e le simulazioni lunghe BL–HMI nella finestra **18:00–09:00, ora locale Europe/Rome**. La verifica BQ a 500 particelle rientra in questa regola. Tra le 09:00 e le 18:00 dare priorità ad analisi, preparazione e prove brevi utili già previste nella tabella di marcia.
 
 Se una campagna richiede più di una notte, salvare i risultati delle corse concluse e proseguire dalle 18:00 nella finestra successiva. Per le singole corse interrotte usare la ripresa prevista dal driver oppure rilanciarle con la stessa configurazione. Impostare la scadenza alle 09:00 e usare i costi misurati per decidere quali corse avviare nella finestra residua.
 
-L'avvio alle 15:11 della verifica BQ a 500 particelle del 30 novembre è stato un'eccezione autorizzata dall'utente per quella verifica.
+La verifica BQ a 500 particelle del 30 novembre, partita alle 15:11, è stata sospesa alle 16:10 su indicazione dell'utente, con ripresa programmata alle 18:00. Escludere la sospensione dalle misure di costo.
 
 ## Quadro esteso precedente e cronologia (subordinato ai punti fissi sopra)
 
