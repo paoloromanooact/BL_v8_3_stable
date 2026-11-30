@@ -1,7 +1,8 @@
 # Piano di lavoro BL–HMI
 
-**Ultimo aggiornamento:** 30 novembre 2026, mattina. Esito del pilota del weekend (§1, "Esito del pilota"). Versione
-precedente: 27 novembre sera, prima versione concordata fra utente, Codex e Claude.
+**Ultimo aggiornamento:** 30 novembre 2026, ~10:30. Avanzamento della mattina (§1, "Avanzamento del 30 novembre").
+Versioni precedenti: 30 novembre mattina (esito del pilota del weekend); 27 novembre sera (prima versione concordata
+fra utente, Codex e Claude).
 
 File vivo: si aggiorna sempre questo file, con una riga qui sopra (data e motivo); le versioni precedenti restano nella
 storia di git. Il piano generale resta `docs/BL_WORK_PLAN.md`. Unica modifica rispetto al testo condiviso: la correzione degli SHA del manifesto del
@@ -75,6 +76,33 @@ variazione temporale di Joy va provata in entrambi i modelli e fa parte di BQ-HM
   0,064 e 0,054), circa 8,5 h ciascuno. La concentrazione dei pesi si risolve con più estrazioni, a costo doppio.
 - Da decidere: budget di estrazioni ψ (400?) e/o distribuzione lungo le catene; prova a 400 anche per L3; nuova stima
   dei costi per i blocchi.
+
+### Avanzamento del 30 novembre
+
+- **Confronto L2 per blocchi** (sintetico, G0 e G1 × M0 e MQ, tetto 400, checkpoint 240/320/400, una corsa alla
+  volta; `reviews/BQ_BLOCKS_L2_20261130/`):
+  - blocco 5 (22 record) completo, 4/4 stabiliti a 240 estrazioni, 29,8 min in tutto;
+  - blocco 6 (102 record) in corso: 2/4 stabiliti a 240 alle 10:17, circa 12 min per corsa.
+- **Bozza BQ-HMI rev. 5 / 5.1** (`docs/PROTOCOL_BQ_HMI_DRAFT.md`, non congelata):
+  - configurazione operativa e soglie vincolanti;
+  - confronto principale L2 senza v, buffer 11, 20 corse, con budget aperto;
+  - sensibilità in ordine: v HN20, buffer 22, solo in avanti, L3;
+  - regola degli 8 blocchi; posteriore sull'intero campione nel budget;
+  - zone dei semi dei fit HMI (36_414_000–36_457_999).
+
+  Lista dei punti mancanti: `docs/BQ_HMI_FREEZE_CHECKLIST_20261130.md`.
+- **Registro dei semi** (`docs/SEED_REGISTRY.md`); base dello studio S-ID spostata a 36_504_500.
+- **Modifiche al codice del §6quater.6**, in un worktree separato, da integrare dopo il blocco 6:
+  - checkpoint validi solo sulla griglia, con il prefisso interrotto solo diagnostico;
+  - tetto in ore su fit + SMC;
+  - semi come parametri;
+  - T/S in L3;
+  - riconteggio con ID e hash;
+  - controllo per likelihood sui blocchi.
+- **Prove preparate, da lanciare in quest'ordine a macchina libera:** 500 contro 1000 particelle
+  (`scripts/bq_smc_particles_500.py`), poi riscaldamento S-ID 300 contro 1000
+  (`reviews/BQ_SID_WARMUP_20261130/run.sh`).
+- **Resoconto del weekend:** `docs/BQ_WEEKEND_PILOT_REPORT_20261130.md` (Codex, numeri ricontrollati).
 
 ### Programma del weekend, subordinato al pilota (testo del 27 novembre)
 
