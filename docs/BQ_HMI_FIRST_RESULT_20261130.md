@@ -55,3 +55,31 @@ quenching resta **inconclusivo**.
 3. Estensione multi-strumento (BQ-M): decisione separata, che richiede un protocollo di comparabilità dei cataloghi.
 
 Prodotti: `reviews/BQ_HMI_OBSERVED_20261130/` (L1_BIC con i controlli densi, L2_MQ, L2_M0).
+
+## Aggiunta (30 novembre, ~17:10): analisi descrittive non predefinite sugli stessi fit
+
+Calcolate dopo il primo risultato, sui fit L1 congelati (`reviews/BQ_HMI_OBSERVED_20261130/joy_slopes_and_residuals.py`,
+`JOY_SLOPES_AND_RESIDUALS.json`). Sono descrittive e non predefinite nel protocollo.
+
+**Pendenze di Joy per ciclo ed emisfero** (M0, gradi per unità di sin λ; errori GLS condizionati ai parametri di
+covarianza stimati, quindi un po' ottimistici):
+
+| | Nord | Sud | Sud − Nord |
+|---|---|---|---|
+| Ciclo 24 | 23,0 ± 4,4 | 16,6 ± 4,0 | −6,5 ± 5,0 |
+| Ciclo 25 | 27,9 ± 3,8 | 23,1 ± 3,7 | −4,8 ± 4,3 |
+| 25 − 24 | +4,9 ± 5,8 | +6,5 ± 5,4 | |
+
+Ciclo 25 più ripido e sud più piatto in entrambi i confronti, ma tutte le differenze sono entro circa 1,3 errori
+standard: con i soli dati HMI nessuna è distinguibile da zero.
+
+**Diagnosi dei residui** (M0, residui standardizzati con le parti condivise mediate su 200 estrazioni):
+- persistenza debole e breve: correlazione fra CR consecutivi +0,16 nel nord, +0,03 nel sud (circa 185 coppie);
+  oltre un CR il segno oscilla; nessuna correlazione nord–sud nella stessa rotazione;
+- code concentrate nelle regioni con più flusso: frazione oltre tre scale 0 % nel terzile di flusso basso, 1,8 % nel
+  medio, 2,3 % nell'alto; nessuna dipendenza dalla latitudine; 1,8 % nelle famiglie replicate contro 1,2 % nelle
+  singole.
+
+**Indicazione per il modello:** la legge della dispersione σ(Φ) sembra calare troppo con il flusso (sovrastima per le
+regioni piccole, sottostima con tilt anomali per le grandi). È un candidato per BQ-D, da fissare prima dei nuovi fit,
+dichiarando che nasce da questa esplorazione.
