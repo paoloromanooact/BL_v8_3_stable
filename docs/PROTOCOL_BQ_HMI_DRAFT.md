@@ -13,8 +13,12 @@ di Codex a 702be42:
 - controlli HMI su ID e hash e T/S in L3;
 - costi vecchi spostati nella cronologia.
 
+**Aggiornamento del 30 novembre, pomeriggio** (Claude, decisioni di Codex e dell'utente): riscaldamento 300 e fit
+sull'intero campione a 300 + 3000 iterazioni (thinning 6) fissati; regole, manifest e riconteggio del confronto solo in
+avanti (§6); driver corretto per il tetto in ore (§6ter.11). Resta aperto il numero di particelle.
+
 **Non congelata; nessun fit reale o lettura di risultati bayesiani.**
-Il congelamento segue le prove 500/1000 particelle e del riscaldamento e i controlli ancora aperti.
+Il congelamento segue la verifica a 500 particelle sul blocco 8 e i controlli ancora aperti.
 Priorita operativa aggiornata dall'utente: BQ-HMI, poi BQ-M; C prosegue come preparazione di BT e i piloti SFT
 restano in chiusura. Nests in lista ma sospesi. Nessuna serie polare o analisi SINDy entra in questo lavoro.
 
@@ -243,7 +247,9 @@ ed ESS adeguati e regole fissate prima. Non riusare il posteriore tau=10 per tut
 Trascritta da Claude il 27 novembre dalla revisione Codex di f17d230 (§2) e dalle verifiche successive
 (`reviews/BQ_CV_REFERENCE_20261127/`, `BQ_CV_MASK_RECOUNT_20261127/`, `BQ_L3_TAIL_REFERENCE_20261127/`,
 `BQ_PAIRED_MCSE_REFERENCE_20261127/` nel repository MWO). Rev. 5: soglie e configurazione operativa fissate per i
-sintetici (voci 5, 7, 9, 11); particelle e riscaldamento per i fit HMI ancora aperti.
+sintetici (voci 5, 7, 9, 11). Aggiornamento del 30 novembre, pomeriggio: riscaldamento fissato a 300 e fit
+sull'intero campione a 3000 iterazioni (voce 11 e §6quater.7); il numero di particelle per i fit HMI resta aperto fino
+ai riconteggi della verifica a 500 particelle sul blocco 8.
 
 1. **Maschere.** Le stesse del §6 per ogni modello confrontato (L1, L2, L3; M0, MQ; con e senza v), salvate con gli
    ID dei record per blocco e buffer. Verificate da Codex sul disegno T3 (2485 record, 10 blocchi, buffer 11 e 22)
@@ -309,7 +315,8 @@ sintetici (voci 5, 7, 9, 11); particelle e riscaldamento per i fit HMI ancora ap
    integrale unidimensionale della precisione L2 per quadratura, somma sulle preimmagini L3 per enumerazione, e
    ringiovanimento), da specificare, verificare contro i riferimenti e misurare nei costi prima del codice operativo.
    Filtri ESS ≥ 100 e MCSE ≤ 0,1 accolti da Codex come provvisori per le prove sintetiche; la loro stabilità va
-   verificata con repliche.
+   verificata con repliche. *(Cronologia: dalla rev. 5 le due soglie sono regole vincolanti, valutate solo sulla
+   griglia 240/320/400; voce 11.)*
 9. **Blocchi non stabiliti (rev. 5: regola confermata per il principale).** Il confronto fra candidati usa solo i blocchi stabiliti per
    **tutti** i candidati confrontati; un blocco `score_not_established` per un candidato è escluso per tutti, mai
    sostituito o ricalcolato con più estrazioni scelte guardando i punteggi. Si riportano numero, identità e
@@ -357,18 +364,25 @@ sintetici (voci 5, 7, 9, 11); particelle e riscaldamento per i fit HMI ancora ap
      - **Training per blocco:** quattro catene, 300 iterazioni di riscaldamento, 1500 estrazioni dopo il
        riscaldamento per catena, di cui 250 salvate con thinning 6. **I criteri del training (R̂ ≤ 1,01, ESS bulk e di
        coda ≥ 400 per ogni coordinata di ψ) si applicano alle 250 estrazioni salvate per catena.**
-     - **Per i fit HMI** il numero di particelle e il riscaldamento si fissano dopo le prove 500 contro 1000
-       particelle (`scripts/bq_smc_particles_500.py`) e 300 contro 1000 iterazioni di riscaldamento
-       (`reviews/BQ_SID_WARMUP_20261130/run.sh`).
+     - **Riscaldamento per i fit HMI: 300 (fissato il 30 novembre).** Prova S-ID su G2 con v, 300 contro 1000
+       iterazioni a 1500 estrazioni con gli stessi semi delle catene: entrambe 11/11 controlli, log BF e P(β < 0)
+       uguali entro l'errore Monte Carlo, nessun guadagno dal riscaldamento più lungo (`reviews/BQ_SID_WARMUP_20261130/`,
+       1e5b457).
+     - **Particelle per i fit HMI: aperto.** La prova 500 contro 1000 particelle con 8 estrazioni fisse
+       (`reviews/BQ_SMC_PARTICLES_500_20261130/`) ha dato varianza relativa SMC ≈ 0,0046 per stima contro ≈ 1,25 fra le
+       ψ. La verifica sul blocco 8 (G1, M0 e MQ, 500 particelle, stessi semi e stesso training delle corse a 1000) è
+       in corso: si adottano 500 particelle solo se entrambe le corse superano il riconteggio e le soglie sulla
+       griglia; altrimenti restano 1000.
    - *Solo i checkpoint della griglia (240, 320, 400) possono stabilire un punteggio.* Se la corsa si ferma prima per
      tempo o per scadenza, il prefisso bilanciato raggiunto resta salvato **solo per diagnosi** e il blocco è
      `score_not_established` per quel candidato, anche se ESS e MCSE di quel prefisso passano le soglie. Il tetto in
-     ore del §6quater si applica al **tempo complessivo della corsa (fit + SMC)**. Nel driver attuale invece
-     `--budget-hours` misura la sola fase SMC e l'ultimo prefisso bilanciato può risultare `ok` fuori griglia: il
-     driver va corretto prima del disegno finanziato (§6quater.6).
+     ore del §6quater si applica al **tempo complessivo della corsa (fit + SMC)**. Corretto nel driver (rev. 5.1,
+     743b97a): `--budget-hours` limita l'intera corsa e un prefisso fuori griglia resta solo diagnostico; il
+     riconteggio lo verifica.
    - *Costi misurati:* circa 70 s per valutazione SMC sul blocco da 395 record, sia in L2 sia in L3; fit circa 6 min;
      L2 a 400 estrazioni sul blocco 8 circa 8,5 h di SMC per modello; blocco 5 (22 record) 29,8 min per le quattro
-     corse, tutte stabilite a 240. Il budget in ore si fissa nel §6quater.
+     corse, tutte stabilite a 240. Fit sull'intero campione a 3000 iterazioni: circa 14 minuti per modello (MQ 14 min
+     25 s, M0 13 min 54 s). Il budget in ore si fissa nel §6quater.
    - *Cronologia delle stime di costo (superate):* il 27 novembre circa 150 s per valutazione SMC e un preventivo di
      circa 190 h-core per M0/MQ × {senza v, v HN20} × {L2, L3} a 100 estrazioni (`docs/BQ_SMC_DEVELOPMENT_20261127.md`
      §8).
