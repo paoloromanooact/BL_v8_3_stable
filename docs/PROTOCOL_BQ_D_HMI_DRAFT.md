@@ -1,4 +1,11 @@
-# BQ-D su HMI — da quali termini dipende il tilt medio: BOZZA rev. 0 (non congelata)
+# BQ-D su HMI — da quali termini dipende il tilt medio: BOZZA rev. 1 (non congelata)
+
+**Rev. 1 (30 novembre sera, Claude, con le indicazioni di Codex nella consegna `docs/BL_HANDOFF_CODEX_CLAUDE_20261201.md`):**
+- confronto principale D3 contro D1;
+- D4 e D5 come sensibilità;
+- centro del log-flusso alla mediana esatta;
+- tolta l'equivalenza generica fra lineare e saturante;
+- nuovo candidato D6 di dispersione (pavimento), nato dall'esplorazione dei residui dello stesso campione.
 
 30 novembre 2026, Claude, prima di qualunque fit BQ-D. Piano di riferimento: `docs/BL_WORK_PLAN.md` §3ter. Base e
 regole comuni: protocollo BQ-HMI congelato (ricevuta `docs/PROTOCOL_BQ_HMI_FREEZE.json`, 187d5d6). Obiettivo servito:
@@ -23,8 +30,8 @@ BQ-HMI.
 - **Dispersione, già nel modello:** σ_i = σ₀·exp(q·log₁₀(Φ_i/10²¹ Mx)). Il flusso entra già nella **larghezza** della
   distribuzione dei tilt. Non cambia.
 - **Nuovo termine sul tilt medio:** il flusso modula la **pendenza media della legge di Joy**,
-  k_eff,i = k_(c,h) + β_Φ·ℓ_i, con ℓ_i = log₁₀(Φ_i/10²¹ Mx) − ℓ̄ (centrato sulla mediana del campione, 0,79). Nel
-  modello è una colonna in più della matrice: ℓ_i·sin λ_i.
+  k_eff,i = k_(c,h) + β_Φ·ℓ_i, con ℓ_i = log₁₀(Φ_i/10²¹ Mx) − ℓ̄, dove ℓ̄ è la mediana esatta del campione
+  (circa 0,79, valore descrittivo). Nel modello è una colonna in più della matrice: ℓ_i·sin λ_i.
 - **Attività emisferica:** è quella già usata in BQ-HMI, a_i = A_monthly,i − 1 (SILSO emisferico normalizzato per
   emisfero; da −1,0 a +3,05).
 - **Attività globale contro emisferica: due domande diverse, da tenere distinte.**
@@ -46,11 +53,26 @@ BQ-HMI.
 | D3 | a + ℓ | lineare additiva | 2 |
 | D4 | attività emisferica | saturante k_(c,h)/(1 + (A/A_q)²) | 1 (A_q > 0) |
 | D5 | flusso della regione | saturante k_(c,h)/(1 + (Φ/Φ_q)²) | 1 (Φ_q > 0) |
+| D6 | nessuno sul tilt medio (come D1); **dispersione con pavimento** | σ_i² = σ_a² + σ_b²·(Φ_i/10²¹ Mx)^(2q) | 1 (σ_a ≥ 0) |
 
 - D1 è già stimato (BQ-HMI): si ripete solo per avere tutti i candidati sugli stessi record con lo stesso codice.
 - Le forme saturanti (§3ter del piano) sono lineari nei k_(c,h) a A_q o Φ_q fissato. In L1 si profila A_q (o Φ_q) su una
   griglia fissata prima (log-uniforme, 41 punti su un intervallo da fissare) e i k per GLS, con lo stesso codice del
   confronto L1.
+- **D4 e D5 sono sensibilità, dopo il collaudo dedicato.** La forma moltiplicativa impone una direzione all'effetto
+  quando k è positivo, e l'assenza di effetto (A_q o Φ_q → ∞) sta al bordo dello spazio dei parametri. Con il
+  log-flusso di D2 lineare e saturante sono curve diverse: si confrontano sul supporto comune, senza assumere che
+  coincidano a flussi bassi.
+- **D6, pavimento di dispersione** (indicazione di Codex, 30 novembre). Nasce dall'esplorazione dei residui degli
+  stessi dati HMI: i residui estremi si concentrano nelle regioni a flusso medio e alto (oltre tre scale: 0 %, 1,8 %,
+  2,3 % per terzili di flusso). Due spiegazioni sono compatibili: una dispersione che cala troppo in fretta con il
+  flusso, oppure una forma delle code che varia con il flusso.
+  - Si confronta con D1 tenendo fissi la t₄ (in L2) e il modello del tilt medio, per vedere cosa cambia aggiungendo
+    il solo pavimento σ_a.
+  - σ_a = 0 è al bordo: niente lettura formale del BIC per questo confronto; si riportano le log-verosimiglianze e
+    la stima di σ_a.
+  - Prima dei fit si fissa lo stesso controllo per terzili di flusso (frazione di residui oltre tre scale, dati
+    contro repliche) per D1 e D6.
 - Forma esponenziale, legge di potenza, attività locale e latitudine/fase: **non** in questa prima tappa. L'attività
   locale attende i raggruppamenti; la latitudine/fase va tenuta separata dal quenching di latitudine T4.
 
@@ -61,8 +83,11 @@ BQ-HMI.
    - Δ BIC rispetto a D0 con le tre penalità (N_CR, N_regioni, N_record);
    - lettura: «stesso modello favorito con tutte le penalità», altrimenti «dipende dalla penalità»; nome «sensibilità
      euristica della penalizzazione».
-   - Confronti predefiniti: D2 contro D0 (il flusso conta?), D1 contro D2 (attività o flusso?), D3 contro D1 e D2 (i
-     due termini insieme), D4 contro D1 e D5 contro D2 (lineare o saturante?).
+   - **Confronto principale (Codex): D3 contro D1**, cioè se il flusso della regione aggiunge informazione a parità
+     di attività emisferica, già usata in BQ-HMI.
+   - Completano la lettura: D2 contro D0 e D3 contro D2.
+   - Sensibilità: D4 contro D1 e D5 contro D2 (lineare o saturante, dopo il collaudo); D6 contro D1 (dispersione).
+   - Il confronto globale/emisferico (G1, G2 del §2) è un quesito distinto e può seguire.
 2. **Seconda tappa, L2 bayesiano** solo per i candidati lineari (D2, D3), con la stessa configurazione del fit
    sull'intero campione e il controllo P2. Le forme saturanti in L2 richiedono codice nuovo: rinviate.
 3. **Lettura del controllo predittivo:** se P2 segnala ancora persistenza o code, il risultato porta l'avvertenza di
@@ -86,6 +111,8 @@ BQ-HMI.
 - Manifest osservato con le righe BQ-D e ricevuta nuova (protocollo distinto da BQ-HMI).
 
 ## 7. Punti aperti per l'utente e Codex
+
+0. Generatori, ampiezze e regole di conteggio delle prove sintetiche del §5 (da fissare per chiudere la bozza).
 
 1. G1 o G2 come domanda principale sull'attività globale (proposta: G1).
 2. Intervalli delle griglie per A_q e Φ_q (proposta: A_q da 0,3 a 10 in unità di A normalizzata; Φ_q da 10²¹ a

@@ -15,7 +15,10 @@ del pilota del weekend); 27 novembre sera (prima versione concordata fra utente,
 >   - Nota: `docs/BQ_HMI_FIRST_RESULT_20261130.md`.
 > - **Diventano verifiche successive**, nelle finestre 18:00–09:00: validazione incrociata (verifica a 500 particelle
 >   stanotte), pacchetto P1, studio di identificabilità, studio di potenza L1 (stanotte dopo la coda BQ).
-> - **Prossimo passo sul quenching: BQ-D sui soli dati HMI** (bozza rev. 0, `docs/PROTOCOL_BQ_D_HMI_DRAFT.md`).
+> - **Prossimo passo sul quenching: BQ-D sui soli dati HMI** (bozza rev. 1, `docs/PROTOCOL_BQ_D_HMI_DRAFT.md`):
+>   confronto principale D3 contro D1 (flusso della regione a parità di attività emisferica) e nuovo candidato D6
+>   (pavimento della dispersione del tilt in funzione del flusso), nato dalla diagnosi dei residui HMI. Il modello nuovo
+>   va scritto, provato sui sintetici e pre-registrato prima di usarlo sui dati.
 > - **SFT:** campione congelato ed estratto (24 sviluppo, 48 verifica); corsa sullo sviluppo la notte 1→2 dicembre.
 > - **BQ-M:** resta rinviato, decisione separata.
 > - Le sezioni sotto descrivono il percorso precedente e restano come storico.
