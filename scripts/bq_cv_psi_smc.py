@@ -39,7 +39,9 @@ Rev. 5.1 of the draft (§6ter.11, §6quater.6), 30 Nov:
   --seed-smc + --smc-stride * r + i (refused if a saved-draw index can reach --smc-stride). Defaults keep the previous
   seeds (36_403_000 + 10 c, 36_403_500 + 100_000 r + i).
 - DRAWS.csv keeps the maximum tail ratio T/S of each SMC estimate (L3 tail control; NaN where not applicable) and META
-  its maximum; META also keeps the SHA-256 of the record IDs, of the masks (training, verification) and of the response. Seeds: chain c 36_403_000 + 10 c; SMC estimate r of evaluated draw i
+  its maximum; META also keeps the SHA-256 of the record IDs, of the masks (training, verification) and of the response.
+- --buffer (30 Nov): CR excluded on each side of the verification block on the HMI design, 11 by default (the main
+  design), 22 for the sensitivity (§6quater.2); the synthetic design keeps its buffer 2. Seeds: chain c 36_403_000 + 10 c; SMC estimate r of evaluated draw i
 36_403_500 + 100_000 r + i. The repeated subset is every `repeat_every`-th thinned draw of each chain (position
 0, repeat_every, 2 repeat_every, ... within the chain).
 
@@ -120,14 +122,16 @@ def setup(a):
     else:
         import bq_smc_stability as BS
         d = BS.design()
-        blk, buf = None, 11
+        blk, buf = None, getattr(a, "buffer", 11)               # other callers of setup() keep the main buffer 11
     prior = dict(d.prior, sigma_v_hn=20.0) if a.v == "hn20" else dict(d.prior)
     d = dataclasses.replace(d, with_beta=(a.model == "MQ"), with_v=(a.v == "hn20"), prior=prior)
     if a.block_id is not None:
         blk = CV.cv_blocks(d.n_t)[a.block_id]
     elif blk is None:
         blk = next(b for b in CV.cv_blocks(d.n_t) if int(CV.cv_masks(d, b, buf)[1].sum()) == a.size)
-    if a.response == "bench":
+    if a.response == "observed":                                    # read in main() after the freeze gate and authorization
+        y = None
+    elif a.response == "bench":
         rng0 = np.random.default_rng(36_400_960)                     # the SMC benchmark's synthetic responses
         y2 = rng0.normal(0, 25, d.n) + 8 * rng0.standard_t(4, d.n)
         g3 = fold(np.random.default_rng(36_400_961).normal(-5, 70, d.n))
@@ -180,16 +184,38 @@ def main():
     ap.add_argument("--model", choices=("M0", "MQ"), default="MQ")
     ap.add_argument("--v", choices=("none", "hn20"), default="none")
     ap.add_argument("--block-id", type=int)
-    ap.add_argument("--response", choices=("bench",) + GENS, default="bench")
+    ap.add_argument("--response", choices=("bench", "observed") + GENS, default="bench")
+    ap.add_argument("--observed-manifest", help="META.json of the observed-input manifest (required with --response observed)")
+    ap.add_argument("--variant", type=int, default=0, help="variant index of §6quater.3 (observed jobs: must match the manifest row)")
     ap.add_argument("--response-rep", type=int, default=0)
     ap.add_argument("--deadline", help="absolute local time YYYY-MM-DDTHH:MM, covering the fit")
     ap.add_argument("--deadline-margin-min", type=float, default=10.0)
     ap.add_argument("--stop-when-established", type=int, default=0, help="minimum draws for the early stop (0: off)")
+    ap.add_argument("--buffer", type=int, default=11, help="CR excluded on each side of the block (HMI design; 22 = sensitivity)")
     ap.add_argument("--seed-chain", type=int, default=SEED_CHAIN)
     ap.add_argument("--chain-stride", type=int, default=10)
     ap.add_argument("--seed-smc", type=int, default=SEED_SMC)
     ap.add_argument("--smc-stride", type=int, default=100_000)
     a = ap.parse_args()
+    if a.response == "observed":                                    # gate BEFORE any output or read of the response
+        from sharpbl import bq_observed as OBS
+        if a.synthetic_design:
+            sys.exit("refused: the observed response needs the HMI design")
+        probs = OBS.freeze_problems(manifest_meta=a.observed_manifest)
+        if probs:
+            sys.exit("refused (observed response): " + "; ".join(probs))
+        from sharpbl import bq_design
+        import bq_woodbury_benchmark as W
+        _, _, tr_o, ve_o, _ = setup(a)                               # design and masks only; the response is not read yet
+        job = dict(kind="cv", variant=a.variant, block_id=a.block_id, likelihood=a.kind, model=a.model, v=a.v, buffer_cr=a.buffer,
+                   mask_sha256=hashlib.sha256(np.column_stack((tr_o, ve_o)).astype("uint8").tobytes()).hexdigest(),
+                   seed_smc=a.seed_smc, smc_stride=a.smc_stride, seed_chain=a.seed_chain, chain_stride=a.chain_stride,
+                   chains=a.chains, warm=a.warm, keep=a.keep, thin=a.thin, particles=a.particles, smc_reps=a.smc_reps,
+                   repeat_every=a.repeat_every, extra_reps=a.extra_reps, checkpoints=a.checkpoints, budget_draws=a.budget_draws,
+                   stop_when_established=a.stop_when_established)
+        probs = OBS.authorize_job(Path(a.observed_manifest).parent, job, bq_design.keys_sha256(W.design()))
+        if probs:
+            sys.exit("refused (observed response): " + "; ".join(probs))
     t_run0 = time.time()
     hard = dtm.datetime.fromisoformat(a.deadline).timestamp() if a.deadline else math.inf
     cap = t_run0 + 3600 * a.budget_hours
@@ -211,12 +237,15 @@ def main():
                 note="development; synthetic responses; numbers of draws/particles/replicates open (draft §6ter.11)")
     (out / "META.json").write_text(json.dumps(meta, indent=2) + "\n")
     d, blk, train, ver, y = setup(a)
+    if a.response == "observed":                                    # gate and authorization passed above
+        y = OBS.observed_gamma(W.design())
     if a.chains * len(range(a.thin - 1, a.keep, a.thin)) > a.smc_stride:
         sys.exit("refused: saved-draw indices can reach --smc-stride (SMC seeds would collide across replicates)")
     dt = CV.subset(d, train)
     x0 = x_start(a.kind, d.with_v)
     meta.update(block=str(blk), records=int(ver.sum()), training_records=int(train.sum()), model=a.model, v=a.v, response=a.response,
-                response_seed=None if a.response == "bench" else SEED_RESP + 1000 * GENS.index(a.response) + a.response_rep, deadline=a.deadline,
+                buffer_cr=2 if a.synthetic_design else a.buffer,
+                response_seed=None if a.response in ("bench", "observed") else SEED_RESP + 1000 * GENS.index(a.response) + a.response_rep, deadline=a.deadline,
                 record_ids_sha256=hashlib.sha256(np.asarray(record_ids(a, d), dtype="<i8").tobytes()).hexdigest(),
                 mask_sha256=hashlib.sha256(np.column_stack((train, ver)).astype("uint8").tobytes()).hexdigest(),
                 response_sha256=hashlib.sha256(np.asarray(y, dtype="<f8").tobytes()).hexdigest())

@@ -1,4 +1,4 @@
-"""Selftest of the rev. 5.1 changes (§6quater.6): driver bq_cv_psi_smc.py, recount bq_cv_check_run.py, gate
+"""Selftest of the rev. 5.1 changes (tests 11-12, --buffer, added on 30 Nov afternoon) (§6quater.6): driver bq_cv_psi_smc.py, recount bq_cv_check_run.py, gate
 bq_cv_gate.py. Synthetic design only (small, seconds per run); no observed data.
 
  1. establishes(): 236 draws with ESS >= 100 and MCSE <= 0.1 -> not established (off the grid); 240 -> established.
@@ -169,6 +169,37 @@ def main():
                 ref9.append(str(exc))
         ok("9. manifest: run matches (counts, seeds, mask, response, record IDs); a flipped mask entry and a changed record ID refused",
            c9["established"] and c9["job"]["block_id"] == "4" and all(ref9), str(ref9))
+        # 11 (--buffer, 30 Nov): HMI design, synthetic response, design only (no SMC): buffer 22 against the manifest
+        sens = ROOT / "reviews/BQ_SENSITIVITY_MANIFESTS_20261130"
+        if (sens / "JOBS_BUFFER22.csv").exists():
+            j22 = pd.read_csv(sens / "JOBS_BUFFER22.csv")
+            sup = pd.read_csv(sens / "BUFFER22_SUPPORT.csv").set_index("block")
+            okb = []
+            for b in (5, 8):
+                ns = dict(synthetic_design=False, model="MQ", v="none", block_id=b, size=0, response="G1", response_rep=0, kind="L2")
+                _, _, t11, v11, y11 = DV.setup(argparse.Namespace(buffer=11, **ns))
+                _, _, t22, v22, y22 = DV.setup(argparse.Namespace(buffer=22, **ns))
+                row = j22[(j22.block_id == b) & (j22.generator == "G1") & (j22.model == "MQ")].iloc[0]
+                okb.append(np.array_equal(v11, v22) and not np.any(t22 & ~t11) and int(t11.sum() - t22.sum()) == int(sup.loc[b, "lost"])
+                           and hashlib.sha256(np.column_stack((t22, v22)).astype("uint8").tobytes()).hexdigest() == row.mask_sha256
+                           and np.array_equal(y11, y22))
+            _, _, tdef, vdef, _ = DV.setup(argparse.Namespace(synthetic_design=False, model="MQ", v="none", block_id=8, size=0, response="G1",
+                                                             response_rep=0, kind="L2"))
+            okb.append(int(tdef.sum()) == 1673)
+            ok("11. --buffer: on the HMI design (synthetic G1, design only) buffer 22 keeps the verification IDs and the response, loses "
+               "only the expected training records (BUFFER22_SUPPORT), mask hash = JOBS_BUFFER22; default 11 (block 8: 1673 training)", all(okb), str(okb))
+        else:
+            ok("11. --buffer: sensitivity manifest missing", False)
+        job_b = pd.read_csv(man / "JOBS.csv").assign(buffer_cr=22)
+        man4 = td / "manifest_buffer"
+        shutil.copytree(man, man4)
+        job_b.to_csv(man4 / "JOBS.csv", index=False, lineterminator="\n")
+        try:
+            CHK.check(td / "stop240", man4)
+            refb = False
+        except CHK.CheckError as exc:
+            refb = "buffer" in str(exc)
+        ok("12. recount refuses a run whose buffer differs from the manifest row", refb)
         # 10
         runs = td / "runs"
         runs.mkdir()

@@ -28,11 +28,10 @@ SEED = 36_400_001
 
 
 def design():
-    d = P.build_design()
-    fam = pd.read_csv(ROOT / "results/P1/P1_SBL_CATALOG_BY_HARP.csv", usecols=["HARPNUM", "family_id"], low_memory=False).drop_duplicates()
-    d = d.merge(fam, on="HARPNUM", how="left", validate="one_to_one")
-    d["CR"] = d.CR.astype(int)
-    return d
+    """T3 design (sample S of P2 with activity and family_id), read WITHOUT any response column (sharpbl.bq_design,
+    30 Nov 2026; equivalent to the former p2f_pilot.build_design path, checked by scripts/bq_design_check.py)."""
+    from sharpbl import bq_design
+    return bq_design.design_frame()
 
 
 def ar1_biv_cov(n_t, sd, phi, kappa):
