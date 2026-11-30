@@ -405,6 +405,10 @@ sintetici (voci 5, 7, 9, 11); particelle e riscaldamento per i fit HMI ancora ap
    - basi dei semi come parametri;
    - controllo per likelihood coerente con manifest e griglia;
    - riconteggio con ID e hash delle maschere e degli input per i fit HMI.
+
+   Il selftest del nuovo driver include due casi di arresto per tempo:
+   - a 236 estrazioni il prefisso resta diagnostico anche con ESS e MCSE oltre le soglie;
+   - a 240 il punteggio può essere stabilito se il checkpoint è completato entro il tetto e supera tutti i controlli.
 7. **Posteriore sull'intero campione.** P(β < 0 | MQ, dati), gli intervalli credibili e la diagnostica completa del
    §6 richiedono fit sull'intero campione, distinti dai fit di training della validazione incrociata: almeno MQ in L2
    senza v, e M0 per i confronti di posteriore. Sono un prodotto principale, con costo e diagnostica propri (stessi
