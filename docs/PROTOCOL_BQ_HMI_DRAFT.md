@@ -49,19 +49,25 @@ circa 14 minuti per fit; si può eseguire di giorno.
 
 **Condizioni di sblocco** (tutte su dati sintetici o sul codice, prima del congelamento; elenco completo nel §7bis.B):
 
-P1. **Pacchetto sintetico mirato**, 20 repliche per caso, semi fissati ora. Le risposte sono quelle dei generatori del
-driver (`SEED_RESP + 1000·indice + replica`, repliche 0–19). Le catene usano la zona 36_462_000 + 1000·caso + 10·replica
-+ catena (zona registrata in `docs/SEED_REGISTRY.md`). Casi:
+P1. **Pacchetto sintetico mirato** (decisioni di Codex del 30 novembre), 20 repliche per caso, semi fissati ora.
+- **Risposte:** per G1 e G2 quelle dei generatori del driver (`SEED_RESP + 1000·indice + replica`, repliche 0–19). Per
+  il nullo t₄ (G0t4) un generatore distinto, con risposte 36_467_000 + replica.
+- **Catene:** zona 36_462_000 + 1000·caso + 10·replica + catena (caso 0–4), registrata in `docs/SEED_REGISTRY.md`.
+- **G0t4:** β = 0, senza v, rumore σᵢ·√(2/4)·t₄, cioè la scala di L2 con ν = 4, così che la varianza sia σᵢ²; per il
+  resto come G0. Sostituisce in P1 il nullo gaussiano, che resta nello studio esteso.
+
+Casi:
 
 | Caso | Generatore | Fit | Criterio |
 |---|---|---|---|
-| 0 | G0: β = 0, Joy costante | MQ L2 senza v | al massimo 3 repliche su 20 con P(β < 0) > 0,95 |
+| 0 | G0t4: β = 0, Joy costante, code t₄ | MQ L2 senza v | al massimo 3 repliche su 20 con P(β < 0) > 0,95 |
 | 1 | G1: β = −5, Joy costante | MQ L2 senza v | almeno 17 intervalli al 95 % su 20 contengono −5 |
-| 2 | G2: β = 0, Joy autoregressiva nel tempo | MQ L2 senza v | descrittivo, senza soglia di sblocco: quante repliche danno P(β < 0) > 0,95, cioè quanto spesso una variazione di Joy sembra quenching nel modello senza v |
-| 3 | G2, stessa risposta del caso 2 per replica | MQ L2 con v HN20 | al massimo 3 repliche su 20 con P(β < 0) > 0,95 |
+| 2 | G1, stesse 20 risposte del caso 1 | MQ L2 con v HN20 | almeno 17 intervalli al 95 % su 20 contengono −5; si riportano anche la variazione della stima e dell'ampiezza degli intervalli rispetto al caso 1, perché la copertura può restare buona anche quando v rende β poco informativo |
+| 3 | G2: β = 0, Joy autoregressiva nel tempo | MQ L2 senza v | descrittivo, senza soglia di sblocco: quante repliche danno P(β < 0) > 0,95, cioè quanto spesso una variazione di Joy sembra quenching nel modello senza v |
+| 4 | G2, stessa risposta del caso 3 per replica | MQ L2 con v HN20 | al massimo 3 repliche su 20 con P(β < 0) > 0,95 |
 
 Validità tecnica e procedura:
-- **Validità tecnica:** almeno 18 fit validi su 20 per caso (stessi criteri del training: R̂ ≤ 1,01, ESS bulk e di
+- **Validità tecnica:** almeno 18 fit validi su 20 per ogni caso (stessi criteri del training: R̂ ≤ 1,01, ESS bulk e di
   coda ≥ 400 per ogni coordinata di ψ). I fallimenti si riportano a parte e il denominatore resta 20.
 - **Natura delle soglie:** operative, per individuare problemi evidenti, non intervalli di calibrazione. Anche con 0
   casi su 20 il limite superiore unilaterale al 95 % della frequenza è circa 14 %.
@@ -81,8 +87,9 @@ P2. **Controllo predittivo a posteriori** (regola operativa accolta da Codex, 30
   - (c) **code:** frazione di residui oltre tre scale.
 - **Avviso** per una statistica se il suo p predittivo è < 0,01 o > 0,99, cioè 1 % per coda e per statistica.
 - **Stato «modello non adeguato»** se scatta almeno un avviso.
-- Su G0 e G1 del pacchetto P1 si riportano la frequenza degli avvisi per statistica e la frequenza con cui scatta
-  almeno un avviso: quest'ultima è la regola che assegna lo stato.
+- Sui casi 0 (G0t4) e 1 (G1) del pacchetto P1 si riportano la frequenza degli avvisi per statistica e la frequenza con
+  cui scatta almeno un avviso: quest'ultima è la regola che assegna lo stato. I controlli predittivi sui sintetici
+  precedono il fit osservato; sui dati HMI la diagnostica e P2 determinano come si può leggere il risultato.
 - Codice da scrivere e provare sui sintetici.
 
 P3. **Codice:**
@@ -92,7 +99,8 @@ P3. **Codice:**
 - manifest osservato rigenerato con le righe della tappa 1 (M0/MQ principale, v HN20, varianti della prior), ricevuta
   di congelamento.
 
-**Costo del pacchetto P1:** 60 fit senza v per circa 14 ore su un processo; i 20 fit con v HN20 vanno misurati.
+**Costo del pacchetto P1:** 100 fit, 60 senza v (circa 14 ore su un processo) e 40 con v HN20, il cui costo va
+misurato.
 Fit in parallelo solo dopo una prova di contesa (regola delle corse concorrenti).
 
 ### Tappa 2 — confronto scientifico completo (regole congelate con la tappa 1)
@@ -690,27 +698,30 @@ congelato, prima di vedere β;** cambia solo quando si eseguono.
 
 **B. Da superare prima del primo fit osservato (tappa 1):**
 1. **Pacchetto P1 del §00:**
-   - G0, nullo con Joy costante;
-   - G1, β = −5;
+   - G0t4, nullo con code t₄;
+   - G1, β = −5, con fit senza v e con v HN20;
    - G2, Joy autoregressiva senza β, con fit senza v e con v HN20.
 
-   Copre «β nullo/negativo» e «v senza β, scala 20» del §7.
+   Copre «β nullo/negativo», «nulli con code t₄», «β vero senza v con v attivo» e «v senza β, scala 20» del §7.
 2. **Controllo predittivo P2** e sua frequenza di falsi allarmi su G0/G1.
 3. **Codice P3** e manifest della tappa 1.
 4. **Diagnostica di campionamento** (R̂ ≤ 1,01, ESS bulk e di coda ≥ 400, nessuna estensione: fallimento tecnico)
    applicata a ogni fit della tappa 1.
-5. **Proposta da decidere con Codex** (aggiungere a P1 o rinviare):
-   - (a) G1 con fit v HN20, cioè «β vero senza v con v attivo», che serve a leggere la sensibilità v HN20 della
-     tappa 1;
-   - (b) un nullo con code t₄. Il generatore attuale ha rumore gaussiano: servirebbe un generatore nuovo, da scrivere
-     e provare.
+5. **Decisioni di Codex (30 novembre):** G1 con v HN20 e il nullo t₄ entrano in P1 (casi 2 e 0); il generatore G0t4
+   è da scrivere e provare.
 
 **C. Dopo il primo fit, nelle finestre notturne (tappa 2), con regole fissate ora:**
 - **Studio di identificabilità esteso:** generatori G0–G4 (G4: termine di Joy proporzionale all'attività, il caso
   indistinguibile da β·a·s, dove i test devono rivelare ambiguità e non imporre un recupero) e β positivo. Fit MQ senza
-  v, v HN5 e v HN20. Si riportano le frequenze di preferenza errata con incertezza Monte Carlo (Clopper–Pearson).
-  **Numerosità e soglie: da fissare in questa revisione prima del congelamento** (proposta: come il pilota S-ID, con
-  il numero di repliche dimensionato dallo studio pilota).
+  v, v HN5 e v HN20. **Numerosità e regole (Codex, 30 novembre):**
+  - 100 repliche per generatore (G0 gaussiano, G1–G4), fit appaiati senza v e con v HN20; v HN5 sulle prime 30;
+  - in L2 la segnalazione di segno è P(β < 0) > 0,95;
+  - si riportano frequenza e intervallo esatto di Clopper–Pearson al 95 %, con a parte i fallimenti tecnici e i casi
+    incerti per MCSE;
+  - riferimenti: 5 % per le false segnalazioni sotto il nullo, 95 % per la copertura. Se l'intervallo attraversa il
+    riferimento, l'esito resta incerto;
+  - la regola con il fattore di Bayes resta propria del confronto L1;
+  - per G4 si riporta come cambia l'attribuzione a β fra le prior, senza chiedere il recupero di zero.
 - **Altri generatori del §7:** famiglie note, AR(1) forte, salti di livello, eteroschedasticità, dipendenza non
   modellata, cicli assenti nel training, confondimento σ_f/σ0, scala di v 5.
 - **L3:** normalizzazione, alias e campionamento discreto dei rami.
