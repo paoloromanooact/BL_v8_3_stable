@@ -1,6 +1,8 @@
 """Night of 30 Nov -> 1 Dec (Codex/user, 30 Nov): L2 block 3 with 500 particles ONLY if both block-8 verification runs
 at 500 particles (M0, MQ) pass the recount and the thresholds; then block 4 ONLY if, with the costs measured on block
-3, it can be completed (worst case: cap 400 draws + 10 % controls, fit included) before 08:00. Never before 18:00.
+3, it can be completed (worst case: cap 400 draws + 10 % controls, fit included) before 09:00. Never before 18:00.
+Day/night rule (user, 30 Nov): every run starts only if its worst case ends before 09:00 (costs measured on the
+block-8 runs at 500 particles and on the block-3 runs already done).
 One SMC run at a time; every run recounted against the LF manifest; decisions use validity, precision and time only,
 never which model scores better. Report: REPORT_NIGHT.jsonl.
 Waits on the "p500 queue completed" line of queue.log, never on pgrep.
@@ -21,10 +23,10 @@ MAN = ROOT / "reviews/BQ_WEEKEND_20261127/preflight_lf"
 PY = str(ROOT / ".venv/bin/python")
 ENV = dict(os.environ, OMP_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1", MKL_NUM_THREADS="1", PYTHONDONTWRITEBYTECODE="1")
 NOT_BEFORE = datetime.fromisoformat("2026-11-30T18:00").timestamp()
-END = datetime.fromisoformat("2026-12-01T08:00").timestamp()
+END = datetime.fromisoformat("2026-12-01T09:00").timestamp()
 COMMON = ["--kind", "L2", "--v", "none", "--response-rep", "0", "--chains", "4", "--warm", "300", "--keep", "1500", "--thin", "6",
           "--particles", "500", "--smc-reps", "1", "--repeat-every", "10", "--extra-reps", "1", "--checkpoints", "240,320,400",
-          "--budget-draws", "400", "--budget-hours", "12", "--stop-when-established", "240", "--deadline", "2026-12-01T08:00",
+          "--budget-draws", "400", "--budget-hours", "12", "--stop-when-established", "240", "--deadline", "2026-12-01T09:00",
           "--deadline-margin-min", "10"]
 
 
@@ -42,7 +44,31 @@ def check(d):
     return r.returncode == 0 and bool(c.get("established")), c
 
 
+def run_cost_hours(block):
+    """Worst case of ONE run of `block` (cap 400 + 10 % controls, fit included) from every completed 500-particle run
+    so far (block-8 verification and this night's runs)."""
+    sec = ev = 0.0
+    fits = []
+    for d in list(P500.glob("b8_*_none")) + list(OUT.glob("b*_none")):
+        m = d / "META.json"
+        if not (d.is_dir() and m.exists()):
+            continue
+        meta = json.loads(m.read_text())
+        if meta.get("status") != "completed":
+            continue
+        rows = list(csv.DictReader((d / "DRAWS.csv").open()))
+        sec += float(meta["smc_seconds"])
+        ev += sum(int(r["n_main"]) + int(r["n_extra"]) for r in rows) * int(meta["records"])
+        fits.append(float(meta["fit_seconds"]))
+    n_ver = {int(r["block_id"]): int(r["n_verify"]) for r in csv.DictReader((MAN / "JOBS.csv").open())}[block]
+    return (1.1 * 400 * (sec / ev) * n_ver + max(fits)) / 3600
+
+
 def run(block, gen, model):
+    need, left = run_cost_hours(block), (END - time.time()) / 3600
+    if need > left:
+        report("skip_time", run=f"b{block}_{gen}_r0_L2_{model}_none", worst_case_hours=round(need, 2), hours_left=round(left, 2))
+        return False
     d = OUT / f"b{block}_{gen}_r0_L2_{model}_none"
     t0 = time.time()
     with (OUT / f"{d.name}.log").open("w") as log:
