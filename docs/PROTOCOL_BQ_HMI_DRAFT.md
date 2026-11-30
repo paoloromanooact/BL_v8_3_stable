@@ -437,6 +437,11 @@ sintetici (voci 5, 7, 9, 11); particelle e riscaldamento per i fit HMI ancora ap
    §6 richiedono fit sull'intero campione, distinti dai fit di training della validazione incrociata: almeno MQ in L2
    senza v, e M0 per i confronti di posteriore. Sono un prodotto principale, con costo e diagnostica propri (stessi
    criteri del training), da includere nel budget del punto 1.
+   **Configurazione fissata il 30 novembre** (prova sintetica sull'intero disegno HMI, risposta G1, L2 senza v): quattro
+   catene, 300 iterazioni di riscaldamento, 3000 iterazioni dopo il riscaldamento, thinning 6 (500 estrazioni salvate per
+   catena). Con 1500 iterazioni q di MQ aveva R̂ 1,011 (sopra 1,01); con 3000 MQ e M0 superano 6 controlli su 6 (q: R̂
+   1,0046 e 0,9997), circa 14 minuti per fit (`reviews/BQ_FULL_POSTERIOR_HMI_SYNTH_3000_20261130`). La configurazione
+   della validazione incrociata resta quella del §6ter.
 
 ## 6bis. BIC: controllo secondario, con condizioni di applicabilita
 

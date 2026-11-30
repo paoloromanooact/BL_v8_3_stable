@@ -40,8 +40,8 @@ sys.path.insert(0, str(ROOT / "scripts"))
 # warm-up 300/1000); the manifest is regenerated when they are fixed.
 CONFIG_CV = dict(chains=4, warm=300, keep=1500, thin=6, particles=500, smc_reps=1, repeat_every=10, extra_reps=1,
                  checkpoints="240,320,400", budget_draws=400, stop_when_established=240)
-CONFIG_FULL = dict(chains=4, warm=300, keep=1500, thin=6)
-CONFIG_STATUS = "preparatory: particles and warm-up still open"
+CONFIG_FULL = dict(chains=4, warm=300, keep=3000, thin=6)      # fixed 30 Nov: q of MQ fails at 1500 (R-hat 1.011), passes at 3000
+CONFIG_STATUS = "preparatory: full-sample fit fixed (warm 300, keep 3000, thin 6); CV particles pending the 500-particle check"
 EXPECTED = dict(records=2485, cr_calendar=221, cells_with_records=394, singleton_cells=42, families=2149, families_singleton=1862,
                 families_replicated=287, records_in_replicated=623)
 CODE = ("python/sharpbl/bq_design.py", "python/sharpbl/bq_observed.py", "python/sharpbl/p2f_pilot.py", "python/sharpbl/run_p2.py", "python/sharpbl/bq_core.py", "python/sharpbl/bq_robust.py",
