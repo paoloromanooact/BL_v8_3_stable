@@ -1,6 +1,10 @@
-# BQ-HMI — confronto bayesiano della dipendenza del tilt dall'attività: BOZZA rev. 4
+# BQ-HMI — confronto bayesiano della dipendenza del tilt dall'attività: BOZZA rev. 5
 
-25 novembre 2026, Codex. **Non congelata; nessun fit reale o lettura di risultati bayesiani.**
+25 novembre 2026, Codex (rev. 4); **rev. 5 del 30 novembre 2026**, trascritta da Claude con il via dell'utente: punti A e
+decisioni B di `docs/BQ_HMI_FREEZE_CHECKLIST_20261130.md` (parere tecnico favorevole di Codex). Cambiano il §6ter
+(configurazione operativa, soglie vincolanti, prodotti, numerazione), il nuovo §6quater (disegno finanziato, semi,
+evidenze, BIC) e il §7 (estensioni delle catene). **Non congelata; nessun fit reale o lettura di risultati bayesiani.**
+Il congelamento segue le prove 500/1000 particelle e del riscaldamento e i controlli ancora aperti.
 Priorita operativa aggiornata dall'utente: BQ-HMI, poi BQ-M; C prosegue come preparazione di BT e i piloti SFT
 restano in chiusura. Nests in lista ma sospesi. Nessuna serie polare o analisi SINDy entra in questo lavoro.
 
@@ -201,8 +205,8 @@ ed ESS adeguati e regole fissate prima. Non riusare il posteriore tau=10 per tut
 
 Trascritta da Claude il 27 novembre dalla revisione Codex di f17d230 (§2) e dalle verifiche successive
 (`reviews/BQ_CV_REFERENCE_20261127/`, `BQ_CV_MASK_RECOUNT_20261127/`, `BQ_L3_TAIL_REFERENCE_20261127/`,
-`BQ_PAIRED_MCSE_REFERENCE_20261127/` nel repository MWO). Bozza: le soglie indicate come proposte vanno decise
-prima del codice operativo.
+`BQ_PAIRED_MCSE_REFERENCE_20261127/` nel repository MWO). Rev. 5: soglie e configurazione operativa fissate per i
+sintetici (voci 5, 7, 9, 11); particelle e riscaldamento per i fit HMI ancora aperti.
 
 1. **Maschere.** Le stesse del §6 per ogni modello confrontato (L1, L2, L3; M0, MQ; con e senza v), salvate con gli
    ID dei record per blocco e buffer. Verificate da Codex sul disegno T3 (2485 record, 10 blocchi, buffer 11 e 22)
@@ -228,13 +232,33 @@ prima del codice operativo.
 5. **Errore Monte Carlo e degenerazione.** Per blocco si riportano l'ESS dei pesi w_s ∝ Π_i p(γ_i | s), la quota del
    peso massimo, il MCSE del log score con medie a blocchi per catena (riferimento appaiato Codex, confini delle
    catene conservati) e la dispersione fra repliche indipendenti. Proposta, da decidere: ESS dei pesi ≥ 100 e MCSE del
-   log score ≤ 0,1 per blocco; altrimenti stato `score_not_established` per quel blocco, non un numero. Se lo
+   log score ≤ 0,1 per blocco; altrimenti stato `score_not_established` per quel blocco, non un numero. **Rev. 5:
+   soglie vincolanti** (usate come controllo nei sintetici del 27–30 novembre). Se lo
    stimatore diretto degenera su blocchi grandi, si usa una fattorizzazione sequenziale p(y_B | train) =
    Π_j p(y_j | train, y_<j) (per esempio importance resampling/SMC), scelta e verificata su casi piccoli **prima**
    della classifica reale, mai dopo.
 6. **Verifiche prima dell'uso:** L1 Monte Carlo contro il riferimento denso analitico; L2 contro la quadratura
    ridotta del riferimento Codex; L3 contro l'enumerazione congiunta su due record correlati; casi sintetici con una
    famiglia condivisa nella verifica e con stati AR(1) fortemente persistenti.
+7. **Prodotti e controlli (rev. 5).** Per ogni corsa (blocco, generatore o dati, likelihood, modello, variante):
+   - `META.json` (argomenti, semi, SHA dei sorgenti, stato, secondi di fit e di SMC, motivo dell'arresto);
+   - `DRAWS.csv` (per estrazione valutata: catena, iterazione, semi SMC, log-densità principale e di controllo, ricampionamenti);
+   - `CHECKPOINTS.csv` (punteggio, MCSE, ESS dei pesi a ogni checkpoint);
+   - `DECOMPOSITION.csv` (rumore SMC contro variabilità fra le ψ);
+   - `TRAINING.npz` (ψ salvate con catena e iterazione, stati ausiliari del training);
+   - le maschere con gli ID dei record (manifest con SHA verificati da un checkout nuovo; CSV in LF);
+   - in L3, T/S massimo.
+
+   Ogni corsa si riconta con un controllo indipendente (`check_run.py`):
+   - corrispondenza col manifest;
+   - provenienza (sorgenti invariati);
+   - punteggio, ESS dei pesi e MCSE ricalcolati dai contributi salvati, con i confini delle catene;
+   - repliche di controllo escluse dal punteggio principale;
+   - diagnostica del training.
+
+   L'ammissione di una likelihood al confronto esteso passa da un controllo per likelihood su entrambi i modelli
+   (`check_pilot_gate.py`). L'esportazione nel formato prototipo `BQ_SYNTHETIC_L1_POINTWISE_V1` resta disponibile per
+   il riconteggio esterno.
 8. **Esito delle prime misure (27 novembre, sintetici,** `reviews/BQ_CVPRED_20261127/`**).** Lo stimatore diretto
    (latenti estratti, densità condizionali per record) coincide con il valore analitico L1, con la seconda strada L2 e
    con l'enumerazione L3 su blocchi piccoli, ma degenera al crescere del blocco: ESS dei pesi 277/12/2,6/1,0 per blocchi
@@ -245,12 +269,15 @@ prima del codice operativo.
    ringiovanimento), da specificare, verificare contro i riferimenti e misurare nei costi prima del codice operativo.
    Filtri ESS ≥ 100 e MCSE ≤ 0,1 accolti da Codex come provvisori per le prove sintetiche; la loro stabilità va
    verificata con repliche.
-9. **Blocchi non stabiliti (proposta, da decidere).** Il confronto fra candidati usa solo i blocchi stabiliti per
+9. **Blocchi non stabiliti (rev. 5: regola confermata per il principale).** Il confronto fra candidati usa solo i blocchi stabiliti per
    **tutti** i candidati confrontati; un blocco `score_not_established` per un candidato è escluso per tutti, mai
    sostituito o ricalcolato con più estrazioni scelte guardando i punteggi. Si riportano numero, identità e
    numerosità dei blocchi esclusi. Con 8 o 9 blocchi stabiliti il confronto è **parziale**: lo si dichiara tale e si
    riporta la quota di record coperta. Sotto 8 su 10 il confronto predittivo è `comparison_not_established` e non si
-   presenta una classifica (soglia provvisoria accolta da Codex, da verificare sui sintetici).
+   presenta una classifica. **Rev. 5: regola confermata per il confronto principale sui dieci blocchi.** Si usa
+   l'intersezione dei blocchi stabiliti per M0 e MQ e si riporta quali blocchi mancano, perché e quanti record
+   rappresentano. Il confronto solo in avanti (§6) richiede una regola propria per i suoi quattro blocchi, da fissare
+   prima della sua corsa.
 10. **Schema sequenziale (via Codex al prototipo, 27 novembre).** A ψ fisso: stato gaussiano esatto dal posteriore del
    training su coefficienti, stati ai CR del blocco e famiglie condivise nel blocco; record in ordine (CR, indice). A
    ogni record si accumula il log della predittiva media con i pesi del prefisso **prima** del ricampionamento, poi
@@ -264,7 +291,7 @@ prima del codice operativo.
    *Aggiornamento 27 novembre:* schema accettato da Codex come base per la validazione sintetica a ψ fisso; in L2 la
    misura discreta è ora una griglia uniforme in log λ (200 punti, pesi del trapezio), perché i 64 nodi di
    Gauss–Laguerre sbagliavano il log-punteggio di 0,26 sul blocco di 395 record (`docs/BQ_SMC_DEVELOPMENT_20261127.md`).
-11. **Media sulle estrazioni di ψ in L2/L3 (decisione Codex, 27 novembre; numeri aperti).**
+11. **Media sulle estrazioni di ψ in L2/L3 (decisione Codex, 27 novembre; configurazione operativa nella rev. 5).**
    - *Punteggio.* Per ogni estrazione s di ψ (con il suo stato del training: λ del training in L2, tilt latenti del
      training in L3), R_s stime SMC indipendenti della densità del blocco p̂_s,r; la stima per estrazione è la media
      sulla scala della densità, p̂_s = (1/R_s) Σ_r p̂_s,r (log-mean-exp). Il punteggio del blocco è
@@ -282,12 +309,52 @@ prima del codice operativo.
      Il preventivo completo somma i costi dei singoli blocchi con i tempi **isolati** della configurazione scelta.
      Preventivo provvisorio (da aggiornare): `docs/BQ_SMC_DEVELOPMENT_20261127.md` §8, ordine di grandezza circa 190 h-core
      per M0/MQ × {senza v, v HN20} × {L2, L3} con 100 estrazioni e buffer 11.
-   - *Aperti:* numero definitivo di estrazioni di ψ, di particelle e di repliche SMC per estrazione; si fissano dopo il
-     confronto particelle/repliche (`reviews/BQ_SMC_PARTICLES_VS_REPS_20261127/`) e la prova che separa il rumore SMC
-     dalla variabilità fra le ψ.
-7. **Prodotti:** maschere con ID; per blocco, estrazione e catena il log Π_i p(γ_i | s); log-pesi, ESS, MCSE, stato
-   per blocco; T/S massimo per L3. Formato da allineare al prototipo di esportazione Codex
-   (`BQ_SYNTHETIC_L1_POINTWISE_V1`).
+   - *Configurazione operativa (rev. 5; valori dei sintetici del 27–30 novembre):*
+     - **Estrazioni ψ (L2):** tetto 400, checkpoint 240, 320, 400, arresto al primo checkpoint stabilito (ESS dei pesi
+       ≥ 100 e MCSE ≤ 0,1), tutto nella stessa corsa: fit e contributi già calcolati non si rifanno. Le estrazioni si
+       valutano per prefissi bilanciati delle catene (ordine round-robin), con gli indici salvati. Base: sul blocco 8 a
+       200 estrazioni l'ESS era 64–80 e il primo checkpoint valido per M0 e MQ è stato 320. Distribuire 200 o 240
+       estrazioni lungo le catene non bastava a portare entrambi i modelli a ESS ≥ 100.
+     - **SMC:** 1000 particelle, una stima per estrazione, griglia in log λ a 200 punti. Repliche di controllo: una
+       stima in più per un'estrazione ogni dieci di ciascuna catena (posizioni 0, 10, 20, …). **Le repliche di
+       controllo servono solo a stimare il rumore SMC e sono escluse dal punteggio principale.**
+     - **Training per blocco:** quattro catene, 300 iterazioni di riscaldamento, 1500 estrazioni dopo il
+       riscaldamento per catena, di cui 250 salvate con thinning 6. **I criteri del training (R̂ ≤ 1,01, ESS bulk e di
+       coda ≥ 400 per ogni coordinata di ψ) si applicano alle 250 estrazioni salvate per catena.**
+     - **Per i fit HMI** il numero di particelle e il riscaldamento si fissano dopo le prove 500 contro 1000
+       particelle (`scripts/bq_smc_particles_500.py`) e 300 contro 1000 iterazioni di riscaldamento
+       (`reviews/BQ_SID_WARMUP_20261130/run.sh`).
+   - *Costi misurati* (sostituiscono il riferimento di 150 s sopra): circa 70 s per valutazione SMC sul blocco da
+     395 record, sia in L2 sia in L3; fit circa 6 min; L2 a 400 estrazioni sul blocco 8 circa 8,5 h di SMC per
+     modello; blocco 5 (22 record) circa 7 min per corsa, stabilito a 240. Il preventivo provvisorio di circa
+     190 h-core è superato; il budget in ore si fissa nel §6quater.
+   - *Regola delle decisioni automatiche:* estensioni, ammissioni e arresti dipendono solo da validità tecnica,
+     precisione e tempo, mai da quale modello ha il punteggio migliore.
+
+## 6quater. Disegno finanziato, semi ed evidenze (rev. 5, decisioni del 30 novembre)
+
+1. **Confronto principale.** M0 contro MQ, L2, senza v, buffer 11, β ~ N(0,10²) in MQ, sui dieci blocchi del §6:
+   20 corse, finanziate per prime. Il tetto in ore per blocco e modello si calcola con i tempi in isolamento, fit e
+   repliche di controllo inclusi. **Il budget complessivo resta aperto** e si fissa dopo i costi effettivi dei blocchi
+   5 e 6 e la prova 500/1000 particelle.
+2. **Sensibilità, in quest'ordine, ciascuna con un budget proprio:**
+   - L2 con v HN20, prima delle altre, perché una variazione temporale di Joy può confondersi con β;
+   - buffer 22;
+   - confronto solo in avanti;
+   - L3 resta una sensibilità predefinita, da finanziare dopo una prova sintetica dedicata.
+
+   Ogni analisi rimasta fuori budget si riporta come «non eseguita». Finché manca la sensibilità a v, la conclusione
+   resta circoscritta al confronto senza v. Le altre sensibilità del §2 e del §4 (senza b, S8, prior di β diverse,
+   v HN5) seguono la stessa regola.
+3. **Semi dei fit HMI:** zona riservata 36_414_000–36_419_999 (`docs/SEED_REGISTRY.md`). Prima del congelamento, il
+   manifest dei semi verifica l'assegnazione per fit, catena, estrazione e replica SMC, con i riusi intenzionali
+   dichiarati. La proposta precedente (36_500_000 + 1000·catena) è sostituita: quella zona è dello studio S-ID.
+4. **Evidenze.**
+   - Bridge e Savage-Dickey in L1 sono un controllo secondario. Va reso esplicito che sulla verifica sintetica (30
+     repliche, `reviews/BQ_BRIDGE_PAIRED_20261127/`) la dispersione osservata della differenza (0,062–0,064) supera
+     di circa il 15–20% l'MCSE appaiato previsto (0,054).
+   - Le evidenze L2 e L3 sono fuori dai requisiti del confronto principale.
+5. **BIC:** non stabilito finché manca la giustificazione della penalità (§6bis).
 
 ## 6bis. BIC: controllo secondario, con condizioni di applicabilita
 
@@ -390,8 +457,11 @@ prior multiple e likelihood diverse possono richiedere molto di piu. Benchmark p
 
 Proposta di campionatore: slice per coordinate trasformate, larghezze adattate solo nel warm-up, con stepping-out
 /shrinkage verificato e Jacobiani. Numero di passi/espansioni, gestione dei fallimenti e composizione per
-coefficienti/effetti da fissare con il codice. Proposta di estensione: lunghezza base e raddoppi fino a 4 volte
-la base, poi stato tecnico, non nuove prior o modelli; base e semi da congelare prima dei dati. L2/L3 richiedono
+coefficienti/effetti da fissare con il codice. **Estensioni (rev. 5):** per ora, se il training non supera la
+diagnostica, la corsa termina con uno stato di fallimento tecnico, senza estensioni. Un'eventuale estensione (per
+esempio raddoppi fino a 4 volte la base) va implementata e provata sui sintetici prima dell'uso, con limite
+prefissato e attivazione basata sulla sola diagnostica, mai su nuove prior o modelli. Base e semi da congelare prima
+dei dati. L2/L3 richiedono
 i kernel corretti sopra, non un generico "Gibbs gaussiano".
 Bridge sampling opzionale: controllo su integrali gaussiani noti, quadratura ridotta e Savage-Dickey con
 errori numerici; separare campioni usati per costruire la proposta e per stimare l'integrale. Se i controlli
