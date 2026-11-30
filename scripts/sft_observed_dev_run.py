@@ -6,8 +6,12 @@ admits only the HARPs with set == "development" and refuses any other HARPNUM. I
 code (scripts/sft_observed_sample.py, sft_observed_pilot.py): it imports run_pair and its helpers.
 
 Per development pair:
-1. main: sft_observed_pilot.run_pair with the 2 x 2 transport grid, rotation and persistence, kinds raw, p1_source and
-   balanced, boundary test (extra_checks) - unchanged code;
+1. main: pair_main, derived from sft_observed_pilot.run_pair (that file stays unchanged: it is in the freeze receipt),
+   2 x 2 transport grid, rotation and persistence, kinds raw, p1_source and balanced. Corrections of the review of
+   30 Nov: p1_source is compared with the COMPLETE observed field at t1 (§3), the P1-masked t1 is recorded (weak-field
+   contribution measured); boundary test (§5) for every kind with the maximum-margin transport (eta 466.8, D_u 0.041),
+   residuals of all observables and L2 on the §5 scales (criterion 1e-6), border-band flux at t0 and t1, flux carried
+   outside the box;
 2. convergence (§5; Codex 30 Nov: all three kinds, reference transport only): grid 0.06 deg against 0.03 deg with the
    time step halved (dt of the 0.03 deg box from the scheme's own limits, then halved); same pixels, same domain C (the
    0.03 deg grid shares the edges of the 0.06 deg grid; C is refined 2 x 2). Scales of §5: D with
@@ -18,10 +22,12 @@ Per development pair:
    phibar0 and the flux scale on C (where the observables are measured); a NaN observable (one polarity) is not
    evaluable, not a failure.
 3. the 0.06 deg reference-transport measures of step 2 must equal those of step 1 (same box, same field): checked.
-Each pair is saved atomically (PAIRS/<HARPNUM>.json) with the hash of the configuration; a rerun skips the pairs already
-saved with the same configuration and refuses a saved pair with another one (resume across night windows).
+Each pair runs in its own process and is saved atomically (PAIRS/<HARPNUM>.json) with the configuration hash, the
+receipt and sample identity and the SHA of its six input files; a rerun reuses a saved pair only if all of them match,
+and refuses it otherwise (resume across night windows).
 --deadline: a pair starts only if its estimated cost (work = cells x gap, rate measured on the completed pairs, or the
---rate of the cost pilot) ends before the deadline. --workers: pairs in parallel processes (one numeric thread each).
+--rate of the cost pilot) ends before the deadline; a pair still running at the deadline is stopped and redone later.
+--workers: pairs in parallel (one numeric thread each); --mem-gb: memory budget on the estimated peak RSS.
 At the end: MAIN.csv, CONVERGENCE.csv, TIMING.csv, META.json (complete or partial).
 
 --cost-pilot reads only SAMPLE.csv and FOOTPRINTS.csv (no map): times a fixed number of steps of every box type on the
@@ -42,7 +48,6 @@ import resource
 import sys
 import tempfile
 import time
-from concurrent.futures import ProcessPoolExecutor, FIRST_COMPLETED, wait
 from datetime import datetime
 from pathlib import Path
 
@@ -64,6 +69,8 @@ FITS = ROOT / "data/sharp/fits"
 KINDS = ("raw", "p1_source", "balanced")
 FINE, TOL = 0.03, 1e-3
 EXPECTED_DEV = 24
+BOUNDARY = dict(eta_km2s=P.ETA_MAX, du_kms=P.DU_MAX, p=P.P)    # transport of the maximum margin (§3, §5)
+BOUNDARY_TOL = 1e-6
 MB_PER_FINE_CELL, MB_BASE = 2.7e-3, 400.0      # peak RSS of the cost pilot: 7758 MB for 2.89 M cells at 0.03 deg
 CODE = ("scripts/sft_observed_dev_run.py", "scripts/sft_observed_pilot.py", "python/sharpbl/sft_local.py", "python/sharpbl/sft_core.py",
         "python/sharpbl/geometry.py", "python/sharpbl/measure.py")
@@ -76,7 +83,7 @@ def sha(p):
 
 
 def config(transports, kinds, conv_kinds):
-    c = dict(step=P.STEP, fine=FINE, tol=TOL, transports=sorted(transports), kinds=list(kinds), conv_kinds=list(conv_kinds),
+    c = dict(step=P.STEP, fine=FINE, tol=TOL, boundary=BOUNDARY, boundary_tol=BOUNDARY_TOL, transports=sorted(transports), kinds=list(kinds), conv_kinds=list(conv_kinds),
              reference=C.REFERENCE, code={rel: sha(ROOT / rel) for rel in CODE})
     return c, hashlib.sha256(json.dumps(c, sort_keys=True).encode()).hexdigest()
 
@@ -205,33 +212,164 @@ def convergence(row, read, kind):
     return rec
 
 
+# ---------------------------------------------------------------- one pair (derived from run_pair; Codex review 30 Nov)
+
+def boundary(rot_box, la0, lo0, F0, B0, Cm, m0, gap_s, m_lat, m_lon, lat_rng, lon_rng):
+    """§5 boundary test, separate from the convergence: the simulation box widened by m_phi and m_lat (whole cells, same
+    grid) with the transport of the maximum margin; observables on C compared on the scales of §5 (criterion 1e-6); the
+    unsigned flux in the border band of the box (cells within one margin of its edge) at t0 and t1 and the flux that the
+    wide run carries outside the box are recorded (relative to the unsigned initial flux on C)."""
+    ky, kx = int(math.ceil(m_lat / P.STEP)), int(math.ceil(m_lon / P.STEP))
+    wide = L.LocalBox((rot_box.lat_e[0] - ky * P.STEP, rot_box.lat_e[-1] + ky * P.STEP),
+                      (rot_box.lon_e[0] - kx * P.STEP, rot_box.lon_e[-1] + kx * P.STEP), P.STEP, **BOUNDARY)
+    narrow = L.LocalBox(lat_rng, lon_rng, P.STEP, **BOUNDARY)
+    if (wide.ny, wide.nx) != (rot_box.ny + 2 * ky, rot_box.nx + 2 * kx):
+        return dict(boundary_status="grid_misaligned")
+    narrow.dt = wide.dt = min(narrow.dt, wide.dt)          # same time step: isolate the boundary effect
+    Bw, _ = wide.deposit(la0, lo0, F0)
+    if Bw is None:
+        return dict(boundary_status="deposition_out_of_range")
+    Bw = wide.evolve(Bw, gap_s)
+    Bn = narrow.evolve(B0, gap_s)
+    sub = Bw[ky:ky + rot_box.ny, kx:kx + rot_box.nx]
+    mw, mr = rot_box.measures(sub, Cm), rot_box.measures(Bn, Cm)
+    res, sc = residuals(mr, mw, m0, Bn, sub, rot_box, Cm, B0)
+    ev = {k: v for k, v in res.items() if np.isfinite(v)}
+    band = np.ones((rot_box.ny, rot_box.nx), bool)
+    band[ky:rot_box.ny - ky, kx:rot_box.nx - kx] = False
+    fs = sc["flux_scale"]
+    absflux = lambda B, A, m: float(np.abs(B[m] * A[m]).sum())          # noqa: E731
+    return dict(boundary_status="ok", boundary_eta=BOUNDARY["eta_km2s"], boundary_du=BOUNDARY["du_kms"], boundary_dt=narrow.dt,
+                **{f"boundary_res_{k}": v for k, v in res.items()}, boundary_worst=max(ev, key=ev.get) if ev else "",
+                boundary_worst_value=max(ev.values()) if ev else np.nan, boundary_passes=bool(ev) and all(v <= BOUNDARY_TOL for v in ev.values()),
+                band_flux_t0_rel=absflux(B0, rot_box.A, band) / fs if fs > 0 else np.nan,
+                band_flux_t1_rel=absflux(Bn, rot_box.A, band) / fs if fs > 0 else np.nan,
+                wide_flux_outside_box_rel=(float(np.abs(Bw * wide.A).sum()) - float(np.abs(sub * rot_box.A).sum())) / fs if fs > 0 else np.nan)
+
+
+def pair_main(row, read, transports, kinds):
+    """run_pair of sft_observed_pilot (kept unchanged there: its file is in the freeze receipt) with the corrections of
+    the review of 30 Nov: (1) p1_source compares the model from the P1 pixels at t0 with the COMPLETE observed field at
+    t1 (§3); the P1-masked field at t1 is recorded as obsP1_* so the weak-field contribution is measured, not called a
+    transport error; raw and balanced unchanged (t1 prepared with the same operator); (2) boundary test for every kind,
+    on the §5 scales, with the border-band flux."""
+    br0, bm0, h0 = read(row["HARPNUM"], row["T_REC_p"])
+    br1, bm1, h1 = read(row["HARPNUM"], row["T_REC_c"])
+    gap_s = (P.t_obs(h1) - P.t_obs(h0)).total_seconds()
+    branch = float(h0["CRVAL1"])
+    out = []
+    lon0, lat0 = P.geo.lonlat_maps(h0, br0.shape)
+    lon0 = (lon0 - branch + 180.0) % 360.0 - 180.0 + branch
+    m_lat, m_lon = P.margins(gap_s / C.DAY, (np.nanmin(lat0), np.nanmax(lat0)))
+    lat_rng = (max(-89.0, np.nanmin(lat0) - 2 * m_lat), min(89.0, np.nanmax(lat0) + 2 * m_lat))
+    lon_rng = (np.nanmin(lon0) - 2 * m_lon, np.nanmax(lon0) + 2 * m_lon)
+    rot_box = L.LocalBox(lat_rng, lon_rng, P.STEP, meridional=False, diffusion=False)
+    base = dict(HARPNUM=row["HARPNUM"], gap_s=gap_s, m_lat=m_lat, m_lon=m_lon)
+
+    def keep_in(la, lo):
+        s = np.sin(np.radians(la))
+        return (s >= np.sin(np.radians(rot_box.lat[0]))) & (s <= np.sin(np.radians(rot_box.lat[-1]))) & (lo >= rot_box.lon[0]) & (lo <= rot_box.lon[-1])
+
+    for kind in kinds:
+        obs_kind = "raw" if kind == "p1_source" else kind                 # §3: p1_source against the complete field at t1
+        try:
+            la0, lo0, F0, LAT0, LON0, fin0 = P.pixels(br0, bm0, h0, branch, kind)
+            la1, lo1, F1, LAT1, LON1, fin1 = P.pixels(br1, bm1, h1, branch, obs_kind)
+        except P.BalanceUnavailable:
+            out.append(dict(base, kind=kind, status="balance_unavailable"))
+            continue
+        P0, P1 = P.coverage(rot_box, LAT0[fin0], LON0[fin0]), P.coverage(rot_box, LAT1[fin1], LON1[fin1])
+        Cm, area = P.domain(rot_box, P0, P1, m_lat, m_lon)
+        rec = dict(base, kind=kind, obs_kind=obs_kind, area_C=area)
+        if area < P.AREA_MIN:
+            out.append(dict(rec, status="not_evaluable"))
+            continue
+        B0, n0 = rot_box.deposit(la0, lo0, F0)
+        keep = keep_in(la1, lo1)
+        B1, n1 = rot_box.deposit(la1[keep], lo1[keep], F1[keep])
+        if B0 is None or B1 is None:
+            out.append(dict(rec, status="deposition_out_of_range"))
+            continue
+        mobs = rot_box.measures(B1, Cm)
+        m0 = rot_box.measures(B0, Cm)
+        models = {"persistence": B0, "rotation": rot_box.evolve(B0, gap_s)}
+        for tn, par in transports.items():
+            bx = L.LocalBox(lat_rng, lon_rng, P.STEP, **par)
+            models[tn] = bx.evolve(B0, gap_s)
+        cut = rot_box.measures(B1, Cm, threshold=100.0)
+        rec.update(status="ok", t1_pixels_outside_box=int((~keep).sum()), C_cells=int(Cm.sum()), C_flux_initial_out=float(np.abs(B0[~Cm] * rot_box.A[~Cm]).sum()),
+                   **{f"obs_{k}": mobs[k] for k in P.OBS}, obs_L2=float(np.sqrt((B1[Cm] ** 2 * rot_box.A[Cm]).sum())),
+                   **{f"obs100_{k}": cut[k] for k in P.OBS}, **{f"init_{k}": m0[k] for k in P.OBS})
+        if kind == "p1_source":
+            la1m, lo1m, F1m, _, _, _ = P.pixels(br1, bm1, h1, branch, "p1_source")
+            km = keep_in(la1m, lo1m)
+            B1m, _ = rot_box.deposit(la1m[km], lo1m[km], F1m[km])
+            if B1m is not None:
+                mm1 = rot_box.measures(B1m, Cm)
+                rec.update({f"obsP1_{k}": mm1[k] for k in P.OBS})
+                rec["weak_field_D_g"] = mobs["D_g"] - mm1["D_g"]
+                rec["weak_field_unsigned_rel"] = float((np.abs(B1[Cm] * rot_box.A[Cm]).sum() - np.abs(B1m[Cm] * rot_box.A[Cm]).sum())
+                                                       / max(np.abs(B1[Cm] * rot_box.A[Cm]).sum(), 1e-300))
+        for name, B in models.items():
+            mm = rot_box.measures(B, Cm)
+            e = P.errors(mobs, mm)
+            rec.update({f"{name}_{k}": mm[k] for k in P.OBS})
+            rec.update({f"err_{name}_{k}": e[k] for k in P.OBS})
+            rec[f"{name}_L2"] = float(np.sqrt((B[Cm] ** 2 * rot_box.A[Cm]).sum()))
+            rec[f"err_{name}_L2"] = float(np.sqrt(((B1 - B)[Cm] ** 2 * rot_box.A[Cm]).sum()))
+            x, y, w = B1[Cm], B[Cm], rot_box.A[Cm]
+            vx, vy = np.average((x - np.average(x, weights=w)) ** 2, weights=w), np.average((y - np.average(y, weights=w)) ** 2, weights=w)
+            rec[f"corr_{name}"] = float(np.average((x - np.average(x, weights=w)) * (y - np.average(y, weights=w)), weights=w) / math.sqrt(vx * vy)) if vx > 0 and vy > 0 else np.nan
+        if kind == "raw":
+            bsel = P.measure.base_mask(br0, bm0, 33, P.measure.MAX_ABS_BR_G) & fin0
+            am = P.advected_mask(rot_box, P.coverage(rot_box, LAT0[bsel], LON0[bsel]), gap_s)
+            rec["obs_flux_outside_advected"] = float(np.abs(B1[Cm & ~am] * rot_box.A[Cm & ~am]).sum())
+            rec["obs_flux_on_C"] = float(np.abs(B1[Cm] * rot_box.A[Cm]).sum())
+            p0, p1 = P.measure.measure_v84(br0, bm0, h0), P.measure.measure_v84(br1, bm1, h1)
+            rec.update(p1_D_t0=p0["d_axial_g"], p1_D_t1=p1["d_axial_g"], p1_phi_t0=p0["phi_mx"], p1_phi_t1=p1["phi_mx"])
+        rec.update(boundary(rot_box, la0, lo0, F0, B0, Cm, m0, gap_s, m_lat, m_lon, lat_rng, lon_rng))
+        out.append(rec)
+    return out
+
+
 # ---------------------------------------------------------------- one pair, saved atomically
 
-def pair_job(row, base, out_dir, cfg_hash, transports, kinds, conv_kinds):
+def pair_inputs(row, base):
+    """SHA-256 of the six input files of a pair (Br, bitmap, keys.json at t0 and t1): read as bytes, not as maps."""
+    out = {}
+    for t in (row["T_REC_p"], row["T_REC_c"]):
+        folder, stem = record_dir(Path(base), t), file_stem(int(row["HARPNUM"]), t)
+        for ext in ("Br.fits", "bitmap.fits", "keys.json"):
+            p = folder / f"{stem}.{ext}"
+            out[p.name] = sha(p)
+    return out
+
+
+def pair_job(row, base, out_dir, cfg_hash, transports, kinds, conv_kinds, ident, inputs):
     os.environ.setdefault("OMP_NUM_THREADS", "1")
     read = cached_reader(base)
     t0 = time.time()
-    main = P.run_pair(row, read, transports=transports, kinds=kinds, extra_checks=True)
+    main = pair_main(row, read, transports, kinds)
     t_main = time.time() - t0
     conv, t_conv = [], {}
     for kind in conv_kinds:
         t = time.time()
         conv.append(convergence(row, read, kind))
         t_conv[kind] = time.time() - t
-    # step 3: the 0.06 deg reference measures of the convergence equal those of run_pair (same box, same field)
+    # the 0.06 deg reference measures of the convergence equal those of the main run (same box, same field)
     for c in conv:
         m = next((r for r in main if r["kind"] == c["kind"]), None)
         if c.get("status") == "ok" and m is not None and m.get("status") == "ok":
             ks = [k for k in P.OBS if np.isfinite(c[f"coarse_{k}"])]
             c["same_as_main"] = bool(all(abs(c[f"coarse_{k}"] - m[f"{P.REF}_{k}"]) <= 1e-9 * max(1.0, abs(m[f"{P.REF}_{k}"])) for k in ks))
-    rec = dict(HARPNUM=int(row["HARPNUM"]), config_sha256=cfg_hash, main=main, convergence=conv,
+    rec = dict(HARPNUM=int(row["HARPNUM"]), T_REC_p=row["T_REC_p"], T_REC_c=row["T_REC_c"], config_sha256=cfg_hash, ident=ident, inputs=inputs,
+               main=main, convergence=conv,
                timing=dict(seconds_main=t_main, seconds_convergence=t_conv, seconds_total=time.time() - t0,
                            max_rss_mb=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024.0),
                finished=datetime.now().isoformat(timespec="seconds"))
     tmp = Path(out_dir) / "PAIRS" / f".{int(row['HARPNUM'])}.json.tmp"
     tmp.write_text(json.dumps(rec, default=float) + "\n")
     os.replace(tmp, Path(out_dir) / "PAIRS" / f"{int(row['HARPNUM'])}.json")
-    return rec
 
 
 def assemble(out, dev, cfg, cfg_hash, extra_meta):
@@ -248,11 +386,13 @@ def assemble(out, dev, cfg, cfg_hash, extra_meta):
         pd.DataFrame(rows).to_csv(out / name, index=False, lineterminator="\n")
         prods[name] = sha(out / name)
     missing = sorted(set(int(h) for h in dev.HARPNUM) - set(done))
-    conv = pd.DataFrame(rows_c)
+    conv, mainr = pd.DataFrame(rows_c), pd.DataFrame(rows_m)
     meta = dict(status="complete" if not missing else "partial", pairs_done=len(done), pairs_missing=missing, config=cfg,
                 config_sha256=cfg_hash, products_sha256=prods, pairs_sha256={str(h): sha(out / "PAIRS" / f"{h}.json") for h in sorted(done)},
                 convergence_ok=int((conv.get("status") == "ok").sum()) if len(conv) else 0,
                 convergence_passes=int(conv.get("passes", pd.Series(dtype=bool)).fillna(False).astype(bool).sum()) if len(conv) else 0,
+                boundary_ok=int((mainr.get("boundary_status") == "ok").sum()) if len(mainr) else 0,
+                boundary_passes=int(mainr.get("boundary_passes", pd.Series(dtype=bool)).fillna(False).astype(bool).sum()) if len(mainr) else 0,
                 **extra_meta)
     tmp = out / ".META.json.tmp"
     tmp.write_text(json.dumps(meta, indent=2, default=float) + "\n")
@@ -265,21 +405,32 @@ def est_mb(cells):
 
 
 def run_pairs(dev, base, out, transports, kinds, conv_kinds, workers=1, deadline=None, rate=None, units=None, extra_meta=None, only=None,
-              mem_mb=None):
+              mem_mb=None, poll_s=2.0):
+    """Pairs in separate processes. Resume: a saved pair is reused only with the same configuration, the same frozen
+    sample and receipt (ident) and the same input files (SHA of Br, bitmap and keys.json at t0 and t1); otherwise refused.
+    Deadline: a pair starts only if its estimated cost ends before it, and a pair still running AT the deadline is
+    stopped (process terminated, nothing saved for it: it is redone in the next window)."""
     out = Path(out)
     (out / "PAIRS").mkdir(parents=True, exist_ok=True)
     cfg, cfg_hash = config(transports, kinds, conv_kinds)
+    ident = dict(extra_meta or {})
     devset = set(int(h) for h in dev.HARPNUM)
     if only is not None:
         bad = sorted(set(only) - devset)
         if bad:
             raise PermissionError(f"refused: HARPNUM not in the development set: {bad}")
+    rows = {int(r.HARPNUM): r for _, r in dev.iterrows()}
     done = {}
     for p in (out / "PAIRS").glob("*.json"):
         r = json.loads(p.read_text())
+        h = int(p.stem)
         if r["config_sha256"] != cfg_hash:
             raise PermissionError(f"refused: saved pair {p.name} has another configuration")
-        done[int(p.stem)] = r
+        if h not in rows or r.get("ident") != ident or (r["T_REC_p"], r["T_REC_c"]) != (rows[h]["T_REC_p"], rows[h]["T_REC_c"]):
+            raise PermissionError(f"refused: saved pair {p.name} is not from this sample, receipt or record pair")
+        if r.get("inputs") != pair_inputs(rows[h], base):
+            raise PermissionError(f"refused: input files of saved pair {p.name} changed")
+        done[h] = r
     todo = [r for _, r in dev.iterrows() if int(r.HARPNUM) not in done and (only is None or int(r.HARPNUM) in only)]
     if units:
         todo.sort(key=lambda r: -units[int(r.HARPNUM)]["work"])          # largest first
@@ -298,31 +449,51 @@ def run_pairs(dev, base, out, transports, kinds, conv_kinds, workers=1, deadline
             return True
         return time.time() + 1.1 * cur_rate() * units[int(r.HARPNUM)]["work"] <= deadline
 
+    import multiprocessing as mp
+    ctx = mp.get_context("fork")
     note(f"start: {len(done)} saved, {len(todo)} to do, workers {workers}")
-    with ProcessPoolExecutor(max_workers=workers) as ex:
-        running = {}
-        while todo or running:
-            while todo and len(running) < workers:
-                # memory budget: the largest pair that fits next to the running ones (estimated peak RSS of the 0.03 deg box)
-                used = sum(est_mb(units[h]["cells"]) for h in running.values()) if units and mem_mb else 0.0
-                fit = [r for r in todo if not (units and mem_mb) or used + est_mb(units[int(r.HARPNUM)]["cells"]) <= mem_mb or not running]
-                if not fit:
-                    break
-                r = fit[0]
-                todo = [x for x in todo if int(x.HARPNUM) != int(r.HARPNUM)]
-                if not admissible(r):
-                    note(f"skip_time {int(r.HARPNUM)}")
-                    continue
-                running[ex.submit(pair_job, r.to_dict(), base, out, cfg_hash, transports, kinds, conv_kinds)] = int(r.HARPNUM)
-                note(f"started {int(r.HARPNUM)} running {sorted(running.values())}")
-            if not running:
+    running = {}
+    while todo or running:
+        while todo and len(running) < workers and (deadline is None or time.time() < deadline):
+            used = sum(est_mb(units[h]["cells"]) for h in running) if units and mem_mb else 0.0
+            fit = [r for r in todo if not (units and mem_mb) or used + est_mb(units[int(r.HARPNUM)]["cells"]) <= mem_mb or not running]
+            if not fit:
                 break
-            fin, _ = wait(running, return_when=FIRST_COMPLETED)
-            for f in fin:
-                h = running.pop(f)
-                rec = f.result()
+            r = fit[0]
+            todo = [x for x in todo if int(x.HARPNUM) != int(r.HARPNUM)]
+            if not admissible(r):
+                note(f"skip_time {int(r.HARPNUM)}")
+                continue
+            h = int(r.HARPNUM)
+            pr = ctx.Process(target=pair_job, args=(r.to_dict(), base, out, cfg_hash, transports, kinds, conv_kinds, ident, pair_inputs(r, base)))
+            pr.start()
+            running[h] = pr
+            note(f"started {h} running {sorted(running)}")
+        if not running:
+            if todo and deadline is not None and time.time() >= deadline:
+                note(f"deadline: {len(todo)} pairs not started")
+            break
+        time.sleep(poll_s)
+        for h, pr in list(running.items()):
+            if deadline is not None and time.time() >= deadline and pr.is_alive():
+                pr.terminate()
+                pr.join()
+                note(f"killed_deadline {h} (nothing saved; redone in the next window)")
+                del running[h]
+                continue
+            if not pr.is_alive():
+                pr.join()
+                del running[h]
+                f = out / "PAIRS" / f"{h}.json"
+                if pr.exitcode != 0 or not f.exists():
+                    note(f"failed {h} exit {pr.exitcode}")
+                    continue
+                rec = json.loads(f.read_text())
                 done[h] = rec
                 note(f"done {h} {rec['timing']['seconds_total']:.0f} s, rss {rec['timing']['max_rss_mb']:.0f} MB")
+        if deadline is not None and time.time() >= deadline and todo and not running:
+            note(f"deadline: {len(todo)} pairs not started")
+            break
     return assemble(out, dev, cfg, cfg_hash, extra_meta or {})
 
 
@@ -359,6 +530,12 @@ def cost_pilot(out, steps=8):
             print(json.dumps(per_step[(h, name)]), flush=True)
     T = pd.DataFrame(per_step.values())
     T.to_csv(out / "STEP_TIMES.csv", index=False, lineterminator="\n")
+    return estimate(T, U, out)
+
+
+def estimate(T, U, out, suffix=""):
+    """Per-pair cost from the timed steps: main = 3 kinds x (rotation + 4 transports) + boundary test for every kind
+    (narrow + wide ~1.3 x, maximum-margin transport, cost of a reference step); convergence per kind = 0.06 + 0.03 deg."""
     # per cell-step cost per box type (median of the probes), then every pair
     k = {b: float(np.median([(r.step_s / r.cells) for r in T[T.box == b].itertuples()])) for b in ("rotation", "ref", "fine")}
     rows = []
@@ -368,17 +545,17 @@ def cost_pilot(out, steps=8):
         st["fine"] = math.ceil(u["gap"] / float(T[T.box == "fine"].dt.median()))
         evo_rot, evo_ref = k["rotation"] * cells * st["rotation"], k["ref"] * cells * st["ref"]
         evo_fine = k["fine"] * 4 * cells * st["fine"]
-        main = 3 * (evo_rot + 4 * evo_ref) + 2 * 1.3 * evo_ref
+        main = 3 * (evo_rot + 4 * evo_ref) + 3 * 2.3 * evo_ref
         conv_kind = evo_ref + evo_fine
         rows.append(dict(HARPNUM=h, cells=cells, gap_d=u["gap"] / C.DAY, work=u["work"], est_main_s=main, est_conv_per_kind_s=conv_kind,
                          est_total_s=main + 3 * conv_kind))
     E = pd.DataFrame(rows).sort_values("work")
-    E.to_csv(out / "COST_PILOT.csv", index=False, lineterminator="\n")
+    E.to_csv(out / f"COST_PILOT{suffix}.csv", index=False, lineterminator="\n")
     summ = dict(pairs=len(E), total_hours_one_process=float(E.est_total_s.sum() / 3600), main_hours=float(E.est_main_s.sum() / 3600),
                 convergence_hours=float(3 * E.est_conv_per_kind_s.sum() / 3600), largest_pair_hours=float(E.est_total_s.max() / 3600),
                 rate_s_per_work=float((E.est_total_s / E.work).median()), max_rss_mb=float(T.max_rss_mb.max()),
                 note="estimate from timed steps on synthetic fields over the development domains; no map read")
-    (out / "SUMMARY.json").write_text(json.dumps(summ, indent=2) + "\n")
+    (out / f"SUMMARY{suffix}.json").write_text(json.dumps(summ, indent=2) + "\n")
     print(json.dumps(summ))
     return 0
 
@@ -431,24 +608,41 @@ def selftest():
         base = Path(td) / "fits"
         out = Path(td) / "OUT"
         t = time.time()
-        meta = run_pairs(dev, base, out, small, ("raw", "balanced"), ("raw", "balanced"), workers=2)
+        K3, K2 = ("raw", "p1_source", "balanced"), ("raw", "balanced")
+        meta = run_pairs(dev, base, out, small, K3, K2, workers=2)
         el = time.time() - t
         Cv = pd.read_csv(out / "CONVERGENCE.csv")
         M = pd.read_csv(out / "MAIN.csv")
         ok("run: both synthetic pairs saved, tables and META written (complete)", meta["status"] == "complete" and meta["pairs_done"] == 2
-           and len(M) == 4 and len(Cv) == 4, f"{el:.0f} s")
+           and len(M) == 6 and len(Cv) == 4, f"{el:.0f} s")
+        ok_m = M[M.status == "ok"].set_index(["HARPNUM", "kind"])
+        same_obs = all(abs(ok_m.loc[(h, "p1_source"), f"obs_{k}"] - ok_m.loc[(h, "raw"), f"obs_{k}"]) <= 1e-12 * max(1.0, abs(ok_m.loc[(h, "raw"), f"obs_{k}"]))
+                       for h in (11, 12) for k in ("D_g", "phi_pos", "phi_neg", "lat_mean") )
+        ok("p1_source (§3): model from the P1 pixels at t0 against the COMPLETE observed field at t1 (= the raw observation); "
+           "P1-masked t1 recorded and the weak-field contribution measured",
+           same_obs and (ok_m.xs("p1_source", level="kind").obs_kind == "raw").all() and ok_m.xs("p1_source", level="kind").obsP1_D_g.notna().all()
+           and (ok_m.xs("p1_source", level="kind").weak_field_unsigned_rel > 0).all(),
+           f"weak-field share of |flux| on C: {ok_m.xs('p1_source', level='kind').weak_field_unsigned_rel.round(4).tolist()}")
+        rb = [c for c in M.columns if c.startswith("boundary_res_")]
+        okb = M[M.status == "ok"]
+        ok("boundary test (§5) for every kind with the maximum-margin transport: residuals of all observables and L2 on the §5 scales, "
+           "border-band flux at t0 and t1 and flux carried outside the box recorded",
+           (okb.boundary_status == "ok").all() and len(rb) == 12 and np.isfinite(okb[rb].to_numpy()).all()
+           and okb[["band_flux_t0_rel", "band_flux_t1_rel", "wide_flux_outside_box_rel"]].notna().all().all()
+           and (okb.boundary_passes == (okb[rb].max(axis=1) <= BOUNDARY_TOL)).all(),
+           f"worst {okb.boundary_worst_value.max():.1e} ({okb.loc[okb.boundary_worst_value.idxmax(), 'boundary_worst']}); band t1 max {okb.band_flux_t1_rel.max():.1e}")
         okc = Cv[Cv.status == "ok"]
         ok("convergence: 0.03 deg grid aligned with 0.06 deg (2 x 2), C refined with the same area, conservative aggregation",
            len(okc) == 4 and (okc.area_C_fine_rel.abs() < 1e-12).all() and (okc.flux_aggregation_rel < 1e-12).all() and (okc.dt_fine < okc.dt_coarse).all(),
            f"dt {okc.dt_coarse.iloc[0]:.0f} -> {okc.dt_fine.iloc[0]:.0f} s")
-        ok("convergence: 0.06 deg reference measures equal those of run_pair (same box, same field)", okc.same_as_main.astype(bool).all())
+        ok("convergence: 0.06 deg reference measures equal those of the main run (same box, same field)", okc.same_as_main.astype(bool).all())
         rc = [c for c in Cv.columns if c.startswith("res_")]
         ok("convergence: residuals recorded (finite) for D, fluxes, centroids, tilt, L2 with their scales; pass/fail is an outcome, "
            "recorded and not required here", {"res_D_g", "res_phi_pos", "res_tilt_deg", "res_L2", "D_scale", "flux_scale", "L2_initial"} <= set(Cv.columns)
            and np.isfinite(okc[rc].to_numpy()).all() and (okc.passes == (okc[rc].max(axis=1) <= TOL)).all(),
            "; ".join(f"{r.HARPNUM}/{r.kind}: " + ", ".join(f"{c[4:]} {r[c]:.1e}" for c in rc) for _, r in okc.iterrows()))
         stamp = {p.name: p.stat().st_mtime_ns for p in (out / "PAIRS").glob("*.json")}
-        m2 = run_pairs(dev, base, out, small, ("raw", "balanced"), ("raw", "balanced"), workers=1)
+        m2 = run_pairs(dev, base, out, small, K3, K2, workers=1)
         ok("resume: a rerun skips the saved pairs (files untouched) and rebuilds the same tables",
            stamp == {p.name: p.stat().st_mtime_ns for p in (out / "PAIRS").glob("*.json")} and m2["products_sha256"] == meta["products_sha256"])
         try:
@@ -457,6 +651,27 @@ def selftest():
         except PermissionError:
             refused = True
         ok("a saved pair with another configuration is refused", refused)
+        try:
+            run_pairs(dev, base, out, small, K3, K2, extra_meta=dict(receipt_sha256="other"))
+            refused = False
+        except PermissionError as exc:
+            refused = "not from this sample" in str(exc)
+        ok("a saved pair from another sample or receipt is refused", refused)
+        kj = next((base / "2015").glob("*.11.*keys.json"))
+        k0 = kj.read_text()
+        kj.write_text(k0 + " ")
+        try:
+            run_pairs(dev, base, out, small, K3, K2)
+            refused = False
+        except PermissionError as exc:
+            refused = "input files" in str(exc)
+        kj.write_text(k0)
+        ok("a saved pair whose input files changed (SHA of Br, bitmap, keys.json) is refused", refused)
+        m5 = run_pairs(dev, base, Path(td) / "OUT5", small, ("raw",), ("raw",), deadline=time.time() + 3, only=[12], poll_s=0.5)
+        lg5 = (Path(td) / "OUT5/progress.log").read_text()
+        m6 = run_pairs(dev, base, Path(td) / "OUT5", small, ("raw",), ("raw",), only=[12])
+        ok("deadline reached while a pair runs: the process is stopped, nothing saved for it; the next window redoes it",
+           "killed_deadline 12" in lg5 and m5["pairs_done"] == 0 and m6["pairs_done"] == 1)
         try:
             run_pairs(dev, base, Path(td) / "OUT2", small, ("raw",), ("raw",), only=[11, 999])
             refused = False
@@ -495,6 +710,7 @@ def main():
     g.add_argument("--selftest", action="store_true")
     g.add_argument("--cost-pilot", action="store_true")
     g.add_argument("--run", action="store_true")
+    g.add_argument("--cost-from", help="re-estimate from the STEP_TIMES.csv of a cost pilot (writes *_R2 files there)")
     ap.add_argument("--out")
     ap.add_argument("--workers", type=int, default=1)
     ap.add_argument("--deadline", help="ISO time: a pair starts only if its estimated cost ends before it")
@@ -506,6 +722,10 @@ def main():
         return 0 if selftest() else 1
     if a.cost_pilot:
         return cost_pilot(a.out)
+    if a.cost_from:
+        S = pd.read_csv(SAMPLE_DIR / "SAMPLE.csv")
+        U = work_units(S[S["set"] == "development"], pd.read_csv(SAMPLE_DIR / "FOOTPRINTS.csv"))
+        return estimate(pd.read_csv(Path(a.cost_from) / "STEP_TIMES.csv"), U, Path(a.cost_from), suffix="_R2")
     dev, probs = gate()
     if probs:
         sys.exit("refused: " + "; ".join(probs))
