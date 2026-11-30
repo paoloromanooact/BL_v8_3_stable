@@ -27,7 +27,7 @@ misura osservata, verifica). Questo piano non congela protocolli o autorizza nuo
 
 ### Finestra di calcolo condivisa da Codex e Claude
 
-**Decisione dell'utente del 30 novembre 2026.** Programmare le simulazioni e le corse lunghe BL–HMI nella finestra **18:00–09:00, ora locale Europe/Rome**. Tra le 09:00 e le 18:00 fare analisi, preparazione e prove brevi.
+**Decisione dell'utente del 30 novembre 2026.** La finestra ordinaria per le simulazioni e le corse lunghe BL–HMI è **18:00–09:00, ora locale Europe/Rome**. Tra le 09:00 e le 18:00 dare priorità ad analisi, preparazione e prove brevi utili già previste nella tabella di marcia. Se il lavoro diurno è concluso o deve attendere un esito e la macchina resterebbe libera, si può anticipare una corsa lunga già autorizzata. Prima di anticiparla, verificare le dipendenze della corsa e mantenere l'isolamento richiesto per le misure di costo.
 
 Se una campagna richiede più di una notte, salvare i risultati delle corse concluse e proseguire dalle 18:00 nella finestra successiva. Per le singole corse interrotte usare la ripresa prevista dal driver oppure rilanciarle con la stessa configurazione. Impostare la scadenza alle 09:00 e usare i costi misurati per decidere quali corse avviare nella finestra residua.
 
