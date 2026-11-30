@@ -45,7 +45,9 @@ versione: `grep -rnE "36_[0-9]{3}_[0-9]{3}" scripts python`.
 | 36_445_000–36_445_099 (riservata) | BQ-HMI, fit sull'intero campione | 36_445_000 + 10·variante + c | |
 | 36_446_000–36_457_999 (riservata) | BQ-HMI, confronto solo in avanti | SMC 36_446_000 + 3000·b + 1000·r + i (b 0–3) | |
 
-**Zona libera per i prossimi lavori:** da 36_458_000 a 36_499_999. Prossima assegnazione: 36_458_000.
+| 36_458_000–36_460_999 (selftest) | bq_cv_psi_smc_selftest.py | catene 36_458_000 + c, SMC 36_459_000 + 1000·r + i | selftest del driver rev. 5.1 |
+
+**Zona libera per i prossimi lavori:** da 36_461_000 a 36_499_999. Prossima assegnazione: 36_461_000.
 
 ## Sovrapposizioni note
 
