@@ -54,7 +54,9 @@ solo il gate). Per G4, costruito per non essere identificabile, si riporta
 quanto l'attribuzione a β dipende dalla prior (v HN5 contro HN20) invece di una frequenza di preferenza. Nessuna
 soglia cambiata dopo aver visto i risultati.
 
-**Semi** (zona 36_500_000–36_599_999, accolta): seme = 36_500_000 + 4000·g + 40·r + 4·f + c, con g = generatore
+**Semi** (zona 36_500_000–36_599_999, accolta; **base spostata il 30 novembre a 36_504_500**, quindi valori
+36_504_500–36_600_499, perché le repliche SMC del driver ψ con r = 1 usano 36_503_500–36_504_499; vedi
+`docs/SEED_REGISTRY.md`): seme = 36_504_500 + 4000·g + 40·r + 4·f + c, con g = generatore
 (0–23), r = replica (0–99), f = stima (0–8), c = catena (0–3); la risposta sintetica della replica usa f = 9, c = 3
 (slot riservato). La formula è iniettiva sull'intero studio (40·r + 4·f + c ≤ 3999 < 4000). Le stime appaiate
 condividono di proposito la stessa risposta (stesso g, r). Il manifesto completo dei semi va scritto e verificato

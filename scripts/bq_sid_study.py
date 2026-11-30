@@ -7,7 +7,7 @@ a parameter here), extensions of the saved phase to E1 and E2 that CONTINUE the 
 state restored), then technical status. Each chain is saved as soon as it ends; a resumed run skips finished chains
 and refuses changed sources.
 
-Seeds: 36_500_000 + 4000 g + 40 r + 4 f + c (chain), response f = 9, c = 3. The manifest SEEDS.csv is written and
+Seeds: 36_504_500 + 4000 g + 40 r + 4 f + c (chain), response f = 9, c = 3. The manifest SEEDS.csv is written and
 checked for collisions BEFORE any chain.
 
 Per fit: gate (bq_diag: >= 4 chains, rank R-hat <= 1.01, bulk/tail ESS >= 400 on every sampling coordinate, the
@@ -45,7 +45,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 from sharpbl import bq_core as B, bq_diag as DG  # noqa: E402
 import bq_identifiability_pilot as IP  # noqa: E402
 
-SEED0 = 36_500_000
+SEED0 = 36_504_500          # moved from 36_500_000 on 30 Nov: the driver SMC replicate seeds 36_503_500-36_504_499 (docs/SEED_REGISTRY.md)
 GENS = ("G1", "G2", "G3", "G4")
 BETA_TRUE = {"G1": -5.0, "G2": 0.0, "G3": -5.0, "G4": 0.0}
 FITS = (("MQ_no_v", False, None), ("MQ_v_hn20", True, 20.0), ("MQ_v_hn5", True, 5.0))

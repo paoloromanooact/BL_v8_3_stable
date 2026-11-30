@@ -36,18 +36,21 @@ versione: `grep -rnE "36_[0-9]{3}_[0-9]{3}" scripts python`.
 | 36_405_000 + 1000·g + rep | bq_cv_psi_smc.py | g: G0=0 … G4=4 | risposte dei generatori (weekend e blocchi); arriva a 36_409_999 |
 | 36_411_000–989 | bq_bridge_paired_check.py | riferimenti, catene, proposte (MQ 900+r, M0 950+r) | verifica dell'errore appaiato |
 | 36_411_990–992 | bq_bridge_selftest.py | test 5, 6, 7 | selftest bridge |
-| 36_500_000 + 4000·g + 40·r + 4·f + c | bq_sid_study.py | studio S-ID completo (non lanciato) | |
+| 36_504_500 + 4000·g + 40·r + 4·f + c (fino a 36_600_499) | bq_sid_study.py | studio S-ID completo (non lanciato); base spostata da 36_500_000 il 30/11 | |
+| 36_412_000–003 (catene), 36_405_099 (risposta, riuso voluto) | reviews/BQ_SID_WARMUP_20261130/run.sh | stesse catene per i due riscaldamenti (riuso voluto); risposta = quella della prova breve G2 | confronto riscaldamento 300 / 1000 su G2 con v (preparato) |
+| 36_413_000 + 1000·config + 10·draw + rep | scripts/bq_smc_particles_500.py | config 0 = 1000, 1 = 500 particelle; draw 0–7; rep 0–5 | confronto 500 / 1000 particelle (preparato) |
 
-**Zona libera per i prossimi lavori:** da 36_412_000 a 36_499_999. Prossima assegnazione: 36_412_000.
+**Zona libera per i prossimi lavori:** da 36_414_000 a 36_499_999. Prossima assegnazione: 36_414_000.
 
 ## Sovrapposizioni note
 
 Nessuna sovrapposizione cambia un risultato già ottenuto: gli stessi numeri casuali compaiono in usi diversi. Vanno
 però evitate d'ora in poi.
 
-1. **Driver ψ contro studio S-ID.** Le repliche SMC del driver con r = 1 usano 36_503_500 + i, che cade nella zona
-   g = 0 dello studio S-ID (36_500_000–36_503_999). Prima di lanciare lo studio S-ID va spostato uno dei due. Non si
-   cambia il driver mentre girano le corse dei blocchi.
+1. **Driver ψ contro studio S-ID: risolta il 30/11.** Le repliche SMC del driver con r = 1 usano 36_503_500 + i (i <
+   1000), che cadeva nella zona g = 0 dello studio S-ID. La base dello studio è passata a 36_504_500: valori
+   36_504_500–36_600_499, nessuna intersezione con il driver (r 0–3) né con le risposte dei generatori (verificato). Il
+   driver resta invariato. I 500 valori oltre 36_599_999 sono liberi.
 2. **Stabilità SMC e particelle/repliche: zone vicine ma senza valori in comune**, verificato. I semi della stabilità
    finiscono in 60–69 (rep < 10), quelli del confronto in 00–51 (6 ripetizioni). Se il confronto viene ampliato
    (più ripetizioni o configurazioni), conviene comunque una base nella zona libera.
