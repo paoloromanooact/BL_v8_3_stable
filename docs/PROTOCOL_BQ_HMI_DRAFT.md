@@ -25,8 +25,51 @@ restano in chiusura. Nests in lista ma sospesi. Nessuna serie polare o analisi S
 ## 00. Due tappe (proposta di rev. 6, 30 novembre: Codex e utente; da rivedere prima del congelamento)
 
 **Principio.** Un solo congelamento dell'intero testo, con le regole di **entrambe** le tappe, prima di leggere
-qualunque risposta HMI. **Ordine dopo la ricevuta:** il confronto BIC L1 (§6bis) è il primo risultato osservativo e
-può partire subito dopo la ricevuta; P1 resta un prerequisito del solo fit bayesiano L2 osservato. Dopo il congelamento la tappa 1 si esegue per prima, perché costa poco; le corse della tappa 2
+qualunque risposta HMI.
+
+**Modifica del 30 novembre, pomeriggio (utente e Codex, prima di leggere la risposta HMI): due fit osservativi subito
+dopo la ricevuta; P1, validazione incrociata e studio di identificabilità diventano verifiche successive.**
+1. **Confronto L1, M0 contro MQ** (`scripts/bq_bic_l1.py`):
+   - verosimiglianza gaussiana con gli effetti casuali integrati e i coefficienti profilati per GLS (prototipo di Codex
+     `scripts/bq_l1_profile.py`, verificato contro la covarianza densa);
+   - 20 partenze (`default_rng(36_468_000)`) e limiti fissi sui sei parametri di covarianza;
+   - ottimo confermato se almeno 2 partenze raggiungono il migliore entro 10⁻³; parametri entro 0,01 da un limite
+     riportati «al bordo»;
+   - lettura del §6bis con N_CR, N_regioni e N_record; senza giustificazione formale della penalità il risultato si
+     chiama «sensibilità euristica della penalizzazione»;
+   - si riportano β̂_ML con il suo errore standard GLS.
+2. **Fit bayesiano L2 sull'intero campione** (`scripts/bq_full_posterior.py`):
+   - MQ e M0, senza v, quattro catene, riscaldamento 300, 3000 iterazioni, thinning 6, prior di β con deviazione
+     standard 10, semi 36_445_000 + c;
+   - si riportano β, intervallo credibile al 95 %, P(β < 0), diagnostica e controllo predittivo P2;
+   - se la diagnostica fallisce il fit è un fallimento tecnico; se P2 dà almeno un avviso, la stima porta lo stato
+     «modello non adeguato»;
+   - le sensibilità v HN20 e prior di β (2,5 / 5 / 20 / 40) sono autorizzate nel manifest e si eseguono dopo i due fit
+     principali.
+3. **P1** non è più un prerequisito: è una verifica successiva con i criteri già fissati sotto. Finché P1 non è
+   completo, β porta l'avvertenza «calibrazione sintetica del pacchetto P1 non ancora disponibile».
+4. **Lettura di L1 rispetto alle code:** L1 assume errori gaussiani e non ha un controllo predittivo proprio. Se P2
+   della L2 dà un avviso sulle code, il confronto L1 si riporta con l'avvertenza «ipotesi gaussiana non sostenuta
+   dalle code osservate».
+5. **Prove sintetiche del confronto L1 sul disegno HMI** (`reviews/BQ_BIC_L1_SYNTH_20261130/`, risposte G0, G1, G2
+   della replica 0):
+
+   | Risposta | 2Δℓ | Esito | β̂ |
+   |---|---|---|---|
+   | G1, β = −5 | 17,1 | MQ con tutte le penalità | −4,7 ± 1,2 |
+   | G0, β = 0 | 2,1 | M0 con tutte le penalità | 1,9 ± 1,3 |
+   | G2, Joy variabile, β = 0 | 0,4 | M0 con tutte le penalità | −1,2 ± 1,8 |
+
+   Ottimi confermati per entrambi i modelli; κ al bordo in due casi su tre, quindi ottimi non regolari: il nome resta
+   «sensibilità euristica».
+6. **Particelle della validazione incrociata** (regola indipendente dall'esito): 500 se entrambe le corse di verifica
+   sul blocco 8 superano il riconteggio e le soglie sulla griglia, altrimenti 1000.
+7. **Ricevute:** la ricevuta di questo congelamento elenca il codice dei fit della tappa 1 e il manifest
+   `reviews/BQ_OBSERVED_MANIFEST_20261130_R2/`. L'unico cambio di codice previsto dopo il congelamento è l'integrazione
+   del ramo `bq-forward-option` (995738a, committato prima del congelamento: opzione del confronto solo in avanti nel
+   driver e nel riconteggio). Lo registra un aggiornamento della ricevuta, a testo invariato (stesso SHA del
+   protocollo), prima delle corse osservate che lo usano. Qualunque altro cambio richiede un protocollo nuovo,
+   dichiarato non cieco. Dopo il congelamento la tappa 1 si esegue per prima, perché costa poco; le corse della tappa 2
 proseguono nelle notti successive. Nessuna regola della tappa 2 si cambia dopo aver visto β osservato: una modifica
 richiede un protocollo nuovo, dichiarato non cieco.
 
@@ -42,13 +85,14 @@ richiede un protocollo nuovo, dichiarato non cieco.
 **Lettura:**
 - risultati condizionati al modello senza Joy variabile nel tempo;
 - nessuna affermazione sul quenching prima della tappa 2;
-- accanto a β si riporta l'esito descrittivo del caso 2 di P1;
+- accanto a β si riporta, quando disponibile, l'esito descrittivo del caso 3 di P1;
 - se il controllo predittivo fallisce secondo la regola P2, il risultato porta lo stato **«modello non adeguato»**.
 
 **Configurazione:** quattro catene, 300 di riscaldamento, 3000 iterazioni dopo il riscaldamento, thinning 6 (§6quater.7);
 circa 14 minuti per fit; si può eseguire di giorno.
 
-**Condizioni di sblocco** (tutte su dati sintetici o sul codice, prima del congelamento; elenco completo nel §7bis.B):
+**Verifiche della tappa 1** (dopo la modifica del 30 novembre P1 è una verifica successiva; P2 e P3 restano prerequisiti
+dei fit osservati; elenco nel §7bis.B):
 
 P1. **Pacchetto sintetico mirato** (decisioni di Codex del 30 novembre), 20 repliche per caso, semi fissati ora.
 - **Risposte:** per G1 e G2 quelle dei generatori del driver (`SEED_RESP + 1000·indice + replica`, repliche 0–19). Per
@@ -75,8 +119,8 @@ Validità tecnica e procedura:
 - **Collaudo dell'esecutore:** prima su un disegno sintetico piccolo, di giorno. Poi le repliche 0–4 di ogni caso
   (20 fit, diverse ore) nella prima finestra BQ disponibile. Contano nelle 20 definitive solo se configurazione, semi e
   criteri sono fissati prima del lancio.
-- **Esito negativo:** se un criterio fallisce, la tappa 1 non si sblocca. Si diagnostica (codice o modello) e si
-  documenta, senza ritoccare il modello per far passare il criterio.
+- **Esito negativo** (P1 è una verifica successiva, punto 3 sopra): un criterio fallito si riporta accanto a β con la
+  diagnosi (codice o modello), senza ritoccare il modello per far passare il criterio.
 
 P2. **Controllo predittivo a posteriori** (regola operativa accolta da Codex, 30 novembre).
 - Tre statistiche, calcolate con la stessa definizione dei residui sui dati e sulle repliche predittive dalle estrazioni
@@ -710,7 +754,8 @@ congelato, prima di vedere β;** cambia solo quando si eseguono.
 - riscaldamento 300 contro 1000 su G2 con v (1e5b457);
 - fit sull'intero campione su G1 con 3000 iterazioni: MQ e M0 6/6.
 
-**B. Da superare prima del primo fit osservato (tappa 1):**
+**B. Tappa 1** (modifica del 30 novembre: P2, P3 e la diagnostica sono prerequisiti dei fit osservati; P1 è una
+verifica successiva, riportata accanto ai risultati):
 1. **Pacchetto P1 del §00:**
    - G0t4, nullo con code t₄;
    - G1, β = −5, con fit senza v e con v HN20;

@@ -42,13 +42,15 @@ CONFIG_CV = dict(chains=4, warm=300, keep=1500, thin=6, particles=500, smc_reps=
                  checkpoints="240,320,400", budget_draws=400, stop_when_established=240)
 CONFIG_FULL = dict(chains=4, warm=300, keep=3000, thin=6)
 BETA_SD_STAGE1 = (10.0, 2.5, 5.0, 20.0, 40.0)                  # main prior first, then the stage-1 prior sensitivity      # fixed 30 Nov: q of MQ fails at 1500 (R-hat 1.011), passes at 3000
-CONFIG_STATUS = "preparatory: full-sample fit fixed (warm 300, keep 3000, thin 6); CV particles pending the 500-particle check"
+CONFIG_STATUS = ("for the freeze of 30 Nov: stage-1 fits fixed (BIC L1: 20 starts from 36_468_000; L2 full sample warm 300, keep 3000, "
+                 "thin 6, prior SD of beta 10 and sensitivities); CV particles by the outcome-independent rule of §00 point 6")
 EXPECTED = dict(records=2485, cr_calendar=221, cells_with_records=394, singleton_cells=42, families=2149, families_singleton=1862,
                 families_replicated=287, records_in_replicated=623)
 CODE = ("python/sharpbl/bq_design.py", "python/sharpbl/bq_observed.py", "python/sharpbl/p2f_pilot.py", "python/sharpbl/run_p2.py", "python/sharpbl/bq_core.py", "python/sharpbl/bq_robust.py",
         "python/sharpbl/bq_cv.py", "python/sharpbl/bq_smc.py", "python/sharpbl/bq_diag.py", "scripts/bq_woodbury_benchmark.py",
         "scripts/bq_smc_stability.py", "scripts/bq_cv_psi_smc.py", "scripts/bq_cv_check_run.py", "scripts/bq_cv_gate.py",
-        "scripts/bq_full_posterior.py", "scripts/bq_observed_manifest.py", "scripts/bq_design_check.py")
+        "scripts/bq_full_posterior.py", "scripts/bq_observed_manifest.py", "scripts/bq_design_check.py", "scripts/bq_bic_l1.py",
+        "scripts/bq_l1_profile.py", "python/sharpbl/bq_ppc.py", "scripts/bq_stage1_generators.py", "scripts/bq_identifiability_pilot.py")
 
 
 def sha(p):
@@ -100,6 +102,10 @@ def main():
                                  n_train=int(len(d)), n_verify=0, mask_sha256="", response="observed", seed_smc="", smc_stride="",
                                  seed_chain=36_445_000 + 10 * variant, chain_stride=1, **{**{k: "" for k in CONFIG_CV}, **CONFIG_FULL},
                                  beta_sd=bsd))
+    # the BIC L1 comparison (§00 point 1): one job for both models, 20 starts from default_rng(36_468_000)
+    rows.append(dict(kind="bic_l1", variant=0, block_id="", likelihood="L1", model="M0+MQ", v="none", buffer_cr="", n_train=int(len(d)),
+                     n_verify=0, mask_sha256="", response="observed", seed_smc="", smc_stride="", seed_chain=36_468_000, chain_stride=20,
+                     **{k: "" for k in CONFIG_CV}, beta_sd=""))
     J = pd.DataFrame(rows)
     J.to_csv(out / "JOBS_OBSERVED.csv", index=False, lineterminator="\n")
     prods = ("INPUTS.csv", "CODE.csv", "RECORDS.csv", "COUNTS.json", "JOBS_OBSERVED.csv")

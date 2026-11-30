@@ -55,7 +55,9 @@ dentro questa zona di selftest e senza sovrapposizioni con 36_461_000–36_461_0
 | 36_462_000–36_466_999 (riservata, proposta) | BQ-HMI tappa 1, pacchetto sintetico P1 (§00) | catene 36_462_000 + 1000·caso + 10·replica + c (caso 0–4, replica 0–19, c 0–3); risposte G1/G2 dei generatori del driver 36_405_000 + 1000·indice + replica | non ancora usata |
 | 36_467_000–36_467_999 (riservata, proposta) | BQ-HMI tappa 1, risposte del nullo t₄ G0t4 | 36_467_000 + replica (0–19) | non ancora usata |
 
-**Zona libera per i prossimi lavori:** da 36_468_000 a 36_499_999. Prossima assegnazione: 36_468_000.
+| 36_468_000 (usato) | BQ-HMI confronto L1 (§00, `scripts/bq_bic_l1.py`) | partenze dell'ottimizzazione: default_rng(36_468_000), 19 perturbazioni | |
+
+**Zona libera per i prossimi lavori:** da 36_469_000 a 36_499_999. Prossima assegnazione: 36_469_000.
 
 ## Sovrapposizioni note
 
