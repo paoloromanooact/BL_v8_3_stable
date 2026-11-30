@@ -190,7 +190,14 @@ con arrotondamenti deterministici da esportare nel manifesto. Rimuovere dal trai
 aggiornare solo dopo il punteggio del blocco. Mostrare separatamente i blocchi del ciclo 25 per cui i k_(25,h)
 non hanno supporto nel training: questo confronto include il trasferimento fra cicli e puo essere dominato
 dalla prior. Non usarlo da solo come giudizio sulla pendenza dentro il ciclo. L'attivita e covariata data,
-non previsione SILSO. Integrare gli stati futuri, senza condizionarli alle risposte di verifica.
+non previsione SILSO. Integrare gli stati futuri, senza condizionarli alle risposte di verifica. **Regola di confronto (rev. 5.1, 30 novembre,
+concordata con Codex):** il confronto complessivo solo in avanti si dichiara soltanto con 4 blocchi su 4 validi per
+entrambi i modelli (stesse soglie del §6ter: training, ESS dei pesi ≥ 100, MCSE ≤ 0,1 sulla griglia approvata). Se ne
+manca anche uno si riportano le differenze e l'incertezza dei blocchi comuni, lo stato parziale e la copertura (blocchi
+e record), senza classifica aggregata. **Da fissare prima di generare il suo manifest:**
+- gli arrotondamenti sui CR (60% di training, quattro blocchi del 10%);
+- per ogni blocco il training ammesso fino a quel momento;
+- l'esclusione dal training delle famiglie presenti nella verifica.
 
 Non sommare log-probabilità marginali di record correlati come se fossero indipendenti. Valutare la densità
 predittiva congiunta o una fattorizzazione condizionata corretta; controllare l'errore Monte Carlo. Quattro blocchi
