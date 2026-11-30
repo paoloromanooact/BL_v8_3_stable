@@ -31,6 +31,13 @@ del pilota del weekend); 27 novembre sera (prima versione concordata fra utente,
 >      - verifica sugli anni di sovrapposizione con regioni appaiate (scala, offset, dispersione; misure della stessa
 >        regione correlate; il ponte DPD vincola le differenze relative, la deriva assoluta MWO resta da identificare);
 >      - separazione fra effetto solare e cambio di strumento con sintetici sulla copertura reale dei cataloghi.
+>      Dopo la valutazione:
+>      - **esito positivo:** protocollo BQ-M con verosimiglianza congiunta (parametri fisici comuni; scala, offset,
+>        errore e deriva per strumento; misure appaiate correlate), sintetici, congelamento, L1 e poi L2. Domande:
+>        quenching con l'attività su 5–6 cicli e pendenza di Joy contro forza del ciclo;
+>      - **esito parziale:** sottoinsieme affidabile dichiarato;
+>      - **esito negativo:** limite di sensibilità come risultato.
+>      In tutti i casi l'esito entra nel bilancio P.
 > - **SFT** continua solo nelle notti già armate, senza tempo diurno.
 > - Questo supera il vincolo «solo HMI» del 25 novembre per la linea del quenching.
 > - Le sezioni sotto descrivono il percorso precedente e restano come storico.
