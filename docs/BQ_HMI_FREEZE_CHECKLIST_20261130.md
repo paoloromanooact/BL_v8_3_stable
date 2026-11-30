@@ -140,3 +140,26 @@ fit sui dati HMI. Tutte le misure citate sono sintetiche.
    - BIC non stabilito finché manca la giustificazione della penalità;
    - per il training resta lo stato di fallimento tecnico. Un'eventuale estensione va implementata e provata sui
      sintetici, con limite prefissato e attivazione basata sulla sola diagnostica.
+
+## F. Manifest delle sensibilità e confronto solo in avanti (30 novembre, pomeriggio)
+
+**Manifest preparati, solo disegno e risposte sintetiche** (`scripts/bq_sensitivity_manifests.py`,
+`reviews/BQ_SENSITIVITY_MANIFESTS_20261130/`, 90/90 controlli superati):
+- **v HN20:** L2, G0 e G1, M0 e MQ, dieci blocchi. Per ogni blocco ID, hash della maschera, hash della risposta, seme
+  della risposta e conteggi coincidono con il manifest principale.
+- **Buffer 22:**
+  - verifica e risposta identiche al buffer 11, training sottoinsieme di quello con buffer 11;
+  - perdite di training per blocco da 125 (blocco 5) a 309 (blocco 8);
+  - supporto residuo per ciclo ed emisfero in `BUFFER22_SUPPORT.csv`. Il blocco 8 conserva nel ciclo 25 solo 45 N e
+    61 S, come già annotato nel §6.
+  - **Il driver fissa ancora il buffer 11 sul disegno HMI:** serve un'opzione del driver prima di poter eseguire
+    questa sensibilità.
+
+**Confronto solo in avanti: regola proposta da Codex** (da trascrivere nella bozza prima del suo manifest):
+- confronto complessivo solo con 4 blocchi su 4 validi per entrambi i modelli;
+- se ne manca anche uno: differenze e incertezza dei blocchi comuni, stato parziale e copertura, senza classifica
+  aggregata;
+- da fissare prima del manifest:
+  - gli arrotondamenti sui CR (60% di training, quattro blocchi del 10%);
+  - per ogni blocco, il training ammesso fino a quel momento;
+  - l'esclusione dal training delle famiglie presenti nella verifica.
