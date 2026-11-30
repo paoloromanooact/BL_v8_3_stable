@@ -20,7 +20,14 @@ del pilota del weekend); 27 novembre sera (prima versione concordata fra utente,
 >   (pavimento della dispersione del tilt in funzione del flusso), nato dalla diagnosi dei residui HMI. Il modello nuovo
 >   va scritto, provato sui sintetici e pre-registrato prima di usarlo sui dati.
 > - **SFT:** campione congelato ed estratto (24 sviluppo, 48 verifica); corsa sullo sviluppo la notte 1→2 dicembre.
-> - **BQ-M:** resta rinviato, decisione separata.
+> - **Priorità sul quenching (utente, 30 novembre sera):** il lavoro diurno va alla rilevazione del quenching.
+>   1. Studio di potenza L1 su HMI (notte 30/11).
+>   2. BQ-D in due fasi: fase 1 = il flusso della regione a parità di attività emisferica (D3 contro D1); le forme
+>      solo se la fase 1 rileva una dipendenza; D6 (dispersione) sempre.
+>   3. **BQ-M: proposta di valutazione di fattibilità** a Paolo e Bonanno (`docs/BQ_M_FEASIBILITY_PROPOSAL_20261130.md`),
+>      con tre condizioni prima dei fit: stessa quantità fisica; sovrapposizioni fra strumenti; separazione fra
+>      effetto solare e cambio di strumento. Nessun fit multi-strumento senza il loro accordo.
+> - **SFT** continua solo nelle notti già armate, senza tempo diurno.
 > - Le sezioni sotto descrivono il percorso precedente e restano come storico.
 
 File vivo: si aggiorna sempre questo file, con una riga qui sopra (data e motivo); le versioni precedenti restano nella
