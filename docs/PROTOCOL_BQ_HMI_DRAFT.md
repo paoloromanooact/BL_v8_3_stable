@@ -194,10 +194,30 @@ non previsione SILSO. Integrare gli stati futuri, senza condizionarli alle rispo
 concordata con Codex):** il confronto complessivo solo in avanti si dichiara soltanto con 4 blocchi su 4 validi per
 entrambi i modelli (stesse soglie del §6ter: training, ESS dei pesi ≥ 100, MCSE ≤ 0,1 sulla griglia approvata). Se ne
 manca anche uno si riportano le differenze e l'incertezza dei blocchi comuni, lo stato parziale e la copertura (blocchi
-e record), senza classifica aggregata. **Da fissare prima di generare il suo manifest:**
-- gli arrotondamenti sui CR (60% di training, quattro blocchi del 10%);
-- per ogni blocco il training ammesso fino a quel momento;
-- l'esclusione dal training delle famiglie presenti nella verifica.
+e record), senza classifica aggregata. **Regole del manifest (fissate il 30 novembre con Codex, prima di generarlo):**
+- **Arrotondamento:** si riusa la partizione del confronto principale in dieci intervalli contigui di CR, con il resto
+  ai primi intervalli. I primi sei formano il training iniziale (133 CR su 221), gli ultimi quattro (22 CR ciascuno)
+  sono i blocchi in avanti b = 0–3 e coincidono con i blocchi 6–9 del confronto principale.
+- **Training progressivo:** per il blocco b solo i record con CR precedente al suo inizio; buffer_cr = 0. I record di
+  un blocco entrano nel training del successivo dopo il suo punteggio.
+- **Famiglie:** per ogni blocco si escludono dal training tutti i record precedenti di una famiglia P1e presente nella
+  sua verifica.
+- **Semi (variante 3):** SMC 36_446_000 + 3000·b (passo 1000), catene 36_444_000 + 300 + 10·b.
+- **Manifest e riconteggio** (`scripts/bq_forward_manifest.py`, `reviews/BQ_FORWARD_MANIFEST_20261130/`, 34/34
+  controlli; riconteggio indipendente `scripts/bq_forward_manifest_recount.py` superato, con prove di manomissione).
+  Il riconteggio verifica ID e ordine dei record, maschere, ordine temporale, assenza di famiglie comuni fra training e
+  verifica, verifica identica ai blocchi 6–9 del principale, semi e hash.
+
+| b | CR | training | verifica | esclusi per famiglia | celle di verifica senza training |
+|---|---|---|---|---|---|
+| 0 | 2229–2250 | 1262 | 102 | 0 | c25N |
+| 1 | 2251–2272 | 1363 | 363 | 1 | — |
+| 2 | 2273–2294 | 1724 | 395 | 3 | — |
+| 3 | 2295–2316 | 2121 | 363 | 1 | — |
+
+  Il blocco 0 verifica record del ciclo 25 nord senza training nella stessa cella: quel punteggio dipende dalla prior
+  dei k_(25,N) e si riporta separatamente, come già previsto sopra. **Da fare prima di eseguirlo:** un'opzione del
+  driver che usi queste maschere (`bq_forward.forward_masks`) e il riconteggio delle corse contro questo manifest.
 
 Non sommare log-probabilità marginali di record correlati come se fossero indipendenti. Valutare la densità
 predittiva congiunta o una fattorizzazione condizionata corretta; controllare l'errore Monte Carlo. Quattro blocchi
