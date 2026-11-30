@@ -5,7 +5,9 @@
 - D4 e D5 come sensibilità;
 - centro del log-flusso alla mediana esatta;
 - tolta l'equivalenza generica fra lineare e saturante;
-- nuovo candidato D6 di dispersione (pavimento), nato dall'esplorazione dei residui dello stesso campione.
+- nuovo candidato D6 di dispersione (pavimento), nato dall'esplorazione dei residui dello stesso campione;
+- **struttura in due fasi (utente, 30 novembre sera):** prima si rileva se il tilt medio dipende dal flusso; le forme
+  si confrontano solo se una dipendenza è rilevata (§4).
 
 30 novembre 2026, Claude, prima di qualunque fit BQ-D. Piano di riferimento: `docs/BL_WORK_PLAN.md` §3ter. Base e
 regole comuni: protocollo BQ-HMI congelato (ricevuta `docs/PROTOCOL_BQ_HMI_FREEZE.json`, 187d5d6). Obiettivo servito:
@@ -59,7 +61,9 @@ BQ-HMI.
 - Le forme saturanti (§3ter del piano) sono lineari nei k_(c,h) a A_q o Φ_q fissato. In L1 si profila A_q (o Φ_q) su una
   griglia fissata prima (log-uniforme, 41 punti su un intervallo da fissare) e i k per GLS, con lo stesso codice del
   confronto L1.
-- **D4 e D5 sono sensibilità, dopo il collaudo dedicato.** La forma moltiplicativa impone una direzione all'effetto
+- **D4 e D5 sono condizionati alla fase 1 (§4): si eseguono solo se la dipendenza dalla stessa variabile è rilevata.**
+  D4 (attività) quindi non si esegue: BQ-HMI non ha rilevato la dipendenza dall'attività emisferica. D5 (flusso) solo
+  se la fase 1 rileva la dipendenza dal flusso. La forma moltiplicativa impone una direzione all'effetto
   quando k è positivo, e l'assenza di effetto (A_q o Φ_q → ∞) sta al bordo dello spazio dei parametri. Con il
   log-flusso di D2 lineare e saturante sono curve diverse: si confrontano sul supporto comune, senza assumere che
   coincidano a flussi bassi.
@@ -78,15 +82,26 @@ BQ-HMI.
 
 ## 4. Confronti e lettura (stesse regole di BQ-HMI)
 
+**Due fasi** (utente, 30 novembre sera). Non ha senso chiedersi la forma di una dipendenza non rilevata.
+- **Fase 1, rilevazione:** il tilt medio dipende dal flusso della regione? Candidati D0–D3 e D6.
+- **Fase 2, forma:** solo se la fase 1 rileva la dipendenza dal flusso secondo la regola sotto; allora D5 (saturante nel
+  flusso) contro D2 o D3. Se la fase 1 non rileva nulla, la fase 2 non si esegue e lo si riporta.
+- **Regola di rilevazione** (la stessa dello studio di potenza L1): nel confronto principale D3 contro D1, tutte e tre
+  le penalità favoriscono D3 **e** il segno di β̂_Φ è quello stimato, riportato senza ipotesi direzionale. D2 contro D0
+  e D3 contro D2 sono descrittivi e non aprono la fase 2.
+
 1. **Prima tappa, L1** (subito dopo il congelamento, come oggi):
-   - massima verosimiglianza di D0–D5 sugli stessi record, 20 partenze, ottimi confermati, segnalazioni al bordo;
+   - massima verosimiglianza di D0–D3 e D6 sugli stessi record (D5 solo in fase 2), 20 partenze, ottimi confermati,
+     segnalazioni al bordo;
    - Δ BIC rispetto a D0 con le tre penalità (N_CR, N_regioni, N_record);
    - lettura: «stesso modello favorito con tutte le penalità», altrimenti «dipende dalla penalità»; nome «sensibilità
      euristica della penalizzazione».
    - **Confronto principale (Codex): D3 contro D1**, cioè se il flusso della regione aggiunge informazione a parità
      di attività emisferica, già usata in BQ-HMI.
    - Completano la lettura: D2 contro D0 e D3 contro D2.
-   - Sensibilità: D4 contro D1 e D5 contro D2 (lineare o saturante, dopo il collaudo); D6 contro D1 (dispersione).
+   - D6 contro D1 (dispersione): sempre, indipendente dalle due fasi, perché corregge il modello e non è un termine
+     di quenching.
+   - Fase 2, solo se aperta: D5 contro D2 o D3 (lineare o saturante nel flusso), dopo il collaudo dedicato.
    - Il confronto globale/emisferico (G1, G2 del §2) è un quesito distinto e può seguire.
 2. **Seconda tappa, L2 bayesiano** solo per i candidati lineari (D2, D3), con la stessa configurazione del fit
    sull'intero campione e il controllo P2. Le forme saturanti in L2 richiedono codice nuovo: rinviate.
@@ -117,4 +132,9 @@ BQ-HMI.
 1. G1 o G2 come domanda principale sull'attività globale (proposta: G1).
 2. Intervalli delle griglie per A_q e Φ_q (proposta: A_q da 0,3 a 10 in unità di A normalizzata; Φ_q da 10²¹ a
    10²⁴ Mx).
-3. Se D4–D5 (saturanti) entrano già nella prima tappa L1 o solo dopo le prove sintetiche lineare/saturante.
+3. ~~Se D4–D5 entrano già nella prima tappa~~ — deciso (utente, 30 novembre sera): solo in fase 2, se la dipendenza è
+   rilevata; D4 non si esegue.
+4. **Se BQ-D non rileva nulla:** la conclusione è «quenching non rilevabile con i soli dati HMI, né con l'attività
+   emisferica né con il flusso delle regioni». In letteratura il quenching emerge soprattutto dal confronto fra cicli
+   di forza diversa, che con due cicli non è possibile: è la motivazione per la decisione separata su BQ-M, insieme
+   allo studio di potenza.
