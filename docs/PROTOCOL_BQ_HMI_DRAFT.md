@@ -3,7 +3,17 @@
 25 novembre 2026, Codex (rev. 4); **rev. 5 del 30 novembre 2026**, trascritta da Claude con il via dell'utente: punti A e
 decisioni B di `docs/BQ_HMI_FREEZE_CHECKLIST_20261130.md` (parere tecnico favorevole di Codex). Cambiano il §6ter
 (configurazione operativa, soglie vincolanti, prodotti, numerazione), il nuovo §6quater (disegno finanziato, semi,
-evidenze, BIC) e il §7 (estensioni delle catene). **Non congelata; nessun fit reale o lettura di risultati bayesiani.**
+evidenze, BIC) e il §7 (estensioni delle catene). **Rev. 5.1, stesso giorno,** con le cinque correzioni della revisione
+di Codex a 702be42:
+- controllo del weekend dichiarato storico;
+- solo i checkpoint 240/320/400 stabiliscono un punteggio;
+- tetto in ore sul tempo complessivo;
+- zona dei semi ampliata con appaiamento M0/MQ;
+- posteriore sull'intero campione nel budget;
+- controlli HMI su ID e hash e T/S in L3;
+- costi vecchi spostati nella cronologia.
+
+**Non congelata; nessun fit reale o lettura di risultati bayesiani.**
 Il congelamento segue le prove 500/1000 particelle e del riscaldamento e i controlli ancora aperti.
 Priorita operativa aggiornata dall'utente: BQ-HMI, poi BQ-M; C prosegue come preparazione di BT e i piloti SFT
 restano in chiusura. Nests in lista ma sospesi. Nessuna serie polare o analisi SINDy entra in questo lavoro.
@@ -231,9 +241,9 @@ sintetici (voci 5, 7, 9, 11); particelle e riscaldamento per i fit HMI ancora ap
    usato per L2 e L3.
 5. **Errore Monte Carlo e degenerazione.** Per blocco si riportano l'ESS dei pesi w_s ∝ Π_i p(γ_i | s), la quota del
    peso massimo, il MCSE del log score con medie a blocchi per catena (riferimento appaiato Codex, confini delle
-   catene conservati) e la dispersione fra repliche indipendenti. Proposta, da decidere: ESS dei pesi ≥ 100 e MCSE del
-   log score ≤ 0,1 per blocco; altrimenti stato `score_not_established` per quel blocco, non un numero. **Rev. 5:
-   soglie vincolanti** (usate come controllo nei sintetici del 27–30 novembre). Se lo
+   catene conservati) e la dispersione fra repliche indipendenti. Soglie vincolanti: ESS dei pesi ≥ 100 e MCSE del
+   log score ≤ 0,1 per blocco, valutati solo ai checkpoint della griglia approvata (voce 11); altrimenti stato
+   `score_not_established` per quel blocco, non un numero. Se lo
    stimatore diretto degenera su blocchi grandi, si usa una fattorizzazione sequenziale p(y_B | train) =
    Π_j p(y_j | train, y_<j) (per esempio importance resampling/SMC), scelta e verificata su casi piccoli **prima**
    della classifica reale, mai dopo.
@@ -256,9 +266,13 @@ sintetici (voci 5, 7, 9, 11); particelle e riscaldamento per i fit HMI ancora ap
    - repliche di controllo escluse dal punteggio principale;
    - diagnostica del training.
 
-   L'ammissione di una likelihood al confronto esteso passa da un controllo per likelihood su entrambi i modelli
-   (`check_pilot_gate.py`). L'esportazione nel formato prototipo `BQ_SYNTHETIC_L1_POINTWISE_V1` resta disponibile per
-   il riconteggio esterno.
+   Il controllo per likelihood del weekend (`check_pilot_gate.py`) è **storico**: è vincolato al blocco 8, G1 r0,
+   senza v, e ai checkpoint 120/160/200, e rifiuterebbe anche le diagnostiche L2 riuscite a 400. Per il disegno
+   finanziato serve un controllo nuovo, coerente con il manifest e con la griglia 240/320/400 (§6quater.6).
+   - Per i fit HMI il riconteggio verifica anche gli ID effettivi dei record di training e di verifica e gli hash delle
+     maschere e degli input (oggi controlla la corrispondenza con il manifest, i conteggi e il seme della risposta).
+   - In L3 il driver deve salvare il T/S massimo restituito dall'SMC: oggi non lo salva (§6quater.6).
+   - L'esportazione nel formato prototipo `BQ_SYNTHETIC_L1_POINTWISE_V1` resta disponibile per il riconteggio esterno.
 8. **Esito delle prime misure (27 novembre, sintetici,** `reviews/BQ_CVPRED_20261127/`**).** Lo stimatore diretto
    (latenti estratti, densità condizionali per record) coincide con il valore analitico L1, con la seconda strada L2 e
    con l'enumerazione L3 su blocchi piccoli, ma degenera al crescere del blocco: ESS dei pesi 277/12/2,6/1,0 per blocchi
@@ -302,13 +316,8 @@ sintetici (voci 5, 7, 9, 11); particelle e riscaldamento per i fit HMI ancora ap
      estrazioni fissato prima (per esempio un'estrazione su dieci di ogni catena) l'SMC si ripete con semi indipendenti
      per stimare quanto pesa il rumore interno rispetto alla variabilità fra le ψ, e decidere se spendere il calcolo in
      più estrazioni di ψ o in più particelle/repliche SMC.
-   - *Dimensionamento e costo.* Prima una prova sul blocco di 395 record per L2 e L3, con punti di controllo fissati
-     prima (per esempio 25, 50, 100, 200 estrazioni), un budget massimo (estrazioni e ore-core) e lo stato
-     `score_not_established` se a budget esaurito MCSE > 0,1 o ESS dei pesi < 100. Riferimento di costo: con circa
-     150 s per valutazione SMC, 100 estrazioni costano circa 4,2 h-core per blocco e modello, più il fit del training.
-     Il preventivo completo somma i costi dei singoli blocchi con i tempi **isolati** della configurazione scelta.
-     Preventivo provvisorio (da aggiornare): `docs/BQ_SMC_DEVELOPMENT_20261127.md` §8, ordine di grandezza circa 190 h-core
-     per M0/MQ × {senza v, v HN20} × {L2, L3} con 100 estrazioni e buffer 11.
+   - *Dimensionamento e costo.* Il preventivo somma i costi dei singoli blocchi con i tempi **isolati** della
+     configurazione scelta (cronologia delle stime: nota in fondo al §6ter).
    - *Configurazione operativa (rev. 5; valori dei sintetici del 27–30 novembre):*
      - **Estrazioni ψ (L2):** tetto 400, checkpoint 240, 320, 400, arresto al primo checkpoint stabilito (ESS dei pesi
        ≥ 100 e MCSE ≤ 0,1), tutto nella stessa corsa: fit e contributi già calcolati non si rifanno. Le estrazioni si
@@ -324,10 +333,18 @@ sintetici (voci 5, 7, 9, 11); particelle e riscaldamento per i fit HMI ancora ap
      - **Per i fit HMI** il numero di particelle e il riscaldamento si fissano dopo le prove 500 contro 1000
        particelle (`scripts/bq_smc_particles_500.py`) e 300 contro 1000 iterazioni di riscaldamento
        (`reviews/BQ_SID_WARMUP_20261130/run.sh`).
-   - *Costi misurati* (sostituiscono il riferimento di 150 s sopra): circa 70 s per valutazione SMC sul blocco da
-     395 record, sia in L2 sia in L3; fit circa 6 min; L2 a 400 estrazioni sul blocco 8 circa 8,5 h di SMC per
-     modello; blocco 5 (22 record) circa 7 min per corsa, stabilito a 240. Il preventivo provvisorio di circa
-     190 h-core è superato; il budget in ore si fissa nel §6quater.
+   - *Solo i checkpoint della griglia (240, 320, 400) possono stabilire un punteggio.* Se la corsa si ferma prima per
+     tempo o per scadenza, il prefisso bilanciato raggiunto resta salvato **solo per diagnosi** e il blocco è
+     `score_not_established` per quel candidato, anche se ESS e MCSE di quel prefisso passano le soglie. Il tetto in
+     ore del §6quater si applica al **tempo complessivo della corsa (fit + SMC)**. Nel driver attuale invece
+     `--budget-hours` misura la sola fase SMC e l'ultimo prefisso bilanciato può risultare `ok` fuori griglia: il
+     driver va corretto prima del disegno finanziato (§6quater.6).
+   - *Costi misurati:* circa 70 s per valutazione SMC sul blocco da 395 record, sia in L2 sia in L3; fit circa 6 min;
+     L2 a 400 estrazioni sul blocco 8 circa 8,5 h di SMC per modello; blocco 5 (22 record) 29,8 min per le quattro
+     corse, tutte stabilite a 240. Il budget in ore si fissa nel §6quater.
+   - *Cronologia delle stime di costo (superate):* il 27 novembre circa 150 s per valutazione SMC e un preventivo di
+     circa 190 h-core per M0/MQ × {senza v, v HN20} × {L2, L3} a 100 estrazioni (`docs/BQ_SMC_DEVELOPMENT_20261127.md`
+     §8).
    - *Regola delle decisioni automatiche:* estensioni, ammissioni e arresti dipendono solo da validità tecnica,
      precisione e tempo, mai da quale modello ha il punteggio migliore.
 
@@ -346,15 +363,37 @@ sintetici (voci 5, 7, 9, 11); particelle e riscaldamento per i fit HMI ancora ap
    Ogni analisi rimasta fuori budget si riporta come «non eseguita». Finché manca la sensibilità a v, la conclusione
    resta circoscritta al confronto senza v. Le altre sensibilità del §2 e del §4 (senza b, S8, prior di β diverse,
    v HN5) seguono la stessa regola.
-3. **Semi dei fit HMI:** zona riservata 36_414_000–36_419_999 (`docs/SEED_REGISTRY.md`). Prima del congelamento, il
-   manifest dei semi verifica l'assegnazione per fit, catena, estrazione e replica SMC, con i riusi intenzionali
-   dichiarati. La proposta precedente (36_500_000 + 1000·catena) è sostituita: quella zona è dello studio S-ID.
+3. **Semi dei fit HMI:** zona riservata 36_414_000–36_444_999 (`docs/SEED_REGISTRY.md`). La prima proposta
+   (36_414_000–36_419_999, 6000 valori) non bastava: al tetto le 20 corse richiedono circa 8800 stime SMC, repliche
+   incluse, e gli indici delle estrazioni salvate arrivano a 1000 per blocco. Assegnazione proposta:
+   - SMC: 36_414_000 + 3000·b + 1000·r + i, con b blocco 0–9, r = 0 principale, 1 controllo, 2 riserva, e i indice
+     dell'estrazione salvata (< 1000);
+   - catene del training: 36_444_000 + 100·variante + 10·b + c.
+
+   **Appaiamento intenzionale:** M0 e MQ dello stesso blocco usano gli stessi semi (numeri casuali comuni per il
+   confronto appaiato, come nel driver attuale). Le repliche di controllo hanno semi distinti dalle principali. Prima
+   del congelamento il manifest dei semi verifica l'assegnazione per fit, catena, estrazione e replica, con i riusi
+   dichiarati. Il driver oggi ha le basi dei semi fisse nel codice: vanno rese parametri (§6quater.6). La proposta del
+   25/11 (36_500_000 + 1000·catena) è sostituita, perché quella zona è dello studio S-ID.
 4. **Evidenze.**
    - Bridge e Savage-Dickey in L1 sono un controllo secondario. Va reso esplicito che sulla verifica sintetica (30
      repliche, `reviews/BQ_BRIDGE_PAIRED_20261127/`) la dispersione osservata della differenza (0,062–0,064) supera
      di circa il 15–20% l'MCSE appaiato previsto (0,054).
    - Le evidenze L2 e L3 sono fuori dai requisiti del confronto principale.
 5. **BIC:** non stabilito finché manca la giustificazione della penalità (§6bis).
+6. **Modifiche al codice prima del disegno finanziato** (da fare quando nessuna corsa usa il driver, poi selftest e
+   prova rapida):
+   - checkpoint validi solo dalla griglia approvata;
+   - prefisso interrotto solo diagnostico;
+   - tetto in ore sul tempo complessivo, fit incluso;
+   - salvataggio del T/S massimo in L3;
+   - basi dei semi come parametri;
+   - controllo per likelihood coerente con manifest e griglia;
+   - riconteggio con ID e hash delle maschere e degli input per i fit HMI.
+7. **Posteriore sull'intero campione.** P(β < 0 | MQ, dati), gli intervalli credibili e la diagnostica completa del
+   §6 richiedono fit sull'intero campione, distinti dai fit di training della validazione incrociata: almeno MQ in L2
+   senza v, e M0 per i confronti di posteriore. Sono un prodotto principale, con costo e diagnostica propri (stessi
+   criteri del training), da includere nel budget del punto 1.
 
 ## 6bis. BIC: controllo secondario, con condizioni di applicabilita
 

@@ -1,6 +1,6 @@
 # Registro dei semi (BL, codice in `scripts/` e `python/`)
 
-**Ultimo aggiornamento:** 30 novembre 2026 (prima versione, Claude; voce del piano `docs/BL_HMI_WORK_PLAN.md`).
+**Ultimo aggiornamento:** 30 novembre 2026, riserva della zona dei fit HMI (prima versione nello stesso giorno, Claude).
 
 Regola: ogni nuovo seme, o nuova formula di semi, si registra qui **prima** del lancio, in una zona libera; un riuso
 voluto (per esempio numeri casuali comuni nei confronti appaiati) si dichiara come tale. Ricerca usata per questa
@@ -40,7 +40,9 @@ versione: `grep -rnE "36_[0-9]{3}_[0-9]{3}" scripts python`.
 | 36_412_000–003 (catene), 36_405_099 (risposta, riuso voluto) | reviews/BQ_SID_WARMUP_20261130/run.sh | stesse catene per i due riscaldamenti (riuso voluto); risposta = quella della prova breve G2 | confronto riscaldamento 300 / 1000 su G2 con v (preparato) |
 | 36_413_000 + 1000·config + 10·draw + rep | scripts/bq_smc_particles_500.py | config 0 = 1000, 1 = 500 particelle; draw 0–7; rep 0–5 | confronto 500 / 1000 particelle (preparato) |
 
-**Zona libera per i prossimi lavori:** da 36_414_000 a 36_499_999. Prossima assegnazione: 36_414_000.
+| 36_414_000–36_444_999 (riservata) | fit HMI di BQ-HMI (bozza rev. 5, §6quater.3) | SMC 36_414_000 + 3000·b + 1000·r + i; catene 36_444_000 + 100·variante + 10·b + c; M0/MQ appaiati per blocco (riuso voluto) | dati reali, dopo il congelamento |
+
+**Zona libera per i prossimi lavori:** da 36_445_000 a 36_499_999. Prossima assegnazione: 36_445_000.
 
 ## Sovrapposizioni note
 
