@@ -32,7 +32,7 @@ orientare scelte di modello o di misura.
 |---|---|---|---|
 | Coerenza interna | `same_as_main` (CONVERGENCE) | misure a 0,06° della convergenza = quelle della corsa principale (1e-9 relativo) | deve essere vero; altrimenti è un errore di codice |
 | Prova del bordo | `boundary_res_*`, `boundary_passes` | ≤ 1e-6 delle scale del §5, trasporto del margine massimo | passa / fallisce per osservabile |
-| Fascia di bordo | `band_flux_t0_rel`, `band_flux_t1_rel`, `wide_flux_outside_box_rel` (da rinominare `unsigned_flux_outside_box_t1_rel`) | nessuna soglia: descrittivo | riportato |
+| Fascia di bordo | `band_flux_t0_rel`, `band_flux_t1_rel`, `unsigned_flux_outside_box_t1_rel` (flusso unsigned presente all'esterno del riquadro a t₁) | nessuna soglia: descrittivo | riportato |
 | Convergenza | `res_*`, `passes`, `n_not_evaluable` | ≤ 1e-3 delle scale del §5; NaN fisico = non valutabile, scarto misurabile oltre soglia = fallimento | per osservabile e tipo di campo |
 | Dominio e margine | `area_C`, `C_flux_initial_out`, `t1_pixels_outside_box` | nessuna soglia oltre i 25 deg² | riportato |
 | Campo debole (p1_source) | `obsP1_*`, `weak_field_D_g`, `weak_field_unsigned_rel` | nessuna soglia: misura, non errore di trasporto (§3) | riportato |

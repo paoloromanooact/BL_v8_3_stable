@@ -2,11 +2,13 @@
 # SFT development run (frozen §4 sample, 24 development HARPs), EXCLUSIVE nights (Codex/user, 30 Nov; technical go on
 # bce9b53 and 65eb128): first night 1 -> 2 Dec, second night 2 -> 3 Dec for the remaining pairs (per-pair resume, same OUT).
 #   setsid nohup bash reviews/QUEUE_20261201/sft_dev_night.sh 2026-12-01 &    (second night: 2026-12-02)
-# Not before 18:00 of that day; refused if any BQ SMC/fit process is running or if MemAvailable < 10.5 GiB (budget 9.5 GiB
-# plus 1 GiB margin); up to 3 single-thread processes; deadline 09:00 next day (pairs still running are stopped and redone
-# the next night). Rate before the first completed pair: cost pilot SUMMARY_R2 (7.256e-08 s per cell-second).
+# Not before 18:00 of that day; refused if any BQ SMC/fit process is running or if MemAvailable < 10 GiB (budget 9 GiB
+# plus 1 GiB margin, agreed 30 Nov); up to 3 single-thread processes; deadline 09:00 next day (pairs still running are
+# stopped and redone the next night). Rate before the first completed pair: cost pilot SUMMARY_R2 (7.256e-08 s per
+# cell-second). Runs in the dedicated worktree /home/gianluca/BL_wt_sft (clean tracked tree, data/sharp symlinked to
+# the main repository), so that uncommitted edits in the main tree do not block the freeze gate.
 DAY=${1:-2026-12-01}
-cd /home/gianluca/BL_v8_3_stable || exit 1
+cd /home/gianluca/BL_wt_sft || exit 1
 Q=reviews/QUEUE_20261201
 OUT=reviews/SFT_DEV_RUN_20261201
 END=$(date -d "$DAY + 1 day" +%Y-%m-%d)T09:00
@@ -18,11 +20,11 @@ if ps -eo args | grep -E "bq_cv_psi_smc\.py|bq_full_posterior\.py|bq_smc_stabili
 fi
 AV=$(awk '/MemAvailable/{printf "%.1f", $2/1048576}' /proc/meminfo)
 log "MemAvailable $AV GiB; git $(git rev-parse --short HEAD); tracked changes: $(git status --porcelain --untracked-files=no | wc -l)"
-if awk -v a="$AV" 'BEGIN{exit !(a < 10.5)}'; then
-  log "NOT STARTED: MemAvailable $AV GiB < 10.5 GiB (budget 9.5 + 1 margin)"; exit 3
+if awk -v a="$AV" 'BEGIN{exit !(a < 10.0)}'; then
+  log "NOT STARTED: MemAvailable $AV GiB < 10 GiB (budget 9 + 1 margin)"; exit 3
 fi
 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1 nice -n 5 \
-  .venv/bin/python -u scripts/sft_observed_dev_run.py --run --out $OUT --workers 3 --mem-gb 9.5 \
+  /home/gianluca/BL_v8_3_stable/.venv/bin/python -u scripts/sft_observed_dev_run.py --run --out $OUT --workers 3 --mem-gb 9 \
   --deadline $END --rate 7.256e-08 >> $Q/sft_dev_run.out 2>&1
 log "sft dev run exit $?"
 log "sft dev night $DAY completed"

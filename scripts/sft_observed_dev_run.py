@@ -244,7 +244,7 @@ def boundary(rot_box, la0, lo0, F0, B0, Cm, m0, gap_s, m_lat, m_lon, lat_rng, lo
                 boundary_worst_value=max(ev.values()) if ev else np.nan, boundary_passes=bool(ev) and all(v <= BOUNDARY_TOL for v in ev.values()),
                 band_flux_t0_rel=absflux(B0, rot_box.A, band) / fs if fs > 0 else np.nan,
                 band_flux_t1_rel=absflux(Bn, rot_box.A, band) / fs if fs > 0 else np.nan,
-                wide_flux_outside_box_rel=(float(np.abs(Bw * wide.A).sum()) - float(np.abs(sub * rot_box.A).sum())) / fs if fs > 0 else np.nan)
+                unsigned_flux_outside_box_t1_rel=(float(np.abs(Bw * wide.A).sum()) - float(np.abs(sub * rot_box.A).sum())) / fs if fs > 0 else np.nan)
 
 
 def pair_main(row, read, transports, kinds):
@@ -631,9 +631,9 @@ def selftest():
         rb = [c for c in M.columns if c.startswith("boundary_res_")]
         okb = M[M.status == "ok"]
         ok("boundary test (§5) for every kind with the maximum-margin transport: residuals of all observables and L2 on the §5 scales, "
-           "border-band flux at t0 and t1 and flux carried outside the box recorded",
+           "border-band flux at t0 and t1 and the unsigned flux present outside the box at t1 recorded",
            (okb.boundary_status == "ok").all() and len(rb) == 12 and np.isfinite(okb[rb].to_numpy()).all()
-           and okb[["band_flux_t0_rel", "band_flux_t1_rel", "wide_flux_outside_box_rel"]].notna().all().all()
+           and okb[["band_flux_t0_rel", "band_flux_t1_rel", "unsigned_flux_outside_box_t1_rel"]].notna().all().all()
            and (okb.boundary_passes == (okb[rb].max(axis=1) <= BOUNDARY_TOL)).all(),
            f"worst {okb.boundary_worst_value.max():.1e} ({okb.loc[okb.boundary_worst_value.idxmax(), 'boundary_worst']}); band t1 max {okb.band_flux_t1_rel.max():.1e}")
         okc = Cv[Cv.status == "ok"]
