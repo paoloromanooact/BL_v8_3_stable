@@ -22,6 +22,88 @@ Il congelamento segue la verifica a 500 particelle sul blocco 8 e i controlli an
 Priorita operativa aggiornata dall'utente: BQ-HMI, poi BQ-M; C prosegue come preparazione di BT e i piloti SFT
 restano in chiusura. Nests in lista ma sospesi. Nessuna serie polare o analisi SINDy entra in questo lavoro.
 
+## 00. Due tappe (proposta di rev. 6, 30 novembre: Codex e utente; da rivedere prima del congelamento)
+
+**Principio.** Un solo congelamento dell'intero testo, con le regole di **entrambe** le tappe, prima di leggere
+qualunque risposta HMI. Dopo il congelamento la tappa 1 si esegue per prima, perché costa poco; le corse della tappa 2
+proseguono nelle notti successive. Nessuna regola della tappa 2 si cambia dopo aver visto β osservato: una modifica
+richiede un protocollo nuovo, dichiarato non cieco.
+
+### Tappa 1 — prima stima di β, condizionata al modello senza Joy variabile
+
+**Prodotto:**
+- per MQ in L2 senza v, sull'intero campione: β (media e mediana), intervallo credibile al 95 %, P(β < 0) con il suo
+  MCSE, diagnostica completa (§6);
+- M0 per i confronti di posteriore;
+- sensibilità: v HN20 e prior di β con deviazione standard 2,5 / 5 / 10 / 20 / 40;
+- controllo predittivo a posteriori (P2 sotto), con il suo stato.
+
+**Lettura:**
+- risultati condizionati al modello senza Joy variabile nel tempo;
+- nessuna affermazione sul quenching prima della tappa 2;
+- accanto a β si riporta la frequenza con cui, nel pacchetto sintetico, il modello senza v dà P(β < 0) > 0,95 quando
+  β vero è 0 e Joy varia (caso G2);
+- se il controllo predittivo fallisce secondo la regola P2, il risultato porta lo stato **«modello non adeguato»**.
+
+**Configurazione:** quattro catene, 300 di riscaldamento, 3000 iterazioni dopo il riscaldamento, thinning 6 (§6quater.7);
+circa 14 minuti per fit; si può eseguire di giorno.
+
+**Condizioni di sblocco** (tutte su dati sintetici o sul codice, prima del congelamento):
+
+P1. **Pacchetto sintetico mirato**, 20 repliche per caso, semi fissati ora. Le risposte sono quelle dei generatori del
+driver (`SEED_RESP + 1000·indice + replica`, repliche 0–19). Le catene usano la zona 36_462_000 + 1000·caso + 10·replica
++ catena (da registrare). Casi:
+
+| Caso | Generatore | Fit | Criterio |
+|---|---|---|---|
+| 0 | G0: β = 0, Joy costante | MQ L2 senza v | al massimo 3 repliche su 20 con P(β < 0) > 0,95 |
+| 1 | G1: β = −5, Joy costante | MQ L2 senza v | almeno 17 intervalli al 95 % su 20 contengono −5 |
+| 2 | G2: β = 0, Joy autoregressiva nel tempo | MQ L2 senza v | si riporta quante repliche danno P(β < 0) > 0,95; nessuna soglia |
+| 3 | G2, stessa risposta del caso 2 per replica | MQ L2 con v HN20 | al massimo 3 repliche su 20 con P(β < 0) > 0,95 |
+
+Validità tecnica e procedura:
+- **Validità tecnica:** almeno 18 fit validi su 20 per caso (stessi criteri del training: R̂ ≤ 1,01, ESS bulk e di
+  coda ≥ 400 per ogni coordinata di ψ). I fallimenti si riportano a parte e il denominatore resta 20.
+- **Natura delle soglie:** operative, per individuare problemi evidenti, non intervalli di calibrazione. Anche con 0
+  casi su 20 il limite superiore unilaterale al 95 % della frequenza è circa 14 %.
+- **Collaudo:** le repliche 0–4 di ogni caso si eseguono per prime. Usano gli stessi semi e quindi fanno parte delle
+  20: nessuna corsa si rifà.
+- **Esito negativo:** se un criterio fallisce, la tappa 1 non si sblocca. Si diagnostica (codice o modello) e si
+  documenta, senza ritoccare il modello per far passare il criterio.
+
+P2. **Controllo predittivo a posteriori: regola da fissare** (proposta da rivedere con Codex).
+- Statistiche, calcolate sull'intero campione con repliche della risposta dalle estrazioni salvate:
+  - (a) varianza dei residui standardizzati per cella ciclo × emisfero;
+  - (b) autocorrelazione a un passo dei residui medi per CR, per la persistenza a breve termine non modellata (lezione
+    di S39b nel progetto MWO);
+  - (c) frazione di residui oltre tre scale.
+- Lo stato «modello non adeguato» scatta se una delle statistiche ha p predittivo < 0,01 o > 0,99.
+- La frequenza di falsi allarmi si misura sulle repliche G0 e G1 del pacchetto P1.
+- Codice da scrivere e provare sui sintetici.
+
+P3. **Codice:**
+- opzione della deviazione standard della prior di β in `bq_full_posterior.py`;
+- esecutore del pacchetto P1 con riconteggio indipendente (criteri, denominatori, semi);
+- controllo predittivo P2;
+- manifest osservato rigenerato con le righe della tappa 1 (M0/MQ principale, v HN20, varianti della prior), ricevuta
+  di congelamento.
+
+**Costo del pacchetto P1:** 60 fit senza v per circa 14 ore su un processo; i 20 fit con v HN20 vanno misurati.
+Fit in parallelo solo dopo una prova di contesa (regola delle corse concorrenti).
+
+### Tappa 2 — confronto scientifico completo (regole congelate con la tappa 1)
+
+- **Validazione incrociata:** le 20 corse del confronto principale (L2 senza v, M0/MQ, dieci blocchi, §6, §6ter,
+  §6quater).
+- **Sensibilità:**
+  - Joy variabile (v HN20) nella validazione incrociata;
+  - buffer 22;
+  - L3;
+  - confronto solo in avanti (§6, manifest `reviews/BQ_FORWARD_MANIFEST_20261130/`).
+- **Studio di identificabilità esteso** (§7), con numero di repliche e criteri fissati nel testo congelato.
+- **Esecuzione:** finestre notturne. Il risultato della tappa 2 dice se la stima regge fuori campione e se si distingue
+  da una variazione della legge di Joy; solo allora si può discutere il quenching.
+
 ## 0. Domanda e informazione già nota
 
 Sul campione HMI di T3, quanto i dati distinguono un modello senza termine di attività da uno con pendenza

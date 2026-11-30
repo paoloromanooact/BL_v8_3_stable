@@ -49,7 +49,12 @@ versione: `grep -rnE "36_[0-9]{3}_[0-9]{3}" scripts python`.
 
 | 36_461_000–36_461_999 (selftest) | bq_full_posterior_selftest.py | 36_461_000 (+1 disegno, catene 36_461_000 + c) | selftest del fit sull'intero campione |
 
-**Zona libera per i prossimi lavori:** da 36_462_000 a 36_499_999. Prossima assegnazione: 36_462_000.
+(30 novembre: la prova del fit sull'intero campione a 3000 iterazioni ha usato la base 36_461_100, catene 36_461_100 + c,
+dentro questa zona di selftest e senza sovrapposizioni con 36_461_000–36_461_003.)
+
+| 36_462_000–36_465_999 (riservata, proposta) | BQ-HMI tappa 1, pacchetto sintetico P1 (§00) | catene 36_462_000 + 1000·caso + 10·replica + c (caso 0–3, replica 0–19, c 0–3); risposte dei generatori del driver 36_405_000 + 1000·indice + replica | non ancora usata |
+
+**Zona libera per i prossimi lavori:** da 36_466_000 a 36_499_999. Prossima assegnazione: 36_466_000.
 
 ## Sovrapposizioni note
 
