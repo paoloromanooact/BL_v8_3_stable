@@ -410,6 +410,22 @@ sintetici (voci 5, 7, 9, 11); particelle e riscaldamento per i fit HMI ancora ap
    - a 236 estrazioni il prefisso resta diagnostico anche con ESS dei pesi ≥ 100 e MCSE ≤ 0,1, cioè anche quando supera
      entrambi i controlli;
    - a 240 il punteggio può essere stabilito se il checkpoint è completato entro il tetto e supera tutti i controlli.
+
+   **Stato (30 novembre): implementate.**
+   - Driver `scripts/bq_cv_psi_smc.py`: griglia, prefisso diagnostico, tetto su fit + SMC, semi come parametri,
+     T/S, hash di ID, maschere e risposta nel META.
+   - Nuovi script: riconteggio `scripts/bq_cv_check_run.py` (manifest, ricalcolo di maschere e ID da
+     MASKS_BY_HARP, griglia, sole repliche principali, training) e controllo per likelihood `scripts/bq_cv_gate.py`
+     (intersezione M0/MQ, stati full / partial / comparison_not_established con motivi e record).
+   - Sviluppate in un worktree separato mentre girava il blocco 6 e integrate dopo la fine del suo runner (merge
+     743b97a).
+   - Selftest `scripts/bq_cv_psi_smc_selftest.py`, con i due casi di arresto sopra, 10/10 nel repository principale.
+     Il primo giro nel worktree era 9/10 e ha trovato un errore sul massimo di T/S, corretto.
+   - Prova rapida sul disegno HMI con risposta sintetica G0 (blocco 5, L2, M0, 40 estrazioni), ricontata contro il
+     manifest in LF: lavoro, conteggi, seme della risposta, hash di maschera, risposta e ID, sorgenti. Superata
+     (9390a74, `reviews/BQ_DRIVER_REV51_20261130/`).
+
+   La bozza resta da congelare.
 7. **Posteriore sull'intero campione.** P(β < 0 | MQ, dati), gli intervalli credibili e la diagnostica completa del
    §6 richiedono fit sull'intero campione, distinti dai fit di training della validazione incrociata: almeno MQ in L2
    senza v, e M0 per i confronti di posteriore. Sono un prodotto principale, con costo e diagnostica propri (stessi
