@@ -8,9 +8,10 @@ From the eligible pool and the keys.json only it rebuilds:
   python/sharpbl/geometry.lonlat_maps), longitude on the patch's own branch, size NAXIS = 2 CRPIX - 1;
 - the edges: same family_id, or overlapping time windows [t0, t1] AND overlapping latitude ranges AND longitude ranges
   overlapping on the circle (own arithmetic on the centres and half-widths); the reason of every edge;
-- the components (breadth-first search), the provisional split (default_rng(36_200_001).permutation over the sample in
-  HARPNUM order, the first floor(n/3) of each cell by that rank go to development) and the final side (side of the
-  smallest HARPNUM of the component).
+- the components (breadth-first search), the provisional split (ONE default_rng(36_200_001).permutation over the whole
+  drawn sample in HARPNUM order; in each cell the first floor(n/3) by that rank go to development), the final side
+  (side of the smallest HARPNUM of the component) and the assignment probability floor(n/3)/n of the leader's cell;
+- CELLS.csv recomputed: N, n, development, verification and taken_whole per cell.
 Compares every value with the products (SAMPLE, FOOTPRINTS, EDGES, COMPONENTS, CELLS, META hashes).
 
     .venv/bin/python scripts/sft_observed_sample_recount.py <products dir> --pool <ELIGIBLE_POOL.csv> [--root <repo>]
@@ -131,6 +132,24 @@ def recount(prod, pool_csv, root=ROOT):
     for h in hs:
         lead[comp[h]] = min(lead.get(comp[h], h), h)
     final = {h: prov[lead[comp[h]]] for h in hs}
+    # assignment probabilities and CELLS.csv recounted from own values (Codex, 30 Nov)
+    ncell = s.groupby("cell").size()
+    own_p = {h: (ncell[s.set_index("HARPNUM").loc[lead[comp[h]], "cell"]] // 3) / ncell[s.set_index("HARPNUM").loc[lead[comp[h]], "cell"]] for h in hs}
+    if "p_development" not in S or any(abs(float(pv) - own_p[h]) > 1e-12 for h, pv in zip(S.HARPNUM, S.p_development)):
+        problems.append("assignment probabilities differ")
+    CE = pd.read_csv(prod / "CELLS.csv")
+    for _, r in CE.iterrows():
+        lab = f"{r.dt_class} | {r.multiplicity}"
+        hc = [h for h in hs if s.set_index("HARPNUM").loc[h, "cell"] == lab]
+        own = dict(n=len(hc), N=int(N[lab]), development=sum(final[h] == "development" for h in hc),
+                   verification=sum(final[h] == "verification" for h in hc), taken_whole=len(hc) == int(N[lab]))
+        got = dict(n=int(r.n), N=int(r.N), development=int(r.development), verification=int(r.verification), taken_whole=bool(r.taken_whole))
+        if abs(r.p_development_cell - (own["n"] // 3) / own["n"]) > 1e-12 or abs(r.share_development - own["development"] / own["n"]) > 1e-12:
+            problems.append(f"CELLS.csv probabilities differ for {lab}")
+        if got != own:
+            problems.append(f"CELLS.csv differs for {lab}: {got} vs {own}")
+    if sorted(f"{a} | {b}" for a, b in zip(CE.dt_class, CE.multiplicity)) != sorted(ncell.index):
+        problems.append("CELLS.csv cells differ")
     if dict(zip(S.HARPNUM, S.provisional)) != prov:
         problems.append("provisional split differs")
     if dict(zip(S.HARPNUM, S["set"])) != final:

@@ -96,12 +96,20 @@ def build(pool, keys_p):
     same = all((ce[a] == ce[b]) == (ca == cb) for a, ca in zip(sp.HARPNUM, sp.component) for b, cb in zip(sp.HARPNUM, sp.component))
     if not same:
         raise RuntimeError("components from the saved edges differ from the split components")
+    # assignment probability (draft §4, rev. 5): a component goes to development with probability floor(n/3)/n of the
+    # cell of its smallest HARPNUM (one permutation of the whole drawn sample; the first floor(n/3) of each cell)
+    sp["p_development_cell"] = (sp.n_cell // 3) / sp.n_cell
+    lead = sp.groupby("component").HARPNUM.transform("min")
+    p_lead = dict(zip(sp.HARPNUM, sp.p_development_cell))
+    sp["p_development"] = lead.map(p_lead).to_numpy()
     comps = sp.groupby("component").agg(members=("HARPNUM", lambda x: ";".join(map(str, sorted(x)))), size=("HARPNUM", "size"),
-                                        leader=("HARPNUM", "min"), side=("set", "first")).reset_index()
+                                        leader=("HARPNUM", "min"), side=("set", "first"), p_development=("p_development", "first")).reset_index()
     cells = sp.groupby(["dt_class", "multiplicity"]).agg(n=("HARPNUM", "size"), N=("N_cell", "first"),
                                                          development=("set", lambda x: int((x == "development").sum())),
                                                          verification=("set", lambda x: int((x == "verification").sum()))).reset_index()
     cells["taken_whole"] = cells.n == cells.N
+    cells["p_development_cell"] = (cells.n // 3) / cells.n          # provisional probability of the cell
+    cells["share_development"] = cells.development / cells.n        # realized share after the components
     fps = pd.DataFrame([dict(HARPNUM=h, t0_days=v[0], t1_days=v[1], lat_lo=v[2], lat_hi=v[3], lon_lo=v[4], lon_hi=v[5]) for h, v in bx.items()])
     return sp, comps, cells, e, fps
 
@@ -228,6 +236,15 @@ def selftest():
         d0.to_csv(smp, index=False, lineterminator="\n")
         rc_s = RC.recount(td / "OUT", pool_csv, root=td)
         smp.write_text(s0)
+        cel = td / "OUT/CELLS.csv"
+        c0 = cel.read_text()
+        dc = pd.read_csv(cel)
+        dc.loc[0, "development"] = int(dc.loc[0, "development"]) + 1
+        dc.to_csv(cel, index=False, lineterminator="\n")
+        rc_c = RC.recount(td / "OUT", pool_csv, root=td)
+        cel.write_text(c0)
+        ok("recount: assignment probabilities floor(n/3)/n of the leader's cell saved and recounted; a changed CELLS.csv count refused",
+           any("CELLS.csv differs" in x for x in rc_c) and "p_development" in pd.read_csv(smp).columns, str(rc_c))
         ok("recount refuses a dropped edge and a moved split side", any("edges differ" in x for x in rc_e) and any("final split" in x for x in rc_s),
            f"{rc_e} | {rc_s}")
     finally:

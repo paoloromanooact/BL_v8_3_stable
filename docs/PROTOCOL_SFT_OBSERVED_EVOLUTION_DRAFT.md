@@ -176,8 +176,9 @@ operatore di preparazione e misura.
   bacino eleggibile; le prime 18 per cella. Zona di semi 36 200 000–36 200 999, verificata libera il 25 novembre. Pesi N/n per cella nei riepiloghi della
   popolazione.
 - **Separazione sviluppo/verifica, fissata prima di qualsiasi calcolo:**
-  1. assegnazione provvisoria: seconda permutazione `default_rng(36_200_001)` delle HARP estratte, per cella; le prime
-     ⌊n/3⌋ sono lo sviluppo, le altre la verifica;
+  1. assegnazione provvisoria: **una sola** permutazione `numpy.random.default_rng(36_200_001).permutation(n_tot)`
+     dell'intero campione estratto (n_tot HARP) in ordine canonico per `HARPNUM`, che dà a ogni HARP un rango; in ogni
+     cella le prime ⌊n/3⌋ HARP per quel rango sono lo sviluppo, le altre la verifica (n = HARP estratte nella cella);
   2. grafo delle HARP estratte, con un arco se (a) appartengono alla stessa famiglia P1e (`family_id` del primario),
      oppure (b) le finestre temporali [T_OBS(primario), T_OBS(controllo)] si intersecano **e** le impronte in Carrington
      delle loro patch a t₀ si intersecano (longitudini con raccordo 0/360). L'impronta è l'estensione dei centri dei
@@ -185,7 +186,9 @@ operatore di preparazione e misura.
      in anni diversi non sono collegate;
   3. ogni componente connessa va interamente nella parte provvisoria della sua HARP con `HARPNUM` minimo;
   4. la proporzione finale può differire da 1/3 – 2/3: si riportano conteggi per cella, componenti e probabilità di
-     assegnazione effettive, senza spostare casi; una cella senza casi di verifica non ha stima.
+     assegnazione, senza spostare casi; una cella senza casi di verifica non ha stima. La probabilità che una
+     componente vada nello sviluppo è ⌊n/3⌋/n della cella della sua HARP con `HARPNUM` minimo (≈ 1/3); si salva per
+     ogni HARP (`p_development` in SAMPLE.csv e COMPONENTS.csv) e si riportano le quote realizzate per cella (CELLS.csv).
   HARP diverse non garantiscono l'indipendenza del campo.
   - **Accesso:** i metadati si possono usare per la selezione e gli strati; le mappe a t₁ non si usano per scelte di
     modello o di misura. Lo sviluppo serve solo a controlli d'implementazione (rimappatura, dominio, margine, bordi,
@@ -207,7 +210,7 @@ operatore di preparazione e misura.
     - CELLS;
     - META con gli SHA.
   - **Riconteggio indipendente** con codice proprio: `scripts/sft_observed_sample_recount.py`.
-  - **Manifest proposto per la ricevuta:** `reviews/SFT_OBSERVED_FREEZE_MANIFEST_20261130/`.
+  - **Manifest proposto per la ricevuta:** `reviews/SFT_OBSERVED_FREEZE_MANIFEST_20261130_R2/` (dopo le correzioni del 30 novembre: split con una sola permutazione, probabilità di assegnazione, riconteggio di CELLS.csv; il primo manifest resta come storico).
 
 ## 5. Modello
 

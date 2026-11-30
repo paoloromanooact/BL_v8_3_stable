@@ -104,3 +104,13 @@ senza ricevuta.
   esistente; per il riconteggio, un arco tolto e una parte dello split spostata.
 - **Manifest dei keys.json:** lo scrive `sft_observed_tobs_check.py --all-cells-geometry` (KEYS_MANIFEST.csv: percorso,
   SHA, uso o copia identica).
+
+## Corrections after the Codex review of d2a385a (30 Nov)
+
+- §4 split wording: ONE `default_rng(36_200_001)` permutation of the whole drawn sample in HARPNUM order; in each cell the
+  first ⌊n/3⌋ by that rank go to development (the code already did this; the text said "per cella").
+- Assignment probabilities saved: `p_development` per HARP (⌊n/3⌋/n of the cell of the component's smallest HARPNUM) in
+  SAMPLE.csv and COMPONENTS.csv; `p_development_cell` and the realized `share_development` per cell in CELLS.csv.
+- `scripts/sft_observed_sample_recount.py` recounts CELLS.csv per cell (N, n, development, verification, taken_whole,
+  both probabilities) and the per-HARP probabilities; tamper test added (selftest 10/10).
+- Manifest regenerated: `reviews/SFT_OBSERVED_FREEZE_MANIFEST_20261130_R2/` (protocol SHA 841984d7…); the first one is kept.
