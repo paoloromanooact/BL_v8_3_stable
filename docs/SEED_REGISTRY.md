@@ -47,7 +47,9 @@ versione: `grep -rnE "36_[0-9]{3}_[0-9]{3}" scripts python`.
 
 | 36_458_000–36_460_999 (selftest) | bq_cv_psi_smc_selftest.py | catene 36_458_000 + c, SMC 36_459_000 + 1000·r + i | selftest del driver rev. 5.1 |
 
-**Zona libera per i prossimi lavori:** da 36_461_000 a 36_499_999. Prossima assegnazione: 36_461_000.
+| 36_461_000–36_461_999 (selftest) | bq_full_posterior_selftest.py | 36_461_000 (+1 disegno, catene 36_461_000 + c) | selftest del fit sull'intero campione |
+
+**Zona libera per i prossimi lavori:** da 36_462_000 a 36_499_999. Prossima assegnazione: 36_462_000.
 
 ## Sovrapposizioni note
 
