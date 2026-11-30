@@ -1,6 +1,7 @@
 # Piano di lavoro BL–HMI
 
-**Ultimo aggiornamento:** 27 novembre 2026, sera. Prima versione, concordata fra utente, Codex e Claude.
+**Ultimo aggiornamento:** 30 novembre 2026, mattina. Esito del pilota del weekend (§1, "Esito del pilota"). Versione
+precedente: 27 novembre sera, prima versione concordata fra utente, Codex e Claude.
 
 File vivo: si aggiorna sempre questo file, con una riga qui sopra (data e motivo); le versioni precedenti restano nella
 storia di git. Il piano generale resta `docs/BL_WORK_PLAN.md`. Unica modifica rispetto al testo condiviso: la correzione degli SHA del manifesto del
@@ -60,7 +61,22 @@ variazione temporale di Joy va provata in entrambi i modelli e fa parte di BQ-HM
    particelle o repliche. L3 avrà una verifica propria se resta sotto soglia a 200 estrazioni. Qualunque correzione si
    prova sullo stesso blocco e sulla stessa risposta prima di estenderla.
 
-### Programma del weekend, subordinato al pilota
+### Esito del pilota (weekend 27–29 novembre, sintetico, blocco 8, risposta G1)
+
+- A 200 estrazioni ψ tutti e quattro i fit hanno superato la diagnostica del training, ma nessun punteggio è
+  risultato stabilito:
+  - L2: ESS dei pesi 64 (M0) e 77 (MQ), MCSE 0,104 e 0,093;
+  - L3: ESS 80 e 66, MCSE 0,085 e 0,100.
+
+  **Entrambi i rami si fermano**, per precisione (ESS dei pesi < 100). Nessuna estensione.
+- Costo per corsa: fit circa 6 min, SMC circa 4,2–4,4 h (circa 70 s per valutazione, simile in L2 e L3). Il pilota
+  ha richiesto circa 17,5 h in serie.
+- Prova diagnostica (supervisore di Codex), L2 fino a 400 estrazioni: M0 e MQ entrambi stabiliti (ESS 150 e 164, MCSE
+  0,064 e 0,054), circa 8,5 h ciascuno. La concentrazione dei pesi si risolve con più estrazioni, a costo doppio.
+- Da decidere: budget di estrazioni ψ (400?) e/o distribuzione lungo le catene; prova a 400 anche per L3; nuova stima
+  dei costi per i blocchi.
+
+### Programma del weekend, subordinato al pilota (testo del 27 novembre)
 
 - La finestra concordata è venerdì alle 19:00 → lunedì alle 09:00, pari a 62 ore. Il pilota preparatorio è partito
   prima. Dalle 06:00 di lunedì si smette di avviare nuovi fit.
