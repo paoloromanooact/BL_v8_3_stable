@@ -39,7 +39,9 @@ Rev. 5.1 of the draft (§6ter.11, §6quater.6), 30 Nov:
   --seed-smc + --smc-stride * r + i (refused if a saved-draw index can reach --smc-stride). Defaults keep the previous
   seeds (36_403_000 + 10 c, 36_403_500 + 100_000 r + i).
 - DRAWS.csv keeps the maximum tail ratio T/S of each SMC estimate (L3 tail control; NaN where not applicable) and META
-  its maximum; META also keeps the SHA-256 of the record IDs, of the masks (training, verification) and of the response. Seeds: chain c 36_403_000 + 10 c; SMC estimate r of evaluated draw i
+  its maximum; META also keeps the SHA-256 of the record IDs, of the masks (training, verification) and of the response.
+- --buffer (30 Nov): CR excluded on each side of the verification block on the HMI design, 11 by default (the main
+  design), 22 for the sensitivity (§6quater.2); the synthetic design keeps its buffer 2. Seeds: chain c 36_403_000 + 10 c; SMC estimate r of evaluated draw i
 36_403_500 + 100_000 r + i. The repeated subset is every `repeat_every`-th thinned draw of each chain (position
 0, repeat_every, 2 repeat_every, ... within the chain).
 
@@ -120,7 +122,7 @@ def setup(a):
     else:
         import bq_smc_stability as BS
         d = BS.design()
-        blk, buf = None, 11
+        blk, buf = None, getattr(a, "buffer", 11)               # other callers of setup() keep the main buffer 11
     prior = dict(d.prior, sigma_v_hn=20.0) if a.v == "hn20" else dict(d.prior)
     d = dataclasses.replace(d, with_beta=(a.model == "MQ"), with_v=(a.v == "hn20"), prior=prior)
     if a.block_id is not None:
@@ -185,6 +187,7 @@ def main():
     ap.add_argument("--deadline", help="absolute local time YYYY-MM-DDTHH:MM, covering the fit")
     ap.add_argument("--deadline-margin-min", type=float, default=10.0)
     ap.add_argument("--stop-when-established", type=int, default=0, help="minimum draws for the early stop (0: off)")
+    ap.add_argument("--buffer", type=int, default=11, help="CR excluded on each side of the block (HMI design; 22 = sensitivity)")
     ap.add_argument("--seed-chain", type=int, default=SEED_CHAIN)
     ap.add_argument("--chain-stride", type=int, default=10)
     ap.add_argument("--seed-smc", type=int, default=SEED_SMC)
@@ -216,6 +219,7 @@ def main():
     dt = CV.subset(d, train)
     x0 = x_start(a.kind, d.with_v)
     meta.update(block=str(blk), records=int(ver.sum()), training_records=int(train.sum()), model=a.model, v=a.v, response=a.response,
+                buffer_cr=2 if a.synthetic_design else a.buffer,
                 response_seed=None if a.response == "bench" else SEED_RESP + 1000 * GENS.index(a.response) + a.response_rep, deadline=a.deadline,
                 record_ids_sha256=hashlib.sha256(np.asarray(record_ids(a, d), dtype="<i8").tobytes()).hexdigest(),
                 mask_sha256=hashlib.sha256(np.column_stack((train, ver)).astype("uint8").tobytes()).hexdigest(),

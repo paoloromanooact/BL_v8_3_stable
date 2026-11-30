@@ -71,6 +71,8 @@ def manifest_checks(meta, manifest):
     if len(rows) != 1:
         raise CheckError(f"run outside the manifest: {crit}")
     e = rows[0]
+    if "buffer_cr" in e and int(e["buffer_cr"]) != int(meta.get("buffer_cr", 11)):
+        raise CheckError(f"buffer {meta.get('buffer_cr', 11)} differs from the manifest ({e['buffer_cr']})")
     if (meta["records"], meta["training_records"], meta["response_seed"]) != (int(e["n_verify"]), int(e["n_train"]), int(e["response_seed"])):
         raise CheckError("record counts or response seed differ from the manifest")
     if meta.get("mask_sha256") != e["mask_sha256"] or meta.get("response_sha256") != e["response_sha256"]:
