@@ -1,5 +1,7 @@
 # Programma per determinare il quenching del tilt (30 novembre 2026, sera)
 
+**Stato (30 novembre, tardi): BQ-M rinviato, la fase resta solo HMI (decisione dell'utente). Questo programma vale per quando BQ-M verrà ripreso.**
+
 Claude, su richiesta dell'utente; da rivedere con Codex. Non è un protocollo: ogni passo con fit sui dati avrà un
 protocollo proprio, congelato prima. Ordine deciso dall'utente: BQ-M prima di BQ-D; SFT solo di notte.
 

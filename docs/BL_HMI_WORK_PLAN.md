@@ -24,23 +24,10 @@ del pilota del weekend); 27 novembre sera (prima versione concordata fra utente,
 >   1. Studio di potenza L1 su HMI (notte 30/11).
 >   2. BQ-D in due fasi: fase 1 = il flusso della regione a parità di attività emisferica (D3 contro D1); le forme
 >      solo se la fase 1 rileva una dipendenza; D6 (dispersione) sempre.
->   3. **BQ-M PRIMA di BQ-D (utente, 30 novembre sera): la valutazione di fattibilità parte adesso ed è il lavoro diurno
->      principale; BQ-D fase 1 aspetta i passi BQ-M (1)–(2)** (utente, 30 novembre sera: non solo
->      HMI; il quenching si studia anche con più strumenti e più cicli; la decisione è già presa, nessun messaggio da
->      inviare). Prima di qualunque fit multi-strumento valgono le tre condizioni di Codex:
->      - stessa quantità fisica (tilt, selezioni delle regioni, scala dell'attività armonizzati);
->      - verifica sugli anni di sovrapposizione con regioni appaiate (scala, offset, dispersione; misure della stessa
->        regione correlate; il ponte DPD vincola le differenze relative, la deriva assoluta MWO resta da identificare);
->      - separazione fra effetto solare e cambio di strumento con sintetici sulla copertura reale dei cataloghi.
->      Dopo la valutazione:
->      - **esito positivo:** protocollo BQ-M con verosimiglianza congiunta (parametri fisici comuni; scala, offset,
->        errore e deriva per strumento; misure appaiate correlate), sintetici, congelamento, L1 e poi L2. Domande:
->        quenching con l'attività su 5–6 cicli e pendenza di Joy contro forza del ciclo;
->      - **esito parziale:** sottoinsieme affidabile dichiarato;
->      - **esito negativo:** limite di sensibilità come risultato.
->      In tutti i casi l'esito entra nel bilancio P.
+>   3. **BQ-M resta rinviato** (decisione finale dell'utente, 30 novembre sera, dopo aver visto i tempi: si torna a
+>      solo HMI). Il programma multi-strumento resta scritto in `docs/QUENCHING_PROGRAM_20261130.md` per quando servirà,
+>      con le tre condizioni di Codex prima di qualunque fit.
 > - **SFT** continua solo nelle notti già armate, senza tempo diurno.
-> - Questo supera il vincolo «solo HMI» del 25 novembre per la linea del quenching.
 > - Le sezioni sotto descrivono il percorso precedente e restano come storico.
 
 File vivo: si aggiorna sempre questo file, con una riga qui sopra (data e motivo); le versioni precedenti restano nella
