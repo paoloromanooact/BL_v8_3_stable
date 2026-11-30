@@ -25,6 +25,14 @@ Ogni nuovo compito dichiara il pilastro servito, il contributo aggiunto e lo sta
 misura osservata, verifica). Questo piano non congela protocolli o autorizza nuove corse/acquisizioni.
 
 
+### Finestra di calcolo condivisa da Codex e Claude
+
+**Decisione dell'utente del 30 novembre 2026.** Programmare le simulazioni e le corse lunghe BL–HMI nella finestra **18:00–09:00, ora locale Europe/Rome**. Tra le 09:00 e le 18:00 fare analisi, preparazione e prove brevi.
+
+Se una campagna richiede più di una notte, salvare i risultati delle corse concluse e proseguire dalle 18:00 nella finestra successiva. Per le singole corse interrotte usare la ripresa prevista dal driver oppure rilanciarle con la stessa configurazione. Impostare la scadenza alle 09:00 e usare i costi misurati per decidere quali corse avviare nella finestra residua.
+
+L'avvio alle 15:11 della verifica BQ a 500 particelle del 30 novembre è stato un'eccezione autorizzata dall'utente per quella verifica.
+
 ## Quadro esteso precedente e cronologia (subordinato ai punti fissi sopra)
 
 **Domanda complessiva:** la sorgente Babcock–Leighton misurata nelle regioni attive, con il suo quenching, costruisce il

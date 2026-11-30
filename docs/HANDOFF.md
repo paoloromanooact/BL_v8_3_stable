@@ -2,6 +2,8 @@
 
 ## Regola operativa condivisa — CPU e banda di memoria
 
+**Finestra condivisa da Codex e Claude.** Corse lunghe **18:00–09:00** (ora locale Europe/Rome). Di giorno analisi, preparazione e prove brevi. Il lavoro residuo riprende nella finestra notturna successiva, a partire dalle 18:00. [Regola operativa nel piano comune](BL_WORK_PLAN.md#finestra-di-calcolo-condivisa-da-codex-e-claude)
+
 Dal 27 novembre 2026, Codex e Claude scelgono il parallelismo in base al
 lavoro completato per ora, misurato separatamente per ogni tipo di calcolo.
 Usare un thread numerico per processo: `OMP_NUM_THREADS=1`,
