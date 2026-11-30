@@ -407,7 +407,8 @@ sintetici (voci 5, 7, 9, 11); particelle e riscaldamento per i fit HMI ancora ap
    - riconteggio con ID e hash delle maschere e degli input per i fit HMI.
 
    Il selftest del nuovo driver include due casi di arresto per tempo:
-   - a 236 estrazioni il prefisso resta diagnostico anche con ESS e MCSE oltre le soglie;
+   - a 236 estrazioni il prefisso resta diagnostico anche con ESS dei pesi ≥ 100 e MCSE ≤ 0,1, cioè anche quando supera
+     entrambi i controlli;
    - a 240 il punteggio può essere stabilito se il checkpoint è completato entro il tetto e supera tutti i controlli.
 7. **Posteriore sull'intero campione.** P(β < 0 | MQ, dati), gli intervalli credibili e la diagnostica completa del
    §6 richiedono fit sull'intero campione, distinti dai fit di training della validazione incrociata: almeno MQ in L2
