@@ -24,7 +24,8 @@ del pilota del weekend); 27 novembre sera (prima versione concordata fra utente,
 >   1. Studio di potenza L1 su HMI (notte 30/11).
 >   2. BQ-D in due fasi: fase 1 = il flusso della regione a parità di attività emisferica (D3 contro D1); le forme
 >      solo se la fase 1 rileva una dipendenza; D6 (dispersione) sempre.
->   3. **BQ-M: la valutazione di fattibilità parte adesso, in parallelo a BQ-D** (utente, 30 novembre sera: non solo
+>   3. **BQ-M PRIMA di BQ-D (utente, 30 novembre sera): la valutazione di fattibilità parte adesso ed è il lavoro diurno
+>      principale; BQ-D fase 1 aspetta i passi BQ-M (1)–(2)** (utente, 30 novembre sera: non solo
 >      HMI; il quenching si studia anche con più strumenti e più cicli; la decisione è già presa, nessun messaggio da
 >      inviare). Prima di qualunque fit multi-strumento valgono le tre condizioni di Codex:
 >      - stessa quantità fisica (tilt, selezioni delle regioni, scala dell'attività armonizzati);
