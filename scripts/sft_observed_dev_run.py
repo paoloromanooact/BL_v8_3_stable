@@ -456,7 +456,12 @@ def run_pairs(dev, base, out, transports, kinds, conv_kinds, workers=1, deadline
     while todo or running:
         while todo and len(running) < workers and (deadline is None or time.time() < deadline):
             used = sum(est_mb(units[h]["cells"]) for h in running) if units and mem_mb else 0.0
-            fit = [r for r in todo if not (units and mem_mb) or used + est_mb(units[int(r.HARPNUM)]["cells"]) <= mem_mb or not running]
+            if units and mem_mb:                    # a pair above the budget never starts, not even alone
+                over = [r for r in todo if est_mb(units[int(r.HARPNUM)]["cells"]) > mem_mb]
+                for r in over:
+                    note(f"skip_memory {int(r.HARPNUM)} estimated {est_mb(units[int(r.HARPNUM)]['cells']):.0f} MB > budget {mem_mb:.0f} MB")
+                todo = [r for r in todo if est_mb(units[int(r.HARPNUM)]["cells"]) <= mem_mb]
+            fit = [r for r in todo if not (units and mem_mb) or used + est_mb(units[int(r.HARPNUM)]["cells"]) <= mem_mb]
             if not fit:
                 break
             r = fit[0]
@@ -685,6 +690,11 @@ def selftest():
         lg = (Path(td) / "OUT4/progress.log").read_text()
         ok("memory budget: with room for one pair, two workers run the pairs one at a time (largest first)",
            "running [12]" in lg and "running [11]" in lg and "running [11, 12]" not in lg and lg.index("started 12") < lg.index("started 11"))
+        uo = {11: dict(work=1.0, cells=1e6), 12: dict(work=2.0, cells=4e6)}
+        m7 = run_pairs(dev, base, Path(td) / "OUT7", small, ("raw",), ("raw",), workers=2, units=uo, mem_mb=1.2 * est_mb(1e6))
+        lg7 = (Path(td) / "OUT7/progress.log").read_text()
+        ok("memory budget also for the first pair: a pair above the budget never starts, even alone (partial, logged)",
+           "skip_memory 12" in lg7 and "started 12" not in lg7 and m7["pairs_done"] == 1 and m7["status"] == "partial")
         ok("deadline: a pair whose estimated cost passes the deadline does not start (partial, resumable)",
            m3["status"] == "partial" and m3["pairs_done"] == 0 and "skip_time" in (Path(td) / "OUT3/progress.log").read_text())
     # gate on the real frozen metadata (no map): passes; a modified sample copy refused
