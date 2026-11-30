@@ -1,0 +1,57 @@
+# BQ-HMI — primo risultato osservativo (30 novembre 2026)
+
+Nota breve per Paolo Romano e Alessandro Bonanno. Protocollo congelato prima della lettura dei tilt HMI (ricevuta
+`docs/PROTOCOL_BQ_HMI_FREEZE.json`, commit 187d5d6). Domanda: sul campione HMI di T3 (2485 regioni, cicli 24–25), il
+tilt dipende dall'attività (modello MQ, termine β·a·sin λ) oppure no (modello M0)?
+
+## 1. Risultato
+
+**Confronto gaussiano L1 (massima verosimiglianza, effetti casuali integrati):** M0 è favorito con tutte e tre le
+penalità considerate.
+
+| Penalità ln n | Δ BIC = BIC_MQ − BIC_M0 |
+|---|---|
+| CR (n = 221) | +4,05 |
+| celle CR × emisfero (n = 394) | +4,63 |
+| record (n = 2485) | +6,47 |
+
+- Il termine di quenching migliora la log-verosimiglianza di 0,67 (2Δℓ = 1,35). La stima è β̂ = −2,78 ± 2,32.
+- Ottimi confermati da 20 partenze; valori ricalcolati in modo indipendente con la covarianza densa.
+- La penalità non ha una giustificazione formale per questo modello e la correlazione fra emisferi è quasi unitaria:
+  il risultato è una **sensibilità euristica della penalizzazione**, non un BIC formale.
+
+**Fit bayesiano L2 (residui t₄) sull'intero campione, MQ:** β = −2,44, intervallo credibile al 95 % [−5,88; +1,06],
+P(β < 0) = 0,92. Diagnostica del campionamento superata (6/6) per MQ e M0.
+
+**Lettura:** la stima di β va nella direzione attesa per il quenching, ma è compatibile con zero. Sui dati HMI il
+quenching resta **inconclusivo**.
+
+## 2. Limite del modello
+
+- **Controllo predittivo a posteriori (P2):** due avvisi, uguali per MQ e M0, quindi stato «modello non adeguato».
+  - **Persistenza:** i residui medi restano correlati fra CR consecutivi (circa 0,18 nei dati, circa 0 nelle repliche;
+    p = 0,003).
+  - **Code:** ci sono più valori estremi del previsto (2,2 % oltre tre scale contro l'1,3 % atteso; p ≈ 0,002).
+- Le discrepanze restano anche senza il termine di quenching: aggiungerlo non le risolve.
+- Per la regola congelata il confronto gaussiano L1 va letto con cautela: «P2 segnala una discrepanza nelle code sotto
+  L2. Interpretare con cautela il confronto gaussiano L1».
+- La stima di β è condizionata al modello senza variazione temporale della legge di Joy.
+
+## 3. Sensibilità dell'analisi
+
+- Con due soli cicli il confronto fra cicli è limitato. È un possibile limite, non la causa dimostrata dell'esito.
+- Non sappiamo ancora con quale frequenza il disegno HMI rileverebbe un effetto di una data ampiezza.
+  - **Studio di potenza L1:** β = 0; −1; −2,5; −5, con 20 repliche ciascuno, in coda nella notte del 30 novembre
+    (specifica `docs/BQ_POWER_L1_SPEC_20261130.md`).
+  - **Pacchetto sintetico P1:** darà un primo riferimento anche per il fit bayesiano.
+- Prova di riferimento già fatta: con β = −5 sintetico sullo stesso disegno il confronto L1 rileva chiaramente MQ
+  (2Δℓ = 17, β̂ = −4,7 ± 1,2).
+
+## Prossimi passi
+
+1. Studio di potenza e P1 nelle finestre 18:00–09:00; la curva si aggiunge a questa nota quando è pronta.
+2. BQ-D sui soli dati HMI: dipendenza del tilt da variabili che distinguono regioni o emisferi nello stesso campione
+   (flusso della regione, attività emisferica), con poche forme fissate prima dei fit.
+3. Estensione multi-strumento (BQ-M): decisione separata, che richiede un protocollo di comparabilità dei cataloghi.
+
+Prodotti: `reviews/BQ_HMI_OBSERVED_20261130/` (L1_BIC con i controlli densi, L2_MQ, L2_M0).
