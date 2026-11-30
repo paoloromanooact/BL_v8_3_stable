@@ -7,8 +7,9 @@ integrated and the fixed coefficients (four cycle x hemisphere intercepts, and b
 k0 = 10, kQ = 11.
 
 Optimum checks inside the run (Codex, 30 Nov): 20 starts (the CV driver start and 19 perturbations N(0, 0.5) from
-numpy default_rng(36_468_000)); the optimum is "confirmed" if at least two starts reach the best log-likelihood within
-1e-3 and the optimiser reports success; every coordinate within 0.01 of a bound is reported as "at the bound" (and
+numpy default_rng(36_468_000)); the optimum is "confirmed" if at least two SUCCESSFUL starts reach the best
+log-likelihood within 1e-3 and the best start is successful (otherwise the values are reported with the state "ottimo
+non confermato"); every coordinate within 0.01 of a bound is reported as "at the bound" (and
 log sigma below -4 as a variance near zero), with the comparison then not regular. The reading uses the best optimum
 of each model; it is reported as "optimum confirmed for both models" only if both optima are confirmed. Starts that
 stop at clearly worse local optima are kept in RESULT.json (starts_loglik) for the record, not used in the reading.
@@ -98,7 +99,8 @@ def fit_model(d, y, starts):
     best = int(np.argmax(lls))
     xb = res[best].x
     ll, coef = ev(xb)
-    near = int(np.sum(lls >= lls[best] - TOL_SAME))
+    ok = np.array([bool(r.success) for r in res])
+    near = int(np.sum(ok & (lls >= lls[best] - TOL_SAME)))                 # only successful starts confirm the optimum
     at_bound = [d.names()[i] for i, (lo, hi) in enumerate(BOUNDS) if xb[i] - lo < BOUND_EPS or hi - xb[i] < BOUND_EPS]
     near_zero = [n for n, v in zip(d.names(), xb) if n.startswith("log_sigma") and v < -4.0]
     out = dict(loglik=float(ll), starts_loglik=[float(v) for v in lls], starts_success=[bool(r.success) for r in res], best_start=best,

@@ -33,8 +33,8 @@ dopo la ricevuta; P1, validazione incrociata e studio di identificabilità diven
    - verosimiglianza gaussiana con gli effetti casuali integrati e i coefficienti profilati per GLS (prototipo di Codex
      `scripts/bq_l1_profile.py`, verificato contro la covarianza densa);
    - 20 partenze (`default_rng(36_468_000)`) e limiti fissi sui sei parametri di covarianza;
-   - ottimo confermato se almeno 2 partenze raggiungono il migliore entro 10⁻³; parametri entro 0,01 da un limite
-     riportati «al bordo»;
+   - ottimo confermato se almeno 2 partenze concluse con successo raggiungono il migliore entro 10⁻³; altrimenti i
+     valori si riportano con lo stato «ottimo non confermato»; parametri entro 0,01 da un limite riportati «al bordo»;
    - lettura del §6bis con N_CR, N_regioni e N_record; senza giustificazione formale della penalità il risultato si
      chiama «sensibilità euristica della penalizzazione»;
    - si riportano β̂_ML con il suo errore standard GLS.
@@ -49,8 +49,8 @@ dopo la ricevuta; P1, validazione incrociata e studio di identificabilità diven
 3. **P1** non è più un prerequisito: è una verifica successiva con i criteri già fissati sotto. Finché P1 non è
    completo, β porta l'avvertenza «calibrazione sintetica del pacchetto P1 non ancora disponibile».
 4. **Lettura di L1 rispetto alle code:** L1 assume errori gaussiani e non ha un controllo predittivo proprio. Se P2
-   della L2 dà un avviso sulle code, il confronto L1 si riporta con l'avvertenza «ipotesi gaussiana non sostenuta
-   dalle code osservate».
+   della L2 dà un avviso sulle code, il confronto L1 si riporta con la formulazione «P2 segnala una discrepanza nelle
+   code sotto L2. Interpretare con cautela il confronto gaussiano L1».
 5. **Prove sintetiche del confronto L1 sul disegno HMI** (`reviews/BQ_BIC_L1_SYNTH_20261130/`, risposte G0, G1, G2
    della replica 0):
 
@@ -64,8 +64,8 @@ dopo la ricevuta; P1, validazione incrociata e studio di identificabilità diven
    «sensibilità euristica».
 6. **Particelle della validazione incrociata** (regola indipendente dall'esito): 500 se entrambe le corse di verifica
    sul blocco 8 superano il riconteggio e le soglie sulla griglia, altrimenti 1000.
-7. **Ricevute:** la ricevuta di questo congelamento elenca il codice dei fit della tappa 1 e il manifest
-   `reviews/BQ_OBSERVED_MANIFEST_20261130_R2/`. L'unico cambio di codice previsto dopo il congelamento è l'integrazione
+7. **Ricevute:** la ricevuta di questo congelamento elenca il codice del manifest (CODE.csv) e il manifest
+   `reviews/BQ_OBSERVED_MANIFEST_20261130_R3/`. L'unico cambio di codice previsto dopo il congelamento è l'integrazione
    del ramo `bq-forward-option` (995738a, committato prima del congelamento: opzione del confronto solo in avanti nel
    driver e nel riconteggio). Lo registra un aggiornamento della ricevuta, a testo invariato (stesso SHA del
    protocollo), prima delle corse osservate che lo usano. Qualunque altro cambio richiede un protocollo nuovo,
@@ -669,8 +669,7 @@ record, 394, ln = 5,98; N_record = 2485, ln = 7,82):
 - quando vale si scrive «stesso modello favorito con tutte le penalità considerate».
 
 Per chiamarlo BIC formale servono la giustificazione della penalità e ottimi regolari (§ sotto); altrimenti resta
-«sensibilità euristica della penalizzazione». **Da fissare prima del congelamento:** come leggere il confronto L1 se il
-controllo predittivo gaussiano segnala problemi nelle code.
+«sensibilità euristica della penalizzazione». Lettura del confronto L1 rispetto alle code: regola del §00, punto 4.
 
 **Prodotto:** tabella con modello, hash del campione, tipo di likelihood, ell_ML, elenco dei parametri/k,
 regola di penalizzazione e suo razionale, n/growth regime, BIC se applicabile, stato ML/bordi/identificabilita,
