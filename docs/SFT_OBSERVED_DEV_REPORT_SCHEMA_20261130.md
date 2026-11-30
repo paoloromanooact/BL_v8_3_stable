@@ -46,23 +46,17 @@ orientare scelte di modello o di misura.
 - Nessun parametro, osservabile, soglia o definizione del dominio si cambia sulla base dello sviluppo (§5: nessun
   parametro si migliora sui dati del pilota).
 
-### A.5 Esiti dei controlli e azioni ammesse (da fissare ora; **proposta, da decidere con Codex**)
-1. **Errore di codice** (per esempio `same_as_main` falso, eccezione, prodotto incoerente):
-   - si corregge il codice con un commit nuovo e si rifanno le coppie di sviluppo toccate;
-   - si registra il motivo;
-   - non è ammessa nessuna altra modifica.
-2. **Prova del bordo oltre 1e-6** in un caso:
-   - si riporta;
-   - nella verifica l'osservabile di quel tipo di campo resta calcolato, con il fallimento del bordo dichiarato accanto;
-   - il riquadro non si allarga dopo aver visto i dati (le regole di ampliamento sono fissate nel §5).
-3. **Convergenza oltre 1e-3:**
-   - si riporta per osservabile e tipo di campo, con la frequenza sui 24 casi;
-   - proposta: un osservabile con fallimenti di convergenza si presenta nella verifica con l'avvertenza «risoluzione non
-     verificata a 1e-3», senza escluderlo e senza cambiare griglia;
-   - il caso già noto è il tilt del bipolo sintetico a 6 h (3,2–3,4 × 10⁻³ gradi).
-4. **Più del 50 % dei casi di un tipo di campo non valutabile o non depositabile** (soglia da confermare):
-   - si dichiara che quel tipo di campo non è valutabile nel pilota;
-   - non si cambiano C né la soglia dei 25 deg².
+### A.5 Esiti dei controlli e azioni ammesse (decise da Codex, 30 novembre)
+1. **Errore di codice** (per esempio `same_as_main` falso, eccezione, prodotto incoerente): correzione documentata con
+   un commit nuovo e ripetizione delle coppie coinvolte; nessuna altra modifica.
+2. **Scarti misurabili oltre 10⁻⁶ al bordo o oltre 10⁻³ in convergenza:** si riportano per osservabile e tipo di campo,
+   con l'avvertenza pertinente. Griglia, riquadro e criteri di inclusione restano quelli fissati.
+3. **Copertura limitata:** se più di 12 delle 24 coppie (50 %) sono non valutabili per un tipo di campo, si dichiarano
+   la copertura e i motivi. L'esito sullo sviluppo **non esclude** automaticamente quel tipo di campo dalla verifica.
+4. **Conteggi separati:** i problemi tecnici (copertura < 25 deg², deposito fuori supporto, bilanciamento non
+   disponibile) si contano a parte dalle osservabili fisicamente indefinite (per esempio il tilt con una sola polarità).
+5. Gli errori predittivi delle 24 coppie di sviluppo possono comparire in appendice **dopo** la verifica, senza
+   contribuire ai riepiloghi del §8.
 
 ## B. Registro delle scelte — bozza (da congelare prima della corsa sulla verifica)
 
@@ -115,11 +109,29 @@ Il runner oggi ammette solo lo sviluppo. Per la verifica servono:
    «errore non stimato»;
 4. il riconteggio indipendente dei riepiloghi.
 
-## D. Domande per Codex
-1. Confermi lo schema di A.3 e l'esclusione degli errori dello sviluppo dal rapporto tecnico (A.4)?
-2. Regole di A.5:
-   - fallimenti di convergenza riportati con avvertenza, senza esclusione;
-   - soglia del 50 % per dichiarare non valutabile un tipo di campo;
-   - fallimenti del bordo riportati accanto all'osservabile.
-3. Il riepilogo di verifica (C.2) va scritto sui sintetici prima della corsa sullo sviluppo o dopo, purché prima della
-   verifica?
+**Stato al 30 novembre, sera (dopo le decisioni di D):**
+- **C.2 e C.4 fatti.** Riepilogo `scripts/sft_observed_summary.py` e riconteggio indipendente
+  `scripts/sft_observed_summary_recount.py`: selftest sintetico 9/9. Copre:
+  - denominatori e pesi per strato, confrontati con la forza bruta a pesi interi;
+  - i quattro trasporti;
+  - casi mancanti tecnici separati da quelli fisicamente indefiniti;
+  - avvisi di bordo e di convergenza e avviso di copertura;
+  - polarità leading e segno di D;
+  - associazioni con USFLUX, con il flusso P1 e con la distanza dal meridiano;
+  - «errore non stimato» senza tabella di ripetibilità;
+  - rifiuto dello sviluppo prima della verifica.
+
+  Prova di compatibilità con l'uscita reale del runner su coppie sintetiche: riconteggio senza differenze.
+- Scelte d'implementazione del riepilogo, da aggiungere al registro B:
+  - quantile pesato «inverted CDF»;
+  - Spearman non pesato con n ≥ 3;
+  - distanza dal meridiano = |circ(CRVAL1 − CRLN_OBS)| del keys.json di t₁, cioè il centro della patch, solo header.
+- Restano da fare C.1 (comando per la sola verifica) e C.3 (ripetibilità del §7).
+
+## D. Decisioni di Codex (30 novembre)
+1. A.3 e A.4 confermati.
+2. A.5 come sopra (il 50 % è un avviso di copertura, non un'esclusione).
+3. Il riepilogo del §8 (C.2) e il suo riconteggio si scrivono **adesso** e si provano sui sintetici **prima** della
+   corsa sullo sviluppo: denominatori e pesi per strato, differenze appaiate per i quattro trasporti, casi mancanti.
+   Dopo lo sviluppo si chiude il registro delle scelte e lo si congela prima di aprire le 48 coppie di verifica. Per
+   la ripetibilità si segue il §7, compreso l'esito «errore non stimato».
