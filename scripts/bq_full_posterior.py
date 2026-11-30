@@ -59,9 +59,14 @@ def design_and_response(a):
     prior = dict(d.prior, sigma_v_hn=20.0) if a.v == "hn20" else dict(d.prior)
     d = dataclasses.replace(d, with_beta=(a.model == "MQ"), with_v=(a.v == "hn20"), prior=prior)
     if a.response == "observed":
-        if not FREEZE_BQ.exists():
-            sys.exit("refused: the observed HMI response is used only after the BQ-HMI freeze")
-        sys.exit("observed path to be completed with the freeze receipt checks")
+        from sharpbl import bq_observed as OBS
+        if a.synthetic_design:
+            sys.exit("refused: the observed response needs the HMI design")
+        probs = OBS.freeze_problems(manifest_meta=a.observed_manifest)
+        if probs:
+            sys.exit("refused: the observed HMI response is used only after the BQ-HMI freeze (" + "; ".join(probs) + ")")
+        import bq_woodbury_benchmark as W
+        return d, OBS.observed_gamma(W.design())
     if a.response == "bench":
         rng0 = np.random.default_rng(36_400_960)                     # the SMC benchmark's synthetic responses (as the CV driver)
         y = rng0.normal(0, 25, d.n) + 8 * rng0.standard_t(4, d.n)
@@ -118,6 +123,7 @@ def main(argv=None):
     ap.add_argument("--model", choices=("M0", "MQ"), required=True)
     ap.add_argument("--v", choices=("none", "hn20"), default="none")
     ap.add_argument("--response", choices=("bench", "observed") + DV.GENS, default="bench")
+    ap.add_argument("--observed-manifest", help="META.json of the observed-input manifest (required with --response observed)")
     ap.add_argument("--response-rep", type=int, default=0)
     ap.add_argument("--synthetic-design", action="store_true")
     ap.add_argument("--chains", type=int, default=4)
