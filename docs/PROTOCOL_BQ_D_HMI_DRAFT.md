@@ -54,7 +54,7 @@ BQ-HMI.
 | D2 | flusso della regione ℓ | lineare | 1 |
 | D3 | a + ℓ | lineare additiva | 2 |
 | D4 | attività emisferica | saturante k_(c,h)/(1 + (A/A_q)²) | 1 (A_q > 0) |
-| D5 | flusso della regione | saturante k_(c,h)/(1 + (Φ/Φ_q)²) | 1 (Φ_q > 0) |
+| D5 | attività emisferica a (lineare, come in D3) + flusso saturante | (k_(c,h) + β_a·a)/(1 + (Φ/Φ_q)²) | 2 (β_a; Φ_q > 0) |
 | D6 | nessuno sul tilt medio (come D1); **dispersione con pavimento** | σ_i² = σ_a² + σ_b²·(Φ_i/10²¹ Mx)^(2q) | 1 (σ_a ≥ 0) |
 
 - D1 è già stimato (BQ-HMI): si ripete solo per avere tutti i candidati sugli stessi record con lo stesso codice.
@@ -85,10 +85,14 @@ BQ-HMI.
 **Due fasi** (utente, 30 novembre sera). Non ha senso chiedersi la forma di una dipendenza non rilevata.
 - **Fase 1, rilevazione:** il tilt medio dipende dal flusso della regione? Candidati D0–D3 e D6.
 - **Fase 2, forma:** solo se la fase 1 rileva la dipendenza dal flusso secondo la regola sotto; allora D5 (saturante nel
-  flusso) contro D2 o D3. Se la fase 1 non rileva nulla, la fase 2 non si esegue e lo si riporta.
-- **Regola di rilevazione** (come nello studio di potenza L1, ma senza condizione sul segno): nel confronto principale
-  D3 contro D1, tutte e tre le penalità favoriscono D3. Per il flusso non si fissa un'ipotesi direzionale: il segno di
-  β̂_Φ si riporta com'è. D2 contro D0 e D3 contro D2 sono descrittivi e non aprono la fase 2.
+  flusso) contro D3, tenendo fissa l'attività emisferica (stesso termine lineare in a) così che il confronto cambi solo
+  la forma del termine di flusso (Codex). Se la fase 1 non rileva nulla, la fase 2 non si esegue e lo si riporta.
+- **Regola di rilevazione:** nel confronto principale D3 contro D1, tutte e tre le penalità favoriscono D3. D2 contro
+  D0 e D3 contro D2 sono descrittivi e non aprono la fase 2.
+- **Lettura del segno** (Codex, 30 novembre sera):
+  - D3 favorito con β̂_Φ < 0: dipendenza dal flusso nella direzione del quenching locale;
+  - D3 favorito con β̂_Φ > 0: dipendenza dal flusso **nella direzione opposta al quenching**, riportata come tale;
+  - D3 non favorito: «dipendenza non rilevata nei confronti eseguiti su HMI».
 
 1. **Prima tappa, L1** (subito dopo il congelamento, come oggi):
    - massima verosimiglianza di D0–D3 e D6 sugli stessi record (D5 solo in fase 2), 20 partenze, ottimi confermati,
@@ -101,7 +105,8 @@ BQ-HMI.
    - Completano la lettura: D2 contro D0 e D3 contro D2.
    - D6 contro D1 (dispersione): sempre, indipendente dalle due fasi, perché corregge il modello e non è un termine
      di quenching.
-   - Fase 2, solo se aperta: D5 contro D2 o D3 (lineare o saturante nel flusso), dopo il collaudo dedicato.
+   - Fase 2, solo se aperta: D5 contro D3 (stessa attività lineare; flusso lineare o saturante), dopo il collaudo
+     dedicato.
    - Il confronto globale/emisferico (G1, G2 del §2) è un quesito distinto e può seguire.
 2. **Seconda tappa, L2 bayesiano** solo per i candidati lineari (D2, D3), con la stessa configurazione del fit
    sull'intero campione e il controllo P2. Le forme saturanti in L2 richiedono codice nuovo: rinviate.
