@@ -127,7 +127,7 @@ def setup(a):
     d = dataclasses.replace(d, with_beta=(a.model == "MQ"), with_v=(a.v == "hn20"), prior=prior)
     if a.block_id is not None:
         blk = CV.cv_blocks(d.n_t)[a.block_id]
-    elif blk is None:
+    elif blk is None and getattr(a, "forward_block", None) is None:
         blk = next(b for b in CV.cv_blocks(d.n_t) if int(CV.cv_masks(d, b, buf)[1].sum()) == a.size)
     if a.response == "observed":                                    # read in main() after the freeze gate and authorization
         y = None
@@ -142,6 +142,11 @@ def setup(a):
         D = dict(t=d.t, h=d.h, s=d.s, a=d.a, lphi=d.lphi, cell=d.cell, fam=d.fam, n_t=d.n_t)
         y = IP.simulate(D, a.response, np.random.default_rng(SEED_RESP + 1000 * GENS.index(a.response) + a.response_rep))
         y = fold(y) if a.kind == "L3" else y
+    if getattr(a, "forward_block", None) is not None:                # forward-only comparison (variant 3), buffer 0
+        from sharpbl import bq_forward as FW
+        blk = FW.forward_blocks(d.n_t)[a.forward_block]
+        train, ver = FW.forward_masks(d, blk)
+        return d, blk, train, ver, y
     train, ver = CV.cv_masks(d, blk, buf)
     return d, blk, train, ver, y
 
@@ -192,11 +197,16 @@ def main():
     ap.add_argument("--deadline-margin-min", type=float, default=10.0)
     ap.add_argument("--stop-when-established", type=int, default=0, help="minimum draws for the early stop (0: off)")
     ap.add_argument("--buffer", type=int, default=11, help="CR excluded on each side of the block (HMI design; 22 = sensitivity)")
+    ap.add_argument("--forward-block", type=int, choices=(0, 1, 2, 3),
+                    help="forward-only comparison (§6, variant 3): forward block b = main blocks 6-9, training = earlier CRs minus the "
+                         "families of the verification; needs --buffer 0 and no --block-id")
     ap.add_argument("--seed-chain", type=int, default=SEED_CHAIN)
     ap.add_argument("--chain-stride", type=int, default=10)
     ap.add_argument("--seed-smc", type=int, default=SEED_SMC)
     ap.add_argument("--smc-stride", type=int, default=100_000)
     a = ap.parse_args()
+    if a.forward_block is not None and (a.synthetic_design or a.block_id is not None or a.buffer != 0):
+        sys.exit("refused: --forward-block needs the HMI design, no --block-id and --buffer 0")
     if a.response == "observed":                                    # gate BEFORE any output or read of the response
         from sharpbl import bq_observed as OBS
         if a.synthetic_design:
@@ -213,6 +223,8 @@ def main():
                    chains=a.chains, warm=a.warm, keep=a.keep, thin=a.thin, particles=a.particles, smc_reps=a.smc_reps,
                    repeat_every=a.repeat_every, extra_reps=a.extra_reps, checkpoints=a.checkpoints, budget_draws=a.budget_draws,
                    stop_when_established=a.stop_when_established)
+        if a.forward_block is not None:
+            job["forward_b"] = a.forward_block
         probs = OBS.authorize_job(Path(a.observed_manifest).parent, job, bq_design.keys_sha256(W.design()))
         if probs:
             sys.exit("refused (observed response): " + "; ".join(probs))
@@ -231,7 +243,7 @@ def main():
         sys.exit(f"{out} exists")
     out.mkdir(parents=True)
     srcs = [Path(__file__), ROOT / "python/sharpbl/bq_smc.py", ROOT / "python/sharpbl/bq_core.py", ROOT / "python/sharpbl/bq_robust.py",
-            ROOT / "python/sharpbl/bq_cv.py"]
+            ROOT / "python/sharpbl/bq_cv.py", ROOT / "python/sharpbl/bq_forward.py"]
     meta = dict(status="running", sources_sha256={str(p.relative_to(ROOT)): sha(p) for p in srcs}, args=vars(a), seed_chain=a.seed_chain,
                 seed_smc=a.seed_smc, chain_stride=a.chain_stride, smc_stride=a.smc_stride, limit=limit_reason,
                 note="development; synthetic responses; numbers of draws/particles/replicates open (draft §6ter.11)")
@@ -244,7 +256,7 @@ def main():
     dt = CV.subset(d, train)
     x0 = x_start(a.kind, d.with_v)
     meta.update(block=str(blk), records=int(ver.sum()), training_records=int(train.sum()), model=a.model, v=a.v, response=a.response,
-                buffer_cr=2 if a.synthetic_design else a.buffer,
+                buffer_cr=2 if a.synthetic_design else a.buffer, forward_b=a.forward_block,
                 response_seed=None if a.response in ("bench", "observed") else SEED_RESP + 1000 * GENS.index(a.response) + a.response_rep, deadline=a.deadline,
                 record_ids_sha256=hashlib.sha256(np.asarray(record_ids(a, d), dtype="<i8").tobytes()).hexdigest(),
                 mask_sha256=hashlib.sha256(np.column_stack((train, ver)).astype("uint8").tobytes()).hexdigest(),
