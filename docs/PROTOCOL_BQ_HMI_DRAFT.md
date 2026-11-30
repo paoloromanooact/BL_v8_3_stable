@@ -25,7 +25,8 @@ restano in chiusura. Nests in lista ma sospesi. Nessuna serie polare o analisi S
 ## 00. Due tappe (proposta di rev. 6, 30 novembre: Codex e utente; da rivedere prima del congelamento)
 
 **Principio.** Un solo congelamento dell'intero testo, con le regole di **entrambe** le tappe, prima di leggere
-qualunque risposta HMI. Dopo il congelamento la tappa 1 si esegue per prima, perché costa poco; le corse della tappa 2
+qualunque risposta HMI. **Ordine dopo la ricevuta:** il confronto BIC L1 (§6bis) è il primo risultato osservativo e
+può partire subito dopo la ricevuta; P1 resta un prerequisito del solo fit bayesiano L2 osservato. Dopo il congelamento la tappa 1 si esegue per prima, perché costa poco; le corse della tappa 2
 proseguono nelle notti successive. Nessuna regola della tappa 2 si cambia dopo aver visto β osservato: una modifica
 richiede un protocollo nuovo, dichiarato non cieco.
 
@@ -613,6 +614,19 @@ quasi unitarie e ottimi non verificati richiedono uno stato esplicito. Per esemp
 non identificati; sigma_f e sigma0 possono essere poco separabili con molte famiglie singleton. Il solo
 conteggio k=10/11 non sana questi problemi. Verificare ML, curvature/identificabilita e precisione numerica;
 non convertire meccanicamente Delta BIC in probabilita di modello quando l'approssimazione non e giustificata.
+
+**Regola di lettura con penalità euristiche (rev. 6 proposta, 30 novembre; utente e Codex: L1 gaussiano è il BIC
+principale del confronto M0/MQ sui dati HMI, L2 resta il confronto bayesiano robusto).** Con Δℓ = ℓ_MQ − ℓ_M0 e un
+solo parametro di differenza regolarmente identificato, Δ BIC = −2Δℓ + ln n. Si riportano Δ BIC per ciascuna n
+considerata (elenco da fissare prima del congelamento: N_CR = 221, ln = 5,40; N_regioni = celle CR × emisfero con
+record, 394, ln = 5,98; N_record = 2485, ln = 7,82):
+- se 2Δℓ > 7,82 tutte favoriscono MQ; se 2Δℓ < 5,40 tutte favoriscono M0;
+- fra i due valori la preferenza dipende dalla penalità (pareggio a un estremo);
+- quando vale si scrive «stesso modello favorito con tutte le penalità considerate».
+
+Per chiamarlo BIC formale servono la giustificazione della penalità e ottimi regolari (§ sotto); altrimenti resta
+«sensibilità euristica della penalizzazione». **Da fissare prima del congelamento:** come leggere il confronto L1 se il
+controllo predittivo gaussiano segnala problemi nelle code.
 
 **Prodotto:** tabella con modello, hash del campione, tipo di likelihood, ell_ML, elenco dei parametri/k,
 regola di penalizzazione e suo razionale, n/growth regime, BIC se applicabile, stato ML/bordi/identificabilita,
