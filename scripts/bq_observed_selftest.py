@@ -7,7 +7,8 @@ Synthetic tables and receipts only: the observed HMI response is never read here
    changed protocol, changed input, missing manifest META, empty non-blindness text -> each reported.
 3. Driver and full-sample fit with --response observed and no BQ-HMI receipt: refused before any output (no directory).
 4. authorize_job() on a synthetic manifest: the authorized CV and full-sample rows pass; a different seed, mask,
-   variant or model, a changed manifest product and different design keys are each refused.
+   variant or model, a different computational setting (chains, warm-up, thinning, particles, checkpoints), a changed
+   manifest product and different design keys are each refused.
 """
 from __future__ import annotations
 
@@ -85,23 +86,29 @@ def main():
         ok("3. driver and full-sample fit with --response observed and no BQ-HMI receipt: refused before any output", all(outs), str(outs))
         md = td / "manifest"
         md.mkdir()
+        conf = dict(chains=4, warm=300, keep=1500, thin=6, particles=500, smc_reps=1, repeat_every=10, extra_reps=1, checkpoints="240,320,400",
+                    budget_draws=400, stop_when_established=240)
         cv = dict(kind="cv", variant=0, block_id=5, likelihood="L2", model="MQ", v="none", buffer_cr=11, n_train=10, n_verify=2,
-                  mask_sha256="m" * 64, response="observed", seed_smc=36_429_000, smc_stride=1000, seed_chain=36_444_050, chain_stride=1)
+                  mask_sha256="m" * 64, response="observed", seed_smc=36_429_000, smc_stride=1000, seed_chain=36_444_050, chain_stride=1, **conf)
         full = dict(kind="full_sample", variant=0, block_id="", likelihood="L2", model="MQ", v="none", buffer_cr="", n_train=12, n_verify=0,
-                    mask_sha256="", response="observed", seed_smc="", smc_stride="", seed_chain=36_445_000, chain_stride=1)
+                    mask_sha256="", response="observed", seed_smc="", smc_stride="", seed_chain=36_445_000, chain_stride=1,
+                    **{**{k: "" for k in conf}, **dict(chains=4, warm=300, keep=1500, thin=6)})
         pd.DataFrame([cv, full]).to_csv(md / "JOBS_OBSERVED.csv", index=False, lineterminator="\n")
         (md / "META.json").write_text(json.dumps(dict(keys_sha256="K", products_sha256={"JOBS_OBSERVED.csv": sha(md / "JOBS_OBSERVED.csv")})))
         req_cv = {k: cv[k] for k in ("kind", "variant", "block_id", "likelihood", "model", "v", "buffer_cr", "mask_sha256", "seed_smc", "smc_stride",
-                                     "seed_chain", "chain_stride")}
-        req_full = {k: full[k] for k in ("kind", "variant", "likelihood", "model", "v", "seed_chain", "chain_stride")}
+                                     "seed_chain", "chain_stride") + tuple(conf)}
+        req_full = {k: full[k] for k in ("kind", "variant", "likelihood", "model", "v", "seed_chain", "chain_stride", "chains", "warm", "keep", "thin")}
         good_a = OBS.authorize_job(md, req_cv, "K") == [] and OBS.authorize_job(md, req_full, "K") == []
         bad = {lab: OBS.authorize_job(md, dict(req_cv, **chg), "K") for lab, chg in
-               (("seed", dict(seed_smc=36_430_000)), ("mask", dict(mask_sha256="x" * 64)), ("variant", dict(variant=1)), ("model", dict(model="M0")))}
+               (("seed", dict(seed_smc=36_430_000)), ("mask", dict(mask_sha256="x" * 64)), ("variant", dict(variant=1)), ("model", dict(model="M0")),
+                ("chains", dict(chains=2)), ("warm-up", dict(warm=1000)), ("thinning", dict(thin=3)), ("particles", dict(particles=1000)),
+                ("checkpoints", dict(checkpoints="120,240")))}
+        bad["full: warm-up"] = OBS.authorize_job(md, dict(req_full, warm=1000), "K")
         bad["keys"] = OBS.authorize_job(md, req_cv, "other")
         (md / "JOBS_OBSERVED.csv").write_text((md / "JOBS_OBSERVED.csv").read_text() + "\n")
         bad["product changed"] = OBS.authorize_job(md, req_cv, "K")
-        ok("4. job authorization: authorized CV and full-sample rows pass; different seed, mask, variant, model, design keys and a "
-           "changed manifest product refused", good_a and all(bad.values()), str({k: v[:1] for k, v in bad.items()}))
+        ok("4. job authorization: authorized CV and full-sample rows pass; different seed, mask, variant, model, chains, warm-up, "
+           "thinning, particles, checkpoints, design keys and a changed manifest product refused", good_a and all(bad.values()), str({k: v[:1] for k, v in bad.items()}))
     print(f"selftest: {sum(res)}/{len(res)}")
     return all(res)
 

@@ -35,6 +35,13 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "python"))
 sys.path.insert(0, str(ROOT / "scripts"))
 
+# Computational configuration of the observed jobs (Codex, 30 Nov): every value is part of the authorized row and checked
+# by the driver before the response is read. PREPARATORY until fixed by the pending tests (500/1000 particles on block 8;
+# warm-up 300/1000); the manifest is regenerated when they are fixed.
+CONFIG_CV = dict(chains=4, warm=300, keep=1500, thin=6, particles=500, smc_reps=1, repeat_every=10, extra_reps=1,
+                 checkpoints="240,320,400", budget_draws=400, stop_when_established=240)
+CONFIG_FULL = dict(chains=4, warm=300, keep=1500, thin=6)
+CONFIG_STATUS = "preparatory: particles and warm-up still open"
 EXPECTED = dict(records=2485, cr_calendar=221, cells_with_records=394, singleton_cells=42, families=2149, families_singleton=1862,
                 families_replicated=287, records_in_replicated=623)
 CODE = ("python/sharpbl/bq_design.py", "python/sharpbl/bq_observed.py", "python/sharpbl/p2f_pilot.py", "python/sharpbl/run_p2.py", "python/sharpbl/bq_core.py", "python/sharpbl/bq_robust.py",
@@ -80,16 +87,17 @@ def main():
             b = int(r["block_id"])
             rows.append(dict(kind="cv", variant=variant, block_id=b, likelihood="L2", model=r["model"], v=v, buffer_cr=11,
                              n_train=int(r["n_train"]), n_verify=int(r["n_verify"]), mask_sha256=r["mask_sha256"], response="observed",
-                             seed_smc=36_414_000 + 3000 * b, smc_stride=1000, seed_chain=36_444_000 + 100 * variant + 10 * b, chain_stride=1))
+                             seed_smc=36_414_000 + 3000 * b, smc_stride=1000, seed_chain=36_444_000 + 100 * variant + 10 * b, chain_stride=1,
+                             **CONFIG_CV))
     for variant, v in ((0, "none"), (1, "hn20")):
         for model in ("M0", "MQ"):
             rows.append(dict(kind="full_sample", variant=variant, block_id="", likelihood="L2", model=model, v=v, buffer_cr="",
                              n_train=int(len(d)), n_verify=0, mask_sha256="", response="observed", seed_smc="", smc_stride="",
-                             seed_chain=36_445_000 + 10 * variant, chain_stride=1))
+                             seed_chain=36_445_000 + 10 * variant, chain_stride=1, **{**{k: "" for k in CONFIG_CV}, **CONFIG_FULL}))
     J = pd.DataFrame(rows)
     J.to_csv(out / "JOBS_OBSERVED.csv", index=False, lineterminator="\n")
     prods = ("INPUTS.csv", "CODE.csv", "RECORDS.csv", "COUNTS.json", "JOBS_OBSERVED.csv")
-    meta = dict(response_read=False, catalogue_columns_read=bq_design.USECOLS, keys_sha256=bq_design.keys_sha256(d),
+    meta = dict(response_read=False, config_status=CONFIG_STATUS, config_cv=CONFIG_CV, config_full=CONFIG_FULL, catalogue_columns_read=bq_design.USECOLS, keys_sha256=bq_design.keys_sha256(d),
                 record_ids_sha256=hashlib.sha256(np.asarray(d.HARPNUM.to_numpy(), dtype="<i8").tobytes()).hexdigest(),
                 masks_manifest_sha256={f: sha(Path(a.masks) / f) for f in ("JOBS.csv", "MASKS_BY_HARP.csv", "META.json")},
                 products_sha256={f: sha(out / f) for f in prods}, counts_equal_expected=all(counts_ok.values()),

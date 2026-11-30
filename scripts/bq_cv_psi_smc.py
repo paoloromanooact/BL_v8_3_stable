@@ -209,7 +209,10 @@ def main():
         _, _, tr_o, ve_o, _ = setup(a)                               # design and masks only; the response is not read yet
         job = dict(kind="cv", variant=a.variant, block_id=a.block_id, likelihood=a.kind, model=a.model, v=a.v, buffer_cr=a.buffer,
                    mask_sha256=hashlib.sha256(np.column_stack((tr_o, ve_o)).astype("uint8").tobytes()).hexdigest(),
-                   seed_smc=a.seed_smc, smc_stride=a.smc_stride, seed_chain=a.seed_chain, chain_stride=a.chain_stride)
+                   seed_smc=a.seed_smc, smc_stride=a.smc_stride, seed_chain=a.seed_chain, chain_stride=a.chain_stride,
+                   chains=a.chains, warm=a.warm, keep=a.keep, thin=a.thin, particles=a.particles, smc_reps=a.smc_reps,
+                   repeat_every=a.repeat_every, extra_reps=a.extra_reps, checkpoints=a.checkpoints, budget_draws=a.budget_draws,
+                   stop_when_established=a.stop_when_established)
         probs = OBS.authorize_job(Path(a.observed_manifest).parent, job, bq_design.keys_sha256(W.design()))
         if probs:
             sys.exit("refused (observed response): " + "; ".join(probs))

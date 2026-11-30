@@ -68,7 +68,7 @@ def design_and_response(a):
         from sharpbl import bq_design
         import bq_woodbury_benchmark as W
         job = dict(kind="full_sample", variant=a.variant, likelihood=a.kind, model=a.model, v=a.v,
-                   seed_chain=a.seed_base + 10 * a.variant, chain_stride=1)
+                   seed_chain=a.seed_base + 10 * a.variant, chain_stride=1, chains=a.chains, warm=a.warm, keep=a.keep, thin=a.thin)
         probs = OBS.authorize_job(Path(a.observed_manifest).parent, job, bq_design.keys_sha256(W.design()))
         if probs:
             sys.exit("refused: job not authorized (" + "; ".join(probs) + ")")
