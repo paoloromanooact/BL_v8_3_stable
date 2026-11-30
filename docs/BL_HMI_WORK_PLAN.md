@@ -24,9 +24,9 @@ del pilota del weekend); 27 novembre sera (prima versione concordata fra utente,
 >   1. Studio di potenza L1 su HMI (notte 30/11).
 >   2. BQ-D in due fasi: fase 1 = il flusso della regione a parità di attività emisferica (D3 contro D1); le forme
 >      solo se la fase 1 rileva una dipendenza; D6 (dispersione) sempre.
->   3. **BQ-M: proposta di valutazione di fattibilità** a Paolo e Bonanno (`docs/BQ_M_FEASIBILITY_PROPOSAL_20261130.md`),
->      con tre condizioni prima dei fit: stessa quantità fisica; sovrapposizioni fra strumenti; separazione fra
->      effetto solare e cambio di strumento. Nessun fit multi-strumento senza il loro accordo.
+>   3. **BQ-M resta rinviato**, come deciso il 25 novembre (utente, 30 novembre sera: nessun messaggio da inviare, la
+>      decisione è già presa). Quando verrà ripreso, prima dei fit valgono le tre condizioni di Codex: stessa quantità
+>      fisica; sovrapposizioni fra strumenti; separazione fra effetto solare e cambio di strumento.
 > - **SFT** continua solo nelle notti già armate, senza tempo diurno.
 > - Le sezioni sotto descrivono il percorso precedente e restano come storico.
 
