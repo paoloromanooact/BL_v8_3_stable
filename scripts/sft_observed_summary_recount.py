@@ -158,7 +158,7 @@ def recount_tables(T, M, S_all, C, set_name="verification", root=ROOT):
                 for k in OBS:
                     e = E[(E.kind == kind) & (E.model == mdl) & (E.observable == k) & ((E.stratum == lab) | (lab == "total"))]
                     a = dict(kind=kind, stratum=lab, model=mdl, observable=k)
-                    for cov, col in (("usflux_ratio", "usflux_ratio"), ("p1_ratio", "p1r"), ("meridian_t1_abs", "mer")):
+                    for cov, col in (("usflux_ratio", "usflux_ratio"), ("p1_ratio", "p1r"), ("patch_centre_meridian_dist_t1", "mer")):
                         a[f"rho_{cov}"], a[f"n_{cov}"] = rho(e.ae.to_numpy(), e[col].to_numpy())
                     arows.append(a)
     own = pd.DataFrame(srows)

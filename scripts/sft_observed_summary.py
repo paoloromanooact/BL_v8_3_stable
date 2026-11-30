@@ -21,8 +21,10 @@ grid, per reference (persistence, rotation only) and per observable (the 11 of �
   apart: agreements of each model with the observation;
 - descriptive Spearman association (unweighted, n >= 3) between |e| of each model and the relative flux change, with
   USFLUX (usflux_ratio, from the sample) and with the remeasured P1 flux (p1_phi_t1 / p1_phi_t0 of the raw row)
-  separately, and with |distance from the central meridian at t1| (covariate, §7: |circ(CRVAL1 - CRLN_OBS)| of the
-  control keys.json, patch centre, header only);
+  separately, and with the distance of the patch centre from the central meridian at t1 (covariate, §7:
+  |circ(CRVAL1 - CRLN_OBS)| from the WCS reference of the control keys.json, header only; not LON_FWT, the
+  flux-weighted position); rho is undefined with fewer than three valid pairs or a constant variable, and the number
+  of valid pairs is reported;
 - warnings per kind and observable: boundary residuals > 1e-6 and convergence residuals > 1e-3 (measurable failures),
   convergence not evaluable;
 - observational error (§7): from a repeatability table if given, otherwise "errore non stimato".
@@ -93,7 +95,7 @@ def spearman(x, y):
 def summarise(main, sample, conv, set_name="verification", root=ROOT, repeatability=None):
     S = sample[sample["set"] == set_name].copy()
     S["stratum"] = S.dt_class + " | " + S.multiplicity
-    S["meridian_t1_abs"] = [meridian_distance(k, root) for k in S.keys_c]
+    S["patch_centre_meridian_dist_t1"] = [meridian_distance(k, root) for k in S.keys_c]
     raw = main[(main.kind == "raw") & (main.status == "ok")].set_index("HARPNUM")
     S["p1_ratio"] = [raw.loc[h, "p1_phi_t1"] / raw.loc[h, "p1_phi_t0"] if h in raw.index and raw.loc[h, "p1_phi_t0"] > 0 else np.nan
                      for h in S.HARPNUM]
@@ -120,7 +122,7 @@ def summarise(main, sample, conv, set_name="verification", root=ROOT, repeatabil
                 for tn in TRANSPORTS:
                     e_s = abs(r[f"err_{tn}_{k}"])
                     rec = dict(kind=kind, HARPNUM=int(s.HARPNUM), stratum=s.stratum, weight=float(s.weight), observable=k, transport=tn,
-                               abs_e_sft=e_s, usflux_ratio=float(s.usflux_ratio), p1_ratio=float(s.p1_ratio), meridian_t1_abs=float(s.meridian_t1_abs))
+                               abs_e_sft=e_s, usflux_ratio=float(s.usflux_ratio), p1_ratio=float(s.p1_ratio), patch_centre_meridian_dist_t1=float(s.patch_centre_meridian_dist_t1))
                     for ref in REFERENCES:
                         e_r = abs(r[f"err_{ref}_{k}"])
                         rec[f"abs_e_{ref}"] = e_r
@@ -155,7 +157,7 @@ def summarise(main, sample, conv, set_name="verification", root=ROOT, repeatabil
                 for k in OBS:
                     e = np.array([abs(r[f"err_{mdl}_{k}"]) for _, r in sel], float)
                     a = dict(kind=kind, stratum=lab, model=mdl, observable=k)
-                    for cov in ("usflux_ratio", "p1_ratio", "meridian_t1_abs"):
+                    for cov in ("usflux_ratio", "p1_ratio", "patch_centre_meridian_dist_t1"):
                         rho, n = spearman(e, [float(s[cov]) for s, _ in sel])
                         a[f"rho_{cov}"], a[f"n_{cov}"] = rho, n
                     assoc.append(a)
@@ -309,7 +311,7 @@ def selftest():
         # 5. leading polarity and sign of D, association
         ok("leading polarity and sign of D compared apart for every model; Spearman with USFLUX, P1 flux and meridian distance",
            set(T["SIGNS"].model) == set(MODELS) and (T["SIGNS"].n_leading > 0).all()
-           and {"rho_usflux_ratio", "rho_p1_ratio", "rho_meridian_t1_abs"} <= set(T["ASSOCIATION"].columns)
+           and {"rho_usflux_ratio", "rho_p1_ratio", "rho_patch_centre_meridian_dist_t1"} <= set(T["ASSOCIATION"].columns)
            and T["ASSOCIATION"].rho_p1_ratio.notna().any())
         ok("observational error: 'errore non stimato' without a repeatability table (§7)", meta["observational_error"].startswith("errore non stimato"))
         # 6. independent recount: passes, refuses a tampered summary

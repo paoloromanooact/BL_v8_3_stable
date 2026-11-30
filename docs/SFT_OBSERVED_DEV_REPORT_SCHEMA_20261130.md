@@ -94,6 +94,12 @@ Scelte d'implementazione non scritte parola per parola nel protocollo, già conf
     `pair_main` del runner. Il commit del runner usato sullo sviluppo è lo stesso della verifica, salvo correzioni di
     errori di codice registrate secondo A.5.1.
 
+12. **Quantili del §8:** differenze appaiate con pesi N/n, quantile pesato «inverted CDF» (il più piccolo valore la cui
+    frequenza cumulata pesata raggiunge q).
+13. **Associazioni del §8:** Spearman non pesato, con il numero di coppie valide; ρ indefinito con meno di tre coppie o
+    con una variabile costante.
+14. **Covariata del meridiano (§7):** distanza del centro della patch, |circ(CRVAL1 − CRLN_OBS)| dal keys.json a t₁.
+
 ## C. Che cosa manca prima della corsa sulla verifica (codice, da scrivere e rivedere)
 
 Il runner oggi ammette solo lo sviluppo. Per la verifica servono:
@@ -122,10 +128,12 @@ Il runner oggi ammette solo lo sviluppo. Per la verifica servono:
   - rifiuto dello sviluppo prima della verifica.
 
   Prova di compatibilità con l'uscita reale del runner su coppie sintetiche: riconteggio senza differenze.
-- Scelte d'implementazione del riepilogo, da aggiungere al registro B:
-  - quantile pesato «inverted CDF»;
-  - Spearman non pesato con n ≥ 3;
-  - distanza dal meridiano = |circ(CRVAL1 − CRLN_OBS)| del keys.json di t₁, cioè il centro della patch, solo header.
+- Scelte d'implementazione del riepilogo, **confermate da Codex** e aggiunte al registro B (voci 12–14):
+  - quantili delle differenze appaiate pesati con N/n, definizione «inverted CDF»;
+  - Spearman non pesato come descrizione del campione, con il numero di coppie valide; ρ indefinito con meno di tre
+    coppie o con una variabile costante;
+  - «distanza del centro della patch» dal meridiano centrale a t₁ = |circ(CRVAL1 − CRLN_OBS)| dal riferimento WCS del
+    keys.json (colonna `patch_centre_meridian_dist_t1`), distinta dalla posizione pesata per il flusso LON_FWT.
 - Restano da fare C.1 (comando per la sola verifica) e C.3 (ripetibilità del §7).
 
 ## D. Decisioni di Codex (30 novembre)
