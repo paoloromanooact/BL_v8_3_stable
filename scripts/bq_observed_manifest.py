@@ -40,7 +40,8 @@ sys.path.insert(0, str(ROOT / "scripts"))
 # warm-up 300/1000); the manifest is regenerated when they are fixed.
 CONFIG_CV = dict(chains=4, warm=300, keep=1500, thin=6, particles=500, smc_reps=1, repeat_every=10, extra_reps=1,
                  checkpoints="240,320,400", budget_draws=400, stop_when_established=240)
-CONFIG_FULL = dict(chains=4, warm=300, keep=3000, thin=6)      # fixed 30 Nov: q of MQ fails at 1500 (R-hat 1.011), passes at 3000
+CONFIG_FULL = dict(chains=4, warm=300, keep=3000, thin=6)
+BETA_SD_STAGE1 = (10.0, 2.5, 5.0, 20.0, 40.0)                  # main prior first, then the stage-1 prior sensitivity      # fixed 30 Nov: q of MQ fails at 1500 (R-hat 1.011), passes at 3000
 CONFIG_STATUS = "preparatory: full-sample fit fixed (warm 300, keep 3000, thin 6); CV particles pending the 500-particle check"
 EXPECTED = dict(records=2485, cr_calendar=221, cells_with_records=394, singleton_cells=42, families=2149, families_singleton=1862,
                 families_replicated=287, records_in_replicated=623)
@@ -89,11 +90,16 @@ def main():
                              n_train=int(r["n_train"]), n_verify=int(r["n_verify"]), mask_sha256=r["mask_sha256"], response="observed",
                              seed_smc=36_414_000 + 3000 * b, smc_stride=1000, seed_chain=36_444_000 + 100 * variant + 10 * b, chain_stride=1,
                              **CONFIG_CV))
+    # stage 1 (draft §00): main M0/MQ and v HN20 with the main prior of beta (SD 10), and the prior sensitivity of MQ
+    # (SD 2.5/5/20/40) on the chain seeds of the main fit (common random numbers across priors, declared); the prior SD is
+    # part of the authorized row, checked before the response is read
     for variant, v in ((0, "none"), (1, "hn20")):
         for model in ("M0", "MQ"):
-            rows.append(dict(kind="full_sample", variant=variant, block_id="", likelihood="L2", model=model, v=v, buffer_cr="",
-                             n_train=int(len(d)), n_verify=0, mask_sha256="", response="observed", seed_smc="", smc_stride="",
-                             seed_chain=36_445_000 + 10 * variant, chain_stride=1, **{**{k: "" for k in CONFIG_CV}, **CONFIG_FULL}))
+            for bsd in ((10.0,) if model == "M0" or variant == 1 else BETA_SD_STAGE1):
+                rows.append(dict(kind="full_sample", variant=variant, block_id="", likelihood="L2", model=model, v=v, buffer_cr="",
+                                 n_train=int(len(d)), n_verify=0, mask_sha256="", response="observed", seed_smc="", smc_stride="",
+                                 seed_chain=36_445_000 + 10 * variant, chain_stride=1, **{**{k: "" for k in CONFIG_CV}, **CONFIG_FULL},
+                                 beta_sd=bsd))
     J = pd.DataFrame(rows)
     J.to_csv(out / "JOBS_OBSERVED.csv", index=False, lineterminator="\n")
     prods = ("INPUTS.csv", "CODE.csv", "RECORDS.csv", "COUNTS.json", "JOBS_OBSERVED.csv")
