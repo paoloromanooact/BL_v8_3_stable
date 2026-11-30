@@ -72,12 +72,16 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--out", required=True)
     ap.add_argument("--short-cells-geometry", action="store_true")
+    ap.add_argument("--all-cells-geometry", action="store_true",
+                    help="feasibility of every pair of the T_REC pool (margin at dt_rec) and of the T_OBS pool (margin at dt_obs); "
+                         "writes ELIGIBLE_POOL.csv (T_OBS pool and feasible at dt_obs), the input of the draw after the freeze")
+    ap.add_argument("--limit", type=int, help="smoke tests only: geometry on the first N pairs")
     a = ap.parse_args()
     out = Path(a.out)
     if out.exists():
         sys.exit(f"{out} exists")
     out.mkdir(parents=True)
-    c = pd.read_csv(CATALOG, usecols=["HARPNUM", "T_REC", "role", "NOAA_NUM", "family_rank", "valid_bl"], low_memory=False)
+    c = pd.read_csv(CATALOG, usecols=["HARPNUM", "T_REC", "role", "NOAA_NUM", "family_rank", "valid_bl", "family_id", "USFLUX"], low_memory=False)
     p, k = c[c.role == "primary"].set_index("HARPNUM"), c[c.role == "control"].set_index("HARPNUM")
     j = p.join(k, lsuffix="_p", rsuffix="_c", how="inner")
     j = j[(j.valid_bl_p == 1) & (j.family_rank_p == 0)].copy()
@@ -167,6 +171,37 @@ def main():
         gs.to_csv(out / "SHORT_CELLS_FEASIBLE.csv", index=False, lineterminator="\n")
         print(gs.to_string(index=False))
         geo_note = "geometric feasibility recomputed for the 1-3 day cells (header-only, feasibility v2)"
+    if a.all_cells_geometry:
+        sys.path.insert(0, str(ROOT / "scripts"))
+        import sft_observed_feasibility as F
+        allp = j[j.in_rec | j.in_obs]
+        allp = allp.head(a.limit) if a.limit else allp
+        g = []
+        for harp, r in allp.iterrows():
+            k0, k1 = F.keys(harp, r.T_REC_p), F.keys(harp, r.T_REC_c)
+            a_rec = F.feasibility(k0, k1, float(r.dt_rec_d))[0] if r.in_rec else np.nan
+            a_obs = F.feasibility(k0, k1, float(r.dt_obs_d))[0] if r.in_obs else np.nan
+            g.append(dict(HARPNUM=harp, cell_rec=r.cell_rec, cell_obs=r.cell_obs, area_rec=a_rec, area_obs=a_obs,
+                          ok_rec=bool(r.in_rec and a_rec >= F.AREA_MIN), ok_obs=bool(r.in_obs and a_obs >= F.AREA_MIN)))
+        G = pd.DataFrame(g).set_index("HARPNUM")
+        G.reset_index().to_csv(out / "GEOMETRY_ALL.csv", index=False, lineterminator="\n")
+        ga = pd.DataFrame([dict(cell=lab, pool_T_REC=int((G.cell_rec == lab).sum()), feasible_T_REC=int((G.ok_rec & (G.cell_rec == lab)).sum()),
+                                pool_T_OBS=int((G.cell_obs == lab).sum()), feasible_T_OBS=int((G.ok_obs & (G.cell_obs == lab)).sum()))
+                           for lab in labels])
+        ga.loc[len(ga)] = dict(cell="total", pool_T_REC=int(ga.pool_T_REC.sum()), feasible_T_REC=int(ga.feasible_T_REC.sum()),
+                               pool_T_OBS=int(ga.pool_T_OBS.sum()), feasible_T_OBS=int(ga.feasible_T_OBS.sum()))
+        ga.to_csv(out / "ALL_CELLS_FEASIBLE.csv", index=False, lineterminator="\n")
+        el = j.loc[G.index[G.ok_obs]].copy()
+        t_ref = pd.Timestamp("2010-01-01")
+        el = pd.DataFrame(dict(HARPNUM=el.index, T_REC_p=el.T_REC_p, T_REC_c=el.T_REC_c, T_OBS_p=el.T_OBS_p, T_OBS_c=el.T_OBS_c,
+                               gap_d=el.dt_obs_d, NOAA_NUM=el.NOAA_NUM_p, noaa_absent=el.noaa_absent, family_id=el.family_id_p,
+                               usflux_ratio=el.USFLUX_c / el.USFLUX_p, cell=el.cell_obs, area_C_deg2=G.loc[el.index, "area_obs"].to_numpy(),
+                               t0_days=(pd.to_datetime(el.T_OBS_p) - t_ref).dt.total_seconds() / DAY,
+                               t1_days=(pd.to_datetime(el.T_OBS_c) - t_ref).dt.total_seconds() / DAY,
+                               keys_p=el.keys_p, keys_c=el.keys_c))
+        el.reset_index(drop=True).sort_values("HARPNUM").to_csv(out / "ELIGIBLE_POOL.csv", index=False, lineterminator="\n")
+        print(ga.to_string(index=False))
+        geo_note = "geometric feasibility recomputed for every cell (header-only, feasibility v2); ELIGIBLE_POOL.csv written"
     d = j.dt_diff_s.dropna()
     meta = dict(catalog=str(CATALOG.relative_to(ROOT)), catalog_sha256=hashlib.sha256(CATALOG.read_bytes()).hexdigest(),
                 script_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(), pairs=int(len(j)), missing=len(miss),
