@@ -4,9 +4,12 @@
   manifest_sha256 (META.json of the observed-input manifest), inputs_sha256 {path: sha} (P1 catalogue, SILSO),
   code_sha256 {path: sha}, freeze_commit (an ancestor of HEAD holding the protocol with the same SHA) and not_blind (non
   empty text); every listed file must still have its SHA; the tracked tree must be clean.
+- authorize_job(): before the response is read, the products of the observed-input manifest must have the SHA declared
+  in its META, the design keys must have the SHA of the manifest, and the requested job must equal ONE authorized row of
+  JOBS_OBSERVED.csv (kind, variant, block, model, v, buffer, mask, seeds and strides).
 - observed_gamma(design): the P2 response gamma = sign(lat) * degrees(arcsin(clip(sintilt, -1, 1))) of the sample S
-  with the activity, filtered exactly as sharpbl.p2f_pilot.build_design, aligned record by record with the design
-  (identical HARPNUM sequence, otherwise refused). Called only after freeze_problems() returned no problem.
+  with the activity, aligned record by record with the design on the key (HARPNUM, T_REC) (identical ordered keys,
+  otherwise refused). Called only after freeze_problems() and authorize_job() returned no problem.
 """
 from __future__ import annotations
 
@@ -56,23 +59,41 @@ def freeze_problems(receipt=FREEZE, protocol=PROTOCOL, manifest_meta=None, root=
     return probs
 
 
-def align(design_harps, sample):
-    """gamma of `sample` (columns HARPNUM, gamma) in the order of the design; refused unless the HARPNUM sequences are
-    identical (same records, same order, no duplicate, no missing value)."""
-    sample_harps = np.asarray(sample["HARPNUM"])
-    if len(sample_harps) != len(design_harps) or not np.array_equal(sample_harps, np.asarray(design_harps)):
-        raise ValueError("observed sample and design differ in records or order")
+def align(design_keys, sample):
+    """gamma of `sample` (columns HARPNUM, T_REC, gamma) in the order of the design; refused unless the ordered keys
+    (HARPNUM, T_REC) are identical (same records, same order, no duplicate, no missing value)."""
+    dk = [(int(h), str(t)) for h, t in design_keys]
+    sk = [(int(h), str(t)) for h, t in zip(sample["HARPNUM"], sample["T_REC"])]
+    if sk != dk or len(set(dk)) != len(dk):
+        raise ValueError("observed sample and design differ in records, keys or order")
     g = np.asarray(sample["gamma"], float)
     if not np.isfinite(g).all():
         raise ValueError("non-finite observed response")
     return g
 
 
+def authorize_job(manifest_dir, job, design_keys_sha256):
+    """Problems (list) that forbid reading the response for `job` (dict with kind, variant, block_id, model, v,
+    buffer_cr, mask_sha256, seed_smc, smc_stride, seed_chain, chain_stride; '' where not applicable)."""
+    import csv
+    md = Path(manifest_dir)
+    meta = json.loads((md / "META.json").read_text())
+    probs = [f"manifest product changed: {f}" for f, h in meta["products_sha256"].items() if not (md / f).exists() or _sha(md / f) != h]
+    if meta.get("keys_sha256") != design_keys_sha256:
+        probs.append("design keys (HARPNUM, T_REC) differ from the manifest")
+    rows = list(csv.DictReader((md / "JOBS_OBSERVED.csv").open()))
+    want = {k: str(v) for k, v in job.items()}
+    match = [r for r in rows if all(r.get(k, "") == v for k, v in want.items())]
+    if len(match) != 1:
+        probs.append(f"job not authorized by the manifest (rows matching: {len(match)}): {want}")
+    return probs
+
+
 def observed_gamma(design):
-    """Observed P2 response for the design records (after the freeze only)."""
+    """Observed P2 response for the design records (after the freeze and the job authorization only)."""
     import pandas as pd
     from sharpbl import p2f_pilot as P, run_p2
     cat = pd.read_csv(ROOT / "results/P1/P1_SBL_CATALOG_BY_HARP.csv", low_memory=False)
     s = run_p2.add_activity(run_p2.samples(cat)["S"], run_p2.load_silso())
     s = s[np.isfinite(s[P.ACT])].reset_index(drop=True)
-    return align(design.HARPNUM.to_numpy(), s[["HARPNUM", "gamma"]])
+    return align(list(zip(design.HARPNUM, design.T_REC)), s[["HARPNUM", "T_REC", "gamma"]])

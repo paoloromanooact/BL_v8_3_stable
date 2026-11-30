@@ -65,7 +65,13 @@ def design_and_response(a):
         probs = OBS.freeze_problems(manifest_meta=a.observed_manifest)
         if probs:
             sys.exit("refused: the observed HMI response is used only after the BQ-HMI freeze (" + "; ".join(probs) + ")")
+        from sharpbl import bq_design
         import bq_woodbury_benchmark as W
+        job = dict(kind="full_sample", variant=a.variant, likelihood=a.kind, model=a.model, v=a.v,
+                   seed_chain=a.seed_base + 10 * a.variant, chain_stride=1)
+        probs = OBS.authorize_job(Path(a.observed_manifest).parent, job, bq_design.keys_sha256(W.design()))
+        if probs:
+            sys.exit("refused: job not authorized (" + "; ".join(probs) + ")")
         return d, OBS.observed_gamma(W.design())
     if a.response == "bench":
         rng0 = np.random.default_rng(36_400_960)                     # the SMC benchmark's synthetic responses (as the CV driver)

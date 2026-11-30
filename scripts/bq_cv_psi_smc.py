@@ -129,10 +129,8 @@ def setup(a):
         blk = CV.cv_blocks(d.n_t)[a.block_id]
     elif blk is None:
         blk = next(b for b in CV.cv_blocks(d.n_t) if int(CV.cv_masks(d, b, buf)[1].sum()) == a.size)
-    if a.response == "observed":                                    # after the BQ-HMI freeze only (gate in main())
-        from sharpbl import bq_observed as OBS
-        import bq_woodbury_benchmark as W
-        y = OBS.observed_gamma(W.design())
+    if a.response == "observed":                                    # read in main() after the freeze gate and authorization
+        y = None
     elif a.response == "bench":
         rng0 = np.random.default_rng(36_400_960)                     # the SMC benchmark's synthetic responses
         y2 = rng0.normal(0, 25, d.n) + 8 * rng0.standard_t(4, d.n)
@@ -188,6 +186,7 @@ def main():
     ap.add_argument("--block-id", type=int)
     ap.add_argument("--response", choices=("bench", "observed") + GENS, default="bench")
     ap.add_argument("--observed-manifest", help="META.json of the observed-input manifest (required with --response observed)")
+    ap.add_argument("--variant", type=int, default=0, help="variant index of §6quater.3 (observed jobs: must match the manifest row)")
     ap.add_argument("--response-rep", type=int, default=0)
     ap.add_argument("--deadline", help="absolute local time YYYY-MM-DDTHH:MM, covering the fit")
     ap.add_argument("--deadline-margin-min", type=float, default=10.0)
@@ -203,6 +202,15 @@ def main():
         if a.synthetic_design:
             sys.exit("refused: the observed response needs the HMI design")
         probs = OBS.freeze_problems(manifest_meta=a.observed_manifest)
+        if probs:
+            sys.exit("refused (observed response): " + "; ".join(probs))
+        from sharpbl import bq_design
+        import bq_woodbury_benchmark as W
+        _, _, tr_o, ve_o, _ = setup(a)                               # design and masks only; the response is not read yet
+        job = dict(kind="cv", variant=a.variant, block_id=a.block_id, likelihood=a.kind, model=a.model, v=a.v, buffer_cr=a.buffer,
+                   mask_sha256=hashlib.sha256(np.column_stack((tr_o, ve_o)).astype("uint8").tobytes()).hexdigest(),
+                   seed_smc=a.seed_smc, smc_stride=a.smc_stride, seed_chain=a.seed_chain, chain_stride=a.chain_stride)
+        probs = OBS.authorize_job(Path(a.observed_manifest).parent, job, bq_design.keys_sha256(W.design()))
         if probs:
             sys.exit("refused (observed response): " + "; ".join(probs))
     t_run0 = time.time()
@@ -226,6 +234,8 @@ def main():
                 note="development; synthetic responses; numbers of draws/particles/replicates open (draft §6ter.11)")
     (out / "META.json").write_text(json.dumps(meta, indent=2) + "\n")
     d, blk, train, ver, y = setup(a)
+    if a.response == "observed":                                    # gate and authorization passed above
+        y = OBS.observed_gamma(W.design())
     if a.chains * len(range(a.thin - 1, a.keep, a.thin)) > a.smc_stride:
         sys.exit("refused: saved-draw indices can reach --smc-stride (SMC seeds would collide across replicates)")
     dt = CV.subset(d, train)
