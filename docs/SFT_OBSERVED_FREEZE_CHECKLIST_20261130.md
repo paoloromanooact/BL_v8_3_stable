@@ -105,12 +105,15 @@ senza ricevuta.
 - **Manifest dei keys.json:** lo scrive `sft_observed_tobs_check.py --all-cells-geometry` (KEYS_MANIFEST.csv: percorso,
   SHA, uso o copia identica).
 
-## Corrections after the Codex review of d2a385a (30 Nov)
+## Correzioni dopo la revisione Codex di d2a385a (30 novembre)
 
-- §4 split wording: ONE `default_rng(36_200_001)` permutation of the whole drawn sample in HARPNUM order; in each cell the
-  first ⌊n/3⌋ by that rank go to development (the code already did this; the text said "per cella").
-- Assignment probabilities saved: `p_development` per HARP (⌊n/3⌋/n of the cell of the component's smallest HARPNUM) in
-  SAMPLE.csv and COMPONENTS.csv; `p_development_cell` and the realized `share_development` per cell in CELLS.csv.
-- `scripts/sft_observed_sample_recount.py` recounts CELLS.csv per cell (N, n, development, verification, taken_whole,
-  both probabilities) and the per-HARP probabilities; tamper test added (selftest 10/10).
-- Manifest regenerated: `reviews/SFT_OBSERVED_FREEZE_MANIFEST_20261130_R2/` (protocol SHA 841984d7…); the first one is kept.
+- Testo dello split al §4: **una sola** permutazione `default_rng(36_200_001)` dell'intero campione estratto, in ordine
+  per HARPNUM; in ogni cella le prime ⌊n/3⌋ per quel rango vanno nello sviluppo (il codice faceva già così; il testo
+  diceva "per cella").
+- Probabilità di assegnazione salvate: `p_development` per HARP (⌊n/3⌋/n della cella della HARP con HARPNUM minimo
+  della componente) in SAMPLE.csv e COMPONENTS.csv; `p_development_cell` e la quota realizzata `share_development`
+  per cella in CELLS.csv.
+- `scripts/sft_observed_sample_recount.py` riconta CELLS.csv cella per cella (N, n, sviluppo, verifica, presa
+  interamente, entrambe le probabilità) e le probabilità per HARP; aggiunta una prova di manomissione (selftest 10/10).
+- Manifest rigenerato: `reviews/SFT_OBSERVED_FREEZE_MANIFEST_20261130_R2/` (SHA del protocollo 841984d7…); il primo
+  resta come storico.
