@@ -57,7 +57,9 @@ dentro questa zona di selftest e senza sovrapposizioni con 36_461_000–36_461_0
 
 | 36_468_000 (usato) | BQ-HMI confronto L1 (§00, `scripts/bq_bic_l1.py`) | partenze dell'ottimizzazione: default_rng(36_468_000), 19 perturbazioni | |
 
-**Zona libera per i prossimi lavori:** da 36_469_000 a 36_499_999. Prossima assegnazione: 36_469_000.
+| 36_469_000–36_469_399 (riservata) | BQ-HMI sensibilità L1 (`scripts/bq_power_l1.py`) | risposte 36_469_000 + 100·ampiezza + replica (ampiezze 0–3, repliche 0–19) | |
+
+**Zona libera per i prossimi lavori:** da 36_470_000 a 36_499_999. Prossima assegnazione: 36_470_000.
 
 ## Sovrapposizioni note
 
