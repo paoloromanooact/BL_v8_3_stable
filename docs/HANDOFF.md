@@ -14,6 +14,13 @@ si contendano la banda di memoria.
   macchina provata. Se cambia il carico o la macchina, rimisurare la resa
   prima di cambiare il numero di processi.
 
+## Ripresa operativa — 30 novembre 2026
+
+- **BQ-HMI:** il pilota del weekend si è fermato a 200 estrazioni di ψ per ESS dei pesi insufficiente in L2 e L3. La diagnostica L2 ha superato il gate per entrambi i modelli a 320 e 400. [Esiti, tempi e implicazioni](BQ_WEEKEND_PILOT_REPORT_20261130.md)
+- **Blocchi L2:** alle 09:41 il blocco 5 era in corso e due corse su quattro avevano superato i controlli. Il blocco 6 parte solo se passano tutte e quattro. Misurare il costo di ciascun blocco sulle corse effettive a chiusura.
+- **A macchina libera:** prova rapida, confronto 500/1.000 particelle, poi riscaldamento S-ID in una prova separata. I 13 processi del vecchio S-ID restano sospesi e le tre catene salvate si conservano. [Stato, ordine e semi delle prove](CODEX_NEXT_SESSION_20261130.md) · [Registro dei semi](SEED_REGISTRY.md)
+- **SFT osservativo:** da concordare la verifica delle quattro celle con i `T_OBS` degli header secondo la bozza, usando i soli metadati locali. [Perimetro della verifica](CODEX_NEXT_SESSION_20261130.md#sft-osservativo--verifica-di-copertura-da-concordare)
+
 ## BQ-HMI — errore Monte Carlo del bridge
 
 Il bridge conserva i confini delle catene nella stima dell'ESS e della varianza
@@ -28,7 +35,8 @@ bridge–Savage–Dickey e da valutare l'adattamento della proposta.
 
 ## Ripresa della prossima sessione
 
-Leggere prima [il riepilogo operativo Codex](CODEX_NEXT_SESSION_20261125.md): contiene obiettivi fissi, stato delle prove da confermare, rilievi C, decisioni BQ e sequenza da seguire. La bozza BT rev.1 e ora disponibile, non congelata: vedi PROTOCOL_BT_HMI_DRAFT.md. Verificare Git e la consegna finale di Claude prima di dichiarare approvati test o corse.
+Per lo stato corrente leggere la [ripresa del 30 novembre](CODEX_NEXT_SESSION_20261130.md).
+Il [riepilogo operativo del 25 novembre](CODEX_NEXT_SESSION_20261125.md) documenta lo stato precedente: contiene obiettivi fissi, stato delle prove da confermare, rilievi C, decisioni BQ e sequenza da seguire. La bozza BT rev.1 e ora disponibile, non congelata: vedi PROTOCOL_BT_HMI_DRAFT.md. Verificare Git e la consegna finale di Claude prima di dichiarare approvati test o corse.
 
 
 ## C: revisione preliminare del runner di lavoro (Codex)
