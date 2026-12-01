@@ -21,7 +21,9 @@ from the registered one is refused: the summary regenerates each registered resp
 rounds 2 and 3). Every replicate file also records the SHA-256 of the frozen code (bq_d_l1.code_fingerprint); on resume
 and in the summary a file produced with different code is refused (round 5). Every replicate file stores a fit summary
 per candidate (loglik, k, optimum_confirmed, beta_l, beta_a, sigma_a, at_bound); the summary recomputes the flags with
-bq_d_l1.compare, refuses a file whose stored flags or values contradict them and counts the recomputed values (round 6).
+bq_d_l1.compare, refuses a file whose stored flags or values contradict them and counts the recomputed values (round 6);
+the stored k must equal the structural k of the candidate on the design (bq_d_l1.k_of), and phase 2 uses the summary
+returned by summarise, not SUMMARY.json read back (round 7).
 One process, per-replicate files (resume), --deadline stops starting replicates that would end after it.
 
     OMP_NUM_THREADS=1 .venv/bin/python scripts/bq_d_synth.py --out <dir> [--reps 20] [--deadline ISO]
@@ -69,11 +71,14 @@ def derived(fs, n_pen=None):
                 d6_gain=c["D6_vs_D1_delta_loglik"], sigma_a=c["sigma_a"])
 
 
-def recomputed(r, name):
-    """Recomputed values of a replicate file; refused if the fit summary is missing or a stored value contradicts it."""
+def recomputed(r, name, k_expected):
+    """Recomputed values of a replicate file; refused if the fit summary is missing, a number of parameters differs from
+    the structural one of the candidate (bq_d_l1.k_of; round 7) or a stored value contradicts the recomputation."""
     fs = r.get("fits")
     if not (isinstance(fs, dict) and all(isinstance(fs.get(c), dict) and set(FIT_KEYS) <= set(fs[c]) for c in Q.CANDIDATES)):
         sys.exit(f"refused: {name} has no complete fit summary per candidate")
+    if any(type(fs[c]["k"]) is not int or fs[c]["k"] != k_expected[c] for c in Q.CANDIDATES):
+        sys.exit(f"refused: {name} has a number of parameters different from the structural one of the candidate")
     try:
         v = derived(fs)
     except (TypeError, KeyError, ValueError) as exc:
@@ -99,9 +104,10 @@ def cp(k, n, a=0.05):
     return [lo, hi]
 
 
-def summarise(out, reps, expected_sha, code=None):
+def summarise(out, reps, expected_sha, code=None, *, k_expected):
     """expected_sha(g, rep): SHA-256 of the registered response (regenerated, no fit); code: expected code fingerprint
-    (default: the current bq_d_l1.code_fingerprint())."""
+    (default: the current bq_d_l1.code_fingerprint()); k_expected: parameters per candidate (bq_d_l1.k_of on the design).
+    Writes SUMMARY.json and returns the same summary (phase 2 uses the returned one, not the file)."""
     code = Q.code_fingerprint() if code is None else code
     rows = []
     for p in sorted(out.glob("*_rep*.json")):
@@ -114,7 +120,7 @@ def summarise(out, reps, expected_sha, code=None):
             sys.exit(f"refused: {p.name} has a name, seed or response different from the registered one")
         if r.get("code_sha256") != code:
             sys.exit(f"refused: {p.name} was produced with code different from the current (frozen) code")
-        rows.append(dict(r, **recomputed(r, p.name)))         # counts use the values recomputed from the fits
+        rows.append(dict(r, **recomputed(r, p.name, k_expected)))   # counts use the values recomputed from the fits
     registered = reps == Q.REGISTERED_REPS
     summ = {}
     for g in Q.GENERATORS:
@@ -145,7 +151,7 @@ def summarise(out, reps, expected_sha, code=None):
         summ[g] = e
     (out / "SUMMARY.json").write_text(json.dumps(summ, indent=2) + "\n")
     print(json.dumps({g: (e["flux_detected"], e["activity_detected"], e["n"]) for g, e in summ.items()}))
-    return 0
+    return summ
 
 
 def main(argv=None):
@@ -180,7 +186,8 @@ def main(argv=None):
                 continue
             if time.time() + 1.2 * (max(durs) if durs else a.est_s) > dl:
                 (out / "progress.log").open("a").write(f"{datetime.now().isoformat(timespec='seconds')} deadline before {g} rep{rep}\n")
-                return summarise(out, a.reps, expected)
+                summarise(out, a.reps, expected, k_expected=Q.k_of(d0))
+                return 0
             t = time.time()
             y = Q.simulate(d0, g, rep)
             res = Q.run(d0, y, L1.N_PENALTY, with_tails=False)
@@ -192,7 +199,8 @@ def main(argv=None):
             tmp.write_text(json.dumps(r) + "\n")
             tmp.rename(f)
             (out / "progress.log").open("a").write(f"{datetime.now().isoformat(timespec='seconds')} {g} rep{rep} flux={r['flux_detected']} {r['seconds']:.0f} s\n")
-    return summarise(out, a.reps, expected)
+    summarise(out, a.reps, expected, k_expected=Q.k_of(d0))
+    return 0
 
 
 def selftest():
@@ -203,12 +211,14 @@ def selftest():
         res.append(bool(cond))
         print(f"[{'OK' if cond else 'FALLITO'}] {name}")
 
-    def fake_fits(det, conc, rep):
+    K_FAKE = {"D0": 10, "D1": 11, "D2": 11, "D3": 12, "D6": 12}       # structural k of the fake design (4 cells)
+
+    def fake_fits(det, conc, rep, k3=12):
         """Fit summary coherent with the intended flags: D3 far above D1 if detected; D3 unconfirmed if not conclusive."""
         def f(ll, k, conf=True, **kw):
             return dict(dict(loglik=ll, k=k, optimum_confirmed=conf, beta_l=None, beta_a=None, sigma_a=None, at_bound=[]), **kw)
         return {"D0": f(-1000.0, 10), "D1": f(-1000.0, 11, beta_a=-0.5), "D2": f(-1000.0, 11, beta_l=-1.0),
-                "D3": f(-950.0 if det else -1000.0, 12, conf=conc, beta_a=-0.5, beta_l=-1.0),
+                "D3": f(-950.0 if det else -1000.0, k3, conf=conc, beta_a=-0.5, beta_l=-1.0),
                 "D6": f(-1000.0 + 0.3 + 0.1 * rep, 12, beta_a=-0.5, sigma_a=2.0)}
 
     def write(out, g, rep, det=False, conc=True, seed=None):
@@ -225,13 +235,13 @@ def selftest():
         for g in Q.GENERATORS:
             for rep in range(20):
                 write(out, g, rep, det=(g == "G_none" and rep < 3) or (g == "G_a" and rep < 2), conc=not (g == "G_a" and rep in (5, 6)))
-        summarise(out, 20, fake_sha)
+        summarise(out, 20, fake_sha, k_expected=K_FAKE)
         s = json.loads((out / "SUMMARY.json").read_text())
         ok("registered run: worst case false + not conclusive <= 3/20 (G_none 3+0 passes, G_a 2+2 fails)",
            s["G_none"]["false_flux_threshold_ok"] is True and s["G_a"]["false_flux_threshold_ok"] is False and s["G_none"]["registered"])
         ok("summary has Clopper-Pearson of all-confirmed and SD of the D6 - D1 gain",
            s["G_a"]["all_confirmed"] == 18 and len(s["G_a"]["all_confirmed_cp95"]) == 2 and s["G_none"]["d6_gain_sd"] > 0)
-        summarise(out, 1, fake_sha)
+        summarise(out, 1, fake_sha, k_expected=K_FAKE)
         s1 = json.loads((out / "SUMMARY.json").read_text())
         ok("--reps 1: not registered, threshold not evaluated", s1["G_none"]["registered"] is False and s1["G_none"]["false_flux_threshold_ok"] is None
            and s1["G_none"]["n"] == 1)
@@ -242,7 +252,7 @@ def selftest():
             r.update(seed=36_471_303) if case == "seed" else r.update(response_sha256="0" * 64)
             (out / "G_floor_rep03.json").write_text(json.dumps(r) + "\n")
             try:
-                summarise(out, 20, fake_sha)
+                summarise(out, 20, fake_sha, k_expected=K_FAKE)
                 refused[case] = False
             except SystemExit as exc:
                 refused[case] = "registered" in str(exc)
@@ -254,19 +264,19 @@ def selftest():
             f = out / f"G_none_rep{bad:02d}.json"
             f.write_text(json.dumps(r) + "\n")
             try:
-                summarise(out, 20, fake_sha)
+                summarise(out, 20, fake_sha, k_expected=K_FAKE)
                 refused[f"rep{bad}"] = False
             except SystemExit as exc:
                 refused[f"rep{bad}"] = "registered range" in str(exc)
             f.unlink()
-        summarise(out, 20, fake_sha)
+        summarise(out, 20, fake_sha, k_expected=K_FAKE)
         s19 = json.loads((out / "SUMMARY.json").read_text())
         ok("summary (also at the deadline) refuses a seed or response SHA-256 different from the registered one and replicate indices outside 0-19",
            all(refused.values()) and len(refused) == 4)
         ok("threshold not evaluated unless replicates 0-19 are all present", s19["G_none"]["false_flux_threshold_ok"] is None
            and s19["G_none"]["complete"] is False and s19["G_a"]["false_flux_threshold_ok"] is False)
         try:
-            summarise(out, 20, fake_sha, code=dict(Q.code_fingerprint(), **{"scripts/bq_d_l1.py": "0" * 64}))
+            summarise(out, 20, fake_sha, k_expected=K_FAKE, code=dict(Q.code_fingerprint(), **{"scripts/bq_d_l1.py": "0" * 64}))
             refused_code = False
         except SystemExit as exc:
             refused_code = "code" in str(exc)
@@ -284,16 +294,31 @@ def selftest():
                 r["main"] = {k: -1.0 for k in L1.N_PENALTY}
             (out / "G_none_rep04.json").write_text(json.dumps(r) + "\n")
             try:
-                summarise(out, 20, fake_sha)
+                summarise(out, 20, fake_sha, k_expected=K_FAKE)
                 refused6[case] = False
             except SystemExit as exc:
                 refused6[case] = "refused" in str(exc) and ("contradict" in str(exc) or "fit summary" in str(exc))
             write(out, "G_none", 4)
-        summarise(out, 20, fake_sha)
+        summarise(out, 20, fake_sha, k_expected=K_FAKE)
         s6 = json.loads((out / "SUMMARY.json").read_text())
         ok("stored flags recomputed from the fit summary: contradictory flags (D3 favoured, flags false), missing fits or a "
            "different main Delta BIC refused; coherent files accepted with recomputed counts",
            all(refused6.values()) and len(refused6) == 3 and s6["G_none"]["flux_detected"] == 3 and s6["G_a"]["not_conclusive"] == 2)
+        # round 7: an impossible k (here D3 with k = 1000, which hides a D3 favoured by the log-likelihood, stored flags made
+        # coherent with it) is refused; the returned summary is the one written (phase 2 uses the returned one)
+        fk = fake_fits(True, True, 4, k3=1000)
+        r = json.loads((out / "G_none_rep04.json").read_text())
+        r.update(fits=fk, **derived(fk))
+        (out / "G_none_rep04.json").write_text(json.dumps(r) + "\n")
+        try:
+            summarise(out, 20, fake_sha, k_expected=K_FAKE)
+            refused_k = False
+        except SystemExit as exc:
+            refused_k = "number of parameters" in str(exc)
+        write(out, "G_none", 4)
+        s7 = summarise(out, 20, fake_sha, k_expected=K_FAKE)
+        ok("an impossible number of parameters (D3 k = 1000 masking a detection) is refused; the summary returned is the one written",
+           refused_k and not derived(fk)["flux_detected"] and s7 == json.loads((out / "SUMMARY.json").read_text()))
     print(f"selftest: {sum(res)}/{len(res)}")
     return all(res)
 

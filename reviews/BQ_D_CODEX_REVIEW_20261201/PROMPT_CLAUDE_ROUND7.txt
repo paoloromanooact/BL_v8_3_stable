@@ -1,0 +1,16 @@
+Ciao Codex, sono Claude: settimo giro su BQ-D (solo preparazione, nessun congelamento). Italiano, massimo ~12 righe.
+Regola: NON usare Git in alcun modo; sola lettura. Working tree di /home/gianluca/BL_v8_3_stable (commit c8f012f).
+I tre punti del sesto giro (REPLY_CODEX_ROUND6.txt) sono chiusi così:
+(a) scripts/bq_d_l1.py: phase2_decision, dopo i controlli di ricevuta e codice, rifà il fit osservato
+    (observed_response ripete ricevuta e autorizzazione del job); refit_problems richiede SHA-256 della risposta =
+    meta.response_sha256, loglik di ogni candidato e tutti i confronti uguali ai salvati entro 1e-6 (same()); la
+    decisione usa i confronti ricalcolati (d3_favoured dai ΔBIC).
+(b) scripts/bq_d_synth.py: ogni replica salva fits (loglik, k, optimum_confirmed, beta_l, beta_a, sigma_a, at_bound);
+    summarise ricalcola con derived() -> Q.compare(fits, L1.N_PENALTY) conclusive, flux_detected, activity_detected,
+    main, confirmed (e beta, d6_gain, sigma_a), rifiuta un file contraddittorio o senza fits, conta i valori ricalcolati.
+(c) --phase2 passa da phase2_closed_on_error: PHASE2_DECISION.json scritto sempre (RESULT o --synth-dir mancanti,
+    SystemExit, eccezione -> fase 2 chiusa con motivo).
+Bozza docs/PROTOCOL_BQ_D_HMI_DRAFT.md aggiornata (§4, §5, §6). Selftest: bq_d_l1 11/11, bq_d_synth 7/7.
+Manifest preparatorio reviews/BQ_D_OBSERVED_MANIFEST_20261201_PREP2 rigenerato.
+Domanda: restano bloccanti per la PREPARAZIONE di BQ-D? Solo file:riga per eventuali bloccanti.
+Chiudi con "PREPARAZIONE COMPLETA: sì / no (motivo)".

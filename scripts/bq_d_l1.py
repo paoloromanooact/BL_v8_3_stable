@@ -105,6 +105,11 @@ def design_for(d0, cand):
     return d
 
 
+def k_of(d0):
+    """Number of parameters of every candidate on the design d0 (as fit: covariance parameters + GLS coefficients)."""
+    return {c: len(L1.BOUNDS) + (c == "D6") + design_for(d0, c).m for c in CANDIDATES}
+
+
 def evaluate_factory(d, y, floor):
     """Profile log-likelihood (GLS coefficients) for covariance parameters x (6, or 7 with the floor)."""
     y = np.asarray(y, float)
@@ -303,8 +308,8 @@ def phase2_decision(observed_result, synth_dir, response=None):
     probs, comp = refit_problems(res, y, d0, L1.N_PENALTY)
     if probs:
         return False, probs
-    SY.summarise(Path(synth_dir), REGISTERED_REPS, lambda g, rep: SY.response_sha(simulate(d0, g, rep)))
-    summ = json.loads((Path(synth_dir) / "SUMMARY.json").read_text())
+    # the summary recomputed here is used directly: SUMMARY.json is not read back (Codex review of 1 Dec, round 7)
+    summ = SY.summarise(Path(synth_dir), REGISTERED_REPS, lambda g, rep: SY.response_sha(simulate(d0, g, rep)), k_expected=k_of(d0))
     if not comp.get("d3_favoured"):
         return False, ["D3 not favoured in the observed comparison (recomputed)"]
     if not phase2_from(comp, summ):
@@ -502,7 +507,8 @@ def selftest():
     p_bad = {k: refit_problems(r, y_l, d0, small_pen)[0] for k, r in (("sha", bad_sha), ("loglik", bad_ll), ("verdict", bad_verdict), ("dbic", bad_dbic))}
     ok("phase 2 redoes the observed fit: same response SHA, log-likelihoods and comparisons accepted; a different response SHA, "
        "log-likelihood, verdict flag or Delta BIC refused; the decision uses the recomputed comparisons",
-       not p_good and same(c_good, stored["comparisons"]) and all(p_bad.values()), f"({p_bad['verdict'][0] if p_bad['verdict'] else ''})")
+       not p_good and same(c_good, stored["comparisons"]) and all(p_bad.values())
+       and all(out["G_l"]["fits"][c]["k"] == k_of(d0)[c] for c in CANDIDATES), f"({p_bad['verdict'][0] if p_bad['verdict'] else ''})")
     # 6e. --phase2 always writes PHASE2_DECISION.json (closed, with the reason): missing result or synthetic directory, refusal, error
     with tempfile.TemporaryDirectory() as td:
         t = Path(td)
@@ -514,23 +520,31 @@ def selftest():
                  "no_synth_dir": ["--observed-result", str(rp), "--synth-dir", str(t / "missing_dir")],
                  "no_synth_arg": ["--observed-result", str(rp)],
                  "error": ["--observed-result", str(t / "BROKEN.json"), "--synth-dir", td],
-                 "refusal": ["--observed-result", str(rp), "--synth-dir", td]}
+                 "refusal": ["--observed-result", str(rp), "--synth-dir", td],
+                 "no_code": ["--observed-result", str(t / "MISSING.json"), "--synth-dir", td]}
         written = {}
-        saved = phase2_decision
+        saved = phase2_decision, code_fingerprint
+
+        def refuse(*_a, **_k):
+            sys.exit("refused: stand-in for a check that exits")
+
+        def no_code():
+            raise FileNotFoundError("stand-in for a missing frozen code file")
         for k, argv in cases.items():
             if k == "refusal":
-                def refuse(*_a, **_k):
-                    sys.exit("refused: stand-in for a check that exits")
                 globals()["phase2_decision"] = refuse
+            if k == "no_code":
+                globals()["code_fingerprint"] = no_code
             try:
                 main(["--phase2", *argv, "--out", str(t / k)])
             finally:
-                globals()["phase2_decision"] = saved
+                globals()["phase2_decision"], globals()["code_fingerprint"] = saved
             f = t / k / "PHASE2_DECISION.json"
             dec = json.loads(f.read_text()) if f.exists() else {}
             written[k] = dec.get("phase2_open") is False and bool(dec.get("reasons"))
     ok("--phase2 writes PHASE2_DECISION.json (phase 2 closed, with the reason) without the result or the synthetic directory, "
-       "on a refusal (SystemExit) and on an error", all(written.values()), str({k: v for k, v in written.items() if not v} or ""))
+       "on a refusal (SystemExit), on an error and when the code fingerprint cannot be computed",
+       all(written.values()) and len(written) == 6, str({k: v for k, v in written.items() if not v} or ""))
     # 7. receipt hash maps = manifest rows exactly; the manifest lists exactly the required inputs and FROZEN_CODE
     with tempfile.TemporaryDirectory() as td:
         md = Path(td)
@@ -587,9 +601,13 @@ def main(argv=None):
         sys.exit(f"{out} exists")
     if a.phase2:                                               # PHASE2_DECISION.json is written in every case
         is_open, reasons = phase2_closed_on_error(a.observed_result, a.synth_dir)
+        try:
+            code = code_fingerprint()
+        except Exception as exc:                                # noqa: BLE001  (the decision is still written, closed)
+            code, is_open, reasons = None, False, reasons + [f"code fingerprint not computable: {type(exc).__name__}: {exc}"]
         out.mkdir(parents=True)
         dec = dict(phase2_open=is_open, reasons=reasons, observed_result=a.observed_result, synth_dir=a.synth_dir,
-                   code_sha256=code_fingerprint())
+                   code_sha256=code)
         (out / "PHASE2_DECISION.json").write_text(json.dumps(dec, indent=2) + "\n")
         print(json.dumps(dict(phase2_open=is_open, reasons=reasons)))
         return 0
