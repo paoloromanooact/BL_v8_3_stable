@@ -115,13 +115,40 @@ BQ-HMI.
    questo fosse un confronto predefinito.
 4. **Esito ammesso:** dati compatibili con più dipendenze, senza graduatoria netta.
 
-## 5. Prove sintetiche prima dei dati (proporzionate)
+## 5. Prove sintetiche prima dei dati (fase 1; scritte il 1° dicembre, da rivedere con Codex)
 
-- **Separabilità a e ℓ** (correlazione nel campione 0,26): sul disegno HMI, 20 repliche con un solo termine vero alla
-  volta (solo a, solo ℓ, nessuno); conteggio di quante volte L1 attribuisce l'effetto al termine sbagliato.
-- **Lineare contro saturante:** nel limite di valori piccoli le forme coincidono; la differenza viene solo dalle
-  regioni con X grande. Prima stima della potenza con 20 repliche per forma vera.
-- Corse notturne nella finestra 18:00–09:00; costo stimato circa 40 s per fit L1.
+**Generatori** (`scripts/bq_d_l1.GENERATORS`). Sono quelli del pilota di identificabilità (parametri TRUE, residui
+gaussiani, senza v) sul disegno HMI reale, con un termine vero alla volta:
+
+| Generatore | β_a | β_ℓ | Pavimento σ_a | Domanda |
+|---|---|---|---|---|
+| G_none | 0 | 0 | 0 | falsi positivi del flusso |
+| G_a | −5 | 0 | 0 | il flusso «ruba» un effetto di attività? |
+| G_l | 0 | −5 | 0 | potenza per il flusso (ampiezza grande) |
+| G_l_small | 0 | −2,5 | 0 | potenza per il flusso (ampiezza moderata) |
+| G_floor | 0 | 0 | 10 | una dispersione con pavimento simula un effetto sul tilt medio? |
+
+**Repliche e semi:** 20 per generatore; risposte `default_rng(36_471_000 + 100·indice del generatore + replica)`.
+Ogni replica esegue tutto l'insieme di candidati (D0, D1, D2, D3, D6) con le 20 partenze del confronto L1.
+
+**Conteggi**, ciascuno con l'intervallo di Clopper–Pearson al 95 %:
+- **flusso rilevato:** D3 favorito su D1 con tutte e tre le penalità, con il segno di β̂_ℓ;
+- **attività rilevata:** D1 favorito su D0 con tutte e tre le penalità e β̂_a < 0;
+- repliche con tutti gli ottimi confermati;
+- per il pavimento: guadagno di log-verosimiglianza D6 − D1 e σ̂_a (media e deviazione standard), anche sotto i
+  generatori senza pavimento.
+
+**Soglie operative:** al massimo 3 rilevazioni false del flusso su 20 sotto G_none, G_a e G_floor. La potenza (G_l,
+G_l_small) e il guadagno del pavimento si riportano senza soglia di sblocco.
+
+**Codice e calendario:** `scripts/bq_d_synth.py`, circa 1 minuto per replica, cioè 100 repliche in circa 1,7 ore su un
+processo. Si corre in una notte BQ libera (non la notte 1→2 dicembre, riservata a SFT).
+
+**Prova breve del 1° dicembre** (una replica, solo collaudo): con G_l (β_ℓ = −5) il flusso non è rilevato (Δ BIC da
++1,1 a +3,5, β̂_ℓ = −4,0); con G_floor σ̂_a = 11,9 ma il guadagno D6 − D1 è solo 0,95. È un'anticipazione che la
+potenza per il flusso e per il pavimento sarà bassa sul solo disegno HMI: le 20 repliche la quantificheranno.
+
+**Forme saturanti (fase 2):** prove proprie solo se la fase 1 apre la fase 2.
 
 ## 6. Codice da scrivere (piccolo)
 
