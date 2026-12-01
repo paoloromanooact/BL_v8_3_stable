@@ -18,6 +18,9 @@
   operativo che ricontrolla ricevuta e codice e ricalcola il riepilogo dai file; il manifest deve elencare esattamente
   gli input e il codice richiesti; il META verificato è lo stesso `META.json` usato per autorizzare il job; in D5 la
   saturazione agisce solo su k_(c,h), il termine di attività resta additivo e fisso come in D3.
+- sesto giro di Codex (stesso giorno): la fase 2 non si fida del RESULT osservato salvato (rifà il fit e decide sui
+  confronti ricalcolati); ogni replica sintetica salva il riassunto dei fit e il riepilogo ricalcola i flag, rifiutando
+  quelli contraddittori; `--phase2` scrive sempre `PHASE2_DECISION.json`.
 
 **Rev. 1 (30 novembre sera, Claude, con le indicazioni di Codex nella consegna `docs/BL_HANDOFF_CODEX_CLAUDE_20261201.md`):**
 - confronto principale D3 contro D1;
@@ -120,9 +123,13 @@ BQ-HMI.
   se D3 è favorito **e** la verifica sintetica registrata del §5 è completa: per ciascuno dei tre nulli (G_none, G_a,
   G_floor) 20 repliche registrate su 20, entro la soglia del caso peggiore. La decisione si prende solo con
   `scripts/bq_d_l1.py --phase2 --observed-result <dir>/RESULT.json --synth-dir <dir> --out <dir>`, che: richiede la
-  ricevuta BQ-D valida e il RESULT osservato prodotto con il codice congelato; ricalcola il riepilogo dai file delle
-  repliche (nome, seme, SHA-256 della risposta e del codice); riconta rilevazioni false e non conclusivi senza fidarsi
-  del flag salvato; scrive `PHASE2_DECISION.json` con i motivi.
+  ricevuta BQ-D valida e il RESULT osservato prodotto con il codice congelato; **rifà il fit osservato** (deterministico,
+  circa 1 minuto, solo dopo i controlli della ricevuta) e richiede che lo SHA-256 della risposta coincida con
+  `meta.response_sha256` e che log-verosimiglianze e confronti coincidano con quelli salvati entro 10⁻⁶; decide sui
+  confronti **ricalcolati** (D3 favorito dai Δ BIC); ricalcola il riepilogo dai file delle repliche (nome, seme, SHA-256
+  della risposta e del codice, flag ricalcolati dai fit, §5); riconta rilevazioni false e non conclusivi senza fidarsi
+  del flag salvato; scrive **sempre** `PHASE2_DECISION.json`: se il RESULT o la directory dei sintetici mancano, o un
+  controllo si interrompe (rifiuto o errore), la fase 2 resta chiusa e il motivo è riportato (sesto giro di Codex).
 - **Lettura del segno** (Codex, 30 novembre sera):
   - D3 favorito con β̂_Φ < 0: dipendenza dal flusso nella direzione del quenching locale;
   - D3 favorito con β̂_Φ > 0: dipendenza dal flusso **nella direzione opposta al quenching**, riportata come tale;
@@ -186,7 +193,11 @@ diverso il riepilogo è marcato «non registrato» e la soglia non si valuta. Og
 SHA-256 della risposta; alla ripresa e nel riepilogo (anche allo scadere del `--deadline`) un file con nome, seme o
 SHA-256 della risposta diversi da quelli registrati è rifiutato: il riepilogo rigenera ogni risposta registrata per
 controllarla (terzo giro di Codex). Le repliche registrate sono solo 0–19: un indice fuori intervallo è rifiutato e
-la soglia si valuta solo se per il generatore ci sono esattamente le repliche 0–19 (quarto giro di Codex).
+la soglia si valuta solo se per il generatore ci sono esattamente le repliche 0–19 (quarto giro di Codex). Ogni file
+salva anche il riassunto dei fit per candidato (log-verosimiglianza, k, ottimo confermato, β_ℓ, β_a, σ_a, bordi): il
+riepilogo ricalcola con le regole del §4 conclusività, rilevazione del flusso e dell'attività, Δ BIC principale e ottimi
+confermati, rifiuta un file i cui valori salvati contraddicono il ricalcolo e conta solo i valori ricalcolati (sesto
+giro di Codex).
 
 **Soglia operativa, caso peggiore:** sotto G_none, G_a e G_floor, rilevazioni false del flusso + confronti non
 conclusivi ≤ 3 su 20 (una replica non conclusiva potrebbe nascondere una rilevazione falsa). La potenza (G_l,
@@ -216,13 +227,15 @@ potenza per il flusso e per il pavimento sarà bassa sul solo disegno HMI: le 20
   - risposta osservata rifiutata senza la ricevuta BQ-D, senza corrispondenza esatta fra le mappe degli hash della
     ricevuta e le righe di `INPUTS.csv` e `CODE.csv` del manifest (percorsi duplicati rifiutati), e senza
     l'autorizzazione della riga del manifest;
-  - fase 2 chiusa nel risultato osservato; il comando `--phase2` la apre solo dopo la verifica sintetica registrata;
+  - fase 2 chiusa nel risultato osservato; il comando `--phase2` la apre solo dopo la verifica sintetica registrata,
+    rifà il fit osservato e lo confronta con il RESULT salvato, e scrive sempre `PHASE2_DECISION.json`;
   - il manifest deve elencare esattamente gli input richiesti (catalogo P1, SILSO emisferico) e il codice congelato
     `FROZEN_CODE` (14 file, incluso `scripts/bq_d_synth.py`); `--observed-manifest` deve essere il file `META.json`.
-  - Selftest 9/9 (rev. 2); `scripts/bq_d_synth.py --selftest` 6/6 (regole del riepilogo su file finti).
+  - Selftest 11/11 (rev. 2, dopo il sesto giro); `scripts/bq_d_synth.py --selftest` 7/7 (regole del riepilogo su file
+    finti con fit coerenti; flag contraddittori rifiutati).
 - **Fatto:** esecutore delle prove sintetiche `scripts/bq_d_synth.py` (prova breve su una replica per generatore:
   circa 1 minuto per replica) e generatore del manifest `scripts/bq_d_manifest.py`. Manifest preparatorio in
-  `reviews/BQ_D_OBSERVED_MANIFEST_20261201_PREP/`, da rigenerare dopo la revisione di Codex.
+  `reviews/BQ_D_OBSERVED_MANIFEST_20261201_PREP2/` (rigenerato dopo il sesto giro), da rigenerare con il codice finale.
 - **Da fare per la seconda tappa (L2 per D2 e D3):** colonne in più in `bq_full_posterior.py`. È rinviato dopo la fase
   1 L1; non serve al primo risultato.
 

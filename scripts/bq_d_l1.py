@@ -19,7 +19,8 @@ Comparisons (draft §4): main D3 vs D1 (Delta BIC with N_CR, N_regions, N_record
 of beta_l reported: negative = direction of local quenching, positive = opposite direction). If the optimum of D1 or
 D3 is not confirmed or not finite the verdict is "confronto non conclusivo" (no detection, phase 2 closed; Codex review
 of 1 Dec). Phase 2 stays closed in the observed L1 result: phase2_decision() opens it only with D3 favoured AND the
-registered synthetic verification complete (20 replicates per null, each within the worst-case threshold of draft §5).
+registered synthetic verification complete (20 replicates per null, each within the worst-case threshold of draft §5);
+it redoes the observed fit and decides on the recomputed comparisons, and --phase2 always writes PHASE2_DECISION.json.
 Descriptive D2 vs D0, D3 vs D2; D6 vs D1: Delta loglik and sigma_a only. Tercile diagnostic (descriptive,
 fixed before the fits, draft §3): fraction of standardised residuals |r| > 3 per tercile of flux for D1 and D6 on the
 fitted data only (shared part averaged over 200 latent draws at the ML parameters, default_rng(36_471_900)); the
@@ -242,10 +243,44 @@ def phase2_from(comparisons, synth_summary):
     return True
 
 
-def phase2_decision(observed_result, synth_dir):
+TOL_REFIT = 1e-6
+
+
+def same(a, b, tol=TOL_REFIT):
+    """Stored value = recomputed value: numbers within tol (NaN equals NaN), dicts and lists element by element, others exactly."""
+    if isinstance(a, bool) or isinstance(b, bool):
+        return a is b
+    if isinstance(a, (int, float)) and isinstance(b, (int, float)):
+        return (math.isnan(a) and math.isnan(b)) or abs(a - b) <= tol
+    if isinstance(a, dict) and isinstance(b, dict):
+        return set(a) == set(b) and all(same(a[k], b[k], tol) for k in a)
+    if isinstance(a, (list, tuple)) and isinstance(b, (list, tuple)):
+        return len(a) == len(b) and all(same(x, z, tol) for x, z in zip(a, b))
+    return a == b
+
+
+def refit_problems(res, y, d0, n_pen):
+    """Refit of the response behind a stored RESULT (Codex review of 1 Dec, round 6): its SHA-256 must equal
+    meta.response_sha256, and the log-likelihoods of every candidate and the comparisons must equal the stored ones within
+    TOL_REFIT. Returns (problems, recomputed comparisons); the decision uses only the recomputed comparisons."""
+    if hashlib.sha256(np.asarray(y, "<f8").tobytes()).hexdigest() != res["meta"].get("response_sha256"):
+        return ["the SHA-256 of the observed response differs from meta.response_sha256 of the result"], None
+    new = run(d0, y, n_pen, with_tails=False)
+    probs = [f"log-likelihood of {c} differs from the stored one" for c in CANDIDATES
+             if not same(new["fits"][c]["loglik"], (res.get("fits") or {}).get(c, {}).get("loglik"))]
+    stored = res.get("comparisons") or {}
+    probs += [f"comparison {k} differs from the stored one" for k, v in new["comparisons"].items() if not same(v, stored.get(k))]
+    return probs, new["comparisons"]
+
+
+def phase2_decision(observed_result, synth_dir, response=None):
     """Operational phase-2 decision: the frozen state must hold (receipt, manifest, code), the observed RESULT.json must
-    come from the observed response with the frozen code, and the synthetic summary is recomputed from the replicate files
-    (each checked for seed, response and code); the stored SUMMARY.json is not trusted. Returns (open, reasons)."""
+    come from the observed response with the frozen code and is not trusted: after the receipt checks the observed fit is
+    redone (deterministic, about 1 minute) and must reproduce the stored response SHA-256, log-likelihoods and comparisons;
+    the decision uses the recomputed comparisons. The synthetic summary is recomputed from the replicate files (each
+    checked for seed, response, code and stored flags against its fits); the stored SUMMARY.json is not trusted.
+    response(manifest_meta): observed response (default observed_response, which repeats the receipt and job checks).
+    Returns (open, reasons)."""
     import bq_d_synth as SY
     from sharpbl import bq_observed as OBS
     res = json.loads(Path(observed_result).read_text())
@@ -259,16 +294,35 @@ def phase2_decision(observed_result, synth_dir):
             reasons += manifest_meta_problems(args["observed_manifest"])
     if meta.get("code_sha256") != code_fingerprint():
         reasons.append("the observed result was not produced with the current (frozen) code")
+    if not synth_dir or not Path(synth_dir).is_dir():
+        reasons.append("the directory of the registered synthetic tests is missing")
     if reasons:
         return False, reasons
     d0 = L1.design(False)
+    y = (response or observed_response)(args["observed_manifest"])
+    probs, comp = refit_problems(res, y, d0, L1.N_PENALTY)
+    if probs:
+        return False, probs
     SY.summarise(Path(synth_dir), REGISTERED_REPS, lambda g, rep: SY.response_sha(simulate(d0, g, rep)))
     summ = json.loads((Path(synth_dir) / "SUMMARY.json").read_text())
-    if not res["comparisons"].get("d3_favoured"):
-        return False, ["D3 not favoured in the observed comparison"]
-    if not phase2_from(res["comparisons"], summ):
+    if not comp.get("d3_favoured"):
+        return False, ["D3 not favoured in the observed comparison (recomputed)"]
+    if not phase2_from(comp, summ):
         return False, ["registered synthetic verification incomplete or a null generator above the worst-case threshold"]
     return True, []
+
+
+def phase2_closed_on_error(observed_result, synth_dir):
+    """phase2_decision that never raises: a missing argument or file, a refusal (SystemExit) or an error closes phase 2
+    with the reason, so that PHASE2_DECISION.json is always written (Codex review of 1 Dec, round 6)."""
+    if not observed_result or not Path(observed_result).is_file():
+        return False, ["the observed RESULT.json is missing"]
+    try:
+        return phase2_decision(observed_result, synth_dir)
+    except SystemExit as exc:
+        return False, [f"stopped: {exc}"]
+    except Exception as exc:                                    # noqa: BLE001  (any failure closes phase 2)
+        return False, [f"error: {type(exc).__name__}: {exc}"]
 
 
 def run(d0, y, n_pen, with_tails=True):
@@ -381,11 +435,12 @@ def selftest():
     l6 = evaluate_factory(design_for(d0, "D6"), y, True)(x6)[0]
     ok("dispersion floor -> 0 reproduces D1", abs(l1 - l6) < 1e-8, f"{abs(l1 - l6):.1e}")
     # 4. generators on the small design: one true term at a time recovered by the fits
+    small_pen = {"N_CR": d0.n_t, "N_records": d0.n}
     with tempfile.TemporaryDirectory():
-        out = {}
+        out, ys = {}, {}
         for gen in ("G_none", "G_l"):
-            yy = simulate(d0, gen, 0)
-            out[gen] = run(d0, yy, {"N_CR": d0.n_t, "N_records": d0.n}, with_tails=False)
+            ys[gen] = yy = simulate(d0, gen, 0)
+            out[gen] = run(d0, yy, small_pen, with_tails=False)
         ok("full candidate set fits on the small design; comparisons and signs reported", all("main_D3_vs_D1" in o["comparisons"] for o in out.values()),
            f"G_l beta_l {out['G_l']['fits']['D3']['beta_l']:.2f} +- {out['G_l']['fits']['D3']['beta_l_se']:.2f}")
     # 5. observed response refused before the BQ-D freeze
@@ -432,6 +487,50 @@ def selftest():
         o2, r2 = phase2_decision(rp, td)
     ok("operational phase-2 decision closed for a synthetic result and before the BQ-D freeze", not o1 and not o2 and r1 and r2,
        f"({r2[0] if r2 else ''})")
+    # 6d. the stored RESULT is not trusted: refit on the same response must reproduce response SHA, log-likelihoods, comparisons
+    y_l = ys["G_l"]
+    stored = json.loads(json.dumps(dict(meta=dict(response_sha256=hashlib.sha256(np.asarray(y_l, "<f8").tobytes()).hexdigest()), **out["G_l"])))
+    p_good, c_good = refit_problems(stored, y_l, d0, small_pen)
+    bad_sha = json.loads(json.dumps(stored))
+    bad_sha["meta"]["response_sha256"] = "0" * 64
+    bad_ll = json.loads(json.dumps(stored))
+    bad_ll["fits"]["D3"]["loglik"] += 1e-3
+    bad_verdict = json.loads(json.dumps(stored))
+    bad_verdict["comparisons"]["d3_favoured"] = not bad_verdict["comparisons"]["d3_favoured"]
+    bad_dbic = json.loads(json.dumps(stored))
+    bad_dbic["comparisons"]["main_D3_vs_D1"]["N_CR"] = -50.0
+    p_bad = {k: refit_problems(r, y_l, d0, small_pen)[0] for k, r in (("sha", bad_sha), ("loglik", bad_ll), ("verdict", bad_verdict), ("dbic", bad_dbic))}
+    ok("phase 2 redoes the observed fit: same response SHA, log-likelihoods and comparisons accepted; a different response SHA, "
+       "log-likelihood, verdict flag or Delta BIC refused; the decision uses the recomputed comparisons",
+       not p_good and same(c_good, stored["comparisons"]) and all(p_bad.values()), f"({p_bad['verdict'][0] if p_bad['verdict'] else ''})")
+    # 6e. --phase2 always writes PHASE2_DECISION.json (closed, with the reason): missing result or synthetic directory, refusal, error
+    with tempfile.TemporaryDirectory() as td:
+        t = Path(td)
+        rp = t / "RESULT.json"
+        rp.write_text(json.dumps(dict(meta=dict(args=dict(response="observed", observed_manifest=str(t / "META.json")),
+                                                code_sha256=code_fingerprint()), comparisons=dict(v_det))))
+        (t / "BROKEN.json").write_text("{")
+        cases = {"no_result": ["--observed-result", str(t / "MISSING.json"), "--synth-dir", td],
+                 "no_synth_dir": ["--observed-result", str(rp), "--synth-dir", str(t / "missing_dir")],
+                 "no_synth_arg": ["--observed-result", str(rp)],
+                 "error": ["--observed-result", str(t / "BROKEN.json"), "--synth-dir", td],
+                 "refusal": ["--observed-result", str(rp), "--synth-dir", td]}
+        written = {}
+        saved = phase2_decision
+        for k, argv in cases.items():
+            if k == "refusal":
+                def refuse(*_a, **_k):
+                    sys.exit("refused: stand-in for a check that exits")
+                globals()["phase2_decision"] = refuse
+            try:
+                main(["--phase2", *argv, "--out", str(t / k)])
+            finally:
+                globals()["phase2_decision"] = saved
+            f = t / k / "PHASE2_DECISION.json"
+            dec = json.loads(f.read_text()) if f.exists() else {}
+            written[k] = dec.get("phase2_open") is False and bool(dec.get("reasons"))
+    ok("--phase2 writes PHASE2_DECISION.json (phase 2 closed, with the reason) without the result or the synthetic directory, "
+       "on a refusal (SystemExit) and on an error", all(written.values()), str({k: v for k, v in written.items() if not v} or ""))
     # 7. receipt hash maps = manifest rows exactly; the manifest lists exactly the required inputs and FROZEN_CODE
     with tempfile.TemporaryDirectory() as td:
         md = Path(td)
@@ -481,11 +580,13 @@ def main(argv=None):
     a = ap.parse_args(argv)
     if a.selftest:
         return 0 if selftest() else 1
+    if not a.out:
+        sys.exit("refused: --out is required")
     out = Path(a.out)
     if out.exists():
         sys.exit(f"{out} exists")
-    if a.phase2:
-        is_open, reasons = phase2_decision(a.observed_result, a.synth_dir)
+    if a.phase2:                                               # PHASE2_DECISION.json is written in every case
+        is_open, reasons = phase2_closed_on_error(a.observed_result, a.synth_dir)
         out.mkdir(parents=True)
         dec = dict(phase2_open=is_open, reasons=reasons, observed_result=a.observed_result, synth_dir=a.synth_dir,
                    code_sha256=code_fingerprint())

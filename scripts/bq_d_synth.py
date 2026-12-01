@@ -19,7 +19,9 @@ summary is marked not registered and the threshold is not evaluated. Every repli
 of its response; on resume and in the summary (also at the deadline) a file whose name, seed or response SHA-256 differs
 from the registered one is refused: the summary regenerates each registered response to check it (Codex review of 1 Dec,
 rounds 2 and 3). Every replicate file also records the SHA-256 of the frozen code (bq_d_l1.code_fingerprint); on resume
-and in the summary a file produced with different code is refused (round 5).
+and in the summary a file produced with different code is refused (round 5). Every replicate file stores a fit summary
+per candidate (loglik, k, optimum_confirmed, beta_l, beta_a, sigma_a, at_bound); the summary recomputes the flags with
+bq_d_l1.compare, refuses a file whose stored flags or values contradict them and counts the recomputed values (round 6).
 One process, per-replicate files (resume), --deadline stops starting replicates that would end after it.
 
     OMP_NUM_THREADS=1 .venv/bin/python scripts/bq_d_synth.py --out <dir> [--reps 20] [--deadline ISO]
@@ -47,6 +49,39 @@ import bq_bic_l1 as L1  # noqa: E402
 import bq_d_l1 as Q  # noqa: E402
 
 MAX_FALSE = 3
+FIT_KEYS = ("loglik", "k", "optimum_confirmed", "beta_l", "beta_a", "sigma_a", "at_bound")
+DERIVED = ("conclusive", "flux_detected", "activity_detected", "main", "confirmed", "beta_l", "beta_a", "d6_gain", "sigma_a")
+
+
+def fit_summary(fits):
+    """Per-candidate summary stored in every replicate file (enough to recompute the comparisons)."""
+    return {c: {k: fits[c].get(k) for k in FIT_KEYS} for c in Q.CANDIDATES}
+
+
+def derived(fs, n_pen=None):
+    """Flags and values of a replicate recomputed from its fit summary with bq_d_l1.compare (Codex review of 1 Dec, round 6)."""
+    c = Q.compare(fs, L1.N_PENALTY if n_pen is None else n_pen)
+    act_ok = all(fs[k]["optimum_confirmed"] and math.isfinite(fs[k]["loglik"]) for k in ("D0", "D1"))
+    ba = fs["D1"]["beta_a"]
+    return dict(conclusive=c["conclusive"], flux_detected=c["flux_detected"],
+                activity_detected=bool(act_ok and all(v < 0 for v in c["D1_vs_D0"].values()) and ba is not None and ba < 0),
+                main=c["main_D3_vs_D1"], confirmed=c["optima_confirmed"], beta_l=fs["D3"]["beta_l"], beta_a=ba,
+                d6_gain=c["D6_vs_D1_delta_loglik"], sigma_a=c["sigma_a"])
+
+
+def recomputed(r, name):
+    """Recomputed values of a replicate file; refused if the fit summary is missing or a stored value contradicts it."""
+    fs = r.get("fits")
+    if not (isinstance(fs, dict) and all(isinstance(fs.get(c), dict) and set(FIT_KEYS) <= set(fs[c]) for c in Q.CANDIDATES)):
+        sys.exit(f"refused: {name} has no complete fit summary per candidate")
+    try:
+        v = derived(fs)
+    except (TypeError, KeyError, ValueError) as exc:
+        sys.exit(f"refused: {name} has a fit summary that cannot be recomputed ({exc})")
+    bad = [k for k in DERIVED if not Q.same(r.get(k), v[k])]
+    if bad:
+        sys.exit(f"refused: {name} stores values that contradict the recomputation from its fits ({', '.join(bad)})")
+    return v
 
 
 def seed_of(g, rep):
@@ -79,7 +114,7 @@ def summarise(out, reps, expected_sha, code=None):
             sys.exit(f"refused: {p.name} has a name, seed or response different from the registered one")
         if r.get("code_sha256") != code:
             sys.exit(f"refused: {p.name} was produced with code different from the current (frozen) code")
-        rows.append(r)
+        rows.append(dict(r, **recomputed(r, p.name)))         # counts use the values recomputed from the fits
     registered = reps == Q.REGISTERED_REPS
     summ = {}
     for g in Q.GENERATORS:
@@ -149,11 +184,8 @@ def main(argv=None):
             t = time.time()
             y = Q.simulate(d0, g, rep)
             res = Q.run(d0, y, L1.N_PENALTY, with_tails=False)
-            c, F = res["comparisons"], res["fits"]
-            act_ok = all(F[k]["optimum_confirmed"] and math.isfinite(F[k]["loglik"]) for k in ("D0", "D1"))
-            r = dict(gen=g, rep=rep, seed=seed_of(g, rep), response_sha256=response_sha(y), code_sha256=code, conclusive=c["conclusive"], flux_detected=c["flux_detected"], beta_l=F["D3"]["beta_l"], beta_a=F["D1"]["beta_a"],
-                     activity_detected=bool(act_ok and all(v < 0 for v in c["D1_vs_D0"].values()) and F["D1"]["beta_a"] < 0),
-                     main=c["main_D3_vs_D1"], d6_gain=c["D6_vs_D1_delta_loglik"], sigma_a=c["sigma_a"], confirmed=c["optima_confirmed"],
+            fs = json.loads(json.dumps(fit_summary(res["fits"])))   # as read back by the summary
+            r = dict(gen=g, rep=rep, seed=seed_of(g, rep), response_sha256=response_sha(y), code_sha256=code, fits=fs, **derived(fs),
                      seconds=time.time() - t)
             durs.append(r["seconds"])
             tmp = f.with_suffix(".tmp")
@@ -171,10 +203,18 @@ def selftest():
         res.append(bool(cond))
         print(f"[{'OK' if cond else 'FALLITO'}] {name}")
 
+    def fake_fits(det, conc, rep):
+        """Fit summary coherent with the intended flags: D3 far above D1 if detected; D3 unconfirmed if not conclusive."""
+        def f(ll, k, conf=True, **kw):
+            return dict(dict(loglik=ll, k=k, optimum_confirmed=conf, beta_l=None, beta_a=None, sigma_a=None, at_bound=[]), **kw)
+        return {"D0": f(-1000.0, 10), "D1": f(-1000.0, 11, beta_a=-0.5), "D2": f(-1000.0, 11, beta_l=-1.0),
+                "D3": f(-950.0 if det else -1000.0, 12, conf=conc, beta_a=-0.5, beta_l=-1.0),
+                "D6": f(-1000.0 + 0.3 + 0.1 * rep, 12, beta_a=-0.5, sigma_a=2.0)}
+
     def write(out, g, rep, det=False, conc=True, seed=None):
-        r = dict(gen=g, rep=rep, seed=seed_of(g, rep) if seed is None else seed, response_sha256=fake_sha(g, rep), code_sha256=Q.code_fingerprint(), conclusive=conc,
-                 flux_detected=det and conc, beta_l=-1.0 if conc else float("nan"), beta_a=-0.5, activity_detected=False, main={},
-                 d6_gain=0.3 + 0.1 * rep, sigma_a=2.0, confirmed=conc, seconds=1.0)
+        fs = fake_fits(det, conc, rep)
+        r = dict(gen=g, rep=rep, seed=seed_of(g, rep) if seed is None else seed, response_sha256=fake_sha(g, rep), code_sha256=Q.code_fingerprint(),
+                 fits=fs, **derived(fs), seconds=1.0)
         (out / f"{g}_rep{rep:02d}.json").write_text(json.dumps(r) + "\n")
 
     def fake_sha(g, rep):                                  # stands for the regenerated registered response
@@ -231,6 +271,29 @@ def selftest():
         except SystemExit as exc:
             refused_code = "code" in str(exc)
         ok("a replicate file produced with code different from the frozen code is refused", refused_code)
+        # round 6: flags recomputed from the stored fits; a null replicate whose Delta BIC favour D3 but whose stored flags say
+        # "not detected" is refused, as is a file without the fit summary; counts use the recomputed values
+        refused6 = {}
+        for case in ("false_flags", "no_fits", "main"):
+            r = json.loads((out / "G_none_rep04.json").read_text())
+            if case == "false_flags":
+                r["fits"] = fake_fits(True, True, 4)                     # Delta BIC favour D3, stored flags still False
+            elif case == "no_fits":
+                del r["fits"]
+            else:
+                r["main"] = {k: -1.0 for k in L1.N_PENALTY}
+            (out / "G_none_rep04.json").write_text(json.dumps(r) + "\n")
+            try:
+                summarise(out, 20, fake_sha)
+                refused6[case] = False
+            except SystemExit as exc:
+                refused6[case] = "refused" in str(exc) and ("contradict" in str(exc) or "fit summary" in str(exc))
+            write(out, "G_none", 4)
+        summarise(out, 20, fake_sha)
+        s6 = json.loads((out / "SUMMARY.json").read_text())
+        ok("stored flags recomputed from the fit summary: contradictory flags (D3 favoured, flags false), missing fits or a "
+           "different main Delta BIC refused; coherent files accepted with recomputed counts",
+           all(refused6.values()) and len(refused6) == 3 and s6["G_none"]["flux_detected"] == 3 and s6["G_a"]["not_conclusive"] == 2)
     print(f"selftest: {sum(res)}/{len(res)}")
     return all(res)
 
