@@ -150,16 +150,34 @@ potenza per il flusso e per il pavimento sarà bassa sul solo disegno HMI: le 20
 
 **Forme saturanti (fase 2):** prove proprie solo se la fase 1 apre la fase 2.
 
-## 6. Codice da scrivere (piccolo)
+## 6. Codice (stato al 1° dicembre)
 
-- `scripts/bq_bic_l1.py`: generalizzare la matrice X a una lista di colonne (a, ℓ, globale) e aggiungere il profilo
-  su A_q o Φ_q per le forme saturanti.
-- `bq_full_posterior.py`: colonne in più per D2 e D3 in L2.
-- Manifest osservato con le righe BQ-D e ricevuta nuova (protocollo distinto da BQ-HMI).
+- **Fatto** (`scripts/bq_d_l1.py`, selftest 5/5):
+  - candidati D0–D3 con colonne in più (a·sin λ; ℓ·sin λ, con ℓ centrato alla mediana esatta);
+  - D6 con il pavimento di dispersione, tramite il moltiplicatore di precisione per record del sistema esistente
+    (verificato contro la covarianza densa entro 6·10⁻¹⁴; σ_a → 0 riproduce D1);
+  - 20 partenze, conferma degli ottimi e segnalazioni al bordo come in BQ-HMI;
+  - confronti del §4 e controllo delle code per terzili;
+  - risposta osservata rifiutata senza la ricevuta BQ-D e l'autorizzazione della riga del manifest.
+- **Fatto:** esecutore delle prove sintetiche `scripts/bq_d_synth.py` (prova breve su una replica per generatore:
+  circa 1 minuto per replica) e generatore del manifest `scripts/bq_d_manifest.py`. Manifest preparatorio in
+  `reviews/BQ_D_OBSERVED_MANIFEST_20261201_PREP/`, da rigenerare dopo la revisione di Codex.
+- **Da fare per la seconda tappa (L2 per D2 e D3):** colonne in più in `bq_full_posterior.py`. È rinviato dopo la fase
+  1 L1; non serve al primo risultato.
+
+## 6bis. Congelamento (passi, nessuno ancora eseguito)
+
+1. Revisione di Codex della bozza (rev. 1 con §4 a due fasi e §5) e del codice.
+2. Prove sintetiche del §5 in una notte BQ libera (non la 1→2 dicembre, di SFT), oppure dopo il congelamento come
+   verifica successiva, come in BQ-HMI; da decidere.
+3. Manifest rigenerato con il codice finale; ricevuta `docs/PROTOCOL_BQ_D_HMI_FREEZE.json` (campi sha256,
+   manifest_sha256, inputs_sha256, code_sha256, freeze_commit, not_blind) con il **via esplicito dell'utente**.
+4. Dopo la ricevuta: `scripts/bq_d_l1.py --response observed --observed-manifest <META.json>` (circa 1 minuto).
 
 ## 7. Punti aperti per l'utente e Codex
 
-0. Generatori, ampiezze e regole di conteggio delle prove sintetiche del §5 (da fissare per chiudere la bozza).
+0. ~~Generatori, ampiezze e conteggi del §5~~: scritti il 1° dicembre, da rivedere con Codex.
+5. Le prove sintetiche del §5 sono un prerequisito del fit osservato o una verifica successiva (come P1 per BQ-HMI)?
 
 1. G1 o G2 come domanda principale sull'attività globale (proposta: G1).
 2. Intervalli delle griglie per A_q e Φ_q (proposta: A_q da 0,3 a 10 in unità di A normalizzata; Φ_q da 10²¹ a
