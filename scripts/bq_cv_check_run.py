@@ -65,9 +65,15 @@ def batch_mcse(weights, keys):
 
 def manifest_checks(meta, manifest):
     a = meta["args"]
+    fb = meta.get("forward_b")
     crit = dict(block_id=str(a.get("block_id")), model=a.get("model"), v=a.get("v"), generator=a.get("response"),
                 response_rep=str(a.get("response_rep")), likelihood=a["kind"])
-    rows = [r for r in csv.DictReader((manifest / "JOBS.csv").open()) if all(r[k] == v for k, v in crit.items())]
+    jobs_csv, masks_csv = "JOBS.csv", "MASKS_BY_HARP.csv"
+    if fb is not None:                                   # forward-only run: its own manifest (bq_forward_manifest.py)
+        crit = dict(forward_b=str(fb), model=a.get("model"), v=a.get("v"), generator=a.get("response"),
+                    response_rep=str(a.get("response_rep")), likelihood=a["kind"])
+        jobs_csv, masks_csv = "JOBS_FORWARD.csv", "MASKS_BY_HARP_FORWARD.csv"
+    rows = [r for r in csv.DictReader((manifest / jobs_csv).open()) if all(r[k] == v for k, v in crit.items())]
     if len(rows) != 1:
         raise CheckError(f"run outside the manifest: {crit}")
     e = rows[0]
@@ -77,7 +83,11 @@ def manifest_checks(meta, manifest):
         raise CheckError("record counts or response seed differ from the manifest")
     if meta.get("mask_sha256") != e["mask_sha256"] or meta.get("response_sha256") != e["response_sha256"]:
         raise CheckError("mask or response hash differs from the manifest")
-    mrows = [r for r in csv.DictReader((manifest / "MASKS_BY_HARP.csv").open()) if r["block_id"] == crit["block_id"]]
+    mrows = [r for r in csv.DictReader((manifest / masks_csv).open())
+             if (r["b"] == crit["forward_b"] if fb is not None else r["block_id"] == crit["block_id"])]
+    if fb is not None and (int(e["seed_smc"]), int(e["seed_chain"]), int(e["smc_stride"]), int(e["chain_stride"])) != (
+            int(meta["seed_smc"]), int(meta["seed_chain"]), int(meta["smc_stride"]), int(meta["chain_stride"])):
+        raise CheckError("seeds differ from the forward manifest")
     tr = np.array([int(r["training"]) for r in mrows], bool)
     ve = np.array([int(r["verification"]) for r in mrows], bool)
     ids = np.array([int(r["HARPNUM"]) for r in mrows], dtype="<i8")
