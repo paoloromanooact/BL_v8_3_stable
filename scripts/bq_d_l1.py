@@ -213,8 +213,8 @@ def compare(fits, n_pen):
     def dbic(a, b):                       # BIC_a - BIC_b
         return {k: -2 * (fits[a]["loglik"] - fits[b]["loglik"]) + (fits[a]["k"] - fits[b]["k"]) * math.log(n) for k, n in n_pen.items()}
     main = dbic("D3", "D1")
-    # verdict only if the optima of D1 and D3 are confirmed and finite (Codex review of 1 Dec)
-    conclusive = (all(fits[c]["optimum_confirmed"] and math.isfinite(fits[c]["loglik"]) for c in ("D1", "D3"))
+    # verdict only if the optima of D1 and D3 are confirmed (the boolean True, round 8) and finite (Codex review of 1 Dec)
+    conclusive = (all(fits[c]["optimum_confirmed"] is True and math.isfinite(fits[c]["loglik"]) for c in ("D1", "D3"))
                   and all(math.isfinite(v) for v in main.values()))
     det = conclusive and all(v < 0 for v in main.values())
     sign = "nessuna" if not det else ("direzione del quenching locale" if fits["D3"]["beta_l"] < 0 else "direzione opposta al quenching")
@@ -225,7 +225,7 @@ def compare(fits, n_pen):
                 flux_detected=bool(det), detected_direction=sign,
                 D2_vs_D0=dbic("D2", "D0"), D3_vs_D2=dbic("D3", "D2"), D1_vs_D0=dbic("D1", "D0"),
                 D6_vs_D1_delta_loglik=fits["D6"]["loglik"] - fits["D1"]["loglik"], sigma_a=fits["D6"]["sigma_a"],
-                optima_confirmed=all(f["optimum_confirmed"] for f in fits.values()),
+                optima_confirmed=all(f["optimum_confirmed"] is True for f in fits.values()),
                 at_bound={c: f["at_bound"] for c, f in fits.items() if f["at_bound"]})
 
 

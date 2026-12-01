@@ -24,6 +24,8 @@
 - settimo giro di Codex (stesso giorno): la fase 2 usa il riepilogo ricalcolato in memoria, non `SUMMARY.json` riletto;
   il numero di parametri salvato di ogni candidato deve essere quello strutturale; la decisione si scrive anche se
   l'impronta del codice non è calcolabile (fase 2 chiusa).
+- ottavo giro di Codex (stesso giorno): tipi stretti nel riassunto dei fit (ottimo confermato solo se è il booleano vero,
+  log-verosimiglianza numerica); valori di tipo errato rifiutati.
 
 **Rev. 1 (30 novembre sera, Claude, con le indicazioni di Codex nella consegna `docs/BL_HANDOFF_CODEX_CLAUDE_20261201.md`):**
 - confronto principale D3 contro D1;
@@ -200,8 +202,9 @@ controllarla (terzo giro di Codex). Le repliche registrate sono solo 0–19: un 
 la soglia si valuta solo se per il generatore ci sono esattamente le repliche 0–19 (quarto giro di Codex). Ogni file
 salva anche il riassunto dei fit per candidato (log-verosimiglianza, k, ottimo confermato, β_ℓ, β_a, σ_a, bordi): il
 riepilogo ricalcola con le regole del §4 conclusività, rilevazione del flusso e dell'attività, Δ BIC principale e ottimi
-confermati, rifiuta un file i cui valori salvati contraddicono il ricalcolo o il cui numero di parametri k differisce
-da quello strutturale del candidato sul disegno, e conta solo i valori ricalcolati (giri 6–7 di Codex).
+confermati, rifiuta un file i cui valori salvati contraddicono il ricalcolo, il cui numero di parametri k differisce
+da quello strutturale del candidato sul disegno o i cui valori hanno un tipo errato (per esempio un ottimo confermato
+che non è il booleano vero), e conta solo i valori ricalcolati (giri 6–8 di Codex).
 
 **Soglia operativa, caso peggiore:** sotto G_none, G_a e G_floor, rilevazioni false del flusso + confronti non
 conclusivi ≤ 3 su 20 (una replica non conclusiva potrebbe nascondere una rilevazione falsa). La potenza (G_l,
@@ -235,11 +238,11 @@ potenza per il flusso e per il pavimento sarà bassa sul solo disegno HMI: le 20
     rifà il fit osservato e lo confronta con il RESULT salvato, e scrive sempre `PHASE2_DECISION.json`;
   - il manifest deve elencare esattamente gli input richiesti (catalogo P1, SILSO emisferico) e il codice congelato
     `FROZEN_CODE` (14 file, incluso `scripts/bq_d_synth.py`); `--observed-manifest` deve essere il file `META.json`.
-  - Selftest 11/11 (rev. 2, dopo il settimo giro); `scripts/bq_d_synth.py --selftest` 8/8 (regole del riepilogo su
-    file finti con fit coerenti; flag contraddittori e k impossibili rifiutati).
+  - Selftest 11/11 (rev. 2, dopo l'ottavo giro); `scripts/bq_d_synth.py --selftest` 9/9 (regole del riepilogo su
+    file finti con fit coerenti; flag contraddittori, k impossibili e tipi errati rifiutati).
 - **Fatto:** esecutore delle prove sintetiche `scripts/bq_d_synth.py` (prova breve su una replica per generatore:
   circa 1 minuto per replica) e generatore del manifest `scripts/bq_d_manifest.py`. Manifest preparatorio in
-  `reviews/BQ_D_OBSERVED_MANIFEST_20261201_PREP2/` (rigenerato dopo il settimo giro), da rigenerare con il codice finale.
+  `reviews/BQ_D_OBSERVED_MANIFEST_20261201_PREP2/` (rigenerato dopo l'ottavo giro), da rigenerare con il codice finale.
 - **Da fare per la seconda tappa (L2 per D2 e D3):** colonne in più in `bq_full_posterior.py`. È rinviato dopo la fase
   1 L1; non serve al primo risultato.
 

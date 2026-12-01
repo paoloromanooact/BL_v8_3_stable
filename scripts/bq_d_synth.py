@@ -71,6 +71,16 @@ def derived(fs, n_pen=None):
                 d6_gain=c["D6_vs_D1_delta_loglik"], sigma_a=c["sigma_a"])
 
 
+def fit_types(f):
+    """Strict types of a candidate's fit summary: loglik a float (NaN allowed), optimum_confirmed a boolean, beta_l, beta_a
+    and sigma_a a float or null, at_bound a list of parameter names (round 8)."""
+    def num(v, null_ok):
+        return (v is None and null_ok) or (type(v) in (int, float))
+    return dict(loglik=num(f["loglik"], False), optimum_confirmed=type(f["optimum_confirmed"]) is bool,
+                beta_l=num(f["beta_l"], True), beta_a=num(f["beta_a"], True), sigma_a=num(f["sigma_a"], True),
+                at_bound=type(f["at_bound"]) is list and all(type(s) is str for s in f["at_bound"]))
+
+
 def recomputed(r, name, k_expected):
     """Recomputed values of a replicate file; refused if the fit summary is missing, a number of parameters differs from
     the structural one of the candidate (bq_d_l1.k_of; round 7) or a stored value contradicts the recomputation."""
@@ -79,6 +89,9 @@ def recomputed(r, name, k_expected):
         sys.exit(f"refused: {name} has no complete fit summary per candidate")
     if any(type(fs[c]["k"]) is not int or fs[c]["k"] != k_expected[c] for c in Q.CANDIDATES):
         sys.exit(f"refused: {name} has a number of parameters different from the structural one of the candidate")
+    bad = [f"{c}.{k}" for c in Q.CANDIDATES for k, ok in fit_types(fs[c]).items() if not ok]
+    if bad:                                                    # e.g. optimum_confirmed "false" read as true (round 8)
+        sys.exit(f"refused: {name} has fit summary values of the wrong type ({', '.join(bad)})")
     try:
         v = derived(fs)
     except (TypeError, KeyError, ValueError) as exc:
@@ -319,6 +332,32 @@ def selftest():
         s7 = summarise(out, 20, fake_sha, k_expected=K_FAKE)
         ok("an impossible number of parameters (D3 k = 1000 masking a detection) is refused; the summary returned is the one written",
            refused_k and not derived(fk)["flux_detected"] and s7 == json.loads((out / "SUMMARY.json").read_text()))
+        # round 8: wrong types (optimum_confirmed "false" on a not-conclusive replicate, loglik as a string) refused, flags
+        # stored coherent with what the recomputation gives for those values
+        refused8 = {}
+        for case in ("conf_str", "loglik_str"):
+            fw = fake_fits(False, False, 5)
+            if case == "conf_str":
+                fw["D3"]["optimum_confirmed"] = "false"
+            else:
+                fw["D0"]["loglik"] = "-1000"
+            r = json.loads((out / "G_none_rep05.json").read_text())
+            r["fits"] = fw
+            try:
+                r.update(**derived(fw))
+            except TypeError:
+                pass
+            (out / "G_none_rep05.json").write_text(json.dumps(r) + "\n")
+            try:
+                summarise(out, 20, fake_sha, k_expected=K_FAKE)
+                refused8[case] = False
+            except SystemExit as exc:
+                refused8[case] = "wrong type" in str(exc)
+            write(out, "G_none", 5)
+        ok("fit summary values of the wrong type (optimum_confirmed \"false\", loglik as a string) refused; compare reads only "
+           "the boolean True as a confirmed optimum", all(refused8.values()) and len(refused8) == 2
+           and not Q.compare(fake_fits(True, True, 0) | {"D3": dict(fake_fits(True, True, 0)["D3"], optimum_confirmed="false")},
+                             L1.N_PENALTY)["conclusive"])
     print(f"selftest: {sum(res)}/{len(res)}")
     return all(res)
 
