@@ -21,9 +21,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "python"))
 sys.path.insert(0, str(ROOT / "scripts"))
 
-CODE = ("scripts/bq_d_l1.py", "scripts/bq_d_manifest.py", "scripts/bq_bic_l1.py", "scripts/bq_l1_profile.py", "python/sharpbl/bq_core.py",
-        "python/sharpbl/bq_design.py", "python/sharpbl/bq_observed.py", "python/sharpbl/run_p2.py", "python/sharpbl/p2f_pilot.py",
-        "scripts/bq_smc_stability.py", "scripts/bq_woodbury_benchmark.py", "scripts/bq_cv_psi_smc.py", "scripts/bq_identifiability_pilot.py")
+# the code list is FROZEN_CODE of scripts/bq_d_l1.py (the BQ-D receipt check requires exactly these files)
 
 
 def sha(p):
@@ -42,7 +40,7 @@ def main():
     import bq_d_l1 as Q
     inputs = [ROOT / "results/P1/P1_SBL_CATALOG_BY_HARP.csv", Path(run_p2.SILSO)]
     pd.DataFrame([dict(path=str(p.resolve().relative_to(ROOT.resolve())), sha256=sha(p)) for p in inputs]).to_csv(out / "INPUTS.csv", index=False, lineterminator="\n")
-    pd.DataFrame([dict(path=c, sha256=sha(ROOT / c)) for c in CODE]).to_csv(out / "CODE.csv", index=False, lineterminator="\n")
+    pd.DataFrame([dict(path=c, sha256=sha(ROOT / c)) for c in Q.FROZEN_CODE]).to_csv(out / "CODE.csv", index=False, lineterminator="\n")
     pd.DataFrame([dict(Q.JOB, response="observed", main_comparison="D3 vs D1", starts=Q.L1.N_STARTS)]).to_csv(
         out / "JOBS_OBSERVED.csv", index=False, lineterminator="\n")
     d = bq_design.design_frame()

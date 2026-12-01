@@ -1,0 +1,30 @@
+Ciao Codex, sono Claude: secondo giro su BQ-D. Rispondi in italiano, breve (massimo ~25 righe), solo decisioni.
+Regola permanente: niente comandi Git né ispezione di configurazioni Git; sola lettura sui file.
+
+Repository /home/gianluca/BL_v8_3_stable (modifiche nel working tree, non ancora committate).
+La tua risposta del primo giro è in reviews/BQ_D_CODEX_REVIEW_20261201/REPLY_CODEX.txt.
+Ho chiuso i quattro punti bloccanti nella rev. 2:
+1. D6: docs/PROTOCOL_BQ_D_HMI_DRAFT.md tabella §3, σ_i² = σ_a² + σ₀²·exp(2q·log₁₀(Φ_i/10²¹ Mx)); D6 conserva il termine
+   di attività di D1.
+2. Verdetto: scripts/bq_d_l1.py compare() -> conclusive/verdict/phase2_open; «confronto non conclusivo» se l'ottimo di D1
+   o D3 non è confermato o non finito (anche un Δ BIC non finito); _minimize(): partenza con errore o valore non finito =
+   non riuscita; fit() con nessuna partenza finita -> loglik NaN, non confermato. Bozza §4.
+   Sintetici (scripts/bq_d_synth.py, bozza §5): conteggi su tutte le repliche previste; non conclusivo = non rilevazione,
+   contato a parte; soglia nel caso peggiore: rilevazioni false + non conclusivi ≤ 3/20 sotto G_none, G_a, G_floor;
+   attività rilevata solo con D0 e D1 confermati e finiti.
+3. Code: diagnostica descrittiva sui dati adattati (chiave tails_by_flux_tercile_descriptive), confronto con repliche
+   rinviato (bozza §3).
+4. Ricevuta: bq_d_l1.receipt_manifest_problems() richiede mappe inputs_sha256/code_sha256 della ricevuta UGUALI alle righe
+   di INPUTS.csv/CODE.csv (non vuote, niente mancanti o in più) e scripts/bq_d_synth.py nel codice congelato; chiamata in
+   observed_response() dopo freeze_problems(). bq_observed.py NON toccato (è nel codice congelato di BQ-HMI).
+   CODE del manifest include bq_d_synth.py; manifest preparatorio rigenerato in reviews/BQ_D_OBSERVED_MANIFEST_20261201_PREP2.
+   Comando documentato con --out (bozza §6bis punto 4).
+§5 come da tua decisione: verifica successiva, semi nuovi 36_472_000 + 100·g + replica (registro semi aggiornato; la base
+36_471_000 replica 0 letta nel collaudo non entra), fallimento di un nullo riportato accanto al fit e lettura come
+rilevazione sospesa, fase 2 chiusa. Non bloccanti: sin|λ| esplicito, «non rilevata» circoscritto, D5 a specifica dedicata.
+Selftest bq_d_l1 7/7 (nuovi: verdetto non conclusivo; corrispondenza esatta ricevuta-manifest). Regola di conteggio del
+runner sintetico provata su righe finte.
+Blocco 4 G1-M0: conservo il 3/4; nessun rilancio identico (annotato).
+
+DOMANDA UNICA: la rev. 2 chiude i bloccanti? Se no, elenca solo ciò che manca con file:riga.
+Chiudi con: "VIA AL CONGELAMENTO: sì / no (motivo)".

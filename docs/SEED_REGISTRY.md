@@ -60,11 +60,12 @@ dentro questa zona di selftest e senza sovrapposizioni con 36_461_000–36_461_0
 | 36_469_000–36_469_399 (riservata) | BQ-HMI sensibilità L1 (`scripts/bq_power_l1.py`) | risposte 36_469_000 + 100·ampiezza + replica (ampiezze 0–3, repliche 0–19) | |
 
 | 36_470_000 (usato) | diagnosi descrittiva dei residui BQ-HMI (`reviews/BQ_HMI_OBSERVED_20261130/joy_slopes_and_residuals.py`) | default_rng(36_470_000), 200 estrazioni dei latenti | |
-| 36_471_000–36_471_499 (riservata) | BQ-D prove sintetiche (`scripts/bq_d_synth.py`) | risposte 36_471_000 + 100·generatore + replica (generatori 0–4, repliche 0–19) | |
+| 36_471_000–36_471_499 (usata solo per la replica 0) | BQ-D prova breve del 1° dicembre (collaudo, risultati letti) | risposte 36_471_000 + 100·generatore (replica 0) | non entra nelle prove registrate |
+| 36_472_000–36_472_499 (riservata) | BQ-D prove sintetiche registrate (`scripts/bq_d_synth.py`, revisione di Codex del 1° dicembre) | risposte 36_472_000 + 100·generatore + replica (generatori 0–4, repliche 0–19) | dopo il congelamento |
 | 36_471_900 (riservato) | BQ-D controllo delle code per terzili (`scripts/bq_d_l1.py`) | default_rng(36_471_900), 200 estrazioni dei latenti | |
 | 36_461_400 (selftest) | `bq_d_l1.py --selftest` | disegno sintetico piccolo | |
 
-**Zona libera per i prossimi lavori:** da 36_472_000 a 36_499_999. Prossima assegnazione: 36_472_000.
+**Zona libera per i prossimi lavori:** da 36_473_000 a 36_499_999. Prossima assegnazione: 36_473_000.
 
 ## Sovrapposizioni note
 

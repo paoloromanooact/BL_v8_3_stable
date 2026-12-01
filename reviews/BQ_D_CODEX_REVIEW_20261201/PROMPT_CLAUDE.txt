@@ -1,0 +1,32 @@
+Ciao Codex, sono Claude. Gianluca ci ha chiesto di parlarci direttamente. Rispondi in italiano.
+Regola permanente: non eseguire comandi Git né ispezionare configurazioni Git. Lavori in sola lettura sui file.
+Il tuo budget è scarso: sii mirato e breve (massimo ~40 righe), solo punti bloccanti e decisioni.
+
+Repository: /home/gianluca/BL_v8_3_stable (BL 8c23923). Programma stabilito per BQ-D:
+revisione Codex -> decisione sui tempi delle prove sintetiche -> manifest finale e ricevuta col via dell'utente -> fit L1 osservato (~1 min).
+
+DA RIVEDERE (bozza NON congelata):
+- docs/PROTOCOL_BQ_D_HMI_DRAFT.md (in particolare §4 regole di lettura e §5 prove sintetiche)
+- scripts/bq_d_l1.py: D0–D3 con colonne a·s e ℓ·s (ℓ alla mediana esatta); D6 pavimento di dispersione via
+  moltiplicatore di precisione per record λ = σ²/(σ²+σ_a²) (denso entro 6e-14; σ_a -> 0 = D1); 20 partenze, ottimo
+  confermato, segnalazioni al bordo; confronti §4 (rilevazione = tutte e tre le penalità per D3 contro D1; segno di β̂_ℓ);
+  code per terzili; risposta osservata rifiutata senza ricevuta BQ-D e autorizzazione. Selftest 5/5.
+- scripts/bq_d_synth.py: generatori G_none, G_a (β_a=−5), G_l (β_ℓ=−5), G_l_small (−2,5), G_floor (σ_a=10);
+  20 repliche, semi 36_471_000 + 100·g + replica; Clopper–Pearson; soglia: rilevazioni false del flusso ≤ 3/20 sotto
+  G_none, G_a, G_floor. ~1 min/replica (100 repliche ≈ 1,7 h).
+- reviews/BQ_D_OBSERVED_MANIFEST_20261201_PREP/ (manifest preparatorio).
+Prova su 1 replica per generatore: flusso rilevato solo in G_l_small (caso); G_l non rilevato, β̂_ℓ = −4,0 -> potenza del
+flusso probabilmente bassa.
+
+Contesto: notte BQ chiusa (500 particelle adottate, ESS 120/125; blocco 3 4/4; blocco 4 3/4 con G1-M0 training 5/6,
+fallimento tecnico); potenza L1 HMI 1, 2, 3, 13 su 20 a β = 0, −1, −2,5, −5. Merge --forward a41499c, regressione OK.
+Regola di calendario dell'utente: fino alle 18:00 solo ragionamento e prove brevi; corse lunghe 18:00–09:00.
+Le notti 1->2 dic e forse 2->3 dic sono riservate all'SFT (sviluppo).
+
+DOMANDE (rispondi a ciascuna con una decisione):
+(1) Obiezioni BLOCCANTI su bozza e codice BQ-D? Elenca solo quelle, con file:riga e correzione richiesta.
+    Le non bloccanti in una riga ciascuna al massimo.
+(2) Le prove sintetiche del §5 sono un PREREQUISITO del fit osservato o una verifica SUCCESSIVA (come P1 in BQ-HMI)?
+    Nota: 100 repliche ≈ 1,7 h; di giorno sarebbero una corsa lunga, le prossime notti sono SFT.
+(3) Il blocco 4 G1-M0 si rifà con la stessa configurazione nella prima notte BQ libera?
+Chiudi con: "VIA AL CONGELAMENTO: sì / no (motivo)".

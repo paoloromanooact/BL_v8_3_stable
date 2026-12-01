@@ -1,0 +1,14 @@
+**1. BQ-D, fase 1 L1 — correzioni bloccanti prima del congelamento**
+
+- **D6.** Scrivere `σᵢ² = σₐ² + σ₀² exp(2q log₁₀(Φᵢ/10²¹ Mx))`, come nel codice, e indicare che D6 conserva il termine di attività di D1. La formula attuale riscalerebbe `q` di `ln 10`. [Bozza:58](/home/gianluca/BL_v8_3_stable/docs/PROTOCOL_BQ_D_HMI_DRAFT.md:58)
+- **Verdetto L1.** Se l’ottimo di D1 o D3 è incerto o non finito, riportare «confronto non conclusivo» e lasciare chiusa la fase 2. Il codice ora può dichiarare una rilevazione in quel caso. Fissare anche come queste repliche entrano nei conteggi sintetici. [L1:118](/home/gianluca/BL_v8_3_stable/scripts/bq_d_l1.py:118) · [L1:171](/home/gianluca/BL_v8_3_stable/scripts/bq_d_l1.py:171) · [Sintetici:90](/home/gianluca/BL_v8_3_stable/scripts/bq_d_synth.py:90)
+- **Code di D1 e D6.** La bozza promette il confronto dati–repliche e il codice calcola solo le frazioni sui dati adattati. Per il primo L1 congelerei questo calcolo come diagnostica descrittiva, rinviando esplicitamente il confronto predittivo. [Bozza:78](/home/gianluca/BL_v8_3_stable/docs/PROTOCOL_BQ_D_HMI_DRAFT.md:78) · [L1:143](/home/gianluca/BL_v8_3_stable/scripts/bq_d_l1.py:143)
+- **Ricevuta e comando.** Richiedere corrispondenza esatta fra le mappe degli hash della ricevuta e le righe di `INPUTS.csv` e `CODE.csv`, includendo `bq_d_synth.py` nel pacchetto congelato. Oggi il controllo accetta anche mappe vuote. Aggiungere `--out <dir>` al comando osservato documentato. Gli hash elencati nel manifest PREP coincidono con i file attuali. [Controllo:44](/home/gianluca/BL_v8_3_stable/python/sharpbl/bq_observed.py:44) · [Manifest:24](/home/gianluca/BL_v8_3_stable/scripts/bq_d_manifest.py:24) · [Bozza:175](/home/gianluca/BL_v8_3_stable/docs/PROTOCOL_BQ_D_HMI_DRAFT.md:175)
+
+Non bloccanti: esplicitare `sin|λ|`; circoscrivere «dipendenza non rilevata» al confronto e al campione HMI; lasciare D5 a una specifica dedicata con griglia e criterio propri.
+
+**2. §5 — verifica successiva.** Congelare ora generatori, semi e soglie. Dopo manifest finale e via esplicito di Gianluca, eseguire il fit breve e riportarlo come preliminare, con calibrazione sintetica in attesa. Fare le 100 repliche nella prima notte BQ libera, con 20 semi nuovi per generatore rispetto al collaudo già letto. Se un nullo supera 3/20, riportare il fallimento accanto al fit e sospendere la lettura come rilevazione e l’apertura della fase 2.
+
+**3. Blocco 4 G1–M0 — no al rilancio identico.** Ho ricalcolato la diagnostica dalle catene salvate. Fallisce `q` con R̂ = 1,01018 a soglia 1,01, mentre entrambi gli ESS passano. Conservare il 3/4. Nella prima notte BQ libera, se si vuole completare il blocco, fissare prima un addestramento più lungo e mantenere risposta sintetica, maschera, 500 particelle e soglie.
+
+VIA AL CONGELAMENTO: no (restano da chiudere le correzioni a D6, alla regola di verdetto, alle code e alla ricevuta).
