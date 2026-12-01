@@ -83,3 +83,24 @@ standard: con i soli dati HMI nessuna è distinguibile da zero.
 **Indicazione per il modello:** la legge della dispersione σ(Φ) sembra calare troppo con il flusso (sovrastima per le
 regioni piccole, sottostima con tilt anomali per le grandi). È un candidato per BQ-D, da fissare prima dei nuovi fit,
 dichiarando che nasce da questa esplorazione.
+
+## Aggiunta (1° dicembre): sensibilità del disegno HMI per il confronto L1
+
+Studio di potenza specificato prima della corsa (`docs/BQ_POWER_L1_SPEC_20261130.md`), eseguito nella notte del 30
+novembre (`reviews/BQ_POWER_L1_20261130/`). Generatore del pilota (residui gaussiani) sul disegno HMI, 20 repliche per
+ampiezza. Rilevazione = tutte e tre le Δ BIC < 0 e β̂ < 0.
+
+| β vero | Rilevazioni | Frequenza | Intervallo di Clopper–Pearson al 95 % | Media di β̂ (DS) |
+|---|---|---|---|---|
+| 0 | 1/20 | 0,05 | [0,001; 0,25] | −0,16 (1,81) |
+| −1 | 2/20 | 0,10 | [0,01; 0,32] | −1,71 (1,88) |
+| −2,5 | 3/20 | 0,15 | [0,03; 0,38] | −2,63 (1,39) |
+| −5 | 13/20 | 0,65 | [0,41; 0,85] | −5,02 (1,83) |
+
+- A β = −2,5 tre ottimi non sono confermati; altrove tutti confermati.
+- Le stime di β̂ sono centrate sul valore vero, con DS circa 1,4–1,9.
+- **Lettura:** con questo generatore, questa regola e 20 repliche (prima stima), il confronto L1 sul solo disegno HMI
+  rileva un quenching di ampiezza simile alla stima osservata (circa −2,5) in una minoranza dei casi, e uno di
+  ampiezza −5 in circa due casi su tre.
+- Il «non rilevato» di HMI è quindi poco informativo sugli effetti moderati. La curva misura la capacità di
+  rilevazione sotto questo generatore e non autorizza a dire quanto sia debole un eventuale effetto reale.

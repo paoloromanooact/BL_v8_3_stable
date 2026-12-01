@@ -1,6 +1,6 @@
 # Piano di lavoro BL–HMI
 
-**Ultimo aggiornamento:** 30 novembre 2026, ~17:00. Primo risultato osservativo BQ-HMI e nuovo ordine dei lavori
+**Ultimo aggiornamento:** 1° dicembre 2026, ~09:30 (esiti della notte). Prima: 30 novembre 2026, ~17:00. Primo risultato osservativo BQ-HMI e nuovo ordine dei lavori
 (riquadro qui sotto). Versioni precedenti: 30 novembre ~10:30 (avanzamento della mattina); 30 novembre mattina (esito
 del pilota del weekend); 27 novembre sera (prima versione concordata fra utente, Codex e Claude).
 
@@ -28,6 +28,15 @@ del pilota del weekend); 27 novembre sera (prima versione concordata fra utente,
 >      solo HMI). Il programma multi-strumento resta scritto in `docs/QUENCHING_PROGRAM_20261130.md` per quando servirà,
 >      con le tre condizioni di Codex prima di qualunque fit.
 > - **SFT** continua solo nelle notti già armate, senza tempo diurno.
+> - **Notte 30/11→1/12 (letta dall'avvio automatico del 1° dicembre, 09:17):**
+>   - **Verifica a 500 particelle** (blocco 8, G1, L2), ricontata: M0 e MQ stabiliti a 320 estrazioni (ESS dei pesi
+>     120 e 125, MCSE 0,063 e 0,060, training 6/6). **Regola congelata (§00 punto 6): la validazione incrociata usa
+>     500 particelle.**
+>   - **Blocco 3** a 500 particelle (G0 e G1, M0 e MQ): 4/4 stabiliti a 240 estrazioni, circa 0,4–0,8 h per corsa.
+>   - **Blocco 4:** 3/4 stabiliti; G1-M0 fallimento tecnico del training (5/6 coordinate), da rifare con la stessa
+>     configurazione in una notte libera.
+>   - **Studio di potenza L1 HMI** completo (80 repliche, 25 s l'una): rilevazioni 1/20 a β = 0, 2/20 a −1, 3/20 a
+>     −2,5, 13/20 a −5 (dettagli nella nota del risultato).
 > - Le sezioni sotto descrivono il percorso precedente e restano come storico.
 
 File vivo: si aggiorna sempre questo file, con una riga qui sopra (data e motivo); le versioni precedenti restano nella
