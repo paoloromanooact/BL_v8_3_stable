@@ -193,6 +193,27 @@ def run(d0, y, n_pen, with_tails=True):
     return out
 
 
+FREEZE_D = ROOT / "docs/PROTOCOL_BQ_D_HMI_FREEZE.json"            # does not exist until the BQ-D freeze
+PROTOCOL_D = ROOT / "docs/PROTOCOL_BQ_D_HMI_DRAFT.md"
+JOB = dict(kind="bqd_l1", likelihood="L1", model="D0+D1+D2+D3+D6", v="none", seed_chain=L1.SEED_STARTS, chain_stride=L1.N_STARTS)
+
+
+def observed_response(manifest_meta):
+    """Observed HMI tilts only after the BQ-D freeze receipt (its own protocol, manifest and code hashes) and the
+    authorization of the bqd_l1 job row of the BQ-D manifest."""
+    from sharpbl import bq_observed as OBS, bq_design
+    import bq_woodbury_benchmark as W
+    if not manifest_meta:
+        sys.exit("refused: --observed-manifest (META.json of the BQ-D manifest) is required")
+    probs = OBS.freeze_problems(receipt=FREEZE_D, protocol=PROTOCOL_D, manifest_meta=manifest_meta)
+    if probs:
+        sys.exit("refused: the observed HMI response is used for BQ-D only after the BQ-D freeze (" + "; ".join(probs) + ")")
+    probs = OBS.authorize_job(Path(manifest_meta).parent, JOB, bq_design.keys_sha256(W.design()))
+    if probs:
+        sys.exit("refused: job not authorized (" + "; ".join(probs) + ")")
+    return OBS.observed_gamma(W.design())
+
+
 def selftest():
     res = []
 
@@ -239,6 +260,13 @@ def selftest():
             out[gen] = run(d0, yy, {"N_CR": d0.n_t, "N_records": d0.n}, with_tails=False)
         ok("full candidate set fits on the small design; comparisons and signs reported", all("main_D3_vs_D1" in o["comparisons"] for o in out.values()),
            f"G_l beta_l {out['G_l']['fits']['D3']['beta_l']:.2f} +- {out['G_l']['fits']['D3']['beta_l_se']:.2f}")
+    # 5. observed response refused before the BQ-D freeze
+    try:
+        observed_response(str(ROOT / "reviews/BQ_OBSERVED_MANIFEST_20261130_R3/META.json"))
+        refused = False
+    except SystemExit as exc:
+        refused = "BQ-D freeze" in str(exc) or "not authorized" in str(exc)
+    ok("observed HMI response refused before the BQ-D freeze receipt", refused and not FREEZE_D.exists())
     print(f"selftest: {sum(res)}/{len(res)}")
     return all(res)
 
@@ -259,8 +287,9 @@ def main(argv=None):
         sys.exit(f"{out} exists")
     d0 = L1.design(False)
     if a.response == "observed":
-        sys.exit("refused: the observed response for BQ-D needs the BQ-D freeze receipt and its manifest (not written yet)")
-    y = simulate(d0, a.gen, a.rep)
+        y = observed_response(a.observed_manifest)
+    else:
+        y = simulate(d0, a.gen, a.rep)
     out.mkdir(parents=True)
     res = run(d0, y, L1.N_PENALTY)
     meta = dict(args=vars(a), sources_sha256={p: sha(ROOT / p) for p in ("scripts/bq_d_l1.py", "scripts/bq_bic_l1.py", "python/sharpbl/bq_core.py")},
