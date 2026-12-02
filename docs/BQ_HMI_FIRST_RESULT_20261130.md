@@ -193,3 +193,13 @@ riprendono nella notte 3→4 dicembre.
   sintetica dice che il confronto L1 non è affidabile se un pavimento c'è.
 - A1 (L2 con scala dipendente dal flusso) e A3 (predizione fuori campione in L2) restano informativi e separati da
   questa regola.
+
+## Aggiunta (2 dicembre, ~15:10): A4, confronto di definizioni (descrittivo)
+
+Ricevuta 0c677ea1 (16987ea), corsa 15:00, rapporto completo in `reviews/BQ_D_A4_OBSERVED_20261202/REPORT.md` (3614626).
+- Definizioni di Will, ciclo 24: contrasto di tilt a 16° fra regioni grandi e piccole +1,34 ± 1,53, non distinguibile
+  da zero; il contrasto implicito nel coefficiente BQ-D sugli stessi gruppi è +1,76 ± 0,62.
+- Definizioni di Sreedevi: pendenza del rapporto delle medie +0,76 ± 0,97 °/10²² Mx (loro: 3,19 ± 0,75).
+- Passando dal record al meridiano centrale a quello al massimo di USFLUX, β_ℓ diventa negativo (−3,0 ± 4,4, ottimo non
+  confermato): l'associazione positiva dipende dalla scelta del record.
+- Insieme al §5 (G_floor) e ad A2b: l'associazione positiva fra flusso e pendenza di Joy **non è robusta**.
