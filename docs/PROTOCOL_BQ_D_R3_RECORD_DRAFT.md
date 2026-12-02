@@ -46,6 +46,14 @@ Per i test di R3b con lettura (differenza fra ruoli e β̂_ℓ sui controlli vic
 dei record di controllo del sottoinsieme, wild cluster bootstrap, soglia ≤ 16 rifiuti su 200 nei nulli; semi da registrare
 nella zona libera (36_497_500 in poi) prima della corsa.
 
+## Calibrazione eseguita (2 dicembre, prima di ogni ricevuta, nessun dato letto)
+
+`reviews/BQ_D_R3_CALIBRATION_20261202`: disegno impilato a 40°, generatori del §5 con latenti di rotazione ed emisfero
+condivisi e una famiglia per HARP, semi 36_497_600 + 200·g + rep, wild cluster bootstrap. Rifiuti della differenza su 200:
+G_none 11, G_a 9, G_l 12, G_l_small 16 (al limite), G_floor 10: **calibrato**. **Potenza sotto G_diff (differenza vera
+di 8 gradi per decade): 26/200 (13 %)**. R3b a 40° rileva solo differenze molto grandi; un esito «non distinguibile» sarà
+poco informativo. R3a (record di controllo, 1937 HARP) resta la parte più informativa.
+
 ## Da fare
 
 Codice e selftest, revisione di Codex, ricevuta con via dell'utente. Costo: minuti di giorno.
