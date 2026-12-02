@@ -154,3 +154,13 @@ la fase 1. Restano preliminari fino al §5.
 - **Prossimi passi:** §5 (falsi positivi, notte 3→4 dicembre, timer di Codex); A3 (predizione fuori campione, codice
   pronto, da congelare con il via dell'utente); confronto descrittivo A4 con Will 2024 e Sreedevi 2024
   (`docs/BQ_D_A4_LITERATURE_COMPARISON_NOTE.md`).
+
+### Lettura di A2b dai soli metadati (2 dicembre, descrittiva, non predefinita)
+
+Nessun tilt letto. Le 541 righe di HARP con più numeri NOAA sono concentrate ad alto flusso: 2 %, 7 %, 20 % e 58 %
+delle righe nei quartili di ℓ dal più basso al più alto (mediana di ℓ +0,56 decadi contro −0,14 per le altre).
+Escluderle riduce la deviazione standard di ℓ da 0,49 a 0,42 decadi e il campione da 2485 a 1944 righe. L'aumento
+atteso dell'errore standard di β_ℓ è quindi di circa 1,18 × √(2485/1944) ≈ 1,33 (da 3,34 a circa 4,45), contro 4,55
+osservato. L'aumento dell'incertezza in A2b è **compatibile con la perdita di leva sul flusso**. Il calo della stima
+puntuale (da +9,48 a +6,95) sta dentro questa incertezza. Il contributo della definizione delle patch SHARP resta da
+chiarire: A2b non lo separa da un effetto concentrato nelle regioni grandi.
