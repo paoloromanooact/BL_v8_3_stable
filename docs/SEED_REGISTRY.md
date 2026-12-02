@@ -67,7 +67,11 @@ dentro questa zona di selftest e senza sovrapposizioni con 36_461_000–36_461_0
 
 | 36_475_000–36_494_999 (riservata) | BQ-D A3, validazione predittiva L2 (10 blocchi × D1/D3) | base 36_475_000 + 1000·(2·blocco + indice del modello); catene base+c; SMC base+10+2·i+r (i 0–399, r 0 principale o 1 controllo) | indipendenti fra modelli e blocchi; non ancora usata |
 
-**Zone disponibili in questo intervallo:** 36_474_000–36_474_999 e 36_495_000–36_499_999. La base 36_473_000 è
+| 36_474_000–36_474_999 | BQ-D R1, calibrazione sintetica degli errori robusti (`scripts/bq_d_r1.py`) | default_rng(36_474_000 + 200·generatore + replica), generatori nell'ordine di `bq_d_l1.GENERATORS`, repliche 0–199 | usata il 2 dicembre prima del congelamento R1 (pilota a 20 repliche nel selftest con gli stessi semi) |
+| 36_495_000–36_495_999 | BQ-D R2 rev. 1, calibrazione con test t CR1 (`scripts/bq_d_r2.py`) | default_rng(36_495_000 + 200·generatore + replica), repliche 0–199 | usata il 2 dicembre; calibrazione fallita (G_a 19/200), conservata |
+| 36_496_000–36_496_999 | BQ-D R2 rev. 2, calibrazione con wild cluster bootstrap | risposte default_rng(36_496_000 + 200·generatore + replica); bootstrap di ogni replica default_rng((seme, 1)) | usata il 2 dicembre. **Collisione dichiarata:** il bootstrap osservato di R2 ha usato default_rng(36_496_999), lo stesso seme della risposta sintetica G_floor replica 199 |
+
+**Zone disponibili in questo intervallo:** 36_497_000–36_499_999. La base 36_473_000 è
 assegnata alle catene A1 e documentata nella ricevuta locale dell'appendice.
 
 ## Sovrapposizioni note
