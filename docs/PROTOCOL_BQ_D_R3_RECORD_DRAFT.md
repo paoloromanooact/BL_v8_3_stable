@@ -16,8 +16,9 @@ distanza dal meridiano (proiezione), o una vera differenza fra i due record?
 
 - **Stima senza ottimizzazione:** OLS con errori robusti come R1 (D3 e D2 sui record di controllo; ℓ dal flusso P1 e, in
   variante, da USFLUX), wild cluster bootstrap come R2. Non dipende da partenze né da ottimi.
-- **L1 con più partenze:** D2 come S3/S4 di A4 con 100 partenze (le 20 di BQ-D più 80 da un seme registrato); si riporta
-  se l'ottimo è confermato e il valore di β̂_ℓ all'ottimo.
+- **L1 con più partenze:** D2 come S3/S4 di A4 con 100 partenze (le 20 di BQ-D più 80 da `default_rng(36_497_500)`); si
+  riporta se l'ottimo è confermato e il valore di β̂_ℓ all'ottimo; se tutte le partenze falliscono o danno valori non
+  finiti, «ottimo non confermato».
 - Lettura: descrittiva (A4 era descrittivo); «ottimo confermato» o «non confermato» come in BQ-D.
 
 ## R3b — confronto vicino al meridiano (stesse HARP nei due ruoli)
@@ -31,8 +32,10 @@ distanza dal meridiano (proiezione), o una vera differenza fra i due record?
   le colonne di D3 interagite con il ruolo, e gruppi del bootstrap definiti sui due record insieme (la stessa HARP e lo
   stesso blocco CR × emisfero del primario nello stesso gruppo), così la correlazione fra i due record della stessa HARP
   resta dentro il gruppo.
-- **Lettura:** se Δβ_ℓ è compatibile con zero entro 40°, la differenza di A4 è compatibile con un effetto della distanza dal
-  meridiano (descrittivo); se resta negativa oltre l'incertezza, la dipendenza dal flusso dipende dal record usato.
+- **Lettura (revisione di Codex):** si riportano la differenza appaiata Δβ_ℓ e il suo intervallo. Con una potenza del 13 % a
+  una differenza vera di 8 gradi per decade, un esito compatibile con zero **dice poco e non sostiene da solo la
+  spiegazione per proiezione**; una differenza negativa oltre l'incertezza indicherebbe che la dipendenza dal flusso
+  dipende dal record usato.
   Limitare la longitudine riduce il peso della proiezione, ma il confronto include sempre il cambiamento della regione
   fra i due istanti (dichiarato).
 

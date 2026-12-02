@@ -151,6 +151,10 @@ def fit_l1_multistart(d0, y, lcol=None):
     res = [Q._minimize(lambda z: -ev(z)[0], s, list(L1.BOUNDS)) for s in starts100()]
     lls = np.array([-r.fun if r is not None and np.isfinite(r.fun) else -np.inf for r in res])
     ok = np.array([r is not None and bool(r.success) and bool(np.isfinite(r.fun)) for r in res])
+    if not np.isfinite(lls).any():                              # every start failed or ended non-finite (Codex review)
+        nan = float("nan")
+        return dict(starts=len(res), successful=int(ok.sum()), within_tol=0, optimum_confirmed=False, loglik=nan,
+                    beta_l=nan, beta_l_se=nan)
     b = int(np.argmax(lls))
     ll, coef, sy, _ = ev(res[b].x)
     se = np.sqrt(np.diag(cho_solve(sy["cs"], np.eye(d.m))))
@@ -248,6 +252,9 @@ def selftest():
     df, s = calibrate(S, reps=10)
     ok("short calibration (10 reps per generator) runs; G_diff power counted", set(s["by_generator"]) == set(GENS),
        {g: s["by_generator"][g]["rejections"] for g in GENS} | {"s": round(time.time() - t0, 1)})
+    bad = A4.design_of(c)
+    rnan = fit_l1_multistart(bad, np.full(bad.n, np.nan))
+    ok("all starts failing or non-finite -> optimum not confirmed, no crash", rnan["optimum_confirmed"] is False and math.isnan(rnan["beta_l"]))
     ok("100 starts = the 20 of BQ-D + 80 from the registered seed", len(starts100()) == 100
        and all(np.array_equal(a_, b_) for a_, b_ in zip(starts100()[:20], Q.starts_for(False))))
     tmp = ROOT / "reviews" / "_r3_selftest_receipt.json"
