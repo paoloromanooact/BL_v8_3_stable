@@ -233,3 +233,14 @@ controllo predittivo segnala ancora persistenza e code: la variazione temporale 
 stima è stabile alla variante HN20». −1,63° è l'estremo inferiore dell'intervallo credibile del contrasto, non un limite
 superiore all'effetto. La capacità di separare in generale attività e variazione temporale di Joy resta una domanda di
 identificabilità; P2 continua a segnalare persistenza e code. Nessun emendamento BIC con HN20.
+
+## Aggiunta (2 dicembre, sera): R3 e R5
+
+- **R5** (`reviews/BQ_D_R5_OBSERVED_20261202/REPORT.md`): la dipendenza non è prodotta dalle regioni a basso flusso
+  (Φ ≥ 3×10²¹: +11,6 ± 4,9, p = 0,024; ≥ 5×10²¹: +9,8 ± 4,0, p = 0,027) né da un offset di fase additivo (+7,7 ± 3,4,
+  p = 0,034). Senza le HARP misurate dopo il massimo di flusso: +2,3 ± 4,4 (915 HARP, potenza bassa).
+- **R3** (`reviews/BQ_D_R3_OBSERVED_20261202/REPORT.md`): sui record al massimo di flusso osservato la dipendenza è vicina a
+  zero (−0,7 ± 4,3; L1 con 100 partenze −3,0 ± 4,4, ottimo confermato). Il confronto appaiato vicino al meridiano non ha
+  potenza sufficiente.
+- **Quadro:** la dipendenza positiva dal flusso è robusta a soglie di flusso e offset di fase, ma **dipende dal momento
+  della misura** (meridiano centrale contro massimo di flusso). Va presentata con questa condizione.
