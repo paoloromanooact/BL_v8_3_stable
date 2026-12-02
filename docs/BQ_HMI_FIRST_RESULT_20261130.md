@@ -104,3 +104,26 @@ ampiezza. Rilevazione = tutte e tre le Δ BIC < 0 e β̂ < 0.
   ampiezza −5 in circa due casi su tre.
 - Il «non rilevato» di HMI è quindi poco informativo sugli effetti moderati. La curva misura la capacità di
   rilevazione sotto questo generatore e non autorizza a dire quanto sia debole un eventuale effetto reale.
+
+## Aggiunta (2 dicembre): BQ-D fase 1 sui dati HMI — risultato preliminare
+
+Protocollo BQ-D congelato prima della lettura (ricevuta `docs/PROTOCOL_BQ_D_HMI_FREEZE.json`, 99b3eb8). Risultato
+**preliminare** fino alla verifica sintetica registrata del §5 (tasso di rilevazioni false sotto i nulli). La fase 2
+resta chiusa.
+
+| Confronto (Δ BIC = BIC_a − BIC_b) | N_CR | N_regioni | N_record |
+|---|---|---|---|
+| **D3 contro D1 (principale): il flusso a parità di attività** | −2,65 | −2,07 | −0,23 |
+| D2 contro D0 (descrittivo) | −0,79 | −0,22 | +1,63 |
+| D3 contro D2 (descrittivo) | +2,20 | +2,78 | +4,62 |
+
+- **Lettura con la regola congelata:** dipendenza dal flusso **rilevata**, perché D3 è favorito con tutte e tre le
+  penalità. Con la penalità più severa (N_record) il margine è però quasi nullo (−0,23).
+- **Direzione: opposta al quenching locale.** La pendenza di Joy **cresce** con il flusso della regione:
+  β̂_Φ = +9,5 ± 3,3 gradi per decade di flusso (D3).
+- **Attività con il flusso nel modello:** il coefficiente dell'attività diventa β̂_a = −4,5 ± 2,4 (era −2,8 ± 2,3 senza
+  il flusso). Le due variabili sono correlate (0,26) e i loro effetti si compensano in parte.
+- **Pavimento di dispersione (D6):** σ̂_a → 0, al bordo, senza guadagno. Il modello gaussiano L1 non lo sostiene; le
+  code segnalate in L2 restano da trattare con la likelihood robusta.
+- **Ottimi:** tutti confermati (da 5 a 14 partenze).
+- Errori GLS condizionati ai parametri di covarianza stimati; «sensibilità euristica della penalizzazione».

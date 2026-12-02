@@ -37,6 +37,13 @@ del pilota del weekend); 27 novembre sera (prima versione concordata fra utente,
 >     configurazione in una notte libera.
 >   - **Studio di potenza L1 HMI** completo (80 repliche, 25 s l'una): rilevazioni 1/20 a β = 0, 2/20 a −1, 3/20 a
 >     −2,5, 13/20 a −5 (dettagli nella nota del risultato).
+> - **2 dicembre:**
+>   - **SFT:** sviluppo 10/24 coppie (notte 1→2); notte 2→3 armata con il tetto di memoria corretto.
+>   - **BQ-D:** congelato (99b3eb8) e fase 1 sui dati HMI eseguita (4d45cdb). Risultato **preliminare**: dipendenza
+>     dal flusso rilevata con la regola congelata, nella direzione **opposta** al quenching locale (β̂_Φ = +9,5 ± 3,3),
+>     con margine quasi nullo alla penalità N_record. Verifica sintetica del §5 alla prima notte BQ libera.
+>   - **Ricerca bibliografica sugli articoli completi** (quenching; sorgente BL e campo polare) avviata su richiesta
+>     dell'utente.
 > - Le sezioni sotto descrivono il percorso precedente e restano come storico.
 
 File vivo: si aggiorna sempre questo file, con una riga qui sopra (data e motivo); le versioni precedenti restano nella
