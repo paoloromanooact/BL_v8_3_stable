@@ -71,7 +71,15 @@ dentro questa zona di selftest e senza sovrapposizioni con 36_461_000–36_461_0
 | 36_495_000–36_495_999 | BQ-D R2 rev. 1, calibrazione con test t CR1 (`scripts/bq_d_r2.py`) | default_rng(36_495_000 + 200·generatore + replica), repliche 0–199 | usata il 2 dicembre; calibrazione fallita (G_a 19/200), conservata |
 | 36_496_000–36_496_999 | BQ-D R2 rev. 2, calibrazione con wild cluster bootstrap | risposte default_rng(36_496_000 + 200·generatore + replica); bootstrap di ogni replica default_rng((seme, 1)) | usata il 2 dicembre. **Collisione dichiarata:** il bootstrap osservato di R2 ha usato default_rng(36_496_999), lo stesso seme della risposta sintetica G_floor replica 199 |
 
-**Zone disponibili in questo intervallo:** 36_497_000–36_499_999. La base 36_473_000 è
+| 36_497_000–36_497_419 | BQ-D R4, calibrazione BIC con pavimento (`scripts/bq_d_r4.py`) | default_rng(36_497_000 + 100·generatore + replica), repliche 0–19 (4 repliche di una prima corsa senza provenienza conservate a parte) | usata il 2 dicembre; calibrazione non superata, R4 non eseguito sui dati |
+| 36_497_500 | BQ-D R3a, 80 partenze aggiuntive del fit L1 a 100 partenze | default_rng(36_497_500) | usato il 2 dicembre |
+| 36_497_600–36_498_799 | BQ-D R3b, calibrazione appaiata (`scripts/bq_d_r3.py`) | default_rng(36_497_600 + 200·generatore + replica), 6 generatori (5 del §5 + G_diff), repliche 0–199 | usata il 2 dicembre |
+| 36_498_900, 36_498_901 | BQ-D R3, bootstrap del dato osservato (R3b; R3a con +1) | default_rng | usati il 2 dicembre |
+| 36_498_950 | BQ-D R5, bootstrap del dato osservato | default_rng | usato il 2 dicembre |
+| 36_499_000–36_499_999 | BQ-D R5, calibrazione (`scripts/bq_d_r5.py`) | default_rng(36_499_000 + 200·generatore + replica), repliche 0–199; bootstrap default_rng((seme, 1)) | usata il 2 dicembre |
+
+**Zone disponibili in questo intervallo:** 36_497_420–36_497_499, 36_498_800–36_498_899, 36_498_902–36_498_949,
+36_498_951–36_498_999. La base 36_473_000 è
 assegnata alle catene A1 e documentata nella ricevuta locale dell'appendice.
 
 ## Sovrapposizioni note
