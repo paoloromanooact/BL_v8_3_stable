@@ -179,6 +179,9 @@ riprendono nella notte 3→4 dicembre.
 | G_l (β_ℓ = −5, potenza) | 9 | 1 | — |
 | G_l_small (β_ℓ = −2,5, potenza) | 1 | 0 | — |
 
+- Dettaglio dai fit salvati (Codex, ricontato): la replica 11 è una rilevazione falsa con ottimi confermati (D3 favorito
+  con tutte e tre le penalità, β̂_ℓ = +7,5); nei tre non conclusivi i punteggi provvisori favoriscono D1, ma almeno un
+  ottimo non è confermato, e il protocollo li conta prudenzialmente contro la soglia.
 - Gli eventi non possono diminuire con le repliche mancanti: per G_floor la soglia del §5 è **già superata**. Per la
   regola congelata il confronto osservato D3 contro D1 **non si legge come rilevazione** e la fase 2 non si apre. Il
   riepilogo registrato e `phase2_decision` lo formalizzeranno dopo la notte 3→4.
