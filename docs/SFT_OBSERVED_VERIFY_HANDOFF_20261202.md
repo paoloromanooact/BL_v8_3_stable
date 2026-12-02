@@ -16,11 +16,16 @@ d'ingresso per coppia. La scadenza, quando fornita, deve indicare il fuso
 orario.
 
 La ricevuta del registro si prepara dopo lo sviluppo e il rapporto tecnico.
-Contiene `register_sha256`, `sample_meta_sha256`,
+Contiene `authorized` (booleano vero dopo il via dell'utente), `approval`
+(riferimento al via) e `frozen_at` (ora ISO con fuso). Registra anche
+`register_sha256`, `sample_meta_sha256`,
 `development_meta_sha256` e `code_sha256` (impronte restituite da
 `sft_observed_verify_run.code_hashes()`, con percorsi relativi alla radice BL).
 Prima della corsa si usa `--check --register … --receipt … --development-meta …
---out …`. La modalità `--run` usa le stesse verifiche.
+--out …`. Le impronte di MAIN.csv, CONVERGENCE.csv e TIMING.csv dello sviluppo
+vengono ricontrollate. La modalità `--run` è ammessa dalle 18:00 alle 09:00
+Europe/Rome, con scadenza predefinita alle 09:00 e possibilità di anticiparla.
+La modalità `--check` rimane utilizzabile di giorno.
 
 Provati il riconoscimento del campione, il rifiuto dello sviluppo parziale,
 della ricevuta mancante o diversa e del registro alterato. Riepilogo 9/9 e

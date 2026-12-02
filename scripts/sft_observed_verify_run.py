@@ -1,10 +1,29 @@
 """Entry point for the frozen SFT verification sample."""
 import argparse
-from datetime import datetime
+from datetime import datetime, time, timedelta
 import json
 from pathlib import Path
+from zoneinfo import ZoneInfo
+
 import sft_observed_dev_run as development
 from sft_observed_verify_sample import digest, verification_rows
+
+
+LOCAL = ZoneInfo("Europe/Rome")
+DEVELOPMENT_PRODUCTS = ("MAIN.csv", "CONVERGENCE.csv", "TIMING.csv")
+
+
+def night_deadline(now, requested):
+    local = now.astimezone(LOCAL)
+    if time(9) <= local.time() < time(18):
+        raise ValueError("La verifica si esegue dalle 18:00 alle 09:00, ora italiana.")
+    end_date = local.date() + timedelta(days=int(local.hour >= 18))
+    end = datetime.combine(end_date, time(9), LOCAL)
+    if requested is None:
+        return end
+    if requested.utcoffset() is None or not local.timestamp() < requested.timestamp() <= end.timestamp():
+        raise ValueError("La scadenza deve essere futura e dentro la finestra notturna.")
+    return requested
 
 
 def code_hashes():
@@ -24,6 +43,12 @@ def preflight(register, receipt, dev_meta, out):
     if not receipt.is_file():
         raise ValueError("Manca la ricevuta del registro delle scelte.")
     frozen = json.loads(receipt.read_text())
+    approval = frozen.get("approval")
+    if frozen.get("authorized") is not True or not isinstance(approval, str) or not approval.strip():
+        raise ValueError("Manca il via dell'utente nella ricevuta.")
+    stamp = frozen.get("frozen_at")
+    if not isinstance(stamp, str) or datetime.fromisoformat(stamp).utcoffset() is None:
+        raise ValueError("Manca l'ora di congelamento con fuso orario.")
     inputs = {
         "register_sha256": register,
         "sample_meta_sha256": development.SAMPLE_DIR / "META.json",
@@ -39,6 +64,10 @@ def preflight(register, receipt, dev_meta, out):
         raise ValueError("Il riepilogo dello sviluppo non corrisponde al campione congelato.")
     if dev.get("receipt_sha256") != digest(development.P.FREEZE):
         raise ValueError("Lo sviluppo fa riferimento a un'altra ricevuta del campione.")
+    for name in DEVELOPMENT_PRODUCTS:
+        product = dev_meta.parent / name
+        if not product.is_file() or digest(product) != dev.get("products_sha256", {}).get(name):
+            raise ValueError(f"Prodotto dello sviluppo assente o alterato: {name}")
     if frozen["code_sha256"] != code_hashes():
         raise ValueError("Il codice di esecuzione differisce dalla ricevuta.")
     rows = verification_rows(development.SAMPLE_DIR, development.P.FREEZE)
@@ -78,9 +107,8 @@ def main():
     args = parser.parse_args()
     if args.workers < 1 or (args.mem_gb is not None and args.mem_gb <= 0):
         parser.error("Usare un numero positivo di processi e un tetto di memoria positivo.")
-    if args.deadline is not None and args.deadline.utcoffset() is None:
-        parser.error("Indicare il fuso orario nella scadenza.")
     try:
+        deadline = night_deadline(datetime.now(LOCAL), args.deadline) if args.run else None
         rows, identity = preflight(args.register, args.receipt, args.development_meta, args.out)
     except (OSError, KeyError, ValueError) as error:
         parser.exit(2, f"Verifica rifiutata: {error}\n")
@@ -93,7 +121,7 @@ def main():
     units = development.work_units(frame, footprints)
     run = development.run_pairs(
         frame, development.FITS, args.out, development.P.TRANSPORTS, development.KINDS, (),
-        workers=args.workers, deadline=args.deadline.timestamp() if args.deadline else None,
+        workers=args.workers, deadline=deadline.timestamp(),
         units=units, extra_meta=identity, mem_mb=1024 * args.mem_gb if args.mem_gb else None,
     )
     print(json.dumps({key: run[key] for key in ("status", "pairs_done", "pairs_missing")}))
