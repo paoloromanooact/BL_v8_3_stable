@@ -25,7 +25,7 @@ L'articolo pone due domande distinte, da tenere esplicite fin dalla bozza:
   a modelli diversi); diagnostica; stato di P2 per D1 e D3.
 - **Lettura fissata ora:**
   - **regge alle code** se l'intervallo credibile al 95 % di β_ℓ in D3 esclude lo zero dal lato positivo;
-  - **non regge** se lo comprende;
+  - **associazione positiva non confermata in L2** se comprende lo zero;
   - **direzione invertita** se lo esclude dal lato negativo;
   - un fallimento della diagnostica è un fallimento tecnico, non un esito;
   - se P2 segnala avvisi, l'esito porta lo stato «modello non adeguato», come in BQ-HMI.
@@ -37,11 +37,13 @@ L'articolo pone due domande distinte, da tenere esplicite fin dalla bozza:
   regola di lettura) con ℓ = log₁₀(USFLUX/10²¹ Mx) − mediana esatta, invece del flusso P1, sugli stessi 2485 record
   (USFLUX finito e positivo per tutti; correlazione con il flusso P1 in scala logaritmica 0,95, calcolata dai soli
   metadati). La dispersione σ_i resta funzione del flusso P1, come nel modello di base.
-- **A2b, regioni non complesse:** il confronto L1 D3 contro D1 col flusso P1 sul sottocampione senza HARP complesse.
-  **Definizione fissata ora:** complessa = HARP che contiene due o più regioni NOAA (NOAA_NUM ≥ 2 nel catalogo P1;
-  541 record su 2485). Restano 1944 record (comprese le 465 HARP senza numero NOAA).
-- **Lettura:** per ciascuno, «stesso esito» se D3 è favorito con tutte e tre le penalità e β̂_ℓ ha lo stesso segno;
-  altrimenti si riporta la differenza. Gli intervalli GLS sono condizionati come in BQ-D.
+- **A2b, molteplicità NOAA:** confronto L1 D3 contro D1 col flusso P1, escludendo le HARP con più numeri NOAA
+  (NOAA_NUM ≥ 2 nel catalogo P1, 541 record su 2485). Restano 1944 record: 1479 con un solo numero NOAA e 465
+  senza numero, la cui molteplicità resta ignota.
+- **Lettura:** se un ottimo è non confermato o una quantità necessaria al verdetto non è finita, riportare
+  «confronto non conclusivo». Per i confronti conclusivi, «stesso esito» se D3 è favorito con tutte e tre le penalità
+  e β̂_ℓ ha segno positivo come nell'analisi di riferimento. Altrimenti riportare la differenza. Gli intervalli GLS
+  sono condizionati come in BQ-D.
 
 ## A3. Predizione fuori campione
 
@@ -54,9 +56,11 @@ L'articolo pone due domande distinte, da tenere esplicite fin dalla bozza:
   - confronto solo sui blocchi stabiliti per entrambi i modelli: con 10 blocchi «completo», con 8–9 «parziale», sotto
     8 «non stabilito»;
   - somma delle differenze di log-punteggio D3 − D1 con il suo MCSE combinato;
-  - «D3 prevede meglio» se la somma supera due volte il MCSE; «D1 prevede meglio» se è sotto meno due volte il MCSE;
-    altrimenti «non distinti».
-- **Codice da scrivere:** l'opzione del driver per la colonna del flusso (solo dopo la revisione di Codex).
+  - sui blocchi disponibili, «D3 favorito oltre l'incertezza Monte Carlo» se la somma supera due MCSE;
+    analogamente per D1 sotto meno due MCSE, altrimenti «non distinti alla precisione numerica disponibile».
+    Questa soglia riguarda l'errore numerico, mentre la variazione fra blocchi va riportata a parte.
+- **Prima di A3:** fissare lo stimatore del MCSE della differenza, con la covarianza se si appaiano le simulazioni,
+  registrare i semi, preparare e verificare driver e manifest A3. I fit A1/A2 usano il proprio manifest.
 
 ## Ordine e calendario
 
@@ -66,8 +70,8 @@ L'articolo pone due domande distinte, da tenere esplicite fin dalla bozza:
 3. §5 del protocollo: notte 3→4 dicembre (già armata).
 4. A3: dopo la stima del costo, in una notte BQ libera.
 
-## Punti per la revisione di Codex
+## Stato della revisione
 
-1. La definizione di regione complessa (NOAA_NUM ≥ 2) va bene, o serve una definizione magnetica?
-2. In A2a la dispersione resta funzione del flusso P1: va bene, o va ricalcolata con USFLUX?
-3. La regola di A3 (due MCSE) è adeguata?
+La revisione del 2 dicembre conferma il criterio di molteplicità NOAA, l'uso del flusso P1 nella dispersione A2a
+e la lettura di due MCSE come soglia numerica in A3. Il confronto con Will e Sreedevi è un lavoro descrittivo distinto
+dal verdetto dell'appendice. Se si fanno nuovi fit descrittivi, fissarne prima selezioni, definizioni e protocollo.

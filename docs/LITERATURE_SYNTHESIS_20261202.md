@@ -22,8 +22,11 @@ Supera la ricerca del 25 novembre, fatta sugli abstract. Lettura prudente: «non
 
 **Tilt contro flusso della regione:**
 - **Stesso segno del nostro** (pendenza di Joy che cresce con il flusso):
-  - Sreedevi et al. 2024: AutoTAB, MDI+HMI, +3,19 ± 0,75° ogni 10²² Mx fino a 7×10²² Mx; dipende dal binning;
-  - Nogueira et al. 2026: database ARISE, tre classi di flusso 26,1 / 28,4 / 33,1°, circa 1σ;
+  - Sreedevi et al. 2024: AutoTAB, MDI+HMI. Due misure distinte: rapporto delle medie ⟨γ⟩/⟨sin λ⟩ in bin di
+    10²² Mx (Fig. 6), crescita +3,19 ± 0,75° ogni 10²² Mx fino a 7×10²² Mx; fit di Joy in tre classi di uguale
+    numerosità (Fig. 7), che gli autori dichiarano sensibile al binning;
+  - Nogueira et al. 2026: database ARISE, tre classi di flusso 26,1 / 28,4 / 33,1°, significatività di circa 1σ
+    secondo gli autori;
   - Illarionov et al. 2015, qualitativo.
 - **Nessuna dipendenza:** Stenflo & Kosovichev 2012, Will et al. 2024 (SHARP), Schunker et al. 2020.
 - **Calo oltre circa 2 kG del campo massimo** (non del flusso): Jha et al. 2020, non ritrovato da Qin et al. 2025.
@@ -55,8 +58,9 @@ Supera la ricerca del 25 novembre, fatta sugli abstract. Lettura prudente: «non
    magnetici HMI. Esito: non rilevato. L'intervallo [−5,88; +1,06] non esclude effetti dell'ordine di Jiao et al. 2021,
    se valessero dentro il ciclo. La sensibilità del test è dichiarata: 3 rilevazioni su 20 a β = −2,5.
 2. **Pendenza di Joy contro flusso a parità di attività (BQ-D):** nei lavori letti è l'unica stima che separa flusso e
-   attività, e la più precisa (+9,5 ± 3,3 gradi per decade di flusso, circa 2,9σ, contro circa 1σ dei lavori con lo
-   stesso segno). Il segno concorda con Sreedevi 2024 e Nogueira 2026 e contrasta con l'assenza di effetto di Will 2024
+   attività, e la più precisa (+9,5 ± 3,3 gradi per decade di flusso, circa 2,9σ). Fra i lavori con lo stesso segno, Nogueira 2026
+   riporta circa 1σ; in Sreedevi 2024 il rapporto delle medie per bin (Fig. 6) ha una pendenza a circa 4σ, ma il fit
+   di Joy per classi (Fig. 7) dipende dal binning, e le due misure non vanno confuse. Il segno concorda con Sreedevi 2024 e Nogueira 2026 e contrasta con l'assenza di effetto di Will 2024
    e Stenflo & Kosovichev 2012. È **preliminare**: margine di 0,23 alla penalità più severa e verifiche dell'appendice A
    e del §5 ancora da fare.
 3. **Struttura del rumore dei tilt:** code concentrate nelle regioni a flusso medio e alto (descrittivo).
@@ -66,12 +70,15 @@ Supera la ricerca del 25 novembre, fatta sugli abstract. Lettura prudente: «non
 ## 4. Conseguenze per l'articolo sul tilt (HMI)
 
 - **Domanda centrale:** la pendenza di Joy cresce con il flusso della regione a parità di attività? È un dibattito
-  aperto (stesso segno in due lavori recenti a circa 1σ, nessun effetto in altri tre).
+  aperto (stesso segno in due lavori recenti, con significatività bassa o dipendente dal binning; nessun effetto in
+  altri tre).
 - **Prima di scrivere:**
   - §5 (falsi positivi);
   - A1 (code);
-  - A2 (USFLUX e regioni complesse);
-  - confronto con Will 2024 e Sreedevi 2024 sulle stesse definizioni (centroidi pesati, binning).
+  - A2 (USFLUX e HARP con più numeri NOAA);
+  - confronto descrittivo con Will 2024 e Sreedevi 2024 (appendice A, sezione A4): selezioni, classi di flusso e le
+    due misure di Sreedevi tenute distinte; se le selezioni temporali non sono riproducibili, «confronto di
+    definizioni».
 - **Da dichiarare nel testo:**
   - la forma del nostro modello (pendenza senza intercetta);
   - la diversa scala dei flussi HMI rispetto ad ARISE.

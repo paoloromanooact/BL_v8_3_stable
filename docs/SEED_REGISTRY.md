@@ -65,7 +65,10 @@ dentro questa zona di selftest e senza sovrapposizioni con 36_461_000–36_461_0
 | 36_471_900 (riservato) | BQ-D controllo delle code per terzili (`scripts/bq_d_l1.py`) | default_rng(36_471_900), 200 estrazioni dei latenti | |
 | 36_461_400 (selftest) | `bq_d_l1.py --selftest` | disegno sintetico piccolo | |
 
-**Zona libera per i prossimi lavori:** da 36_473_000 a 36_499_999. Prossima assegnazione: 36_473_000.
+| 36_475_000–36_494_999 (riservata) | BQ-D A3, validazione predittiva L2 (10 blocchi × D1/D3) | base 36_475_000 + 1000·(2·blocco + indice del modello); catene base+c; SMC base+10+2·i+r (i 0–399, r 0 principale o 1 controllo) | indipendenti fra modelli e blocchi; non ancora usata |
+
+**Zone disponibili in questo intervallo:** 36_474_000–36_474_999 e 36_495_000–36_499_999. La base 36_473_000 è
+assegnata alle catene A1 e documentata nella ricevuta locale dell'appendice.
 
 ## Sovrapposizioni note
 

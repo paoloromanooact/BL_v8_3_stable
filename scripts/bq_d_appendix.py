@@ -11,7 +11,8 @@ A1 (tails): D1 and D3 of BQ-D with the L2 likelihood (t4 residuals, scale (nu-2)
    reversed if it excludes 0 on the negative side; failed diagnostics = technical failure.
 A2a (USFLUX): the L1 D3 vs D1 comparison of BQ-D with l = log10(USFLUX / 1e21 Mx) - exact median; sigma_i stays a function
    of the P1 flux. A2b (non-complex): the L1 D3 vs D1 comparison with the P1 flux on the records with NOAA_NUM < 2.
-   Reading: "stesso esito" if D3 is favoured with all three penalties and beta_l has the same sign.
+   Reading: "stesso esito" if D3 is favoured with all three penalties and beta_l has the same sign;
+   unconfirmed or non-finite optima give "confronto non conclusivo".
 Observed responses only after the appendix freeze receipt and the authorization of the job rows of its manifest.
 
     OMP_NUM_THREADS=1 .venv/bin/python scripts/bq_d_appendix.py --part A1 --response observed --observed-manifest <META.json> --out <dir>
@@ -93,7 +94,14 @@ def fit_a1(d0, y, cand, chains=4, warm=300, keep=3000, thin=6, seed=SEED_A1, ppc
                         p_positive=float(ndtr(m / sd).mean()), p_positive_mcse=FP.batch_se(ndtr(m / sd), chain))
     if cand == "D3":
         lo, hi = out["beta_l"]["ci95"]
-        out["reading"] = ("regge alle code" if lo > 0 else ("direzione invertita" if hi < 0 else "non regge alle code")) if passes else "fallimento tecnico"
+        if not passes:
+            out["reading"] = "fallimento tecnico"
+        elif lo > 0:
+            out["reading"] = "regge alle code"
+        elif hi < 0:
+            out["reading"] = "direzione invertita"
+        else:
+            out["reading"] = "associazione positiva non confermata in L2"
     if ppc:
         from sharpbl import bq_ppc as PPC
         rngs = [np.random.default_rng((seed + 10 * model + c, 2)) for c in range(chains)]
@@ -107,9 +115,11 @@ def a2_designs(d0, part):
     from sharpbl import bq_design
     f = bq_design.design_frame()
     cat = pd.read_csv(CATALOG, usecols=["HARPNUM", "T_REC", "USFLUX", "NOAA_NUM"], low_memory=False)
-    m = f[["HARPNUM", "T_REC"]].merge(cat, on=["HARPNUM", "T_REC"], how="left")
-    if len(m) != d0.n:
-        raise ValueError("design and catalogue rows differ")
+    m = f[["HARPNUM", "T_REC"]].merge(
+        cat, on=["HARPNUM", "T_REC"], how="left", validate="one_to_one", indicator=True
+    )
+    if len(m) != d0.n or not m["_merge"].eq("both").all():
+        raise ValueError("design and catalogue keys differ")
     if part == "A2a":
         u = m.USFLUX.to_numpy(float)
         if not (np.isfinite(u).all() and (u > 0).all()):
@@ -126,6 +136,17 @@ def _with_l(d0, cand, lcol):
     if cand == "D3":
         d.X[:, -1] = lcol * d0.s
     return d
+
+
+def a2_reading(fits, delta_bic, beta_l):
+    if any(fit["optimum_confirmed"] is not True or not math.isfinite(fit["loglik"])
+           for fit in fits.values()):
+        return "confronto non conclusivo"
+    if not math.isfinite(beta_l) or not all(math.isfinite(value) for value in delta_bic.values()):
+        return "confronto non conclusivo"
+    if all(value < 0 for value in delta_bic.values()) and beta_l > 0:
+        return "stesso esito"
+    return "esito diverso (riportare la differenza)"
 
 
 def fit_a2(d0, y, part):
@@ -151,9 +172,8 @@ def fit_a2(d0, y, part):
                                                        "N_records": int(designs["D1"].n)}
     dbic = {k: -2 * dl + math.log(n) for k, n in n_pen.items()}
     bl, bls = fits["D3"]["coefficients"][-1], fits["D3"]["se"][-1]
-    same = bool(all(v < 0 for v in dbic.values()) and bl > 0 and fits["D1"]["optimum_confirmed"] and fits["D3"]["optimum_confirmed"])
     return dict(part=part, fits=fits, delta_bic_D3_vs_D1=dbic, penalties=n_pen, beta_l=bl, beta_l_se=bls,
-                reading="stesso esito" if same else "esito diverso (riportare la differenza)")
+                reading=a2_reading(fits, dbic, bl))
 
 
 def observed_y(manifest_meta, job):
@@ -197,13 +217,25 @@ def selftest():
        {"beta_l", "beta_a", "reading", "ppc"} <= set(r) and r["beta_l"]["ci95"][0] < r["beta_l"]["median"] < r["beta_l"]["ci95"][1]
        and r["beta_l"]["p_positive"] > 0.5, f"beta_l {r['beta_l']['median']:.2f} [{r['beta_l']['ci95'][0]:.2f}, {r['beta_l']['ci95'][1]:.2f}] reading {r['reading']}")
     # 3. reading rule
-    ok("A1 reading rule: interval above 0 -> regge; containing 0 -> non regge; below 0 -> invertita",
-       r["reading"] in ("regge alle code", "non regge alle code", "direzione invertita", "fallimento tecnico"))
+    ok("A1 reading: an interval containing 0 does not confirm the positive association",
+       r["reading"] in ("regge alle code", "associazione positiva non confermata in L2",
+                        "direzione invertita", "fallimento tecnico"))
     # 4. A2b subset keeps the calendar and drops records
     keep = np.arange(d0.n) % 5 != 0
     sub = CV.subset(d0, keep)
     ok("A2b subset: same calendar, fewer records, designs built", sub.n_t == d0.n_t and sub.n == int(keep.sum()) and Q.design_for(sub, "D3").m == d0.n_cell + 2)
-    # 5. observed response refused before the appendix freeze
+    # 5. A2: a numerical failure is distinct from a different result.
+    confirmed = {label: dict(optimum_confirmed=True, loglik=-100.0) for label in ("D1", "D3")}
+    penalties = {"N_CR": -2., "N_regions": -1., "N_records": -0.2}
+    ok("A2: unconfirmed or non-finite estimates have a non-conclusive verdict",
+       all(a2_reading(dict(confirmed, **{c: dict(optimum_confirmed=False, loglik=-100.0)}),
+                      penalties, 3.0) == "confronto non conclusivo" for c in confirmed)
+       and a2_reading(dict(confirmed, D3=dict(optimum_confirmed=True, loglik=float("nan"))),
+                      penalties, 3.0) == "confronto non conclusivo"
+       and a2_reading(confirmed, penalties, float("nan")) == "confronto non conclusivo"
+       and a2_reading(confirmed, penalties, 3.0) == "stesso esito"
+       and a2_reading(confirmed, penalties, -3.0) == "esito diverso (riportare la differenza)")
+    # 6. observed response refused before the appendix freeze
     try:
         observed_y(str(ROOT / "reviews/BQ_D_OBSERVED_MANIFEST_20261202/META.json"), JOBS["A1"])
         refused = False

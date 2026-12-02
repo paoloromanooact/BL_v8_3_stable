@@ -39,7 +39,9 @@ misura osservata, verifica). Questo piano non congela protocolli o autorizza nuo
    notte del 30 novembre dopo la coda BQ); in BQ-D il candidato D6, pavimento della dispersione del tilt in funzione
    del flusso, nato dalla diagnosi dei residui HMI; BQ-D in due fasi (rilevazione, poi forma solo se rilevata).
    Prossimo risultato sul quenching: BQ-D fase 1 su HMI, al via dell'utente.
-
+6. **Stato del vecchio S-ID (2 dicembre, ore 10:54):** i 13 processi del pilota del 27 novembre,
+   precedentemente sospesi, non risultano più presenti. Non è accertato come né quando siano terminati.
+   Le tre catene già salvate sono presenti e leggibili in `reviews/BQ_SIZING_PILOT_20261127/CHAINS/`.
 
 ### Finestra di calcolo condivisa da Codex e Claude
 
