@@ -164,3 +164,29 @@ atteso dell'errore standard di β_ℓ è quindi di circa 1,18 × √(2485/1944) 
 osservato. L'aumento dell'incertezza in A2b è **compatibile con la perdita di leva sul flusso**. Il calo della stima
 puntuale (da +9,48 a +6,95) sta dentro questa incertezza. Il contributo della definizione delle patch SHARP resta da
 chiarire: A2b non lo separa da un effetto concentrato nelle regioni grandi.
+
+## Aggiunta (2 dicembre, ~16:00): §5 di BQ-D, conteggio parziale già decisivo per G_floor
+
+Repliche registrate salvate finora (finestra di pranzo di Codex; ricontate da Claude con la ricomputazione congelata
+`bq_d_synth.recomputed`, tutte accettate): G_none 18, G_a 18, G_floor 17, G_l 18, G_l_small 17. Le 12 mancanti
+riprendono nella notte 3→4 dicembre.
+
+| Generatore | Flusso rilevato | Non conclusivi | Eventi (soglia ≤ 3 su 20 per i nulli) |
+|---|---:|---:|---:|
+| G_none | 0 | 1 | 1 |
+| G_a | 0 | 1 | 1 |
+| **G_floor** (pavimento di dispersione σ_a = 10°, nessun effetto del flusso sul tilt medio) | **1** (β̂_ℓ = +7,50) | **3** (β̂_ℓ +1,95, +0,83, +1,82) | **4: soglia superata** |
+| G_l (β_ℓ = −5, potenza) | 9 | 1 | — |
+| G_l_small (β_ℓ = −2,5, potenza) | 1 | 0 | — |
+
+- Gli eventi non possono diminuire con le repliche mancanti: per G_floor la soglia del §5 è **già superata**. Per la
+  regola congelata il confronto osservato D3 contro D1 **non si legge come rilevazione** e la fase 2 non si apre. Il
+  riepilogo registrato e `phase2_decision` lo formalizzeranno dopo la notte 3→4.
+- **Lettura prudente:** una dispersione del tilt che dipende dal flusso, senza effetto vero sul tilt medio, può
+  produrre in L1 gaussiana una dipendenza positiva dal flusso; la rilevazione falsa ha β̂_ℓ = +7,5, dello stesso segno
+  e ordine di grandezza della stima osservata (+9,48). La stima osservata di BQ-D resta un'associazione descrittiva,
+  non una rilevazione.
+- Nel fit osservato D6 aveva σ̂_a al bordo (0) senza guadagno: il dato non mostra un pavimento in L1, ma la verifica
+  sintetica dice che il confronto L1 non è affidabile se un pavimento c'è.
+- A1 (L2 con scala dipendente dal flusso) e A3 (predizione fuori campione in L2) restano informativi e separati da
+  questa regola.
