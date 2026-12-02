@@ -249,7 +249,8 @@ potenza per il flusso e per il pavimento sarà bassa sul solo disegno HMI: le 20
 ## 6bis. Congelamento (passi, nessuno ancora eseguito)
 
 1. Revisione di Codex della bozza e del codice: rev. 1 rivista il 1° dicembre (quattro correzioni bloccanti, chiuse
-   nella rev. 2); rev. 2 da confermare.
+   nella rev. 2); rev. 2 confermata dal giro 9 di Codex (2 dicembre: «preparazione completa, nessun bloccante»).
+   **Via esplicito dell'utente al congelamento e al fit sui dati HMI: 2 dicembre 2026.**
 2. Prove sintetiche del §5: **verifica successiva** (decisione di Codex, 1° dicembre), nella prima notte BQ libera.
 3. Manifest rigenerato con il codice finale (incluso `scripts/bq_d_synth.py`); ricevuta
    `docs/PROTOCOL_BQ_D_HMI_FREEZE.json` (campi sha256, manifest_sha256, inputs_sha256, code_sha256, freeze_commit,
