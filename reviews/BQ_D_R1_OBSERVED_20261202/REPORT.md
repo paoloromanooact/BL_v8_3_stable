@@ -40,8 +40,9 @@ descrittivo. Confronto: −4,47 ± 2,41 in D3 L1, −2,44 [−5,88; +1,06] in BQ
 
 ## Confronto con la letteratura (aggiunto dopo l'esito, aritmetica sui valori pubblicati)
 
-La pendenza per decade di flusso non dipende da un fattore di scala del flusso (per esempio HMI contro MDI/ARISE), quindi
-si confronta direttamente fra strumenti; le unità sono gradi di γ0 (pendenza di Joy per unità di sin λ) per decade.
+La pendenza per decade di flusso è insensibile a un fattore di scala costante del flusso (per esempio HMI contro
+MDI/ARISE). Restano rilevanti le differenze nella misura del flusso, nella selezione delle regioni e nella quantità
+stimata. Unità: gradi di γ0 (pendenza di Joy per unità di sin λ) per decade.
 - **Sreedevi et al. 2024** (AutoTAB, MDI+HMI): crescita lineare in Φ, (3,19 ± 0,75)° per 10²² Mx. Convertita in pendenza
   per decade nei quantili di flusso del nostro campione: +1,9 ± 0,4 (25º, 2,6×10²¹ Mx), **+4,5 ± 1,1 (mediana,
   6,2×10²¹ Mx)**, +11,1 ± 2,6 (75º, 1,5×10²² Mx). La nostra legge è lineare in log Φ: stesso segno, ordine di grandezza
@@ -50,7 +51,8 @@ si confronta direttamente fra strumenti; le unità sono gradi di γ0 (pendenza d
   di una decade (ordine di +6° per decade, con significatività dichiarata di circa 1σ). Stesso segno e ordine di grandezza.
 - **Will et al. 2024** (SHARP): «no statistically significant trend» per tre classi di flusso. Con le loro classi, il
   nostro β̂_ℓ implica un contrasto di +8,32 × 0,675 × sin 16° ≈ +1,5° fra regioni grandi e piccole a 16°; con il metodo
-  per classi sul nostro campione A4 trova +1,34 ± 1,53°: un contrasto di questa ampiezza non è rilevabile con quel metodo.
+  per classi sul nostro campione A4 trova +1,34 ± 1,53°. Gli esiti sono **compatibili**: il contrasto previsto da R1 rientra
+  nell'incertezza del confronto per classi. Il motivo della diversa precisione resta aperto.
 - **Cosa aggiunge R1:** è la stima, fra i lavori letti, che separa flusso e attività emisferica nello stesso modello e la
   cui inferenza è calibrata contro il caso in cui il flusso agisce solo sulla dispersione (G_floor). Il valore è
-  compatibile con Sreedevi e Nogueira e spiega perché il metodo per classi di Will non lo vede.
+  compatibile in segno e ordine di grandezza con Sreedevi e Nogueira, e compatibile con l'esito di Will.
