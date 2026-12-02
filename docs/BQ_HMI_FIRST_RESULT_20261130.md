@@ -198,8 +198,10 @@ riprendono nella notte 3→4 dicembre.
 
 Ricevuta 0c677ea1 (16987ea), corsa 15:00, rapporto completo in `reviews/BQ_D_A4_OBSERVED_20261202/REPORT.md` (3614626).
 - Definizioni di Will, ciclo 24: contrasto di tilt a 16° fra regioni grandi e piccole +1,34 ± 1,53, non distinguibile
-  da zero; il contrasto implicito nel coefficiente BQ-D sugli stessi gruppi è +1,76 ± 0,62.
+  da zero; il contrasto implicito nel coefficiente BQ-D sugli stessi gruppi è +1,76 ± 0,62, compatibile e più preciso
+  sotto il modello BQ-D (record e metodi diversi: la differenza di conclusione non si attribuisce al raggruppamento).
 - Definizioni di Sreedevi: pendenza del rapporto delle medie +0,76 ± 0,97 °/10²² Mx (loro: 3,19 ± 0,75).
-- Passando dal record al meridiano centrale a quello al massimo di USFLUX, β_ℓ diventa negativo (−3,0 ± 4,4, ottimo non
-  confermato): l'associazione positiva dipende dalla scelta del record.
-- Insieme al §5 (G_floor) e ad A2b: l'associazione positiva fra flusso e pendenza di Joy **non è robusta**.
+- Sul record al massimo di USFLUX il fit è inconclusivo: stima puntuale negativa (−3,0 ± 4,4) con ottimo non
+  confermato; il cambio di segno è provvisorio.
+- Insieme al §5 (G_floor) e ad A2b: l'associazione positiva fra flusso e pendenza di Joy **non è robusta**. C3 (ciclo 24)
+  e S5 (cicli 24–25) restano confronti separati; l'emendamento che li allinea è in coda.

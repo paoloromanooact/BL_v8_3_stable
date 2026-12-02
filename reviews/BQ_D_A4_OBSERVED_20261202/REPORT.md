@@ -37,14 +37,15 @@ S2 +1,07 ± 0,84; S2c +1,02 ± 0,84; S3 −0,65 ± 0,97; S4 −0,47 ± 0,98 (S3,
 
 ## Lettura descrittiva
 - Con le definizioni di Will il contrasto sul nostro campione è positivo ma non distinguibile da zero (+1,34 ± 1,53),
-  come riportato da Will. Il contrasto implicito nel coefficiente BQ-D sugli stessi gruppi (+1,76 ± 0,62) ha valore
-  simile e errore minore: la differenza di conclusione è compatibile con la minore precisione del metodo per classi.
+  come riportato da Will. Il contrasto implicito nel coefficiente BQ-D sugli stessi gruppi (+1,76 ± 0,62) è compatibile
+  con esso e più preciso sotto il modello BQ-D. I due confronti usano record e metodi diversi: dai soli errori standard
+  non si può attribuire la differenza di conclusione al raggruppamento per classi.
 - Con le definizioni di Sreedevi la pendenza del rapporto delle medie è minore della loro e non distinguibile da zero.
-- Il passaggio dal record primario (meridiano centrale) a quello di controllo (massimo di USFLUX, fino a 60° dal
-  meridiano) porta β_ℓ a valori negativi, con ottimi non confermati: l'associazione positiva **dipende dalla scelta del
-  record**. Effetti di proiezione lontano dal meridiano non sono separati da questa analisi.
+- **Il fit sul record di controllo** (massimo di USFLUX, fino a 60° dal meridiano) **è inconclusivo**: S3 e S4 danno
+  stime puntuali negative, ma gli ottimi non sono confermati; il cambio di segno resta un esito provvisorio. Effetti di
+  proiezione lontano dal meridiano non sono separati da questa analisi.
 - Nel complesso, l'associazione positiva fra flusso e pendenza di Joy non è robusta: non è una rilevazione per il §5,
-  si riduce senza HARP multi-NOAA e cambia segno con il record di controllo.
+  si riduce senza HARP multi-NOAA, e sul record di controllo il fit è inconclusivo.
 
 ## Rilievi di Codex arrivati dopo la corsa (2 dicembre)
 1. Il controllo della ricevuta accetta `approval`/`not_blind` nulli e `inputs_sha256` vuoto, e non copre tutte le
@@ -52,5 +53,9 @@ S2 +1,07 ± 0,84; S2c +1,02 ± 0,84; S3 −0,65 ± 0,97; S4 −0,47 ± 0,98 (S3,
    lo stato completo dei file è comunque fissato dal commit 16987ea.
 2. `--quick` non è rifiutato con una ricevuta osservativa; questa corsa non l'ha usato (`quick: false`).
 3. S5 usa l'insieme comune sui cicli 24–25, mentre i contrasti C3 di S2–S4 usano le classi di C1 del ciclo 24: la
-   sequenza S0–S5 non è riferita allo stesso insieme e alle stesse classi. Correzione proposta come emendamento non
-   cieco (contrasti S0–S4 ricalcolati aritmeticamente sulle classi di S5), da approvare.
+   sequenza S0–S5 non è riferita allo stesso insieme e alle stesse classi. Emendamento non cieco (contrasti S0–S4
+   ricalcolati sulle classi di S5) **in coda**: non risolverebbe la mancata conferma degli ottimi. Per ora C3 (ciclo 24)
+   e S5 (cicli 24–25) si presentano come **confronti separati**.
+
+Correzioni di formulazione di Codex alla lettura (2 dicembre, dopo la prima versione di questo rapporto): compatibilità
+dei due contrasti senza attribuzione al raggruppamento; fit sul record di controllo inconclusivo.
