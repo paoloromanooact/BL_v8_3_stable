@@ -44,7 +44,9 @@ def main():
     inputs = [ROOT / "results/P1/P1_SBL_CATALOG_BY_HARP.csv", Path(run_p2.SILSO)]
     pd.DataFrame([dict(path=str(p.resolve().relative_to(ROOT.resolve())), sha256=sha(p)) for p in inputs]).to_csv(out / "INPUTS.csv", index=False, lineterminator="\n")
     pd.DataFrame([dict(path=c, sha256=sha(ROOT / c)) for c in CODE]).to_csv(out / "CODE.csv", index=False, lineterminator="\n")
-    pd.DataFrame([dict(j, response="observed") for j in A.JOBS.values()]).to_csv(out / "JOBS_OBSERVED.csv", index=False, lineterminator="\n")
+    keys = sorted(set().union(*[j.keys() for j in A.JOBS.values()]))       # values as text: no "4.0" from mixed rows
+    rows = [{**{k: (str(j[k]) if k in j else "") for k in keys}, "response": "observed"} for j in A.JOBS.values()]
+    pd.DataFrame(rows).to_csv(out / "JOBS_OBSERVED.csv", index=False, lineterminator="\n")
     d = bq_design.design_frame()
     prods = ("INPUTS.csv", "CODE.csv", "JOBS_OBSERVED.csv")
     meta = dict(response_read=False, keys_sha256=bq_design.keys_sha256(d), records=int(len(d)), products_sha256={f: sha(out / f) for f in prods},
