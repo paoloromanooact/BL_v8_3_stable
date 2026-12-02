@@ -205,3 +205,12 @@ Ricevuta 0c677ea1 (16987ea), corsa 15:00, rapporto completo in `reviews/BQ_D_A4_
   confermato; il cambio di segno è provvisorio.
 - Insieme al §5 (G_floor) e ad A2b: l'associazione positiva fra flusso e pendenza di Joy **non è robusta**. C3 (ciclo 24)
   e S5 (cicli 24–25) restano confronti separati; l'emendamento che li allinea è in coda.
+
+## Aggiunta (2 dicembre, 15:30): R1, errori robusti calibrati — dipendenza dal flusso rilevata
+
+Rapporto `reviews/BQ_D_R1_OBSERVED_20261202/REPORT.md`. OLS con errori CR1 raggruppati per emisfero × 10 rotazioni,
+test calibrato prima della ricevuta (G_floor 10/200, G_none 15/200). **β̂_ℓ = +8,32 ± 3,28 gradi per decade di flusso,
+p = 0,015: dipendenza dal flusso rilevata con errori robusti, positiva** (direzione opposta al quenching locale).
+Stabile fra le varianti di raggruppamento (p da 0,012 a 0,025); senza HARP multi-NOAA +7,38 ± 4,37 (p = 0,098).
+Il coefficiente dell'attività nello stesso modello è −5,72 ± 2,59, descrittivo e non calibrato.
+Restano aperti A3 (predizione), R2 (fase di emersione) e il record al massimo di USFLUX (A4).
