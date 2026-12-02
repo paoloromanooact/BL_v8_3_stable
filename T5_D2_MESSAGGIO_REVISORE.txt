@@ -1,0 +1,37 @@
+Ho finito il punto 4: i risultati T5-D2 sono letti e interpretati. Il rapporto è committato in 70ea4bb, nel repo BL_v8_3_stable; non ho fatto push.
+
+COSA È STATO FATTO
+- Ho compilato docs/T5_ORACLE_RESULTS.md con tutti i 46 gruppi, i 38 confronti appaiati e i quantili di z.
+- Ho scritto la lettura secondo l'emendamento A1, poi le conclusioni, gli incidenti e le esposizioni.
+- Prima di leggere ho confrontato ORACLE_SUMMARY con i riconteggi: i valori coincidono.
+- Il log della corsa contiene solo i contatori di avanzamento, quindi nessuna tabella è stata vista prima del controllo.
+- Ho aggiunto una voce a docs/HANDOFF.md e aggiornato la memoria.
+
+RISULTATI NELLO SCENARIO 7 SOTTO NULLA
+
+| Braccio                                | R     | Falsi verdetti              |
+|----------------------------------------|-------|-----------------------------|
+| A0 (procedura M)                       | 0,858 | 3,35 %                      |
+| A1a, A1b (varianza individuale vera)   | 0,857 | ~3,3 %, nessun cambiamento  |
+| A2 (componente temporale vera)         | 0,981 | 1,94 %                      |
+| A3 (entrambe vere)                     | come A2 | come A2                   |
+| A2p (AR(1) lag per lag, scala vera)    | 0,855 | 3,02 %                      |
+
+- Effetto −0,3 (la combinazione fallita in P2f): A0 ha copertura 96,1 % e coda inferiore 2,3 %. Con A2 diventano 97,9 % e 1,2 %. Con gli oracoli la potenza scende dal 52,7 % al 47,2 %.
+- Scenario 10: A0 era già entro le soglie. A2p peggiora rispetto ad A0 (R 0,864); vale il limite dichiarato di kappa a 0,98 nell'approssimazione, contro 1 nel generatore.
+- Controlli 1 e 2: A0, A2 e A3 sono vicini come atteso. Nello scenario 2 c'è un piccolo scarto (A0 3,40 %, A2 2,70 %), entro circa 1–2 errori Monte Carlo; lo riporto senza trattarlo come anomalia.
+- Code: con la varianza vera le code di z sono più leggere del riferimento normale (quantili −2,11 e +2,18 contro ±2,24). L'intervallo risulta quindi conservativo, nel verso opposto al caso «neppure A3».
+
+LETTURA SECONDO A1
+
+Si realizza la prima riga della griglia. L'esito è compatibile con un ruolo principale della componente temporale (modello AR(1) e sua stima) nello scenario a salti, in questi cataloghi. Non indica una causa unica e non è un metodo correttivo. A2p descrive solo questa specifica approssimazione AR(1), non tutte le AR(1). Resta da distinguere se il problema sia la forma AR(1) in sé o la stima dei suoi parametri. T5 resta descrittivo e T3 resta non deciso.
+
+Limite principale: la lettura poggia sugli errori standard di A2 e A3, che il verificatore non ha ricalcolato in modo indipendente. Il limite è dichiarato nel §7.1 del rapporto.
+
+PROSSIMI PASSI
+1. Revisione di fase 2 dell'interpretazione. Si può usare un revisore esterno, come le altre volte.
+2. Punto 5: coerenza finale dei documenti.
+3. Comparatore di riproducibilità di fase 1.
+4. Facoltativo, solo se lo chiedi: ricalcolo indipendente dell'errore standard di A3.
+
+Per il punto 5 consiglio di restare su Opus 5.5. Dimmi tu se procedere con il punto 5 o aspettare prima la revisione esterna.
