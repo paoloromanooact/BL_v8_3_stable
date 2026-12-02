@@ -129,3 +129,28 @@ notte BQ libera dopo SFT (finestra 18:00–09:00).
   code segnalate in L2 restano da trattare con la likelihood robusta.
 - **Ottimi:** tutti confermati (da 5 a 14 partenze).
 - Errori GLS condizionati ai parametri di covarianza stimati; «sensibilità euristica della penalizzazione».
+
+## Aggiunta (2 dicembre, pomeriggio): appendice A, verifiche A1, A2a, A2b
+
+Congelamento locale SHA-256 alle 11:19:58, fit alle 11:21–11:49, eseguiti da Codex dopo il via dell'utente; depositati
+in `reviews/BQ_D_APPENDIX_A_LOCAL_FREEZE_20261202/` (220bda5). Verifiche **non cieche**, progettate dopo aver visto
+la fase 1. Restano preliminari fino al §5.
+
+| Verifica | Record | β_ℓ (gradi per decade di flusso) | Esito secondo la regola dell'appendice |
+|---|---:|---|---|
+| Riferimento: fase 1, L1 gaussiana | 2485 | +9,48 ± 3,34 | D3 favorito con tutte e tre le penalità (margine 0,23) |
+| A1, L2 Student t₄ | 2485 | +5,56, IC 95 % [+0,64; +10,49], P(β_ℓ > 0) = 0,987 | «regge alle code»; P2 segnala persistenza (p 0,0025) e code (p 0,006): **modello non adeguato** |
+| A2a, USFLUX al posto del flusso P1 | 2485 | +9,19 ± 2,85 | «stesso esito» (ΔBIC −4,80 / −4,22 / −2,38) |
+| A2b, senza HARP con più numeri NOAA | 1944 | +6,95 ± 4,55 | «esito diverso»: D1 favorito con tutte e tre le penalità (ΔBIC +3,07 / +3,65 / +5,25) |
+
+- **Lettura prudente:** la stima puntuale di β_ℓ è positiva in tutte le varianti (da +5,6 a +9,5). La rilevazione per
+  selezione di modello non regge però all'esclusione delle 541 righe di HARP con più numeri NOAA: in quel sottocampione
+  il confronto favorisce D1 e β_ℓ ha un'incertezza maggiore (circa 1,5 errori standard dallo zero). Con residui t₄ la stima
+  scende a circa +5,6 e l'intervallo esclude lo zero di poco, sotto un modello che il controllo P2 giudica non adeguato.
+- **Cosa non si può dire:** che l'associazione sia indipendente dalla costruzione delle patch SHARP. Le HARP con più
+  numeri NOAA sono tipicamente grandi e possono unire regioni distinte nei baricentri pesati per il flusso; la
+  differenza fra A2b e il riferimento non distingue fra un effetto fisico concentrato nelle regioni grandi e un effetto
+  della definizione delle patch.
+- **Prossimi passi:** §5 (falsi positivi, notte 3→4 dicembre, timer di Codex); A3 (predizione fuori campione, codice
+  pronto, da congelare con il via dell'utente); confronto descrittivo A4 con Will 2024 e Sreedevi 2024
+  (`docs/BQ_D_A4_LITERATURE_COMPARISON_NOTE.md`).
