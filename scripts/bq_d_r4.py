@@ -73,22 +73,44 @@ def fit_d6(d0, y):
                 beta_a=out.get("beta_a"), beta_a_se=out.get("beta_a_se"), sigma_a=float(math.exp(x[-1])) if x else float("nan"))
 
 
+TOL_NEST = 1e-3
+
+
 def compare(f6, f7, n_pen=N_PEN):
-    dl = f7["loglik"] - f6["loglik"]
+    """D7 nests D6: exactly one more parameter; a D7 maximum below D6 beyond tolerance makes the comparison inconclusive."""
     dk = f7["k"] - f6["k"]
+    if dk != 1:
+        raise ValueError(f"D7 must have exactly one parameter more than D6 (got {dk})")
+    dl = f7["loglik"] - f6["loglik"]
     dbic = {k: -2 * dl + dk * math.log(n) for k, n in n_pen.items()}
+    nested_ok = bool(math.isfinite(dl) and dl >= -TOL_NEST)
     conclusive = (f6["optimum_confirmed"] is True and f7["optimum_confirmed"] is True and math.isfinite(f6["loglik"])
-                  and math.isfinite(f7["loglik"]) and all(math.isfinite(v) for v in dbic.values()))
+                  and math.isfinite(f7["loglik"]) and nested_ok and all(math.isfinite(v) for v in dbic.values()))
     detected = bool(conclusive and all(v < 0 for v in dbic.values()))
-    return dict(delta_bic_D7_vs_D6=dbic, conclusive=bool(conclusive), flux_detected=detected,
+    return dict(delta_bic_D7_vs_D6=dbic, conclusive=bool(conclusive), flux_detected=detected, nested_ok=nested_ok,
                 event=bool(detected or not conclusive))
 
 
+def provenance():
+    return dict(code_sha256={c: R1.sha(c) for c in CODE}, inputs_sha256={i: R1.sha(i) for i in R1.inputs_list()})
+
+
+def check_replicate(r, name, gen, rep, prov):
+    gi = list(Q.GENERATORS).index(gen)
+    if name != f"{gen}_rep{rep:02d}.json" or r.get("gen") != gen or r.get("rep") != rep or r.get("seed") != SEED_R4 + 100 * gi + rep:
+        raise ValueError(f"replicate file {name}: name, generator, replicate or seed differ")
+    if r.get("provenance") != prov:
+        raise ValueError(f"replicate file {name}: produced with different code or inputs")
+
+
 def one(args):
-    """One calibration replicate (gen, rep, out dir); skipped if its file exists (resume)."""
+    """One calibration replicate (gen, rep, out dir). An existing file is reused only if name, generator, replicate,
+    seed and provenance (code and input hashes) match; otherwise the run stops."""
     gen, rep, out = args
     f = Path(out) / f"{gen}_rep{rep:02d}.json"
+    prov = provenance()
     if f.exists():
+        check_replicate(json.loads(f.read_text()), f.name, gen, rep, prov)
         return str(f)
     d0, _, _ = R1.base()
     gi = list(Q.GENERATORS).index(gen)
@@ -98,22 +120,25 @@ def one(args):
     f6, f7 = fit_d6(d0, y), fit_d7(d0, y)
     c = compare(f6, f7)
     tmp = f.with_suffix(".tmp")
-    tmp.write_text(json.dumps(dict(gen=gen, rep=rep, seed=seed, D6=f6, D7=f7, **c, seconds=time.time() - t0), default=float) + "\n")
+    tmp.write_text(json.dumps(dict(gen=gen, rep=rep, seed=seed, provenance=prov, D6=f6, D7=f7, **c, seconds=time.time() - t0), default=float) + "\n")
     tmp.replace(f)
     return str(f)
 
 
-def summarise(out, reps=N_REPS):
-    summ, rows = {}, {}
+def expected_files(reps=N_REPS):
+    return [f"{g}_rep{r:02d}.json" for g in Q.GENERATORS for r in range(reps)]
+
+
+def summarise(out, reps=N_REPS, prov=None):
+    summ = {}
+    present = sorted(p.name for p in Path(out).glob("G_*_rep*.json"))
+    if present != sorted(expected_files(reps)):
+        raise ValueError("calibration files differ from the expected 100 replicate files")
     for gen in Q.GENERATORS:
-        files = sorted(Path(out).glob(f"{gen}_rep*.json"))
-        rs = [json.loads(p.read_text()) for p in files]
-        if sorted(r["rep"] for r in rs) != list(range(reps)):
-            raise ValueError(f"calibration replicates incomplete for {gen}")
-        gi = list(Q.GENERATORS).index(gen)
-        for r in rs:
-            if r["seed"] != SEED_R4 + 100 * gi + r["rep"]:
-                raise ValueError(f"seed mismatch in {gen} rep {r['rep']}")
+        rs = [json.loads((Path(out) / f"{gen}_rep{r:02d}.json").read_text()) for r in range(reps)]
+        for rep, r in enumerate(rs):
+            if prov is not None:
+                check_replicate(r, f"{gen}_rep{rep:02d}.json", gen, rep, prov)
             c = compare(r["D6"], r["D7"])                         # recount from the stored fits
             if c["flux_detected"] != r["flux_detected"] or c["conclusive"] != r["conclusive"]:
                 raise ValueError(f"stored flags contradict the recount in {gen} rep {r['rep']}")
@@ -141,8 +166,9 @@ def verify_receipt(path, expected_sha):
         if not isinstance(r.get(key), dict) or set(r[key]) != names:
             raise ValueError(f"R4 receipt {key} does not list exactly the expected files")
     cal = r.get("calibration_dir")
-    if not (isinstance(cal, str) and isinstance(r.get("calibration_sha256"), dict) and len(r["calibration_sha256"]) == 5 * N_REPS):
-        raise ValueError("R4 receipt must bind every calibration replicate file")
+    want = {f"{cal}/{n}" for n in expected_files()} if isinstance(cal, str) else None
+    if not (want and isinstance(r.get("calibration_sha256"), dict) and set(r["calibration_sha256"]) == want):
+        raise ValueError("R4 receipt must bind exactly the 100 replicate files of calibration_dir")
     for name, h in {PROTOCOL: r.get("protocol_sha256"), **r["code_sha256"], **r["inputs_sha256"], **r["calibration_sha256"]}.items():
         if not isinstance(h, str) or R1.sha(name) != h:
             raise ValueError(f"R4 snapshot does not match: {name}")
@@ -169,8 +195,15 @@ def selftest():
     c = compare(dict(loglik=-100.0, k=10, optimum_confirmed=True), dict(loglik=-90.0, k=11, optimum_confirmed=True))
     c2 = compare(dict(loglik=-100.0, k=10, optimum_confirmed=True), dict(loglik=-99.0, k=11, optimum_confirmed=True))
     c3 = compare(dict(loglik=-100.0, k=10, optimum_confirmed=False), dict(loglik=-90.0, k=11, optimum_confirmed=True))
-    ok("comparison rule: large gain detected; small gain not; unconfirmed optimum = inconclusive event",
-       c["flux_detected"] and not c2["flux_detected"] and c2["conclusive"] and not c3["conclusive"] and c3["event"])
+    c4 = compare(dict(loglik=-100.0, k=10, optimum_confirmed=True), dict(loglik=-100.5, k=11, optimum_confirmed=True))
+    try:
+        compare(dict(loglik=-100.0, k=10, optimum_confirmed=True), dict(loglik=-90.0, k=12, optimum_confirmed=True))
+        dk_refused = False
+    except ValueError:
+        dk_refused = True
+    ok("comparison rule: large gain detected; small gain not; unconfirmed optimum or D7 below D6 = inconclusive; dk != 1 refused",
+       c["flux_detected"] and not c2["flux_detected"] and c2["conclusive"] and not c3["conclusive"] and c3["event"]
+       and not c4["conclusive"] and not c4["nested_ok"] and dk_refused)
     seeds = {SEED_R4 + 100 * gi + r for gi in range(5) for r in range(N_REPS)}
     ok("R4 seeds: 100 distinct in 36_497_000-36_497_419", len(seeds) == 100 and min(seeds) == 36_497_000 and max(seeds) == 36_497_419)
     tmpd = ROOT / "reviews" / "_r4_selftest_dir"
@@ -179,8 +212,14 @@ def selftest():
         for rep in range(N_REPS):
             fa = dict(loglik=-100.0, k=10, optimum_confirmed=True)
             fb = dict(loglik=-99.0 if gen != "G_l" else -80.0, k=11, optimum_confirmed=not (gen == "G_floor" and rep < 4))
-            (tmpd / f"{gen}_rep{rep:02d}.json").write_text(json.dumps(dict(gen=gen, rep=rep, seed=SEED_R4 + 100 * gi + rep, D6=fa, D7=fb, **compare(fa, fb))))
-    s = summarise(tmpd)
+            (tmpd / f"{gen}_rep{rep:02d}.json").write_text(json.dumps(dict(gen=gen, rep=rep, seed=SEED_R4 + 100 * gi + rep,
+                                                                             provenance=dict(x=1), D6=fa, D7=fb, **compare(fa, fb))))
+    s = summarise(tmpd, prov=dict(x=1))
+    try:
+        summarise(tmpd, prov=dict(x=2))
+        prov_refused = False
+    except ValueError:
+        prov_refused = True
     bad = json.loads((tmpd / "G_none_rep00.json").read_text())
     bad["flux_detected"] = True
     (tmpd / "G_none_rep00.json").write_text(json.dumps(bad))
@@ -192,15 +231,15 @@ def selftest():
     for p in tmpd.glob("*.json"):
         p.unlink()
     tmpd.rmdir()
-    ok("summary: G_floor with 4 inconclusive fails the threshold; power counted; a contradicted flag is refused",
-       not s["calibrated"] and s["by_generator"]["G_floor"]["events"] == 4 and s["by_generator"]["G_l"]["detected"] == 20 and caught)
+    ok("summary: G_floor with 4 inconclusive fails the threshold; power counted; contradicted flag and other provenance refused",
+       not s["calibrated"] and s["by_generator"]["G_floor"]["events"] == 4 and s["by_generator"]["G_l"]["detected"] == 20 and caught and prov_refused)
     tmp = ROOT / "reviews" / "_r4_selftest_receipt.json"
     good = dict(schema=SCHEMA, authorized=True, approval="x", not_blind="x", frozen_at="2026-12-02T10:00:00+01:00", protocol_sha256="0",
                 code_sha256={c_: "0" for c_ in CODE}, inputs_sha256={i: "0" for i in R1.inputs_list()}, calibration_dir="x",
-                calibration_sha256={f"x/{k}": "0" for k in range(100)})
+                calibration_sha256={f"x/{n}": "0" for n in expected_files()})
     refused = []
     for badf in (dict(approval=None), dict(not_blind=""), dict(inputs_sha256={}), dict(authorized="true"),
-                 dict(code_sha256={c_: "0" for c_ in R1.CODE}), dict(calibration_sha256={"x/a": "0"})):
+                 dict(code_sha256={c_: "0" for c_ in R1.CODE}), dict(calibration_sha256={f"x/{k}": "0" for k in range(100)})):
         tmp.write_text(json.dumps(dict(good, **badf)))
         try:
             verify_receipt(tmp, R1.sha(tmp))
@@ -234,7 +273,7 @@ def main():
         with Pool(a.workers) as pool:
             for f in pool.imap_unordered(one, jobs):
                 print(f, flush=True)
-        s = summarise(out)
+        s = summarise(out, prov=provenance())
         (out / "SUMMARY.json").write_text(json.dumps(dict(code_sha256={c: R1.sha(c) for c in CODE}, **s), indent=1) + "\n")
         print(json.dumps({g: s["by_generator"][g]["events"] for g in Q.GENERATORS} | {"calibrated": s["calibrated"]}))
         return 0
@@ -244,7 +283,7 @@ def main():
         sys.exit("refused: observed run needs --receipt and --receipt-sha256")
     try:
         r = verify_receipt(a.receipt, a.receipt_sha256)
-        s = summarise(ROOT / r["calibration_dir"])
+        s = summarise(ROOT / r["calibration_dir"], prov=provenance())
         _TILT_READS.append(1)
         from sharpbl import bq_observed as OBS
         import bq_woodbury_benchmark as W

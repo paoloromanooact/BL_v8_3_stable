@@ -24,7 +24,8 @@ selezione di modelli con il BIC favorisce ancora il termine del flusso nella pen
 - ΔBIC = BIC(D7) − BIC(D6) = −2(ℓ̂_D7 − ℓ̂_D6) + ln n, con le tre penalità di BQ-D: N_CR = 221, N_regioni = 394 (celle
   CR × emisfero), N_record = 2485 (sensibilità euristica della penalizzazione dichiarata).
 - **Rilevazione:** ΔBIC < 0 con tutte e tre le penalità e ottimi di D6 e D7 confermati e finiti.
-- **Non conclusivo:** un ottimo non confermato o non finito.
+- **Non conclusivo:** un ottimo non confermato o non finito, oppure massimo di D7 sotto quello di D6 oltre 10⁻³ (D7 contiene
+  D6). D7 deve avere esattamente un parametro in più di D6.
 - Ottimi al bordo (σ̂_a o altri parametri) dichiarati nel risultato.
 - Si riportano log-verosimiglianze, k, ΔBIC per penalità, β̂_ℓ e β̂_a di D7 con errori GLS condizionati, σ̂_a.
 
@@ -35,7 +36,11 @@ selezione di modelli con il BIC favorisce ancora il termine del flusso nella pen
 - **Soglia del §5:** sotto G_none, G_a e G_floor, rilevazioni false + confronti non conclusivi **≤ 3 su 20**,
   separatamente per ciascuno. Potenza riportata sotto G_l e G_l_small.
 - Se un nullo supera la soglia: il confronto osservato non si legge come rilevazione.
-- Il verdetto si riconta dai file delle repliche al momento della lettura.
+- Il verdetto si riconta dai file delle repliche al momento della lettura. Ogni file registra la provenienza (impronte
+  di codice e input); alla ripresa un file esistente si riusa solo se nome, generatore, replica, seme e provenienza
+  coincidono. La ricevuta lega esattamente i 100 file che il riconteggio legge (revisione di Codex).
+- Una prima calibrazione senza provenienza nei file è stata interrotta dopo 4 repliche e conservata come
+  `reviews/BQ_D_R4_CALIBRATION_20261202_ABORTED_NO_PROVENANCE` (non usata).
 
 ## Ricevuta
 
