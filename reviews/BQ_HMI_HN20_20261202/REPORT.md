@@ -21,3 +21,8 @@ righe full_sample variante 1), catene da 36_445_010, 4 catene, riscaldamento 300
   modello resta «non adeguato» anche con v.
 - Nessun confronto BIC con v (non autorizzato nel manifest e non supportato dal codice BIC; emendamento rinviato su
   indicazione di Codex finché HN20 non avesse dato l'esito).
+
+**Formulazione concordata (Codex, 2 dicembre):** «il quenching non è rilevato in nessuna delle due specificazioni e la
+stima è stabile alla variante HN20». −1,63° è l'estremo inferiore dell'intervallo credibile del contrasto, non un limite
+superiore all'effetto. La capacità di separare in generale attività e variazione temporale di Joy resta una domanda di
+identificabilità; P2 continua a segnalare persistenza e code. Nessun emendamento BIC con HN20.

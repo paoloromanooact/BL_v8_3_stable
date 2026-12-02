@@ -228,3 +228,8 @@ Rapporto `reviews/BQ_HMI_HN20_20261202/REPORT.md`. Diagnostica 9/9. Contrasto de
 percentile: **−0,65° [−1,63; +0,34]** con v, contro −0,64° [−1,55; +0,28] senza: stima invariata, intervallo più largo
 dell'8 %. Il quenching resta non rilevato e la stima non dipende dalla variazione temporale della legge di Joy. Il
 controllo predittivo segnala ancora persistenza e code: la variazione temporale non le spiega.
+
+**Formulazione concordata (Codex, 2 dicembre):** «il quenching non è rilevato in nessuna delle due specificazioni e la
+stima è stabile alla variante HN20». −1,63° è l'estremo inferiore dell'intervallo credibile del contrasto, non un limite
+superiore all'effetto. La capacità di separare in generale attività e variazione temporale di Joy resta una domanda di
+identificabilità; P2 continua a segnalare persistenza e code. Nessun emendamento BIC con HN20.
