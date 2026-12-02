@@ -46,6 +46,18 @@ BQ (P2), letta solo dopo la ricevuta con la funzione di lettura consueta.
 - **Fig. 7 (Joy per classi):** tre classi di uguale numerosità per flusso, γ = γ0·sin|λ| (forzato) per classe,
   errore OLS. Va tenuto distinto dal rapporto delle medie.
 
+## C1bis. Passaggi in sequenza da BQ-D a Will (attribuzione delle differenze)
+
+Suggerimento di Codex (2 dicembre): cambiare un fattore alla volta, nello stesso ordine e con la stessa risposta, e
+riportare la stima della dipendenza dal flusso a ogni passo.
+- **S0:** BQ-D D3 in L1 (riferimento, già noto).
+- **S1, campione:** come S0, senza HARP con più numeri NOAA (coincide con A2b, già noto).
+- **S2, misura per regione:** come S1, un solo record per HARP (USFLUX massimo); stesso modello D3, errori OLS
+  robusti per famiglia al posto della GLS se il modello di covarianza non è stimabile con un record per regione.
+- **S3, raggruppamento:** come S2, ma pendenza di Joy per classi di flusso (C1), senza termine di attività.
+- A ogni passo si riportano stima, errore e numero di regioni; la differenza fra passi successivi è descrittiva e
+  non viene attribuita a una causa oltre al fattore cambiato.
+
 ## C3. Collegamento con BQ-D (solo conversione di unità)
 
 Per confronto si riportano, accanto a C1 e C2, β̂_ℓ di BQ-D e di A1/A2 convertiti nelle unità di ciascun lavoro (gradi
