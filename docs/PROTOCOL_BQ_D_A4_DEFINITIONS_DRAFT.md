@@ -1,6 +1,7 @@
-# BQ-D A4 — confronto di definizioni con Will et al. 2024 e Sreedevi et al. 2024 (BOZZA rev. 2, non congelata)
+# BQ-D A4 — confronto di definizioni con Will et al. 2024 e Sreedevi et al. 2024 (BOZZA rev. 3, non congelata)
 
-2 dicembre 2026, Claude. Rev. 2 dopo la revisione di Codex dello stesso giorno (tre punti: Will, Sreedevi, confronto con
+2 dicembre 2026, Claude. Rev. 3 dopo il secondo giro di Codex (passaggi S2–S5, finestra ±55° di Sreedevi, errori
+dei contrasti). Rev. 2 dopo la revisione di Codex dello stesso giorno (tre punti: Will, Sreedevi, confronto con
 BQ-D) e dopo un controllo dei soli metadati del catalogo P1 (ruoli dei record, distanza dal meridiano, latitudini).
 Analisi **descrittiva**, fuori dal verdetto di BQ-D e dell'appendice A (nota di partenza:
 `docs/BQ_D_A4_LITERATURE_COMPARISON_NOTE.md`). Si congela con una ricevuta propria prima di qualunque fit sui tilt
@@ -29,7 +30,7 @@ definizioni**. Non conferma né smentisce BQ-D.
 
 Ne segue che:
 - il **record di controllo** è l'analogo più vicino della misura di Will («100 % del flusso emerso») e del picco di
-  Sreedevi (cercato entro ±55° dal meridiano; per noi ±60°, dichiarato);
+  Sreedevi (cercato entro ±55° dal meridiano: in C2 si applica la stessa finestra, vedi sotto);
 - la risposta sui record di controllo è γ calcolata come in BQ (P2) sul record di controllo. È una **nuova lettura** di
   tilt, da autorizzare con la ricevuta di A4; le selezioni (`valid_bl`, pixel per polarità, Φ ≥ 10²¹ Mx, ciclo non
   ambiguo, attività finita) si applicano al record usato, come in BQ.
@@ -41,8 +42,13 @@ numero di HARP (suggerimento di Codex).
 - **S0:** BQ-D D3 in L1, record primari (riferimento, noto).
 - **S1, campione:** S0 senza HARP con più numeri NOAA (= A2b, noto).
 - **S2, attività:** S1 con D2 (flusso senza termine di attività), L1 come in BQ-D.
-- **S3, record:** S2 sui record di controllo al posto dei primari.
-- **S4, raggruppamento:** S3 sostituito dalla pendenza di Joy per classi di flusso (C1, caso principale).
+- **S2c, insieme comune:** S2 ristretto alle HARP ammissibili sia come primario sia come controllo (stesse selezioni
+  di BQ applicate a ciascun record, senza HARP con più numeri NOAA); si riporta quante HARP si perdono.
+- **S3, record:** S2c sui record di controllo delle stesse HARP (flusso P1).
+- **S4, misura del flusso:** S3 con ℓ da USFLUX del record di controllo; σ_i resta funzione del flusso P1, come in A2a.
+- **S5, passaggio alla definizione di Will:** sulle stesse HARP, pendenza di Joy per classi di USFLUX con intercetta e
+  minimi quadrati ordinari (C1, cicli 24 e 25 uniti, soglie per ciclo ed emisfero). Cambia insieme forma della legge,
+  metodo di stima e raggruppamento: è dichiarato come un unico passaggio.
 - Le differenze fra passi successivi sono descrittive e si attribuiscono solo al fattore cambiato.
 
 ## C1. Definizioni di Will et al. 2024 (riproduzione parziale)
@@ -65,10 +71,13 @@ numero di HARP (suggerimento di Codex).
 
 - **Misura del flusso:** flusso P1 (`phi_mx`) come approssimazione dichiarata del flusso del bipolo tracciato;
   **sensibilità** con USFLUX. La misura scelta si usa sia per la finestra sia per la media.
-- **Valori per regione:** il **picco** è il record (fra primario e controllo) con la misura scelta più alta. Entrano
+- **Finestra in longitudine:** come Sreedevi (§3), il picco si cerca solo fra i record con |LON_FWT| ≤ 55°; il record
+  di controllo del catalogo (scelto entro ±60°) può cadere fuori (1172 record di controllo del catalogo oltre 55°).
+- **Valori per regione:** il **picco** è il record valido entro ±55° (fra primario e controllo) con la misura scelta più
+  alta. Entrano
   nella media i record con misura ≥ 80 % del picco (il picco sempre; l'altro record se supera la soglia). Flusso,
   γ e sin|λ| della regione sono le **medie** su quei record. Con al più due record per HARP, l'approssimazione della
-  finestra di Sreedevi è grossolana e va dichiarata.
+  finestra di Sreedevi è grossolana e va dichiarata; si conta quante HARP restano con un solo record valido.
 - **Fig. 6 (rapporto delle medie), risultato separato:** in bin di flusso larghi 10²² Mx fino a 7×10²² Mx,
   γ0 = ⟨γ⟩/⟨sin|λ|⟩ con errore dal metodo delta; bin con meno di 10 HARP non usati; fit pesato γ0 = a·Φ + b,
   Φ in unità di 10²² Mx. Termine di confronto: a = (3,19 ± 0,75)°.
@@ -79,11 +88,15 @@ numero di HARP (suggerimento di Codex).
 
 - **Latitudine fissata ora, prima dei fit:** |λ_c| = 16° (mediana dei record primari, arrotondata).
 - **Contrasto di tilt previsto da BQ-D** fra le classi grandi e piccole di C1: Δγ = β̂_ℓ · Δℓ · sin 16°, con Δℓ la
-  differenza fra i log₁₀ delle mediane di flusso delle due classi; errore = errore di β̂_ℓ × Δℓ × sin 16°. Per S0, S1
-  e A1/A2.
-- **Contrasto alla Will:** Δγ = (m_grandi − m_piccole)·16° + (b_grandi − b_piccole), con errore dalle covarianze OLS
-  (classi indipendenti).
-- **Contrasto alla Sreedevi (Fig. 7):** Δγ = (γ0_III − γ0_I)·sin 16° + (c_III − c_I).
+  differenza fra i log₁₀ delle mediane delle due classi **nella stessa misura di flusso e sullo stesso tipo di record
+  del coefficiente** (flusso P1 dei record primari per S0, S1, S2 e A1; USFLUX dei primari per A2a; flusso P1 o USFLUX
+  dei controlli per S3 e S4); errore = errore di β̂_ℓ × Δℓ × sin 16°.
+- **Contrasto alla Will:** Δγ = (m_grandi − m_piccole)·16° + (b_grandi − b_piccole), stimato in un'unica regressione
+  con le classi come interazioni. **Errore per la lettura rispetto a zero: raggruppato per famiglia** (CR1), perché una
+  famiglia di ricorrenza può comparire in più classi; l'errore OLS a classi indipendenti si riporta accanto, dichiarato
+  come tale.
+- **Contrasto alla Sreedevi (Fig. 7):** Δγ = (γ0_III − γ0_I)·sin 16° + (c_III − c_I), con lo stesso errore raggruppato
+  per famiglia e quello OLS accanto.
 - Tutti i contrasti sono in gradi di tilt alla stessa latitudine; il confronto è descrittivo.
 
 ## Lettura fissata ora (descrittiva)
@@ -100,7 +113,8 @@ numero di HARP (suggerimento di Codex).
 1. Classe β: assente, dichiarata. 2. Anti-Hale: solo sensibilità, anti-Joy conservati. 3. Will: USFLUX al massimo
 disponibile, soglie per ciclo ed emisfero, ciclo 24 di riferimento, fit con intercetta. 4. Sreedevi: finestra all'80 %
 del picco e flusso medio, P1 principale e USFLUX di sensibilità, Fig. 7 con intercetta, Fig. 6 separata. 5. Confronto
-con BQ-D tramite il contrasto di tilt a una latitudine fissata prima dei fit.
+con BQ-D tramite il contrasto di tilt a una latitudine fissata prima dei fit. Secondo giro: S2c/S3/S4/S5 separati;
+finestra ±55° per il picco di Sreedevi; Δℓ nella misura del coefficiente; errore dei contrasti raggruppato per famiglia.
 
 ## Da fare prima della ricevuta
 
