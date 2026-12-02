@@ -46,3 +46,23 @@ selezione di modelli con il BIC favorisce ancora il termine del flusso nella pen
 
 Schema `bq-d-r4-local-v1`: campi non vuoti, ora con fuso, impronte di protocollo, codice con dipendenze, input e file
 della calibrazione. Costo: calibrazione circa 25 minuti su 4 processi; dato osservato circa 1 minuto.
+
+## Esito della calibrazione (2 dicembre, 17:20; nessun dato osservato letto)
+
+`reviews/BQ_D_R4_CALIBRATION_20261202` (100 repliche con provenienza, circa 86 s l'una): **non calibrato.**
+
+| Generatore | Rilevazioni del flusso | Non conclusivi | Eventi (soglia ≤ 3) |
+|---|---:|---:|---:|
+| G_none | 0 | 2 | 2 |
+| G_a | 0 | 2 | 2 |
+| **G_floor** | **0** | **9** | **9** |
+| G_l (potenza) | 7 | 3 | — |
+| G_l_small (potenza) | 3 | 3 | — |
+
+- Con il pavimento modellato in entrambi i modelli **non ci sono false rilevazioni** sotto nessun nullo, G_floor compreso.
+- Il superamento della soglia viene dai **confronti non conclusivi**: con il pavimento l'ottimo di D6 e/o D7 non è
+  confermato dalle 20 partenze in 9 repliche su 20 sotto G_floor (problema numerico dell'ottimizzazione, non falsi positivi).
+- Per la regola fissata, il confronto osservato non si leggerebbe come rilevazione: R4 non viene eseguito sui dati.
+- Possibile emendamento tecnico (più partenze per confermare gli ottimi, nuova calibrazione con semi nuovi, circa 1,5 ore
+  su 4 processi): rinviato, perché la domanda è già coperta da R1 e R2 con inferenza calibrata e la priorità passa alla
+  catena sorgente BL → campo polare.
