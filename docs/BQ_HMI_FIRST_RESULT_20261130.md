@@ -218,6 +218,6 @@ Restano aperti A3 (predizione), R2 (fase di emersione) e il record al massimo di
 ## Aggiunta (2 dicembre, 16:30): R2, il flusso a parità di classe rispetto al massimo di flusso osservato
 
 Rapporto `reviews/BQ_D_R2_OBSERVED_20261202/REPORT.md`. Wild cluster bootstrap calibrato (6/13/8 su 200 nei nulli).
-**β̂_ℓ = +7,90 ± 3,44 a parità di classe rispetto al massimo di flusso osservato (p = 0,025): rilevata, positiva**; il modello di R1 con lo stesso bootstrap dà
-p = 0,012. I coefficienti di fase non sono determinati (errori 6–10 gradi) con il nostro indicatore approssimativo.
-A 16°: flusso ×10 → tilt +2,2 ± 1,0°.
+**β̂_ℓ = +7,90 ± 3,44 (p = 0,025): l'associazione positiva resta rilevabile dopo l'aggiustamento per le classi rispetto al massimo di flusso osservato** (da +8,32 a +7,90; ruolo della fase fisica aperto); il modello di R1 con lo stesso bootstrap dà
+p = 0,012. I coefficienti di fase sono poco precisi. **A 16°, un flusso dieci volte maggiore è associato a un tilt medio maggiore
+di 2,18 ± 0,95°.**

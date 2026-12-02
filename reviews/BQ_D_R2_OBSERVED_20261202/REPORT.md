@@ -9,7 +9,7 @@ Fase dai metadati: 791 HARP in emersione, 124 vicino al massimo (riferimento), 1
 
 | Modello | β̂_ℓ (gradi per decade di flusso) | p bootstrap | p t CR1 | Lettura |
 |---|---|---:|---:|---|
-| D3 + classi di fase | **+7,90 ± 3,44** | **0,025** | 0,027 | **dipendenza dal flusso rilevata a parità di classe rispetto al massimo di flusso osservato (positivo)** |
+| D3 + classi di fase | **+7,90 ± 3,44** | **0,025** | 0,027 | **l'associazione positiva resta rilevabile dopo l'aggiustamento per le classi rispetto al massimo di flusso osservato** |
 
 ## Varianti (descrittive)
 
@@ -22,19 +22,20 @@ Fase dai metadati: 791 HARP in emersione, 124 vicino al massimo (riferimento), 1
 ## Coefficienti di fase (descrittivi)
 
 Differenza della pendenza di Joy rispetto a «vicino al massimo»: in emersione +4,08 ± 7,14; dopo il massimo −3,92 ± 6,15;
-fase continua +2,76 ± 9,82. **Non determinati:** gli errori (6–10 gradi) non permettono di vedere un effetto di fase della
-grandezza riportata da Will 2024 (tilt medio da 3,3 a 6,7° fra il 20 % e il 100 % del flusso emerso). Il nostro indicatore
-di fase è approssimativo (massimo di USFLUX entro ±60°, possibili effetti di proiezione) e la classe di riferimento ha
+fase continua +2,76 ± 9,82. **Poco precisi:** errori di 6–10 gradi; i coefficienti di fase sono poco precisi. (Gli errori riguardano il coefficiente della pendenza di Joy; Will 2024 riporta
+una differenza di tilt medio, e il confronto richiederebbe una latitudine o una distribuzione di latitudini comune.) Il
+nostro indicatore di fase è approssimativo (massimo di USFLUX entro ±60°, possibili effetti di proiezione) e la classe di riferimento ha
 solo 124 HARP. Il coefficiente dell'attività resta −6,01 ± 2,61 (descrittivo, non calibrato).
 
 ## Lettura
 
-- Includere la classe rispetto al massimo di flusso osservato (indicatore approssimato della fase di emersione) **non cambia** la stima del flusso: +7,9 contro +8,3 di R1,
-  stesso errore, rilevata con un'inferenza calibrata anche sotto G_floor.
+- L'associazione resta rilevabile dopo l'aggiustamento per le classi rispetto al massimo di flusso osservato: il
+  coefficiente passa da +8,32 a +7,90 gradi per decade, quindi l'aggiustamento cambia poco la stima. Il ruolo della fase
+  fisica di emersione resta aperto.
 - R1 regge al wild cluster bootstrap (p = 0,012).
 - L'effetto di fase in sé non è misurabile con questi dati e questo indicatore: R2 esclude che la fase **come misurata
   qui** spieghi la dipendenza dal flusso, non che la fase sia irrilevante.
-- In gradi di tilt a 16°: un flusso 10 volte maggiore porta un tilt medio maggiore di +7,90 × sin 16° = +2,18 ± 0,95°.
+- **A 16°, un flusso dieci volte maggiore è associato a un tilt medio maggiore di 2,18 ± 0,95°.**
 
 ## Correzioni dopo la revisione di Codex (arrivata dopo la corsa, 2 dicembre)
 
