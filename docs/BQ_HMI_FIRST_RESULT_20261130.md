@@ -221,3 +221,10 @@ Rapporto `reviews/BQ_D_R2_OBSERVED_20261202/REPORT.md`. Wild cluster bootstrap c
 **β̂_ℓ = +7,90 ± 3,44 (p = 0,025): l'associazione positiva resta rilevabile dopo l'aggiustamento per le classi rispetto al massimo di flusso osservato** (da +8,32 a +7,90; ruolo della fase fisica aperto); il modello di R1 con lo stesso bootstrap dà
 p = 0,012. I coefficienti di fase sono poco precisi. **A 16°, un flusso dieci volte maggiore è associato a un tilt medio maggiore
 di 2,18 ± 0,95°.**
+
+## Aggiunta (2 dicembre, 17:10): BQ-HMI con pendenza di Joy variabile nel tempo (v HN20)
+
+Rapporto `reviews/BQ_HMI_HN20_20261202/REPORT.md`. Diagnostica 9/9. Contrasto dell'attività a 16° fra il 25º e il 75º
+percentile: **−0,65° [−1,63; +0,34]** con v, contro −0,64° [−1,55; +0,28] senza: stima invariata, intervallo più largo
+dell'8 %. Il quenching resta non rilevato e la stima non dipende dalla variazione temporale della legge di Joy. Il
+controllo predittivo segnala ancora persistenza e code: la variazione temporale non le spiega.
