@@ -22,10 +22,10 @@ Fase dai metadati: 791 HARP in emersione, 124 vicino al massimo (riferimento), 1
 ## Coefficienti di fase (descrittivi)
 
 Differenza della pendenza di Joy rispetto a «vicino al massimo»: in emersione +4,08 ± 7,14; dopo il massimo −3,92 ± 6,15;
-fase continua +2,76 ± 9,82. **Poco precisi:** errori di 6–10 gradi; i coefficienti di fase sono poco precisi. (Gli errori riguardano il coefficiente della pendenza di Joy; Will 2024 riporta
-una differenza di tilt medio, e il confronto richiederebbe una latitudine o una distribuzione di latitudini comune.) Il
-nostro indicatore di fase è approssimativo (massimo di USFLUX entro ±60°, possibili effetti di proiezione) e la classe di riferimento ha
-solo 124 HARP. Il coefficiente dell'attività resta −6,01 ± 2,61 (descrittivo, non calibrato).
+fase continua +2,76 ± 9,82. **I coefficienti di fase sono poco precisi** (errori di 6–10 gradi sulla pendenza di Joy).
+Will 2024 riporta una differenza di tilt medio: il confronto richiederebbe una latitudine o una distribuzione di
+latitudini comune. Il nostro indicatore di fase è approssimativo (massimo di USFLUX entro ±60°, possibili effetti di
+proiezione) e la classe di riferimento ha solo 124 HARP. Il coefficiente dell'attività resta −6,01 ± 2,61 (descrittivo, non calibrato).
 
 ## Lettura
 
