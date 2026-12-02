@@ -1,4 +1,4 @@
-# BQ-D R2 — dipendenza dal flusso a parità di fase di emersione: esito (2 dicembre 2026)
+# BQ-D R2 — dipendenza dal flusso a parità di classe rispetto al massimo di flusso osservato: esito (2 dicembre 2026)
 
 Ricevuta `reviews/BQ_D_R2_FREEZE_20261202/RECEIPT.json` (SHA-256 09d955cc…, commit 0cc1f94, via dell'utente «via per R2»),
 corsa 16:26:49–16:26:53. Inferenza: wild cluster bootstrap ristretto (999 repliche, gruppi emisfero × 10 rotazioni),
@@ -9,7 +9,7 @@ Fase dai metadati: 791 HARP in emersione, 124 vicino al massimo (riferimento), 1
 
 | Modello | β̂_ℓ (gradi per decade di flusso) | p bootstrap | p t CR1 | Lettura |
 |---|---|---:|---:|---|
-| D3 + classi di fase | **+7,90 ± 3,44** | **0,025** | 0,027 | **dipendenza dal flusso rilevata a parità di fase (positivo)** |
+| D3 + classi di fase | **+7,90 ± 3,44** | **0,025** | 0,027 | **dipendenza dal flusso rilevata a parità di classe rispetto al massimo di flusso osservato (positivo)** |
 
 ## Varianti (descrittive)
 
@@ -29,9 +29,22 @@ solo 124 HARP. Il coefficiente dell'attività resta −6,01 ± 2,61 (descrittivo
 
 ## Lettura
 
-- Includere la fase di emersione, con il nostro indicatore, **non cambia** la stima del flusso: +7,9 contro +8,3 di R1,
+- Includere la classe rispetto al massimo di flusso osservato (indicatore approssimato della fase di emersione) **non cambia** la stima del flusso: +7,9 contro +8,3 di R1,
   stesso errore, rilevata con un'inferenza calibrata anche sotto G_floor.
 - R1 regge al wild cluster bootstrap (p = 0,012).
 - L'effetto di fase in sé non è misurabile con questi dati e questo indicatore: R2 esclude che la fase **come misurata
   qui** spieghi la dipendenza dal flusso, non che la fase sia irrilevante.
 - In gradi di tilt a 16°: un flusso 10 volte maggiore porta un tilt medio maggiore di +7,90 × sin 16° = +2,18 ± 0,95°.
+
+## Correzioni dopo la revisione di Codex (arrivata dopo la corsa, 2 dicembre)
+
+1. **Formulazione:** la quantità misurata è la classe del record primario rispetto al **massimo di flusso osservato**
+   (entro ±60°); la fase fisica di emersione resta approssimata. Il bootstrap raggruppa per **emisfero × blocco di 10
+   rotazioni**, quindi lascia separati gli emisferi.
+2. **Seme del bootstrap osservato:** `default_rng(36_496_999)` coincide con il seme della risposta sintetica G_floor,
+   replica 199. I due usi sono indipendenti (pesi di Rademacher sul dato osservato contro rumore di una replica
+   sintetica), quindi non c'è dipendenza statistica, ma il seme andava dedicato e registrato. Errore Monte Carlo di
+   p = 0,025 con 999 repliche: √(0,025·0,975/999) ≈ 0,005, quindi un altro seme darebbe p circa fra 0,015 e 0,035 e
+   lo stesso verdetto. Il dato non è stato riletto.
+3. **Riconteggio della calibrazione da p < 0,05:** verificato da Claude sul CSV (tutti i p finiti, flag coincidenti con
+   p < 0,05; rifiuti invariati). Il codice congelato conta i flag; una versione futura conterà direttamente da p.
