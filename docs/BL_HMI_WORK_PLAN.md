@@ -1,8 +1,23 @@
 # Piano di lavoro BL–HMI
 
-**Ultimo aggiornamento:** 1° dicembre 2026, ~09:30 (esiti della notte). Prima: 30 novembre 2026, ~17:00. Primo risultato osservativo BQ-HMI e nuovo ordine dei lavori
+**Ultimo aggiornamento:** 2 dicembre 2026, ~14:45 (appendice A di BQ-D, calendario delle notti). Prima: 1° dicembre 2026, ~09:30 (esiti della notte). Prima: 30 novembre 2026, ~17:00. Primo risultato osservativo BQ-HMI e nuovo ordine dei lavori
 (riquadro qui sotto). Versioni precedenti: 30 novembre ~10:30 (avanzamento della mattina); 30 novembre mattina (esito
 del pilota del weekend); 27 novembre sera (prima versione concordata fra utente, Codex e Claude).
+
+> **Stato al 2 dicembre pomeriggio.**
+> - **BQ-D appendice A (non cieca), congelamento locale di Codex alle 11:19, depositato in 220bda5:**
+>   - A1, L2 t₄: β_ℓ = +5,56, intervallo al 95 % [+0,64; +10,49]; P2 «modello non adeguato» (persistenza, code).
+>   - A2a, USFLUX: stesso esito (+9,19 ± 2,85).
+>   - A2b, senza HARP con più numeri NOAA: D1 favorito (+6,95 ± 4,55); l'aumento dell'incertezza è compatibile con la
+>     perdita di leva sul flusso (metadati); il contributo della definizione delle patch SHARP resta da chiarire.
+> - **§5 di BQ-D** (falsi positivi): notte 3→4 dicembre, timer di Codex. Fase 2 chiusa fino al riconteggio.
+> - **A3** (predizione fuori campione, D1 contro D3 in L2): codice archiviato (c0ec92d); ricevuta dopo la prova di
+>   costo; corsa nella **notte 4→5 dicembre** (approvata dall'utente).
+> - **A4** (confronto di definizioni con Will 2024 e Sreedevi 2024): bozza di protocollo, fit solo dopo congelamento.
+> - **SFT:** sviluppo 10/24 coppie; notte 2→3 armata; comando di verifica sulle 48 coppie archiviato (4d33f6d), da
+>   usare solo dopo le 24 coppie di sviluppo, il rapporto tecnico e il congelamento del registro delle scelte.
+> - **Calendario delle notti:** 2→3 SFT; 3→4 §5; 4→5 A3; poi le 14 coppie SFT rimaste e il blocco 4 G1-M0 di BQ-HMI.
+> - **Sospesi:** articolo; BQ-M.
 
 > **Stato al 30 novembre sera — cosa è cambiato.**
 > - **Ordine di BQ-HMI rovesciato** (decisione dell'utente con Codex): prima i fit sull'intero campione, poi le
