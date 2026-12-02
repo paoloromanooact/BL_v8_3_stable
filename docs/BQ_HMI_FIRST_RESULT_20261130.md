@@ -109,7 +109,8 @@ ampiezza. Rilevazione = tutte e tre le Δ BIC < 0 e β̂ < 0.
 
 Protocollo BQ-D congelato prima della lettura (ricevuta `docs/PROTOCOL_BQ_D_HMI_FREEZE.json`, 99b3eb8). Risultato
 **preliminare** fino alla verifica sintetica registrata del §5 (tasso di rilevazioni false sotto i nulli). La fase 2
-resta chiusa.
+resta chiusa fino al riconteggio del §5 secondo la regola congelata. La verifica sintetica ha la priorità nella prima
+notte BQ libera dopo SFT (finestra 18:00–09:00).
 
 | Confronto (Δ BIC = BIC_a − BIC_b) | N_CR | N_regioni | N_record |
 |---|---|---|---|
@@ -117,12 +118,13 @@ resta chiusa.
 | D2 contro D0 (descrittivo) | −0,79 | −0,22 | +1,63 |
 | D3 contro D2 (descrittivo) | +2,20 | +2,78 | +4,62 |
 
-- **Lettura con la regola congelata:** dipendenza dal flusso **rilevata**, perché D3 è favorito con tutte e tre le
-  penalità. Con la penalità più severa (N_record) il margine è però quasi nullo (−0,23).
-- **Direzione: opposta al quenching locale.** La pendenza di Joy **cresce** con il flusso della regione:
-  β̂_Φ = +9,5 ± 3,3 gradi per decade di flusso (D3).
-- **Attività con il flusso nel modello:** il coefficiente dell'attività diventa β̂_a = −4,5 ± 2,4 (era −2,8 ± 2,3 senza
-  il flusso). Le due variabili sono correlate (0,26) e i loro effetti si compensano in parte.
+- **Lettura (formulazione concordata con Codex):** D3 supera il criterio osservativo predefinito con tutte e tre le
+  penalità considerate. Con la penalità per numero di record, il margine è di soli 0,23 punti. A parità di attività
+  emisferica, la pendenza della legge di Joy stimata aumenta di 9,48 ± 3,34 gradi per decade di flusso, nella
+  direzione opposta al quenching locale. L'esito resta preliminare in attesa della verifica sintetica.
+- **Avviso di fragilità:** il margine alla penalità per numero di record (−0,23) è quasi nullo.
+- **Coefficiente dell'attività:** −4,47 ± 2,41 in D3 e −2,78 ± 2,32 in D1. È la differenza fra due stime condizionate
+  a modelli diversi (attività e flusso hanno correlazione 0,26 nel campione), non una variazione di una stessa quantità.
 - **Pavimento di dispersione (D6):** σ̂_a → 0, al bordo, senza guadagno. Il modello gaussiano L1 non lo sostiene; le
   code segnalate in L2 restano da trattare con la likelihood robusta.
 - **Ottimi:** tutti confermati (da 5 a 14 partenze).
