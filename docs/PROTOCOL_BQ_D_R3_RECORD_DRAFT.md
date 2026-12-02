@@ -22,19 +22,23 @@ distanza dal meridiano (proiezione), o una vera differenza fra i due record?
 
 ## R3b — confronto vicino al meridiano (stesse HARP nei due ruoli)
 
-- **Sottoinsieme:** HARP valide in entrambi i ruoli, senza HARP con più numeri NOAA, con il record di controllo entro
-  |LON_FWT| ≤ 30°, cioè nella stessa fascia di distanza dal meridiano del primario.
-- **Confronto appaiato:** β̂_ℓ (D3, OLS con errori robusti, bootstrap come R2) sui record primari e sui record di controllo
-  delle stesse HARP; differenza con errore da un unico fit impilato con interazioni per ruolo e gruppi CR × emisfero comuni.
-- **Lettura:** se sui record di controllo vicini al meridiano la stima torna positiva e compatibile con il primario, la
-  differenza di A4 si attribuisce alla distanza dal meridiano (descrittivo); se resta negativa, la dipendenza dal flusso
-  dipende dal momento della misura.
+- **Sottoinsieme principale:** HARP valide in entrambi i ruoli, senza HARP con più numeri NOAA, con il record di controllo
+  entro **|LON_FWT| ≤ 40°** (476 HARP appaiate). **Sensibilità fissate ora, prima dei fit:** 30° (262 HARP) e 50° (954).
+  L'aggiustamento continuo per la distanza dal meridiano (termine |LON|·s sui record di controllo, senza sottoinsieme)
+  resta un controllo descrittivo.
+- **Quantità da riportare:** la **differenza fra i coefficienti del flusso** sui due record delle stesse HARP,
+  Δβ_ℓ = β̂_ℓ(controllo) − β̂_ℓ(primario), con un'incertezza che tiene conto dell'appaiamento: un unico fit impilato con
+  le colonne di D3 interagite con il ruolo, e gruppi del bootstrap definiti sui due record insieme (la stessa HARP e lo
+  stesso blocco CR × emisfero del primario nello stesso gruppo), così la correlazione fra i due record della stessa HARP
+  resta dentro il gruppo.
+- **Lettura:** se Δβ_ℓ è compatibile con zero entro 40°, la differenza di A4 è compatibile con un effetto della distanza dal
+  meridiano (descrittivo); se resta negativa oltre l'incertezza, la dipendenza dal flusso dipende dal record usato.
+  Limitare la longitudine riduce il peso della proiezione, ma il confronto include sempre il cambiamento della regione
+  fra i due istanti (dichiarato).
 
 **Numerosità (metadati, 2 dicembre):** delle 1937 HARP comuni, il record di controllo è entro 30° dal meridiano per 262,
 entro 40° per 476, entro 50° per 954 (in 2 HARP controllo e primario coincidono). Con 262 HARP l'errore di β̂_ℓ sarebbe
-circa 2,7 volte quello di R1: R3b a 30° avrebbe poca potenza. **Scelta aperta per la revisione:** soglia principale a 40°
-(o 50°, dove gli effetti di proiezione cominciano a contare), con 30° come sensibilità; in alternativa, sui record di
-controllo, la distanza dal meridiano come covariata della pendenza (β_ℓ e un termine |LON|·s), senza sottoinsieme.
+circa 2,7 volte quello di R1: R3b a 30° avrebbe poca potenza. **Scelta fatta il 2 dicembre:** 40° principale; 30° e 50° sensibilità; aggiustamento continuo descrittivo.
 
 ## Calibrazione
 
