@@ -53,3 +53,21 @@ latitudine), Jha 2024 (campo della regione), Javaraiah 2025 (fra cicli, solo ria
    flusso potrebbe passare in β_ℓ.
 3. **Discussione fisica:** il valore misurato sta fra il tubo di flusso sottile senza convezione e i modelli con convezione,
    ed è sotto l'esponente 1/4.
+
+## Riferimenti aggiunti su indicazione dell'utente (2 dicembre, sera) — da leggere sul testo completo
+
+- **Nogueira, G. A. L., et al. 2026**, «Solar active region scaling laws revisited», *Astronomy & Astrophysics*, 12 giugno
+  2026 (arXiv:2602.13677; già letto per la parte sul tilt, §1.15 di `LITERATURE_FULLTEXT_QUENCHING_20261202.md`). Punto
+  sottolineato dall'utente: la **latitudine è il fattore principale del tilt e il flusso ha un ruolo secondario**. Coerente
+  con i nostri numeri: a 16° il tilt di Joy medio è circa 8°, mentre il flusso ×10 sposta il tilt di +2,2 ± 1,0° (R2).
+  Motivo in più per il controllo predittivo A3.
+- **Wang, R., et al. 2026**, «Prediction of the Solar Polar Fields in 2026: An Unusually Weak Level across the Last Five
+  Solar Cycles», *The Astrophysical Journal*, 24 marzo 2026. Il campo polare è governato dal trasporto verso il polo del
+  flusso delle regioni già emerse su qualche anno; metodo di previsione validato con simulazioni. **Pertinente per il
+  bilancio polare (P) e per BT**: termine di confronto per la nostra stima del contributo delle regioni HMI al campo polare.
+  [NON VERIFICATO sul testo completo]
+- **Chatterjee, S. & Hazra, G. 2026**, «Probing the Large-scale Magnetic Field inside the Sun from Three Decades of
+  Observed Surface Magnetograms», *The Astrophysical Journal Letters*, 20 gennaio 2026; trasporto superficiale e campo
+  polare 1996–2025. **Pertinente per SFT, BT e bilancio polare**: va letto per capire che cosa aggiungiamo (errore
+  osservativo misurato dalla ripetibilità, confronto con persistenza e sola rotazione, verifica su coppie riservate).
+  [NON VERIFICATO sul testo completo]
