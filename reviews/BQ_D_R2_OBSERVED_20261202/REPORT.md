@@ -42,10 +42,9 @@ proiezione) e la classe di riferimento ha solo 124 HARP. Il coefficiente dell'at
 1. **Formulazione:** la quantità misurata è la classe del record primario rispetto al **massimo di flusso osservato**
    (entro ±60°); la fase fisica di emersione resta approssimata. Il bootstrap raggruppa per **emisfero × blocco di 10
    rotazioni**, quindi lascia separati gli emisferi.
-2. **Seme del bootstrap osservato:** `default_rng(36_496_999)` coincide con il seme della risposta sintetica G_floor,
-   replica 199. I due usi sono indipendenti (pesi di Rademacher sul dato osservato contro rumore di una replica
-   sintetica), quindi non c'è dipendenza statistica, ma il seme andava dedicato e registrato. Errore Monte Carlo di
-   p = 0,025 con 999 repliche: √(0,025·0,975/999) ≈ 0,005, quindi un altro seme darebbe p circa fra 0,015 e 0,035 e
-   lo stesso verdetto. Il dato non è stato riletto.
-3. **Riconteggio della calibrazione da p < 0,05:** verificato da Claude sul CSV (tutti i p finiti, flag coincidenti con
+2. **Riuso del seme (documentato):** il bootstrap osservato usa `default_rng(36_496_999)`, lo stesso seme della risposta
+   sintetica G_floor, replica 199. Il seme andava dedicato e registrato.
+3. **Errore Monte Carlo del p-value (separato dal punto 2):** p stimato 0,025 con 999 repliche bootstrap; errore Monte
+   Carlo √(0,025·0,975/999) ≈ 0,005. Il dato non è stato riletto.
+4. **Riconteggio della calibrazione da p < 0,05:** verificato da Claude sul CSV (tutti i p finiti, flag coincidenti con
    p < 0,05; rifiuti invariati). Il codice congelato conta i flag; una versione futura conterà direttamente da p.
