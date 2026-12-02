@@ -352,7 +352,14 @@ def main_cli(argv=None):
         if not (v and (v / "META.json").exists() and json.loads((v / "META.json").read_text()).get("set") == "verification"):
             sys.exit("refused: the development set is summarised only as an appendix after the verification summary exists")
     run = Path(a.run)
-    M, C, S = pd.read_csv(run / "MAIN.csv"), pd.read_csv(run / "CONVERGENCE.csv"), pd.read_csv(a.sample)
+    M, S = pd.read_csv(run / "MAIN.csv"), pd.read_csv(a.sample)
+    try:
+        C = pd.read_csv(run / "CONVERGENCE.csv")
+    except pd.errors.EmptyDataError:
+        if a.set != "verification":
+            raise
+        # The protocol calls for the grid-refinement test on development pairs.
+        C = pd.DataFrame()
     T, meta = summarise(M, S, C, set_name=a.set, repeatability=a.repeatability)
     inputs = {"MAIN.csv": run / "MAIN.csv", "CONVERGENCE.csv": run / "CONVERGENCE.csv", "SAMPLE.csv": Path(a.sample)}
     meta = write(a.out, T, meta, inputs)

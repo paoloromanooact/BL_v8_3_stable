@@ -185,7 +185,14 @@ def recount(summary_dir, run_dir, sample=SAMPLE, root=ROOT):
     sd = Path(summary_dir)
     meta = json.loads((sd / "META.json").read_text())
     T = {n: pd.read_csv(sd / f"{n}.csv") for n in ("SUMMARY", "MISSING", "SIGNS", "ASSOCIATION", "WARNINGS")}
-    pr = recount_tables(T, pd.read_csv(Path(run_dir) / "MAIN.csv"), pd.read_csv(sample), pd.read_csv(Path(run_dir) / "CONVERGENCE.csv"),
+    run_dir = Path(run_dir)
+    try:
+        convergence = pd.read_csv(run_dir / "CONVERGENCE.csv")
+    except pd.errors.EmptyDataError:
+        if meta["set"] != "verification":
+            raise
+        convergence = pd.DataFrame()
+    pr = recount_tables(T, pd.read_csv(run_dir / "MAIN.csv"), pd.read_csv(sample), convergence,
                         set_name=meta["set"], root=root)
     for f, h in meta["products_sha256"].items():
         if hashlib.sha256((sd / f).read_bytes()).hexdigest() != h:
