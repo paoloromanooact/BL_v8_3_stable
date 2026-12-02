@@ -214,3 +214,10 @@ p = 0,015: dipendenza dal flusso rilevata con errori robusti, positiva** (direzi
 Stabile fra le varianti di raggruppamento (p da 0,012 a 0,025); senza HARP multi-NOAA +7,38 ± 4,37 (p = 0,098).
 Il coefficiente dell'attività nello stesso modello è −5,72 ± 2,59, descrittivo e non calibrato.
 Restano aperti A3 (predizione), R2 (fase di emersione) e il record al massimo di USFLUX (A4).
+
+## Aggiunta (2 dicembre, 16:30): R2, il flusso a parità di fase di emersione
+
+Rapporto `reviews/BQ_D_R2_OBSERVED_20261202/REPORT.md`. Wild cluster bootstrap calibrato (6/13/8 su 200 nei nulli).
+**β̂_ℓ = +7,90 ± 3,44 a parità di fase (p = 0,025): rilevata, positiva**; il modello di R1 con lo stesso bootstrap dà
+p = 0,012. I coefficienti di fase non sono determinati (errori 6–10 gradi) con il nostro indicatore approssimativo.
+A 16°: flusso ×10 → tilt +2,2 ± 1,0°.
