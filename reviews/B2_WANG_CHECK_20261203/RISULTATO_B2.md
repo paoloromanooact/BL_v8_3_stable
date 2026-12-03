@@ -17,8 +17,32 @@ Stesso prodotto e stessa media di Wang 2026 (eq. 4). Nessun fit.
   - il Sud sale a +1,8–1,9 G.
   Da verificare contro la curva di Wang, letta dalla figura, prima di concludere.
 
-**Limiti:**
+**Limiti** (aggiornati la sera del 3/12; vedi `CORREZIONI_B2.md` e `CONTROLLI_POSTERIORI_B2.md`):
 1. È una sola previsione puntuale per emisfero: non dice nulla sull'abilità del metodo in generale.
-2. La versione v2 su arXiv è del 31/3/2026, dopo il mese bersaglio. La v1 (dicembre 2025) non è stata verificata localmente: va controllato che contenga lo stesso −0,72.
-3. A marzo il polo Nord è il meno visibile dalla Terra (B0 ≈ −7°). Il riempimento polare delle mappe polfil pesa di più al Nord, ma entra sia nell'osservato sia nella condizione iniziale di Wang.
-4. Il valore iniziale di Wang (circa −1,7 G a CR 2303) è letto da una figura. Su CR 2303 da sola misuriamo −1,32 G, mentre CR 2297–2302 danno da −1,8 a −2,1 G. Va chiarito se Wang usa una media mobile.
+2. ~~v1 non verificata~~ **Superato.** La v1 (19/12/2025) contiene già −0,72 ± 0,21 e +1,96 ± 0,21 G per marzo 2026 (Tab. 1, p. 6): la previsione precede il mese bersaglio di circa tre mesi. La v2 è del **28/3/2026**, non del 31/3 (errore corretto in C1).
+3. Riempimento polare: controllato a posteriori (sotto). Nella fascia 60–75° le mappe non riempite hanno pixel finiti ovunque (f_obs = 1) e l'esito non cambia.
+4. Il valore iniziale di Wang (circa −1,7 G a CR 2303) è letto da una figura. Su CR 2303 da sola misuriamo −1,32 G, mentre CR 2297–2302 danno da −1,8 a −2,1 G. Resta da chiarire se Wang usa una media mobile. La sensibilità della persistenza è sotto.
+
+## Controlli a posteriori (sera del 3/12; dichiarati in `CONTROLLI_POSTERIORI_B2.md` prima del calcolo)
+Codice: `b2_posterior_checks.py`. Prodotti: `B2_POSTERIOR_CHECKS.json`, `B2_POSTERIOR_CHECKS_BY_CR.csv` (CR 2302–2310, fasce 60–75° e 60–70°), `B2_POSTERIOR_COPY_CHECK.csv` e `B2_POSTERIOR_INPUTS.csv` (SHA-256, DATE, N/S_EXTRAP di ogni mappa).
+Le mappe non riempite e le polfil dell'archivio statico JSOC sono in `/storage/shared/gianluca/HMI_synoptic_Mr_unfilled/` (fuori dal repository).
+L'esito principale resta quello preregistrato.
+
+| CR 2308, fascia 60–75° (G) | Nord | Sud |
+|---|---|---|
+| polfil locale (esito principale) | −0,65 (z +0,34) | +1,70 (z −1,23) |
+| Mr non riempita, pixel osservati | −0,66 (z +0,31) | +1,75 (z −1,00) |
+| polfil dell'archivio statico JSOC | −0,65 | +1,65 |
+
+| Errore della persistenza (G) | Nord | Sud |
+|---|---|---|
+| CR 2303 locale (principale) | 0,68 | 0,07 |
+| CR 2303 JSOC del 2025-11-08 (plausibilmente quella disponibile a Wang) | 0,68 | 0,04 |
+| media CR 2302–2304 (include CR 2304, posteriore all'inizializzazione) | 0,86 | 0,13 |
+| *errore della previsione, per confronto* | *0,07* | *0,26* |
+
+- **Riempimento polare.** Fino a 75° le mappe non riempite hanno dati osservati in tutti i pixel. La correzione polfil cambia solo leggermente i pixel tra 62° e 75°: al massimo 0,11 G sui valori mensili di questa finestra, 0,05 G al Sud a CR 2308. Non cambia il confronto.
+- **Versioni.** Per il Nord la polfil locale coincide con quella dell'archivio statico JSOC da CR 2303 in poi; CR 2302 differisce di 0,14 G. Per il Sud le due versioni differiscono di 0,03–0,05 G fino a CR 2308: la polfil locale ha S_EXTRAP = 0, quella JSOC S_EXTRAP = 1. Le differenze sono piccole rispetto a σ = 0,21 G.
+- **Persistenza.** Con qualunque variante, al Nord la previsione batte la persistenza di un fattore 10–12. Al Sud la persistenza resta più vicina.
+- **Fascia 60–70°** (descrittiva, non confrontabile con Wang): Nord −0,36 G, Sud +1,53 G a CR 2308.
+- **Lettura.** È una verifica a posteriori di una previsione pubblicata prima di marzo. Favorisce Wang al Nord e la persistenza al Sud, ed è robusta rispetto al riempimento polare, alla versione delle mappe e alla definizione di persistenza. Resta un solo punto per emisfero.
