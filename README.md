@@ -1,144 +1,365 @@
-# SHARP BL — v8.3
+# SHARP BL — sorgente Babcock–Leighton e quenching del tilt con HMI
 
-> **Punti fissi correnti: due pilastri, solo HMI.** (1) sorgente BL regione per regione: P1, verifica
-> mappa–bipolo, osservazioni successive e ripetibilita C, poi BT con errore esplicito. (2) quenching:
-> BQ-HMI e successiva BQ-D con termini/forme fissati prima dei nuovi fit. **BQ-M rinviato; nests sospesi.**
-> L'eventuale sintesi P e un'estensione del pilastro BL. [Regole correnti e assegnazioni](docs/BL_WORK_PLAN.md).
-> Questo riquadro prevale sui riepiloghi storici sottostanti; i controlli osservativi pianificati non sono gia conclusi.
+**Ultimo aggiornamento:** 3 dicembre 2026 (rivisto da Codex; un secondo giro di revisione è in corso). Branch `v8.4-python-gianluca` (porting Python di Gianluca Santagati della
+pipeline SHARP BL v8.3 di Paolo Romano). Questo README spiega **che cosa abbiamo fatto, che cosa abbiamo ottenuto, come
+si confronta con la letteratura e che cosa si può migliorare**. La parte tecnica (installazione, avvio della pipeline,
+parametri) è in [docs/README_TECNICO.md](docs/README_TECNICO.md). Considerazioni e decisioni recenti dell'utente:
+[docs/RISULTATI_E_CONSIDERAZIONI.md](docs/RISULTATI_E_CONSIDERAZIONI.md). Piano operativo:
+[docs/BL_HMI_WORK_PLAN.md](docs/BL_HMI_WORK_PLAN.md); piano generale: [docs/BL_WORK_PLAN.md](docs/BL_WORK_PLAN.md);
+storia dettagliata: [docs/HANDOFF.md](docs/HANDOFF.md).
 
+**Come leggere i numeri.** Ogni risultato ha un'etichetta: *validato* (supera una validazione pre-registrata su
+simulazioni), *descrittivo* (stima con intervallo nominale, senza verdetto), *non rilevato*, *superato* (sostituito da
+un'analisi successiva). Un intervallo che contiene lo zero non è un limite all'effetto. Le fonti sono indicate con il
+file e il commit; i numeri sono quelli delle fonti (virgola decimale come nei documenti).
 
-> **Obiettivi approvati il 25 novembre 2026 (utente, Paolo Romano, Alessandro Bonanno):** la sorgente BL misurata nelle
-> regioni, con il suo quenching, costruisce il campo polare osservato, ed entro quale errore? (1) sorgente BL;
-> (2) quenching e sue dipendenze (BQ, BQ-D); (3) sintesi P, sorgente → campo polare. **Fase attuale: solo HMI.**
-> **Priorita comuni Codex–Claude:** [piano di lavoro](docs/BL_WORK_PLAN.md).
-> **Attuale:** BQ-HMI prima; BQ-M successivo. Ripetibilita C attiva; SFT prosegue come base di BT.
-> **Sorgente BL:** mappa HMI contro bipolo nello stesso SFT, poi confronto con osservazioni successive separate dallo sviluppo.
-> **Nests HMI:** pianificati ma sospesi per ora; inventario e note Finley gia conservati.
-> **Quenching e sue dipendenze (BQ-D):** dopo BQ-HMI, confronto bayesiano fra poche dipendenze fissate prima:
-> attività globale, forza del ciclo, flusso della regione, latitudine e fase, attività locale. Forme lineare,
-> saturante 1/(1+(X/X_q)²), esponenziale e altre fissate prima del congelamento. Piano §3ter.
-> **Voce futura P, dopo BQ/BT:** dalla sorgente BL delle regioni al campo polare. La domanda: le regioni misurate
-> costruiscono il campo polare osservato, ciclo per ciclo ed emisfero per emisfero, ed entro quale errore? Serve un
-> protocollo proprio; la serie polare del progetto MWO separato entra solo come dato esterno. Piano §4bis;
-> [nota bibliografica](docs/LITERATURE_BL_SOURCE_TO_POLAR_FIELD_20261125.md).
-> Stato delle altre linee e prossimi passi: [HANDOFF](docs/HANDOFF.md).
+---
 
-> Branch `v8.4-python-gianluca`: porting in Python con correzioni e serie
-> per tutta l'era HMI. Vedi [README_V84.md](README_V84.md).
+## 1. Domanda scientifica e organizzazione
 
-Pipeline Python + IDL/SolarSoft per calcolare un proxy della sorgente
-Babcock–Leighton (BL) dalle mappe SHARP CEA `hmi.sharp_cea_720s`.
-Scarica `Br` e `bitmap` da JSOC, produce un CSV per istante/giorno e genera
-immagini diagnostiche dei casi segnalati.
+**Domanda generale** (obiettivi approvati il 25 novembre 2026 da utente, Paolo Romano e Alessandro Bonanno): quanta
+parte del campo polare osservato si spiega con la sorgente Babcock–Leighton (BL) misurata nelle regioni attive, con il
+suo eventuale quenching, e con quale errore?
 
-## Riprendere il lavoro
+Nel piano i pilastri sono due (sorgente BL; quenching); qui il filone 3 (B1, B2, sintesi P) è separato per chiarezza ma
+appartiene al pilastro della sorgente BL. Tre filoni:
 
-Per una nuova sessione o LLM, leggere [AGENTS.md](AGENTS.md) e il
-[passaggio di consegne](docs/HANDOFF.md), che include un prompt pronto.
+| Filone | Domanda | Stato al 3 dicembre |
+|---|---|---|
+| **1. Tilt e quenching** | L'attività riduce il tilt delle regioni bipolari? Da che cosa dipende il tilt? | BQ-HMI: quenching non rilevato. A3 (predizione D1/D3) in corsa la notte 3→4 dicembre; restano aperte l'adeguatezza di BQ-HMI e la fase 2 di BQ-D. |
+| **2. Sorgente BL e trasporto** | Il bipolo del catalogo rappresenta la mappa? Il trasporto superficiale (SFT) riproduce l'evoluzione osservata? | A metà: pilota mappa–bipolo bloccato da un problema di memoria; sviluppo SFT 19/24 coppie. |
+| **3. Dalla sorgente al campo polare (P)** | Le regioni misurate costruiscono il campo polare osservato, ciclo per ciclo ed emisfero per emisfero? | All'inizio: B2 (verifica della previsione di Wang 2026) fatto; B1 in preparazione. |
 
-## Installazione
+**Fase attuale: solo HMI.** MDI e MWO sono stati esplorati (§6) ma il programma multi-strumento (BQ-M) è rinviato.
 
-Richiede Python 3.10+, Bash, IDL con licenza e SolarSoft configurato.
-Vedi [INSTALL.md](INSTALL.md) per l'ambiente Python e l'avvio SSW.
+**Metodo di lavoro.** Le analisi con protocollo o ricevuta sono pre-registrate: protocollo scritto e congelato (SHA-256 e
+commit) prima di guardare i dati (le analisi successive non cieche sono dichiarate come tali), prove sintetiche prima delle stime, riconteggio indipendente degli output, revisione incrociata fra
+Codex e Claude, via esplicito dell'utente. Le analisi non cieche sono dichiarate.
 
-## Avvio rapido
+---
 
-Dalla radice del repository, con l'ambiente Python attivo:
+## 2. Dati e misura (catalogo P1)
 
-```bash
-export JSOC_EMAIL='you@example.com'  # indirizzo registrato presso JSOC
-bash scripts/run_pipeline.sh 2024-05-08 03:12
-```
+- **Dati:** mappe SHARP CEA di HMI (`hmi.sharp_cea_720s`, `Br` e `bitmap` da JSOC), maggio 2010 → settembre 2026:
+  inventario dei metadati 8296 HARP; il catalogo misura 14195 record (primari e di controllo) di 7133 HARP; circa 5,69 GB
+  di FITS (inventario recente). Usiamo **sia le immagini** (verifica
+  mappa–bipolo, SFT) **sia i numeri del catalogo** che ne derivano.
+- **Pipeline:** porting Python della v8.3 di Paolo Romano (IDL/SolarSoft), con correzioni: WCS completa (CEA obliqua) e
+  grandezze sulla sfera; bitmap ≥ 33 e soglia 100 G; ciclo assegnato dalla latitudine nelle sovrapposizioni 2010–11 e
+  2017–21. Il metodo legacy riproduce esattamente la v8.3 sul caso 2024-05-08.
+- **Grandezze per HARP:** S_BL = hale_sign·Φ·d·cos λ·sin α (Mx cm); contributo al dipolo assiale
+  D = 3/(4πR²) Σ Br sin λ dA (G); D_bal = 3/(4πR²)·Φ̄·(⟨sin λ⟩₊ − ⟨sin λ⟩₋); tilt, flusso, separazione, latitudine.
+- **Record primario:** il più vicino al meridiano centrale (|LON_FWT| minimo entro 30°); record di controllo: USFLUX
+  massimo entro 60°. Il primario è scelto per posizione: non è all'emersione e può coincidere o no con il record di
+  massimo USFLUX osservato (rilevante per §3.5).
+- **Protocolli congelati il 3 novembre:** P1 (3983975), P1b (QUALITY 0x80, 8c363c2), P1c (regola del ciclo, non cieco,
+  23bc8af), P1d, P1e (sostituisce la sola regola delle ricomparse di P1d; ricomparse candidate: 443 HARP in 373 famiglie; 6,2 %
+  segnalati contro 1,2 % con longitudini casuali). Catalogo: `results/P1/P1_SBL_CATALOG_BY_HARP.csv` (120f852). Campione S delle analisi di
+  quenching: **2485 record primari HARP**, 210 CR rappresentate in P2 (in BQ: griglia temporale di 221 CR, 394 celle
+  CR × emisfero).
 
-Gli orari sono **TAI**, come nella query JSOC; non sono orari locali o UTC.
-Per rielaborare dati già presenti:
+### 2.1 Validazione esterna con BARD (P3)
+Protocolli P3 (6ffa258), P3b, P3c (non cieco); risultati `docs/P3_RESULTS_C1.md` (9824ac4).
+- 999 regioni (circa 69 % di BARD-HMI): distanza assiale mediana del tilt 3,4° [3,1; 3,8]; correlazione circolare
+  Fisher–Lee 0,72; polarità leading concorde 97,1 %; separazione Spearman 0,80; |Δλ| 0,21°. BARD-MDI (68): 2,1°.
+- **Rapporti dei flussi nostro/BARD: 1,67 (C1 contemporaneo, 999 abbinamenti), 1,82 (C2 controllo, 962), 0,95 (C2
+  primario, 829).** L'accordo riguarda soprattutto il ciclo 24.
+- **Verdetto:** accordo con BARD su geometria e convenzioni secondo tutti i criteri pre-registrati. **L'ampiezza di
+  S_BL, D e Φ non è validata**; il rapporto non è una calibrazione.
 
-```bash
-bash scripts/run_pipeline.sh 2024-05-08 03:12 --skip-download
-```
+### 2.2 Controlli della misura
+- **HARP dominanti** (piano f805c5a, risultati 36676a9): 120 HARP; i 20 dominanti per gruppo portano 21,5–35,1 % di
+  Σ|S_BL|; valori P1 riprodotti dai FITS entro la precisione macchina; lettura mirata delle 30 schede 25S con seconda
+  lettura esterna: compaiono complessi, **nessun errore macroscopico riconosciuto**.
+- **Concentrazione:** il 10 % delle regioni porta il 62–72 % di Σ|S_BL|.
+- **Morfologia** (21dfe6d, A2 su 24N, 24S, 25N: 90 letture, 30 doppie): accordo 24/30 sulle classi (esattamente alla
+  soglia) e 23/27 sull'indicatore C; studio della categoria S sospeso.
+- **Fattoriale maschera/geometria/ciclo** (esplorativo): domina la maschera (Φ relativo 0,30; tilt 5,6°); 1702 record
+  validi in v8.3 diventano non validi in v8.4.
+- **Sensibilità** (`docs/SENSITIVITY_SUMMARY.md`, descrittiva): le ricomparse candidate sono il 9–12 % dei primari validi ma
+  portano il 23–26 % di Σ|S_BL|; usare il record di controllo al posto del primario moltiplica S_BL netto per 1,19–1,67
+  e Φ per 1,89–2,18 (rapporti dei rispettivi campioni, con selezioni diverse; selezione ed evoluzione confuse).
+- **Riproducibilità fase 1** (piano 0f51e61): 5 CSV delle figure P1 identici byte per byte; le altre 107 tabelle non
+  ancora verificate.
 
-Per un giorno completo (può richiedere molti download):
+**Da migliorare:** calibrazione dell'ampiezza (rapporto 1,67 con BARD; ARISE moltiplica i flussi HMI per 1,36); manifesto
+SHA di tutte le tabelle; lettura mirata delle dominanti negli altri gruppi (24N, 24S, 25N). ARISE usa 1,36 per portare
+flussi e dipoli delle sue sinottiche HMI sulla scala MDI: è un confronto diverso dal nostro rapporto con BARD.
 
-```bash
-bash scripts/run_pipeline.sh 2024-05-08 --full-day
-```
+---
 
-Omettere l'orario seleziona comunque il giorno completo.
-Ogni nuova esecuzione con lo stesso giorno/orario riutilizza i nomi di output
-e sovrascrive CSV e log corrispondenti.
+## 3. Filone 1 — tilt e quenching
 
-## Parametri principali
+Il **quenching del tilt** è l'ipotesi che più attività riduca il tilt medio (la legge di Joy si appiattisce), limitando
+la sorgente BL e quindi il ciclo successivo. Lo abbiamo cercato in tre modi successivi: test frequentisti P2/P2f,
+approfondimenti Q1–Q3, confronto bayesiano BQ-HMI e BQ-D.
 
-| Opzione | Default | Significato |
-| --- | --- | --- |
-| `--threshold` | `100` | Soglia di campo in G per flusso e polarità |
-| `--max-abs-br` | `10000` | Massimo valore assoluto del campo ammesso, in G |
-| `--bmap-min` | `1` | Valore minimo della bitmap ammesso |
-| `--leading-side` | `XMAX` | Lato leading: `XMAX` o `XMIN` |
-| `--all-diagnostics` | disattivata | Genera PNG per tutte le righe |
-| `--no-diagnostics` | disattivata | Disattiva la generazione PNG |
-| `--idl-root` | radice del progetto | Percorso del progetto visto da IDL |
-| `--idl-shell` | `tcsh` | Shell che inizializza SolarSoft |
-| `--idl-command` | `sswidl` | Comando di avvio IDL |
+### 3.1 Test P2 (novembre): T0–T5
+Protocollo `docs/PROTOCOL_P2_QUENCHING.md` (7d97267), bootstrap a blocchi di CR. Intervalli nominali al 95 % per T1, T2,
+T4, T5; al 97,5 % per T3. T0 è una simulazione con la procedura storica non validata; T3 storico è descrittivo. Risultati
+`docs/P2_RESULTS_DESCRIPTIVE.md` (c41fa4c).
 
-Elenco completo: `bash scripts/run_pipeline.sh --help`.
+| Test | Risultato | Etichetta |
+|---|---|---|
+| T0 potenza per iniezione | rilevazioni 0,04 / 0,13 / 0,35 a −0,1 / −0,2 / −0,3·γ0; falsi positivi 0,035 | — |
+| T1 legge di Joy | **γ0 = 24,1° [20,7; 27,6]**; c24N 25,5, c24S 20,3, c25N 29,2, c25S 21,7 | legge di Joy presente |
+| T2 ciclo 25 − ciclo 24 | +3,3° [−4,1; 10,1] | descrittivo |
+| T3 quenching con l'attività | β_T −3,6 [−8,0; 1,3] al 97,5 % | superato da P2f |
+| T4 latitudine contro attività | β_L −0,63 [−1,10; −0,12], segno opposto alla previsione | descrittivo |
+| T5 efficienza della sorgente | β_η −1,5·10⁻²⁶ [−7,5; 4,9]·10⁻²⁶ (circa −0,04 per unità) | descrittivo |
 
-## Calcolo e qualità
+I test P2b–P2e (falsi positivi fino a 31–38/100, poi Monte Carlo AR(1) con falsi positivi 66–93 su 2000) non hanno
+superato la validazione; le diagnostiche A–D hanno individuato il ruolo della componente temporale e della leva
+(`docs/P2_DECISION_DESCRIPTIVE_FALLBACK.md`, ca30159).
 
-Il codice implementa `S_BL = hale_sign * Phi * d * cos(lambda) * sin(alpha)`.
-`Phi` è il flusso unsigned in Mx; `d` è la separazione dei centroidi in cm;
-i centroidi sono pesati con il campo magnetico. Il proxy ha quindi unità Mx cm.
-La classificazione Hale/anti-Hale usa data, emisfero e polarità leading.
-Il tilt ridotto è salvato separatamente dal tilt orientato usato per il seno.
+### 3.2 P2f: T3 validato e applicato ai dati
+- **Validazione** (protocollo 500c56a, 304000 righe, verifica indipendente 23/23): **T3 supera i criteri negli scenari
+  provati** (falsi positivi 1,61–2,97 %, copertura 96,60–98,15 %), ma con **potenza 4,55–11,10 % a −0,2·γ0**. T5 **non
+  validato** (falsi verdetti 3,35 % e copertura 96,10 % a −0,3·η̄ nello scenario con salti di 20 CR).
+- **T3 sui dati HMI** (8ad8e61, `results/P2F/REAL_T3.csv`): **β̂_T = −3,59° per unità di attività (−0,149·γ0),
+  SE 3,12, intervallo [−10,58; +3,41] al 97,5 % nominale: «non deciso», nessun effetto della griglia escluso**. Otto sensibilità tutte negative, tutti gli intervalli
+  contengono zero.
+- **T5** (approfondimenti T5-D1, T5-D2 con oracolo 54/54, potenza, proxy): lettura compatibile con un ruolo principale
+  della componente temporale AR(1); **T5 resta descrittivo**, rinvio operativo (3148a36).
+- **Informazione prospettica** (71c7d17): nessuna estensione dei dati risulta «potenzialmente sufficiente» per T5
+  (massimo 19,2 % di riconoscimento contro l'obiettivo del 50 %).
 
-La pipeline distingue fra risultato numericamente valido (`valid_bl`) e caso
-segnalato per controllo (`suspicious_flag`). Una regione anti-Hale può essere
-numericamente valida. Quando manca una polarità sopra soglia, il proxy è `NaN`.
-La validità numerica non costituisce una verifica fisica della regione.
+### 3.3 Approfondimenti Q1–Q3 (20 novembre)
+Protocollo `docs/PROTOCOL_HMI_FOLLOWUPS.md` (255e658). **La validazione di Q1 e Q2 non è superata**
+(`docs/HMI_FOLLOWUPS_VALIDATION_RESULTS.md`: Q1 4,57 % di falsi verdetti con AR(1) φ = 0,9; Q2 3,25 % con salti a
+gradino); stime **descrittive** (`docs/HMI_FOLLOWUPS_RESULTS.md`, 9dc41ad, riconteggio 19/19):
+- **Q1, Joy ciclo 25 − ciclo 24** (finestra a fase confrontabile, 97,5 % nominale): +3,27° [−6,40; +12,94]; la stima
+  centrale di k₂₅ − k₂₄ è positiva:
+  verso **opposto** a quello atteso dal quenching fra cicli, ma l'intervallo include zero e la riduzione di riferimento
+  (−2,3°).
+- **Q2, latitudine con fase emisferica:** −0,68° [−1,56; +0,20]; il segno centrale resta negativo nella variante di fase
+  emisferica.
+- **Q3, Joy contro flusso della regione:** +9,53° per decade di flusso [−1,36; +20,42], non monotono fra i quintili.
 
-**Uso diretto IDL:** `process_sharp_day` ha attualmente una soglia predefinita
-interna di **1000 G**, mentre il launcher e gli esempi passano esplicitamente
-**100 G**. Specificare sempre `THRESHOLD` per rendere il calcolo riproducibile.
+### 3.4 BQ-HMI: confronto bayesiano (30 novembre – 2 dicembre)
+Modello: γ = k_(c,h)·sin|λ| + componente temporale AR(1) + termine di famiglia + rumore con σ dipendente dal flusso; L1
+gaussiano, L2 con residui t₄; MQ aggiunge β·(A_monthly − 1)·sin|λ| (A = attività emisferica mensile normalizzata). Protocollo congelato 187d5d6; nota
+`docs/BQ_HMI_FIRST_RESULT_20261130.md`.
+- **L1:** ℓ massimizzate −11501,186 (M0, 10 parametri) e −11500,512 (MQ, 11); ΔBIC(MQ − M0) +4,05 / +4,63 / +6,47
+  (sensibilità euristica della penalizzazione) → M0 (senza quenching) favorito con tutte le penalità.
+- **L2: β = −2,44, intervallo al 95 % [−5,88; +1,06], P(β < 0) = 0,92.**
+- **Contrasto dell'attività a 16° (75º meno 25º percentile): −0,65° [−1,63; +0,34]** con la variazione temporale di
+  Joy (HN20), −0,64° [−1,55; +0,28] senza.
+- **Verdetto concordato:** «il quenching non è rilevato in nessuna delle due specificazioni e la stima è stabile alla
+  variante HN20». −1,63° è l'estremo inferiore dell'intervallo credibile, **non un limite superiore all'effetto**.
+- **Potenza** (studio L1, 20 repliche per valore): rilevazioni 1/20 a β = 0, 2/20 a −1, 3/20 a −2,5, 13/20 a −5
+  (IC binomiale 95 % [0,41; 0,85]).
+- **Adeguatezza (P2 predittivo):** «modello non adeguato» per M0 e MQ (persistenza dei residui circa 0,18, p = 0,003; code).
+- Sviluppo numerico SMC (risposte simulate, blocco 8, G1, L2): validazione incrociata a 500 particelle (verifica a 320
+  estrazioni, ESS 120 e 125).
 
-## Output e diagnostica
+### 3.5 BQ-D: da che cosa dipende il tilt (2–3 dicembre)
+Confronto pre-registrato fra dipendenze: D1 (attività emisferica) contro D3 (flusso della regione a parità di attività),
+D6 (pavimento della dispersione). Congelamento 99b3eb8, fase 1 4d45cdb.
+- **Fase 1:** ℓ −11500,512 (D1, 11 parametri) e −11496,489 (D3, 12); ΔBIC(D3 − D1) −2,65 / −2,07 / −0,23 (penalità
+  euristiche); **β̂ = +9,48 ± 3,34 per decade di flusso**.
+- **Controllo sintetico dei falsi positivi (§5):** G_none 0/20, G_a 0/20, ma **G_floor 1 falsa rilevazione + 3 inconclusivi,
+  totale conservativo 4/20 contro un massimo di 3/20: soglia non superata**. Per la regola congelata il confronto osservato **non si legge come rilevazione**; la fase 2
+  resta chiusa e l'esito è un'**associazione descrittiva** (dbde47f). Potenza: G_l 9/20, G_l_small 1/20.
+- **Appendice A** (non cieca, 220bda5): A1 residui t₄ +5,56 [+0,64; +10,49], ma fallisce il controllo predittivo P2; A2a con USFLUX +9,19 ± 2,85; A2b senza HARP
+  con più numeri NOAA +6,95 ± 4,55, D1 favorito. **A4** (definizioni della letteratura, 3614626): contrasto alla Will
+  +1,34 ± 1,53; pendenza alla Sreedevi +0,76 ± 0,97 °/10²² Mx contro il loro 3,19 ± 0,75: **non robusta**.
+- **Analisi R1–R5** (ognuna congelata prima di leggere i tilt, non cieche):
+  - R1, meridiano centrale, errori per cluster: **+8,32 ± 3,28 (p 0,015)**; senza HARP multi-NOAA +7,38 ± 4,37 (p 0,098);
+  - R2, a classe di fase fissata (rispetto al massimo osservato di USFLUX entro ±60°): +7,90 ± 3,44 (p 0,025), cioè circa +2,2 ± 1,0° a 16° per un flusso dieci volte maggiore;
+  - **R3a, record al massimo osservato del flusso: −0,65 ± 4,33, p 0,87** (L1 con 100 partenze −2,98 ± 4,43); R3b
+    appaiato −8,88 ± 10,35: differenza incerta, potenza 13 % per una differenza di 8;
+  - R4: calibrazione non superata, non eseguito;
+  - R5: soglie 3e21 Mx +11,57 ± 4,85 e 5e21 Mx +9,84 ± 4,04; senza HARP misurati dopo il massimo +2,29 ± 4,43 (potenza 29 %);
+    R5c intercette di fase +7,74 ± 3,40 (p 0,034).
+- **A3** (predizione fuori campione D1 contro D3, ricevuta f0f3464c, 189c9fb): **in corsa la notte 3→4 dicembre** (la
+  ricevuta indicava la notte 4→5), da una copia pulita al commit di congelamento: nel repository principale il registro
+  dei semi è stato esteso dopo il congelamento e il controllo d'integrità ha rifiutato 20/20 avvii. Deviazione
+  operativa accettata da Codex, da dichiarare nella nota dei risultati. Regola: 10 coppie valide = completo, 8–9
+  parziale, meno di 8 nessuna classifica; anche un vantaggio di D3 lascia chiusa la fase 2 di BQ-D.
 
-Per l'esempio iniziale:
+**Lettura complessiva del filone 1.**
+1. **Quenching con l'attività: non rilevato** in tutte le analisi (T3, P2f, BQ-HMI, HN20). Le stime centrali sono
+   negative, gli intervalli contengono zero; la potenza con i soli dati HMI è bassa per effetti dell'ordine di 1–2°.
+2. **Il tilt cresce con il flusso al meridiano centrale.** La fase 1 di BQ-D è descrittiva (§5 non superato); R1 e R2,
+   follow-up **non ciechi** con procedure calibrate sui generatori sintetici provati, danno evidenza positiva
+   (p 0,015 e 0,025; senza HARP multi-NOAA p 0,098). Segno **opposto** al quenching locale. Al massimo osservato del
+   flusso la stima è −0,65 ± 4,33 (p 0,87), ma il confronto appaiato è troppo impreciso (potenza 13 %) per stabilire
+   che l'associazione cambi con il momento della misura. Ipotesi da verificare separando evoluzione, proiezione e
+   selezione delle HARP (non un risultato): tilt e flusso crescono insieme durante l'emersione.
+3. Con le definizioni di Sreedevi (A4) non riproduciamo la loro ampiezza.
 
-```text
-output/sharp_bl_20240508_0312.csv
-output/diagnostics_20240508_0312/*.diagnostic.png
-output/diagnostics_20240508_0312/*.diagnostic.png.txt
-logs/run_20240508_0312.log
-logs/run_20240508_0312_idl.log
-logs/run_20240508_0312_idl_batch.pro
-```
+### 3.6 Confronto con la letteratura
+Fonti: `docs/LITERATURE_SYNTHESIS_20261202.md`, `docs/LITERATURE_FULLTEXT_QUENCHING_20261202.md` (23 articoli letti per
+intero), `docs/LITERATURE_UPDATE_TILT_FLUX_20261202.md`.
+- **Quenching fra cicli:** Dasi-Espuig et al. 2010 (MW da −0,95 a −0,79 dopo il corrigendum; KK resta −0,93); Jiao, Jiang
+  & Wang 2021 (T_lin = −0,00107·S_n + 0,61, r −0,85, fra cicli sulla serie MW+DPD); Jiang 2020; più deboli Işık et al. 2018 (r −0,57) e Yeates 2024 (r −0,50).
+  Karak & Miesch 2017: 1–2° di soppressione bastano a limitare la crescita nella loro dinamo 3D (definizione diversa
+  dal nostro contrasto interquartile: nessun confronto quantitativo diretto). Nei
+  lavori letti nessuno fa un test regione per regione, dentro il ciclo, contro l'attività emisferica: è il nostro
+  contributo metodologico.
+- **Joy fra cicli con HMI:** Will et al. 2024 (SHARP, tabella 2): 0,34 ± 0,10 °/° nel ciclo 24 e 0,60 ± 0,15 nel 25
+  parziale (fit lineare con intercetta, regioni di classe β); si confronta solo il verso delle stime centrali. Il nostro Q1 va
+  nello stesso verso (+3,27°, descrittivo).
+- **Tilt contro flusso:** stesso segno centrale del nostro: Sreedevi et al. 2024 (Fig. 6a: +3,19 ± 0,75° per 10²² Mx,
+  pendenza del rapporto delle medie fino a 7×10²² Mx; A4 trova +0,76 ± 0,97 con la definizione corrispondente e una
+  copertura temporale per HARP più rada, compatibile con zero; la scala dei flussi fra cataloghi non è ancora discussa), Nogueira et al. 2026
+  (circa 1σ). Nessuna dipendenza: Stenflo & Kosovichev 2012, Will et al. 2024, Schunker et al. 2020. Calo oltre circa
+  2 kG del campo massimo: Jha et al. 2020, non ritrovato da Qin et al. 2025. Tubo di flusso sottile (Φ^¼): serve un fit
+  esplicito della legge di potenza prima di qualunque confronto quantitativo (Nogueira et al. 2026 giudicano Φ^¼
+  incompatibile nel loro campione). **Il ruolo del momento della misura** (§3.5) è un possibile elemento nuovo
+  per spiegare questo disaccordo.
+- Zeng et al. 2024: numeri non verificati sulla fonte primaria, non usati.
 
-I PNG usano un contrasto Br di ±1500 G: contorno ciano della bitmap,
-contorno arancione dei pixel selezionati per l'analisi, croce gialla del
-centroide positivo, croce ciano del negativo e segmento blu fra i centroidi.
-Il calcolo CSV è separato dalla diagnostica.
+### 3.7 Che cosa si può fare per migliorare (filone 1)
+Approvato dall'utente il 3 dicembre, solo dati HMI:
+1. **Evoluzione nel tempo di tilt e flusso per ogni regione** (tutti i record di ogni HARP), per verificare l'ipotesi
+   dello stadio di emersione.
+2. **Joy ciclo 24 contro ciclo 25 validato:** rifare Q1 dentro il modello BQ (che tratta la persistenza temporale) e
+   validarlo sulle simulazioni, compreso lo scenario AR(1) φ = 0,9 che aveva fatto fallire Q1.
+3. **P1 contro l'attività:** il contributo al dipolo per regione (tilt e separazione insieme), più vicino a ciò che
+   misura Jiao et al. 2021.
 
-## Struttura
+Più avanti: **BQ-M** con MDI (ciclo 23) e cataloghi lunghi (dimensione necessaria da stimare con una proiezione che tratti CR, dipendenza e comparabilità strumentale; obiettivo
+β ≈ −2,5); fase 2 di BQ-HMI (validazione incrociata, L3); emendamenti R4 e A4; identificabilità; ripetizione del blocco
+4 G1-M0.
 
-- `idl/`: routine numeriche, elaborazione e diagnostica.
-- `python/`: downloader JSOC.
-- `scripts/`: launcher, esempi e controlli locali.
-- `test/`: procedure IDL per verifiche manuali.
-- `docs/`: stato del progetto e istruzioni per il repository.
-- `data/`, `output/`, `logs/`: cartelle locali escluse da Git.
+---
 
-## Verifica e stato
+## 4. Filone 2 — sorgente BL e trasporto superficiale
 
-```bash
-bash scripts/check_repo.sh
-```
+- **Inventario SFT/HMI** (`docs/BL_SFT_HMI_INVENTORY.md`, 8b2efcd): 216 sinottiche polfil locali (CR 2097–2312);
+  confronto con codici esistenti (sharps-bmrs, sft-historical, HipFT); scelta di un'implementazione propria.
+- **Nucleo SFT** (`python/sharpbl/sft_core.py`): modello 1D in sin λ a volumi finiti, avvezione ibrida, Crank–Nicolson
+  con passo limitato per la positività, deposito che conserva flusso e primo momento; riquadro locale 2D (`sft_local.py`).
+  Oracoli indipendenti di Codex 20/20; 28/28 prove sintetiche (convergenza massima 6,5·10⁻⁴).
+- **Ripetibilità C** (`docs/SFT_HMI_REPEATABILITY_C_REPORT_20261127.md`, corsa 40e89f6, riconteggio 19/19): 82 coppie di
+  osservazioni a 1–2 ore; scarti centrati delle differenze fra coppie: **ΔD/S_D 0,00876 [0,00714; 0,01024]**; separazione
+  0,1228°; flusso 5,72·10²⁰ Mx; dispersione del tilt 3,13° sulla mappa grezza e 1,26° sui pixel P1. Riferimento empirico
+  descrittivo a 1–2 ore, che incorpora evoluzione e possibili errori correlati.
+- **Pilota mappa–bipolo** (protocollo rev. 4, 3637250; emendamento A1 numerico, N scelto dal preflight fra 400, 800 e 1600): quanto cambia il dipolo assiale
+  futuro se, nello stesso SFT, la mappa osservata è sostituita dal bipolo P1? 72 HARP, trasporto di Yeates 2020 e
+  griglia 2×2 (quattro combinazioni di trasporto). Selftest 24/24, riconteggio 41/41. **Corsa osservata interrotta due
+  volte il 3 dicembre** (18:14 da systemd-oomd; 18:47 per OOM al tetto di 14 GB del gruppo): nessun risultato. Pista di
+  Codex: la gaussiana ad area con passo σ_min/10 genera per alcune HARP (2303, 380, 7511) griglie da 112–187 milioni di
+  celle; da confermare con un passaggio diagnostico isolato prima di qualunque emendamento. Letteratura: replica ed estensione di
+  Yeates 2020 (bipoli +24 % sulla variazione del dipolo) e Luo, Jiang & Wang 2026 (+54–96 %), con il ciclo 25 (più record per
+  HARP: estensione futura, il pilota attuale usa i primari).
+- **Evoluzione osservata** (SFT contro mappe HMI 1–4,5 giorni dopo; protocollo rev. 5, ricevuta ee3c16b): 72 HARP (24
+  di sviluppo, 48 di verifica). **Sviluppo 19/24 coppie**; 31/57 casi mappa/preparazione superano il controllo numerico
+  (fallimenti soprattutto su tilt e separazione), bordo 57/57; picco di memoria 12,7 GB. Verifica sulle 48 coppie solo dopo il rapporto tecnico e il registro delle scelte.
+- **BT** (confronto bayesiano del trasporto): bozza non congelata (`docs/PROTOCOL_BT_HMI_DRAFT.md`).
+- **Efficienza della sorgente:** vedi T5 (§3.2), descrittivo.
 
-Questi controlli verificano sintassi Python/Bash e help del launcher, senza
-scaricare dati o avviare IDL. Le prove scientifiche richiedono IDL/SSW e FITS.
-Vedi [stato del progetto](docs/PROJECT_STATUS.md),
-[cronologia](CHANGELOG.md) e [preparazione Git](docs/REPOSITORY.md).
+**La verifica evolutiva SFT sulle 48 coppie riservate è ancora da eseguire** (C e P1 sono già misure di questo filone). Letteratura (`docs/LITERATURE_FULLTEXT_BL_SOURCE_20261202.md`, 32
+articoli): Yeates 2020: +24 % di sovrastima del dipolo assiale a fine ciclo fra rappresentazioni; Luo, Jiang & Wang 2026: 54,1–96,1 %
+di sovrastima della variazione del dipolo con bipoli simmetrici e, con mappe realistiche, r = 0,98, RMSE 0,195 G ed
+errore 1,6 % sulla variazione del dipolo; per l'evoluzione a pochi giorni c'è il precedente di Baumgartner et al. Il
+contributo proposto è il confronto sul nostro disegno SHARP, con ripetibilità misurata e **propagazione dell'errore
+regione per regione**.
 
-## Licenza
+**Da fare:** diagnosi della memoria del pilota mappa–bipolo; 5 coppie SFT mancanti; rapporto tecnico; verifica sulle 48
+coppie; protocollo BT.
 
-La licenza di distribuzione deve ancora essere scelta dal titolare del codice;
-questo repository non include una licenza open source.
+---
+
+## 5. Filone 3 — dal campo delle regioni al campo polare
+
+### 5.1 B2: verifica della previsione di Wang, Jiang & Luo 2026 (arXiv:2512.17359)
+`reviews/B2_WANG_CHECK_20261203/` (f3669ff, 49ccee9). Definizioni scritte prima del calcolo: media pesata cos(lat) su
+60–75° delle sinottiche HMI polfil, senza fit.
+
+| CR 2308 (marzo 2026) | Previsto (Wang) | Osservato | z | Errore persistenza / previsione |
+|---|---|---|---|---|
+| Nord | −0,72 ± 0,21 G | **−0,65 G** | +0,34 | 0,68 / 0,07 G |
+| Sud | +1,96 ± 0,21 G | **+1,70 G** | −1,23 | 0,07 / 0,26 G |
+
+- La v1 arXiv (19 dicembre 2025) contiene già questi valori: **previsione genuina**. Controlli (mappe non riempite,
+  polfil statiche JSOC, varianti di persistenza): esito invariato.
+- **Lettura:** a CR 2308 errore assoluto al Nord 0,07 G per Wang e 0,68 G per la persistenza da CR 2303; al Sud 0,26 e
+  0,07 G. **Verifica puntuale, un solo punto per emisfero.** I controlli delle versioni e della persistenza sono a
+  posteriori e mantengono lo stesso ordinamento degli errori.
+- **Che cosa aggiungiamo:** verifica indipendente con il controllo delle versioni delle mappe (§5.2); sorgente misurata
+  dalle immagini regione per regione (filone 2); previsioni retrospettive sistematiche (dopo l'SFT); attribuzione B1.
+- **Oltre il punto singolo** (concordato con Codex): (1) traiettoria intera di Wang CR 2303–2317 (valori dagli autori
+  con l'assenso di Paolo; intanto digitalizzazione della Fig. 4a), solo descrittiva; (2) **previsioni retrospettive** con
+  il nostro SFT a 7 e 13 CR, origini ogni 3 CR, errore in gauss per emisfero contro persistenza e sola rotazione
+  differenziale, sviluppo sul ciclo 24 e verifica sul 25, protocollo dopo lo sviluppo SFT; (3) altre previsioni
+  pubblicate come contorno.
+
+### 5.2 Versioni delle mappe sinottiche
+`reviews/MAP_VERSIONS_20261203/`. Le polfil HMI in JSOC sono **rigenerate per circa un anno dopo la rotazione**
+(216 copie HMI, ritardo 5–2774 giorni, mediana 388; blocchi ad aprile e ottobre; 88 copie di CR 2097–2187 prodotte a
+gennaio 2018; solo le ultime quattro copie DRMS locali hanno un ritardo di circa 5–6 giorni); MDI (193 copie, CR
+1938–1940 mancanti) tutte prodotte ad agosto 2018; non esiste un archivio completo delle versioni come emesse. Il riempimento polare usa osservazioni successive:
+**le previsioni retrospettive non possono usare le polfil archiviate** senza fuga di informazione dal futuro. Concordato con Codex:
+mappe Mr non riempite + riempimento polare con soli dati disponibili all'origine (primario), pixel osservati su supporto
+comune (sensibilità), manifest per origine; verificare prima la provenienza delle Mr.
+
+### 5.3 B1 e sintesi P
+- **B1** (bozza; per ora solo il censimento, l'analisi è da fare): attribuire il campo polare Nord debole 2025–26 alle regioni Nord CR 2285–2295 (303 primari, 158 con
+  `valid_bl = 1`), con un fondo dalla sinottica CR 2284 e classi Hale/anti-Hale × Joy/anti-Joy.
+- **P** (voce futura, `docs/BL_WORK_PLAN.md` §4bis): quanto campo polare HMI spiegano P1 e il trasporto; la serie polare
+  del progetto MWO separato entra solo come dato esterno. Limiti dichiarati: misura vicino al meridiano centrale,
+  ampiezza non calibrata, circa un ciclo e mezzo di dati.
+
+---
+
+## 6. Altri strumenti (esplorati, poi rinviati)
+
+### 6.1 MDI (cicli 23–24)
+- Fattibilità SMARP: documentale plausibile (825362 = preventivo aggregato di tre serie, di cui 640289 record SMARP CEA,
+  con possibili doppi conteggi); confronto B sui 20 casi dell'unione dei campioni MDI–HMI: d_γ −0,21°, rapporto dei
+  flussi MDI/HMI 1,26 (a 50 G); **nessun esito autorizza un T3 combinato**.
+- Pilota dei tilt MDI (d789e15): sinottico − MWO d_ax +1,2°, d_γ +0,2° (n 251); sinottico − disco intero d_γ −0,6°
+  [−1,2; −0,2] (n 61). Q4 (precisione prospettica): descrittivo, «marginale» a 50 G. Catalogo MDI completo non avviato.
+
+### 6.2 MWO, catalogo lungo 1974–2012
+- Pilota MWO (75e6098): 211 coppie, polarità leading concorde 95,7 %, d_γ −0,69°: variante utilizzabile.
+- **T3 su MWO** (corsa R4, 823d29e, 5223 record; validazione con falsi positivi 2,31–2,93 %): **β₃ = −4,93, SE 2,35,
+  [−10,21; +0,34] al 97,5 % nominale: descrittivo, nessun verdetto fisico** perché S1 e S2 restano non determinati,
+  anche dopo l'accettazione della validazione sintetica (`docs/T3_MWO_FINAL_RESULTS.md`, e6ac79e; 5942 record totali). Joy per ciclo: ciclo 22 N
+  24,2 / S 26,6; ciclo 23 N 16,5 / S 22,5.
+- Catalogo MWO rilasciato internamente (93f3eb7, verifica 115/115), pacchetto di deposito approvato, **non pubblicato**.
+- Con DPD 1974–2016 la semilarghezza dell'intervallo di T3 sarebbe circa 2,7–3 volte più stretta con dispersione
+  individuale di 15°, circa 2,0–2,4 volte a 25° (proiezione di fattibilità): base per BQ-M.
+
+---
+
+## 7. Altri risultati e indice completo
+
+Indice di figure e tabelle con dati, script e commit: [docs/RESULTS_INDEX.md](docs/RESULTS_INDEX.md). In sintesi, oltre a
+quanto sopra:
+- casi v8.3/v8.4 del maggio 2024 e sensibilità del dipolo istantaneo al bilanciamento ([README_V84.md](README_V84.md));
+- proxy compatto di T5: Pearson 0,990 per record e 0,995 per cella sul disegno osservato, con esiti sintetici D1/D2 e di
+  potenza ([docs/HMI_QUENCHING_SYNTHESIS.md](docs/HMI_QUENCHING_SYNTHESIS.md));
+- fase prospettica A anche per T3: massimo 4,35 % di riconoscimento nelle condizioni del criterio, accanto al 19,2 % di
+  T5 ([docs/PROSPECTIVE_PHASE_A_RESULTS.md](docs/PROSPECTIVE_PHASE_A_RESULTS.md));
+- risultati descrittivi BQ-HMI per ciclo ed emisfero e stato dei blocchi sintetici a 500 particelle
+  ([docs/BQ_HMI_FIRST_RESULT_20261130.md](docs/BQ_HMI_FIRST_RESULT_20261130.md)).
+
+---
+
+## 8. Materiale per articoli
+
+- **Articolo 1 (filone 1, dopo A3):** quenching e dipendenza dal flusso nelle regioni SHARP di HMI. Punti di forza:
+  analisi pre-registrate, potenza dichiarata, quenching non rilevato con intervalli e potenza espliciti, associazione
+  tilt–flusso con segno opposto al quenching locale (al massimo osservato del flusso stima −0,65 ± 4,33, confronto
+  appaiato inconcludente: il ruolo del momento della misura è un'ipotesi da verificare), confronto con le definizioni
+  della letteratura (A4). Da rafforzare con §3.7 punti 1–3. Debolezza: due cicli. Decisione con Paolo Romano e
+  Alessandro Bonanno.
+- **Articolo 2 (più avanti):** mappa contro bipolo, SFT con errore propagato, previsioni retrospettive del campo polare
+  con la verifica di Wang.
+- **Catalogo MWO** (§6.2): pacchetto pronto, pubblicazione da decidere.
+
+---
+
+## 9. Struttura del repository
+
+- `python/sharpbl/`: libreria (catalogo, modelli BQ, SFT); `scripts/`: corse, riconteggi, selftest; `idl/`: pipeline v8.3.
+- `docs/`: protocolli (`PROTOCOL_*.md`), note dei risultati, letteratura, piani; `results/`: prodotti tracciati;
+  `reviews/`: corse osservate, ricevute di congelamento, revisioni di Codex; `literature/`: PDF citati.
+- Riprendere il lavoro: [AGENTS.md](AGENTS.md) e [docs/HANDOFF.md](docs/HANDOFF.md). Guida tecnica:
+  [docs/README_TECNICO.md](docs/README_TECNICO.md).
+
+**Licenza:** da scegliere dal titolare del codice; il repository non include una licenza open source.

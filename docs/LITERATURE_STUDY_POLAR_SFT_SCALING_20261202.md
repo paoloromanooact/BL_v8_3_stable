@@ -78,7 +78,3 @@ I numeri vanno riverificati alla fonte prima di citarli in un testo.
 8. **Joy per le classi di Nogueira** (tagli 2 e 7×10²¹ Mx, convertiti con il fattore 1,36 se applicato), tilt euclideo,
    non-Hale inclusi: replica diretta di 26,1 / 28,4 / 33,1 (descrittiva, come A4).
 9. **Frazione di non-Hale** nel nostro campione contro il 4,7 % di ARISE, ed effetto della loro esclusione su β_ℓ.
-EOF
-cd /home/gianluca/BL_v8_3_stable && git add docs/LITERATURE_STUDY_POLAR_SFT_SCALING_20261202.md && git commit -q -m "Full-text study of Wang et al. 2026 (ApJ, polar fields 2026), Chatterjee & Hazra 2026 (ApJL, 3D dynamo driven by MDI/HMI magnetograms) and Nogueira et al. 2026 (A&A, AR scaling laws), with prioritised analyses for our data and models: attribution of the weak 2025-26 northern polar field to HMI regions, a posteriori check of Wang's prediction, map-bipole with the 60-75 deg polar field, SFT flux retention and skill vs persistence, HARP-only budget; tilt checks (separation-flux law, dispersion vs flux, Nogueira flux classes, non-Hale fraction)
-
-Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>" && git push -q 2>&1|tail -1; git log --oneline -1; echo "R4: $(ls reviews/BQ_D_R4_CALIBRATION_20261202 | grep -c rep)/100"
