@@ -2,11 +2,14 @@
 
 Receipt docs/PROTOCOL_SFT_MAP_BIPOLE_PILOT_FREEZE.json (protocol SHA 380b7982...). Core numerics: python/sharpbl/sft_core.py.
 Amendment A1 (numerical; draft docs/PROTOCOL_SFT_MAP_BIPOLE_PILOT_AMENDMENT_A1_DRAFT.md) must be frozen before --run.
+Amendment A2 (numerical, memory; draft docs/PROTOCOL_SFT_MAP_BIPOLE_PILOT_AMENDMENT_A2_DRAFT.md) must be frozen too: the
+effective measures of the Gaussian sensitivities are computed by blocks of radial rings on the same grid; its receipt
+carries the SHA of sft_core.py (the A1 receipt keeps the superseded one).
 Not run on observed maps before the Codex code review; --selftest uses a synthetic catalogue and synthetic CEA patches.
 
 Steps (protocol section in brackets)
-1. Gate: protocol text and receipt pinned, receipt inputs (exact set) unchanged, amendment A1 frozen with the SHA of
-   sft_core.py, clean tree, script equal to HEAD, new output dir.
+1. Gate: protocol text and receipt pinned, receipt inputs (exact set) unchanged, amendment A1 frozen (text, parent,
+   receipt fields), amendment A2 frozen with the SHA of sft_core.py, clean tree, script equal to HEAD, new output dir.
 2. Population and draw [§3]: primary records (role primary/both), valid_bl = 1, family_rank = 0; strata "un NOAA"
    (NOAA_NUM = 1) / "altro/ignoto" (flag NOAA_NUM = 0) x USFLUX terciles (numpy linear quantiles; 1 if x <= q1, 2 if
    q1 < x <= q2, 3 otherwise; records without finite USFLUX counted and left out) x |LAT_FWT| bands (<10, 10-20, >=20);
@@ -42,6 +45,7 @@ import argparse
 import hashlib
 import json
 import math
+import re
 import subprocess
 import sys
 import tempfile
@@ -62,7 +66,7 @@ PIN = dict(protocol="380b79829fbac870479acc02797ef245623b689c09af9ff9f595ac5a81b
            receipt="a5f289876fef388b86be17e813e2c3d8578bdb170cb51392e7eb40a8a3f9f849")
 CATALOGUE = ROOT / "results/P1/P1_SBL_CATALOG_BY_HARP.csv"
 FITS = ROOT / "data/sharp/fits"
-OUT = ROOT / "results/SFT_MAP_BIPOLE_PILOT"
+OUT = ROOT / "results/SFT_MAP_BIPOLE_PILOT_A2"          # amendment A2: dedicated output folder
 SEED, PER_CELL = 36_100_000, 4
 TIMES = (("0", 0.0), ("27d", 27 * C.DAY), ("0.5y", 0.5 * C.YEAR), ("1y", C.YEAR), ("3y", 3 * C.YEAR))
 TAUS = ((5.0, "ref_tau5y"), (10.0, "ref_tau10y"))
@@ -71,6 +75,10 @@ REF = f"eta{C.REFERENCE['eta_km2s']:g}_du{C.REFERENCE['du_kms']:g}"
 THRESHOLDS = (100.0, 300.0)
 A1 = ROOT / "docs/PROTOCOL_SFT_MAP_BIPOLE_PILOT_AMENDMENT_A1.md"
 A1_FREEZE = ROOT / "docs/PROTOCOL_SFT_MAP_BIPOLE_PILOT_AMENDMENT_A1_FREEZE.json"
+A2 = ROOT / "docs/PROTOCOL_SFT_MAP_BIPOLE_PILOT_AMENDMENT_A2.md"
+A2_FREEZE = ROOT / "docs/PROTOCOL_SFT_MAP_BIPOLE_PILOT_AMENDMENT_A2_FREEZE.json"
+RECOUNT = ROOT / "scripts/sft_map_bipole_pilot_recount.py"
+HEX64 = re.compile(r"[0-9a-f]{64}")
 INPUTS_EXPECTED = frozenset({"results/P1/P1_SBL_CATALOG_BY_HARP.csv", "python/sharpbl/geometry.py", "python/sharpbl/measure.py",
                              "python/sharpbl/cycle.py", "docs/BL_SFT_HMI_INVENTORY.md"})
 CONV_TOL, N_CHOICES = 1e-3, (400, 800, 1600)
@@ -89,8 +97,8 @@ def sha(p):
 
 def gate():
     """Provenance before any map is read (Codex review aaf3d6f §4): parent protocol and its receipt pinned, exact input
-    set with current hashes, frozen amendment A1 present with its receipt, and the transport code equal to the SHA
-    recorded in the A1 receipt."""
+    set with current hashes, frozen amendment A1 present with its receipt, frozen amendment A2 (parent A1) with its
+    receipt, and the transport code equal to the SHA recorded in the A2 receipt (it supersedes the A1 one)."""
     probs = []
     fz = json.loads(FREEZE.read_text())
     if not (sha(PROTOCOL) == fz.get("sha256") == PIN["protocol"]):
@@ -104,10 +112,18 @@ def gate():
         probs.append("amendment A1 not frozen")
     else:
         a1 = json.loads(A1_FREEZE.read_text())
-        if not (sha(A1) == a1.get("sha256") and a1.get("parent_sha256") == PIN["protocol"]
-                and a1.get("sft_core_sha256") == sha(ROOT / "python/sharpbl/sft_core.py")):
-            probs.append("amendment A1 text, parent or transport code")
+        if not (sha(A1) == a1.get("sha256") and a1.get("parent_sha256") == PIN["protocol"]):
+            probs.append("amendment A1 text or parent")
         probs += a1_receipt_problems(a1)
+    if not (A2.exists() and A2_FREEZE.exists()):
+        probs.append("amendment A2 not frozen")
+    else:
+        a2 = json.loads(A2_FREEZE.read_text())
+        if not (sha(A2) == a2.get("sha256") and a2.get("sft_core_sha256") == sha(ROOT / "python/sharpbl/sft_core.py")):
+            probs.append("amendment A2 text or transport code")
+        if a2.get("runner_sha256") != sha(__file__):
+            probs.append("amendment A2: runner differs from the approved fingerprint")
+        probs += a2_receipt_problems(a2)
     if subprocess.run(["git", "status", "--porcelain", "--untracked-files=no"], cwd=ROOT, capture_output=True, text=True).stdout.strip():
         probs.append("tracked tree not clean")
     head = subprocess.run(["git", "show", f"HEAD:scripts/{Path(__file__).name}"], cwd=ROOT, capture_output=True)
@@ -132,6 +148,28 @@ def a1_receipt_problems(a1):
     nb = a1.get("not_blind")
     if not (isinstance(nb, str) and nb.strip()):                    # a non-empty text; null/false/0/[]/{} are refused
         probs.append("A1 receipt: non-blindness declaration missing")
+    return probs
+
+
+def a2_receipt_problems(a2):
+    """A2 receipt fields: parent = the frozen A1 text and its receipt, explicit SHA-256 fingerprints of sft_core.py, of this
+    runner and of the recount (Codex review of the A2 code: missing values must never compare equal), freeze commit (an
+    ancestor of HEAD, holding this A2 text) and a non-empty text non-blindness declaration."""
+    probs = []
+    bad = [k for k in ("sha256", "sft_core_sha256", "runner_sha256", "recount_sha256")
+           if not (isinstance(a2.get(k), str) and HEX64.fullmatch(a2[k]))]
+    if bad:
+        probs.append("A2 receipt: SHA-256 fields missing or malformed: " + ", ".join(bad))
+    if not (A1.exists() and A1_FREEZE.exists() and a2.get("parent_sha256") == sha(A1) and a2.get("parent_receipt_sha256") == sha(A1_FREEZE)):
+        probs.append("A2 receipt: parent (A1 text and receipt) missing or different")
+    fc = str(a2.get("freeze_commit", ""))
+    blob = subprocess.run(["git", "show", f"{fc}:docs/{A2.name}"], cwd=ROOT, capture_output=True) if fc else None
+    anc = subprocess.run(["git", "merge-base", "--is-ancestor", fc, "HEAD"], cwd=ROOT).returncode == 0 if fc else False
+    if not (fc and anc and blob.returncode == 0 and hashlib.sha256(blob.stdout).hexdigest() == a2.get("sha256")):
+        probs.append("A2 receipt: freeze commit missing, not an ancestor of HEAD, or without this A2 text")
+    nb = a2.get("not_blind")
+    if not (isinstance(nb, str) and nb.strip()):
+        probs.append("A2 receipt: non-blindness declaration missing")
     return probs
 
 
@@ -209,7 +247,8 @@ def representations(ing, threshold, model):
             ln_, fn_ = C.gaussian_component_cells((ing["lon_neg"], ing["lat_neg"]), sn_, -ing["phibar"], r_cm=r)
             src = (np.sin(np.radians(np.r_[lp_, ln_])), np.r_[fp_, fn_])
             cf, nout = C.deposit_linear(*src, model.s)
-            e = C.gaussian_bipole((ing["lon_pos"], ing["lat_pos"]), (ing["lon_neg"], ing["lat_neg"]), sp_, sn_, ing["phibar"], r_cm=r)["effective"]
+            # amendment A2: same grid and normalisation, summed by blocks of radial rings (memory bounded)
+            e = C.gaussian_bipole_effective((ing["lon_pos"], ing["lat_pos"]), (ing["lon_neg"], ing["lat_neg"]), sp_, sn_, ing["phibar"], r_cm=r)
             reps[name] = (cf, "ok" if cf is not None else "deposition_out_of_range",
                           dict(n_out=nout, sigma_pos=sp_, sigma_neg=sn_, eff_phi_pos=e["phi_pos"], eff_phi_neg=e["phi_neg"],
                                eff_lon_pos=e["lon_pos"], eff_lat_pos=e["lat_pos"], eff_lon_neg=e["lon_neg"], eff_lat_neg=e["lat_neg"]), src)
@@ -629,7 +668,7 @@ def run():
         sys.exit("gate: " + "; ".join(probs))
     cat = pd.read_csv(CATALOGUE, usecols=CAT_COLS, low_memory=False)
     prods, info = build(cat, fits_reader())
-    tmp = Path(tempfile.mkdtemp(prefix=".SFT_MAP_BIPOLE_PILOT.tmp-", dir=OUT.parent))
+    tmp = Path(tempfile.mkdtemp(prefix=".SFT_MAP_BIPOLE_PILOT_A2.tmp-", dir=OUT.parent))
     for k, v in prods.items():
         v.to_csv(tmp / (f"{k}.csv.gz" if k in ("DIPOLES", "CURVES", "RATIOS") else f"{k}.csv"), index=False)
     fz = json.loads(FREEZE.read_text())
@@ -637,7 +676,7 @@ def run():
                 script_sha256=sha(__file__), sft_core_sha256=sha(ROOT / "python/sharpbl/sft_core.py"), catalogue_sha256=sha(CATALOGUE),
                 git_head=subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip(),
                 seed=SEED, per_cell=PER_CELL, transports=TRANSPORTS, reference=REF, times=[list(t) for t in TIMES], **info)
-    meta.update(a1_sha256=sha(A1), a1_freeze_receipt_sha256=sha(A1_FREEZE))
+    meta.update(a1_sha256=sha(A1), a1_freeze_receipt_sha256=sha(A1_FREEZE), a2_sha256=sha(A2), a2_freeze_receipt_sha256=sha(A2_FREEZE))
     meta["products_sha256"] = {f.name: sha(f) for f in sorted(tmp.iterdir())}
     (tmp / "META.json").write_text(json.dumps(meta, indent=2) + "\n")
     tmp.rename(OUT)
@@ -748,6 +787,20 @@ def selftest_empty(cat, reader, ok, n_cells=8):
        "declaration are mandatory (null/false/true/0/1.0/[]/{}/empty refused)",
        len(p0) == 3 and p1 == ["A1 receipt: freeze commit missing, not an ancestor of HEAD, or without this A1 text"] and not nb_bad,
        f"{p0} | {p1} | accepted wrongly {nb_bad}")
+    q0 = a2_receipt_problems({})
+    good2 = dict(parent_sha256=sha(A1), parent_receipt_sha256=sha(A1_FREEZE), freeze_commit="HEAD", sha256="0" * 64, not_blind="declared",
+                 sft_core_sha256="1" * 64, runner_sha256=sha(__file__), recount_sha256=sha(RECOUNT))
+    q1 = a2_receipt_problems(good2)
+    nb2 = "A2 receipt: non-blindness declaration missing"
+    nb2_bad = [v for v in (None, False, True, 0, 1.0, [], {}, "", "   ") if nb2 not in a2_receipt_problems(dict(good2, not_blind=v))]
+    wrong_parent = "A2 receipt: parent (A1 text and receipt) missing or different" in a2_receipt_problems(dict(good2, parent_sha256="0" * 64))
+    hex_bad = [v for v in (None, "", "abc", "G" * 64, "0" * 63, 0) if not any(m.startswith("A2 receipt: SHA-256 fields")
+               for m in a2_receipt_problems(dict(good2, runner_sha256=v)))]
+    ok("A2 receipt: parent A1 text and receipt, explicit SHA-256 of sft_core/runner/recount, freeze commit holding the A2 "
+       "text and a non-empty TEXT non-blindness declaration are mandatory (null/false/true/0/1.0/[]/{}/empty refused; wrong "
+       "parent refused; missing or malformed fingerprints refused)",
+       len(q0) == 4 and q1 == ["A2 receipt: freeze commit missing, not an ancestor of HEAD, or without this A2 text"] and not nb2_bad
+       and wrong_parent and not hex_bad, f"{q0} | {q1} | accepted wrongly {nb2_bad} | wrong parent refused {wrong_parent} | hex accepted wrongly {hex_bad}")
     return out
 
 

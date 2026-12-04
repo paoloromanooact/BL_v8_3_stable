@@ -31,6 +31,7 @@ import hashlib
 import importlib.util
 import json
 import math
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -43,7 +44,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "python"))
 from sharpbl import geometry as geo  # noqa: E402  (declared dependency: P1 map reader and WCS)
 
-OUT, REC = ROOT / "results/SFT_MAP_BIPOLE_PILOT", ROOT / "results/SFT_MAP_BIPOLE_PILOT_RECOUNT"
+OUT, REC = ROOT / "results/SFT_MAP_BIPOLE_PILOT_A2", ROOT / "results/SFT_MAP_BIPOLE_PILOT_A2_RECOUNT"   # amendment A2 folders
 PROTOCOL, FREEZE = ROOT / "docs/PROTOCOL_SFT_MAP_BIPOLE_PILOT.md", ROOT / "docs/PROTOCOL_SFT_MAP_BIPOLE_PILOT_FREEZE.json"
 PIN = "380b79829fbac870479acc02797ef245623b689c09af9ff9f595ac5a81b61d38"
 CATALOGUE = ROOT / "results/P1/P1_SBL_CATALOG_BY_HARP.csv"
@@ -59,6 +60,7 @@ CAT_COLS = ["HARPNUM", "T_REC", "role", "valid_bl", "family_rank", "NOAA_NUM", "
             "d_cm", "tilt_deg", "phi_pos_mx", "phi_neg_mx"]
 RECEIPT_PIN = "a5f289876fef388b86be17e813e2c3d8578bdb170cb51392e7eb40a8a3f9f849"
 A1, A1_FREEZE = ROOT / "docs/PROTOCOL_SFT_MAP_BIPOLE_PILOT_AMENDMENT_A1.md", ROOT / "docs/PROTOCOL_SFT_MAP_BIPOLE_PILOT_AMENDMENT_A1_FREEZE.json"
+A2, A2_FREEZE = ROOT / "docs/PROTOCOL_SFT_MAP_BIPOLE_PILOT_AMENDMENT_A2.md", ROOT / "docs/PROTOCOL_SFT_MAP_BIPOLE_PILOT_AMENDMENT_A2_FREEZE.json"
 CONV_TOL, N_CHOICES, CENTRES = 1e-3, (400, 800, 1600), (5.0, 15.0, 30.0, 60.0)
 CONV_FLOOR, RATIO_RES = 1e-2, 0.01
 INPUTS_EXPECTED = {"results/P1/P1_SBL_CATALOG_BY_HARP.csv", "python/sharpbl/geometry.py", "python/sharpbl/measure.py", "python/sharpbl/cycle.py",
@@ -722,6 +724,31 @@ def a1_receipt_issues(a1, run_head):
     return iss
 
 
+def a2_receipt_issues(a2, run_head):
+    """A2 receipt fields, own implementation: parent = frozen A1 text and receipt; explicit SHA-256 fingerprints (text,
+    sft_core, runner, recount; missing values never compare equal); freeze commit present, ancestor of the commit of the
+    RUN (META git_head) and holding the A2 text with the receipt SHA; non-empty text declaration."""
+    iss = []
+    if any(not (isinstance(a2.get(k), str) and re.fullmatch(r"[0-9a-f]{64}", a2[k]))
+           for k in ("sha256", "sft_core_sha256", "runner_sha256", "recount_sha256")):
+        iss.append("SHA-256 fingerprints missing or malformed")
+    if not (A1.exists() and A1_FREEZE.exists() and a2.get("parent_sha256") == sha(A1) and a2.get("parent_receipt_sha256") == sha(A1_FREEZE)):
+        iss.append("parent A1 text or receipt")
+    fc = a2.get("freeze_commit")
+    if not (isinstance(fc, str) and fc.strip()):
+        iss.append("freeze commit missing")
+    else:
+        if not (isinstance(run_head, str) and run_head.strip()
+                and subprocess.run(["git", "merge-base", "--is-ancestor", fc, run_head], cwd=ROOT, capture_output=True).returncode == 0):
+            iss.append("freeze commit not an ancestor of the run commit")
+        if git_blob_sha(fc, f"docs/{A2.name}") != a2.get("sha256"):
+            iss.append("A2 text at the freeze commit differs")
+    nb = a2.get("not_blind")
+    if not (isinstance(nb, str) and nb.strip()):
+        iss.append("non-blindness declaration missing")
+    return iss
+
+
 def technical_issues(info, regions, dips):
     """META technical fields (A1, no usable map) recounted from the own REGIONS and DIPOLES: present, integral counts
     equal, status 'no_dipoles' iff no dipole, and a run without dipoles is not valid."""
@@ -786,12 +813,22 @@ def check(out=OUT, write=True, rec_dir=REC, data=None, outputs=None, info=None, 
            and all(sha(ROOT / p) == h for p, h in fz["inputs_sha256"].items()))
         a1 = json.loads(A1_FREEZE.read_text()) if A1_FREEZE.exists() and A1.exists() else {}
         core_blob = git_blob_sha(meta.get("git_head", ""), "python/sharpbl/sft_core.py")
-        ok("amendment A1 frozen: text, receipt, parent; transport code at the run HEAD = A1 receipt = META", bool(a1)
+        ok("amendment A1 frozen: text, receipt, parent", bool(a1)
            and sha(A1) == a1.get("sha256") == meta.get("a1_sha256") and sha(A1_FREEZE) == meta.get("a1_freeze_receipt_sha256")
-           and a1.get("parent_sha256") == PIN and core_blob == a1.get("sft_core_sha256") == meta.get("sft_core_sha256"))
+           and a1.get("parent_sha256") == PIN)
         iss = a1_receipt_issues(a1, meta.get("git_head", ""))
         ok("A1 receipt (§4): parent receipt SHA, freeze commit ancestor of the RUN commit holding this A1 text, non-empty "
            "text non-blindness declaration", not iss, "; ".join(iss))
+        a2 = json.loads(A2_FREEZE.read_text()) if A2_FREEZE.exists() and A2.exists() else {}
+        ok("amendment A2 frozen: text, receipt; transport code at the run HEAD = A2 receipt = META (supersedes the A1 SHA)", bool(a2)
+           and sha(A2) == a2.get("sha256") == meta.get("a2_sha256") and sha(A2_FREEZE) == meta.get("a2_freeze_receipt_sha256")
+           and core_blob == a2.get("sft_core_sha256") == meta.get("sft_core_sha256"))
+        ok("amendment A2 fingerprints: runner at the run HEAD = A2 receipt = META; this recount = A2 receipt",
+           bool(a2) and git_blob_sha(meta.get("git_head", ""), "scripts/sft_map_bipole_pilot.py") == a2.get("runner_sha256") == meta.get("script_sha256")
+           and sha(__file__) == a2.get("recount_sha256"))
+        iss2 = a2_receipt_issues(a2, meta.get("git_head", ""))
+        ok("A2 receipt: parent A1 text and receipt, freeze commit ancestor of the RUN commit holding this A2 text, non-empty "
+           "text non-blindness declaration", not iss2, "; ".join(iss2))
         ok("products: exact set and hashes", {p.name for p in Path(out).iterdir()} == PRODUCTS
            and all(sha(Path(out) / n) == h for n, h in meta["products_sha256"].items()) and set(meta["products_sha256"]) == PRODUCTS - {"META.json"})
         ok("run: script equal to the blob at the run HEAD; catalogue unchanged; seed",
@@ -898,6 +935,29 @@ def selftest_a1_receipt(ok):
        set(e0) == {"parent receipt SHA", "freeze commit missing", "non-blindness declaration missing"} and not nb_bad and anc_ok and anc_bad
        and "A1 text at the freeze commit differs" in a1_receipt_issues(good, head),
        f"{e0} | accepted wrongly {nb_bad} | ancestor ok {anc_ok}, non-ancestor refused {anc_bad}")
+
+
+def selftest_a2_receipt(ok):
+    """A2 receipt fields with the own checker, as for A1: missing fields, non-text declarations, wrong parent, freeze commit
+    ancestor of the RUN commit or not."""
+    head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+    prev = subprocess.run(["git", "rev-parse", "HEAD~1"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+    e0 = a2_receipt_issues({}, head)
+    good = dict(parent_sha256=sha(A1), parent_receipt_sha256=sha(A1_FREEZE), freeze_commit=prev, sha256="0" * 64, not_blind="declared",
+                sft_core_sha256="1" * 64, runner_sha256="2" * 64, recount_sha256=sha(__file__))
+    nb_bad = [v for v in (None, False, True, 0, 1.0, [], {}, "", "   ")
+              if "non-blindness declaration missing" not in a2_receipt_issues(dict(good, not_blind=v), head)]
+    anc_ok = "freeze commit not an ancestor of the run commit" not in a2_receipt_issues(good, head)
+    anc_bad = "freeze commit not an ancestor of the run commit" in a2_receipt_issues(dict(good, freeze_commit=head), prev)
+    parent_bad = "parent A1 text or receipt" in a2_receipt_issues(dict(good, parent_receipt_sha256="0" * 64), head)
+    hex_bad = [v for v in (None, "", "abc", "G" * 64, "0" * 63, 0)
+               if "SHA-256 fingerprints missing or malformed" not in a2_receipt_issues(dict(good, recount_sha256=v), head)]
+    ok("A2 receipt, own checker: missing fields reported; null/false/true/0/1.0/[]/{}/empty declaration refused; wrong parent "
+       "refused; freeze commit must be an ancestor of the RUN commit",
+       set(e0) == {"SHA-256 fingerprints missing or malformed", "parent A1 text or receipt", "freeze commit missing",
+                   "non-blindness declaration missing"} and not nb_bad and not hex_bad
+       and anc_ok and anc_bad and parent_bad and "A2 text at the freeze commit differs" in a2_receipt_issues(good, head),
+       f"{e0} | accepted wrongly {nb_bad} | ancestor ok {anc_ok}, non-ancestor refused {anc_bad}, wrong parent refused {parent_bad} | hex accepted wrongly {hex_bad}")
 
 
 def selftest_empty(Rn, cat, reader, pre, ok):
@@ -1038,6 +1098,7 @@ def selftest():
         tamper("META dipole_rows fractional (+0.5)", None, None, dict(info, dipole_rows=info["dipole_rows"] + 0.5))
         tamper("META technical_status no_dipoles with dipoles present", None, None, dict(info, technical_status="no_dipoles"))
         selftest_a1_receipt(ok)
+        selftest_a2_receipt(ok)
         # a map changed after the run is detected by the manifest re-read
         p0 = Path(rt["MANIFEST"].path.iloc[0])
         p0.write_bytes(p0.read_bytes() + b"x")

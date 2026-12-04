@@ -226,6 +226,95 @@ def gaussian_bipole(pos, neg, sigma_pos_deg, sigma_neg_deg, phibar, step_deg=Non
                 step_deg=math.degrees(step), tail_bound=math.exp(-0.5 * support_sigma ** 2))
 
 
+BLOCK_CELLS = 2_000_000          # amendment A2: cells per block of radial rings (memory ~180 B per cell and block)
+
+
+def _cap_ring_blocks(centre_vec, radius_rad, step_rad, r_cm, block_cells):
+    """The cells of rotated_cap_grid (same axes, rings, sectors and exact areas), yielded by blocks of whole radial rings:
+    (unit vectors, areas). Concatenating the blocks gives the rotated_cap_grid cells in the same order."""
+    if not (0 < radius_rad <= math.pi and step_rad > 0):
+        raise ValueError("invalid cap")
+    m = np.asarray(centre_vec, float) / np.linalg.norm(centre_vec)
+    e1 = np.cross(m, [0.0, 0.0, 1.0]) if abs(m[2]) < 0.9 else np.cross(m, [1.0, 0.0, 0.0])
+    e1 /= np.linalg.norm(e1)
+    e2 = np.cross(m, e1)
+    nr = int(math.ceil(radius_rad / step_rad))
+    re = np.linspace(0.0, radius_rad, nr + 1)
+    rc = 0.5 * (re[:-1] + re[1:])
+    nt = max(8, int(math.ceil(2 * math.pi * radius_rad / step_rad)))
+    tc = (np.arange(nt) + 0.5) * 2 * math.pi / nt
+    ring_area = r_cm ** 2 * (2 * math.pi / nt) * (np.cos(re[:-1]) - np.cos(re[1:]))
+    rows = max(1, int(block_cells) // nt)
+    for i0 in range(0, nr, rows):
+        R_, T_ = np.meshgrid(rc[i0:i0 + rows], tc, indexing="ij")
+        v = (np.cos(R_)[..., None] * m + np.sin(R_)[..., None] * (np.cos(T_)[..., None] * e1 + np.sin(T_)[..., None] * e2))
+        yield v.reshape(-1, 3), np.repeat(ring_area[i0:i0 + rows], nt)
+
+
+def gaussian_bipole_effective(pos, neg, sigma_pos_deg, sigma_neg_deg, phibar, step_deg=None, support_sigma=8.0, r_cm=RSUN_CM,
+                              block_cells=BLOCK_CELLS):
+    """Amendment A2: the effective measures of gaussian_bipole (field_measures of the summed field, threshold 0) on the SAME
+    grid (cap around the midpoint, radius half-separation + support_sigma * sigma_max, step sigma_min/10, exact areas) and
+    the same normalisation of each component on the whole cap before the superposition, computed by blocks of radial
+    rings: pass 1 the two normalisations, pass 2 the sums of field_measures (fluxes, D, unit-vector sums of the centroids,
+    sin-latitude moments). Memory O(block_cells) instead of O(cells); only the order of the floating sums changes."""
+    if not (sigma_pos_deg > 0 and sigma_neg_deg > 0 and phibar > 0):
+        raise ValueError("sigma and phibar must be positive")
+    vp, vn = geo.unit_vectors(*pos), geo.unit_vectors(*neg)
+    mid = vp + vn
+    if np.linalg.norm(mid) == 0:
+        raise ValueError("antipodal centres")
+    half = 0.5 * math.acos(float(np.clip(vp @ vn, -1, 1)))
+    smin, smax = min(sigma_pos_deg, sigma_neg_deg), max(sigma_pos_deg, sigma_neg_deg)
+    step = math.radians(step_deg if step_deg else smin / 10.0)
+    radius = half + math.radians(support_sigma * smax)
+    comps = ((vp, sigma_pos_deg, 1.0), (vn, sigma_neg_deg, -1.0))
+
+    def gauss(v, c, sig):
+        return np.exp(-np.degrees(np.arccos(np.clip(v @ c, -1, 1))) ** 2 / (2.0 * sig ** 2))
+    norm, n_cells = [0.0, 0.0], 0
+    for v, area in _cap_ring_blocks(mid, radius, step, r_cm, block_cells):          # pass 1: normalisations on the whole cap
+        n_cells += len(area)
+        for j, (c, sig, _) in enumerate(comps):
+            norm[j] += float((gauss(v, c, sig) * area).sum())
+    D = pp = pn = msp = msn = 0.0
+    sp, sn, sa = np.zeros(3), np.zeros(3), np.zeros(3)
+    for v, area in _cap_ring_blocks(mid, radius, step, r_cm, block_cells):          # pass 2: summed field and its sums
+        br = np.zeros(len(area))
+        for j, (c, sig, sgn) in enumerate(comps):
+            br += sgn * phibar * gauss(v, c, sig) / norm[j]
+        sl = np.sin(np.arcsin(np.clip(v[:, 2], -1, 1)))
+        w = br * area
+        p, n = br > 0, br < 0
+        D += float((w[p | n] * sl[p | n]).sum())
+        pp += float(w[p].sum())
+        pn += float(-w[n].sum())
+        msp += float((w[p] * sl[p]).sum())
+        msn += float((-w[n] * sl[n]).sum())
+        sp += (v[p] * w[p, None]).sum(axis=0)
+        sn += (v[n] * -w[n, None]).sum(axis=0)
+        sa += (v[p | n] * np.abs(w[p | n])[:, None]).sum(axis=0)
+    k = 3.0 / (4.0 * np.pi * r_cm ** 2)
+    out = dict(D_g=float(k * D), phi_pos=pp, phi_neg=pn, phi_net=pp - pn, lon_pos=np.nan, lat_pos=np.nan, lon_neg=np.nan,
+               lat_neg=np.nan, lat_mean=np.nan, D_bal_g=np.nan, sep_deg=np.nan, tilt_deg=np.nan, leading=0,
+               step_deg=math.degrees(step), n_cells=n_cells)
+
+    def centroid(s, total):
+        return geo.to_lonlat(s) if total > 0 and np.linalg.norm(s) > 0 else (np.nan, np.nan)
+    if not (pp > 0 or pn > 0):
+        return dict(out, status="empty")
+    out["lat_mean"] = centroid(sa, pp + pn)[1]
+    lp, ln = centroid(sp, pp), centroid(sn, pn)
+    out.update(lon_pos=lp[0], lat_pos=lp[1], lon_neg=ln[0], lat_neg=ln[1])
+    if not (pp > 0 and pn > 0):
+        return dict(out, status="one_polarity")
+    lead_sign = 1 if abs(geo.tilt_deg(ln, lp)) < 90.0 else -1
+    lead, follow = (lp, ln) if lead_sign == 1 else (ln, lp)
+    out.update(D_bal_g=float(k * 0.5 * (pp + pn) * (msp / pp - msn / pn)), sep_deg=geo.great_circle_deg(*lp, *ln),
+               tilt_deg=geo.tilt_deg(lead, follow), leading=lead_sign)
+    return dict(out, status="ok")
+
+
 def gaussian_component_cells(centre, sigma_deg, flux, step_deg=None, support_sigma=8.0, r_cm=RSUN_CM):
     """Quadrature of ONE spherical Gaussian component as in the frozen protocol §5: its own cap of radius 8 sigma centred
     on the component, rotated polar grid (grid pole at the centre), step sigma/10, exact areas, normalised to `flux`
@@ -413,6 +502,32 @@ def selftest(verbose=True):
     lat_c, fl_c = gaussian_component_cells((30.0, 12.0), 0.4, 2.5)
     ok("one Gaussian component on its own 8-sigma cap: flux normalised exactly, centroid latitude at the centre",
        abs(fl_c.sum() - 2.5) < 1e-12 and abs(np.degrees(np.arcsin((fl_c * np.sin(np.radians(lat_c))).sum() / fl_c.sum())) - 12.0) < 1e-3)
+    # amendment A2: blocked effective measures = gaussian_bipole + field_measures on the same grid (any block size)
+    a2_cases = [((20.0, 10.0), (0.0, 10.0), 1.0, 1.0, None), ((1.0, 0.0), (-1.0, 0.0), 2.0, 2.0, 0.02),
+                ((179.0, 5.0), (-179.0, 5.0), 0.3, 0.3, None), ((10.0, 15.0), (5.0, 17.0), 0.2, 1.0, None),
+                ((40.0, 88.0), (220.0, 87.0), 0.5, 0.5, None), ((0.0, 0.0), (5.0, 0.0), 0.5, 0.5, None),
+                ((30.0, -20.0), (29.7, -20.1), 0.1, 0.5, None)]          # small sigma and separation, like the heavy regions
+    wf = wd = wa = 0.0
+    same = True
+    for pos_, neg_, s1, s2, st_ in a2_cases:
+        g = gaussian_bipole(pos_, neg_, s1, s2, 1.0, step_deg=st_)
+        ref = g["effective"]
+        for bc in (BLOCK_CELLS, 997):                                              # 997: one ring per block
+            new = gaussian_bipole_effective(pos_, neg_, s1, s2, 1.0, step_deg=st_, block_cells=bc)
+            same &= new["status"] == ref["status"] and new["leading"] == ref["leading"] and new["n_cells"] == len(g["lat"])
+            wf = max(wf, *(abs(new[q] - ref[q]) for q in ("phi_pos", "phi_neg")))
+            wd = max(wd, *(abs(new[q] - ref[q]) / dsc1 for q in ("D_g", "D_bal_g")))
+            wa = max(wa, *(circ(new[q], ref[q]) for q in ("lon_pos", "lat_pos", "lon_neg", "lat_neg", "lat_mean", "sep_deg", "tilt_deg")))
+    ok("A2: blocked effective measures equal to the full grid on 7 cases x 2 block sizes: same status, leading and cells; "
+       "fluxes <= 1e-9 phibar, D and D_bal <= 1e-12 D_scale, angles <= 1e-8 deg",
+       same and wf <= 1e-9 and wd <= 1e-12 and wa <= 1e-8, f"flux {wf:.1e}, D {wd:.1e}, angles {wa:.1e} deg")
+    import tracemalloc
+    tracemalloc.start()
+    big = gaussian_bipole_effective((30.0, -20.0), (29.64, -20.1), 0.04, 0.77, 1.0)
+    peak = tracemalloc.get_traced_memory()[1]
+    tracemalloc.stop()
+    ok("A2: memory bounded by the block, not by the cells (~17 M cells, ~3 GB on the full grid): traced peak < 0.6 GB",
+       big["status"] == "ok" and big["n_cells"] > 1.5e7 and peak < 0.6e9, f"{big['n_cells']} cells, peak {peak / 1e9:.2f} GB")
     try:
         sphere_grid((89.0, 91.0), (0.0, 1.0), 0.5)
         ok("latitude beyond the pole refused", False)
