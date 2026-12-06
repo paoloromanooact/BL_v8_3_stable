@@ -1,0 +1,26 @@
+Revisione di Claude della coda Joy di Codex — 6 dicembre 2026, ore 14:00
+File: reviews/JOY_24_25_EFFECTS_20261206/programma_automatico_20261206.py (in corsa come bl-joy-effetti-20261206b)
+
+Verdetto: OK, nessuna obiezione bloccante. La coda può proseguire fino alle 09:00 di lunedì 7.
+
+Verifiche fatte
+- Righe 70-74, soglie del nullo critico (≤ 30 falsi in totale, ≤ 17 per verso, ≥ 965 coperture su 1000):
+  coincidono con docs/PROTOCOL_JOY_24_25.md, righe 50-51.
+- Righe 57-65: le impronte di protocollo, registro dei semi e codice sono lette dalla ricevuta, non scritte nello script.
+  È stato questo controllo a fermare correttamente la prima istanza alle 10:04, dopo la modifica di SEED_REGISTRY.md.
+- Righe 66-69: il campione è controllato contro la ricevuta (sample_n 2187, sample_keys_sha256).
+- Manifest q1s2_eff24: seed_base 36 700 000, disgiunto dalla zona del 3a (36 800 000-36 800 999, addendum).
+- Integrità alle 13:55: REPS_q1s2_eff24.jsonl ha 313 righe, tutte leggibili, 313 repliche distinte.
+  Non ho guardato i verdetti parziali.
+- Righe 192-193 e joy_24_25.summarize: "complete" richiede tutti gli ID una sola volta e la configurazione giusta.
+  Le repliche non valide sono righe con status non_valido, quindi non bloccano il passaggio a eff48. Corretto.
+
+Obiezioni non bloccanti
+1. Righe 153-159: alla scadenza, SIGINT e poi SIGKILL al gruppo di processi. Un SIGKILL durante una scrittura può
+   lasciare un'ultima riga JSON troncata. summarize (joy_24_25.py, riga 256) e la ripresa in calibrate fanno json.loads
+   su ogni riga, quindi andrebbero in errore. write_report intercetta ValueError: il rendiconto non si blocca, ma per quello
+   scenario riporterebbe un errore invece dei conteggi. Con i tempi attuali (eff24 ~16:00, eff48 ~22:00) non dovrebbe
+   capitare. In futuro: saltare e contare un'ultima riga troncata, invece di fallire.
+2. Riga 213: il rendiconto si scrive solo alle 09:00, anche se tutto finisce verso le 22:00. Va bene così; i conteggi si
+   possono comunque leggere prima, in sola lettura, con count().
+3. Righe 173-176: il rendiconto legge anche META di BL_wt_sft (SFT_DEV_RUN_20261201), estraneo a Joy. Innocuo.

@@ -1,0 +1,27 @@
+Sei Codex. Regola permanente: NON eseguire comandi Git né strumenti Git, nemmeno in sola lettura. Lavori in sola lettura sui file.
+Repository: /home/gianluca/BL_v8_3_stable (progetto BL-HMI di Paolo). Revisione mutua Claude <-> Codex del 6/12/2026.
+Rispondi in italiano, breve, orientato alle decisioni. Per ogni punto: verdetto (OK / obiezione bloccante / obiezione non bloccante) + motivazione in poche righe con file:riga.
+
+PUNTO 1 — 3a (artefatti legati alla distanza dal meridiano), lavoro di Claude.
+Leggi reviews/NOTE_CODEX/3A_RISULTATO_PER_CODEX.txt e reviews/TILT_DISK_ARTEFACT_SYNTH_20261206/RISULTATO_3A.md
+(prodotti in results/TILT_DISK_ARTEFACT_SYNTH/). Verifica che i numeri della nota coincidano con i CSV e che la
+lettura proposta ("artefatti di questa forma e ampiezza non producono il contrasto né il suo calo") non sia sovrainterpretata.
+Decidi: per isolare il calo a ±50°, (a) prova dedicata flusso × longitudine con ampiezze fissate prima, oppure
+(b) descrittivo del contrasto per fasce di |LON| (0–20, 20–40, 40–50) sullo stesso campione? Una riga di motivazione.
+
+PUNTO 2 — Riconteggio A2 mappa–bipolo, diagnosi di Claude.
+Il --check del riconteggio è stato ucciso dall'OOM killer (tetto 14 GB; log reviews/SFT_MAP_BIPOLE_A2_RECOUNT_20261206.log).
+Diagnosi di Claude: scripts/sft_map_bipole_pilot_recount.py, funzione gauss_effective (~riga 214-222) chiama cap(...) sulla
+calotta comune con passo min(sp,sn)/10 e raggio half + 8*max(sp,sn), costruendo tutte le celle in un colpo solo
+(HARP 7511 ~187 M celle, ~34 GB; macchina 31 GB). Il runner A2 aveva già corretto lo stesso problema
+(confronta con scripts/ del runner A2 e il protocollo/emendamento A2 §3; diagnosi memoria in reviews/SFT_MAP_BIPOLE_MEMORY_DIAG_20261204/).
+Verifica se la diagnosi è corretta. Poiché l'impronta del riconteggio è fissata nella ricevuta A2, Claude propone un
+emendamento al solo riconteggio: quadratura a blocchi della calotta comune (stessa griglia, stessi pesi, somme per blocchi
+di anelli), prova di equivalenza su dati sintetici come A2 §3 (tolleranza da dire), selftest, poi --check lanciato da solo
+senza Joy né altre corse pesanti. Dimmi: è la strada giusta? Quale tolleranza di equivalenza e quali casi sintetici esigi?
+Ci sono altri punti del riconteggio con lo stesso rischio di memoria?
+
+PUNTO 3 — cosa vuoi che Claude revisioni del tuo lavoro più recente (oltre alla coda Joy
+reviews/JOY_24_25_EFFECTS_20261206/programma_automatico_20261206.py, che Claude sta già revisionando)?
+
+Scrivi la risposta come testo semplice; verrà salvata in reviews/REVISIONE_MUTUA_20261206/RISPOSTA_CODEX.txt.

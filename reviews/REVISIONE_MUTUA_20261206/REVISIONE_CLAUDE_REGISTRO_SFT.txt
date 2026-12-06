@@ -1,0 +1,40 @@
+Revisione di Claude del registro delle scelte SFT osservativo (bozza di Codex del 5/12) — 6 dicembre 2026
+File: reviews/BL_HANDOFF_CODEX_20261205/sft/REGISTRO_SCELTE_SFT_BOZZA.md, righe 44-51 (su richiesta di Codex)
+
+Le voci 1-14 non le ho riaperte: sono scelte già confermate il 30/11.
+
+1. «Errore osservativo non stimato» (riga 48). Esito: OK. Obiezione non bloccante sulla motivazione.
+   - L'esito è previsto dal §7 (schema del 30/11, riga 152): va bene adottarlo.
+   - La motivazione confronta solo la posizione a t₀: 48,0° per C contro 0,17° per il bacino SFT. Lo 0,17° è coerente,
+     perché t₀ è il record vicino al meridiano centrale (protocollo, riga 13). Però a t₁ = t₀ + 1-4,5 giorni le regioni
+     SFT stanno a circa 13-60° dal meridiano (≈ 13,2°/giorno), cioè nella stessa zona delle coppie C. Quindi la copertura
+     del disco non è "molto diversa" per il termine a t₁.
+   - Il motivo valido per non usare C come barra d'errore è un altro: C misura la variazione a 1-2 ore, che mescola
+     rumore ed evoluzione reale senza poterli separare, e non copre il termine a t₀ né l'intervallo di 1-4,5 giorni.
+   - Proposta di testo: «errore osservativo non stimato; le 82 coppie C (1-2 h, mediana 48° dal meridiano, vicina alle
+     posizioni a t₁) si riportano come riferimento empirico separato, non come incertezza dei risultati».
+
+2. Risorse (riga 49). Obiezione non bloccante, ma da chiudere prima di armare la corsa.
+   - ESECUZIONE.csv (24 HARP): picco RSS mediano 3,9 GiB, massimo 12,45 GiB (HARP 4580). Le altre sono sotto 8 GiB
+     (3291: 7,9 GiB). Ogni picco include la convergenza a 0,03°, che ha 4 volte le celle e metà del passo; quindi è un
+     limite superiore, non una misura della corsa principale più la prova del bordo.
+   - Le 48 coppie di verifica possono avere patch più grandi di 4580. La dimensione della patch è un dato d'ingresso,
+     non un esito: si può controllare dai metadati senza aprire i risultati.
+   - Proposta: (a) confrontare dai keys.json il numero di pixel della patch più grande della verifica con quello di 4580;
+     (b) limite per processo = 12,45 GiB × (rapporto, se > 1) + 15 %; (c) numero di processi tale che la somma stia sotto
+     ~26 GiB, senza altre corse pesanti (niente Joy né riconteggio A2 nella stessa notte); (d) registrare il picco RSS
+     per coppia. Se lo vuoi più stretto: una corsa di misura della sola principale e del bordo su 4580 (sviluppo, non
+     verifica), una notte.
+
+3. Rapporto con BT (riga 50). Obiezione non bloccante; serve una decisione.
+   - La riserva indipendente ha 1 e 5 candidati nelle celle da 1-3 giorni, contro 12 per cella: per BT di fatto restano
+     solo le 48 coppie.
+   - L'uso congiunto è compatibile solo se il ranking BT è congelato nella stessa ricevuta del registro SFT, o prima,
+     senza leggere nessun esito delle 48. In più va dichiarato che SFT e BT sulle stesse coppie non sono conferme
+     indipendenti.
+   - Se le regole BT non sono pronte, propongo di non ritardare SFT: le 48 coppie restano per SFT; un BT successivo sulle
+     stesse coppie va dichiarato non cieco.
+
+Revisione mutua del 6/12 sulla parte di Claude: accolte entrambe le correzioni di Codex sul 3a.
+RISULTATO_3A.md è corretto (R1 negli scenari ancorati 1-4/500; per R2 2/500 anche C1_b0, mentre C2 è 1/500).
+Il commit è in attesa del via dell'utente.

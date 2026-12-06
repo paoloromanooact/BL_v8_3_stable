@@ -8,8 +8,8 @@ Protocollo congelato `docs/PROTOCOL_TILT_DISK_ARTEFACT_SYNTH.md` (commit 3a7bbf6
 
 - 19 scenari × 500 repliche, tutte finite: tutti gli scenari validi.
 - **R1 (C_w − C_b a ±40° ≥ +3,81): nessuno scenario lo riproduce.** P massima 5/500 = 1,0 % ± 0,4 % (TS_m); negli scenari
-  ancorati da 1/500 a 3/500. Senza artefatti (N0) 4/500 = 0,8 %.
-- **R2 (spostamento ±40° → ±50° ≤ −2,17): nessuno scenario lo riproduce.** P massima 2/500 = 0,4 % (TN_1, C1–C5, C1_main);
+  ancorati da 1/500 a 4/500 (4/500 in FB_p1 e FB_p05; correzione del 6/12 dopo la revisione di Codex). Senza artefatti (N0) 4/500 = 0,8 %.
+- **R2 (spostamento ±40° → ±50° ≤ −2,17): nessuno scenario lo riproduce.** P massima 2/500 = 0,4 % (TN_1, C1, C1_b0, C3, C4, C5, C1_main; C2 1/500, correzione del 6/12 dopo la revisione di Codex);
   N0 0/500.
 - P(R1 e R2) nello stesso scenario: al massimo 1/500.
 - Lettura: **artefatti di questa forma e ampiezza non producono il contrasto osservato né il suo calo a ±50°.** Non è una
