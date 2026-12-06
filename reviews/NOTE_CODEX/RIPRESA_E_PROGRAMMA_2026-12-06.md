@@ -40,7 +40,7 @@ stata spostata in `docs/SEED_REGISTRY_ADDENDUM_20261206.md`. Stesso programma, s
 
 ## 3. Da fare alla prossima sessione (revisioni insieme)
 
-1. **Riconteggio A2.** Capire la memoria richiesta: dove sale oltre 14 GB, se il riconteggio ha lo stesso problema della
+1. **Riconteggio A2.** Diagnosi del 6/12 alle 10:20: `scripts/sft_map_bipole_pilot_recount.py` (riga 222, `cap(...)` sulla calotta comune) calcola le misure effettive **in un colpo solo**, cioè con lo stesso problema che A2 ha corretto nel runner (HARP 7511: 187 M celle, circa 34 GB; la macchina ha 31 GB). La memoria occupata da altro non c'entra (Joy < 1 GB). L'impronta del riconteggio è fissata nella ricevuta A2, quindi serve un **emendamento A3** (solo quadratura a blocchi del riconteggio, equivalenza sintetica come in A2 §3, selftest, revisione Codex, via utente), poi `--check` da solo. Stima: 2–3 ore in tutto. Dettagli precedenti: dove sale oltre 14 GB, se il riconteggio ha lo stesso problema della
    calotta comune che A2 ha risolto nel runner, e quanta RAM resta con Joy attivo. Rilanciarlo da solo (`--check`), senza
    Joy né altre corse pesanti, con un tetto adeguato. Solo dopo, interpretare i rapporti mappa–bipolo, scrivere la nota
    dei risultati (dichiarando git_head a4cdfe4) e salvare in Git prodotti, log e strumenti A2.
