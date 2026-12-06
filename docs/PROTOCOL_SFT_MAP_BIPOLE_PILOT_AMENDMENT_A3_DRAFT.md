@@ -72,7 +72,8 @@ Requisiti fissati da Codex il 6/12, controllati nel selftest (`selftest_a3_block
   blocco concordano entro 9,2·10⁻¹⁶ Φ̄ e 5,7·10⁻¹⁴°.
 - **Ricevuta A3** (`selftest_a3_receipt`): campi mancanti, dichiarazioni non testuali, impronte malformate, genitore
   sbagliato, altra corsa, commit di congelamento non discendente della corsa: tutti rifiutati.
-- **Selftest completo del riconteggio:** [esito da inserire prima del congelamento].
+- **Selftest completo del riconteggio** (script SHA 4fe1b446…, dopo la correzione della ricevuta chiesta da Codex): **62/62**, uscita 0, 6 dicembre 14:06–14:51, un processo
+  (`reviews/SFT_MAP_BIPOLE_A3_20261206/SELFTEST_COMPLETO_RICONTEGGIO_4fe1b446.log`).
 
 ## 4. Ricevuta A3 e provenienza
 

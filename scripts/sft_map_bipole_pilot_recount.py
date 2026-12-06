@@ -15,6 +15,9 @@ only to produce synthetic products). Own pieces:
   both requirements; manifest of the map files re-hashed now, with the expected set derived from SAMPLE.
 Provenance (real path): parent protocol and receipt pinned, exact receipt input set, A1 text and receipt, sft_core.py
 blob at the run HEAD = A1 receipt = META, script blob at the run HEAD, catalogue, seed, run declared valid.
+Amendment A3 (recount only): the effective quantities of the summed Gaussian field on the common cap are computed by
+blocks of whole radial rings in two passes (same cells, areas and normalisation before the superposition); the A3
+receipt pins this script, the A2 run (META git_head and META SHA) and the A2 text and receipt as parent.
 Declared dependencies: the P1 map reader and WCS (geometry.read_sharp, lonlat_maps, pixel_area_cm2, rsun_cm) and the
 SHARP file naming (download_records.record_dir, file_stem).
 Comparison: exact product set and columns; unique keys; counts integral and exactly equal; strings and booleans exact;
@@ -61,6 +64,8 @@ CAT_COLS = ["HARPNUM", "T_REC", "role", "valid_bl", "family_rank", "NOAA_NUM", "
 RECEIPT_PIN = "a5f289876fef388b86be17e813e2c3d8578bdb170cb51392e7eb40a8a3f9f849"
 A1, A1_FREEZE = ROOT / "docs/PROTOCOL_SFT_MAP_BIPOLE_PILOT_AMENDMENT_A1.md", ROOT / "docs/PROTOCOL_SFT_MAP_BIPOLE_PILOT_AMENDMENT_A1_FREEZE.json"
 A2, A2_FREEZE = ROOT / "docs/PROTOCOL_SFT_MAP_BIPOLE_PILOT_AMENDMENT_A2.md", ROOT / "docs/PROTOCOL_SFT_MAP_BIPOLE_PILOT_AMENDMENT_A2_FREEZE.json"
+A3, A3_FREEZE = ROOT / "docs/PROTOCOL_SFT_MAP_BIPOLE_PILOT_AMENDMENT_A3.md", ROOT / "docs/PROTOCOL_SFT_MAP_BIPOLE_PILOT_AMENDMENT_A3_FREEZE.json"
+RECOUNT_BLOCK_CELLS = 2_000_000   # amendment A3: cells per block of whole radial rings of the common cap
 CONV_TOL, N_CHOICES, CENTRES = 1e-3, (400, 800, 1600), (5.0, 15.0, 30.0, 60.0)
 CONV_FLOOR, RATIO_RES = 1e-2, 0.01
 INPUTS_EXPECTED = {"results/P1/P1_SBL_CATALOG_BY_HARP.csv", "python/sharpbl/geometry.py", "python/sharpbl/measure.py", "python/sharpbl/cycle.py",
@@ -85,7 +90,10 @@ def unitv(lon, lat):
 
 
 def centroid(lon, lat, w):
-    v = (unitv(lon, lat) * np.asarray(w, float)[:, None]).sum(0)
+    return lonlat_of_sum((unitv(lon, lat) * np.asarray(w, float)[:, None]).sum(0))
+
+
+def lonlat_of_sum(v):
     v = v / np.linalg.norm(v)
     return float(np.degrees(np.arctan2(v[1], v[0]))), float(np.degrees(np.arcsin(np.clip(v[2], -1, 1))))
 
@@ -216,7 +224,62 @@ def gauss_cells(lon, lat, sig, flux, r):
     return v[:, 2], flux * g / g.sum()
 
 
-def gauss_effective(pos, neg, sp, sn, phibar, r):
+def cap_blocks(centre_v, radius, step, r, block_cells=RECOUNT_BLOCK_CELLS):
+    """Amendment A3: the cells of cap() (same axes, rings, sectors, areas and order), yielded by blocks of whole radial
+    rings as (unit vectors, areas); concatenated, the blocks equal cap() exactly."""
+    m = centre_v / np.linalg.norm(centre_v)
+    e1 = np.cross(m, [0.0, 0.0, 1.0]) if abs(m[2]) < 0.9 else np.cross(m, [1.0, 0.0, 0.0])
+    e1 /= np.linalg.norm(e1)
+    e2 = np.cross(m, e1)
+    nr = int(math.ceil(radius / step))
+    re = np.linspace(0, radius, nr + 1)
+    rc = (re[:-1] + re[1:]) / 2
+    nt = max(8, int(math.ceil(2 * math.pi * radius / step)))
+    tc = (np.arange(nt) + 0.5) * 2 * math.pi / nt
+    ring_area = r * r * 2 * math.pi / nt * (np.cos(re[:-1]) - np.cos(re[1:]))
+    rows = max(1, int(block_cells) // nt)
+    for i0 in range(0, nr, rows):
+        RR, TT = np.meshgrid(rc[i0:i0 + rows], tc, indexing="ij")
+        v = np.cos(RR)[..., None] * m + np.sin(RR)[..., None] * (np.cos(TT)[..., None] * e1 + np.sin(TT)[..., None] * e2)
+        yield v.reshape(-1, 3), np.repeat(ring_area[i0:i0 + rows], nt)
+
+
+def gauss_effective(pos, neg, sp, sn, phibar, r, block_cells=RECOUNT_BLOCK_CELLS):
+    """Amendment A3: the quantities of gauss_effective_dense on the same common cap, computed by blocks of whole radial
+    rings in two passes: (1) the normalisation of each component on the whole cap, before the superposition; (2) the
+    summed field, the polarity fluxes and the unit-vector sums of the centroids. Memory O(block_cells); only the order
+    of the floating sums changes."""
+    vp, vn = unitv(*pos), unitv(*neg)
+    half = 0.5 * math.acos(float(np.clip(vp @ vn, -1, 1)))
+    grid = (vp + vn, half + math.radians(8 * max(sp, sn)), math.radians(min(sp, sn) / 10), r, block_cells)
+    comps = ((vp, sp, 1.0), (vn, sn, -1.0))
+
+    def gauss(v, c, sg):
+        return np.exp(-np.degrees(np.arccos(np.clip(v @ c, -1, 1))) ** 2 / (2 * sg * sg))
+    norm = [0.0, 0.0]
+    for v, a in cap_blocks(*grid):                                       # pass 1: normalisations on the whole cap
+        for j, (c, sg, _) in enumerate(comps):
+            norm[j] += float((gauss(v, c, sg) * a).sum())
+    php = phn = 0.0
+    sum_p, sum_n = np.zeros(3), np.zeros(3)
+    for v, a in cap_blocks(*grid):                                       # pass 2: summed field and its sums
+        br = np.zeros(len(a))
+        for j, (c, sg, sign) in enumerate(comps):
+            br += sign * phibar * gauss(v, c, sg) / norm[j]
+        lat = np.degrees(np.arcsin(np.clip(v[:, 2], -1, 1)))
+        lon = np.degrees(np.arctan2(v[:, 1], v[:, 0])) % 360
+        pos_, neg_ = br > 0, br < 0
+        php += float((br[pos_] * a[pos_]).sum())
+        phn += float((-br[neg_] * a[neg_]).sum())
+        sum_p += (unitv(lon[pos_], lat[pos_]) * (br[pos_] * a[pos_])[:, None]).sum(0)
+        sum_n += (unitv(lon[neg_], lat[neg_]) * (-br[neg_] * a[neg_])[:, None]).sum(0)
+    cp, cn = lonlat_of_sum(sum_p), lonlat_of_sum(sum_n)
+    return dict(eff_phi_pos=php, eff_phi_neg=phn, eff_lon_pos=cp[0], eff_lat_pos=cp[1], eff_lon_neg=cn[0], eff_lat_neg=cn[1])
+
+
+def gauss_effective_dense(pos, neg, sp, sn, phibar, r):
+    """The recount's original whole-cap quadrature (amendment A2 recount SHA 04aa3316...), kept only as the selftest
+    reference of the amendment A3 equivalence; it materialises every cell of the common cap."""
     vp, vn = unitv(*pos), unitv(*neg)
     half = 0.5 * math.acos(float(np.clip(vp @ vn, -1, 1)))
     v, a = cap(vp + vn, half + math.radians(8 * max(sp, sn)), math.radians(min(sp, sn) / 10), r)
@@ -749,6 +812,39 @@ def a2_receipt_issues(a2, run_head):
     return iss
 
 
+def a3_receipt_issues(a3, run_head, run_meta_sha):
+    """A3 receipt fields, own implementation: parent = frozen A2 text and receipt; explicit SHA-256 fingerprints (text,
+    recount, META of the run; missing values never compare equal); the run it applies to (META git_head and META SHA);
+    freeze commit present, holding the A3 text with the receipt SHA, and a DESCENDANT of the run commit (A3 is written
+    after the A2 run, declared), STRICTLY: not the run commit itself, and holding this recount with the receipt SHA
+    (Codex, 6 Dec); non-empty text declaration."""
+    iss = []
+    if any(not (isinstance(a3.get(k), str) and re.fullmatch(r"[0-9a-f]{64}", a3[k])) for k in ("sha256", "recount_sha256", "run_meta_sha256")):
+        iss.append("SHA-256 fingerprints missing or malformed")
+    if not (A2.exists() and A2_FREEZE.exists() and a3.get("parent_sha256") == sha(A2) and a3.get("parent_receipt_sha256") == sha(A2_FREEZE)):
+        iss.append("parent A2 text or receipt")
+    if not (isinstance(run_head, str) and run_head.strip() and a3.get("run_git_head") == run_head and a3.get("run_meta_sha256") == run_meta_sha):
+        iss.append("run commit or run META differ from the A3 receipt")
+    fc = a3.get("freeze_commit")
+    if not (isinstance(fc, str) and fc.strip()):
+        iss.append("freeze commit missing")
+    else:
+        fc_full = subprocess.run(["git", "rev-parse", "--verify", "--quiet", f"{fc}^{{commit}}"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+        run_full = subprocess.run(["git", "rev-parse", "--verify", "--quiet", f"{run_head}^{{commit}}"], cwd=ROOT, capture_output=True,
+                                  text=True).stdout.strip() if isinstance(run_head, str) and run_head.strip() else ""
+        if not (fc_full and run_full and fc_full != run_full
+                and subprocess.run(["git", "merge-base", "--is-ancestor", run_full, fc_full], cwd=ROOT, capture_output=True).returncode == 0):
+            iss.append("freeze commit not a strict descendant of the run commit")
+        if git_blob_sha(fc, f"docs/{A3.name}") != a3.get("sha256"):
+            iss.append("A3 text at the freeze commit differs")
+        if git_blob_sha(fc, "scripts/sft_map_bipole_pilot_recount.py") != a3.get("recount_sha256"):
+            iss.append("recount script at the freeze commit differs")
+    nb = a3.get("not_blind")
+    if not (isinstance(nb, str) and nb.strip()):
+        iss.append("non-blindness declaration missing")
+    return iss
+
+
 def technical_issues(info, regions, dips):
     """META technical fields (A1, no usable map) recounted from the own REGIONS and DIPOLES: present, integral counts
     equal, status 'no_dipoles' iff no dipole, and a run without dipoles is not valid."""
@@ -823,9 +919,14 @@ def check(out=OUT, write=True, rec_dir=REC, data=None, outputs=None, info=None, 
         ok("amendment A2 frozen: text, receipt; transport code at the run HEAD = A2 receipt = META (supersedes the A1 SHA)", bool(a2)
            and sha(A2) == a2.get("sha256") == meta.get("a2_sha256") and sha(A2_FREEZE) == meta.get("a2_freeze_receipt_sha256")
            and core_blob == a2.get("sft_core_sha256") == meta.get("sft_core_sha256"))
-        ok("amendment A2 fingerprints: runner at the run HEAD = A2 receipt = META; this recount = A2 receipt",
-           bool(a2) and git_blob_sha(meta.get("git_head", ""), "scripts/sft_map_bipole_pilot.py") == a2.get("runner_sha256") == meta.get("script_sha256")
-           and sha(__file__) == a2.get("recount_sha256"))
+        ok("amendment A2 fingerprints: runner at the run HEAD = A2 receipt = META",
+           bool(a2) and git_blob_sha(meta.get("git_head", ""), "scripts/sft_map_bipole_pilot.py") == a2.get("runner_sha256") == meta.get("script_sha256"))
+        a3 = json.loads(A3_FREEZE.read_text()) if A3_FREEZE.exists() and A3.exists() else {}
+        ok("amendment A3 frozen: text and receipt; this recount = A3 receipt (supersedes the A2 recount SHA)",
+           bool(a3) and sha(A3) == a3.get("sha256") and sha(__file__) == a3.get("recount_sha256"))
+        iss3 = a3_receipt_issues(a3, meta.get("git_head", ""), sha(Path(out) / "META.json"))
+        ok("A3 receipt: parent A2 text and receipt, run commit and run META, freeze commit descendant of the run commit holding "
+           "this A3 text, non-empty text non-blindness declaration", not iss3, "; ".join(iss3))
         iss2 = a2_receipt_issues(a2, meta.get("git_head", ""))
         ok("A2 receipt: parent A1 text and receipt, freeze commit ancestor of the RUN commit holding this A2 text, non-empty "
            "text non-blindness declaration", not iss2, "; ".join(iss2))
@@ -958,6 +1059,96 @@ def selftest_a2_receipt(ok):
                    "non-blindness declaration missing"} and not nb_bad and not hex_bad
        and anc_ok and anc_bad and parent_bad and "A2 text at the freeze commit differs" in a2_receipt_issues(good, head),
        f"{e0} | accepted wrongly {nb_bad} | ancestor ok {anc_ok}, non-ancestor refused {anc_bad}, wrong parent refused {parent_bad} | hex accepted wrongly {hex_bad}")
+
+
+def selftest_a3_receipt(ok):
+    """A3 receipt fields with the own checker: missing fields, non-text declarations, malformed fingerprints, wrong parent,
+    wrong run, and the freeze commit a descendant of the run commit (HEAD~1 as run, HEAD as freeze) or not."""
+    head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+    prev = subprocess.run(["git", "rev-parse", "HEAD~1"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+    e0 = a3_receipt_issues({}, prev, "3" * 64)
+    blob = git_blob_sha(head, "scripts/sft_map_bipole_pilot_recount.py")
+    good = dict(sha256="0" * 64, parent_sha256=sha(A2), parent_receipt_sha256=sha(A2_FREEZE), recount_sha256=blob,
+                run_git_head=prev, run_meta_sha256="3" * 64, freeze_commit=head, not_blind="declared")
+    iss = lambda d, run=prev, meta="3" * 64: a3_receipt_issues(d, run, meta)          # noqa: E731
+    nb_bad = [v for v in (None, False, True, 0, 1.0, [], {}, "", "   ") if "non-blindness declaration missing" not in iss(dict(good, not_blind=v))]
+    hex_bad = [v for v in (None, "", "abc", "G" * 64, "0" * 63, 0)
+               if "SHA-256 fingerprints missing or malformed" not in iss(dict(good, recount_sha256=v))]
+    strict = "freeze commit not a strict descendant of the run commit"
+    desc_ok = strict not in iss(good)
+    desc_bad = strict in iss(dict(good, run_git_head=head, freeze_commit=prev), run=head)
+    same_bad = strict in iss(dict(good, run_git_head=head), run=head)                  # freeze commit = run commit
+    script_ok = "recount script at the freeze commit differs" not in iss(good)
+    script_bad = "recount script at the freeze commit differs" in iss(dict(good, recount_sha256="5" * 64))
+    parent_bad = "parent A2 text or receipt" in iss(dict(good, parent_receipt_sha256="0" * 64))
+    run_bad = all("run commit or run META differ from the A3 receipt" in x
+                  for x in (iss(good, meta="4" * 64), iss(dict(good, run_git_head=head)), iss(good, run="")))
+    ok("A3 receipt, own checker: missing fields reported; null/false/true/0/1.0/[]/{}/empty declaration refused; malformed "
+       "fingerprints, wrong parent and another run refused; freeze commit a strict descendant of the run commit, holding the "
+       "A3 text and this recount with the receipt SHAs",
+       set(e0) == {"SHA-256 fingerprints missing or malformed", "parent A2 text or receipt", "run commit or run META differ from the A3 receipt",
+                   "freeze commit missing", "non-blindness declaration missing"} and not nb_bad and not hex_bad
+       and desc_ok and desc_bad and same_bad and script_ok and script_bad and parent_bad and run_bad
+       and "A3 text at the freeze commit differs" in iss(good),
+       f"{e0} | accepted wrongly {nb_bad} {hex_bad} | descendant ok {desc_ok}, refused {desc_bad}, same commit refused {same_bad} | "
+       f"script ok {script_ok}, refused {script_bad} | parent {parent_bad} run {run_bad}")
+
+
+def selftest_a3_blocks(ok):
+    """Amendment A3 equivalence, synthetic only: blocked vs whole-cap quadrature of the common cap on the cases asked by
+    Codex (6 Dec), with the production block size and one ring per block. Same cells (concatenated blocks = cap()
+    exactly), same evaluability (finite centroids), fluxes within 1e-9 phibar, angles within 1e-8 deg (circular
+    longitude distance). Then the memory test on the HARP 7511 geometry (blocked only, two block sizes)."""
+    import time
+    import tracemalloc
+    r, phibar = 6.96e10, 1e21
+    cases = {"separated": ((10.0, 10.0), (14.0, 8.0), 1.0, 1.5),
+             "strongly overlapping": ((100.0, 20.0), (100.3, 20.1), 2.0, 2.0),
+             "very unequal sigma": ((50.0, -15.0), (51.0, -15.5), 0.2, 0.8),
+             "0/360 crossing": ((359.5, 5.0), (0.7, 4.0), 0.5, 0.6),
+             "equator": ((200.0, -0.3), (201.5, 0.4), 0.7, 0.7),
+             "near the pole (across it)": ((30.0, 88.5), (210.0, 88.9), 0.4, 0.5),
+             "small sigma and separation": ((75.0, 12.0), (75.02, 12.01), 0.02, 0.03),
+             "exact cancellation": ((120.0, 30.0), (120.0, 30.0), 0.5, 0.5)}
+
+    def ang(a, b):
+        return abs((a - b + 180.0) % 360.0 - 180.0)
+    worst = dict(flux=0.0, angle=0.0)
+    for name, (pos, neg, sp, sn) in cases.items():
+        vp, vn = unitv(*pos), unitv(*neg)
+        half = 0.5 * math.acos(float(np.clip(vp @ vn, -1, 1)))
+        grid = (vp + vn, half + math.radians(8 * max(sp, sn)), math.radians(min(sp, sn) / 10), r)
+        v0, a0 = cap(*grid)
+        with np.errstate(invalid="ignore", divide="ignore"):
+            dense = gauss_effective_dense(pos, neg, sp, sn, phibar, r)
+        for bc in (RECOUNT_BLOCK_CELLS, 1):                                          # 1: one ring per block
+            vb, ab = zip(*cap_blocks(*grid, block_cells=bc))
+            same_cells = np.array_equal(np.concatenate(vb), v0) and np.array_equal(np.concatenate(ab), a0)
+            with np.errstate(invalid="ignore", divide="ignore"):
+                blk = gauss_effective(pos, neg, sp, sn, phibar, r, block_cells=bc)
+            same_eval = all(np.isfinite(dense[k]) == np.isfinite(blk[k]) for k in dense)
+            fl = max(abs(dense[k] - blk[k]) / phibar for k in ("eff_phi_pos", "eff_phi_neg"))
+            an = max([ang(dense[k], blk[k]) for k in ("eff_lon_pos", "eff_lon_neg") if np.isfinite(dense[k])]
+                     + [abs(dense[k] - blk[k]) for k in ("eff_lat_pos", "eff_lat_neg") if np.isfinite(dense[k])] + [0.0])
+            worst.update(flux=max(worst["flux"], fl), angle=max(worst["angle"], an))
+            ok(f"A3 blocks = whole cap, {name}, block {bc}: same {len(a0)} cells and evaluability, fluxes <= 1e-9 phibar, "
+               "angles <= 1e-8 deg", same_cells and same_eval and fl <= 1e-9 and an <= 1e-8, f"flux {fl:.2e} angle {an:.2e}")
+    print(f"A3 equivalence, worst differences: fluxes {worst['flux']:.2e} phibar, angles {worst['angle']:.2e} deg")
+    # HARP 7511 geometry (memory diagnosis of 4 Dec: sigma_area 0.012 / 0.771 deg, half separation 0.36 deg)
+    lat0, dlon = 10.0, 0.72 / math.cos(math.radians(10.0))
+    res7511 = {}
+    for bc in (RECOUNT_BLOCK_CELLS, 500_000):
+        tracemalloc.start()
+        t0 = time.time()
+        res7511[bc] = gauss_effective((100.0, lat0), (100.0 + dlon, lat0), 0.012, 0.771, phibar, r, block_cells=bc)
+        peak = tracemalloc.get_traced_memory()[1] / 2 ** 30
+        tracemalloc.stop()
+        ok(f"A3 memory, HARP 7511 geometry, block {bc}: traced peak below 1 GiB", peak < 1.0, f"peak {peak:.2f} GiB, {time.time() - t0:.0f} s")
+    a_, b_ = res7511[RECOUNT_BLOCK_CELLS], res7511[500_000]
+    fl = max(abs(a_[k] - b_[k]) / phibar for k in ("eff_phi_pos", "eff_phi_neg"))
+    an = max(max(ang(a_[k], b_[k]) for k in ("eff_lon_pos", "eff_lon_neg")), max(abs(a_[k] - b_[k]) for k in ("eff_lat_pos", "eff_lat_neg")))
+    ok("A3 HARP 7511 geometry: two block sizes agree (fluxes <= 1e-9 phibar, angles <= 1e-8 deg)", fl <= 1e-9 and an <= 1e-8,
+       f"flux {fl:.2e} angle {an:.2e}")
 
 
 def selftest_empty(Rn, cat, reader, pre, ok):
@@ -1099,6 +1290,8 @@ def selftest():
         tamper("META technical_status no_dipoles with dipoles present", None, None, dict(info, technical_status="no_dipoles"))
         selftest_a1_receipt(ok)
         selftest_a2_receipt(ok)
+        selftest_a3_receipt(ok)
+        selftest_a3_blocks(ok)
         # a map changed after the run is detected by the manifest re-read
         p0 = Path(rt["MANIFEST"].path.iloc[0])
         p0.write_bytes(p0.read_bytes() + b"x")
