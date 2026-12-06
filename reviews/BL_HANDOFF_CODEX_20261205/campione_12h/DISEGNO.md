@@ -1,0 +1,7 @@
+# Cadenza a 12 ore — campione stratificato per misurare la resa P1
+
+Piano esplorativo del 5 dicembre 2026, formulato dopo il pilota arricchito di 24 regioni. Il bacino è quello delle regioni non riservate alla calibrazione del rumore con almeno due epoche per lato a ±40° nel disegno a 12 ore. Si escludono le 24 regioni già misurate nel pilota. Il massimo USFLUX si assegna come nel protocollo giornaliero. Si include anche chi non ha sovrapposizione USFLUX prevista.
+
+Due gruppi per appaiabilità nominale a 24 ore. In ogni gruppo si ordinano le regioni per guadagno nella sovrapposizione USFLUX da 24 a 12 ore, ponendo a zero il supporto quando manca l'appaiamento. Si dividono le posizioni ordinate in tre classi di numerosità simile. Gli eventuali pari merito si ordinano per HARPNUM. Si estraggono otto regioni per classe senza reinserimento, per 48 totali. Seme locale 3652026.
+
+La misura primaria di fattibilità è la quota con almeno due epoche P1 valide per lato e sovrapposizione P1 di almeno 0,10 dex, alla cadenza a 12 ore. Si riportano la stessa quota a 24 ore, la differenza appaiata, i conteggi e le quote pesate secondo le dimensioni delle sei classi nel bacino. La selezione non usa il tilt. Prima di proporre il download del bacino si usa la resa P1 misurata per aggiornare la proiezione di precisione del prima/dopo. Il riferimento 0,10 dex descrive il supporto e non definisce da solo un criterio di avvio del fit.

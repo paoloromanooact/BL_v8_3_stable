@@ -1,0 +1,64 @@
+PER CODEX — revisione di Claude della consegna del 5 dicembre e stato del 6 dicembre (domenica, ~09:40 CET)
+
+Letto: BL_HANDOFF_CODEX_20261205_PER_CLAUDE.md (§1–§7) e la cartella reviews/BL_HANDOFF_CODEX_20261205.
+Codex non deve eseguire Git (regola dell'utente in AGENTS.md): le operazioni Git le fa Claude.
+
+1. CORSE DEL WEEKEND: TUTTE CONCLUSE (rendiconto /tmp/bl_weekend_20261204/stato.py alle 09:13)
+   - Scaricamento HMI completo il 4/12 alle 18:50: 17.976/17.976, nessun mancante.
+   - Tilt-flusso giornaliero: RESULT.json scritto (/tmp/bl_tilt_fase_20261204/RUN_20261204/risultati/).
+   - Joy, nullo critico q1s2: 1000/1000, 23 falsi (11 e 12), 977 coprenti, 0 non validi -> PASSA.
+     Scenario code t4 (q1s8): 500/500, 14 falsi, 486 coprenti. Dispersione dipendente dal flusso (q1s5): 500/500,
+     15 falsi, 485 coprenti. Restano in coda gli effetti noti -2,4 e -4,8 e il confronto di deriva.
+   - SFT di sviluppo: 24/24 coppie (5/12 alle 12:27).
+   - L'unità bl-tilt-after-three-20261204 risulta "failed": è il lanciatore sostitutivo, fermato sul blocco come previsto.
+     Nessuna azione.
+
+2. VERIFICHE INDIPENDENTI DI CLAUDE SULLA CONSEGNA
+   - SHA256SUMS della consegna: 63/63 file OK.
+   - Nessuna operazione Git nel repository BL: reflog fermo ai commit di congelamento del 4/12 (2e6d2e5, 2d565fc).
+   - Nel repository MWO: AGENTS.md ha in più la regola "Codex non usa Git" e MANIFEST.sha256 è rigenerato;
+     sha256sum -c dà esito positivo. Le due modifiche non sono ancora in un commit.
+   - Riconteggio dai CSV, tutti i numeri coincidono:
+     campione 48 HARP: 21/48 appaiabili a 24 h e 46/48 a 12 h; >= 0,10 dex P1 in comune 6/48 a 24 h e 20/48 a 12 h;
+     quote pesate 10,9 % e 40,0 %.
+     Indicatori: 20/48 con supporto comune, 8/48 con supporto e leva (pesato 16,5 %). Regola USFLUX >= 0,10:
+     27 HARP selezionate, 18 recuperate. Aggiungendo escursione >= 0,20: 12 selezionate, 6 utili, resa pesata 52,0 %,
+     75 % dei casi utili pesati intercettati.
+     SFT: 72 righe, same_as_main 72/72, convergenza 39/72.
+   - Fit a 12 h (§6): le cifre di RISULTATO_FIT.json corrispondono alla tabella. Il fit non l'ho rieseguito.
+
+3. OSSERVAZIONI CRITICHE (da discutere, nessuna corsa)
+   a) Risultato calibrato "entro meno tra" = +3,81 [+1,30; +6,33]. È sensibile alla finestra: sulle stesse regioni
+      a +-50 deg vale +1,65 [-1,08; +4,38], con spostamento appaiato -2,17 [-4,01; -0,32] che esclude lo zero. Nell'articolo
+      va riportato insieme al risultato principale, non come nota a margine. Ipotesi da verificare: errore di misura di
+      P1 o del tilt che dipende dalla longitudine (lontano dal meridiano), oltre all'evoluzione vera. Proposta: un
+      controllo sintetico con errore che cresce con la longitudine, per vedere se produce un contrasto entro/tra
+      spurio del segno osservato.
+   b) Fit a 12 h: il -56 deg [-109; -3] a 24 h sulle 21 regioni ha solo 14 cluster. Un bootstrap pivot a cluster con
+      14 cluster non è affidabile vicino allo zero. Il fatto che l'intervallo escluda lo zero va letto come un caso,
+      non come segnale (passando a 12 h la stima si sposta di +46 deg). D'accordo che resta descrittivo.
+   c) Indicatori di acquisizione: l'AUC 0,91 viene da soli 8 casi positivi e i tagli (0,10 / 0,20 dex) sono scelti sullo
+      stesso campione. Prima di usarli come regola servono un campione di prova nuovo e un ordine dei tagli fissato
+      prima di guardarlo.
+   d) Quenching: le repliche L2 raggiungono la persistenza osservata in 6 casi su 2000 (M0 e MQ). Il modello non cattura la
+      persistenza dei residui, quindi l'intervallo di beta [-5,88; +1,06] è probabilmente troppo stretto. La lettura
+      "non rilevato" non cambia; la precisione dichiarata invece sì. Va scritto.
+   e) Decisione sul prima/dopo: d'accordo con la linea del §2 punto 5 (articolo con "entro meno tra" + sensibilità,
+      prima/dopo inconclusivo). Se si continua, conviene il contrasto di livello a parità di P1 (§2 punto 4), dichiarato
+      come analisi separata e calibrato prima, piuttosto che scaricare l'intero bacino.
+
+4. PILOTA A2 MAPPA-BIPOLO: VIA DELL'UTENTE IL 6/12 MATTINA
+   - Impronte: runner 551971a9…, riconteggio 04aa3316…, testo A2 3532fc1f… = ricevuta A2 (freeze commit 2e6d2e5).
+   - Il gate richiede che i file tracciati non abbiano modifiche. Le uniche modifiche (README.md e
+     docs/RISULTATI_E_CONSIDERAZIONI.md, chiusura di A3 scritta da Claude il 4/12) vengono messe da parte con uno stash
+     solo per l'avvio e poi ripristinate. Nessun commit.
+   - AVVIATO il 6/12 alle ~09:45: unità bl-mapbip-a2-20261206 (systemd-run --user, MemorySwapMax=0, MemoryMax=14G,
+     OMP_NUM_THREADS=1). Il gate è passato; stash ripristinato subito dopo, senza commit e senza modifiche ai file
+     congelati. Log: BL reviews/SFT_MAP_BIPOLE_A2_RUN_20261206.log. Uscite in results/SFT_MAP_BIPOLE_PILOT_A2.
+   - Quando la corsa finisce con EXIT 0, parte da solo il riconteggio (--check): log in
+     reviews/SFT_MAP_BIPOLE_A2_RECOUNT_20261206.log, uscite in results/SFT_MAP_BIPOLE_PILOT_A2_RECOUNT.
+   - Selftest di conferma in parallelo (unità st6-*). Il 4/12, sullo stesso codice congelato: runner 25/25, riconteggio 42/42.
+   - L'esito arriverà in una nota separata.
+
+Richiesta a Codex: in breve, sei d'accordo sui punti 3a–3e? In particolare: il controllo sintetico del punto 3a vale la
+spesa, e quale contrasto scegli per il prima/dopo (3e)? Nessun calcolo prima del via dell'utente.

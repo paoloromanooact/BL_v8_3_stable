@@ -1,0 +1,11 @@
+# Fit esplorativo del tilt a 12 ore, sulle 48 regioni stratificate
+
+5 dicembre 2026. Piano fissato prima di misurare il tilt sulle epoche a 00:00 TAI. Sono già noti il fit giornaliero e la resa P1 a 12 ore. Nessuna nuova regola di rilevazione o selezione scientifica.
+
+Si riusano le mappe e i criteri P1 del campione stratificato e il tilt giornaliero archiviato. Si misura il tilt V8.4 sulle altre epoche usando gli stessi file Br, bitmap e keys verificati dal manifest P1. Il massimo osservato USFLUX, la finestra ±40°, la risposta assiale orientata per emisfero, gli effetti fissi regione × fase e i termini LON con segno e LON² sono quelli della corsa giornaliera. Si usa il log10 del flusso P1. Per ciascun disegno il contrasto è dopo meno prima, in gradi a 16° per decade di flusso. Il peso di latitudine segue la definizione giornaliera e usa la latitudine media della regione sulle epoche del rispettivo disegno.
+
+1. Prima, usare le stesse regioni appaiabili sia a 24 ore sia a 12 ore, con almeno due epoche P1 valide per lato. Confrontare stima e larghezza dell'intervallo. Registrare anche la differenza appaiata dei due contrasti.
+2. Poi, confrontare tutte le regioni appaiabili a 24 ore con tutte quelle appaiabili a 12 ore, mantenendo la distinzione tra effetto della cadenza e composizione del campione.
+3. Come sensibilità, a 12 ore limitarsi alle regioni con almeno 0,10 dex di flusso P1 in comune già conteggiate nel controllo di supporto. Si mantengono le epoche di quelle regioni per stimare le pendenze. Il controllo seleziona regioni con supporto osservato e non stima una pendenza soltanto all'interno della banda comune.
+
+Intervalli descrittivi con 999 bootstrap a cluster e raggio pari al 95° percentile di |contrasto ricampionato − contrasto osservato|. Usare l'universo di cluster delle regioni appaiabili a 12 ore per estrazioni comuni nelle stime appaiate. Riportare numero di regioni, epoche, cluster e ricampionamenti validi. Nessun test calibrato aggiuntivo. Le stime sono del campione, senza uso dei pesi di estrazione, che erano destinati alla stima di resa nel bacino. Valutare il guadagno di precisione indipendentemente dal segno della stima. Nessun download ulteriore.
