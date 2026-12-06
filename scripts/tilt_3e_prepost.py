@@ -49,7 +49,8 @@ TILT_COLS = {"sintilt", "tilt_deg", "y"}
 WIN, MAXWIN, GAP_H, WIDE_DEX = 40.0, 60.0, 24.0, 0.10
 B_CAL, B_FIT = 399, 999
 SEED_3E = 36_770_000                                             # proposed zone 36_770_000-36_779_999 (to be registered)
-EXPECTED = dict(pool=2217, two_distinct=104, positive=70, usable=65, wide=19, blocks=26)
+EXPECTED = dict(pool=2217, two_distinct=104, positive=70, usable=65, wide=19, blocks=26, families=65)
+ANCHORS_3A = ROOT / "results/TILT_DISK_ARTEFACT_SYNTH/ANCORE.json"   # holdout-family P1 profile f(|LON|) of the 3a
 
 
 def sha(p):
@@ -213,7 +214,11 @@ SCENARIOS = {                                  # level = after-minus-before leve
     "N0": dict(level=0.0), "N0_t4": dict(level=0.0, t4=True), "N0_block": dict(level=0.0, block=3.0),
     "N0_rho08": dict(level=0.0, rho=0.8), "N0_het": dict(level=0.0, het=4.0),
     "N0_slopes": dict(level=0.0, beta_pre=0.0, beta_post=7.90), "N0_nonlin": dict(level=0.0, nonlin=10.0),
+    "N0_flux2": dict(level=0.0, flux_k=2.0),
     "G_TOp": dict(level=0.0, disk="TO+"), "G_TOm": dict(level=0.0, disk="TO-"),
+    "G_slope": dict(level=0.0, beta_pre=7.90, beta_post=7.90),
+    "G_FB": dict(level=0.0, beta_pre=7.90, beta_post=7.90, fb=1.0),
+    "G_FB_TOp": dict(level=0.0, beta_pre=7.90, beta_post=7.90, fb=1.0, disk="TO+"),
     "G_TSp": dict(level=0.0, disk="TS+"), "G_TSm": dict(level=0.0, disk="TS-"),
     "A2": dict(level=2.0), "A4": dict(level=4.0), "A6": dict(level=6.0), "A8": dict(level=8.0), "A10": dict(level=10.0),
     "A14": dict(level=14.0), "Am4": dict(level=-4.0), "Am6": dict(level=-6.0),
@@ -229,6 +234,8 @@ def simulate(e, sel, A_true, npar, spec, rng, noise=True):
     hp = ee.HARPNUM.to_numpy()
     uh, hi = np.unique(hp, return_inverse=True)
     s, x, lon, t = ee.s.to_numpy(), ee.x.to_numpy(), ee.LON_FWT.to_numpy(float), ee.t.to_numpy()
+    if spec.get("fb"):                                           # P1 measured = real; true flux = real - fb * f(|LON|)
+        x = x - spec["fb"] * fb_profile(lon)
     A = A_true[sel]
     xbar = (np.bincount(hi, x) / np.bincount(hi))[hi]
     y = 30.0 * s + spec.get("level", 0.0) * A
@@ -266,6 +273,17 @@ def simulate(e, sel, A_true, npar, spec, rng, noise=True):
     return y
 
 
+_FB = {}
+
+
+def fb_profile(lon):
+    """3a holdout-family profile f(|LON|) of the within-HARP centred log10 P1 (5-deg classes, linear interpolation)."""
+    if not _FB:
+        a = json.loads(ANCHORS_3A.read_text())["holdout"]
+        _FB.update(c=np.array(a["centres5"]), f=np.array(a["f"]))
+    return np.interp(np.abs(lon), _FB["c"], _FB["f"])
+
+
 # ---------------------------------------------------------------- one replicate
 
 def replicate(e, hourly, tm_true, npar, sig_u, sig_p, scen, seed, B=B_CAL, levels=("family", "cluster")):
@@ -273,31 +291,52 @@ def replicate(e, hourly, tm_true, npar, sig_u, sig_p, scen, seed, B=B_CAL, level
     TRUE phase and flux, estimate on the perturbed design. Returns estimates, intervals and design counts."""
     rng = np.random.default_rng(seed)
     spec = SCENARIOS[scen]
-    tm = tmax_from(hourly, hourly.lu.to_numpy() + sig_u * rng.standard_normal(len(hourly)))
+    k = spec.get("flux_k", 1.0)
+    t0 = time.perf_counter()
+    tm = tmax_from(hourly, hourly.lu.to_numpy() + k * sig_u * rng.standard_normal(len(hourly)))
     ep = e.copy()
-    ep["x"] = e.x.to_numpy() + sig_p * rng.standard_normal(len(e))
+    ep["x"] = e.x.to_numpy() + k * sig_p * rng.standard_normal(len(e))
     A_true = np.where(e.t.to_numpy() > tm_true.reindex(e.HARPNUM).to_numpy(), 1.0, 0.0)
     A_obs = np.where(ep.t.to_numpy() > tm.reindex(ep.HARPNUM).to_numpy(), 1.0, 0.0)
     cnt, pairs = pairing(ep, A_obs)
-    out = dict(scen=scen, seed=seed, **cnt)
+    out = dict(scen=scen, seed=seed, level=spec.get("level", 0.0), **cnt)
+    out["sec_select"] = time.perf_counter() - t0
     if len(pairs) < 3:
-        return dict(out, status="non_valido")
+        return dict(out, status="non_valido", reason="fewer than 3 pairable HARPs")
     rows = np.unique(np.concatenate([[r for r, _ in pairs[k][2] + pairs[k][3]] for k in pairs]).astype(int))
     hsel = e.HARPNUM.isin(pairs).to_numpy()
     sel = np.flatnonzero(hsel)                                   # simulate whole selected HARPs (AR(1) continuity)
+    t1 = time.perf_counter()
     y = np.full(len(e), np.nan)
     y[sel] = simulate(e, sel, A_true, npar, spec, rng)
+    y0 = np.full(len(e), np.nan)                                 # noise-free structural response, same true phase
+    y0[sel] = simulate(e, sel, A_true, npar, spec, None, noise=False)
     assert np.isfinite(y[rows]).all()
     keys, d = contrasts(pairs, y)
+    out["struct_perturbed"] = float(contrasts(pairs, y0)[1].mean())   # structural target through the perturbed weights
+    out["est"] = float(d.mean())
+    out["sec_estimate"] = time.perf_counter() - t1
+    t2 = time.perf_counter()
     first = e.groupby("HARPNUM")[["family_id", "cluster"]].first()
     wide = np.array([pairs[k][1] >= WIDE_DEX for k in keys])
     for lev in levels:
         g = first.loc[keys, "family_id" if lev == "family" else "cluster"].to_numpy()
-        out[lev] = boot_interval(d, g, rng, B)
-        if wide.sum() >= 3:
-            out[f"{lev}_wide"] = boot_interval(d[wide], g[wide], rng, B)
+        out[lev] = dict(boot_interval(d, g, rng, B), groups=int(len(np.unique(g))))
+        if wide.sum() >= 3 and len(np.unique(g[wide])) >= 2:
+            out[f"{lev}_wide"] = dict(boot_interval(d[wide], g[wide], rng, B), groups=int(len(np.unique(g[wide]))))
+    out["sec_intervals"] = time.perf_counter() - t2
     out["status"] = "valido"
     return out
+
+
+def struct_clean(e, tm_true, npar, scen):
+    """Structural target of a scenario on the unperturbed design: noise-free response, true phase, observed weights."""
+    A = np.where(e.t.to_numpy() > tm_true.reindex(e.HARPNUM).to_numpy(), 1.0, 0.0)
+    _, pairs = pairing(e, A)
+    sel = np.flatnonzero(e.HARPNUM.isin(pairs).to_numpy())
+    y0 = np.full(len(e), np.nan)
+    y0[sel] = simulate(e, sel, A, npar, SCENARIOS[scen], None, noise=False)
+    return float(contrasts(pairs, y0)[1].mean())
 
 
 # ---------------------------------------------------------------- selftest (synthetic only)
@@ -326,6 +365,9 @@ def selftest():
     ok("toy pairing: x* = 2, before = epoch 1 exactly, after interpolated between days 4 and 5 (x 2.4 -> 1.6)",
        cnt == dict(two_distinct=1, positive=1, usable=1, wide=1) and xs == 2.0 and bef == [(1, 1.0)]
        and [r for r, _ in aft] == [4, 5] and abs(d[0] - (55.0 - 20.0)) < 1e-12, f"{cnt} {pairs[7]} d {d}")
+    # multiple crossings in one phase: uniform mean of the two brackets
+    cr = _crossings(np.arange(5.0), np.array([1.0, 3.0, 1.0, 3.0, 5.0]), 2.0)
+    ok("two crossings in a phase: both brackets kept, weight 1/2 each in pairing", cr == [(0, 1, 0.5), (1, 2, 0.5), (2, 3, 0.5)], cr)
     # linear signal in time is recovered exactly as after-minus-before at x*: values = LON
     lonv = 13.2 * np.arange(7.0) - 40.0
     _, dl = contrasts(pairs, lonv)
@@ -349,6 +391,7 @@ def main():
     g.add_argument("--census", action="store_true")
     g.add_argument("--dryrun", action="store_true")
     ap.add_argument("--reps", type=int, default=3)
+    ap.add_argument("--out", help="dry run: JSONL of the replicates (re-read and compared)")
     a = ap.parse_args()
     if a.selftest:
         sys.exit(0 if selftest() else 1)
@@ -357,18 +400,35 @@ def main():
     c, pairs, _ = census(e, tm)
     print("census:", c, f"({time.time() - t0:.1f} s)")
     ident = all(c[k] == v for k, v in EXPECTED.items())
-    print("identity with Codex's recount (2217 / 104 / 70 / 65 / 19 / 26):", ident)
+    print("identity with Codex's recount (2217 / 104 / 70 / 65 / 19 / 26, 65 families):", ident)
+    if not ident:
+        sys.exit("identity check failed: stop")
     if a.census:
-        sys.exit(0 if ident else 1)
+        return
+    import resource
     npar = noise_params()
     sig_u = flux_noise(hourly)
     print("noise (daily run, declared):", npar, f"hourly USFLUX jitter {sig_u:.4f} dex (also used for P1)")
-    for scen in ("N0", "G_TOp", "A6"):
+    out = Path(a.out) if a.out else None
+    rows = []
+    for scen in ("N0", "N0_block", "G_FB_TOp", "A6"):
+        print(scen, "structural target, clean design:", round(struct_clean(e, tm, npar, scen), 4))
         for r in range(a.reps):
-            t1 = time.time()
             o = replicate(e, hourly, tm, npar, sig_u, sig_u, scen, SEED_3E + 9_000 + r)
-            print(scen, r, {k: o[k] for k in ("usable", "wide", "status")}, {k: round(o["family"][k], 2) for k in ("est", "lo", "hi")},
-                  f"{time.time() - t1:.2f} s")
+            rows.append(o)
+            fam = o.get("family", {})
+            print(scen, r, o["status"], {k: o[k] for k in ("usable", "wide")}, {k: round(fam[k], 2) for k in ("est", "lo", "hi")} if fam else "",
+                  "struct_pert", round(o.get("struct_perturbed", float("nan")), 3),
+                  "s:", {k: round(o[k], 2) for k in ("sec_select", "sec_estimate", "sec_intervals") if k in o})
+    again = replicate(e, hourly, tm, npar, sig_u, sig_u, rows[0]["scen"], rows[0]["seed"])
+    strip = lambda o: {k: v for k, v in o.items() if not k.startswith("sec_")}      # noqa: E731
+    print("same seed -> identical replicate (bit for bit):", json.dumps(strip(again), sort_keys=True) == json.dumps(strip(rows[0]), sort_keys=True))
+    if out:
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text("".join(json.dumps(o) + "\n" for o in rows))
+        back = [json.loads(l) for l in out.read_text().splitlines()]
+        print("saved and re-read replicates identical:", [strip(b) for b in back] == [json.loads(json.dumps(strip(o))) for o in rows])
+    print(f"peak RSS {resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 2 ** 20:.2f} GiB")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,27 @@
+Revisione statica, in sola lettura. Ho usato il censimento e il selftest riportati, senza rilanciarli.
+
+## A · 3e, codice prima/dopo
+
+**Bloccanti prima del collaudo di domani**
+
+- Il `dryrun` prosegue anche se il censimento diverge e va in errore se una replica è `non_valido`, perché cerca comunque `o["family"]`. Fai fallire il controllo d’identità includendo le 65 famiglie, registra le repliche non valide e prova anche `N0_block`. Mancano la verifica di ripresa bit per bit con gli ID già salvati, i tempi per fase e il picco RSS concordati per il collaudo. [tilt_3e_prepost.py:283](/home/gianluca/BL_v8_3_stable/scripts/tilt_3e_prepost.py:283) · [tilt_3e_prepost.py:356](/home/gianluca/BL_v8_3_stable/scripts/tilt_3e_prepost.py:356) · [Accordo sul collaudo:16](/home/gianluca/BL_v8_3_stable/reviews/NOTE_CODEX/3E_PROGRAMMA_ACCETTAZIONE_FINALE_CODEX.txt:16)
+- La replica riseleziona correttamente massimo, fase, supporto e pesi sulle 2.217 HARP. Manca il jitter ×2 su entrambi i flussi e manca `FB` nel caso con sola geometria su flusso e tilt. Prima di leggere copertura, falsi positivi o potenza, esplicita il bersaglio per scenario. Con pendenze diverse il contrasto a pari flusso può essere diverso da zero anche con `level=0`. Riporta il contrasto pulito e quello ottenuto con fase e pesi perturbati. [tilt_3e_prepost.py:204](/home/gianluca/BL_v8_3_stable/scripts/tilt_3e_prepost.py:204) · [tilt_3e_prepost.py:212](/home/gianluca/BL_v8_3_stable/scripts/tilt_3e_prepost.py:212) · [tilt_3e_prepost.py:271](/home/gianluca/BL_v8_3_stable/scripts/tilt_3e_prepost.py:271)
+
+**Non bloccanti**
+
+- Appaiamento conforme. Il massimo appartiene al prima, ogni epoca esatta conta una volta, le parentesi rispettano le 24 ore e gli attraversamenti pesano uguale. Aggiungerei un caso sintetico con più attraversamenti nella stessa fase. Il pivot simmetrico e il ricampionamento per famiglia e blocco preservano il peso uguale per HARP. Riporta il numero di gruppi effettivi anche nella sensibilità ≥0,10 dex, perché con un solo gruppo il pivot ha ampiezza zero. [tilt_3e_prepost.py:104](/home/gianluca/BL_v8_3_stable/scripts/tilt_3e_prepost.py:104) · [tilt_3e_prepost.py:166](/home/gianluca/BL_v8_3_stable/scripts/tilt_3e_prepost.py:166) · [tilt_3e_prepost.py:293](/home/gianluca/BL_v8_3_stable/scripts/tilt_3e_prepost.py:293)
+
+**Si può procedere: no**, con il collaudo concordato nella versione attuale.
+
+## B · 3a-b descrittivo e 3a-a sintetico
+
+**Bloccanti per 3a-a**
+
+- L’ancora di 9,54° deriva da residui dopo la rimozione degli effetti HARP, LON e LON². Eguagliarla alla DS della distorsione grezza definisce una scala di sensibilità. Per interpretarla come l’intero eccesso di dispersione servono la stessa residualizzazione e ipotesi sulla covarianza. Fissa anche i riferimenti di FLw/FLa nel campione riservato a ±50° prima di calcolare la DS sulle sole epoche a 40–50°. [Bozza:60](/home/gianluca/BL_v8_3_stable/docs/PROTOCOL_TILT_FLUX_LON_SYNTH_DRAFT.md:60) · [Protocollo 3a:50](/home/gianluca/BL_v8_3_stable/docs/PROTOCOL_TILT_DISK_ARTEFACT_SYNTH.md:50)
+- T38 imposta +3,81 come contrasto dei coefficienti. A ±40° lo stimatore ricalcola latitudine e medie per HARP, quindi il contrasto strutturale può scostarsi da +3,81. Verifica T38 pulito in entrambe le finestre e riporta il suo Δ strutturale. Per parlare di attenuazione richiedi anche uno spostamento appaiato negativo rispetto a T38 pulito, oltre alla frequenza di R2. [Bozza:83](/home/gianluca/BL_v8_3_stable/docs/PROTOCOL_TILT_FLUX_LON_SYNTH_DRAFT.md:83) · [Bozza:112](/home/gianluca/BL_v8_3_stable/docs/PROTOCOL_TILT_FLUX_LON_SYNTH_DRAFT.md:112) · [Protocollo 3a:96](/home/gianluca/BL_v8_3_stable/docs/PROTOCOL_TILT_DISK_ARTEFACT_SYNTH.md:96)
+
+**Non bloccanti**
+
+- 3a-b è pronto come descrittivo. Usa lo spostamento appaiato e il suo intervallo già archiviati come riferimento, fissa gli estremi delle fasce senza sovrapposizioni e segnala eventuali regressioni a rango insufficiente. Per 3a-a, mantieni conteggi e incertezza Monte Carlo accanto a \(P(R1\cap R2)\) e riporta l’esito di `N0` nella stessa tabella. [Bozza:33](/home/gianluca/BL_v8_3_stable/docs/PROTOCOL_TILT_FLUX_LON_SYNTH_DRAFT.md:33) · [Bootstrap appaiato:50](/home/gianluca/BL_v8_3_stable/reviews/BL_HANDOFF_CODEX_20261205/sensibilita_pilota/sensibilita.py:50) · [Bozza:96](/home/gianluca/BL_v8_3_stable/docs/PROTOCOL_TILT_FLUX_LON_SYNTH_DRAFT.md:96)
+
+**Si può procedere: sì** per 3a-b a macchina libera. **No** per 3a-a prima delle correzioni.
