@@ -78,7 +78,6 @@ dentro questa zona di selftest e senza sovrapposizioni con 36_461_000–36_461_0
 | 36_498_950 | BQ-D R5, bootstrap del dato osservato | default_rng | usato il 2 dicembre |
 | 36_499_000–36_499_999 | BQ-D R5, calibrazione (`scripts/bq_d_r5.py`) | default_rng(36_499_000 + 200·generatore + replica), repliche 0–199; bootstrap default_rng((seme, 1)) | usata il 2 dicembre |
 | 36_700_000–36_749_999 | Joy 24–25, validazione (`scripts/joy_24_25.py`, `docs/PROTOCOL_JOY_24_25.md`) | default_rng(36_700_000 + 10 000·indice scenario + replica esterna), repliche 0–999 (collaudo 5000–5011 del 4/12, disgiunto); bootstrap SeedSequence((seme, 1)); tentativi default_rng(seme·7 + 3 + …) | registrata il 4 dicembre |
-| 36_800_000–36_800_999 (usate 0–499) | Tilt, controllo sintetico 3a degli artefatti legati alla distanza dal meridiano (`scripts/tilt_disk_artefact_synth.py`, `docs/PROTOCOL_TILT_DISK_ARTEFACT_SYNTH.md`) | default_rng(36_800_000 + replica), repliche 0–499, stessi semi in tutti i 19 scenari (numeri casuali comuni); selftest e prova breve di 8 repliche con default_rng(0), default_rng(7) e repliche 0–7 | registrata il 6 dicembre |
 
 **Zone disponibili in questo intervallo:** 36_497_420–36_497_499, 36_498_800–36_498_899, 36_498_902–36_498_949,
 36_498_951–36_498_999. La base 36_473_000 è
