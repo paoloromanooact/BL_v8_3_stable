@@ -27,7 +27,7 @@ non si leggono come limiti; nessuna affermazione causale senza una prova dedicat
 
 | Filone | Stato |
 |---|---|
-| **1. Quenching del tilt** (BQ-HMI, BQ-D) | Quenching non rilevato. A3 (predizione D1/D3) in corsa la notte 3→4 dicembre; aperte adeguatezza BQ-HMI e fase 2 BQ-D. |
+| **1. Quenching del tilt** (BQ-HMI, BQ-D) | Quenching non rilevato. A3 (predizione D1/D3): 4/10 coppie complete, nessuna classifica; aperte adeguatezza BQ-HMI e fase 2 BQ-D. |
 | **2. Sorgente BL e trasporto** (P1, mappa–bipolo, SFT, BT) | A metà. Mappa–bipolo interrotto per memoria (diagnosi prima del rilancio); sviluppo SFT 19/24 coppie. |
 | **3. Dalla sorgente al campo polare** (P) | All'inizio. B2 (verifica della previsione di Wang) fatto; B1 (attribuzione del Nord debole) prossimo. |
 
@@ -85,7 +85,8 @@ Fonti: BQ-D fase 1 (4d45cdb), appendice A, analisi R1–R5 del 2 dicembre.
   con il flusso predice meglio di quello senza. **Spostato alla notte 3→4 dicembre** (via dell'utente): dal repository
   principale il controllo d'integrità ha rifiutato la corsa (registro dei semi esteso dopo il congelamento per R1–R5);
   rilanciato da una copia pulita al commit di congelamento 189c9fb (`/home/gianluca/BL_wt_a3`, unità
-  `bl-a3-20261203b`). Deviazione da dichiarare nella nota dei risultati.
+  `bl-a3-20261203b`). **Esito (4/12):** 4 coppie complete su 10 (< 8): nessuna classifica; deviazione dichiarata in
+  `reviews/BQ_D_A3_OBSERVED_20261203/RISULTATO_A3.md`.
 - **Joy 24 contro 25** esiste già (Q1, `docs/HMI_FOLLOWUPS_RESULTS.md`): +3,27° [−6,40; +12,94], descrittivo perché la
   validazione non è passata (4,57 % di falsi verdetti con AR(1) φ = 0,9). Miglioramento proposto: rifarlo dentro il
   modello BQ, che tratta la persistenza temporale, e validarlo sulle simulazioni.

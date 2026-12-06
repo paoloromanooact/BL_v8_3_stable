@@ -26,7 +26,7 @@ appartiene al pilastro della sorgente BL. Tre filoni:
 
 | Filone | Domanda | Stato al 3 dicembre |
 |---|---|---|
-| **1. Tilt e quenching** | L'attività riduce il tilt delle regioni bipolari? Da che cosa dipende il tilt? | BQ-HMI: quenching non rilevato. A3 (predizione D1/D3) in corsa la notte 3→4 dicembre; restano aperte l'adeguatezza di BQ-HMI e la fase 2 di BQ-D. |
+| **1. Tilt e quenching** | L'attività riduce il tilt delle regioni bipolari? Da che cosa dipende il tilt? | BQ-HMI: quenching non rilevato. A3 (predizione D1/D3): 4 coppie complete su 10, nessuna classifica; restano aperte l'adeguatezza di BQ-HMI e la fase 2 di BQ-D. |
 | **2. Sorgente BL e trasporto** | Il bipolo del catalogo rappresenta la mappa? Il trasporto superficiale (SFT) riproduce l'evoluzione osservata? | A metà: pilota mappa–bipolo bloccato da un problema di memoria; sviluppo SFT 19/24 coppie. |
 | **3. Dalla sorgente al campo polare (P)** | Le regioni misurate costruiscono il campo polare osservato, ciclo per ciclo ed emisfero per emisfero? | All'inizio: B2 (verifica della previsione di Wang 2026) fatto; B1 in preparazione. |
 
@@ -172,11 +172,11 @@ D6 (pavimento della dispersione). Congelamento 99b3eb8, fase 1 4d45cdb.
   - R4: calibrazione non superata, non eseguito;
   - R5: soglie 3e21 Mx +11,57 ± 4,85 e 5e21 Mx +9,84 ± 4,04; senza HARP misurati dopo il massimo +2,29 ± 4,43 (potenza 29 %);
     R5c intercette di fase +7,74 ± 3,40 (p 0,034).
-- **A3** (predizione fuori campione D1 contro D3, ricevuta f0f3464c, 189c9fb): **in corsa la notte 3→4 dicembre** (la
-  ricevuta indicava la notte 4→5), da una copia pulita al commit di congelamento: nel repository principale il registro
-  dei semi è stato esteso dopo il congelamento e il controllo d'integrità ha rifiutato 20/20 avvii. Deviazione
-  operativa accettata da Codex, da dichiarare nella nota dei risultati. Regola: 10 coppie valide = completo, 8–9
-  parziale, meno di 8 nessuna classifica; anche un vantaggio di D3 lascia chiusa la fase 2 di BQ-D.
+- **A3** (predizione fuori campione D1 contro D3, ricevuta f0f3464c, 189c9fb): eseguito la notte 3→4 dicembre da una copia
+  pulita al commit di congelamento (deviazione dichiarata: notte anticipata; nel repository principale il registro dei semi
+  era stato esteso dopo il congelamento). Riconteggio: **4 coppie complete su 10, sotto il minimo di 8: nessuna
+  classifica**; 6 fallimenti tecnici del controllo di convergenza (ESS o R̂). Il vantaggio predittivo del flusso resta senza
+  verdetto e la fase 2 di BQ-D resta chiusa (`reviews/BQ_D_A3_OBSERVED_20261203/RISULTATO_A3.md`).
 
 **Lettura complessiva del filone 1.**
 1. **Quenching con l'attività: non rilevato** in tutte le analisi (T3, P2f, BQ-HMI, HN20). Le stime centrali sono
