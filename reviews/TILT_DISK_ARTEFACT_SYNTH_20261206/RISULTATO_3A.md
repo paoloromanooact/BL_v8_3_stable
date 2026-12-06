@@ -23,7 +23,7 @@ Protocollo congelato `docs/PROTOCOL_TILT_DISK_ARTEFACT_SYNTH.md` (commit 3a7bbf6
 - "Conservativo" (§6, quantile 97,5 % della differenza appaiata < 0): solo TS_p (−0,13 [−0,22; −0,03]) e, in modo
   puramente deterministico, FB_p1, FB_p05, TO_p (≤ 0,03°). Nessuna attenuazione rilevante.
 - Rumore su P1 (FN_1, FN_2) attenua C_w come atteso (media 1,62 e 1,44 contro 1,70 in N0) senza cambiare C_b.
-- Sotto il nullo con il rumore del giornaliero: deviazione standard di C_w − C_b a ±40° circa 1,43° (osservato +3,81 ≈ 2,7
+- Sotto il nullo con il rumore del giornaliero: deviazione standard di C_w − C_b a ±40° circa 1,43° (osservato +3,81 ≈ 2,6
   deviazioni standard) e dello spostamento 0,67° (osservato −2,17 ≈ 3,2 deviazioni standard, 0/500 in N0).
 
 ## Da notare (descrittivo)
