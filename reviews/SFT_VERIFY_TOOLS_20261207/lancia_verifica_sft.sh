@@ -1,6 +1,6 @@
 #!/bin/bash
 # SFT verification on the 48 reserved pairs (frozen register 5967f98, item 16): from 18:00, exclusive night, at most 2
-# processes, 14 GiB each, >= 30 GiB available at start; deadline 09:00 (default of the runner); resumable.
+# processes with a TOTAL estimated-memory budget of 14 GiB (--mem-gb, see NOTA_ESECUZIONE_MEMORIA.md), >= 30 GiB available at start; deadline 09:00 (default of the runner); resumable.
 BL=/home/gianluca/BL_v8_3_stable; cd "$BL" || exit 1
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1
 LOG=$BL/reviews/SFT_VERIFY_RUN_20261207.log

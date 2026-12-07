@@ -19,8 +19,11 @@ integrata o dell'assenza di emersione, e un vincitore è relativo ai candidati.
   residui dei modelli sullo sviluppo; per l'SFT descrittivo restano fuori dalla lettura finale come da schema A.4: il
   registro SFT è già congelato (5967f98), quindi questi residui non possono più cambiare scelte SFT. Dichiarato.
 - **Verifica (48 coppie):** cieca per BT. Nessun prodotto della corsa di verifica (`reviews/SFT_VERIFY_RUN_20261207/`) si
-  apre e il riepilogo SFT della verifica non si esegue prima della ricevuta di BT. Il runner di BT verifica che la ricevuta
-  BT preceda (commit antenato) qualunque prodotto riassuntivo della verifica.
+  apre e il riepilogo SFT della verifica non si esegue prima del **calcolo** BT. Regola verificabile (Codex, 7/12): il
+  riepilogo SFT della verifica si scrive solo in `reviews/SFT_VERIFY_SUMMARY_<data>/`; il runner di BT rifiuta se esiste
+  già una cartella `reviews/SFT_VERIFY_SUMMARY*` o un prodotto riassuntivo nella cartella della corsa. Prima di leggere
+  misure il runner controlla anche: corsa legata alla ricevuta del registro SFT, impronta di MAIN.csv uguale al suo META,
+  righe raw = esattamente le 48 HARP autorizzate, senza duplicati.
 - Campo principale: **mappa grezza** (come l'SFT); bilanciato e p1_source solo sensibilità.
 
 ## 2. Candidati (decisione 5)
@@ -95,9 +98,11 @@ definite e dalla densità a residuo nullo.
 
 ## 7. Cancelli
 
-Codice BT e selftest approvati; ricevuta BT (SHA del testo, del codice, dei prodotti di sviluppo e del META del campione)
-congelata prima di aprire la verifica; output conservati prima della lettura; riconteggio indipendente; un solo calcolo
-sulla verifica.
+Codice BT e selftest approvati; ricevuta BT (SHA del testo, del codice, di tutti i prodotti di sviluppo letti — MAIN.csv e
+CONVERGENCE.csv —, del META del campione, **seme**, via) congelata prima di aprire la verifica; il seme si legge solo dalla
+ricevuta; output conservati prima della lettura: `RESULT.json` (punteggi, verdetti, copertura, coppie perse per modello,
+sensibilità della crescita della varianza ∝ Δt⁰ e Δt², trasporti secondari) e `PAIRS.csv` (per coppia e candidato:
+log-densità predittiva e PIT, primario e secondario); riconteggio indipendente; un solo calcolo sulla verifica.
 
 ## 8. Non cecità dichiarata
 

@@ -8,7 +8,10 @@ Gates (all before any verification product is read):
   computation precedes the SFT reading).
 Then: development calibration (bt_hmi.fit_dev), primary and secondary scores on the verification pairs, verdicts with a
 bootstrap over the sample components (SAMPLE.csv `component`), the three secondary transports scored separately, adequacy
-(coverage of the 50 % and 90 % predictive regions of the quadratic form). Output: RESULT.json, PAIRS.csv.
+(coverage of the 50 % and 90 % predictive regions of the quadratic form), sensitivity of the variance growth (dt^0, dt^2).
+Output: RESULT.json (scores, verdicts, coverage, lost pairs per model, sensitivities) and PAIRS.csv (per pair and
+candidate: predictive log density and PIT, primary and secondary). The SFT verification summary must be written under
+reviews/SFT_VERIFY_SUMMARY* and only after this computation (the gate refuses if such a folder exists).
 
     .venv/bin/python scripts/bt_hmi_verify.py --selftest
     .venv/bin/python scripts/bt_hmi_verify.py --run --verify-dir reviews/SFT_VERIFY_RUN_20261207 --out reviews/BT_HMI_RESULT_<date>
@@ -37,7 +40,8 @@ FREEZE = ROOT / "docs/PROTOCOL_BT_HMI_FREEZE.json"
 SAMPLE = ROOT / "reviews/SFT_OBSERVED_SAMPLE_20261130"
 CODE = ("scripts/bt_hmi.py", "scripts/bt_hmi_verify.py")
 SUMMARY_GLOBS = ("SUMMARY*", "*_SUMMARY*", "RECOUNT*")
-DEV_PRODUCTS = ("MAIN.csv", "CONVERGENCE.csv")                 # every development product read by bt_hmi
+DEV_PRODUCTS = ("MAIN.csv", "CONVERGENCE.csv")
+SUMMARY_DIR_GLOB = "SFT_VERIFY_SUMMARY*"                         # the SFT verification summary must be written there (BT §7)                 # every development product read by bt_hmi
 SFT_REGISTER_RECEIPT = ROOT / "docs/SFT_OBSERVED_CHOICE_REGISTER_FREEZE.json"
 
 
@@ -73,7 +77,7 @@ def gate_issues(verify_dir, receipt=FREEZE, text=TEXT, check_git=True):
     meta = json.loads((vd / "META.json").read_text()) if (vd / "META.json").exists() else {}
     if meta.get("set") != "verification" or meta.get("status") != "complete" or meta.get("pairs_done") != 48:
         iss.append("SFT verification run not complete (48 pairs)")
-    if any(any(vd.glob(g)) for g in SUMMARY_GLOBS):
+    if any(any(vd.glob(g)) for g in SUMMARY_GLOBS) or any((ROOT / "reviews").glob(SUMMARY_DIR_GLOB)):
         iss.append("an SFT verification summary already exists: BT must run before the SFT reading")
     iss += verification_identity_issues(vd, meta)
     if check_git:
@@ -109,9 +113,13 @@ def verification_identity_issues(vd, meta):
     if not main.exists() or meta.get("products_sha256", {}).get("MAIN.csv") != sha(main):
         iss.append("verification MAIN.csv missing or different from its META")
         return iss
-    ids = set(pd.read_csv(main, usecols=["HARPNUM"]).HARPNUM.astype(int))
-    if ids != authorized_verification_harps():
-        iss.append("verification HARP IDs differ from the 48 authorized ones")
+    rows = pd.read_csv(main, usecols=["HARPNUM", "kind", "status"])        # identifiers only, no measurement
+    for kind in ("raw",):
+        ids = rows[rows.kind == kind].HARPNUM.astype(int)
+        if ids.duplicated().any():
+            iss.append(f"duplicate {kind} rows in the verification MAIN.csv")
+        if set(ids) != authorized_verification_harps() or len(ids) != 48:
+            iss.append(f"verification {kind} rows differ from the 48 authorized HARPs")
     return iss
 
 
@@ -137,8 +145,34 @@ def coverage(post, ver, num, which, levels=(0.5, 0.9)):
     return out
 
 
-def compute(ver, rng, models=BT.MODELS):
-    dev = BT.load_pairs(models=models)
+def with_dt_power(d, p):
+    """Copy of a pair set with dt replaced by dt**p (variance s^2 dt^p): p = 1 main, 0 and 2 sensitivities."""
+    return dict(d, dt=np.asarray(d["dt"], float) ** p)
+
+
+def pair_table(post, ver, num, models=BT.MODELS):
+    """Per verification pair and candidate: predictive log density and PIT of the quadratic form (primary and secondary)."""
+    rows = []
+    for i in range(len(ver["dt"])):
+        r = dict(HARPNUM=int(ver["harp"][i]), dt_days=float(ver["dt"][i]))
+        for which in ("pos", "D"):
+            nn = num if which == "pos" else np.zeros(1)
+            for m in models:
+                x = (ver[which][m][i:i + 1] if which == "pos" else ver[which][m][i:i + 1, None])
+                if not np.isfinite(x).all():
+                    continue
+                dt = ver["dt"][i:i + 1]
+                r[f"{which}_logp_{m}"] = float(BT.predictive_logpdf(x, dt, nn, post[m][which])[0])
+                var = BT.scale_matrix(dt, BT.GRID, nn)[0]
+                q = np.sum(x[0][None, :] ** 2 / var, axis=-1) / x.shape[1]
+                r[f"{which}_pit_{m}"] = float((fdist.cdf(q, x.shape[1], BT.NU) * np.exp(post[m][which])).sum())
+        rows.append(r)
+    return pd.DataFrame(rows)
+
+
+def compute(ver, rng, models=BT.MODELS, dt_power=1.0, table=False):
+    dev = with_dt_power(BT.load_pairs(models=models), dt_power)
+    ver = with_dt_power(ver, dt_power)
     num = BT.sigma_num()
     post = BT.fit_dev(dev, num)
     res = dict(n_pairs=int(len(ver["dt"])), sigma_num_sqrt=np.sqrt(num).tolist(),
@@ -151,6 +185,8 @@ def compute(ver, rng, models=BT.MODELS):
         lost = {m: int((~np.isfinite(x[m]).all(axis=1)).sum()) for m in models}
         res[which] = dict(n_scored=int(keep.sum()), undefined=int((~keep).sum()), lost_by_model=lost, score={m: float(v.sum()) for m, v in lp.items()},
                           verdicts=BT.verdicts(lp, g, rng, pairs=pairs), coverage=coverage(post, ver, num, which))
+    if table:
+        res["_table"] = pair_table(post, ver, num, models)
     return res
 
 
@@ -165,7 +201,9 @@ def run(verify_dir, out):
     if len(ver["dt"]) != 48:
         sys.exit("verification pairs are not 48")
     rng = np.random.default_rng(rng_seed)
-    res = dict(main=compute(ver, rng))
+    main = compute(ver, rng, table=True)
+    main.pop("_table").to_csv(out / "PAIRS.csv", index=False)
+    res = dict(main=main, dt_power_sensitivity={str(p): compute(ver, rng, dt_power=p) for p in (0.0, 2.0)})
     sec_models = {"MP": BT.MODELS["MP"], **{t: t for t in BT.SECONDARY_TRANSPORTS}}
     ver2 = BT.load_pairs(verify_dir, models=sec_models)
     res["secondary_transports"] = compute(ver2, rng, models=sec_models)
@@ -188,7 +226,7 @@ def selftest():
         t = Path(td)
         (t / "T.md").write_text("x")
         auth = sorted(authorized_verification_harps())
-        pd.DataFrame(dict(HARPNUM=auth)).to_csv(t / "MAIN.csv", index=False)
+        pd.DataFrame(dict(HARPNUM=auth, kind="raw", status="ok")).to_csv(t / "MAIN.csv", index=False)
         meta_ok = dict(set="verification", status="complete", pairs_done=48, register_receipt_sha256=sha(SFT_REGISTER_RECEIPT),
                        products_sha256={"MAIN.csv": sha(t / "MAIN.csv")})
         (t / "META.json").write_text(json.dumps(meta_ok))
@@ -197,7 +235,7 @@ def selftest():
                   seed=1, approval="x", freeze_commit="0" * 40)
         (t / "R.json").write_text(json.dumps(fz))
         g_ok = gate_issues(t, receipt=t / "R.json", text=t / "T.md", check_git=False)
-        pd.DataFrame(dict(HARPNUM=auth[:-1] + [999999])).to_csv(t / "MAIN.csv", index=False)
+        pd.DataFrame(dict(HARPNUM=auth[:-1] + [999999], kind="raw", status="ok")).to_csv(t / "MAIN.csv", index=False)
         (t / "META.json").write_text(json.dumps(dict(meta_ok, products_sha256={"MAIN.csv": sha(t / "MAIN.csv")})))
         g_ids = gate_issues(t, receipt=t / "R.json", text=t / "T.md", check_git=False)
         (t / "META.json").write_text(json.dumps(dict(meta_ok, products_sha256={"MAIN.csv": "0" * 64})))
@@ -205,7 +243,13 @@ def selftest():
         (t / "R.json").write_text(json.dumps(dict(fz, seed="1", development_sha256={"MAIN.csv": fz["development_sha256"]["MAIN.csv"]})))
         g_seed = gate_issues(t, receipt=t / "R.json", text=t / "T.md", check_git=False)
         (t / "R.json").write_text(json.dumps(fz))
-        pd.DataFrame(dict(HARPNUM=auth)).to_csv(t / "MAIN.csv", index=False)
+        pd.DataFrame(dict(HARPNUM=auth[:-1] + [auth[0]], kind="raw", status="ok")).to_csv(t / "MAIN.csv", index=False)
+        (t / "META.json").write_text(json.dumps(dict(meta_ok, products_sha256={"MAIN.csv": sha(t / "MAIN.csv")})))
+        g_dup = gate_issues(t, receipt=t / "R.json", text=t / "T.md", check_git=False)
+        pd.DataFrame(dict(HARPNUM=auth, kind="raw", status="ok")).to_csv(t / "MAIN.csv", index=False)
+        (t / "META.json").write_text(json.dumps(dict(meta_ok, register_receipt_sha256="0" * 64)))
+        g_reg = gate_issues(t, receipt=t / "R.json", text=t / "T.md", check_git=False)
+        (t / "R.json").write_text(json.dumps(fz))
         (t / "META.json").write_text(json.dumps(meta_ok))
         (t / "SUMMARY.csv").write_text("x")
         g_sum = gate_issues(t, receipt=t / "R.json", text=t / "T.md", check_git=False)
@@ -214,12 +258,20 @@ def selftest():
     ok("gate: complete receipt and run pass; existing SFT summary, incomplete run, foreign HARP IDs, MAIN.csv SHA different from "
        "its META, non-integer seed and missing development products all refuse",
        g_ok == [] and any("summary" in i for i in g_sum) and any("not complete" in i for i in g_part)
-       and any("HARP IDs" in i for i in g_ids) and any("MAIN.csv" in i for i in g_sha)
+       and any("48 authorized" in i for i in g_ids) and any("MAIN.csv" in i for i in g_sha)
        and any("seed" in i for i in g_seed) and any("development products" in i for i in g_seed), (g_ok, g_ids, g_sha, g_seed))
+    ok("gate: a duplicated raw row compensating a missing HARP refuses; a run tied to a different SFT register receipt refuses",
+       any("duplicate" in i for i in g_dup) and any("register receipt" in i for i in g_reg)
+       and not any("development" in i for i in g_dup + g_reg), (g_dup, g_reg))
     dev = BT.load_pairs()
     g = groups_for(dev["harp"])
     ok("components available for every development pair (bootstrap groups)", not pd.isna(g).any(), f"{len(np.unique(g))} components")
-    r = compute(dev, np.random.default_rng(5))
+    r = compute(dev, np.random.default_rng(5), table=True)
+    tab = r.pop("_table")
+    ok("pair table: one row per pair, log density and PIT per candidate (MS missing exactly where its residual is undefined)",
+       len(tab) == 24 and tab["pos_logp_MS"].notna().sum() == 22 and tab["pos_pit_MP"].between(0, 1).all(), list(tab.columns)[:6])
+    r0 = compute(dev, np.random.default_rng(5), dt_power=0.0)
+    ok("variance-growth sensitivity (dt^0) runs and changes the scores", r0["pos"]["score"] != r["pos"]["score"])
     ok("end to end on the development pairs as a stand-in (not a result): scores, verdicts, coverage finite; lost pairs per model",
        all(np.isfinite(v) for v in r["pos"]["score"].values()) and set(r["pos"]["verdicts"]) == {"MS-MP", "MS-MR", "MR-MP"}
        and r["pos"]["lost_by_model"] == {"MP": 0, "MR": 0, "MS": 2},
