@@ -13,7 +13,11 @@ per distinguere in seguito la deriva strumentale da una variazione reale della l
 ## 2. Campione
 
 Le 19 terne di Codex (`reviews/CODEX_TMP_20261207_bqm_matching/TERNE_DA_ACQUISIRE.csv`): un HARP univoco per terna, le tre
-esposizioni entro un'ora (MDI–HMI ≤ 3,5 min, MWO–HMI 5–44 min), qualità HMI 0. Tutte fra maggio e ottobre 2010: l'unica
+esposizioni entro un'ora (MDI–HMI ≤ 3,5 min, MWO–HMI 5–44 min), qualità HMI 0. **Campione principale: le 13 terne il cui
+arco MDI–HMI è certificato nell'inventario** (`mdi_hmi_second_sample_select.real_arcs`, categoria certified_both: stessa
+geometria, μ e impronta dei due campioni precedenti): NOAA 11066, 11067, 11068, 11072, 11073, 11075, 11076, 11092, 11095,
+11098, 11102, 11109, 11111 (strati: 10 centrali, 1 laterale; 6 Nord, 7 Sud). Le altre 6 (11083, 11084, 11089, 11097,
+11101, 11106) non hanno un arco certificato e restano fuori, con il motivo da registrare. NOAA 11068 è già misurata. Tutte fra maggio e ottobre 2010: l'unica
 finestra di sovrapposizione dei tre strumenti, all'inizio del ciclo 24 e vicino al minimo. Il ponte vale per regioni
 poco intense di quel periodo: va dichiarato in ogni uso.
 
@@ -39,7 +43,7 @@ poco intense di quel periodo: va dichiarato in ogni uso.
 
 ## 5. Acquisizione
 
-18 terne su 19 da scaricare (NOAA 11068 è già locale): SMARP 96 min (MDI) e SHARP CEA 720 s (HMI) alle epoche della
+12 terne da scaricare (le 13 certificate meno NOAA 11068, già locale): SMARP 96 min (MDI) e SHARP CEA 720 s (HMI) alle epoche della
 lista, con il trasporto del secondo campione MDI–HMI; MWO dall'archivio locale del 2010. Da fare: generalizzare
 selezione, disponibilità, scaricamento e confronto del secondo campione a un terzo campione, con lo stesso conteggio
 delle richieste e gli stessi limiti; collaudo; via di Gianluca per lo scaricamento.
