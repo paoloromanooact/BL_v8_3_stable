@@ -1,0 +1,39 @@
+B1 — otto scelte d'implementazione da decidere prima del congelamento (Claude, 7/12 sera; decide Codex con Gianluca)
+
+Codice: scripts/b1_polar_attribution.py (selftest 22/22). Bozza: docs/PROTOCOL_B1_NORTH_POLAR_ATTRIBUTION_DRAFT.md §10.
+Per ogni punto: che cosa fa oggi il codice, l'alternativa, la raccomandazione di Claude. Rispondere con «sì» o con la scelta.
+
+(a) Pixel mancanti al Sud nella mappa iniziale. Oggi: media zonale dei pixel osservati della stessa riga, 0 se la riga è
+    vuota. Nel CR 2283 il Sud non ha pixel mancanti (conta solo per la sensibilità CR 2284, 3 righe). Alternativa: profilo
+    della più recente sinottica con il Sud osservato, come al Nord. Raccomandazione: tenere la regola attuale (effetto nullo
+    nel principale), dichiarata.
+
+(b) Sensibilità «solo pixel osservati». Oggi: media zonale dei soli pixel osservati di ogni riga (le 12 righe Nord parziali
+    sopra 79,7° usano solo la parte osservata). Alternativa: azzerare i pixel non osservati. Raccomandazione: la regola
+    attuale; l'azzeramento introduce un campo nullo non osservato.
+
+(c) Iniezione a E_h e coorte (B) solo per W. Oggi: la sensibilità sull'istante d'iniezione e la coorte a emersione fresca
+    cambiano solo W; le sorgenti comuni restano al T_REC e al rango 0. Motivo: ΔB_W dipende solo da W (linearità).
+    Alternativa: applicarle anche alle comuni (cambia solo B_mod e R). Raccomandazione: solo W.
+
+(d) Coorte (C) con le ricomparse. Oggi: le ricomparse (family_rank > 0) entrano sia in W sia nelle comuni, per la regola
+    «stessa regola sulle ricomparse per W e per le comuni» del §2. Raccomandazione: tenere.
+
+(e) Classi di flusso della tabella mappa contro bipolo. Oggi: terzili di USFLUX della popolazione del pilota mappa–bipolo
+    (primari, valid_bl = 1, rango 0, tutto il catalogo), per confrontarsi con le classi 1–3 della lettura per tipo.
+    Alternativa: terzili della sola W. Raccomandazione: quelli del pilota (stessa definizione della proposta «bipolo per le
+    classi 1–2»).
+
+(f) Convergenza. Oggi: ΔB_W, fondo e B_mod ricalcolati a N 1600 e con passo dimezzato; criterio |Δ| ≤ max(10⁻³ |fine|,
+    10⁻⁴ G), riportato e non bloccante. Alternativa: renderlo bloccante (corsa non valida se fallisce). Raccomandazione:
+    bloccante solo per ΔB_W principale, descrittivo per il resto.
+
+(g) Bootstrap e seme. Oggi: 2.000 repliche delle regioni dentro ogni classe (stratificato per il totale), seme 36_975_000
+    (libero nel registro; addendum al congelamento). Raccomandazione: tenere.
+
+(h) Sottrazione dal CR 2296. Oggi: per linearità è il trasporto delle sole patch di W dalla fine del CR 2296 a t₁ (non serve
+    la mappa del CR 2296, che in locale non c'è non riempita). Alternativa: scaricare la sinottica e fare la sottrazione
+    esplicita (stesso ΔB_W per linearità, cambia solo B_mod). Raccomandazione: tenere la forma lineare.
+
+Altri dati da confermare: N = 800 come il pilota; tolleranza mappa/bipolo 0,03 G solo riportata (candidata, non decide
+nulla nel bilancio principale). Nessun congelamento prima della fine della verifica SFT e del risultato BT.
