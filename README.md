@@ -33,7 +33,7 @@ appartiene al pilastro della sorgente BL. Tre filoni:
 **Aggiornamento del 7 dicembre:** risultati, confronto con la letteratura e novità in
 [docs/ARTICOLO_RISULTATI_E_NOVITA_20261207.md](docs/ARTICOLO_RISULTATI_E_NOVITA_20261207.md); dettagli in
 [docs/RISULTATI_E_CONSIDERAZIONI.md](docs/RISULTATI_E_CONSIDERAZIONI.md) §10. Le sezioni 3–6 qui sotto sono ferme al 3–6
-dicembre dove non indicato diversamente; la §0 riassume tutto il progetto e le §3.8, §4, §5.3 e §6.3 sono aggiornate al 7 dicembre.
+dicembre dove non indicato diversamente; la sezione «In una pagina» riassume tutto il progetto e le §3.6, §4, §5.3 e §6.3 sono aggiornate al 7 dicembre.
 
 **Fase attuale: HMI, con il ponte fra strumenti riaperto.** Il 7/12 sono state misurate 13 terne MWO–MDI–HMI del 2010 (MDI − HMI entro circa 1°); BQ-M completo (MWO 1974–2012 + MDI + HMI) dopo la verifica SFT.
 
@@ -43,7 +43,7 @@ Codex e Claude, via esplicito dell'utente. Le analisi non cieche sono dichiarate
 
 ---
 
-## 0. Il progetto in una pagina: tutto quello che abbiamo fatto
+## In una pagina: tutto quello che abbiamo fatto nel progetto
 
 Ogni riga è un pezzo di lavoro concluso o in corso, con la regola di lettura fissata prima. Etichette: **ottenuto**
 (risultato con regola fissata prima), **descrittivo**, **non rilevato**, **indeciso** (intervallo che contiene lo zero o
@@ -57,13 +57,13 @@ segnale dipendente dalle scelte), **in corso**, **da fare**. Confronto con la le
 | Misura | **Controlli** (dominanti, morfologia, sensibilità, riproducibilità) | Errori di misura? | Nessun errore macroscopico; il 10 % delle regioni porta il 62–72 % di Σ\|S_BL\| | descrittivo | §2.2 |
 | 1 Tilt | **P2, T0–T5** e **P2f** (T3 validato) | Il tilt cala con l'attività? | T1 Joy γ0 = 24,1°; T3 β = −3,59 [−10,58; +3,41] | non rilevato | §3.1–3.2 |
 | 1 Tilt | **Q1–Q3** | Joy fra cicli, latitudine, flusso | Q1 +3,27° (validazione non superata) | descrittivo | §3.3 |
-| 1 Tilt | **BQ-HMI** (bayesiano, L1/L2, HN20) e **MQ** | Quenching con l'attività emisferica | Contrasto a 16° −0,65° [−1,63; +0,34]; MQ β = −2,25 [−6,6; +2,1] | non rilevato | §3.4, §3.8 |
+| 1 Tilt | **BQ-HMI** (bayesiano, L1/L2, HN20) e **MQ** | Quenching con l'attività emisferica | Contrasto a 16° −0,65° [−1,63; +0,34]; MQ β = −2,25 [−6,6; +2,1] | non rilevato | §3.4, §3.6 |
 | 1 Tilt | **BQ-D** (R1–R5, appendice A, A3) | Da che cosa dipende il tilt? | Tilt cresce con il flusso al meridiano (R1 +8,32 ± 3,28); A3 senza verdetto | descrittivo | §3.5 |
-| 1 Tilt | **Tilt–flusso giornaliero** (entro contro fra regioni) | Il tilt cresce con il flusso dentro la stessa regione? | **+3,81° [+1,30; +6,33]** entro ±40° (calibrato); a ±50° +1,55° | ottenuto | §3.8 |
-| 1 Tilt | **Joy 24–25** (protocollo congelato) + **concordanza L2/MQ** | Il ciclo 25 ha una legge di Joy diversa? | +1,78° [−1,27; +4,61]; L2 +0,32° e +0,50° | ottenuto: compatibile con zero | §3.8 |
-| 1 Tilt | **3e** (emendamento E1) | Tilt dopo meno prima del massimo, a parità di flusso | −5,32° [−11,91; +1,27]; varianti discordi | indeciso | §3.8 |
-| 1 Tilt | **Campo locale** (proxy ispirata a Jha) | La pendenza di Joy cala con il campo massimo? | Calibrazione: test lineare 62 % contro l'effetto di Jha | da fare (protocollo in revisione) | §3.8 |
-| 1 Tilt | **Previsione fuori campione** (D3 contro D1, 20 blocchi) | Il flusso migliora la previsione del tilt? | Potenza 65 %; collaudo B4 tappa 1 superata | in corso | §3.8 |
+| 1 Tilt | **Tilt–flusso giornaliero** (entro contro fra regioni) | Il tilt cresce con il flusso dentro la stessa regione? | **+3,81° [+1,30; +6,33]** entro ±40° (calibrato); a ±50° +1,55° | ottenuto | §3.6 |
+| 1 Tilt | **Joy 24–25** (protocollo congelato) + **concordanza L2/MQ** | Il ciclo 25 ha una legge di Joy diversa? | +1,78° [−1,27; +4,61]; L2 +0,32° e +0,50° | ottenuto: compatibile con zero | §3.6 |
+| 1 Tilt | **3e** (emendamento E1) | Tilt dopo meno prima del massimo, a parità di flusso | −5,32° [−11,91; +1,27]; varianti discordi | indeciso | §3.6 |
+| 1 Tilt | **Campo locale** (proxy ispirata a Jha) | La pendenza di Joy cala con il campo massimo? | Calibrazione: test lineare 62 % contro l'effetto di Jha | da fare (protocollo in revisione) | §3.6 |
+| 1 Tilt | **Previsione fuori campione** (D3 contro D1, 20 blocchi) | Il flusso migliora la previsione del tilt? | Potenza 65 %; collaudo B4 tappa 1 superata | in corso | §3.6 |
 | 2 Sorgente | **Ripetibilità C** | Quanto cambiano le misure in 1–2 ore? | ΔD/S_D 0,0088; tilt 3,13° grezzo | ottenuto | §4 |
 | 2 Sorgente | **Mappa contro bipolo** (72 HARP, A1–A3) | Il bipolo rappresenta la mappa nel dipolo futuro? | A tre anni mediana −0,7 % [−26; +13 %]; entro pochi % a flusso basso, ±30 % ad alto | ottenuto | §4 |
 | 2 Trasporto | **SFT sull'evoluzione osservata** (24 sviluppo + 48 verifica) | Il trasporto riproduce le mappe HMI 1–4,5 giorni dopo? | Sviluppo chiuso (bordo 72/72); registro congelato; verifica cieca dal 7/12 sera | in corso | §4 |
@@ -228,7 +228,7 @@ D6 (pavimento della dispersione). Congelamento 99b3eb8, fase 1 4d45cdb.
    selezione delle HARP (non un risultato): tilt e flusso crescono insieme durante l'emersione.
 3. Con le definizioni di Sreedevi (A4) non riproduciamo la loro ampiezza.
 
-### 3.8 Aggiornamento 4–7 dicembre
+### 3.6 Aggiornamento 4–7 dicembre
 - **Tilt–flusso sulle epoche giornaliere** (2217 HARP, ±40°): pendenza entro la regione +5,47° per decade a 16°, fra
   regioni +1,65° (descrittive); **contrasto entro − fra +3,81° [+1,30; +6,33]** (calibrato). A ±50° (2229 HARP) +1,55°
   [−1,24; +4,34]; sulle stesse HARP aggiungere le epoche 40–50° sposta il contrasto di −2,17° [−4,01; −0,32]: causa aperta
@@ -246,7 +246,7 @@ D6 (pavimento della dispersione). Congelamento 99b3eb8, fase 1 4d45cdb.
 - **Previsione D3 − D1:** la potenza economica a 5 blocchi mostra che il confronto può dare un verdetto (65 % sopra 2 nat);
   il punteggio SMC di A3 non regge blocchi grandi → 20 blocchi; collaudo B4 tappa 1 superato 4/4.
 
-### 3.6 Confronto con la letteratura
+### 3.7 Confronto con la letteratura
 Fonti: `docs/LITERATURE_SYNTHESIS_20261202.md`, `docs/LITERATURE_FULLTEXT_QUENCHING_20261202.md` (23 articoli letti per
 intero), `docs/LITERATURE_UPDATE_TILT_FLUX_20261202.md`.
 - **Quenching fra cicli:** Dasi-Espuig et al. 2010 (MW da −0,95 a −0,79 dopo il corrigendum; KK resta −0,93); Jiao, Jiang
@@ -268,7 +268,7 @@ intero), `docs/LITERATURE_UPDATE_TILT_FLUX_20261202.md`.
   per spiegare questo disaccordo.
 - Zeng et al. 2024: numeri non verificati sulla fonte primaria, non usati.
 
-### 3.7 Che cosa si può fare per migliorare (filone 1)
+### 3.8 Che cosa si può fare per migliorare (filone 1)
 Approvato dall'utente il 3 dicembre, solo dati HMI:
 1. **Evoluzione nel tempo di tilt e flusso per ogni regione** (tutti i record di ogni HARP), per verificare l'ipotesi
    dello stadio di emersione.
@@ -421,7 +421,7 @@ quanto sopra:
   analisi pre-registrate, potenza dichiarata, quenching non rilevato con intervalli e potenza espliciti, associazione
   tilt–flusso con segno opposto al quenching locale (al massimo osservato del flusso stima −0,65 ± 4,33, confronto
   appaiato inconcludente: il ruolo del momento della misura è un'ipotesi da verificare), confronto con le definizioni
-  della letteratura (A4). Da rafforzare con §3.7 punti 1–3. Debolezza: due cicli. Decisione con Paolo Romano e
+  della letteratura (A4). Da rafforzare con §3.8 punti 1–3. Debolezza: due cicli. Decisione con Paolo Romano e
   Alessandro Bonanno.
 - **Articolo 2 (più avanti):** mappa contro bipolo, SFT con errore propagato, previsioni retrospettive del campo polare
   con la verifica di Wang.
