@@ -14,7 +14,8 @@ sin λ per kG (negativo = quenching), riportato anche come cambio di tilt a 16°
 ## 2. Campo locale
 
 **Proxy radiale ispirata a Jha** (accettata da Codex il 7/12 con questa descrizione): B = 1,4 × massimo, sulla maschera P1
-(bitmap ≥ 33, |Br| ≤ 10 kG), di |Br| lisciato con una gaussiana di 3 pixel di FWHM; `reviews/BMAX_JHA_SCALE_20261207/CAMPO_JHA.csv`.
+(bitmap ≥ 33, |Br| ≤ 10 kG), del valore assoluto di Br **lisciato con segno** (pixel non finiti posti a 0, gaussiana di 3 pixel di FWHM, poi valore
+assoluto); `reviews/BMAX_JHA_SCALE_20261207/CAMPO_JHA.csv`.
 Jha et al. applicano lisciatura e fattore 1,4 a magnetogrammi **lungo la linea di vista** a disco intero; qui si lavora su Br
 rimappato di SHARP CEA, quindi **2 kG sulle due scale non sono automaticamente equivalenti** e il confronto con la loro soglia
 è solo indicativo. Campione S di BQ (Φ ≥ 10²¹ Mx), senza le regioni deboli. Il test lineare (§4) verifica un calo medio della
@@ -24,7 +25,7 @@ pendenza con il campo; la flessione sopra una soglia resta poco sensibile nelle 
 
 Regola di supporto di Codex (A1) sul campo di §2, nodo 2 kG: per ciclo × emisfero, le regioni con B nelle fasce
 [1,5; 2) e [2; 2,5) kG; intersezione degli intervalli 5–95 % di log10 P1 delle due fasce; tutte le regioni della cella con
-log10 P1 nell'intersezione. **1.603 regioni (815 sotto e 788 sopra il nodo).**
+log10 P1 nell'intersezione. Le celle con meno di 5 regioni in una delle due fasce sono escluse. **1.603 regioni (815 sotto e 788 sopra il nodo).**
 
 ## 4. Modelli e test (L1, covarianza BQ: AR(1) bivariato per CR, famiglie, σ_i dipendente dal flusso)
 
@@ -51,14 +52,15 @@ Incertezza Monte Carlo sulle proporzioni: circa ±2 punti.
 
 ## 6. Sensibilità (descrittive, fissate ora)
 
-Nodo 2,5 kG; massimo radiale grezzo (scansione di Codex) a 2,5 kG; 99,9° percentile al nodo equivalente (1,995 kG);
-covariata |LON| e log del numero di pixel ammissibili; supporto senza taglio di flusso (tutto il campione S).
+Cinque sensibilità oltre al principale: Nodo 2,5 kG; massimo radiale grezzo (scansione di Codex) a 2,5 kG; 99,9° percentile al nodo equivalente (1,995 kG);
+|LON| (in unità di 10°) e log10 del numero di pixel ammissibili aggiunti insieme, entrambi moltiplicati per s; senza la regola di supporto (tutto il campione S, che mantiene Φ ≥ 10²¹ Mx).
 
 ## 7. Convergenza, partenze e sensibilità (Codex, 7/12)
 
 - **Partenze:** il fit principale usa esattamente le partenze della calibrazione (parametri del fit L1 D3 osservato di BQ-D,
   ristretti ai limiti; base0 e base da quel punto, alt anche dall'ottimo di base): così i tassi calibrati valgono per la
-  stessa procedura. La ricerca a 20 partenze si riporta solo come diagnostico e non cambia il verdetto.
+  stessa procedura. La ricerca a 20 partenze si riporta solo come diagnostico: il verdetto principale resta quello della partenza calibrata;
+  se il diagnostico darebbe un verdetto diverso, il cambio si riporta esplicitamente accanto al verdetto principale.
 - **Mancata convergenza:** nella calibrazione 6 repliche su 3.000 hanno almeno un fit con L-BFGS-B non riuscito e sono
   state contate come valide; il fit osservato segue la stessa regola: il verdetto si calcola comunque e si riporta con il
   flag `converged = False` accanto, insieme al diagnostico a 20 partenze. Nessun nuovo fit, nessuna sostituzione.
@@ -67,5 +69,6 @@ covariata |LON| e log del numero di pixel ammissibili; supporto senza taglio di 
 ## 8. Da fare prima del fit
 
 Script con cancelli: `scripts/bmax_local_fit.py` (ricevuta con impronte del testo, del codice, degli ingressi effettivi —
-file della partenza, tabelle del campo, riepilogo della calibrazione —, chiavi del campione, commit completo, albero pulito); revisione (Codex al
+file della partenza, tabelle del campo, riepilogo della calibrazione —, vettore iniziale D3 dopo il taglio ai limiti,
+impronta delle covariate e del campo del disegno principale (matrici base0/base/alt), chiavi del campione, commit completo, albero pulito); revisione (Codex al
 rientro o autorevisione di Claude); via di Gianluca; un solo fit.

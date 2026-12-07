@@ -3,7 +3,7 @@
 Reuses UNCHANGED the calibrated pieces of scripts/bmax_a4_calibration.py (support rule, profile L1 fit with BQ covariance,
 GLS coefficients). Gates before the observed tilt is read: freeze receipt docs/PROTOCOL_BMAX_LOCAL_QUENCHING_FREEZE.json
 (sha256 of the text, code_sha256, inputs_sha256 of the effective inputs — start file, field tables, calibration summary —,
-sample keys of the design frame, approval,
+start_vector (clipped D3 start), design_sha256 (support, field, base0/base/alt matrices), sample keys of the design frame, approval,
 freeze_commit full SHA ancestor of HEAD holding the text); tracked tree clean.
 
 Main (protocol §4): start of the calibration (observed D3 parameters), so that the calibrated error rates apply; a 20-start
@@ -45,7 +45,7 @@ RAW = ROOT / "reviews/CODEX_TMP_20261207_bmax_a1_a3/DISEGNO_CAMPO.csv"
 CAL_V2 = ROOT / "reviews/BMAX_A4_CALIBRATION_20261207_node20_v2/SUMMARY.json"
 INPUTS = (A.TRUTH, A.FIELD, RAW, CAL_V2)                     # truth file (start), field tables, calibration summary
 CODE = (THIS, "scripts/bmax_a4_calibration.py", "scripts/bq_d_l1.py", "scripts/bq_bic_l1.py", "python/sharpbl/bq_core.py",
-        "python/sharpbl/bq_design.py")
+        "python/sharpbl/bq_design.py", "python/sharpbl/bq_cv.py", "python/sharpbl/bq_observed.py")
 FIELDS = {"jha": (A.FIELD, "Bmax_jha_mdi_scale_G"), "raw": (RAW, "Bmax_G"), "p999": (RAW, "Bp999_G")}
 SIN16 = math.sin(math.radians(16.0))
 
@@ -62,7 +62,8 @@ def gate_issues(receipt=FREEZE, text=TEXT, check_git=True):
     if not (Path(receipt).exists() and Path(text).exists()):
         return ["protocol not frozen (text or receipt missing)"]
     fz = json.loads(Path(receipt).read_text())
-    need = ("sha256", "code_sha256", "inputs_sha256", "sample_keys_sha256", "approval", "freeze_commit")
+    need = ("sha256", "code_sha256", "inputs_sha256", "sample_keys_sha256", "start_vector", "design_sha256", "approval",
+            "freeze_commit")
     iss = [f"receipt field missing: {k}" for k in need if k not in fz]
     if iss:
         return iss
@@ -75,6 +76,10 @@ def gate_issues(receipt=FREEZE, text=TEXT, check_git=True):
         iss.append("effective inputs (start file, field tables, calibration summary) differ from the receipt")
     if fz["sample_keys_sha256"] != W.keys_sha256(W.design_frame()):
         iss.append("design sample differs from the receipt")
+    if not np.array_equal(np.array(fz["start_vector"], float), calibrated_starts()[0]):
+        iss.append("calibrated D3 start vector differs from the receipt")
+    if fz["design_sha256"] != design_sha256(build()):
+        iss.append("main design covariates or field differ from the receipt")
     if not (isinstance(fz["approval"], str) and fz["approval"].strip()):
         iss.append("approval missing")
     if check_git:
@@ -125,6 +130,14 @@ def build(node=2.0, field="jha", support=True, extra=False):
     base = mk(np.hstack([X0, (sub.s * (bs - node))[:, None]]))
     alt = mk(np.hstack([base.X, (sub.s * np.maximum(bs - node, 0.0))[:, None]]))
     return dict(keep=keep, base0=base0, base=base, alt=alt, b=bs, node=node, n=int(sub.n), n_above=int((bs >= node).sum()))
+
+
+def design_sha256(g):
+    """Fingerprint of the main design: support mask, field values and the base0/base/alt matrices (no tilt)."""
+    h = hashlib.sha256()
+    for a in (g["keep"].astype(np.uint8), g["b"], g["base0"].X, g["base"].X, g["alt"].X):
+        h.update(np.ascontiguousarray(a, dtype=np.uint8 if a.dtype == np.uint8 else float).tobytes())
+    return h.hexdigest()
 
 
 def calibrated_starts():
@@ -180,6 +193,7 @@ def fit(out):
         res[name] = analyse(g, y)
         ms = analyse(g, y, multistart=True)                               # diagnostic: does a 20-start search find more?
         res[name]["multistart_diagnostic"] = {k: ms.get(k) for k in ("lr_lin", "lr_joint", "c", "R3", "R4")}
+        res[name]["multistart_changes_verdict"] = {k: res[name].get(k) != ms.get(k) for k in ("R3", "R4")}
         print(name, {k: (round(v, 3) if isinstance(v, float) else v) for k, v in res[name].items() if k in ("n", "c", "c_se", "R3", "R4")}, flush=True)
     res["head"] = git("rev-parse", "HEAD").stdout.strip()
     (out / "RESULT.json").write_text(json.dumps(res, indent=1) + "\n")
@@ -192,6 +206,9 @@ def selftest():
         out.append(bool(cond))
         print(f"[{'OK' if cond else 'FALLITO'}] {name} {info}", flush=True)
 
+    g0 = build()
+    ok("design fingerprint deterministic and start vector finite", design_sha256(g0) == design_sha256(build())
+       and np.isfinite(calibrated_starts()[0]).all(), design_sha256(g0)[:12])
     ok("gate refuses without a receipt", gate_issues(receipt=ROOT / "none.json", check_git=False) == ["protocol not frozen (text or receipt missing)"])
     g = build()
     A.setup(2.0)
