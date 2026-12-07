@@ -26,7 +26,11 @@ integrata o dell'assenza di emersione, e un vincitore è relativo ai candidati.
   riepilogo SFT della verifica si scrive solo in `reviews/SFT_VERIFY_SUMMARY_<data>/`; il runner di BT rifiuta se esiste
   già una cartella `reviews/SFT_VERIFY_SUMMARY*` o un prodotto riassuntivo nella cartella della corsa. Il riepilogo SFT si
   lancia solo con `reviews/SFT_VERIFY_TOOLS_20261207/lancia_riepilogo_sft.sh`, che rifiuta finché un risultato BT sulla
-  stessa MAIN.csv non è committato e fissa la destinazione. Prima di leggere
+  stessa MAIN.csv non è committato e fissa la destinazione. Il cancello di BT rifiuta anche se una cartella
+  `reviews/SFT_VERIFY_SUMMARY*` compare nella storia Git. **Rischio residuo dichiarato:** lo script del riepilogo SFT è
+  congelato nel registro e non si può modificare; una sua chiamata diretta fuori dal lanciatore leggerebbe la verifica.
+  Regola procedurale per Claude, Codex e l'utente: nessuna chiamata diretta di `sft_observed_summary.py` sulla verifica e
+  nessuna apertura di `reviews/SFT_VERIFY_RUN_20261207/` prima del risultato BT committato. Prima di leggere
   misure il runner controlla anche: corsa legata alla ricevuta del registro SFT, impronta di MAIN.csv uguale al suo META,
   righe raw = esattamente le 48 HARP autorizzate, senza duplicati.
 - Campo principale: **mappa grezza** (come l'SFT); bilanciato e p1_source solo sensibilità.
@@ -84,8 +88,10 @@ Densità di lavoro, calibrata solo sullo sviluppo, per ogni candidato m e coppia
   della verifica (famiglie e sovrapposizioni, come nel campione SFT), 2.000 repliche, seme da registrare.
 - **Verdetti (fissati ora):** «A preferito a B» se l'intervallo al 95 % di ΔS(A − B) esclude lo zero dal lato positivo;
   «B preferito» se lo esclude dal lato negativo; altrimenti «non distinguibili». Nessun «vincitore» assoluto.
-- Adeguatezza assoluta per candidato, sul **raggio predittivo** (forma quadratica del residuo scalata, la stessa per il
-  vettore delle posizioni e per D_C): copertura delle regioni predittive centrali al 50 % e al 90 % e PIT per coppia.
+- Adeguatezza assoluta per candidato, su un **raggio comune** (Codex, 7/12): norma euclidea del residuo (gradi per le
+  posizioni, G per D_C). PIT per coppia = frazione di raggi simulati dalla predittiva (scala estratta dalla posteriore,
+  residuo t₄ con varianza s²Δt + Σ_num; 4.000 estrazioni, generatore default_rng((36_845_001, i))) minori o uguali al raggio
+  osservato; copertura delle regioni centrali al 50 % e al 90 % = quota di PIT ≤ 0,5 e ≤ 0,9.
 - Diagnostici dei residui, descrittivi e senza soglie: correlazione di Spearman del PIT e della log-densità con Δt, rapporto
   USFLUX (campione), rapporto del flusso P1 (p1_phi_t1 / p1_phi_t0 della corsa) e distanza del centro della patch dal
   meridiano centrale a t₁ (keys.json, come il riepilogo SFT); log-densità media per strato (dt × molteplicità).

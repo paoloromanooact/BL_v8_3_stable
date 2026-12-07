@@ -89,6 +89,9 @@ def gate_issues(verify_dir, receipt=FREEZE, text=TEXT, check_git=True):
         blob = subprocess.run(["git", "show", f"{fc}:{Path(text).relative_to(ROOT)}"], cwd=ROOT, capture_output=True)
         if not (anc and blob.returncode == 0 and hashlib.sha256(blob.stdout).hexdigest() == fz["sha256"]):
             iss.append("freeze commit missing, not an ancestor, or without the BT text")
+        hist = git("log", "--all", "--format=%H", "--", "reviews/SFT_VERIFY_SUMMARY*")
+        if hist.returncode != 0 or hist.stdout.strip():
+            iss.append("an SFT verification summary appears in the git history: BT must precede the SFT reading")
         st = git("status", "--porcelain", "--untracked-files=no")
         if st.returncode != 0 or st.stdout.strip():
             iss.append("tracked tree not clean or git status failed")
@@ -140,20 +143,28 @@ def groups_for(harps):
     return s.reindex(harps).to_numpy()
 
 
+PIT_SEED, PIT_DRAWS = 36_845_001, 4000
+
+
+def radius_pit(x, dt, nn, logw, seed, i):
+    """PIT of a COMMON radius (Euclidean norm of the residual, degrees or G) under the predictive mixture (Codex, 7/12):
+    simulate the predictive (s drawn from the posterior grid, Student t4 with variance s^2 dt + num), fraction of simulated
+    radii below the observed one. Deterministic: default_rng((seed, i))."""
+    rng = np.random.default_rng((seed, i))
+    s = rng.choice(BT.GRID, size=PIT_DRAWS, p=np.exp(logw - logsumexp(logw)))
+    var = (s[:, None] ** 2) * dt + nn[None, :]
+    z = rng.standard_normal((PIT_DRAWS, len(nn))) * np.sqrt(var) / np.sqrt(rng.chisquare(BT.NU, PIT_DRAWS) / BT.NU)[:, None]
+    return float(np.mean(np.linalg.norm(z, axis=1) <= np.linalg.norm(x)))
+
+
 def coverage(post, ver, num, which, levels=(0.5, 0.9)):
-    """Share of pairs whose quadratic form falls inside the central predictive region of each level (mixture over s)."""
+    """Share of pairs whose radius PIT is within the central predictive region of each level (PIT <= level)."""
     out = {}
     for m in ver[which]:
         x = ver[which][m] if which == "pos" else ver[which][m][:, None]
         nn = num if which == "pos" else np.zeros(1)
-        fin = np.isfinite(x).all(axis=1)
-        x, dt = x[fin], ver["dt"][fin]
-        k = x.shape[1]
-        var = BT.scale_matrix(dt, BT.GRID, nn)                                    # (n, G, k)
-        q = np.sum(x[:, None, :] ** 2 / var, axis=-1) / k                         # ~ F(k, nu) for each s
-        w = np.exp(post[m][which])
-        pit = (fdist.cdf(q, k, BT.NU) * w[None, :]).sum(1)
-        out[m] = {str(l): float(np.mean(pit <= l)) for l in levels}
+        pit = [radius_pit(x[i], ver["dt"][i], nn, post[m][which], PIT_SEED, i) for i in range(len(x)) if np.isfinite(x[i]).all()]
+        out[m] = {str(l): float(np.mean(np.asarray(pit) <= l)) if pit else None for l in levels}
     return out
 
 
@@ -175,9 +186,7 @@ def pair_table(post, ver, num, models=BT.MODELS):
                     continue
                 dt = ver["dt"][i:i + 1]
                 r[f"{which}_logp_{m}"] = float(BT.predictive_logpdf(x, dt, nn, post[m][which])[0])
-                var = BT.scale_matrix(dt, BT.GRID, nn)[0]
-                q = np.sum(x[0][None, :] ** 2 / var, axis=-1) / x.shape[1]
-                r[f"{which}_pit_{m}"] = float((fdist.cdf(q, x.shape[1], BT.NU) * np.exp(post[m][which])).sum())
+                r[f"{which}_pit_{m}"] = radius_pit(x[0], dt[0], nn, post[m][which], PIT_SEED, i)
         rows.append(r)
     return pd.DataFrame(rows)
 
@@ -321,6 +330,17 @@ def selftest():
     ok("residual diagnostics: covariates attached (Δt, USFLUX ratio, P1 ratio, meridian distance, stratum) and Spearman per candidate",
        tab_dev[["usflux_ratio", "p1_ratio", "meridian_dist_t1", "cell"]].notna().all().all() and "pos_pit_MS" in dg["spearman"],
        {k: round(v["meridian_dist_t1"], 2) for k, v in dg["spearman"].items() if k.startswith("pos_pit")})
+    num = BT.sigma_num()
+    lw = BT.fit_dev(dev, num)["MR"]["pos"]
+    rng = np.random.default_rng(11)
+    pits = []
+    for i in range(300):                                  # residuals drawn from the predictive itself -> PIT ~ uniform
+        s = rng.choice(BT.GRID, p=np.exp(lw))
+        z = rng.standard_normal(4) * np.sqrt(s ** 2 * 2.0 + num) / np.sqrt(rng.chisquare(BT.NU) / BT.NU)
+        pits.append(radius_pit(z, 2.0, num, lw, 99, i))
+    pits = np.asarray(pits)
+    ok("radius PIT is calibrated on draws from the predictive (common radius): coverage at 50 % and 90 % within 0.07",
+       abs(np.mean(pits <= 0.5) - 0.5) < 0.07 and abs(np.mean(pits <= 0.9) - 0.9) < 0.05, (round(float(np.mean(pits <= 0.5)), 3), round(float(np.mean(pits <= 0.9)), 3)))
     adm, nok = admitted_ids(BT.DEV)
     ok("admitted ids from statuses only: development raw/ok = 24, none excluded", len(adm) == 24 and nok == {}, (len(adm), nok))
     ok("end to end on the development pairs as a stand-in (not a result): scores, verdicts, coverage finite; lost pairs per model",
