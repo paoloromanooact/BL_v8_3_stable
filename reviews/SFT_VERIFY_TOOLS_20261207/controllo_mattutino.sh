@@ -2,7 +2,7 @@
 # Morning check of the SFT verification run WITHOUT opening any result: only the progress log, the unit/launcher log, file
 # names under PAIRS/ and the 'status'/'pairs_done' fields of META.json. Never reads MAIN.csv, CONVERGENCE.csv or pair JSON contents.
 BL=/home/gianluca/BL_v8_3_stable; RUN=$BL/reviews/SFT_VERIFY_RUN_20261207
-echo "== unit: $(systemctl --user is-active bl-sft-verify-20261207.service 2>/dev/null) / timer: $(systemctl --user is-active bl-sft-verify-20261207.timer 2>/dev/null)"
+echo "== unit: $(systemctl --user is-active bl-sft-verify-nightly.service 2>/dev/null) / timer: $(systemctl --user is-active bl-sft-verify-nightly.timer 2>/dev/null)"
 echo "== launcher log (last lines):"; tail -4 $BL/reviews/SFT_VERIFY_RUN_20261207.log 2>/dev/null | grep -v -E "Average|Page|Socket|Signals|Swaps|File system|context switches|faults"
 if [ -f $RUN/progress.log ]; then
   echo "== progress events:"; grep -oE "^[0-9T:-]+ [a-z_]+" $RUN/progress.log | awk '{print $2}' | sort | uniq -c
