@@ -1,0 +1,911 @@
+Reading additional input from stdin...
+WARNING: This thread is configured to ask a human for approval. `codex exec` runs non-interactively and immediately rejects approval requests it receives.
+- To review requests yourself, run this turn from the TUI.
+- To change the thread's saved reviewer, pass `--config 'approvals_reviewer="auto_review"'` to `codex exec resume`.
+- To disable approval prompts for this and future turns, pass `--config 'approval_policy="never"'` to `codex exec resume`.
+OpenAI Codex v0.174.0
+--------
+workdir: /home/gianluca/BL_v8_3_stable
+model: gpt-6.2-sol
+provider: openai
+approval: on-request
+sandbox: read-only
+reasoning effort: medium
+reasoning summaries: none
+session id: 01a24ffc-d799-7212-bf57-693d774bae16
+--------
+user
+Sei Codex. Regola permanente: NON eseguire comandi Git né strumenti Git, nemmeno in sola lettura. Sola lettura sui file.
+Niente calcoli pesanti; NON lanciare --run. Repository /home/gianluca/BL_v8_3_stable. Italiano, brevissimo (3-6 righe).
+Secondo giro sul runner di concordanza Joy. Accolti i tuoi punti di RISPOSTA_CODEX_1.txt: observed_issues() verifica,
+prima di leggere la risposta, che RESULT_sym.json esista, abbia status valido, finestra sym, le stesse chiavi del
+campione e uno SHA della risposta; dopo la lettura, prima del Gibbs, lo SHA della risposta deve coincidere con quello del
+fit osservato. Il selftest esercita il cancello (5 casi rifiutati, il fit vero accettato): SELFTEST_concordance_v2.log
+(8/8). Corse M0 poi MQ, in sequenza, in cartelle nuove.
+Domanda: via tecnico dopo il commit (sì/no, se no la riga)?
+codex
+Verifico in sola lettura il cancello del runner Joy e il log del secondo giro.
+exec
+/bin/bash -lc "sed -n '1,110p' docs/BL_WORK_PLAN.md" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+# Piano comune Codex–Claude — sorgente BL e quenching
+
+## Punti fissi del lavoro — decisione corrente dell'utente
+
+**Due pilastri, fase attuale solo HMI.** Questo riquadro prevale sugli ordini storici conservati sotto.
+
+1. **Sorgente BL regione per regione:** P1 e il prodotto osservativo gia costruito. La sua verifica e ancora
+   un obiettivo: mappa–bipolo dentro lo stesso SFT; confronto con osservazioni successive e ripetibilita C;
+   quindi BT, confronto bayesiano dei trasporti con un modello d'errore esplicito. Non presentare i piloti
+   pianificati o i test sintetici come validazione gia ottenuta contro il Sole. Il rapporto con i precedenti
+   bibliografici va dichiarato come replica/estensione, con le differenze di metodo documentate.
+2. **Quenching del tilt:** BQ-HMI confronta la dipendenza dall'attivita; BQ-D studia termini e forme predefiniti
+   (lineare, saturante o altre motivate prima dei nuovi fit), senza trasformare un'associazione in una causa.
+
+**BQ-M e rinviato:** HMI+MWO/eventuale MDI e ponte DPD appartengono alla fase multi-strumento futura, non
+alla fase solo HMI. Gli esiti HMI/MWO/MDI precedenti restano conservati e non vengono riabilitati dal piano.
+L'eventuale sintesi futura sorgente→campo polare (voce P gia pianificata sotto) appartiene al pilastro BL;
+non e un terzo obiettivo operativo ne una ricostruzione del campo polare gia validata.
+
+**Assegnazioni:** Claude implementa e completa i test in corso; Codex rivede metodi/codice e prepara controlli
+indipendenti, senza duplicare il lavoro. BQ-HMI prioritario; C e chiusura SFT procedono in parallelo come
+prerequisiti di BT. BQ-D richiede una specifica propria, non parte con una ricerca libera di modelli.
+Nests sospesi finche l'utente non li riattiva; SINDy e S42 completamente separati.
+Ogni nuovo compito dichiara il pilastro servito, il contributo aggiunto e lo stato (proposta, sintetici,
+misura osservata, verifica). Questo piano non congela protocolli o autorizza nuove corse/acquisizioni.
+
+### Risultati sui dati e confronto con la letteratura — 2 dicembre
+
+- Dare priorità a risultati quantitativi sui dati HMI che rispondano alle domande del piano. Usare le regole già
+  congelate e fare i controlli che servono al risultato. Nei resoconti separare misure osservate, esiti sintetici
+  e lavoro preparatorio. Indicare per ogni misura il campione, l'effetto con l'incertezza e il prossimo esito atteso.
+- Per i confronti fra modelli, quando applicabile, riportare log-verosimiglianza massimizzata, numero di parametri
+  e differenza di BIC sugli stessi dati, con la penalità e le ipotesi dichiarate. Quando le condizioni del BIC
+  formale mancano, dichiarare la sensibilità euristica della penalizzazione. Per verificare la tenuta del
+  risultato affiancare diagnostica e, secondo la domanda, controlli sintetici mirati e previsione fuori campione.
+- Usare gli articoli primari già letti e verificare le definizioni negli articoli completi quando serve. Per ogni
+  confronto chiarire che cosa coincide con il lavoro precedente, quali dati e metodi differiscono e quale
+  miglioramento o nuovo risultato l'analisi può effettivamente fornire.
+
+### Priorità operativa BQ-HMI del 30 novembre
+
+1. Allineare la bozza BQ-HMI e congelare le regole prima di leggere i tilt osservati.
+2. Dopo la ricevuta, eseguire prima il confronto L1 M0/MQ sullo stesso campione, con verifiche
+   dell'ottimo e penalità prefissate, poi il fit bayesiano L2 sull'intero campione con diagnostica e
+   controllo predittivo P2. La prima stima di β è condizionata al modello senza Joy variabile.
+3. P1, identificabilità e validazione incrociata sono verifiche successive. Il confronto a 500
+   particelle serve alla validazione predittiva. Usare le finestre notturne per le campagne lunghe,
+   coordinandole con la corsa SFT sulle coppie di sviluppo.
+4. **Esito (30 novembre, sera):** quenching con l'attività emisferica non rilevato su HMI (L1 favorisce M0; L2
+   β = −2,44 [−5,88; +1,06]; P2 «modello non adeguato»). Nota: `docs/BQ_HMI_FIRST_RESULT_20261130.md`.
+5. **Aggiunte di Claude, concordate:** studio di potenza L1 sul disegno HMI (`docs/BQ_POWER_L1_SPEC_20261130.md`,
+   notte del 30 novembre dopo la coda BQ); in BQ-D il candidato D6, pavimento della dispersione del tilt in funzione
+   del flusso, nato dalla diagnosi dei residui HMI; BQ-D in due fasi (rilevazione, poi forma solo se rilevata).
+   Prossimo risultato sul quenching: BQ-D fase 1 su HMI, al via dell'utente.
+6. **Stato del vecchio S-ID (2 dicembre, ore 10:54):** i 13 processi del pilota del 27 novembre,
+   precedentemente sospesi, non risultano più presenti. Non è accertato come né quando siano terminati.
+   Le tre catene già salvate sono presenti e leggibili in `reviews/BQ_SIZING_PILOT_20261127/CHAINS/`.
+
+### Finestra di calcolo condivisa da Codex e Claude
+
+**Decisione dell'utente del 30 novembre 2026.** Eseguire le campagne di controllo e le simulazioni lunghe BL–HMI nella finestra **18:00–09:00, ora locale Europe/Rome**. La verifica BQ a 500 particelle rientra in questa regola. Tra le 09:00 e le 18:00 dare priorità ad analisi, preparazione e prove brevi utili già previste nella tabella di marcia.
+
+**Precisazione del 2 dicembre.** La finestra 18:00–09:00 resta la regola generale. Si può anticipare una corsa
+quando la macchina è libera, i lavori diurni prioritari sono coperti e l'anticipo non rallenta un'altra corsa
+o il lancio già assegnato alla sera. Salvare ogni unità completata e usare la stessa configurazione e cartella
+alla ripresa. Per ogni anticipo fissare la fine in tempo per la coda successiva.
+
+Se una campagna richiede più di una notte, salvare i risultati delle corse concluse e proseguire dalle 18:00 nella finestra successiva. Per le singole corse interrotte usare la ripresa prevista dal driver oppure rilanciarle con la stessa configurazione. Impostare la scadenza alle 09:00 e usare i costi misurati per decidere quali corse avviare nella finestra residua.
+
+La verifica BQ a 500 particelle del 30 novembre, partita alle 15:11, è stata sospesa alle 16:10 su indicazione dell'utente, con ripresa programmata alle 18:00. Escludere la sospensione dalle misure di costo.
+
+## Quadro esteso precedente e cronologia (subordinato ai punti fissi sopra)
+
+**Domanda complessiva:** la sorgente Babcock–Leighton misurata nelle regioni attive, con il suo quenching, costruisce il
+campo polare osservato, ed entro quale errore?
+
+1. **Sorgente BL**, misurata regione per regione (P1) e verificata:
+   - nel modello di trasporto: pilota mappa–bipolo, replica ed estensione di Yeates 2020 e Wang, Jiang & Wang 2021;
+   - contro il Sole osservato: pilota dell'evoluzione e ripetibilità C;
+   - in forma bayesiana con un modello d'errore: BT.
+2. **Quenching del tilt:**
+   - BQ: c'è dipendenza dall'attività?
+   - BQ-D: da quali termini dipende e con quale forma (lineare, saturante, altre fissate prima).
+3. **Sintesi P**, centrale: il bilancio sorgente → campo polare.
+
+**FASE ATTUALE: SOLO HMI** (decisione dell'utente del 25 novembre). Ordine:
+1. BQ-HMI;
+2. BQ-D su HMI;
+3. piloti SFT e ripetibilità C, prerequisiti di BT;
+4. BT;
+5. P su HMI (cicli 24–25).
+
+BQ-M (MWO, MDI, DPD) e il prolungamento di P su più cicli sono RINVIATI a dopo la fase HMI. I nests restano sospesi
+in fondo. Le sezioni qui sotto conservano la storia delle decisioni: dove contraddicono questo riquadro, vale il
+riquadro.
+
+
+**Priorita permanenti concordate dall'utente il 25 novembre 2026:**
+1. **Confrontare mappa magnetica HMI e bipolo del proxy, facendoli evolvere nello stesso modello SFT.**
+2. **Confrontare l'evoluzione simulata con osservazioni successive, separate dai dati usati per scegliere i parametri.**
+
+Questi sono esattamente i punti 1 e 2 indicati dall'utente. Tenerli in primo
+piano in HANDOFF e nelle riprese di entrambe le sessioni. Ogni nuova attivita
+deve dichiarare a quale obiettivo serve e che cosa aggiunge. Questo e un
+piano di lavoro, **non un protocollo congelato**; non autorizza nuovi download
+ne anticipa scelte scientifiche ancora da fissare.
+
+**Voci aggiunte dall'utente il 25 novembre 2026:** ranking bayesiano del
+quenching su HMI (BQ) e del trasporto superficiale su HMI (BT). Sono due
+confronti distinti, da specificare e congelare; non sono ancora eseguiti.
+
+exec
+/bin/bash -lc "sed -n '1,48p' docs/HANDOFF.md" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+# Cold restart — SHARP BL
+
+## Regola operativa condivisa — CPU e banda di memoria
+
+**Finestra condivisa da Codex e Claude.** Di norma le campagne di controllo e le corse lunghe si eseguono dalle **18:00 alle 09:00** (ora locale Europe/Rome). Prima delle 18:00 hanno priorità analisi, preparazione e prove brevi già in tabella di marcia. Gli anticipi sono ammessi quando la macchina è libera e c’è margine per i lavori diurni e la coda serale. Il lavoro residuo riprende dai prodotti salvati nella finestra successiva. [Regola operativa nel piano comune](BL_WORK_PLAN.md#finestra-di-calcolo-condivisa-da-codex-e-claude)
+
+Dal 27 novembre 2026, Codex e Claude scelgono il parallelismo in base al
+lavoro completato per ora, misurato separatamente per ogni tipo di calcolo.
+Usare un thread numerico per processo: `OMP_NUM_THREADS=1`,
+`OPENBLAS_NUM_THREADS=1` e `MKL_NUM_THREADS=1`. Evitare che carichi pesanti
+si contendano la banda di memoria.
+
+- **SMC BQ L2/L3:** una corsa alla volta. Per la coda del weekend usare
+  `--procs 1` e per il preventivo usare i tempi in isolamento.
+- **Campionatore slice S-ID:** 12 processi a un thread, in isolamento, sulla
+  macchina provata. Se cambia il carico o la macchina, rimisurare la resa
+  prima di cambiare il numero di processi.
+
+## Ripresa operativa — 30 novembre 2026
+
+- **BQ-HMI:** il pilota del weekend si è fermato a 200 estrazioni di ψ per ESS dei pesi insufficiente in L2 e L3. La diagnostica L2 ha superato il gate per entrambi i modelli a 320 e 400. [Esiti, tempi e implicazioni](BQ_WEEKEND_PILOT_REPORT_20261130.md)
+- **Blocchi L2:** alle 09:41 il blocco 5 era in corso e due corse su quattro avevano superato i controlli. Il blocco 6 parte solo se passano tutte e quattro. Misurare il costo di ciascun blocco sulle corse effettive a chiusura.
+- **A macchina libera:** prova rapida, confronto 500/1.000 particelle, poi riscaldamento S-ID in una prova separata. I 13 processi del vecchio S-ID restano sospesi e le tre catene salvate si conservano. [Stato, ordine e semi delle prove](CODEX_NEXT_SESSION_20261130.md) · [Registro dei semi](SEED_REGISTRY.md)
+- **SFT osservativo:** da concordare la verifica delle quattro celle con i `T_OBS` degli header secondo la bozza, usando i soli metadati locali. [Perimetro della verifica](CODEX_NEXT_SESSION_20261130.md#sft-osservativo--verifica-di-copertura-da-concordare)
+
+## BQ-HMI — errore Monte Carlo del bridge
+
+Il bridge conserva i confini delle catene nella stima dell'ESS e della varianza
+della media posteriore. Il selftest sintetico verifica l'invarianza a una
+permutazione delle catene. Rimane da integrare il MCSE appaiato della differenza
+bridge–Savage–Dickey e da valutare l'adattamento della proposta.
+
+## BT: prima bozza di specifica, sola documentazione
+
+[BT-HMI rev.1](PROTOCOL_BT_HMI_DRAFT.md): persistenza, rotazione e SFT; dipolo/posizioni come osservabili da finalizzare, errore delle due mappe e discrepanza separati, selezione del controllo al massimo USFLUX e non cecita esplicite. Se la verifica del pilota viene gia letta, non puo diventare nuovamente cieca per BT. Sei scelte ancora aperte; nessun congelamento, codice o fit. Codex ha preparato il testo senza calcoli; Claude resta sui test BQ/A1/C. Riepilogo della prossima sessione aggiornato.
+
+
+## Ripresa della prossima sessione
+
+Per lo stato corrente leggere la [ripresa del 30 novembre](CODEX_NEXT_SESSION_20261130.md).
+Il [riepilogo operativo del 25 novembre](CODEX_NEXT_SESSION_20261125.md) documenta lo stato precedente: contiene obiettivi fissi, stato delle prove da confermare, rilievi C, decisioni BQ e sequenza da seguire. La bozza BT rev.1 e ora disponibile, non congelata: vedi PROTOCOL_BT_HMI_DRAFT.md. Verificare Git e la consegna finale di Claude prima di dichiarare approvati test o corse.
+
+
+## C: revisione preliminare del runner di lavoro (Codex)
+
+- [Rilievi e regressioni richieste](C_REPEATABILITY_PRELIMINARY_CODE_REVIEW_20261125.md), versioni identificate da SHA: copertura finita/geometrica, bilanciamento su C_fin, leading al taglio e con polarita mancanti, bootstrap con meno di 10 componenti valutabili, C_rot e validita dello stencil.
+- Lettura statica, nessun rilancio del selftest lungo e nessun pixel osservato; file di Claude non modificati. Non e l'approvazione del runner definitivo.
+- **Riconteggio C ancora da scrivere**, come precisato dall'utente. Prima della misura: correzioni, runner operativo, riconteggio indipendente e revisione/freeze. 82 coppie restano disponibilita metadata, non stima di sigma.
+
+exec
+/bin/bash -lc "sed -n '1,48p' docs/PROJECT_STATUS.md" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+# Stato del progetto
+
+## Punti fissi correnti — fase solo HMI
+
+- **Sorgente BL:** P1 gia prodotto; mappa–bipolo, C ed evoluzione osservata in preparazione/verifica;
+  BT successivo con modello d'errore. Nessuna nuova validazione contro il Sole gia ottenuta dai sintetici.
+- **Quenching:** BQ-HMI in preparazione e prove sintetiche; BQ-D successivo con specifica propria.
+- **Fuori dalla fase attuale:** BQ-M rinviato, nests sospesi; SINDy e S42 separati.
+- Claude completa implementazione/test; Codex revisioni e controlli indipendenti. Nessun nuovo carico pesante
+  mentre le prove in corso saturano la macchina. [Piano autorevole](BL_WORK_PLAN.md).
+
+Le priorita storiche sotto non prevalgono su questo riquadro.
+
+
+## Priorita correnti — 25 novembre 2026
+
+[Piano comune Codex–Claude](BL_WORK_PLAN.md), da leggere a ogni ripresa:
+
+1. **BQ-HMI:** confronto bayesiano del quenching, [bozza rev.1](PROTOCOL_BQ_HMI_DRAFT.md) pronta per revisione.
+2. **BQ-M:** estensione multi-strumento successiva a BQ-HMI, con identificabilita e confrontabilita da verificare.
+3. **C e SFT in parallelo:** [specifica C rev.2](SFT_HMI_REPEATABILITY_PLAN_DRAFT.md) per la ripetibilita e chiusura
+   del pilota mappa-bipolo; poi BT contro osservazioni successive. Nessuna sigma o posteriori reali gia stimati.
+4. **Nests:** conservati nel piano, ma lavoro sospeso su esplicita istruzione dell'utente.
+
+Inventario completato: [consegna SFT/HMI](BL_SFT_HMI_INVENTORY.md).
+Punto 1: protocollo congelato, emendamento numerico e correzioni del runner e
+del riconteggio richiesti in [revisione serale](SFT_Q4_EVENING_REVIEW_20261125.md).
+Punto 2: geometria rev.4 confermata; ripetibilita §7 attiva per decisione
+aggiornata dell'utente. Audit Codex T_OBS/header concluso: riserva conservativa
+di 86 coppie in 84 HARP; [rapporto](SFT_HMI_REPEATABILITY_METADATA_20261125.md).
+Specificare e congelare la misura prima dei pixel; nessun errore ancora
+stimato e nessuna corsa del pilota osservato.
+Il primo controlla l'approssimazione dentro il modello; il secondo il
+confronto con il Sole. Nessuno dei due piloti e ancora eseguito.
+
+**Aggiunte al piano dall'utente:** ranking bayesiano **BQ del quenching HMI**
+e **BT del trasporto superficiale HMI**. Specifiche e controlli propri da
+fissare; nessun calcolo bayesiano avviato. BT richiede criteri congelati prima
+della lettura della verifica osservativa. Le due priorita SFT restano attive.
+
+**Aggiunta successiva dell'utente:** active-region nests HMI, prima
+identificazione e contributo osservativo alla sorgente BL, poi analisi
+bayesiana delle dipendenze e del quenching. Voce N nel piano comune;
+nessun catalogo di nests gia costruito e nessuna nuova misura eseguita.
+Le candidate ricomparse P1e non sono una classificazione di nests.
+Inventario mirato concluso: 197 CSV, 8296 HARP; [consegna](HMI_NESTS_FEASIBILITY.md).
+[Note Finley e AIA/Solar Orbiter](HMI_NESTS_FINLEY_METHOD_NOTES.md), bozza metodologica
+N/bayesiana disponibile; nessun nest identificato o modello bayesiano adattato.
+
+exec
+/bin/bash -lc "sed -n '1,48p' README.md" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+# SHARP BL — sorgente Babcock–Leighton e quenching del tilt con HMI
+
+**Ultimo aggiornamento:** 3 dicembre 2026 (rivisto da Codex; un secondo giro di revisione è in corso). Branch `v8.4-python-gianluca` (porting Python di Gianluca Santagati della
+pipeline SHARP BL v8.3 di Paolo Romano). Questo README spiega **che cosa abbiamo fatto, che cosa abbiamo ottenuto, come
+si confronta con la letteratura e che cosa si può migliorare**. La parte tecnica (installazione, avvio della pipeline,
+parametri) è in [docs/README_TECNICO.md](docs/README_TECNICO.md). Considerazioni e decisioni recenti dell'utente:
+[docs/RISULTATI_E_CONSIDERAZIONI.md](docs/RISULTATI_E_CONSIDERAZIONI.md). Piano operativo:
+[docs/BL_HMI_WORK_PLAN.md](docs/BL_HMI_WORK_PLAN.md); piano generale: [docs/BL_WORK_PLAN.md](docs/BL_WORK_PLAN.md);
+storia dettagliata: [docs/HANDOFF.md](docs/HANDOFF.md).
+
+**Come leggere i numeri.** Ogni risultato ha un'etichetta: *validato* (supera una validazione pre-registrata su
+simulazioni), *descrittivo* (stima con intervallo nominale, senza verdetto), *non rilevato*, *superato* (sostituito da
+un'analisi successiva). Un intervallo che contiene lo zero non è un limite all'effetto. Le fonti sono indicate con il
+file e il commit; i numeri sono quelli delle fonti (virgola decimale come nei documenti).
+
+---
+
+## 1. Domanda scientifica e organizzazione
+
+**Domanda generale** (obiettivi approvati il 25 novembre 2026 da utente, Paolo Romano e Alessandro Bonanno): quanta
+parte del campo polare osservato si spiega con la sorgente Babcock–Leighton (BL) misurata nelle regioni attive, con il
+suo eventuale quenching, e con quale errore?
+
+Nel piano i pilastri sono due (sorgente BL; quenching); qui il filone 3 (B1, B2, sintesi P) è separato per chiarezza ma
+appartiene al pilastro della sorgente BL. Tre filoni:
+
+| Filone | Domanda | Stato al 3 dicembre |
+|---|---|---|
+| **1. Tilt e quenching** | L'attività riduce il tilt delle regioni bipolari? Da che cosa dipende il tilt? | BQ-HMI: quenching non rilevato. A3 (predizione D1/D3): 4 coppie complete su 10, nessuna classifica; restano aperte l'adeguatezza di BQ-HMI e la fase 2 di BQ-D. |
+| **2. Sorgente BL e trasporto** | Il bipolo del catalogo rappresenta la mappa? Il trasporto superficiale (SFT) riproduce l'evoluzione osservata? | A metà: pilota mappa–bipolo bloccato da un problema di memoria; sviluppo SFT 19/24 coppie. |
+| **3. Dalla sorgente al campo polare (P)** | Le regioni misurate costruiscono il campo polare osservato, ciclo per ciclo ed emisfero per emisfero? | All'inizio: B2 (verifica della previsione di Wang 2026) fatto; B1 in preparazione. |
+
+**Fase attuale: solo HMI.** MDI e MWO sono stati esplorati (§6) ma il programma multi-strumento (BQ-M) è rinviato.
+
+**Metodo di lavoro.** Le analisi con protocollo o ricevuta sono pre-registrate: protocollo scritto e congelato (SHA-256 e
+commit) prima di guardare i dati (le analisi successive non cieche sono dichiarate come tali), prove sintetiche prima delle stime, riconteggio indipendente degli output, revisione incrociata fra
+Codex e Claude, via esplicito dell'utente. Le analisi non cieche sono dichiarate.
+
+---
+
+## 2. Dati e misura (catalogo P1)
+
+- **Dati:** mappe SHARP CEA di HMI (`hmi.sharp_cea_720s`, `Br` e `bitmap` da JSOC), maggio 2010 → settembre 2026:
+  inventario dei metadati 8296 HARP; il catalogo misura 14195 record (primari e di controllo) di 7133 HARP; circa 5,69 GB
+  di FITS (inventario recente). Usiamo **sia le immagini** (verifica
+  mappa–bipolo, SFT) **sia i numeri del catalogo** che ne derivano.
+- **Pipeline:** porting Python della v8.3 di Paolo Romano (IDL/SolarSoft), con correzioni: WCS completa (CEA obliqua) e
+  grandezze sulla sfera; bitmap ≥ 33 e soglia 100 G; ciclo assegnato dalla latitudine nelle sovrapposizioni 2010–11 e
+
+exec
+/bin/bash -lc "sed -n '1,45p' README_V84.md docs/PROTOCOL_P1_SBL_SERIES.md docs/PROTOCOL_P2_QUENCHING.md" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+# SHARP BL — v8.4 (Python), branch `v8.4-python-gianluca`
+
+> **Priorita comuni Codex–Claude:** [piano di lavoro](docs/BL_WORK_PLAN.md).
+> **1.** Evoluzione della mappa HMI contro il bipolo del proxy nello stesso SFT.
+> **2.** Confronto con osservazioni successive, separate dallo sviluppo del modello.
+> Stato delle altre linee e prossimi passi: [HANDOFF](docs/HANDOFF.md).
+
+Questo branch porta in Python la pipeline SHARP BL v8.3 di Paolo Romano,
+corregge geometria, maschera e assegnazione del ciclo, e la estende da un
+singolo istante a una **serie di tutta l'era HMI (2010–2026), con una misura
+per HARP**.
+
+**Obiettivo scientifico.** Costruire una serie osservativa della sorgente
+Babcock–Leighton (S_BL) e studiarne il **quenching**: verificare come tilt,
+latitudine ed efficienza della sorgente variano rispetto all'attività.
+Misura HMI: [valutazione](docs/HMI_MEASUREMENT_ASSESSMENT.md) e
+[sintesi storica sul quenching](docs/HMI_QUENCHING_SYNTHESIS.md). Le priorita
+operative e lo stato MDI aggiornato sono nel [piano comune](docs/BL_WORK_PLAN.md).
+
+Note sulle definizioni:
+- *Una misura per HARP* non equivale necessariamente a una misura per regione
+  fisica: una regione può ricomparire con una nuova HARP (ricomparse candidate,
+  protocollo P1e) e una HARP può essere complessa o contenere più regioni NOAA.
+- *S_BL* è un proxy della sorgente BL **misurato all'istante del record
+  selezionato** (il primario è il più vicino al meridiano centrale, non
+  necessariamente all'emersione). Non misura
+  direttamente quanto campo polare resterà al ciclo successivo: in mezzo
+  intervengono evoluzione, cancellazione e trasporto superficiale. Lo stesso
+  vale per il contributo al dipolo assiale D e D_bal.
+
+Il codice IDL v8.3 (`idl/`, `scripts/`) non è modificato e resta come
+riferimento; `main` non è toccato da questo branch.
+
+## Cosa cambia rispetto alla v8.3
+
+| | v8.3 (IDL) | v8.4 (Python) |
+|---|---|---|
+| Coordinate | latitudine da sin(CRVAL2) + (j − CRPIX2)·Δμ, distanze in pixel con scala unica | longitudine e latitudine dalla WCS completa (le mappe SHARP CEA sono **oblique**, centrate sulla patch); centroidi, d e tilt **sulla sfera** |
+| Maschera | bitmap ≥ 1 (include pixel **esterni** alla HARP) | **bitmap ≥ 33** (solo pixel interni) |
+| Soglia | 1000 G nella routine, 100 G nel launcher | **100 G** ovunque |
+| Ciclo | dalla sola data (ciclo 25 da 2019-12) | dalla data, ma **dalla latitudine** nelle finestre di sovrapposizione 2010–2011 e 2017–2021 (mistura di gaussiane, mai dalle polarità) |
+| Campione | tutte le HARP di un istante | **un record per HARP**, il più vicino al meridiano centrale (\|lon\| ≤ 30°, QUALITY = 0) |
+| Grandezze | S_BL = hale_sign · Φ · d · cos λ · sin α | la stessa S_BL, più il contributo al dipolo assiale D e D_bal (indipendenti da Hale e ciclo) |
+
+Effetto sul caso di prova 2024-05-08 03:12 TAI (tabella `output/test_20240508_compare.csv`,
+
+exec
+/bin/bash -lc "rg --files --hidden -g '"'!.git/**'"' -g '*concordance*' -g 'RISPOSTA_CODEX_1.txt' -g '*JOY*'" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+scripts/joy_24_25_concordance.py
+reviews/REVISIONE_MUTUA_20261206/REVISIONE_CLAUDE_DELLA_CODA_JOY.txt
+reviews/NOTE_CODEX/JOY_FIT_OSSERVATO_RISULTATO_PER_CODEX.txt
+reviews/NOTE_CODEX/SEQUENZA_JOY_A2_SFT_PER_CLAUDE_20261206.txt
+reviews/NOTE_CODEX/JOY_FIT_OSSERVATO_CODICE_PER_CODEX.txt
+reviews/JOY_24_25_DRIFT_RUN_20261206.log
+results/P2/P2_T1_JOY.csv
+docs/PROTOCOL_JOY_24_25.md
+docs/PROTOCOL_JOY_24_25_AMENDMENT_D1_FREEZE.json
+docs/PROTOCOL_JOY_24_25_AMENDMENT_D1.md
+reviews/BL_HANDOFF_CODEX_20261205/stato_weekend/JOY_ROBUSTEZZA.log
+reviews/JOY_24_25_OBSERVED_RUN_20261207.log
+reviews/JOY_24_25_ROBUSTNESS_20261205/JOY_ROBUSTEZZA.log
+results/MWO_TILT_CATALOGUE_DEPOSIT_V1/JOY_BY_CYCLE.csv
+results/MWO_TILT_CATALOGUE_RELEASE/JOY_BY_CYCLE.csv
+reviews/JOY_24_25_CONCORDANCE_REVIEW_20261207/RISPOSTA_CODEX_1.txt
+reviews/JOY_24_25_CONCORDANCE_REVIEW_20261207/SELFTEST_concordance_v2.log
+reviews/JOY_24_25_CONCORDANCE_REVIEW_20261207/SELFTEST_concordance.log
+reviews/BQ_HMI_OBSERVED_20261130/JOY_SLOPES_AND_RESIDUALS.json
+docs/PROTOCOL_JOY_24_25_DRAFT.md
+docs/PROTOCOL_JOY_24_25_AMENDMENT_D1_DRAFT.md
+docs/SEED_REGISTRY_ADDENDUM_20261207_JOYCONC.md
+docs/PROTOCOL_JOY_24_25_FREEZE.json
+reviews/JOY_24_25_PREP_20261204/BOZZA_JOY_24_25.md
+reviews/JOY_24_25_PREP_20261204/JOY_L1_READOUT.json
+
+exec
+/bin/bash -lc 'ls -la reviews/JOY_24_25_CONCORDANCE_REVIEW_20261207 && cat reviews/JOY_24_25_CONCORDANCE_REVIEW_20261207/RISPOSTA_CODEX_1.txt reviews/JOY_24_25_CONCORDANCE_REVIEW_20261207/SELFTEST_concordance_v2.log' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+total 216
+drwxrwxr-x   2 gianluca gianluca   4096 Dec  7 11:11 .
+drwxrwxr-x 154 gianluca gianluca  12288 Dec  7 11:05 ..
+-rw-rw-r--   1 gianluca gianluca   1207 Dec  7 11:05 PROMPT_A_CODEX_1.txt
+-rw-rw-r--   1 gianluca gianluca    832 Dec  7 11:11 PROMPT_A_CODEX_2.txt
+-rw-rw-r--   1 gianluca gianluca   2688 Dec  7 11:06 RISPOSTA_CODEX_1.txt
+-rw-rw-r--   1 gianluca gianluca    509 Dec  7 11:05 SELFTEST_concordance.log
+-rw-rw-r--   1 gianluca gianluca    891 Dec  7 11:11 SELFTEST_concordance_v2.log
+-rw-rw-r--   1 gianluca gianluca 151868 Dec  7 11:06 codex_exec_1.log
+-rw-rw-r--   1 gianluca gianluca  26322 Dec  7 11:11 codex_exec_2.log
+1. **Runner: no, c’è un difetto nel cancello.** `RESULT_sym.json` può esistere anche dopo un fit `non_valido`. Verificare finestra e stato prima di leggere la risposta, poi confrontare gli SHA-256 di chiavi e risposta prima del Gibbs. [joy_24_25_concordance.py:98](/home/gianluca/BL_v8_3_stable/scripts/joy_24_25_concordance.py:98) · [joy_24_25_observed.py:170](/home/gianluca/BL_v8_3_stable/scripts/joy_24_25_observed.py:170)
+2. **Scelte: sì.** L2 a 4 catene, MQ come sensibilità, semi e soglie coerenti con quanto dichiarato. Corretti la mistura di Rao–Blackwell, l’intervallo al 97,5%, il MCSE per \(P(\Delta<0)\) e il riepilogo di β. Il §3 consente la concordanza senza PPC. [joy_24_25_concordance.py:8](/home/gianluca/BL_v8_3_stable/scripts/joy_24_25_concordance.py:8) · [PROTOCOL_JOY_24_25.md:44](/home/gianluca/BL_v8_3_stable/docs/PROTOCOL_JOY_24_25.md:44)
+3. **Via tecnico: no per ora.** Dopo la correzione e il commit, via a una corsa M0 e una MQ, in sequenza e in directory nuove, se passano i cancelli. Il selftest sintetico 5/5 non esercita quel cancello. Il runner invoca Git internamente. [SELFTEST_concordance.log:6](/home/gianluca/BL_v8_3_stable/reviews/JOY_24_25_CONCORDANCE_REVIEW_20261207/SELFTEST_concordance.log:6) · [joy_24_25_observed.py:99](/home/gianluca/BL_v8_3_stable/scripts/joy_24_25_observed.py:99)
+1. **Runner: no, c’è un difetto nel cancello.** `RESULT_sym.json` può esistere anche dopo un fit `non_valido`. Verificare finestra e stato prima di leggere la risposta, poi confrontare gli SHA-256 di chiavi e risposta prima del Gibbs. [joy_24_25_concordance.py:98](/home/gianluca/BL_v8_3_stable/scripts/joy_24_25_concordance.py:98) · [joy_24_25_observed.py:170](/home/gianluca/BL_v8_3_stable/scripts/joy_24_25_observed.py:170)
+2. **Scelte: sì.** L2 a 4 catene, MQ come sensibilità, semi e soglie coerenti con quanto dichiarato. Corretti la mistura di Rao–Blackwell, l’intervallo al 97,5%, il MCSE per \(P(\Delta<0)\) e il riepilogo di β. Il §3 consente la concordanza senza PPC. [joy_24_25_concordance.py:8](/home/gianluca/BL_v8_3_stable/scripts/joy_24_25_concordance.py:8) · [PROTOCOL_JOY_24_25.md:44](/home/gianluca/BL_v8_3_stable/docs/PROTOCOL_JOY_24_25.md:44)
+3. **Via tecnico: no per ora.** Dopo la correzione e il commit, via a una corsa M0 e una MQ, in sequenza e in directory nuove, se passano i cancelli. Il selftest sintetico 5/5 non esercita quel cancello. Il runner invoca Git internamente. [SELFTEST_concordance.log:6](/home/gianluca/BL_v8_3_stable/reviews/JOY_24_25_CONCORDANCE_REVIEW_20261207/SELFTEST_concordance.log:6) · [joy_24_25_observed.py:99](/home/gianluca/BL_v8_3_stable/scripts/joy_24_25_observed.py:99)
+[OK] designs: M0 without beta (4 coefficients), MQ with beta (5); 2187 records (4, 5)
+[OK] M0 short chains: Delta posterior mean close to the plug-in L1 Delta (within 1.5 plug-in SE); interval contains it; Delta = mean of the hemisphere contrasts post 1.73 [-9.93; 13.09], plug-in 1.01 ± 4.84; 111 s for 2 x 360 iterations
+[OK] same seeds -> identical draws 
+[OK] MQ short chains: beta conditional present, Delta finite beta -1.76, Delta 2.08
+[OK] diagnostics computed on every psi coordinate 
+[OK] gate on the observed fit: valid sym fit passes; non_valido, other window, other keys, missing response SHA and missing file refused {'valid': 0, 'non_valido': 1, 't2': 1, 'other keys': 1, 'no response SHA': 1, 'missing': 1}
+[OK] the real observed fit passes this gate (status, window, keys; response SHA present) []
+[OK] response SHA computed as in joy_24_25_observed.analyse 
+selftest: 8/8
+
+exec
+/bin/bash -lc 'nl -ba scripts/joy_24_25_concordance.py' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+     1	"""Joy 24-25, concordance fits of docs/PROTOCOL_JOY_24_25.md §3 on the symmetric window: full Bayesian L2 (Student-t4
+     2	residuals, 4 chains) for the working model M0 (concordance) and for MQ (activity term, sensitivity).
+     3	
+     4	The frozen code scripts/joy_24_25.py (window, design) and the gates and response of scripts/joy_24_25_observed.py are
+     5	imported UNCHANGED. Gates before the response is read (--run): those of the observed fit (Joy receipt, critical null,
+     6	later series, clean tree) plus the observed fit already run (reviews/JOY_24_25_OBSERVED_20261207/RESULT_sym.json).
+     7	
+     8	Choices made after the freeze (the protocol fixes only "L2, 4 chains"; declared):
+     9	- sampler sharpbl.bq_robust.gibbs kind L2, chains 4, warm-up 300, saved 3000, thinning 6 (500 draws per chain), as the
+    10	  observed full-sample L2 fits of BQ-HMI (reviews/BQ_HMI_OBSERVED_20261130/run_l2.sh); start bq_cv_psi_smc.x_start('L2')
+    11	  + N(0, 0.3^2) per chain; seeds 36_835_000 + 10 * model + chain (M0 = 0, MQ = 1),
+    12	  docs/SEED_REGISTRY_ADDENDUM_20261207_JOYCONC.md; priors of BQ rev. 4 (k ~ N(0, 40^2), beta ~ N(0, 10^2));
+    13	- convergence: R-hat <= 1.01 and ESS bulk and tail >= 400 on every psi coordinate (bq_diag), otherwise technical failure;
+    14	- Delta = C k, Rao-Blackwellised: for every saved draw, psi and the latent precisions of the same iteration give the
+    15	  Gaussian conditional of k (bq_core.loglik return_post, scale (nu-2)/nu); posterior of Delta = normal mixture; reported:
+    16	  mean, median, 97.5 % central interval (quantiles 0.0125 and 0.9875, as the verdict of §3), P(Delta < 0) with MC SE by
+    17	  batch means, the same in degrees at 16 deg, per hemisphere; for MQ also beta;
+    18	- no posterior predictive check (it is not part of the concordance of §3).
+    19	
+    20	    OMP_NUM_THREADS=1 .venv/bin/python scripts/joy_24_25_concordance.py --selftest
+    21	    OMP_NUM_THREADS=1 .venv/bin/python scripts/joy_24_25_concordance.py --run --model M0 --out <dir>   # then MQ, in sequence, new folders
+    22	"""
+    23	from __future__ import annotations
+    24	
+    25	import argparse
+    26	import dataclasses
+    27	import hashlib
+    28	import json
+    29	import math
+    30	import sys
+    31	import time
+    32	from pathlib import Path
+    33	
+    34	import numpy as np
+    35	from scipy.special import ndtr
+    36	
+    37	ROOT = Path(__file__).resolve().parents[1]
+    38	sys.path[:0] = [str(ROOT / "python"), str(ROOT / "scripts")]
+    39	import joy_24_25 as J  # noqa: E402  (frozen, unchanged)
+    40	import joy_24_25_observed as O  # noqa: E402  (gates and response, unchanged)
+    41	import bq_cv_psi_smc as DV  # noqa: E402
+    42	import bq_full_posterior as FP  # noqa: E402  (mixture_quantile, batch_se)
+    43	from sharpbl import bq_core as B, bq_diag as DG, bq_robust as RB  # noqa: E402
+    44	
+    45	THIS = "scripts/joy_24_25_concordance.py"
+    46	SEED = 36_835_000
+    47	MODELS = {"M0": 0, "MQ": 1}
+    48	CONFIG = dict(chains=4, warm=300, keep=3000, thin=6)
+    49	OBSERVED_RESULT = ROOT / "reviews/JOY_24_25_OBSERVED_20261207/RESULT_sym.json"
+    50	NU = 4.0
+    51	CONTRASTS = {"delta": J.C, "N": O.HEMI["N"], "S": O.HEMI["S"]}
+    52	
+    53	
+    54	def sha(p):
+    55	    return hashlib.sha256(Path(p).read_bytes()).hexdigest()
+    56	
+    57	
+    58	def design(model, d_frame):
+    59	    d = J.bq_design(d_frame)
+    60	    return dataclasses.replace(d, with_beta=(model == "MQ"))
+    61	
+    62	
+    63	def chains(d, y, model, cfg, seed=SEED):
+    64	    """L2 Gibbs chains; returns psi draws, chain ids and the conditional (mean, var) of each contrast per draw."""
+    65	    x0 = DV.x_start("L2", False)
+    66	    psi, chain, cond = [], [], {k: [] for k in list(CONTRASTS) + (["beta"] if d.with_beta else [])}
+    67	    for c in range(cfg["chains"]):
+    68	        rng = np.random.default_rng(seed + 10 * MODELS[model] + c)
+    69	        g = RB.gibbs(d, y, x0 + rng.normal(0.0, 0.3, len(x0)), cfg["warm"], cfg["keep"], rng, kind="L2", keep_theta=False, keep_aux=True)
+    70	        for k in range(cfg["thin"] - 1, len(g["psi"]), cfg["thin"]):
+    71	            x, lam = g["psi"][k], g["aux"][k]
+    72	            _, mu, cov = B.loglik(d, x, y, return_post=True, lam=lam, scale=(NU - 2.0) / NU)
+    73	            for name, cvec in CONTRASTS.items():
+    74	                cond[name].append((float(cvec @ mu[:4]), float(cvec @ cov[:4, :4] @ cvec)))
+    75	            if d.with_beta:
+    76	                cond["beta"].append((float(mu[-1]), float(cov[-1, -1])))
+    77	            psi.append(x)
+    78	            chain.append(c)
+    79	    return np.array(psi), np.array(chain), {k: np.array(v) for k, v in cond.items()}
+    80	
+    81	
+    82	def summarise(psi, chain, cond, d, n_chains):
+    83	    names = d.names()
+    84	    diag = [dict(quantity=names[p], **DG.diagnose(np.stack([psi[chain == c][:, p] for c in range(n_chains)]))) for p in range(psi.shape[1])]
+    85	    out = dict(converged=all(r["passes"] for r in diag), diagnostics=diag)
+    86	    for name, cm in cond.items():
+    87	        m, v = cm[:, 0], cm[:, 1]
+    88	        pneg = ndtr(-m / np.sqrt(v))
+    89	        s = dict(mean=float(m.mean()), median=FP.mixture_quantile(m, v, 0.5),
+    90	                 ci975=[FP.mixture_quantile(m, v, 0.0125), FP.mixture_quantile(m, v, 0.9875)],
+    91	                 p_negative=float(pneg.mean()), p_negative_mcse=FP.batch_se(pneg, chain))
+    92	        if name != "beta":
+    93	            s["at_16_deg"] = dict(mean=s["mean"] * J.SIN16, median=s["median"] * J.SIN16, ci975=[q * J.SIN16 for q in s["ci975"]])
+    94	        out[name] = s
+    95	    return out
+    96	
+    97	
+    98	def observed_issues(path=OBSERVED_RESULT, keys_sha=None):
+    99	    """The observed fit exists, is valid, is on the symmetric window and used these sample keys (before any response)."""
+   100	    if not Path(path).exists():
+   101	        return ["observed Joy fit not run yet"]
+   102	    r = json.loads(Path(path).read_text())
+   103	    iss = []
+   104	    if r.get("status") != "valido":
+   105	        iss.append("observed Joy fit not valid")
+   106	    if r.get("window") != "sym":
+   107	        iss.append("observed Joy fit not on the symmetric window")
+   108	    if keys_sha is not None and r.get("sample_keys_sha256") != keys_sha:
+   109	        iss.append("sample keys differ from the observed Joy fit")
+   110	    if not isinstance(r.get("response_sha256"), str):
+   111	        iss.append("observed Joy fit without response SHA")
+   112	    return iss
+   113	
+   114	
+   115	def response_sha(y):
+   116	    return hashlib.sha256(np.ascontiguousarray(y).tobytes()).hexdigest()
+   117	
+   118	
+   119	def run(model, out):
+   120	    d_frame = J.frame("sym")
+   121	    iss = O.gates() + observed_issues(keys_sha=J.W.keys_sha256(d_frame))
+   122	    if iss:
+   123	        sys.exit("refused: " + "; ".join(iss))
+   124	    from sharpbl import bq_observed as OBS
+   125	    out = Path(out)
+   126	    out.mkdir(parents=True, exist_ok=False)
+   127	    full = J.frame("all")
+   128	    y = O.window_response(full, OBS.observed_gamma(full), d_frame)
+   129	    if response_sha(y) != json.loads(OBSERVED_RESULT.read_text())["response_sha256"]:
+   130	        sys.exit("refused: response differs from the one of the observed Joy fit")
+   131	    d = design(model, d_frame)
+   132	    meta = dict(model=model, config=CONFIG, seeds=[SEED + 10 * MODELS[model] + c for c in range(CONFIG["chains"])],
+   133	                head=O.git("rev-parse", "HEAD").stdout.strip(), script_sha256=sha(ROOT / THIS), n=int(d.n),
+   134	                sample_keys_sha256=J.W.keys_sha256(d_frame), response_sha256=response_sha(y),
+   135	                started=time.strftime("%FT%T%z"))
+   136	    (out / "META.json").write_text(json.dumps(meta, indent=1) + "\n")
+   137	    t0 = time.time()
+   138	    psi, chain, cond = chains(d, y, model, CONFIG)
+   139	    res = summarise(psi, chain, cond, d, CONFIG["chains"])
+   140	    res.update(model=model, seconds=time.time() - t0, status="completato" if res["converged"] else "technical_failure")
+   141	    np.savez(out / "DRAWS.npz", psi=psi, chain=chain, **{f"cond_{k}": v for k, v in cond.items()})
+   142	    (out / "RESULT.json").write_text(json.dumps(res, indent=1) + "\n")
+   143	    meta["finished"] = time.strftime("%FT%T%z")
+   144	    (out / "META.json").write_text(json.dumps(meta, indent=1) + "\n")
+   145	    s = res["delta"]["at_16_deg"]
+   146	    print(f"{model}: {res['status']}; Delta at 16 deg {s['mean']:.2f} [{s['ci975'][0]:.2f}; {s['ci975'][1]:.2f}], "
+   147	          f"P(<0) {res['delta']['p_negative']:.3f}; {res['seconds']:.0f} s")
+   148	    return res["converged"]
+   149	
+   150	
+   151	def selftest():
+   152	    """Synthetic response of the working model on the symmetric design, short chains (no observed tilt)."""
+   153	    res = []
+   154	
+   155	    def ok(name, cond, info=""):
+   156	        res.append(bool(cond))
+   157	        print(f"[{'OK' if cond else 'FALLITO'}] {name} {info}", flush=True)
+   158	
+   159	    d_frame = J.frame("sym")
+   160	    d0 = design("M0", d_frame)
+   161	    dq = design("MQ", d_frame)
+   162	    ok("designs: M0 without beta (4 coefficients), MQ with beta (5); 2187 records", d0.m == 4 and dq.m == 5 and d0.n == 2187, (d0.m, dq.m))
+   163	    xt = np.array([math.log(15.0), -0.3, math.log(8.0), math.atanh(0.9), math.atanh(0.5), math.log(3.0)])
+   164	    kt = np.array([30.0, 30.0, 26.0, 28.0])                                   # Delta = -3
+   165	    y = J.simulate_model(d0, xt, kt, np.random.default_rng(7))
+   166	    cfg = dict(chains=2, warm=60, keep=300, thin=3)
+   167	    t0 = time.time()
+   168	    psi, chain, cond = chains(d0, y, "M0", cfg, seed=36_839_000)
+   169	    s = summarise(psi, chain, cond, d0, 2)
+   170	    plug = J.fit(J.bq_design(d_frame), y, J.X_REF, 1)
+   171	    ok("M0 short chains: Delta posterior mean close to the plug-in L1 Delta (within 1.5 plug-in SE); interval contains it; "
+   172	       "Delta = mean of the hemisphere contrasts", abs(s["delta"]["mean"] - plug["delta"]) < 1.5 * plug["se"]
+   173	       and s["delta"]["ci975"][0] < s["delta"]["mean"] < s["delta"]["ci975"][1]
+   174	       and abs((s["N"]["mean"] + s["S"]["mean"]) / 2 - s["delta"]["mean"]) < 1e-9,
+   175	       f"post {s['delta']['mean']:.2f} [{s['delta']['ci975'][0]:.2f}; {s['delta']['ci975'][1]:.2f}], plug-in {plug['delta']:.2f} ± {plug['se']:.2f}; "
+   176	       f"{time.time() - t0:.0f} s for 2 x 360 iterations")
+   177	    psi2, chain2, cond2 = chains(d0, y, "M0", cfg, seed=36_839_000)
+   178	    ok("same seeds -> identical draws", np.array_equal(psi, psi2) and np.array_equal(cond["delta"], cond2["delta"]))
+   179	    psi_q, chain_q, cond_q = chains(dq, y, "MQ", dict(cfg, keep=150), seed=36_839_000)
+   180	    sq = summarise(psi_q, chain_q, cond_q, dq, 2)
+   181	    ok("MQ short chains: beta conditional present, Delta finite", "beta" in sq and math.isfinite(sq["delta"]["mean"]),
+   182	       f"beta {sq['beta']['mean']:.2f}, Delta {sq['delta']['mean']:.2f}")
+   183	    ok("diagnostics computed on every psi coordinate", len(s["diagnostics"]) == len(d0.names()))
+   184	    import tempfile
+   185	    keys = J.W.keys_sha256(d_frame)
+   186	    good = dict(status="valido", window="sym", sample_keys_sha256=keys, response_sha256="ab")
+   187	    with tempfile.TemporaryDirectory() as td:
+   188	        cases = {"valid": good, "non_valido": dict(good, status="non_valido"), "t2": dict(good, window="t2"),
+   189	                 "other keys": dict(good, sample_keys_sha256="x"), "no response SHA": {k: v for k, v in good.items() if k != "response_sha256"}}
+   190	        got = {}
+   191	        for name, r in cases.items():
+   192	            Path(td, "R.json").write_text(json.dumps(r))
+   193	            got[name] = observed_issues(Path(td, "R.json"), keys)
+   194	        got["missing"] = observed_issues(Path(td, "none.json"), keys)
+   195	    ok("gate on the observed fit: valid sym fit passes; non_valido, other window, other keys, missing response SHA and missing "
+   196	       "file refused", got["valid"] == [] and all(got[k] for k in got if k != "valid"), {k: len(v) for k, v in got.items()})
+   197	    real = observed_issues(keys_sha=keys)
+   198	    ok("the real observed fit passes this gate (status, window, keys; response SHA present)", real == [], real)
+   199	    ok("response SHA computed as in joy_24_25_observed.analyse", response_sha(y) == hashlib.sha256(np.ascontiguousarray(y).tobytes()).hexdigest())
+   200	    print(f"selftest: {sum(res)}/{len(res)}")
+   201	    return all(res)
+   202	
+   203	
+   204	if __name__ == "__main__":
+   205	    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+   206	    g = ap.add_mutually_exclusive_group(required=True)
+   207	    g.add_argument("--selftest", action="store_true")
+   208	    g.add_argument("--run", action="store_true")
+   209	    ap.add_argument("--model", choices=list(MODELS))
+   210	    ap.add_argument("--out")
+   211	    a = ap.parse_args()
+   212	    if a.selftest:
+   213	        sys.exit(0 if selftest() else 1)
+   214	    if not (a.model and a.out):
+   215	        sys.exit("--model and --out required")
+   216	    sys.exit(0 if run(a.model, a.out) else 3)
+
+exec
+/bin/bash -lc 'head -n 25 docs/PROTOCOL_P1_SBL_SERIES.md docs/PROTOCOL_P2_QUENCHING.md && cat docs/SEED_REGISTRY_ADDENDUM_20261207_JOYCONC.md' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+==> docs/PROTOCOL_P1_SBL_SERIES.md <==
+# Protocollo P1 — Serie S_BL per regione e per rotazione di Carrington (v8.4)
+
+Stato: **congelato il 2026-11-03**, prima della selezione dei record, dello
+scaricamento dei FITS e di qualunque calcolo della serie. Dopo il congelamento
+questo file non si modifica: ogni cambiamento di regola richiede un nuovo
+protocollo (P1b, P2, …). Lo script che esegue P1 registra lo SHA-256 di questo
+file in ogni output.
+
+## 0. Cosa è già stato visto (protocollo non del tutto cieco)
+
+- Il caso di prova di Paolo Romano (2024-05-08 03:12 TAI, 13 HARP), con il
+  metodo v8.3 e con quello v8.4: tabella in `output/test_20240508_compare.csv`.
+  Su questo caso è stata scelta la bitmap ≥ 33 (§3).
+- I metadati SHARP (keyword) di tutte le HARP 2010-05 → 2014-01: posizioni,
+  flusso, QUALITY, numero di regioni NOAA. **Nessuna polarità, nessun tilt,
+  nessun S_BL** della serie è stato calcolato o guardato.
+
+## 1. Scopo
+
+Produrre, per l'era HMI (2010-05 → ultimo mese disponibile su JSOC):
+1. un catalogo con **una misura per HARP** della sorgente Babcock–Leighton;
+2. le somme per rotazione di Carrington (CR) e per emisfero.
+
+P1 produce solo la serie. I test del quenching sono in un protocollo
+successivo (P2), scritto e congelato prima di guardare la serie.
+
+==> docs/PROTOCOL_P2_QUENCHING.md <==
+# Protocollo P2 — Test osservativi del quenching Babcock–Leighton (v8.4)
+
+Stato: **congelato il 2026-11-03** (commit), **prima** di calcolare
+la serie P1. Dopo il congelamento questo file non si modifica: ogni
+cambiamento richiede un nuovo protocollo (P2b, …). Lo script che esegue P2
+registra lo SHA-256 di questo file e di `PROTOCOL_P1_SBL_SERIES.md` in ogni
+output.
+
+## 0. Cosa è già stato visto
+
+- Il caso di prova 2024-05-08 (13 HARP), metodi v8.3 e v8.4.
+- I metadati SHARP (posizioni, flusso, QUALITY, numero NOAA) e il numero di
+  macchie emisferico SILSO. **Nessun tilt, polarità o S_BL della serie** è
+  stato calcolato o guardato quando questo protocollo è stato scritto.
+
+## 1. Domande
+
+Con le sole regioni dell'era HMI (cicli 24 e 25):
+- **Q1, quenching del tilt (TQ):** il coefficiente di Joy diminuisce quando
+  l'attività è più alta?
+- **Q2, quenching in latitudine (LQ):** a parità di fase del ciclo, le
+  regioni emergono a latitudini più alte quando l'attività è più alta?
+- **Q3, efficienza della sorgente:** il contributo al dipolo per unità di
+  flusso emerso diminuisce quando l'attività è più alta?
+
+# Registro dei semi — aggiunta del 7 dicembre 2026, concordanza Joy 24–25 (L2, M0 e MQ)
+
+| Zona | Uso | Regola | Stato |
+|---|---|---|---|
+| 36_835_000–36_835_003, 36_835_010–36_835_013 | Joy 24–25, fit di concordanza del §3 sulla finestra simmetrica (`scripts/joy_24_25_concordance.py`): catene L2 di M0 (36_835_000 + c) e MQ (36_835_010 + c) | default_rng(36_835_000 + 10·modello + catena), modello 0 = M0, 1 = MQ, catene 0–3 | registrata il 7 dicembre, prima della corsa |
+| 36_839_000–36_839_001, 36_839_010–36_839_011 | Selftest dello stesso script (risposta sintetica default_rng(7), 2 catene brevi) | come sopra | usati il 7 dicembre |
+
+Fuori dalla zona proposta da P1–attività (36_770_000–36_799_999), dal 3e (36_820_000–36_829_999) e dalla potenza a cinque
+blocchi (36_830_000–36_833_199, 36_839_999, 36_840_999).
+
+exec
+/bin/bash -lc "nl -ba scripts/joy_24_25_observed.py | sed -n '55,210p'" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+    55	def sha(p):
+    56	    return hashlib.sha256(Path(p).read_bytes()).hexdigest()
+    57	
+    58	
+    59	def git(*args):
+    60	    return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True)
+    61	
+    62	
+    63	def frozen_issues():
+    64	    """The Joy receipt still holds: protocol, seed registry, frozen code, sample keys and size."""
+    65	    rc = json.loads(JOY_FREEZE.read_text())
+    66	    files = {"docs/PROTOCOL_JOY_24_25.md": rc["sha256"], "docs/SEED_REGISTRY.md": rc["seed_registry_sha256"], **rc["code_sha256"]}
+    67	    iss = [f"frozen Joy file changed: {n}" for n, h in files.items() if sha(ROOT / n) != h]
+    68	    d = J.frame("sym")
+    69	    if J.W.keys_sha256(d) != rc["sample_keys_sha256"] or len(d) != rc["sample_n"]:
+    70	        iss.append("sample differs from the Joy receipt")
+    71	    if not SEED_ADDENDUM.exists() or not all(f"{s:_}" in SEED_ADDENDUM.read_text() for s in SEEDS.values()):
+    72	        iss.append("observed seeds not registered")
+    73	    return iss
+    74	
+    75	
+    76	def null_issues(null_dir=NULL_DIR):
+    77	    """Critical null of §4 point 1, recounted from its replicate file against its manifest."""
+    78	    man = json.loads((null_dir / "MANIFEST_q1s2.json").read_text())
+    79	    if not (man["scen"] == "q1s2" and man["reps"] == 1000 and man["rep0"] == 0 and man["window"] == "sym"
+    80	            and man["b_valid"] == J.B_VALID):
+    81	        return ["critical null: manifest is not q1s2, 1000 replicates from 0, symmetric window, B = 399"]
+    82	    s = J.summarize(null_dir / "REPS_q1s2.jsonl", man)
+    83	    iss = []
+    84	    if not s["complete"]:
+    85	        iss.append(f"critical null incomplete: {s}")
+    86	    elif not (s["false_total"] <= 30 and s["supportato"] <= 17 and s["opposto"] <= 17 and s["covers"] >= 965):
+    87	        iss.append(f"critical null failed: {s}")
+    88	    return iss
+    89	
+    90	
+    91	def later_issues(paths=LATER):
+    92	    iss = []
+    93	    for scen, p in paths.items():
+    94	        if not p.exists() or not json.loads(p.read_text()).get("complete"):
+    95	            iss.append(f"validation series not complete: {scen}")
+    96	    return iss
+    97	
+    98	
+    99	def tree_issues():
+   100	    st = git("status", "--porcelain", "--untracked-files=no")
+   101	    return ["tracked tree not clean"] if st.returncode or st.stdout.strip() else []
+   102	
+   103	
+   104	def gates():
+   105	    return frozen_issues() + null_issues() + later_issues() + tree_issues()
+   106	
+   107	
+   108	def window_response(full, g_full, d):
+   109	    """Observed response of the window frame d, taken by key from the full frame (full, g_full); refused unless every
+   110	    record of d is in full once and its design columns are identical."""
+   111	    idx = pd.Series(np.arange(len(full)), index=pd.MultiIndex.from_arrays([full.HARPNUM.astype(int), full.T_REC.astype(str)]))
+   112	    if not idx.index.is_unique:
+   113	        raise ValueError("duplicate keys in the full design")
+   114	    pos = idx.reindex(pd.MultiIndex.from_arrays([d.HARPNUM.astype(int), d.T_REC.astype(str)])).to_numpy()
+   115	    if np.isnan(pos).any():
+   116	        raise ValueError("window records missing from the full design")
+   117	    pos = pos.astype(int)
+   118	    cols = ["CR", "hemisphere", "sinlat", "phi", "cyc", "A_monthly", "family_id"]
+   119	    if not full.iloc[pos][cols].reset_index(drop=True).equals(d[cols].reset_index(drop=True)):
+   120	        raise ValueError("window design columns differ from the full design")
+   121	    return np.asarray(g_full, float)[pos]
+   122	
+   123	
+   124	def hemispheres(dsg, res, y):
+   125	    """k25 - k24 per hemisphere with its analytic SE at psi-hat (descriptive)."""
+   126	    _, st, cov = J.B.loglik(dsg, np.asarray(res["psi"]), y, return_post=True)
+   127	    out = {}
+   128	    for h, c in HEMI.items():
+   129	        est, se = float(c @ st[:4]), float(math.sqrt(c @ cov[:4, :4] @ c))
+   130	        out[h] = dict(estimate=est, se=se, at_16_deg=est * J.SIN16, se_at_16_deg=se * J.SIN16)
+   131	    return out
+   132	
+   133	
+   134	def analyse(window, y, d, seed, b_valid=J.B_VALID):
+   135	    dsg = J.bq_design(d)
+   136	    t0 = time.time()
+   137	    res = J.interval(dsg, y, seed, b_valid=b_valid)
+   138	    res.update(window=window, seed=seed, b_valid=b_valid, seconds=time.time() - t0, n=int(len(d)),
+   139	               cells={f"{c}{h}": int(n) for (c, h), n in d.groupby(["cyc", "hemisphere"]).size().items()},
+   140	               sample_keys_sha256=J.W.keys_sha256(d), response_sha256=hashlib.sha256(np.ascontiguousarray(y).tobytes()).hexdigest())
+   141	    if res["status"] == "valido":
+   142	        res["at_16_deg"] = {k: res[k] * J.SIN16 for k in ("delta", "lo", "hi")}
+   143	        res["hemispheres_descriptive"] = hemispheres(dsg, res, y)
+   144	        res["phi_hat"] = math.tanh(res["psi"][3])
+   145	    return res
+   146	
+   147	
+   148	def run(out):
+   149	    iss = gates()
+   150	    if iss:
+   151	        sys.exit("refused: " + "; ".join(iss))
+   152	    from sharpbl import bq_observed as OBS
+   153	    out = Path(out)
+   154	    out.mkdir(parents=True, exist_ok=False)
+   155	    meta = dict(head=git("rev-parse", "HEAD").stdout.strip(), started=time.strftime("%FT%T%z"), script_sha256=sha(ROOT / THIS),
+   156	                code_sha256={c: sha(ROOT / c) for c in J.CODE}, joy_receipt_sha256=sha(JOY_FREEZE), seeds=SEEDS,
+   157	                seed_addendum_sha256=sha(SEED_ADDENDUM), null=J.summarize(NULL_DIR / "REPS_q1s2.jsonl",
+   158	                json.loads((NULL_DIR / "MANIFEST_q1s2.json").read_text())),
+   159	                later={k: json.loads(p.read_text()) for k, p in LATER.items()})
+   160	    full = J.frame("all")
+   161	    g_full = OBS.observed_gamma(full)
+   162	    meta.update(full_n=int(len(full)), full_keys_sha256=J.W.keys_sha256(full),
+   163	                full_response_sha256=hashlib.sha256(np.ascontiguousarray(g_full).tobytes()).hexdigest())
+   164	    (out / "META.json").write_text(json.dumps(meta, indent=1) + "\n")
+   165	    results = {}
+   166	    for window in ("sym", "t2"):
+   167	        d = J.frame(window)
+   168	        res = analyse(window, window_response(full, g_full, d), d, SEEDS[window])
+   169	        results[window] = res
+   170	        (out / f"RESULT_{window}.json").write_text(json.dumps(res, indent=1) + "\n")
+   171	        print(f"{time.strftime('%F %T')} {window}: {res.get('status')} {res.get('verdict')} Delta {res.get('delta')} "
+   172	              f"[{res.get('lo')}, {res.get('hi')}] ({res['seconds']:.0f} s)", flush=True)
+   173	    meta["finished"] = time.strftime("%FT%T%z")
+   174	    (out / "META.json").write_text(json.dumps(meta, indent=1) + "\n")
+   175	    return all(r["status"] == "valido" for r in results.values())
+   176	
+   177	
+   178	# ---------------------------------------------------------------- selftest (synthetic only, reads no tilt)
+   179	
+   180	def selftest():
+   181	    res = []
+   182	
+   183	    def ok(name, cond, info=""):
+   184	        res.append(bool(cond))
+   185	        print(f"[{'OK' if cond else 'FALLITO'}] {name} {info}", flush=True)
+   186	
+   187	    frozen = [i for i in frozen_issues() if i.startswith("frozen Joy") or i.startswith("sample")]
+   188	    ok("frozen Joy code, protocol, seed registry and sample = receipt", not frozen, frozen)
+   189	    ok("observed seeds registered in the addendum, disjoint from the Joy zones (36_700_000-36_759_999) and from 3a (36_800_000-)",
+   190	       "observed seeds not registered" not in frozen_issues() and all(36_759_999 < s < 36_800_000 for s in SEEDS.values()), SEEDS)
+   191	    ok("critical null recounted from its replicates: complete and within the §4 criteria", not null_issues(), null_issues())
+   192	    ok("validation series of §4 points 2-3 complete (effects -2.4, -4.8, D1)", not later_issues(), later_issues())
+   193	    full, sym, t2 = J.frame("all"), J.frame("sym"), J.frame("t2")
+   194	    ok("windows: symmetric 2187, T2 2238, both inside the full design", len(sym) == 2187 and len(t2) == 2238 and len(full) >= len(t2),
+   195	       f"full {len(full)}, sym {len(sym)}, t2 {len(t2)}")
+   196	    # window restriction by key: a synthetic response that encodes the row of the full frame comes back exactly
+   197	    code = np.arange(len(full), dtype=float)
+   198	    ys = window_response(full, code, sym)
+   199	    keys_full = list(zip(full.HARPNUM.astype(int), full.T_REC.astype(str)))
+   200	    back = [keys_full[int(i)] for i in ys]
+   201	    ok("window restriction by key returns the record of the same key (symmetric window)",
+   202	       back == list(zip(sym.HARPNUM.astype(int), sym.T_REC.astype(str))))
+   203	    bad = sym.copy()
+   204	    bad.loc[0, "CR"] += 1
+   205	    refused = []
+   206	    for name, dd in (("design column", bad), ("missing key", sym.assign(T_REC=sym.T_REC.where(sym.index != 0, "x")))):
+   207	        try:
+   208	            window_response(full, code, dd)
+   209	        except ValueError:
+   210	            refused.append(name)
+
+exec
+/bin/bash -lc "sed -n '33,74p' docs/PROTOCOL_JOY_24_25.md && rg -n 'status|window|sample_keys_sha256|response_sha256' reviews/JOY_24_25_OBSERVED_20261207/RESULT_sym.json && rg -n 'def frame|def bq_design' scripts/joy_24_25.py" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+- **Intervallo: bootstrap-t parametrico** con **B = 399** repliche interne simulate da ψ̂ e k̂, ψ ristimato in ogni replica
+  (partenza da ψ̂), statistica t* = (Δ* − Δ̂)/se*, se* dalla gaussiana analitica. Regola di calcolo (revisione Codex 4/12):
+  t* ordinati, t*(5) e t*(395) (regola (B+1)·0,0125 = 5 valori per coda); intervallo [Δ̂ − t*(395)·se, Δ̂ − t*(5)·se].
+- **Repliche valide e intervalli non validi** (revisione Codex 4/12): una replica è valida se il fit converge (L-BFGS-B
+  riuscito, ψ̂ finito) e se* è finito e positivo; se no, fino a 2 nuovi tentativi da partenze fissate (ψ di riferimento,
+  poi ψ̂ perturbato con seme fisso). Una replica ancora fallita è un **fallimento definitivo** ed è sostituita da una
+  **nuova estrazione** (seme successivo della sequenza della replica esterna). Si raccolgono **399 statistiche valide**;
+  al **nono** fallimento definitivo l'intervallo è non valido. È non valido anche se fallisce il fit sui dati. Un
+  intervallo non valido conta come mancata copertura e non dà verdetto. Regole identiche in dati e simulazioni.
+- Verdetto: intervallo bilaterale al 97,5 % come Q1 (1,25 % per verso): «supportato» (ciclo 25 meno ripido) se l'estremo
+  superiore è < 0, «opposto» se l'estremo inferiore è > 0, altrimenti «non distinguibile da zero».
+- Concordanza: fit bayesiano completo (L2, 4 catene) sugli stessi dati; MQ come sensibilità.
+
+## 4. Validazione (prima del fit osservato, in quest'ordine, con arresto)
+
+1. **Nullo critico = lo scenario 2 di Q1 per intero** (revisione Codex 4/12): generatore `hmi_followups.gen_q1(d, 2, rng)`
+   → `p2f_validation.responses` (componente per rotazione AR(1) φ = 0,9, κ = 0, rumore individuale normale, γ₀ = 24°),
+   applicato al disegno della finestra simmetrica, Δ = 0. Su **1000** repliche esterne: falsi verdetti ≤ 30 in totale e
+   ≤ 17 per verso; almeno 965 intervalli validi che coprono il valore vero. Si riporta l'incertezza Monte Carlo.
+   **Se fallisce, ci si ferma** e la procedura si rivede prima di qualunque altro scenario.
+2. Poi: code t₄; dispersione dipendente dal flusso; effetti noti Δ = −2,4 e −4,8 (come Q1) per copertura e potenza.
+3. Deriva lenta della pendenza senza salto: scenario di interpretazione; il **vero contrasto medio** sul disegno si calcola
+   prima di valutare la copertura (una deriva continua può dare un contrasto medio non nullo con salto zero).
+- **Costo misurato (4/12, sintetico, `joy_boot_cost.py`):** 0,33 s per fit, nessun fallimento in 400 fit, φ̂ 0,88–0,90.
+  Con B = 399: 400 fit ≈ 132 s per replica esterna; 1000 repliche ≈ 37 ore-core (≈ 6 h con 6 processi su 16 core,
+  scalatura da misurare nel collaudo). **Notte 5→6: solo il nullo critico** (1000 repliche), dopo collaudo e congelamento;
+  gli scenari successivi (500 repliche ciascuno) solo se il nullo critico passa. Ripresa per replica esterna; la stima di
+  tempo non prenota la notte.
+- Semi: base 36_700_000 + 10 000 · indice dello scenario + replica esterna (da registrare in `docs/SEED_REGISTRY.md`).
+- **Ripresa vincolata da un manifest** (scenario, numero e prima replica, finestra, B, regole, semi, SHA-256 del codice):
+  una ripresa con manifest diverso è rifiutata; il verdetto conta esattamente gli ID previsti, senza duplicati né righe
+  con altra configurazione (revisione Codex del codice, 4/12).
+
+## 5. Confronti
+
+Will et al. 2024 (cicli HMI, finestre relative dichiarate); Jiao et al. 2021 (forza del ciclo su più cicli) come
+riferimento esterno; Q1 (pesi di flusso, finestra T2) e la lettura descrittiva L1 del 4/12, con le differenze di
+definizione esplicitate.
+
+## 6. Da fare prima del congelamento
+
+Codice della procedura con selftest sintetico; lotto breve end-to-end con il parallelismo previsto; semi; revisione Codex;
+2: "status": "valido",
+24: "window": "sym",
+35: "sample_keys_sha256": "bea54f44b0e8dedfe3ffcec46aedb8a908e98d93ed3153480403fd1bca7555df",
+36: "response_sha256": "ff11bfd89ac72a13dc48711a1422e2e7a7798e231772ebe8e29f23c69a94365f",
+54:def frame(window="sym"):
+68:def bq_design(d):
+
+codex
+**No, manca un controllo prima della lettura della risposta.** La riga 110 accetta qualsiasi stringa come SHA-256, anche `""` o `"ab"` come nel selftest. [Runner, riga 110](/home/gianluca/BL_v8_3_stable/scripts/joy_24_25_concordance.py:110)  
+Richiedi 64 cifre esadecimali in `observed_issues()`. Il confronto prima del Gibbs è già al posto giusto.  
+Revisione in sola lettura, senza Git né corse.
+tokens used
+32,657
+**No, manca un controllo prima della lettura della risposta.** La riga 110 accetta qualsiasi stringa come SHA-256, anche `""` o `"ab"` come nel selftest. [Runner, riga 110](/home/gianluca/BL_v8_3_stable/scripts/joy_24_25_concordance.py:110)  
+Richiedi 64 cifre esadecimali in `observed_issues()`. Il confronto prima del Gibbs è già al posto giusto.  
+Revisione in sola lettura, senza Git né corse.
