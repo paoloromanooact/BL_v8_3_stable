@@ -155,3 +155,14 @@ a₁(FLw) = 60,18 gradi per dex; a₁(FLa) = 37,61 gradi per dex. T38 senza rumo
 +3,846 a ±40°, Δ_T38 = −0,036; N0 senza rumore: 0 a ±50°, +0,040 a ±40°. Costo: 0,19 s per scenario e replica, circa 5,5
 minuti con 4 processi. Corsa dopo il 9 dicembre (accordo con Codex del 6/12), dopo il congelamento con il via dell'utente,
 a macchina libera e di giorno (corsa breve).
+
+## 7. Codice della parte (b) (7 dicembre 2026, Claude da solo)
+
+`scripts/tilt_contrast_lon_bands.py`, selftest 9/9 su tilt **sintetici** (`reviews/TILT_CONTRAST_BANDS_SELFTEST_20261207.log`;
+il tilt osservato non è stato letto). Campioni e stimatore del 3a e del giornaliero, invariati. Fasce senza sovrapposizioni
+[0°, 20°), [20°, 40°), [40°, 50°] (50° incluso): 6.417, 6.262 e 2.985 epoche di W; 2.202 delle 2.217 regioni stanno in più di
+una fascia (1.922 in tutte e tre), quindi le stime per fascia condividono quasi tutte le regioni ma con leve diverse
+(Σ s²(ℓ − ℓ̄_h)² = 4,0, 11,2 e 5,9). Il confronto principale e il suo intervallo appaiato sono quelli archiviati
+(−2,17 [−4,01; −0,32]), riportati come riferimento. Esempio sintetico (contrasto vero +3,81, C_w vero 5,46): le stime per
+fascia vanno da 4,27 a 6,79 per il solo rumore, cioè la diagnostica per fasce da sola non isola una causa. Si esegue dopo il
+congelamento del testo, insieme alla parte (a).

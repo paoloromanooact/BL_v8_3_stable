@@ -21,3 +21,9 @@ Codice `scripts/tilt_flux_lon_synth.py`; bozza §6; selftest 12/12.
 - Le ampiezze sono grandi (a₁ ≈ 60 e 38 gradi per dex): come scritto nella bozza, sono una scala di sensibilità, non una stima.
 - La parte (b) descrittiva per fasce non è in questo script (legge il tilt reale: va dopo la revisione del testo).
 - Seme 36_810_000–36_810_999 da registrare nell'addendum al congelamento.
+
+## Parte (b) — `scripts/tilt_contrast_lon_bands.py` (selftest 9/9, tilt sintetici)
+- Le fasce partizionano W (50° incluso nell'ultima); conteggi, leva e regioni in più fasce verificati a mano.
+- Le righe «tutte» dei contributi coincidono con lo stimatore su C e su W; le due partizioni coprono C e W.
+- Pochi dati o rango insufficiente → NaN con stato, mai sostituito. Riferimento letto dall'archivio, non ricalcolato.
+- Il cancello richiede lo stesso testo congelato della parte (a); la corsa legge il tilt osservato.
