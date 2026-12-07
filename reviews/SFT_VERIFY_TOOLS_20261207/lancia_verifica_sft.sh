@@ -5,8 +5,8 @@ BL=/home/gianluca/BL_v8_3_stable; cd "$BL" || exit 1
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1
 LOG=$BL/reviews/SFT_VERIFY_RUN_20261207.log
 DEV=/home/gianluca/BL_wt_sft/reviews/SFT_DEV_RUN_20261201/META.json
+[ -n "$(git status --porcelain --untracked-files=no)" ] && { echo "refused: tracked tree not clean $(date -Is)" >> "$LOG"; exit 1; }
 echo "=== start $(date -Is) HEAD $(git rev-parse HEAD)" >> "$LOG"
-[ -n "$(git status --porcelain --untracked-files=no)" ] && { echo "refused: tracked tree not clean" >> "$LOG"; exit 1; }
 for u in bl-b4-stage1-20261207 bl-b4-stage2-20261207 bl-bmax-a4v2-20261207 bl-bmax-a4-20261207 bl-joy-concordance-20261207 bl-cv5-power-20261207; do
   systemctl --user is-active --quiet "$u" && { echo "refused: $u still active (exclusive night)" >> "$LOG"; exit 1; }
 done

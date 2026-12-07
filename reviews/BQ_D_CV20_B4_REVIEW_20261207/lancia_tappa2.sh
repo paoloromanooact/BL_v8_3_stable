@@ -4,8 +4,8 @@
 BL=/home/gianluca/BL_v8_3_stable; cd "$BL" || exit 1
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1
 LOG=$BL/reviews/BQ_D_CV20_B4_RUN_20261207.log; OUT=reviews/BQ_D_CV20_B4_20261207
+[ -n "$(git status --porcelain --untracked-files=no)" ] && { echo "refused: tracked tree not clean $(date -Is)" >> "$LOG"; exit 1; }
 echo "=== stage 2 start $(date -Is) HEAD $(git rev-parse HEAD)" >> "$LOG"
-[ -n "$(git status --porcelain --untracked-files=no)" ] && { echo "refused: tracked tree not clean" >> "$LOG"; exit 1; }
 LEFT=$(( $(date -d "2026-12-07 17:40:00" +%s) - $(date +%s) ))
 [ "$LEFT" -lt 1800 ] && { echo "refused: less than 30 min before 17:40" >> "$LOG"; exit 1; }
 .venv/bin/python - > reviews/BQ_D_CV20_B4_REVIEW_20261207/STAGE2_JOBS.txt <<'P'
