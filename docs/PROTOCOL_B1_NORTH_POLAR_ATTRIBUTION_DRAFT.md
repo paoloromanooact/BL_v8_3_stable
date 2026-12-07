@@ -136,6 +136,23 @@ significatività senza calibrazione: le quantità sono descrittive, gli interval
 4. **Rappresentazione:** mappa M primaria, bipolo B come ripiego dichiarato dove M manca; confronto M contro B sullo stesso
    insieme di HARP disponibili in entrambe.
 
+## 10. Codice (7 dicembre 2026, Claude da solo; Codex senza token)
+
+`scripts/b1_polar_attribution.py`, selftest sintetico 22/22 (`reviews/B1_SELFTEST_20261207.log`). Per linearità ogni contributo
+è c_h = g(t_h) · b_h, con g il funzionale «media della fascia a t₁» riportato all'indietro con la trasposta esatta dei passi
+in avanti sullo stesso calendario (tutti gli istanti d'iniezione della variante, identico con e senza W); verificato contro
+corse in avanti (linearità sul profilo intero e sulla fascia, 10⁻¹⁰). Controllo sui soli metadati reali: W 303 record (286 di
+rango 0), sorgenti comuni 1.077 (1.017 di rango 0), totale 1.380 come nel censimento di Codex; prima emersione di W il 27
+maggio 2024, dentro il CR 2284, quindi la regola del §3 sceglie il CR 2283 (t₀ = 2024-05-06 11:50:08 TAI); 88 HARP di W emerse
+sul lato nascosto. **Scelte d'implementazione dichiarate (da rivedere):** (a) pixel mancanti al Sud (nessuno nel CR 2283):
+media zonale dei pixel osservati della riga, 0 se la riga è vuota; (b) sensibilità «solo pixel osservati» = media zonale dei
+soli pixel osservati di ogni riga; (c) iniezione a E_h e coorte (B) solo per W (il contributo attribuito dipende solo da W);
+coorte (C) con le ricomparse per W e per le comuni; (d) classi di flusso per mappa contro bipolo = terzili della popolazione
+del pilota; (e) convergenza: N 1600 e passo dimezzato su ΔB_W, fondo e B_mod, criterio |Δ| ≤ max(10⁻³ |fine|, 10⁻⁴ G),
+descrittivo; (f) bootstrap 2.000 repliche, seme 36_975_000 (da registrare al congelamento); (g) N = 800 come il pilota;
+(h) sensibilità di sottrazione dal CR 2296 = trasporto delle patch di W dalla fine del CR 2296 (lineare, non serve la mappa).
+Manifest con SHA-256 dei file SHARP letti e degli ingressi.
+
 Restano da fare prima del congelamento: scaricamento delle Mr non riempite (CR 2283, 2284 e CR 2275 candidato al
 riempimento Nord, `reviews/B1_CODEX_20261207/MANIFEST_ACQUISIZIONE_PROPOSTO.csv`, circa 62 MB) con impronte; regola sull'errore accettabile mappa → bipolo (§5, proposta del 7/12) da concordare con Codex; esito della
 verifica SFT e di BT come descrizione dell'errore di trasporto locale; codice e selftest; revisione Codex; via dell'utente.
