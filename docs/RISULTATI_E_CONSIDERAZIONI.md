@@ -188,16 +188,39 @@ Tutti i numeri qui sotto sono stati verificati sui file delle corse; le letture 
   cluster −5,32° [−10,39; −0,25], supporto largo (19 HARP) −9,46° [−16,51; −2,41]; pesi di flusso +3,09° [−6,68; +12,86].
   Esplorazione a posteriori: il valore negativo viene dalle fasce di flusso bassa e media con code pesanti, la media pesata
   da pochissime regioni intense. Segnale suggestivo, dipendente dalle scelte di analisi.
-- **Quenching con il campo locale (in preparazione):** campo massimo misurato su tutte le 2.485 mappe; sulla scala di Jha
-  et al. 2020 (lisciatura 3 px, × 1,4) 1.528 regioni sopra 2 kG, in tutti i quartili di flusso. Calibrazione A4 in corso.
+- **Quenching con il campo locale (congelato, fit l'8/12):** campo massimo misurato su tutte le 2.485 mappe; sulla scala di
+  Jha et al. 2020 (lisciatura 3 px, × 1,4) 1.528 regioni sopra 2 kG, in tutti i quartili di flusso. Calibrazione A4 v2 sul
+  disegno reale (1.603 regioni): test lineare R3 con falsi positivi 3,8 % sotto il nullo e potenza 61,8 % contro l'effetto
+  di Jha (20,8 % a metà effetto); la sola flessione oltre 2 kG 7 %. Protocollo congelato il 7/12 dopo tre giri di revisione
+  mutua con Codex (testo 934207e, ricevuta 76aa0ee: impronte di 21 moduli, catalogo P1, SILSO, tabelle del campo, vettore
+  iniziale D3, disegno); verdetti solo sul fit principale, sensibilità descrittive. Grandezza riportata: c e il cambio di
+  tilt a 16° fra 2 e 3,5 kG con il suo intervallo. Fit unico programmato l'8/12 alle 9:10.
 - **Vantaggio predittivo del flusso (D3 contro D1):** la simulazione di potenza L1 mostra che il confronto può dare un
   verdetto (a cinque blocchi: falsi positivi 2,5 % sopra 2 nat, potenza 65 % con l'effetto stimato, 100 % con il doppio).
-  Il punteggio SMC di A3 non regge blocchi di verifica oltre circa 336 record: si passa a 20 blocchi (B4, collaudo in corso).
+  Il punteggio SMC di A3 non regge blocchi di verifica oltre circa 336 record: si passa a 20 blocchi (B4, collaudo in corso:
+  tappa 1 superata, tappa 2 il 7/12 fino alle 17:40, tappa 3 l'8/12; B4 passa solo con 20/20 coppie complete).
+- **3a-a e 3a-b (codice pronto, 7/12):** prova sintetica flusso × longitudine sul calo del contrasto fra ±40° e ±50°
+  (`scripts/tilt_flux_lon_synth.py`, selftest 12/12: N0 uguale al 3a allo stesso seme; ampiezze tarate sulle famiglie
+  riservate, a₁ = 60,2 e 37,6 gradi per dex; T38 pulito +3,810 a ±50° e +3,846 a ±40°) e descrittivo per fasce di |LON|
+  (`scripts/tilt_contrast_lon_bands.py`, selftest 9/9 su tilt sintetici). Anche nel caso sintetico le stime per fascia
+  variano da 4,3 a 6,8 contro 5,5 veri: le fasce da sole non isolano una causa. Corsa dopo il 9/12, a testo congelato.
 
 ### 10.2 Filone 2 — sorgente e trasporto
 - **Mappa–bipolo (72 HARP, riconteggio 24/24):** per il bipolo puntiforme a 100 G, trasporto di riferimento, a tre anni
   differenza mediana pesata −0,71 %, quantili 10–90 % da −26,2 % a +13,4 % (59 rapporti definiti).
-- **SFT:** 24/24 coppie di sviluppo salvate; rapporto tecnico, registro delle scelte e 48 coppie riservate da fare.
+- **SFT:** 24/24 coppie di sviluppo salvate; rapporto tecnico e registro delle scelte congelati; protocollo BT congelato.
+  **Verifica cieca sulle 48 coppie dal 7/12 sera, automatica ogni notte** (timer alle 18:00 fino a completamento; soglia di
+  memoria effettiva 16 GiB perché i 30 GiB del registro non sono raggiungibili su questa macchina, nota scritta prima di ogni
+  risultato). Appena la verifica è completa parte da solo il calcolo BT; il riepilogo SFT si apre solo dopo il commit del
+  risultato BT.
+- **B1 (codice pronto, 7/12):** `scripts/b1_polar_attribution.py`, selftest 26/26. Per linearità i contributi delle
+  regioni alla fascia 60–75° N si ottengono con il calcolo aggiunto (trasposta esatta dei passi, stesso calendario con e
+  senza W), verificato contro corse in avanti. Coorte sui soli metadati: W 303 record (286 di rango 0), 1.017 sorgenti
+  comuni di rango 0; mappa iniziale CR 2283 per la regola del §3. Decisioni di Codex (a)–(h) applicate; linearità
+  obbligatoria e convergenza bloccante per ΔB_W; serie descrittiva CR 2285–2312. Congelamento dopo la verifica SFT e BT,
+  con il via dell'utente (non ancora dato).
+- **Pilota LOS per le patch a polarità singola:** 6 magnetogrammi HMI a disco intero scaricati (manifest con SHA-256);
+  controllo descrittivo degli anelli attorno al riquadro SHARP in `reviews/B1_LOS_PILOT_20261207/`.
 
 ### 10.3 BQ-M (fra cicli, ripreso)
 - Prima terna MWO–MDI–HMI (NOAA 11068, 8/5/2010): MDI − HMI −1,40°, MWO − HMI −9,25°; MWO vede il 14 % del flusso HMI con
