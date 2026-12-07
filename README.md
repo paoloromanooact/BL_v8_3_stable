@@ -33,13 +33,47 @@ appartiene al pilastro della sorgente BL. Tre filoni:
 **Aggiornamento del 7 dicembre:** risultati, confronto con la letteratura e novità in
 [docs/ARTICOLO_RISULTATI_E_NOVITA_20261207.md](docs/ARTICOLO_RISULTATI_E_NOVITA_20261207.md); dettagli in
 [docs/RISULTATI_E_CONSIDERAZIONI.md](docs/RISULTATI_E_CONSIDERAZIONI.md) §10. Le sezioni 3–6 qui sotto sono ferme al 3–6
-dicembre dove non indicato diversamente.
+dicembre dove non indicato diversamente; la §0 riassume tutto il progetto e le §3.8, §4, §5.3 e §6.3 sono aggiornate al 7 dicembre.
 
 **Fase attuale: HMI, con il ponte fra strumenti riaperto.** Il 7/12 sono state misurate 13 terne MWO–MDI–HMI del 2010 (MDI − HMI entro circa 1°); BQ-M completo (MWO 1974–2012 + MDI + HMI) dopo la verifica SFT.
 
 **Metodo di lavoro.** Le analisi con protocollo o ricevuta sono pre-registrate: protocollo scritto e congelato (SHA-256 e
 commit) prima di guardare i dati (le analisi successive non cieche sono dichiarate come tali), prove sintetiche prima delle stime, riconteggio indipendente degli output, revisione incrociata fra
 Codex e Claude, via esplicito dell'utente. Le analisi non cieche sono dichiarate.
+
+---
+
+## 0. Il progetto in una pagina: tutto quello che abbiamo fatto
+
+Ogni riga è un pezzo di lavoro concluso o in corso, con la regola di lettura fissata prima. Etichette: **ottenuto**
+(risultato con regola fissata prima), **descrittivo**, **non rilevato**, **indeciso** (intervallo che contiene lo zero o
+segnale dipendente dalle scelte), **in corso**, **da fare**. Confronto con la letteratura e novità:
+[docs/ARTICOLO_RISULTATI_E_NOVITA_20261207.md](docs/ARTICOLO_RISULTATI_E_NOVITA_20261207.md).
+
+| Filone | Lavoro | Domanda | Risultato chiave | Stato | Dove |
+|---|---|---|---|---|---|
+| Misura | **Catalogo P1** (porting Python della v8.3 di Paolo Romano) | S_BL, dipolo, tilt, flusso per ogni HARP SHARP 2010–2026 | 14195 record di 7133 HARP; campione S 2485 primari | ottenuto | §2 |
+| Misura | **P3, confronto con BARD** | Geometria e convenzioni corrette? | Tilt: distanza assiale mediana 3,4°; leading 97,1 %; ampiezze non calibrate (rapporto flussi 1,67) | ottenuto | §2.1 |
+| Misura | **Controlli** (dominanti, morfologia, sensibilità, riproducibilità) | Errori di misura? | Nessun errore macroscopico; il 10 % delle regioni porta il 62–72 % di Σ\|S_BL\| | descrittivo | §2.2 |
+| 1 Tilt | **P2, T0–T5** e **P2f** (T3 validato) | Il tilt cala con l'attività? | T1 Joy γ0 = 24,1°; T3 β = −3,59 [−10,58; +3,41] | non rilevato | §3.1–3.2 |
+| 1 Tilt | **Q1–Q3** | Joy fra cicli, latitudine, flusso | Q1 +3,27° (validazione non superata) | descrittivo | §3.3 |
+| 1 Tilt | **BQ-HMI** (bayesiano, L1/L2, HN20) e **MQ** | Quenching con l'attività emisferica | Contrasto a 16° −0,65° [−1,63; +0,34]; MQ β = −2,25 [−6,6; +2,1] | non rilevato | §3.4, §3.8 |
+| 1 Tilt | **BQ-D** (R1–R5, appendice A, A3) | Da che cosa dipende il tilt? | Tilt cresce con il flusso al meridiano (R1 +8,32 ± 3,28); A3 senza verdetto | descrittivo | §3.5 |
+| 1 Tilt | **Tilt–flusso giornaliero** (entro contro fra regioni) | Il tilt cresce con il flusso dentro la stessa regione? | **+3,81° [+1,30; +6,33]** entro ±40° (calibrato); a ±50° +1,55° | ottenuto | §3.8 |
+| 1 Tilt | **Joy 24–25** (protocollo congelato) + **concordanza L2/MQ** | Il ciclo 25 ha una legge di Joy diversa? | +1,78° [−1,27; +4,61]; L2 +0,32° e +0,50° | ottenuto: compatibile con zero | §3.8 |
+| 1 Tilt | **3e** (emendamento E1) | Tilt dopo meno prima del massimo, a parità di flusso | −5,32° [−11,91; +1,27]; varianti discordi | indeciso | §3.8 |
+| 1 Tilt | **Campo locale** (proxy ispirata a Jha) | La pendenza di Joy cala con il campo massimo? | Calibrazione: test lineare 62 % contro l'effetto di Jha | da fare (protocollo in revisione) | §3.8 |
+| 1 Tilt | **Previsione fuori campione** (D3 contro D1, 20 blocchi) | Il flusso migliora la previsione del tilt? | Potenza 65 %; collaudo B4 tappa 1 superata | in corso | §3.8 |
+| 2 Sorgente | **Ripetibilità C** | Quanto cambiano le misure in 1–2 ore? | ΔD/S_D 0,0088; tilt 3,13° grezzo | ottenuto | §4 |
+| 2 Sorgente | **Mappa contro bipolo** (72 HARP, A1–A3) | Il bipolo rappresenta la mappa nel dipolo futuro? | A tre anni mediana −0,7 % [−26; +13 %]; entro pochi % a flusso basso, ±30 % ad alto | ottenuto | §4 |
+| 2 Trasporto | **SFT sull'evoluzione osservata** (24 sviluppo + 48 verifica) | Il trasporto riproduce le mappe HMI 1–4,5 giorni dopo? | Sviluppo chiuso (bordo 72/72); registro congelato; verifica cieca dal 7/12 sera | in corso | §4 |
+| 2 Trasporto | **BT** (confronto bayesiano MP/MR/MS) | Quale modello predice meglio? | Congelato prima di aprire la verifica; sintetici: il vero non perde mai | in corso (dopo la verifica) | §4 |
+| 3 Polare | **B2**, verifica della previsione di Wang et al. 2026 | La previsione per marzo 2026 è giusta? | Nord −0,65 G contro −0,72 ± 0,21 previsti | ottenuto (un punto per emisfero) | §5.1 |
+| 3 Polare | **Versioni delle mappe sinottiche** | Le polfil archiviate usano dati futuri? | Sì: rigenerate per circa un anno → mappe non riempite per le previsioni | ottenuto | §5.2 |
+| 3 Polare | **B1**, attribuzione del campo polare Nord 2025–26 | Quanto campo polare spiegano le regioni HMI? | Bozza avanzata: 1.380 sorgenti comuni, mappa/bipolo nella fascia, polarità singole escluse (3 % del flusso) | da fare (dopo la verifica SFT) | §5.3 |
+| Strumenti | **MDI** (piloti, Q4) | MDI è confrontabile con HMI? | MDI − HMI d_γ −0,21° (20 casi) | descrittivo | §6.1 |
+| Strumenti | **MWO 1974–2012** (catalogo, T3) | Quenching su quattro cicli? | β₃ = −4,93 [−10,21; +0,34] | descrittivo | §6.2 |
+| Strumenti | **Terne MWO–MDI–HMI** (BQ-M) | I tre strumenti misurano lo stesso tilt? | MDI − HMI \|d_ax\| 0,92°; MWO − HMI 7,83° (regioni deboli 2010) | descrittivo | §6.3 |
 
 ---
 
@@ -194,6 +228,24 @@ D6 (pavimento della dispersione). Congelamento 99b3eb8, fase 1 4d45cdb.
    selezione delle HARP (non un risultato): tilt e flusso crescono insieme durante l'emersione.
 3. Con le definizioni di Sreedevi (A4) non riproduciamo la loro ampiezza.
 
+### 3.8 Aggiornamento 4–7 dicembre
+- **Tilt–flusso sulle epoche giornaliere** (2217 HARP, ±40°): pendenza entro la regione +5,47° per decade a 16°, fra
+  regioni +1,65° (descrittive); **contrasto entro − fra +3,81° [+1,30; +6,33]** (calibrato). A ±50° (2229 HARP) +1,55°
+  [−1,24; +4,34]; sulle stesse HARP aggiungere le epoche 40–50° sposta il contrasto di −2,17° [−4,01; −0,32]: causa aperta
+  (3a-a). Prima/dopo di pendenza sulle stesse 104 HARP: +17,20° [−19,47; +53,87].
+- **Joy 24–25** (`docs/PROTOCOL_JOY_24_25.md`, nullo critico superato, D1 superata): 25 − 24 a 16° **+1,78° [−1,27; +4,61]**
+  (97,5 %); T2 +1,75°; sensibilità: cali di 0,66° e 1,32° rilevati nel 2,2 % e 8,6 % contro l'1,1 % sotto il nullo.
+  Concordanza L2 (4 catene, convergenza raggiunta): M0 **+0,32° [−1,66; +2,62]**, MQ **+0,50° [−1,48; +2,79]** con
+  β = −2,25 [−6,6; +2,1]. Lettura: `reviews/JOY_24_25_OBSERVED_20261207/LETTURA_CONCORDATA.md`.
+- **3e** (emendamento E1 congelato, calibrazione 23 scenari × 2500): sulle 65 HARP appaiabili **−5,32° [−11,91; +1,27]**
+  (copertura calibrata 93,8 %, esclusioni dello zero sotto il nullo 6,2 %; geometria simulata ≈ ±0,8°). Cluster −5,32°
+  [−10,39; −0,25], supporto largo −9,46° [−16,51; −2,41]; pesi di flusso +3,09°. Indeciso (`reviews/TILT_3E_OBSERVED_20261207/`).
+- **Campo locale:** campo massimo su 2485 mappe, proxy radiale ispirata a Jha (lisciatura 3 px, × 1,4; scale non
+  equivalenti al LOS); calibrazione: test lineare 61,8 % contro l'effetto di Jha, nullo 3,8 %; protocollo e script in
+  revisione (`docs/PROTOCOL_BMAX_LOCAL_QUENCHING_DRAFT.md`).
+- **Previsione D3 − D1:** la potenza economica a 5 blocchi mostra che il confronto può dare un verdetto (65 % sopra 2 nat);
+  il punteggio SMC di A3 non regge blocchi grandi → 20 blocchi; collaudo B4 tappa 1 superato 4/4.
+
 ### 3.6 Confronto con la letteratura
 Fonti: `docs/LITERATURE_SYNTHESIS_20261202.md`, `docs/LITERATURE_FULLTEXT_QUENCHING_20261202.md` (23 articoli letti per
 intero), `docs/LITERATURE_UPDATE_TILT_FLUX_20261202.md`.
@@ -242,18 +294,24 @@ Più avanti: **BQ-M** con MDI (ciclo 23) e cataloghi lunghi (dimensione necessar
   osservazioni a 1–2 ore; scarti centrati delle differenze fra coppie: **ΔD/S_D 0,00876 [0,00714; 0,01024]**; separazione
   0,1228°; flusso 5,72·10²⁰ Mx; dispersione del tilt 3,13° sulla mappa grezza e 1,26° sui pixel P1. Riferimento empirico
   descrittivo a 1–2 ore, che incorpora evoluzione e possibili errori correlati.
-- **Pilota mappa–bipolo** (protocollo rev. 4, 3637250; emendamento A1 numerico, N scelto dal preflight fra 400, 800 e 1600): quanto cambia il dipolo assiale
-  futuro se, nello stesso SFT, la mappa osservata è sostituita dal bipolo P1? 72 HARP, trasporto di Yeates 2020 e
-  griglia 2×2 (quattro combinazioni di trasporto). Selftest 24/24, riconteggio 41/41. **Corsa osservata interrotta due
-  volte il 3 dicembre** (18:14 da systemd-oomd; 18:47 per OOM al tetto di 14 GB del gruppo): nessun risultato. Pista di
-  Codex: la gaussiana ad area con passo σ_min/10 genera per alcune HARP (2303, 380, 7511) griglie da 112–187 milioni di
-  celle; da confermare con un passaggio diagnostico isolato prima di qualunque emendamento. Letteratura: replica ed estensione di
+- **Pilota mappa–bipolo** (protocollo rev. 4, 3637250; emendamenti A1–A3): quanto cambia il dipolo assiale futuro se, nello
+  stesso SFT, la mappa osservata è sostituita dal bipolo P1? 72 HARP, trasporto di Yeates 2020 e griglia 2×2. Dopo le
+  interruzioni per memoria del 3/12, la corsa A2 è riuscita e il riconteggio A3 ha superato 24/24 controlli. **Bipolo
+  puntiforme, 100 G, trasporto di riferimento, tre anni: differenza mediana −0,71 %, quantili 10–90 % da −26,2 % a +13,4 %**
+  (59 rapporti definiti). Per tipo di regione (`reviews/SFT_MAP_BIPOLE_LETTURA_PER_TIPO_20261207.md`): flusso basso
+  −0,9/+4,4 %, medio −6,6/+12,3 %, alto −27/+36 %, regioni intense complesse oltre ±100 %. Letteratura: replica ed estensione di
   Yeates 2020 (bipoli +24 % sulla variazione del dipolo) e Luo, Jiang & Wang 2026 (+54–96 %), con il ciclo 25 (più record per
   HARP: estensione futura, il pilota attuale usa i primari).
 - **Evoluzione osservata** (SFT contro mappe HMI 1–4,5 giorni dopo; protocollo rev. 5, ricevuta ee3c16b): 72 HARP (24
-  di sviluppo, 48 di verifica). **Sviluppo 19/24 coppie**; 31/57 casi mappa/preparazione superano il controllo numerico
-  (fallimenti soprattutto su tilt e separazione), bordo 57/57; picco di memoria 12,7 GB. Verifica sulle 48 coppie solo dopo il rapporto tecnico e il registro delle scelte.
-- **BT** (confronto bayesiano del trasporto): bozza non congelata (`docs/PROTOCOL_BT_HMI_DRAFT.md`).
+  di sviluppo, 48 di verifica). **Sviluppo 24/24** e rapporto tecnico (`reviews/SFT_DEV_TECHNICAL_REPORT_20261207/`, letti
+  solo i controlli d'implementazione): bordo 72/72; convergenza 39/72 (falliscono solo tilt, separazione e baricentri;
+  dipolo, flussi e L² convergono sempre); 63 ore-CPU, picco 12,4 GiB. **Registro delle scelte congelato** (5967f98, 17
+  voci). **Verifica cieca sulle 48 coppie dal 7/12 sera** (4–5 notti; controllo mattutino senza aprire i risultati).
+- **BT** (confronto bayesiano persistenza / sola rotazione / trasporto, `docs/PROTOCOL_BT_HMI.md`): **congelato** il 7/12
+  (testo 11c857a, ricevuta cc2475b) dopo quattro giri con Codex, prima di aprire la verifica. Primario: posizioni dei
+  baricentri; secondario: D_C; t₄ calibrata sullo sviluppo. Prove sintetiche: il modello vero non perde mai. Visto sullo
+  sviluppo e dichiarato: il trasporto sbaglia di più le posizioni (0,47° contro 0,32° della sola rotazione per √giorno),
+  per la diffusione. Gira dopo la verifica e **prima** del riepilogo SFT.
 - **Efficienza della sorgente:** vedi T5 (§3.2), descrittivo.
 
 **La verifica evolutiva SFT sulle 48 coppie riservate è ancora da eseguire** (C e P1 sono già misure di questo filone). Letteratura (`docs/LITERATURE_FULLTEXT_BL_SOURCE_20261202.md`, 32
@@ -263,8 +321,8 @@ errore 1,6 % sulla variazione del dipolo; per l'evoluzione a pochi giorni c'è i
 contributo proposto è il confronto sul nostro disegno SHARP, con ripetibilità misurata e **propagazione dell'errore
 regione per regione**.
 
-**Da fare:** diagnosi della memoria del pilota mappa–bipolo; 5 coppie SFT mancanti; rapporto tecnico; verifica sulle 48
-coppie; protocollo BT.
+**Da fare:** completare la verifica sulle 48 coppie; BT sulla verifica; riepilogo SFT (solo con
+`reviews/SFT_VERIFY_TOOLS_20261207/lancia_riepilogo_sft.sh`, dopo BT).
 
 ---
 
@@ -302,8 +360,11 @@ mappe Mr non riempite + riempimento polare con soli dati disponibili all'origine
 comune (sensibilità), manifest per origine; verificare prima la provenienza delle Mr.
 
 ### 5.3 B1 e sintesi P
-- **B1** (bozza; per ora solo il censimento, l'analisi è da fare): attribuire il campo polare Nord debole 2025–26 alle regioni Nord CR 2285–2295 (303 primari, 158 con
-  `valid_bl = 1`), con un fondo dalla sinottica CR 2284 e classi Hale/anti-Hale × Joy/anti-Joy.
+- **B1** (`docs/PROTOCOL_B1_NORTH_POLAR_ATTRIBUTION_DRAFT.md`, bozza avanzata con Codex il 7/12): attribuire il campo polare
+  Nord debole 2025–26 alle regioni Nord CR 2285–2295. Fondo dalla sinottica CR 2283 non riempita (scaricata con CR 2284 e
+  CR 2275 per il riempimento); nelle due corse tutte le 1.380 sorgenti ammissibili fra t₀ e marzo 2026, solo la coorte W
+  cambia; mappa primaria, bipolo solo dove la mappa manca, confronto nella fascia 60–75° N con tolleranza 0,03 G; regioni
+  a polarità singola non iniettate (3,00 % del flusso di W, 1,25 % delle comuni). Dopo la verifica SFT.
 - **P** (voce futura, `docs/BL_WORK_PLAN.md` §4bis): quanto campo polare HMI spiegano P1 e il trasporto; la serie polare
   del progetto MWO separato entra solo come dato esterno. Limiti dichiarati: misura vicino al meridiano centrale,
   ampiezza non calibrata, circa un ciclo e mezzo di dati.
@@ -329,6 +390,13 @@ comune (sensibilità), manifest per origine; verificare prima la provenienza del
 - Con DPD 1974–2016 la semilarghezza dell'intervallo di T3 sarebbe circa 2,7–3 volte più stretta con dispersione
   individuale di 15°, circa 2,0–2,4 volte a 25° (proiezione di fattibilità): base per BQ-M.
 
+### 6.3 Terne MWO–MDI–HMI (BQ-M, 7 dicembre)
+Protocollo congelato (07fecb8): 13 terne del 2010 con arco MDI–HMI certificato, tre esposizioni entro un'ora; controllo di
+identità superato (NOAA 11068 riprodotta entro 6,6·10⁻¹⁴); una prima corsa invalidata per un errore di chiave DPD (dichiarato).
+**MDI − HMI: mediana d_γ −0,52°, |d_ax| 0,92°; MWO − HMI: −1,24°, |d_ax| 7,83°**; leading concorde 13/13; MWO vede il 4–27 %
+del flusso HMI. Limite: regioni deboli vicino al minimo del 2010 (`results/BQM_TRIPLES/run_7dcd628/LETTURA.md`). Prossimo
+passo: BQ-M con MWO 1974–2012 + MDI ciclo 23 + HMI.
+
 ---
 
 ## 7. Altri risultati e indice completo
@@ -347,6 +415,8 @@ quanto sopra:
 
 ## 8. Materiale per articoli
 
+- **Tabella aggiornata dei risultati, del confronto con la letteratura e delle novità (7/12):**
+  [docs/ARTICOLO_RISULTATI_E_NOVITA_20261207.md](docs/ARTICOLO_RISULTATI_E_NOVITA_20261207.md).
 - **Articolo 1 (filone 1, dopo A3):** quenching e dipendenza dal flusso nelle regioni SHARP di HMI. Punti di forza:
   analisi pre-registrate, potenza dichiarata, quenching non rilevato con intervalli e potenza espliciti, associazione
   tilt–flusso con segno opposto al quenching locale (al massimo osservato del flusso stima −0,65 ± 4,33, confronto
