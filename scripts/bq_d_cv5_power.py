@@ -10,7 +10,8 @@ L1 version: synthetic responses only, no observed tilt.
   psi-hat = maximum of the training marginal likelihood (coefficients integrated; L-BFGS-B within bq_bic_l1.BOUNDS, start
   at the truth, then the fixed L1 start); score = log p(y_verify | y_train, psi-hat) = loglik(train + verify) -
   loglik(train), exact Gaussian. Gain = sum over blocks of score(D3) - score(D1).
-- Seeds default_rng(36_830_000 + 1000 k + r) (docs/SEED_REGISTRY_ADDENDUM_20261207_CV5.md).
+- Seeds default_rng(base + 1000 k + r), base 36_830_000 with 5 blocks and 36_841_000 with 20 blocks
+  (docs/SEED_REGISTRY_ADDENDUM_20261207_CV5.md). --blocks 20: same rule with 20 blocks (verification 7-218).
 
     OMP_NUM_THREADS=1 .venv/bin/python scripts/bq_d_cv5_power.py --selftest
     OMP_NUM_THREADS=1 .venv/bin/python scripts/bq_d_cv5_power.py --run --reps 200 --workers 6 --out <dir>
@@ -35,21 +36,28 @@ import bq_d_appendix as APP  # noqa: E402
 from sharpbl import bq_core as B, bq_cv as CV  # noqa: E402
 
 TRUTH = ROOT / "reviews/BQ_D_HMI_OBSERVED_20261202/RESULT.json"
-SEED = 36_830_000
+SEEDS = {5: 36_830_000, 20: 36_841_000}                     # per number of blocks (seed addenda CV5)
 KS = (0, 1, 2, 3)
-N_BLOCKS, BUFFER = 5, 11
-EXPECTED_VERIFY = [580, 588, 94, 465, 758]
-_G = {}
+BUFFER = 11
+EXPECTED_VERIFY = {5: [580, 588, 94, 465, 758]}
+EXPECTED_RANGE = {20: (7, 218)}                             # min and max verification size, checked
+_G = {"n_blocks": 5}
 
 
 def setup():
-    if _G:
+    if "d0" in _G:
         return _G
+    nb = _G["n_blocks"]
     d0 = L1.design(False)
-    blocks = CV.cv_blocks(d0.n_t, N_BLOCKS)
+    blocks = CV.cv_blocks(d0.n_t, nb)
     masks = [CV.cv_masks(d0, b, BUFFER) for b in blocks]
-    if [int(v.sum()) for _, v in masks] != EXPECTED_VERIFY:
+    nv = [int(v.sum()) for _, v in masks]
+    if nb in EXPECTED_VERIFY and nv != EXPECTED_VERIFY[nb]:
         raise SystemExit("5-block verification counts differ from Codex's design")
+    if nb in EXPECTED_RANGE and (min(nv), max(nv)) != EXPECTED_RANGE[nb]:
+        raise SystemExit("20-block verification sizes differ from the checked design")
+    if sum(nv) != d0.n:
+        raise SystemExit("every record must be verified once")
     des = {c: APP.bayes_design(d0, c) for c in ("D1", "D3")}
     fit = json.loads(TRUTH.read_text())["fits"]["D3"]
     _G.update(d0=d0, masks=masks, des=des, x_true=np.array(fit["x_hat"]), coef=np.array(fit["coefficients"]))
@@ -84,14 +92,15 @@ def fit_train(dt, yt, starts):
 def one(task):
     k, r = task
     g = setup()
-    rng = np.random.default_rng(SEED + 1000 * k + r)
+    seed = SEEDS[g["n_blocks"]] + 1000 * k + r
+    rng = np.random.default_rng(seed)
     beta = g["coef"].copy()
     beta[-1] *= k
     y = simulate(g["des"]["D3"], g["x_true"], beta, rng)
     starts = [np.clip(g["x_true"], [b[0] + 0.05 for b in L1.BOUNDS], [b[1] - 0.05 for b in L1.BOUNDS]),
               np.clip(A3.driver.x_start("L1", False), [b[0] + 0.05 for b in L1.BOUNDS], [b[1] - 0.05 for b in L1.BOUNDS])]
     t0 = time.time()
-    out = dict(k=k, rep=r, seed=SEED + 1000 * k + r, blocks=[])
+    out = dict(k=k, rep=r, seed=seed, n_blocks=g["n_blocks"], blocks=[])
     for i, (tr, ve) in enumerate(g["masks"]):
         row = dict(block=i)
         for c in ("D1", "D3"):
@@ -126,10 +135,11 @@ def summarize(rows):
     return res
 
 
-def run(out, reps, workers):
+def run(out, reps, workers, n_blocks=5):
     import multiprocessing as mp
     out = Path(out)
     out.mkdir(parents=True, exist_ok=False)
+    _G["n_blocks"] = n_blocks
     tasks = [(k, r) for r in range(reps) for k in KS]
     rows = []
     with mp.get_context("fork").Pool(workers, initializer=setup) as pool, (out / "REPS.jsonl").open("w") as fh:
@@ -142,7 +152,8 @@ def run(out, reps, workers):
     print(json.dumps(s, indent=1))
 
 
-def selftest():
+def selftest(n_blocks=5):
+    _G["n_blocks"] = n_blocks
     g = setup()
     print("blocks verify", [int(v.sum()) for _, v in g["masks"]], "train", [int(t.sum()) for t, _ in g["masks"]])
     print("truth beta_l", g["coef"][-1], "x", np.round(g["x_true"], 3).tolist())
@@ -163,8 +174,9 @@ if __name__ == "__main__":
     g.add_argument("--run", action="store_true")
     ap.add_argument("--reps", type=int, default=200)
     ap.add_argument("--workers", type=int, default=6)
+    ap.add_argument("--blocks", type=int, default=5, choices=sorted(SEEDS))
     ap.add_argument("--out")
     a = ap.parse_args()
     if a.selftest:
-        sys.exit(0 if selftest() else 1)
-    run(a.out, a.reps, a.workers)
+        sys.exit(0 if selftest(a.blocks) else 1)
+    run(a.out, a.reps, a.workers, a.blocks)

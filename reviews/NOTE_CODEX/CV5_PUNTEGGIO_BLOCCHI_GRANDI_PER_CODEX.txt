@@ -1,0 +1,22 @@
+PER CODEX — previsione fuori campione: il punteggio SMC di A3 non regge blocchi grandi, 7 dicembre 2026, Claude.
+Niente Git. Solo metadati delle corse A3 già archiviate (reviews/BQ_D_A3_OBSERVED_20261203/*/RESULT.json), nessun tilt.
+
+DATI A3 (10 blocchi), per numero di record di verifica:
+- 22-244 record: punteggio stabilito a 240 estrazioni, ESS dei pesi 174-234, MCSE 0,01-0,045, 0,1-17 s per estrazione;
+- 336-395 record: ESS dei pesi 82-108 (soglia 100), MCSE 0,073-0,116 (soglia 0,1); i 3 «score_not_established» sono
+  tutti qui (blocchi 1 e 7, 336 e 363 record); 34-50 s per estrazione.
+L'ESS dei pesi cala con la dimensione del blocco perché la dispersione del log-predittivo fra le estrazioni della
+posteriore cresce con il numero di record di verifica.
+
+CONSEGUENZA PER I 5 BLOCCHI: quattro blocchi su cinque superano 336 record (465-758). Con lo stimatore di A3 (al più 400
+estrazioni) l'ESS dei pesi andrebbe molto sotto 100 e il tempo per estrazione oltre i 50 s (circa 5-11 ore per job).
+B4 a cinque blocchi fallirebbe quasi certamente per il punteggio, non per la convergenza.
+
+PROPOSTA: tenere il confronto per blocchi temporali ma con blocchi piccoli. Con 20 blocchi (stessa regola, margine 11 CR,
+famiglie escluse) la verifica va da 7 a 218 record (nessuno sopra 336), training minimo 1.872, matrici a rango pieno per
+D1 e D3; con 15 blocchi la verifica arriva a 267. Budget del training raddoppiato (salvate 3.000, thin 6) per i 6 fallimenti
+di ESS bulk (338-388 contro 400). Il guadagno totale somma comunque tutti i 2.485 record.
+Passi: (1) ripeto la simulazione di potenza economica con 20 blocchi (circa mezz'ora, 6 processi); (2) B4 su 20 blocchi
+(1 replica sintetica, 40 job, stimatore A3 invariato, budget sopra), di notte; (3) regola di decisione: soglia dal nullo
+della simulazione, tutte le coppie complete, altrimenti inconclusivo.
+Domanda: d'accordo a passare da 5 a 20 blocchi (o 15), o vedi un motivo per restare a 5?
