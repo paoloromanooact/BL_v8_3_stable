@@ -25,7 +25,8 @@ leggere un solo tilt osservato del 3e. Regole del disegno: `reviews/NOTE_CODEX/3
 - Stima: la media delle 65 differenze per HARP.
 - **Intervallo principale:** bootstrap per famiglia (le due fasi della stessa HARP insieme), pivot simmetrico al 95 %
   (quantile 0,95 di |C* − C|), **B = 399 come nella calibrazione** (la proposta iniziale B = 999 di `tilt_3e_prepost.B_FIT`
-  non si usa: l'intervallo deve essere quello calibrato). Seme da registrare prima del congelamento.
+  non si usa: l'intervallo deve essere quello calibrato). Seme 36_829_900, registrato in
+  `docs/SEED_REGISTRY_ADDENDUM_20261207_3E.md`.
 - **Sensibilità calibrate** (stesse regole della calibrazione): bootstrap per cluster (emisfero × blocco di 10 CR);
   sottoinsieme a supporto comune ≥ 0,10 dex, per famiglia e per cluster.
 - **Sensibilità non calibrate, descrittive** (regole fissate qui):
@@ -73,7 +74,7 @@ Ingressi della calibrazione (ancore del 3a, rumore del giornaliero, codice, impr
 `MANIFEST.json`, il cui SHA entra nella ricevuta di E1; il fit verifica che l'impronta del disegno coincida con quella
 del manifest.
 
-Cluster: copertura 91,6–93,7 %, esclusioni sotto i nulli senza geometria 6,2–8,4 %, con la geometria TO fino al 9,1 %. Supporto comune ≥ 0,10 dex: copertura 91,7–93,2 %,
+Cluster: copertura 91,6–93,7 %, esclusioni sotto i nulli senza geometria 6,2–8,4 %, con la geometria TO fino al 9,1 %. Supporto comune ≥ 0,10 dex, bootstrap per famiglia: copertura 91,7–93,2 %,
 potenza 30 % a 6°, 64 % a 10°.
 
 ## 4. Lettura, fissata prima del fit
