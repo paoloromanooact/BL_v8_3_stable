@@ -144,3 +144,14 @@ Per scenario, come nel 3a:
 
 Prima (b) (secondi, un processo; si legge il tilt reale, quindi va dopo la revisione di questo testo), poi (a) (pochi
 minuti). Tutti e due girano a macchina libera, mai insieme a Joy D1, al riconteggio A3 o alla calibrazione 3e.
+
+## 6. Codice (7 dicembre 2026, Claude da solo; Codex senza token)
+
+`scripts/tilt_flux_lon_synth.py`, selftest 12/12 (`reviews/TILT_FLUX_LON_SELFTEST_20261207.log`); importa senza modificarlo
+`scripts/tilt_disk_artefact_synth.py` (3a congelato) e mantiene l'ordine delle estrazioni del 3a, quindi `N0` coincide con
+la replica del 3a allo stesso seme (verificato entro 10⁻¹² sulle repliche 0 e 3). Valori calcolati dal selftest (famiglie
+riservate, prima di ogni simulazione degli scenari; **ora noti, quindi dichiarati**): σ_T(45°) = 9,5417°; ℓ_ref = 21,9592;
+a₁(FLw) = 60,18 gradi per dex; a₁(FLa) = 37,61 gradi per dex. T38 senza rumore: C_w − C_b strutturale +3,810 a ±50° e
++3,846 a ±40°, Δ_T38 = −0,036; N0 senza rumore: 0 a ±50°, +0,040 a ±40°. Costo: 0,19 s per scenario e replica, circa 5,5
+minuti con 4 processi. Corsa dopo il 9 dicembre (accordo con Codex del 6/12), dopo il congelamento con il via dell'utente,
+a macchina libera e di giorno (corsa breve).
