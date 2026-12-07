@@ -7,7 +7,7 @@ LOG=$BL/reviews/SFT_VERIFY_RUN_20261207.log
 DEV=/home/gianluca/BL_wt_sft/reviews/SFT_DEV_RUN_20261201/META.json
 echo "=== start $(date -Is) HEAD $(git rev-parse HEAD)" >> "$LOG"
 [ -n "$(git status --porcelain --untracked-files=no)" ] && { echo "refused: tracked tree not clean" >> "$LOG"; exit 1; }
-for u in bl-b4-stage1-20261207 bl-bmax-a4-20261207 bl-joy-concordance-20261207 bl-cv5-power-20261207; do
+for u in bl-b4-stage1-20261207 bl-b4-stage2-20261207 bl-bmax-a4v2-20261207 bl-bmax-a4-20261207 bl-joy-concordance-20261207 bl-cv5-power-20261207; do
   systemctl --user is-active --quiet "$u" && { echo "refused: $u still active (exclusive night)" >> "$LOG"; exit 1; }
 done
 AVAIL=$(awk '/MemAvailable/ {printf "%d", $2/1048576}' /proc/meminfo)
