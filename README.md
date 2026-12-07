@@ -26,14 +26,18 @@ appartiene al pilastro della sorgente BL. Tre filoni:
 
 | Filone | Domanda | Stato al 7 dicembre |
 |---|---|---|
-| **1. Tilt e quenching** | L'attività riduce il tilt delle regioni bipolari? Da che cosa dipende il tilt? | Quenching con l'attività non rilevato (anche in MQ); tilt–flusso entro meno fra regioni +3,81° [+1,30; +6,33] (calibrato); Joy 25 − 24 +1,78° [−1,27; +4,61], concordanza L2 +0,32° e +0,50°; 3e −5,32° [−11,91; +1,27] (indeciso). In preparazione: test sul campo locale (proxy ispirata a Jha) e confronto predittivo a 20 blocchi. |
-| **2. Sorgente BL e trasporto** (priorità dal 7/12) | Il bipolo rappresenta la mappa? Il trasporto superficiale (SFT) riproduce l'evoluzione osservata? | Mappa–bipolo chiuso (dipolo a 3 anni: mediana −0,7 %, per tipo di regione); sviluppo SFT chiuso, registro e BT congelati; verifica cieca sulle 48 coppie dal 7/12 sera (4–5 notti), poi BT e riepilogo SFT. |
-| **3. Dalla sorgente al campo polare (P)** | Le regioni misurate costruiscono il campo polare osservato? | B2: previsione di Wang verificata su un punto per emisfero; B1 in bozza avanzata (sorgenti comuni, mappa/bipolo nella fascia 60–75° N, regioni a polarità singola escluse, sinottiche iniziali scaricate). |
+| **1. Tilt e quenching** | L'attività riduce il tilt delle regioni bipolari? Da che cosa dipende il tilt? | Quenching con l'attività non rilevato (anche in MQ); tilt–flusso entro meno fra regioni +3,81° [+1,30; +6,33] (calibrato); Joy 25 − 24 +1,78° [−1,27; +4,61], concordanza L2 +0,32° e +0,50°; 3e −5,32° [−11,91; +1,27] (indeciso). Test sul campo locale (proxy ispirata a Jha) congelato il 7/12, fit unico l'8/12 alle 9:10; confronto predittivo a 20 blocchi in collaudo (B4). |
+| **2. Sorgente BL e trasporto** (priorità dal 7/12) | Il bipolo rappresenta la mappa? Il trasporto superficiale (SFT) riproduce l'evoluzione osservata? | Mappa–bipolo chiuso (dipolo a 3 anni: mediana −0,7 %, per tipo di regione); sviluppo SFT chiuso, registro e BT congelati; verifica cieca sulle 48 coppie dal 7/12 sera (4–5 notti, avvio automatico ogni sera), BT automatico appena la verifica è completa, poi riepilogo SFT. |
+| **3. Dalla sorgente al campo polare (P)** | Le regioni misurate costruiscono il campo polare osservato? | B2: previsione di Wang verificata su un punto per emisfero; B1: bozza avanzata e codice pronto (selftest 22/22; coorte verificata sui metadati), congelamento dopo la verifica SFT e BT. |
 
 **Aggiornamento del 7 dicembre:** risultati, confronto con la letteratura e novità in
 [docs/ARTICOLO_RISULTATI_E_NOVITA_20261207.md](docs/ARTICOLO_RISULTATI_E_NOVITA_20261207.md); dettagli in
 [docs/RISULTATI_E_CONSIDERAZIONI.md](docs/RISULTATI_E_CONSIDERAZIONI.md) §10. Le sezioni 3–6 qui sotto sono ferme al 3–6
-dicembre dove non indicato diversamente; la sezione «In una pagina» riassume tutto il progetto e le §3.6, §4, §5.3 e §6.3 sono aggiornate al 7 dicembre.
+dicembre dove non indicato diversamente; la sezione «In una pagina» riassume tutto il progetto e le §3.6, §4, §5.3 e §6.3 sono aggiornate al 7 dicembre (sera).
+
+**Programma automatico (7/12 sera).** Ogni sera alle 18:00 la verifica SFT (fino a completamento), poi BT da solo; l'8/12 di
+giorno il fit unico sul campo locale (9:10) e la tappa 3 di B4 (9:20, scadenza 17:40). Le notti restano riservate alla
+verifica SFT dal registro congelato.
 
 **Fase attuale: HMI, con il ponte fra strumenti riaperto.** Il 7/12 sono state misurate 13 terne MWO–MDI–HMI del 2010 (MDI − HMI entro circa 1°); BQ-M completo (MWO 1974–2012 + MDI + HMI) dopo la verifica SFT.
 
@@ -62,7 +66,7 @@ segnale dipendente dalle scelte), **in corso**, **da fare**. Confronto con la le
 | 1 Tilt | **Tilt–flusso giornaliero** (entro contro fra regioni) | Il tilt cresce con il flusso dentro la stessa regione? | **+3,81° [+1,30; +6,33]** entro ±40° (calibrato); a ±50° +1,55° | ottenuto | §3.6 |
 | 1 Tilt | **Joy 24–25** (protocollo congelato) + **concordanza L2/MQ** | Il ciclo 25 ha una legge di Joy diversa? | +1,78° [−1,27; +4,61]; L2 +0,32° e +0,50° | ottenuto: compatibile con zero | §3.6 |
 | 1 Tilt | **3e** (emendamento E1) | Tilt dopo meno prima del massimo, a parità di flusso | −5,32° [−11,91; +1,27] (copertura misurata 93,8 %); con i pesi di flusso +3,09° | indeciso | §3.6 |
-| 1 Tilt | **Campo locale** (proxy ispirata a Jha) | La pendenza di Joy cala con il campo massimo? | Calibrazione: test lineare 62 % contro l'effetto di Jha | da fare (protocollo in revisione) | §3.6 |
+| 1 Tilt | **Campo locale** (proxy ispirata a Jha) | La pendenza di Joy cala con il campo massimo? | Calibrazione: test lineare 62 % contro l'effetto di Jha, nullo 3,8 % | congelato il 7/12 (76aa0ee), fit unico l'8/12 | §3.6 |
 | 1 Tilt | **Previsione fuori campione** (D3 contro D1, 20 blocchi) | Il flusso migliora la previsione del tilt? | Potenza 65 %; collaudo B4 tappa 1 superata | in corso | §3.6 |
 | 2 Sorgente | **Ripetibilità C** | Quanto cambiano le misure in 1–2 ore? | ΔD/S_D 0,0088; tilt 3,13° grezzo | ottenuto | §4 |
 | 2 Sorgente | **Mappa contro bipolo** (72 HARP, A1–A3) | Il bipolo rappresenta la mappa nel dipolo futuro? | A tre anni mediana −0,7 % [−26; +13 %]; entro pochi % a flusso basso, ±30 % ad alto | ottenuto | §4 |
@@ -70,7 +74,7 @@ segnale dipendente dalle scelte), **in corso**, **da fare**. Confronto con la le
 | 2 Trasporto | **BT** (confronto bayesiano MP/MR/MS) | Quale modello predice meglio? | Congelato prima di aprire la verifica; sintetici: il vero non perde mai | in corso (dopo la verifica) | §4 |
 | 3 Polare | **B2**, verifica della previsione di Wang et al. 2026 | La previsione per marzo 2026 è giusta? | Nord −0,65 G contro −0,72 ± 0,21 previsti | ottenuto (un punto per emisfero) | §5.1 |
 | 3 Polare | **Versioni delle mappe sinottiche** | Le polfil archiviate usano dati futuri? | Sì: rigenerate per circa un anno → mappe non riempite per le previsioni | ottenuto | §5.2 |
-| 3 Polare | **B1**, attribuzione del campo polare Nord 2025–26 | Quanto campo polare spiegano le regioni HMI? | Bozza avanzata: 1.380 sorgenti comuni, mappa/bipolo nella fascia, polarità singole escluse (3 % del flusso) | da fare (dopo la verifica SFT) | §5.3 |
+| 3 Polare | **B1**, attribuzione del campo polare Nord 2025–26 | Quanto campo polare spiegano le regioni HMI? | Bozza avanzata e codice (selftest 22/22): 1.380 sorgenti, mappa/bipolo nella fascia, polarità singole escluse (3 % del flusso) | da fare (dopo la verifica SFT e BT) | §5.3 |
 | Strumenti | **MDI** (piloti, Q4) | MDI è confrontabile con HMI? | MDI − HMI d_γ −0,21° (20 casi) | descrittivo | §6.1 |
 | Strumenti | **MWO 1974–2012** (catalogo, T3) | Quenching su quattro cicli? | β₃ = −4,93 [−10,21; +0,34] | descrittivo | §6.2 |
 | Strumenti | **Terne MWO–MDI–HMI** (BQ-M) | I tre strumenti misurano lo stesso tilt? | MDI − HMI \|d_ax\| 0,92°; MWO − HMI 7,83° (regioni deboli 2010) | descrittivo | §6.3 |
@@ -243,8 +247,10 @@ D6 (pavimento della dispersione). Congelamento 99b3eb8, fase 1 4d45cdb.
   (copertura calibrata 93,8 %, esclusioni dello zero sotto il nullo 6,2 %; geometria simulata ≈ ±0,8°). Cluster −5,32°
   [−10,39; −0,25], supporto largo −9,46° [−16,51; −2,41]; pesi di flusso +3,09°. Indeciso (`reviews/TILT_3E_OBSERVED_20261207/`).
 - **Campo locale:** campo massimo su 2485 mappe, proxy radiale ispirata a Jha (lisciatura 3 px, × 1,4; scale non
-  equivalenti al LOS); calibrazione: test lineare 61,8 % contro l'effetto di Jha, nullo 3,8 %; protocollo e script in
-  revisione (`docs/PROTOCOL_BMAX_LOCAL_QUENCHING_DRAFT.md`).
+  equivalenti al LOS); calibrazione: test lineare 61,8 % contro l'effetto di Jha, nullo 3,8 %. **Congelato il 7/12** dopo tre giri di revisione
+  mutua con Codex e le ultime due correzioni rivedute da Claude (testo `docs/PROTOCOL_BMAX_LOCAL_QUENCHING.md`, commit
+  934207e; ricevuta 76aa0ee con le impronte di 21 moduli, catalogo P1, SILSO, tabelle del campo, vettore iniziale D3 e
+  disegno); selftest 13/13. Fit unico l'8/12 alle 9:10, a macchina libera (`reviews/BMAX_LOCAL_FIT_TOOLS/lancia_fit.sh`).
 - **Previsione D3 − D1:** la potenza economica a 5 blocchi mostra che il confronto può dare un verdetto (65 % sopra 2 nat);
   il punteggio SMC di A3 non regge blocchi grandi → 20 blocchi; collaudo B4 tappa 1 superato 4/4.
 
@@ -347,6 +353,13 @@ regione per regione**.
 **Da fare:** completare la verifica sulle 48 coppie; BT sulla verifica; riepilogo SFT (solo con
 `reviews/SFT_VERIFY_TOOLS_20261207/lancia_riepilogo_sft.sh`, dopo BT).
 
+**Esecuzione automatica (dal 7/12 sera).** Il timer `bl-sft-verify-nightly` avvia la verifica ogni sera alle 18:00 finché
+non è completa (riprendibile, scadenza 9:00). Il lanciatore aspetta fino alle 21:00 albero pulito, nessun'altra corsa e
+almeno 16 GiB disponibili: la soglia di 30 GiB del registro non si può raggiungere su questa macchina da 31 GiB (nota
+`reviews/SFT_VERIFY_TOOLS_20261207/NOTA_ESECUZIONE_NOTTI.md`, scritta prima di ogni risultato). Appena la verifica è
+completa parte da solo il calcolo BT (`lancia_bt.sh`, con log separato); il risultato BT si committa prima di lanciare il
+riepilogo SFT. Il controllo mattutino (`controllo_mattutino.sh`) legge solo log e nomi dei file.
+
 ---
 
 ## 5. Filone 3 — dal campo delle regioni al campo polare
@@ -387,7 +400,12 @@ comune (sensibilità), manifest per origine; verificare prima la provenienza del
   Nord debole 2025–26 alle regioni Nord CR 2285–2295. Fondo dalla sinottica CR 2283 non riempita (scaricata con CR 2284 e
   CR 2275 per il riempimento); nelle due corse tutte le 1.380 sorgenti ammissibili fra t₀ e marzo 2026, solo la coorte W
   cambia; mappa primaria, bipolo solo dove la mappa manca, confronto nella fascia 60–75° N con tolleranza 0,03 G; regioni
-  a polarità singola non iniettate (3,00 % del flusso di W, 1,25 % delle comuni). Dopo la verifica SFT.
+  a polarità singola non iniettate (3,00 % del flusso di W, 1,25 % delle comuni). **Codice pronto il 7/12**
+  (`scripts/b1_polar_attribution.py`, selftest sintetico 22/22): per linearità ogni contributo si ottiene con il calcolo
+  aggiunto della media della fascia (trasposta esatta dei passi, stesso calendario con e senza W), verificato contro corse
+  in avanti. Coorte controllata sui soli metadati: W 303 record (286 di rango 0), 1.017 sorgenti comuni di rango 0; prima
+  emersione di W dentro il CR 2284, quindi mappa iniziale CR 2283. Otto scelte d'implementazione dichiarate nella bozza §10
+  e in `reviews/B1_AUTOREVISIONE_CLAUDE_20261207.md`. Congelamento e corsa dopo la verifica SFT e BT, con il via dell'utente.
 - **P** (voce futura, `docs/BL_WORK_PLAN.md` §4bis): quanto campo polare HMI spiegano P1 e il trasporto; la serie polare
   del progetto MWO separato entra solo come dato esterno. Limiti dichiarati: misura vicino al meridiano centrale,
   ampiezza non calibrata, circa un ciclo e mezzo di dati.
