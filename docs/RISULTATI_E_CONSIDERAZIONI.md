@@ -165,3 +165,39 @@ Fonte: `reviews/MAP_VERSIONS_20261203/`.
    P1 contro attività.
 3. 5 dicembre: lettura di A3 e chiusura del filone 1.
 4. Dopo lo sviluppo SFT: protocollo delle previsioni retrospettive, con la soluzione per le versioni delle mappe.
+
+## 10. Aggiornamento del 7 dicembre 2026 (Claude; dal pomeriggio Codex senza token, revisioni di Claude da solo)
+
+Tutti i numeri qui sotto sono stati verificati sui file delle corse; le letture seguono le regole fissate prima.
+
+### 10.1 Filone 1 — tilt
+- **Tilt–flusso, epoche giornaliere (2.217 HARP, ±40°, 16°):** pendenza entro la regione +5,47° per decade, fra regioni
+  +1,65° (descrittive); contrasto entro − fra **+3,81° [+1,30; +6,33]**, l'unica stima calibrata. A ±50° (2.229 HARP)
+  +1,55° [−1,24; +4,34]; sulle stesse 2.217 HARP lo spostamento appaiato aggiungendo le epoche 40–50° è −2,17° [−4,01; −0,32],
+  causa aperta (3a-a). Prima/dopo di pendenza sulle stesse 104 HARP: +17,20° [−19,47; +53,87], inconclusivo.
+- **Joy 24–25 (protocollo congelato, fit unico):** sulla finestra di fase comune (2.187 HARP) il contrasto 25 − 24 a 16° è
+  **+1,78° [−1,27; +4,61]** (97,5 %), non distinguibile da zero; T2 uguale (+1,75°). Sensibilità bassa: cali di 0,66° e
+  1,32° rilevati nel 2,2 % e nell'8,6 % delle simulazioni contro l'1,1 % sotto il nullo. Concordanza L2 (M0, 4 catene,
+  convergenza raggiunta): **+0,32° [−1,66; +2,62]**, P(Δ<0) = 0,37: stesso segno, intervallo più stretto, stima più
+  piccola (le code pesanti pesano meno le regioni anomale). MQ: [in corso]. Lettura:
+  `reviews/JOY_24_25_OBSERVED_20261207/LETTURA_CONCORDATA.md`.
+- **3e, tilt dopo meno prima del massimo a parità di flusso (emendamento E1 congelato, fit unico):** sulle 65 HARP
+  appaiabili **−5,32° [−11,91; +1,27]**, contiene lo zero (copertura calibrata 93,8 %, esclusione dello zero sotto il nullo
+  6,2 %). Geometria simulata ≈ ±0,8°, non sottratta; l'epoca «dopo» è in media 35° più a ovest. Sensibilità calibrate:
+  cluster −5,32° [−10,39; −0,25], supporto largo (19 HARP) −9,46° [−16,51; −2,41]; pesi di flusso +3,09° [−6,68; +12,86].
+  Esplorazione a posteriori: il valore negativo viene dalle fasce di flusso bassa e media con code pesanti, la media pesata
+  da pochissime regioni intense. Segnale suggestivo, dipendente dalle scelte di analisi.
+- **Quenching con il campo locale (in preparazione):** campo massimo misurato su tutte le 2.485 mappe; sulla scala di Jha
+  et al. 2020 (lisciatura 3 px, × 1,4) 1.528 regioni sopra 2 kG, in tutti i quartili di flusso. Calibrazione A4 in corso.
+- **Vantaggio predittivo del flusso (D3 contro D1):** la simulazione di potenza L1 mostra che il confronto può dare un
+  verdetto (a cinque blocchi: falsi positivi 2,5 % sopra 2 nat, potenza 65 % con l'effetto stimato, 100 % con il doppio).
+  Il punteggio SMC di A3 non regge blocchi di verifica oltre circa 336 record: si passa a 20 blocchi (B4, collaudo in corso).
+
+### 10.2 Filone 2 — sorgente e trasporto
+- **Mappa–bipolo (72 HARP, riconteggio 24/24):** per il bipolo puntiforme a 100 G, trasporto di riferimento, a tre anni
+  differenza mediana pesata −0,71 %, quantili 10–90 % da −26,2 % a +13,4 % (59 rapporti definiti).
+- **SFT:** 24/24 coppie di sviluppo salvate; rapporto tecnico, registro delle scelte e 48 coppie riservate da fare.
+
+### 10.3 BQ-M (fra cicli, ripreso)
+- Prima terna MWO–MDI–HMI (NOAA 11068, 8/5/2010): MDI − HMI −1,40°, MWO − HMI −9,25°; MWO vede il 14 % del flusso HMI con
+  polarità sbilanciate (0,39). Altre 18 terne candidate (tre esposizioni entro un'ora) da acquisire; regole da fissare prima.
