@@ -14,3 +14,4 @@ fi
 echo "== pair files saved: $(ls $RUN/PAIRS 2>/dev/null | wc -l)"
 [ -f $RUN/META.json ] && python3 -c "import json;m=json.load(open('$RUN/META.json'));print('== META status:',m.get('status'),'pairs_done:',m.get('pairs_done'),'set:',m.get('set'))"
 echo "== oomd/killed since yesterday: $(journalctl --user --since yesterday 2>/dev/null | grep -ciE 'oomd|Killed process')"
+echo "== BT (automatic after completion): $(grep -E '^=== BT (start|end)|refused' $BL/reviews/BT_HMI_RUN.log 2>/dev/null | tail -2 | tr '\n' ' ')"

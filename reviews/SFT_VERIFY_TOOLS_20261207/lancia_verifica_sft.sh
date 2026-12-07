@@ -29,4 +29,10 @@ echo "=== MemAvailable ${AVAIL} GiB" >> "$LOG"
 /usr/bin/time -v .venv/bin/python -u scripts/sft_observed_verify_run.py --run --register docs/SFT_OBSERVED_CHOICE_REGISTER.md \
   --receipt docs/SFT_OBSERVED_CHOICE_REGISTER_FREEZE.json --development-meta $DEV --out reviews/SFT_VERIFY_RUN_20261207 \
   --workers 2 --mem-gb 14 >> "$LOG" 2>&1
-RC=$?; echo "=== end $(date -Is) EXIT $RC" >> "$LOG"; exit $RC
+RC=$?; echo "=== end $(date -Is) EXIT $RC" >> "$LOG"
+# verification complete -> the BT computation at once (BT §1: BT before any SFT reading); its verdicts go to its own log
+if [ $RC -eq 0 ] && tail -40 "$LOG" | grep -q '"status": "complete"'; then
+  echo "=== verification complete: BT launched $(date -Is) (log reviews/BT_HMI_RUN.log)" >> "$LOG"
+  "$BL/reviews/SFT_VERIFY_TOOLS_20261207/lancia_bt.sh"; echo "=== BT launcher exit $?" >> "$LOG"
+fi
+exit $RC
