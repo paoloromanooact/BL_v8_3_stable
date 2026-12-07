@@ -153,6 +153,17 @@ descrittivo; (f) bootstrap 2.000 repliche, seme 36_975_000 (da registrare al con
 (h) sensibilità di sottrazione dal CR 2296 = trasporto delle patch di W dalla fine del CR 2296 (lineare, non serve la mappa).
 Manifest con SHA-256 dei file SHARP letti e degli ingressi.
 
+**Decisioni di Codex sulle scelte (a)–(h) (7/12 sera, tramite Gianluca), applicate:** (a)–(e), (g), (h) confermate;
+(a) si riporta quante righe vuote vanno a zero; (b) si chiama «media zonale dai soli pixel osservati», con le righe vuote a
+zero dichiarate; (e) i due tagli dei terzili si registrano nel META, la tolleranza di 0,03 G resta descrittiva; (f) **la
+convergenza diventa bloccante per ΔB_W principale**: N 1600 e passo dimezzato devono passare entrambi, altrimenti la
+diagnosi si salva e l'esito principale è marcato non valido; (g) gli intervalli descrivono la variabilità del ricampionamento
+entro la coorte; (h) sensibilità con le patch reiniettate alla fine del CR 2296 (spostare l'iniezione può cambiare il
+contributo). **Allineamenti:** il controllo di linearità è obbligatorio (esito principale non valido se fallisce; la corsa
+esce con codice 3 e conserva i prodotti); la serie descrittiva CR 2285–2312 si produce (`SERIES_CR2285_2312.csv`): modello
+a ogni T_OBS con le sorgenti iniettate fino a quell'istante; T_OBS dalla tabella B2 (CR 2290–2312) e dalle intestazioni delle
+Mr_polfil locali (CR 2285–2289); B_obs solo dove B2 l'ha misurato (CR 2290–2312). Selftest 26/26.
+
 Restano da fare prima del congelamento: scaricamento delle Mr non riempite (CR 2283, 2284 e CR 2275 candidato al
 riempimento Nord, `reviews/B1_CODEX_20261207/MANIFEST_ACQUISIZIONE_PROPOSTO.csv`, circa 62 MB) con impronte; regola sull'errore accettabile mappa → bipolo (§5, proposta del 7/12) da concordare con Codex; esito della
 verifica SFT e di BT come descrizione dell'errore di trasporto locale; codice e selftest; revisione Codex; via dell'utente.

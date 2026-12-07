@@ -78,6 +78,7 @@ FILL_CR = 2275
 CR_W = (2285, 2295)
 CR_T1 = 2308
 CR_SUB = 2296                               # subtraction sensitivity: W patches transported from the end of CR 2296
+CR_SERIES = range(2285, 2313)               # descriptive series (§7): model at every T_OBS, B_obs where B2 measured it
 THRESHOLD = 100.0
 BAND = (60.0, 75.0)
 TILT_BANDS = (5.0, 0.0, 10.0)               # first = main
@@ -116,7 +117,7 @@ def read_synoptic(path):
         h = hdu.header
         if not (h["CTYPE2"] == "CRLT-CEA" and str(h.get("CUNIT2", "")).lower().startswith("sine")):
             raise ValueError(f"{path}: not a sine-latitude CEA synoptic map")
-        return hdu.data.astype(float), dict(T_START=h["T_START"], T_STOP=h["T_STOP"], CAR_ROT=int(h["CAR_ROT"]))
+        return hdu.data.astype(float), dict(T_START=h["T_START"], T_STOP=h["T_STOP"], T_OBS=h["T_OBS"], CAR_ROT=int(h["CAR_ROT"]))
 
 
 # ---------------------------------------------------------------- background (§3)
@@ -134,8 +135,9 @@ def zonal_profile(arr, mode="fill", fill_arr=None):
     fin = np.isfinite(arr)
     with np.errstate(invalid="ignore"):
         obs_mean = np.where(fin.any(axis=1), np.nansum(arr, axis=1) / np.maximum(fin.sum(axis=1), 1), 0.0)
+    empty = ~fin.any(axis=1)
     if mode == "observed":
-        return obs_mean, dict(rows_partial=int((~fin.all(axis=1)).sum()))
+        return obs_mean, dict(rows_partial=int((~fin.all(axis=1)).sum()), rows_empty_set_to_zero=int(empty.sum()))
     if mode == "as_is":
         if not fin.all():
             raise ValueError("map expected fully filled")
@@ -154,7 +156,8 @@ def zonal_profile(arr, mode="fill", fill_arr=None):
     for i in np.where(~north & ~fin.all(axis=1))[0]:
         out[i, ~fin[i]] = obs_mean[i]
     return out.mean(axis=1), dict(rows_filled_north=int(need.sum()), pixels_filled_north=int((~fin[need]).sum()),
-                                  rows_partial_south=int((~north & ~fin.all(axis=1)).sum()))
+                                  rows_partial_south=int((~north & ~fin.all(axis=1)).sum()),
+                                  rows_empty_south_set_to_zero=int((~north & empty).sum()))
 
 
 def rebin_profile(prof, n):
@@ -418,6 +421,7 @@ def analyse(cat, meta, read, maps, b2, n=N_CELLS, seed=SEED_BOOT, n_boot=N_BOOT,
     t_rec = dict(zip(rows_all.HARPNUM.astype(int), rows_all.t_rec))
     fill = maps["arrays"][(FILL_CR, "Mr")]
     prof_main, fill_info = zonal_profile(maps["arrays"][(cr0, "Mr")], "fill", fill)
+    initial_info = {f"main_CR{cr0}_fill_CR{FILL_CR}": fill_info}
     res, sens = {}, []
 
     def record(name, ev, b0_band=None, tau=None, times_of=t_rec, rows=main):
@@ -448,17 +452,27 @@ def analyse(cat, meta, read, maps, b2, n=N_CELLS, seed=SEED_BOOT, n_boot=N_BOOT,
     fresh = main[(main.set == "common") | (main.first_seen_on_disk == 1)]
     record("cohort_B_fresh_emergence_W", evaluate(srcs, fresh, t_rec, t0, t1, prof_main, REF, n), rows=fresh)
     record("cohort_C_with_recurrences", evaluate(srcs, rows_all, t_rec, t0, t1, prof_main, REF, n), rows=rows_all)
-    for mode, label in (("observed", "initial_observed_pixels_only"), ("as_is", "initial_polfil_same_CR")):
+    for mode, label in (("observed", "initial_zonal_mean_observed_pixels_only"), ("as_is", "initial_polfil_same_CR")):
         arr = maps["arrays"][(cr0, "Mr")] if mode == "observed" else maps["arrays"][(cr0, "polfil")]
-        pr, _ = zonal_profile(arr, mode)
+        pr, initial_info[label] = zonal_profile(arr, mode)
         record(label, evaluate(srcs, main, t_rec, t0, t1, pr, REF, n))
     other = [k for k in CANDIDATE_CR if k > cr0 and (k, "Mr") in maps["arrays"]]
     for cr in other:
         t0b = maps["stops"][cr]
         rb = cohort(cat, t0b, t1)
         rb = rb[(rb.family_rank == 0) & rb.HARPNUM.isin(list(srcs)) & (rb.t_rec > t0b)]
-        prb, _ = zonal_profile(maps["arrays"][(cr, "Mr")], "fill", fill)
+        prb, initial_info[f"initial_map_CR{cr}"] = zonal_profile(maps["arrays"][(cr, "Mr")], "fill", fill)
         record(f"initial_map_CR{cr}", evaluate(srcs, rb, t_rec, t0b, t1, prb, REF, n), rows=rb)
+    # descriptive series (§7): reference transport, main representation, sources injected up to each T_OBS
+    series = []
+    for cr, tk in sorted(maps.get("series_times", {}).items()):
+        rk = main[main.t_rec <= tk]
+        e = evaluate(srcs, rk, t_rec, t0, tk, prof_main, REF, n)
+        isw_k = rk.set.set_axis(rk.HARPNUM.astype(int)).reindex(e["c"].index) == "W"
+        bo = b2.get("series_obs", {}).get(cr, np.nan)
+        mod = e["bg"] + float(e["c"].sum())
+        series.append(dict(CR=cr, t_obs=tk, delta_B_W=float(e["c"][isw_k].sum()), B_background=e["bg"], B_mod=mod, B_obs=bo, R=bo - mod,
+                           n_W_injected=int(isw_k.sum()), n_common_injected=int((~isw_k).sum())))
     # subtraction from a later map (§5): W patches transported from the end of CR 2296 (linear: no map needed)
     wm = main[main.set == "W"]
     t_sub = maps["cr_sub_stop"]
@@ -478,6 +492,8 @@ def analyse(cat, meta, read, maps, b2, n=N_CELLS, seed=SEED_BOOT, n_boot=N_BOOT,
             conv.append(dict(level=lab, quantity=q, value_N=float(a), value_fine=float(b), abs_diff=float(abs(a - b)),
                              passes=bool(abs(a - b) <= max(CONV_REL * abs(b), CONV_ABS))))
     lin = linearity(srcs, main, t_rec, t0, t1, prof_main, n)
+    conv_dW = [r["passes"] for r in conv if r["quantity"] == "delta_B_W"]
+    main_valid = bool(lin["passes"] and len(conv_dW) == 2 and all(conv_dW))      # Codex 7/12: both levels and linearity
     # per-region table, classes, bootstrap, map vs bipole (W main)
     reg = main.set_index(main.HARPNUM.astype(int))
     reg = reg.assign(rep_main=ev[REF]["used"], c_main=c_main, **{f"c_{tr}": ev[tr]["c"] for tr in TRANSPORTS if tr != REF})
@@ -525,12 +541,14 @@ def analyse(cat, meta, read, maps, b2, n=N_CELLS, seed=SEED_BOOT, n_boot=N_BOOT,
             cover.append(dict(set=s_, subset=lab, n=int(len(y)), usflux=float(y.USFLUX.astype(float).sum()),
                               usflux_share=float(y.USFLUX.astype(float).sum() / x.USFLUX.astype(float).sum())))
     WA = rows_all[rows_all.set == "W"]                                  # all family ranks (the rule of §3 uses all of W)
-    info = dict(t0=t0, t1=t1, initial_CR=int(cr0), min_E_h_W=min_e, fill=fill_info, n_cells=n, reference=REF, linearity=lin,
+    info = dict(t0=t0, t1=t1, initial_CR=int(cr0), min_E_h_W=min_e, initial_maps=initial_info, n_cells=n, reference=REF, linearity=lin,
+                main_valid=main_valid, main_valid_rule="linearity passes AND delta_B_W converges at N 2N and with the halved step",
+                flux_class_cuts_usflux=[float(x) for x in flux_cuts], mvb_tolerance_G_descriptive=MVB_TOL_G,
                 n_bipole_substitutes_W=int(len(subst)), bipole_substitutes_W_sum=float(subst.c_main.sum()),
                 hidden_side_W=int((W.lon_at_E_h <= -60).sum()), delay_h_median=float(np.nanmedian((W.t_rec - W.E_h) / 3600)),
                 delay_h_max=float(np.nanmax((W.t_rec - W.E_h) / 3600)), W_with_E_h_inside_later_candidate=
                 {str(cr): [int(h) for h in WA.HARPNUM[(WA.E_h > t0) & (WA.E_h <= maps["stops"][cr])]] for cr in other})
-    return dict(sens=pd.DataFrame(sens), conv=pd.DataFrame(conv), classes=pd.DataFrame(cls_rows), mvb=pd.DataFrame(mvb),
+    return dict(sens=pd.DataFrame(sens), conv=pd.DataFrame(conv), series=pd.DataFrame(series), classes=pd.DataFrame(cls_rows), mvb=pd.DataFrame(mvb),
                 cover=pd.DataFrame(cover), regions=reg.drop(columns=[c for c in reg.columns if c in ("sintilt",)]), W=W, info=info)
 
 
@@ -545,6 +563,7 @@ def local_modules():
 
 def input_files():
     files = [CATALOGUE, B2_TABLE] + [syn_path(cr) for cr in CANDIDATE_CR + (FILL_CR,)] + [syn_path(cr, "polfil") for cr in CANDIDATE_CR]
+    files += [syn_path(cr, "polfil") for cr in range(2285, 2290)]          # T_OBS of the series CRs missing from the B2 table
     files += [METADATA / f"sharp_meta_{mo}.csv" for mo in META_MONTHS if (METADATA / f"sharp_meta_{mo}.csv").exists()]
     return files
 
@@ -590,6 +609,7 @@ def write(res, out):
     out = Path(out)
     res["sens"].to_csv(out / "SENSITIVITY.csv", index=False)
     res["conv"].to_csv(out / "CONVERGENCE.csv", index=False)
+    res["series"].to_csv(out / "SERIES_CR2285_2312.csv", index=False)
     res["classes"].to_csv(out / "CLASSES.csv", index=False)
     res["mvb"].to_csv(out / "MAP_VS_BIPOLE.csv", index=False)
     res["cover"].to_csv(out / "COVERAGE.csv", index=False)
@@ -615,9 +635,15 @@ def run(out):
         stops[cr] = tai(h["T_STOP"])
     for cr in CANDIDATE_CR:
         arrays[(cr, "polfil")], _ = read_synoptic(syn_path(cr, "polfil"))
-    maps = dict(stops=stops, arrays=arrays, cr_sub_stop=tai(sub.T_STOP.iloc[0]))
+    series_times = {int(c): tai(t) for c, t in zip(b2t.CR, b2t.T_OBS) if int(c) in CR_SERIES}
+    for cr in CR_SERIES:
+        if cr not in series_times:                                    # 2285-2289: not in the B2 table; T_OBS from Mr_polfil
+            _, hh = read_synoptic(syn_path(cr, "polfil"))
+            series_times[cr] = tai(hh["T_OBS"]) if "T_OBS" in hh else None
+    maps = dict(stops=stops, arrays=arrays, cr_sub_stop=tai(sub.T_STOP.iloc[0]), series_times={k: v for k, v in series_times.items() if v})
     reader = sharp_reader()
-    res = analyse(cat, read_metadata(), reader, maps, dict(t1=tai(r.T_OBS), B_obs=float(r.B_N_60_75_G)))
+    res = analyse(cat, read_metadata(), reader, maps, dict(t1=tai(r.T_OBS), B_obs=float(r.B_N_60_75_G),
+                                                           series_obs={int(c): float(b) for c, b in zip(b2t.CR, b2t.B_N_60_75_G)}))
     if not set(local_modules()) <= set(json.loads(FREEZE.read_text())["code_sha256"]):
         sys.exit("refused: a repository module loaded during the run is not fingerprinted (nothing written)")
     res["info"]["head"] = git("rev-parse", "HEAD").stdout.strip()
@@ -625,7 +651,9 @@ def run(out):
     pd.DataFrame([dict(path=str(p), sha256=sha(p)) for p in reader.used]).to_csv(out / "MANIFEST_SHARP.csv", index=False)
     pd.DataFrame([dict(path=str(p), sha256=sha(p)) for p in input_files()]).to_csv(out / "MANIFEST_INPUTS.csv", index=False)
     print(res["sens"].to_string(index=False))
-    print(json.dumps(res["info"]["linearity"]))
+    print(json.dumps(dict(linearity=res["info"]["linearity"], main_valid=res["info"]["main_valid"])))
+    if not res["info"]["main_valid"]:
+        sys.exit(3)                                                   # products and diagnosis kept, main result not valid
 
 
 # ---------------------------------------------------------------- selftest (synthetic only)
@@ -691,8 +719,9 @@ def synthetic_world(rng, n_w=24, n_c=36):
         if cr != 2275:
             a[sc > 0.985, : nl // 2] = np.nan                     # unobserved North pole pixels
         arrays[(cr, "Mr")] = a
-    maps = dict(stops=stops, arrays=arrays, cr_sub_stop=t_sub)
-    return cat, pd.DataFrame(meta), read, maps, dict(t1=t1, B_obs=-0.6)
+    maps = dict(stops=stops, arrays=arrays, cr_sub_stop=t_sub,
+                series_times={2285: stops[2283] + 5 * C.DAY, 2295: stops[2283] + 300 * C.DAY, 2308: t1})
+    return cat, pd.DataFrame(meta), read, maps, dict(t1=t1, B_obs=-0.6, series_obs={2295: -0.4, 2308: -0.6})
 
 
 def selftest():
@@ -768,6 +797,16 @@ def selftest():
        - mvb[(mvb.transport == tr) & (mvb.grouping == "all")].signed_sum.iloc[0]) < 1e-12 for tr in TRANSPORTS))
     ok("convergence table: 2N and halved step for three quantities", len(res["conv"]) == 6 and res["conv"].abs_diff.notna().all(),
        res["conv"].abs_diff.max())
+    cdw = res["conv"][res["conv"].quantity == "delta_B_W"].passes
+    ok("blocking rule: main valid only with linearity and both convergence levels (N 40 is too coarse: not valid)",
+       info["main_valid"] == bool(info["linearity"]["passes"] and cdw.all()) and info["main_valid"] is False, cdw.tolist())
+    ser = res["series"].set_index("CR")
+    ok("series: last point at t1 equals the main result", abs(ser.loc[2308, "delta_B_W"] - s.loc["main", "delta_B_W"]) < 1e-12
+       and abs(ser.loc[2308, "B_mod"] - s.loc["main", "B_mod"]) < 1e-12, len(ser))
+    ok("series: no W contribution before the first W injection; B_obs missing where not measured",
+       ser.loc[2285, "n_W_injected"] == 0 and ser.loc[2285, "delta_B_W"] == 0.0 and np.isnan(ser.loc[2285, "B_obs"]))
+    ok("empty rows and flux cuts recorded", "rows_empty_south_set_to_zero" in info["initial_maps"][f"main_CR2283_fill_CR{FILL_CR}"]
+       and len(info["flux_class_cuts_usflux"]) == 2)
     ok("subtraction sensitivity computed", np.isfinite(s.loc[f"subtraction_from_CR{CR_SUB}", "delta_B_W"]))
     ok("gate refuses without a receipt", gate_issues(receipt=ROOT / "none.json", check_git=False) == ["protocol not frozen (text or receipt missing)"])
     print(res["sens"][["variant", "delta_B_W", "B_background", "B_mod", "R"]].round(5).to_string(index=False))
