@@ -106,7 +106,7 @@ def mwo_measure(triples, b_rows):
             out.append(dict(row, mwo_status="no_mwo_magnetogram" if not opts else "ephemeris_check_failed"))
             continue
         dt_s, n, h, B, ot = chosen
-        key = (t_hmi.strftime("%Y-%m-%d"), int(t.noaa))
+        key = (t_hmi.strftime("%Y-%m-%d"), str(int(t.noaa)))      # DPD keys hold the NOAA number as a string
         if key in dpd:
             lat0, lon0, _ = dpd[key]
             centre = "DPD"
