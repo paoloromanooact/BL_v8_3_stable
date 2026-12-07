@@ -1,0 +1,225 @@
+"""Local-field quenching: the observed fit of docs/PROTOCOL_BMAX_LOCAL_QUENCHING.md (one run, after its freeze).
+
+Reuses UNCHANGED the calibrated pieces of scripts/bmax_a4_calibration.py (support rule, profile L1 fit with BQ covariance,
+GLS coefficients). Gates before the observed tilt is read: freeze receipt docs/PROTOCOL_BMAX_LOCAL_QUENCHING_FREEZE.json
+(sha256 of the text, code_sha256, field_sha256 of the field tables, sample keys of the design frame, approval,
+freeze_commit full SHA ancestor of HEAD holding the text); tracked tree clean.
+
+Main (protocol §4): start of the calibration (observed D3 parameters), so that the calibrated error rates apply; a 20-start
+search is reported as a diagnostic only. Jha-inspired radial proxy, node 2 kG, support sample; base0 = D3; base = base0 + s (B - node);
+alt = base + s max(B - node, 0). R3: LR(base vs base0) > 3.84 and c < 0; R4: LR(alt vs base0) > 5.99 and slope change at
+node + 1.5 kG < 0; R1 (hinge) descriptive. Reported: c with GLS SE, tilt change at 16 deg between 2 and 3.5 kG, LRs, verdicts.
+Sensitivities (§6, descriptive): node 2.5 kG; raw radial maximum (Codex scan) at 2.5 kG; 99.9th percentile at 1.995 kG; |LON|
+and log number of pixels as extra covariates; whole sample S without the support cut.
+
+    OMP_NUM_THREADS=1 .venv/bin/python scripts/bmax_local_fit.py --selftest      # synthetic responses only
+    OMP_NUM_THREADS=1 .venv/bin/python scripts/bmax_local_fit.py --fit --out reviews/BMAX_LOCAL_FIT_<date>
+"""
+from __future__ import annotations
+
+import argparse
+import copy
+import dataclasses
+import hashlib
+import json
+import math
+import subprocess
+import sys
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(ROOT / "python"), str(ROOT / "scripts")]
+import bmax_a4_calibration as A  # noqa: E402  (calibrated pieces, unchanged)
+import bq_bic_l1 as L1  # noqa: E402
+import bq_d_l1 as Q  # noqa: E402
+from sharpbl import bq_cv as CV, bq_design as W  # noqa: E402
+
+THIS = "scripts/bmax_local_fit.py"
+TEXT = ROOT / "docs/PROTOCOL_BMAX_LOCAL_QUENCHING.md"
+FREEZE = ROOT / "docs/PROTOCOL_BMAX_LOCAL_QUENCHING_FREEZE.json"
+RAW = ROOT / "reviews/CODEX_TMP_20261207_bmax_a1_a3/DISEGNO_CAMPO.csv"
+CODE = (THIS, "scripts/bmax_a4_calibration.py", "scripts/bq_d_l1.py", "scripts/bq_bic_l1.py", "python/sharpbl/bq_core.py",
+        "python/sharpbl/bq_design.py")
+FIELDS = {"jha": (A.FIELD, "Bmax_jha_mdi_scale_G"), "raw": (RAW, "Bmax_G"), "p999": (RAW, "Bp999_G")}
+SIN16 = math.sin(math.radians(16.0))
+
+
+def sha(p):
+    return hashlib.sha256(Path(p).read_bytes()).hexdigest()
+
+
+def git(*a):
+    return subprocess.run(["git", *a], cwd=ROOT, capture_output=True, text=True)
+
+
+def gate_issues(receipt=FREEZE, text=TEXT, check_git=True):
+    if not (Path(receipt).exists() and Path(text).exists()):
+        return ["protocol not frozen (text or receipt missing)"]
+    fz = json.loads(Path(receipt).read_text())
+    need = ("sha256", "code_sha256", "field_sha256", "sample_keys_sha256", "approval", "freeze_commit")
+    iss = [f"receipt field missing: {k}" for k in need if k not in fz]
+    if iss:
+        return iss
+    if fz["sha256"] != sha(text):
+        iss.append("protocol text differs from the receipt")
+    if set(fz["code_sha256"]) != set(CODE) or any(sha(ROOT / c) != h for c, h in fz["code_sha256"].items()):
+        iss.append("code differs from the receipt")
+    if any(sha(ROOT / p) != h for p, h in fz["field_sha256"].items()) or set(fz["field_sha256"]) != {str(A.FIELD.relative_to(ROOT)), str(RAW.relative_to(ROOT))}:
+        iss.append("field tables differ from the receipt")
+    if fz["sample_keys_sha256"] != W.keys_sha256(W.design_frame()):
+        iss.append("design sample differs from the receipt")
+    if not (isinstance(fz["approval"], str) and fz["approval"].strip()):
+        iss.append("approval missing")
+    if check_git:
+        fc = str(fz["freeze_commit"])
+        if not (len(fc) == 40 and all(ch in "0123456789abcdef" for ch in fc)):
+            return iss + ["freeze_commit is not a full SHA"]
+        anc = git("merge-base", "--is-ancestor", fc, "HEAD").returncode == 0
+        blob = subprocess.run(["git", "show", f"{fc}:{Path(text).relative_to(ROOT)}"], cwd=ROOT, capture_output=True)
+        if not (anc and blob.returncode == 0 and hashlib.sha256(blob.stdout).hexdigest() == fz["sha256"]):
+            iss.append("freeze commit missing, not an ancestor, or without the text")
+        st = git("status", "--porcelain", "--untracked-files=no")
+        if st.returncode != 0 or st.stdout.strip():
+            iss.append("tracked tree not clean or git status failed")
+    return iss
+
+
+def field_values(frame, field):
+    path, col = FIELDS[field]
+    f = pd.read_csv(path)
+    m = frame[["HARPNUM", "T_REC"]].merge(f[["HARPNUM", "T_REC", col] + (["LON_FWT", "n_pixels"] if field == "raw" else [])],
+                                          on=["HARPNUM", "T_REC"], how="left", validate="one_to_one")
+    if m[col].isna().any():
+        raise SystemExit(f"field {field} does not cover the design")
+    return m[col].to_numpy() / 1000.0
+
+
+def build(node=2.0, field="jha", support=True, extra=False):
+    """Designs base0 / base / alt on the sample (support rule of A1 or the whole S), as in the calibration."""
+    d0 = L1.design(False)
+    frame = W.design_frame()
+    b = field_values(frame, field)
+    keep = A.support(frame, b, node) if support else np.ones(d0.n, bool)
+    sub = CV.subset(d0, keep)
+    d3 = Q.design_for(sub, "D3")
+    cols = [d3.X]
+    if extra:                                                     # |LON| and log10 n_pixels x s (sensitivity)
+        r = frame[["HARPNUM", "T_REC"]].merge(pd.read_csv(RAW)[["HARPNUM", "T_REC", "LON_FWT", "n_pixels"]], on=["HARPNUM", "T_REC"], how="left")
+        cols += [(sub.s * np.abs(r.LON_FWT.to_numpy()[keep]) / 10.0)[:, None], (sub.s * np.log10(r.n_pixels.to_numpy()[keep]))[:, None]]
+    X0 = np.hstack(cols)
+    bs = b[keep]
+
+    def mk(X):
+        d = dataclasses.replace(d3)
+        d.X, d.m = X, X.shape[1]
+        d.vprior = np.full(d.m, np.inf)
+        return d
+    base0 = mk(X0)
+    base = mk(np.hstack([X0, (sub.s * (bs - node))[:, None]]))
+    alt = mk(np.hstack([base.X, (sub.s * np.maximum(bs - node, 0.0))[:, None]]))
+    return dict(keep=keep, base0=base0, base=base, alt=alt, b=bs, node=node, n=int(sub.n), n_above=int((bs >= node).sum()))
+
+
+def calibrated_starts():
+    """The start of the calibration (bmax_a4_calibration.one): the observed L1 D3 covariance parameters, clipped inside the
+    bounds. The calibrated error rates hold for THIS procedure, so the main fit uses it (multistart only as a diagnostic)."""
+    x = np.array(json.loads(A.TRUTH.read_text())["fits"]["D3"]["x_hat"])
+    return [np.clip(x, [b[0] + 0.05 for b in L1.BOUNDS], [b[1] - 0.05 for b in L1.BOUNDS])]
+
+
+def analyse(g, y, multistart=False):
+    starts = Q.starts_for(False) if multistart else calibrated_starts()
+    f0 = A.profile_fit(g["base0"], y, starts)
+    fb = A.profile_fit(g["base"], y, [f0["x"]] + starts) if f0 else None
+    fa = A.profile_fit(g["alt"], y, [fb["x"]] + starts) if fb else None
+    if not (f0 and fb and fa):
+        return dict(status="non_valido")
+    (c,), cc = A.last_coefs(g["base"], fb["x"], y, 1)
+    (l2, h2), c2 = A.last_coefs(g["alt"], fa["x"], y, 2)
+    lr_lin, lr_joint, lr_h = 2 * (fb["ll"] - f0["ll"]), 2 * (fa["ll"] - f0["ll"]), 2 * (fa["ll"] - fb["ll"])
+    change = 1.5 * l2 + 1.5 * h2
+    return dict(status="valido", n=g["n"], n_above=g["n_above"], node=g["node"],
+                c=float(c), c_se=float(math.sqrt(cc[0, 0])), tilt_change_16deg_2_to_35kG=float(c * 1.5 * SIN16),
+                tilt_change_16deg_se=float(math.sqrt(cc[0, 0]) * 1.5 * SIN16), lr_lin=float(lr_lin), lr_joint=float(lr_joint),
+                lr_hinge=float(lr_h), hinge=float(h2), alt_change_15=float(change),
+                R3="calo rilevato" if (lr_lin > 3.84 and c < 0) else "non rilevato",
+                R4="calo rilevato" if (lr_joint > 5.99 and change < 0) else "non rilevato",
+                converged=bool(f0["ok"] and fb["ok"] and fa["ok"]))
+
+
+VARIANTS = {"main": dict(node=2.0, field="jha"), "node_2.5": dict(node=2.5, field="jha"), "raw_max_2.5": dict(node=2.5, field="raw"),
+            "p999_1.995": dict(node=1.995, field="p999"), "covariates_lon_npix": dict(node=2.0, field="jha", extra=True),
+            "whole_sample": dict(node=2.0, field="jha", support=False)}
+
+
+def observed_y(keep):
+    from sharpbl import bq_observed as OBS
+    full = W.design_frame()
+    return OBS.observed_gamma(full)[keep]
+
+
+def fit(out):
+    iss = gate_issues()
+    if iss:
+        sys.exit("refused: " + "; ".join(iss))
+    out = Path(out)
+    out.mkdir(parents=True, exist_ok=False)
+    res = {}
+    for name, kw in VARIANTS.items():
+        g = build(**kw)
+        y = observed_y(g["keep"])
+        res[name] = analyse(g, y)
+        ms = analyse(g, y, multistart=True)                               # diagnostic: does a 20-start search find more?
+        res[name]["multistart_diagnostic"] = {k: ms.get(k) for k in ("lr_lin", "lr_joint", "c", "R3", "R4")}
+        print(name, {k: (round(v, 3) if isinstance(v, float) else v) for k, v in res[name].items() if k in ("n", "c", "c_se", "R3", "R4")}, flush=True)
+    res["head"] = git("rev-parse", "HEAD").stdout.strip()
+    (out / "RESULT.json").write_text(json.dumps(res, indent=1) + "\n")
+
+
+def selftest():
+    out = []
+
+    def ok(name, cond, info=""):
+        out.append(bool(cond))
+        print(f"[{'OK' if cond else 'FALLITO'}] {name} {info}", flush=True)
+
+    ok("gate refuses without a receipt", gate_issues(receipt=ROOT / "none.json", check_git=False) == ["protocol not frozen (text or receipt missing)"])
+    g = build()
+    A.setup(2.0)
+    ok("main design identical to the calibration (same support, same columns)", g["n"] == A._G["sub"].n == 1603
+       and np.array_equal(g["alt"].X, A._G["alt"].X) and np.array_equal(g["base0"].X, A._G["base0"].X), (g["n"], g["n_above"]))
+    res = {}
+    for scen in ("N0", "AJ"):
+        y = A.simulate(A._G, scen, np.random.default_rng(A.SEED + 10_000 * A.SCEN.index(scen) + 0))
+        res[scen] = analyse(g, y)
+    A._G["v2"] = True
+    r_cal = A.one(("AJ", 0, 2.0))
+    ms = analyse(g, A.simulate(A._G, "AJ", np.random.default_rng(A.SEED + 10_000 * A.SCEN.index("AJ"))), multistart=True)
+    print("diagnostic, 20 starts on AJ/0:", round(ms["lr_lin"], 3), "(calibrated start:", round(res["AJ"]["lr_lin"], 3), ")")
+    ok("same synthetic response as calibration replicate AJ/0 gives the same LR and linear coefficient (calibrated start)",
+       abs(res["AJ"]["lr_lin"] - r_cal["lr_lin"]) < 1e-6 and abs(res["AJ"]["c"] - r_cal["lin"]) < 1e-6,
+       (round(res["AJ"]["lr_lin"], 3), round(r_cal["lr_lin"], 3)))
+    ok("verdicts and reported quantities present; Jha replicate detected, null not", res["AJ"]["R3"] == "calo rilevato" and res["N0"]["R3"] == "non rilevato",
+       {k: (res[k]["R3"], round(res[k]["c"], 2), round(res[k]["tilt_change_16deg_2_to_35kG"], 2)) for k in res})
+    for name, kw in VARIANTS.items():
+        gv = build(**kw)
+        ok(f"variant {name}: design full rank", np.linalg.matrix_rank(gv["alt"].X) == gv["alt"].m, (gv["n"], gv["n_above"], gv["alt"].m))
+    print(f"selftest: {sum(out)}/{len(out)}")
+    return all(out)
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    gr = ap.add_mutually_exclusive_group(required=True)
+    gr.add_argument("--selftest", action="store_true")
+    gr.add_argument("--fit", action="store_true")
+    ap.add_argument("--out")
+    a = ap.parse_args()
+    if a.selftest:
+        sys.exit(0 if selftest() else 1)
+    if not a.out:
+        sys.exit("--out required")
+    fit(a.out)
