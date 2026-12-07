@@ -1,5 +1,7 @@
 # 3e osservato — lettura secondo l'emendamento E1 (7 dicembre 2026)
 
+Frase sui pesi di flusso corretta dopo la revisione di Codex dello stesso giorno.
+
 Fit unico, dopo la ricevuta E1 (freeze commit e066d65, ricevuta 4ba5602) e `--check` superato; HEAD 4ba5602.
 
 **Misura principale (descrittiva, con calibrazione esplicita).** Sulle 65 HARP appaiabili (65 famiglie, 26 cluster) il
@@ -28,7 +30,10 @@ questo vale solo per le geometrie simulate e non basta ad attribuire la differen
 
 **Lettura (E1 §4).** La stima principale è negativa e di qualche grado, con un intervallo che contiene lo zero. Le due
 sensibilità calibrate escludono lo zero, ma hanno esclusioni sotto il nullo fino all'8–9 %. Con i pesi di flusso la stima
-cambia segno, quindi il valore negativo viene soprattutto dalle regioni di flusso più basso. Le differenze fra principale
+passa da −5,32° a +3,09°: dare più peso alle regioni di flusso elevato sposta la media verso valori più positivi. Quali
+regioni determinino il cambio di segno si vedrebbe solo dai contributi per fascia di flusso, che E1 non prevede (sarebbe
+un'esplorazione dichiarata a posteriori). Il segnale è quindi suggestivo e la sua interpretazione dipende dalle scelte di
+analisi. Le differenze fra principale
 e sensibilità si descrivono e non si risolvono (E1 §4.4). Il campione accoppia fase e longitudine (ΔLON medio 35°): il
 contrasto non separa il tempo dalla posizione sul disco oltre le geometrie simulate. Nessun confronto con +17,20° del
 giornaliero, che è una pendenza per decade.
