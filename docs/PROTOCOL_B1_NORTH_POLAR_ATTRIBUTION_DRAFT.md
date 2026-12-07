@@ -24,8 +24,14 @@ nella fascia 60–75° N. Lo stesso per ogni classe della §4. Il residuo osserv
   prima riga oraria), numero di HARP emerse sul lato nascosto, e il confronto fra la coorte per meridiano (303) e la coorte per
   emersione nella stessa finestra di date (i 7 record di bordo già noti: 11287, 11315 dal CR 2284; 12995, 12961, 13012, 13015,
   13001 dal CR 2296).
-- **Altre sorgenti** (entrano identiche nelle due corse): primari Sud della stessa finestra; P_a = primari Nord dei CR 2296–2303;
-  P_b = primari Nord dal CR 2304 con T_REC ≤ t₁ (bozza 3/12, §2). Prima di t₀ nessuna sorgente: tutto è nel fondo.
+- **Sorgenti comuni (correzione di Codex del 7/12, `reviews/B1_CODEX_20261207/COPERTURA_B1_PER_CLAUDE.md`):** entrano identiche
+  nelle due corse **tutte le iniezioni ammissibili di entrambi gli emisferi con t₀ < T_REC ≤ t₁** (t₀ = fine del CR 2283,
+  2024-05-06 11:50:08 TAI; t₁ = T_OBS del CR 2308 di B2, 2026-03-05 17:24:37 TAI), escluse le HARP di W. Censimento sui soli
+  metadati: 1.380 primari Nord/Sud, mappe locali per tutti; la bozza precedente ne elencava 986 e ometteva i 51 del CR 2284
+  (25 N, 26 S) e i 343 primari Sud dal CR 2296 a t₁. Stessa regola sulle ricomparse per W e per le comuni; stesso
+  calendario e partizionamento numerico nelle due corse. Per la linearità, il contributo di W si misura comunque con la
+  sola coorte W; le sorgenti comuni completano il campo totale simulato e il residuo contro HMI. Prima di t₀ nessuna
+  sorgente: tutto è nel fondo.
 
 ## 3. Mappa iniziale (fondo)
 
@@ -66,11 +72,18 @@ e (C) con le ricomparse candidate `family_rank > 0`.
   anni il bipolo riproduce il dipolo della mappa entro −0,9/+4,4 % (q10/q90) per il flusso basso, −6,6/+12,3 % per il medio,
   −27/+36 % per l'alto, oltre ±100 % in alcune regioni intense complesse. Proposta da verificare (Codex, 7/12): bipolo
   ammissibile per le classi di flusso 1–2, mappa per la classe 3. **Prima di farne una regola si fissa l'errore accettabile
-  sulla grandezza finale di B1**, ΔB_W nella fascia 60–75° N a t₁ (§8): proposta, la sostituzione mappa → bipolo è ammessa
-  per una classe se lo scarto atteso che porta su ΔB_W è minore del più grande fra (a) metà della dispersione di ΔB_W fra i
-  quattro trasporti e (b) 0,03 G (circa 5 % del campo osservato al Nord nel 2026, −0,65 G in B2). Lo scarto atteso si stima
-  propagando i quantili del pilota con i dipoli delle regioni di W nella classe, prima di qualunque corsa B1. La regola
-  resta comunque una sensibilità: si riportano sempre entrambe le rappresentazioni.
+  sulla grandezza finale di B1**, ΔB_W nella fascia 60–75° N a t₁ (§8). **Correzione di Codex (7/12,
+  `reviews/B1_CODEX_20261207/CRITERIO_MAPPA_BIPOLO_B1.md`):** la media della fascia è un altro funzionale del profilo in
+  latitudine e non si ricava dai dipoli del pilota (la proposta di Claude di propagare i quantili del dipolo è ritirata).
+  Il confronto si fa direttamente nella fascia: per ogni HARP con entrambe le rappresentazioni valide,
+  Δb_h = media della fascia di (B_bipolo − B_mappa) a t₁, con lo stesso trasporto, griglia, istante d'iniezione e
+  bilanciamento; per linearità i Δb_h si sommano (identità verificata numericamente su profilo e fascia). Si riportano per
+  classe di flusso e per classe Hale × Joy: numero di regioni, somma firmata (effetto sul totale) e somma dei valori assoluti
+  (quanto la cancellazione nasconde), per ciascun trasporto prefissato. **Tolleranza fissata prima: 0,03 G sul contributo
+  aggregato sostituito** (candidata esplicita, non risultato validato); la dispersione fra trasporti si riporta a parte e
+  non cambia la soglia. Mappa primaria nel bilancio; bipolo solo dove la mappa manca e la geometria del bipolo è valida.
+  Media della fascia su s = sin λ con pesi uguali alla frazione di ogni cella fra sin 60° e sin 75° (somma = sin 75° −
+  sin 60°); prototipo `reviews/B1_CODEX_20261207/fascia_polare.py` con selftest.
 - Sensibilità di sottrazione: partire da una sinottica successiva (CR 2296) e togliere le patch di W. Solo sensibilità, perché
   parte del loro flusso a quel punto si è già dispersa o cancellata.
 
@@ -113,7 +126,7 @@ significatività senza calibrazione: le quantità sono descrittive, gli interval
 4. **Rappresentazione:** mappa M primaria, bipolo B come ripiego dichiarato dove M manca; confronto M contro B sullo stesso
    insieme di HARP disponibili in entrambe.
 
-Restano da fare prima del congelamento: scaricamento delle Mr non riempite (CR 2283–2284 e mappa di riempimento) con
-manifest; regola sull'errore accettabile mappa → bipolo (§5, proposta del 7/12) da concordare con Codex; esito della
+Restano da fare prima del congelamento: scaricamento delle Mr non riempite (CR 2283, 2284 e CR 2275 candidato al
+riempimento Nord, `reviews/B1_CODEX_20261207/MANIFEST_ACQUISIZIONE_PROPOSTO.csv`, circa 62 MB) con impronte; regola sull'errore accettabile mappa → bipolo (§5, proposta del 7/12) da concordare con Codex; esito della
 verifica SFT e di BT come descrizione dell'errore di trasporto locale; codice e selftest; revisione Codex; via dell'utente.
 (Pilota mappa–bipolo: chiuso il 6–7/12, riconteggio A3 24/24.)

@@ -1,0 +1,11 @@
+# B1 — confronto mappa–bipolo nella fascia polare, proposta
+
+La misura da controllare è la differenza firmata fra due rappresentazioni della stessa sorgente nella media areale del campo radiale tra 60° e 75° Nord a CR 2308, in G. Si usa il medesimo trasporto, griglia, tempo d'iniezione e bilanciamento. Il supporto principale del confronto contiene le HARP con entrambe le rappresentazioni valide.
+
+Per ogni HARP salvare Δb_h = media_fascia(B_bipolo − B_mappa). Un solutore lineare con passi e iniezioni identici permette di sommare questi contributi senza rifare il fondo. Verificare numericamente l'identità sul profilo e sulla fascia, poi riportare per classe di flusso e per classe Hale × Joy il numero di regioni, la somma firmata e la somma degli scarti assoluti. La prima misura l'effetto sul totale, la seconda mostra quanto la cancellazione nasconde. Riferire il risultato per i trasporti prefissati, senza usare la loro dispersione a posteriori per cambiare la soglia.
+
+Proposta per la tolleranza da fissare prima delle corse: 0,03 G sul contributo aggregato sostituito. Offrire come controllo il contributo per ciascuna classe. Le regioni senza mappa o senza bipolo valido si contano a parte: per loro il confronto appaiato non è disponibile. Mappa primaria nel bilancio.
+
+Per la media areale su s = sin(latitudine), pesi uguali alla frazione di ogni cella che cade fra sin 60° e sin 75°. La loro somma deve essere sin 75° − sin 60°. Il dipolo D(t) archiviato in CURVES.csv.gz è un altro funzionale e non permette di valutare questo criterio. La specifica non richiede una nuova simulazione durante B4.
+
+Prototipo fascia_polare.py e SELFTEST_FASCIA.txt. La proiezione aggiunta al solutore riusa il passo aggiunto del pilota e consente di calcolare la risposta della fascia a più sorgenti senza una copia della traiettoria per regione. Il test copre una sola durata, comprensiva del passo frazionario. In produzione, la sequenza dei passi deve seguire esattamente il calendario comune delle iniezioni e delle uscite. B2 seleziona le righe native HMI con centro nella fascia; qui si integrano le celle parziali SFT ai bordi. Come verifica numerica, controllare che le basi di integrazione a confronto coprano la stessa fascia e riportare la sensibilità alla discretizzazione dei bordi.
