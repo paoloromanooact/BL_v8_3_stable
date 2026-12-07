@@ -84,6 +84,16 @@ e (C) con le ricomparse candidate `family_rank > 0`.
   non cambia la soglia. Mappa primaria nel bilancio; bipolo solo dove la mappa manca e la geometria del bipolo è valida.
   Media della fascia su s = sin λ con pesi uguali alla frazione di ogni cella fra sin 60° e sin 75° (somma = sin 75° −
   sin 60°); prototipo `reviews/B1_CODEX_20261207/fascia_polare.py` con selftest.
+- **Patch con una sola polarità (Codex e Claude, 7/12; `reviews/B1_CODEX_20261207/COPERTURA_USFLUX_PER_CLAUDE.md`):** non si
+  iniettano (aggiungerebbero flusso netto, che il trasporto porta ai poli). Il calcolo principale usa le sole patch bipolari
+  bilanciabili, con identica regola per W e per le sorgenti comuni. Copertura sui soli metadati USFLUX: escluse 142/286
+  regioni di W, **3,00 % del flusso unsigned** (1,486·10²² su 4,953·10²³ Mx), e 512/1.017 sorgenti comuni, **1,25 %**; le
+  escluse stanno quasi tutte nei quartili di flusso bassi (quartile più alto di W: 2 regioni, HARP 11583 e 11658). Sotto la
+  soglia del 10 % proposta da Claude, l'esclusione si dichiara. Il 3 % misura la copertura in flusso, non il contributo polare
+  mancante, che dipende anche da latitudine e geometria: si riportano la classe «geometria non definita» e la copertura per
+  flusso, senza imputare a zero il loro dipolo e senza ripartirlo per Hale × Joy. Controllo descrittivo, selezione a
+  posteriori dichiarata: 6 epoche con magnetogrammi HMI LOS a disco intero (`MANIFEST_PILOTA_LOS_SEI_EPOCHE.csv`) per vedere se
+  la polarità opposta sta fuori dal riquadro SHARP; lo scaricamento è in coda, dopo l'avvio della verifica SFT.
 - Sensibilità di sottrazione: partire da una sinottica successiva (CR 2296) e togliere le patch di W. Solo sensibilità, perché
   parte del loro flusso a quel punto si è già dispersa o cancellata.
 

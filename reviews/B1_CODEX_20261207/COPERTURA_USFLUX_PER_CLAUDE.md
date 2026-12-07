@@ -1,0 +1,7 @@
+# B1 §4–5 — copertura per flusso
+
+Proposta di testo. Nella selezione primaria (family_rank = 0), 142/286 regioni della coorte W hanno una sola polarità sopra la soglia P1. Coprono il 3,00% della somma di USFLUX (1,486×10²² su 4,953×10²³ Mx). Fra le sorgenti comuni la quota è 512/1.017 per numero e 1,25% per USFLUX (4,132×10²² su 3,315×10²⁴ Mx). USFLUX è la misura SHARP unsigned e permette di confrontare le patch indipendentemente dal flag P1. I campioni primari mantengono le sole patch bipolari bilanciabili, con identica regola per W e per le altre sorgenti. Le quote per quartile di USFLUX si riportano a parte.
+
+Il 3,00% non limita la frazione di dipolo o di campo polare mancante: contano latitudine e geometria, e la polarità mancante impedisce una definizione P1 di Hale/Joy completa. Si riporta la classe «geometria non definita» e la copertura per flusso. Il dipolo delle escluse non va imputato a zero o ripartito per Hale × Joy. Le due escluse nel quartile W più alto sono HARP 11583 e 11658; includerle se in seguito si fa un pilota mirato sulle regioni che pesano di più in flusso. Sono un criterio complementare alle sei epoche già scelte per copertura geometrica, da dichiarare come selezione a posteriori.
+
+File: COPERTURA_USFLUX_B1.txt, B1_COPERTURA_USFLUX_TOTALE.csv, B1_COPERTURA_USFLUX_QUARTILI.csv. Letti solo metadati USFLUX e flag, nessun tilt, dipolo osservato o prodotto della verifica SFT.
