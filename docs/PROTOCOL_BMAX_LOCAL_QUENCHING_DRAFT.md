@@ -13,10 +13,12 @@ sin λ per kG (negativo = quenching), riportato anche come cambio di tilt a 16°
 
 ## 2. Campo locale
 
-**Scala di Jha** (scelta di Claude, diversa da A3 dell'accordo che usava il massimo radiale grezzo a 2,5 kG: da confermare
-con Codex): B = 1,4 × massimo, sulla maschera P1 (bitmap ≥ 33, |Br| ≤ 10 kG), di |Br| lisciato con una gaussiana di 3 pixel
-di FWHM, come in Jha et al. (lisciatura e fattore HMI → MDI); `reviews/BMAX_JHA_SCALE_20261207/CAMPO_JHA.csv`. Differenze
-dichiarate: Br di SHARP CEA invece del LOS a disco intero; campione S di BQ (Φ ≥ 10²¹ Mx), senza le regioni deboli.
+**Proxy radiale ispirata a Jha** (accettata da Codex il 7/12 con questa descrizione): B = 1,4 × massimo, sulla maschera P1
+(bitmap ≥ 33, |Br| ≤ 10 kG), di |Br| lisciato con una gaussiana di 3 pixel di FWHM; `reviews/BMAX_JHA_SCALE_20261207/CAMPO_JHA.csv`.
+Jha et al. applicano lisciatura e fattore 1,4 a magnetogrammi **lungo la linea di vista** a disco intero; qui si lavora su Br
+rimappato di SHARP CEA, quindi **2 kG sulle due scale non sono automaticamente equivalenti** e il confronto con la loro soglia
+è solo indicativo. Campione S di BQ (Φ ≥ 10²¹ Mx), senza le regioni deboli. Il test lineare (§4) verifica un calo medio della
+pendenza con il campo; la flessione sopra una soglia resta poco sensibile nelle simulazioni.
 
 ## 3. Campione
 

@@ -12,6 +12,7 @@ bootstrap over the sample components (SAMPLE.csv `component`), the three seconda
 
     .venv/bin/python scripts/bt_hmi_verify.py --selftest
     .venv/bin/python scripts/bt_hmi_verify.py --run --verify-dir reviews/SFT_VERIFY_RUN_20261207 --out reviews/BT_HMI_RESULT_<date>
+(the seed is read from the receipt; no command-line seed)
 """
 from __future__ import annotations
 
@@ -36,6 +37,8 @@ FREEZE = ROOT / "docs/PROTOCOL_BT_HMI_FREEZE.json"
 SAMPLE = ROOT / "reviews/SFT_OBSERVED_SAMPLE_20261130"
 CODE = ("scripts/bt_hmi.py", "scripts/bt_hmi_verify.py")
 SUMMARY_GLOBS = ("SUMMARY*", "*_SUMMARY*", "RECOUNT*")
+DEV_PRODUCTS = ("MAIN.csv", "CONVERGENCE.csv")                 # every development product read by bt_hmi
+SFT_REGISTER_RECEIPT = ROOT / "docs/SFT_OBSERVED_CHOICE_REGISTER_FREEZE.json"
 
 
 def sha(p):
@@ -58,8 +61,10 @@ def gate_issues(verify_dir, receipt=FREEZE, text=TEXT, check_git=True):
         iss.append("BT text differs from the receipt")
     if set(fz["code_sha256"]) != set(CODE) or any(sha(ROOT / c) != h for c, h in fz["code_sha256"].items()):
         iss.append("BT code differs from the receipt")
-    if any(sha(BT.DEV / n) != h for n, h in fz["development_sha256"].items()):
-        iss.append("development products differ from the receipt")
+    if set(fz["development_sha256"]) != set(DEV_PRODUCTS) or any(sha(BT.DEV / n) != h for n, h in fz["development_sha256"].items()):
+        iss.append("development products differ from the receipt (all products read by BT are required)")
+    if not isinstance(fz["seed"], int):
+        iss.append("seed missing or not an integer")
     if fz["sample_meta_sha256"] != sha(SAMPLE / "META.json"):
         iss.append("SFT sample META differs from the receipt")
     if not (isinstance(fz["approval"], str) and fz["approval"].strip()):
@@ -70,6 +75,7 @@ def gate_issues(verify_dir, receipt=FREEZE, text=TEXT, check_git=True):
         iss.append("SFT verification run not complete (48 pairs)")
     if any(any(vd.glob(g)) for g in SUMMARY_GLOBS):
         iss.append("an SFT verification summary already exists: BT must run before the SFT reading")
+    iss += verification_identity_issues(vd, meta)
     if check_git:
         fc = str(fz["freeze_commit"])
         if not (len(fc) == 40 and all(ch in "0123456789abcdef" for ch in fc)):
@@ -81,6 +87,31 @@ def gate_issues(verify_dir, receipt=FREEZE, text=TEXT, check_git=True):
         st = git("status", "--porcelain", "--untracked-files=no")
         if st.returncode != 0 or st.stdout.strip():
             iss.append("tracked tree not clean or git status failed")
+    return iss
+
+
+def authorized_verification_harps():
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import sft_observed_dev_run as D
+    from sft_observed_verify_sample import verification_rows
+    return {int(r["HARPNUM"]) for r in verification_rows(D.SAMPLE_DIR, D.P.FREEZE)}
+
+
+def verification_identity_issues(vd, meta):
+    """Before reading any measurement: the run is the authorized one (SFT register receipt), MAIN.csv has the SHA recorded
+    in its META, and its HARP IDs (only that column is read) are exactly the 48 authorized verification HARPs."""
+    iss = []
+    if not meta:
+        return iss
+    if meta.get("register_receipt_sha256") != sha(SFT_REGISTER_RECEIPT):
+        iss.append("verification run not tied to the frozen SFT register receipt")
+    main = vd / "MAIN.csv"
+    if not main.exists() or meta.get("products_sha256", {}).get("MAIN.csv") != sha(main):
+        iss.append("verification MAIN.csv missing or different from its META")
+        return iss
+    ids = set(pd.read_csv(main, usecols=["HARPNUM"]).HARPNUM.astype(int))
+    if ids != authorized_verification_harps():
+        iss.append("verification HARP IDs differ from the 48 authorized ones")
     return iss
 
 
@@ -116,15 +147,18 @@ def compute(ver, rng, models=BT.MODELS):
         lp, keep = BT.score(post, ver, num, which)
         g = groups_for(ver["harp"][keep])
         pairs = [(a, b) for a in models for b in models if a < b] if set(models) != set(BT.MODELS) else (("MS", "MP"), ("MS", "MR"), ("MR", "MP"))
-        res[which] = dict(n_scored=int(keep.sum()), undefined=int((~keep).sum()), score={m: float(v.sum()) for m, v in lp.items()},
+        x = {m: (ver[which][m] if which == "pos" else ver[which][m][:, None]) for m in models}
+        lost = {m: int((~np.isfinite(x[m]).all(axis=1)).sum()) for m in models}
+        res[which] = dict(n_scored=int(keep.sum()), undefined=int((~keep).sum()), lost_by_model=lost, score={m: float(v.sum()) for m, v in lp.items()},
                           verdicts=BT.verdicts(lp, g, rng, pairs=pairs), coverage=coverage(post, ver, num, which))
     return res
 
 
-def run(verify_dir, out, rng_seed):
+def run(verify_dir, out):
     iss = gate_issues(verify_dir)
     if iss:
         sys.exit("refused: " + "; ".join(iss))
+    rng_seed = int(json.loads(FREEZE.read_text())["seed"])                # the seed comes from the receipt only
     out = Path(out)
     out.mkdir(parents=True, exist_ok=False)
     ver = BT.load_pairs(verify_dir)
@@ -153,24 +187,42 @@ def selftest():
     with tempfile.TemporaryDirectory() as td:
         t = Path(td)
         (t / "T.md").write_text("x")
-        (t / "META.json").write_text(json.dumps(dict(set="verification", status="complete", pairs_done=48)))
+        auth = sorted(authorized_verification_harps())
+        pd.DataFrame(dict(HARPNUM=auth)).to_csv(t / "MAIN.csv", index=False)
+        meta_ok = dict(set="verification", status="complete", pairs_done=48, register_receipt_sha256=sha(SFT_REGISTER_RECEIPT),
+                       products_sha256={"MAIN.csv": sha(t / "MAIN.csv")})
+        (t / "META.json").write_text(json.dumps(meta_ok))
         fz = dict(sha256=sha(t / "T.md"), code_sha256={c: sha(ROOT / c) for c in CODE},
                   development_sha256={n: sha(BT.DEV / n) for n in ("MAIN.csv", "CONVERGENCE.csv")}, sample_meta_sha256=sha(SAMPLE / "META.json"),
                   seed=1, approval="x", freeze_commit="0" * 40)
         (t / "R.json").write_text(json.dumps(fz))
         g_ok = gate_issues(t, receipt=t / "R.json", text=t / "T.md", check_git=False)
+        pd.DataFrame(dict(HARPNUM=auth[:-1] + [999999])).to_csv(t / "MAIN.csv", index=False)
+        (t / "META.json").write_text(json.dumps(dict(meta_ok, products_sha256={"MAIN.csv": sha(t / "MAIN.csv")})))
+        g_ids = gate_issues(t, receipt=t / "R.json", text=t / "T.md", check_git=False)
+        (t / "META.json").write_text(json.dumps(dict(meta_ok, products_sha256={"MAIN.csv": "0" * 64})))
+        g_sha = gate_issues(t, receipt=t / "R.json", text=t / "T.md", check_git=False)
+        (t / "R.json").write_text(json.dumps(dict(fz, seed="1", development_sha256={"MAIN.csv": fz["development_sha256"]["MAIN.csv"]})))
+        g_seed = gate_issues(t, receipt=t / "R.json", text=t / "T.md", check_git=False)
+        (t / "R.json").write_text(json.dumps(fz))
+        pd.DataFrame(dict(HARPNUM=auth)).to_csv(t / "MAIN.csv", index=False)
+        (t / "META.json").write_text(json.dumps(meta_ok))
         (t / "SUMMARY.csv").write_text("x")
         g_sum = gate_issues(t, receipt=t / "R.json", text=t / "T.md", check_git=False)
-        (t / "META.json").write_text(json.dumps(dict(set="verification", status="partial", pairs_done=30)))
+        (t / "META.json").write_text(json.dumps(dict(meta_ok, status="partial", pairs_done=30)))
         g_part = gate_issues(t, receipt=t / "R.json", text=t / "T.md", check_git=False)
-    ok("gate: complete receipt and run pass; an existing SFT summary refuses; an incomplete run refuses",
-       g_ok == [] and any("summary" in i for i in g_sum) and any("not complete" in i for i in g_part), (g_ok, g_sum, g_part))
+    ok("gate: complete receipt and run pass; existing SFT summary, incomplete run, foreign HARP IDs, MAIN.csv SHA different from "
+       "its META, non-integer seed and missing development products all refuse",
+       g_ok == [] and any("summary" in i for i in g_sum) and any("not complete" in i for i in g_part)
+       and any("HARP IDs" in i for i in g_ids) and any("MAIN.csv" in i for i in g_sha)
+       and any("seed" in i for i in g_seed) and any("development products" in i for i in g_seed), (g_ok, g_ids, g_sha, g_seed))
     dev = BT.load_pairs()
     g = groups_for(dev["harp"])
     ok("components available for every development pair (bootstrap groups)", not pd.isna(g).any(), f"{len(np.unique(g))} components")
     r = compute(dev, np.random.default_rng(5))
-    ok("end to end on the development pairs as a stand-in (not a result): scores, verdicts and coverage finite",
-       all(np.isfinite(v) for v in r["pos"]["score"].values()) and set(r["pos"]["verdicts"]) == {"MS-MP", "MS-MR", "MR-MP"},
+    ok("end to end on the development pairs as a stand-in (not a result): scores, verdicts, coverage finite; lost pairs per model",
+       all(np.isfinite(v) for v in r["pos"]["score"].values()) and set(r["pos"]["verdicts"]) == {"MS-MP", "MS-MR", "MR-MP"}
+       and r["pos"]["lost_by_model"] == {"MP": 0, "MR": 0, "MS": 2},
        {k: v["verdict"] for k, v in r["pos"]["verdicts"].items()})
     sec = {"MP": BT.MODELS["MP"], **{t: t for t in BT.SECONDARY_TRANSPORTS}}
     r2 = compute(BT.load_pairs(models=sec), np.random.default_rng(5), models=sec)
@@ -186,10 +238,9 @@ if __name__ == "__main__":
     gr.add_argument("--run", action="store_true")
     ap.add_argument("--verify-dir")
     ap.add_argument("--out")
-    ap.add_argument("--seed", type=int)
     a = ap.parse_args()
     if a.selftest:
         sys.exit(0 if selftest() else 1)
-    if not (a.verify_dir and a.out and a.seed is not None):
-        sys.exit("--verify-dir, --out and --seed required")
-    run(a.verify_dir, a.out, a.seed)
+    if not (a.verify_dir and a.out):
+        sys.exit("--verify-dir and --out required")
+    run(a.verify_dir, a.out)
