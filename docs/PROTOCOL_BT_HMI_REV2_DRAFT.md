@@ -1,0 +1,92 @@
+# BT-HMI — confronto bayesiano del trasporto sulle coppie SFT: BOZZA rev. 2
+
+7 dicembre 2026, Claude (Codex senza token; rev. 1 di Codex del 25/11 in `docs/PROTOCOL_BT_HMI_DRAFT.md`, di cui questa
+chiude le decisioni del §7). **Non congelata.** Pilastro: sorgente BL e trasporto (filone 2, priorità dell'utente dal 7/12).
+
+**Vincolo di tempo:** va congelata **prima di aprire qualunque prodotto della verifica SFT** sulle 48 coppie (corsa dal 7/12
+sera, 4–5 notti). Così le stesse 48 coppie restano cieche anche per BT (rev. 1, §1).
+
+## 0. Domanda e limiti (invariati dalla rev. 1)
+
+Sulle coppie primario → controllo del pilota SFT (1–4,5 giorni, controllo al massimo di USFLUX), quale modello predice
+meglio la mappa osservata a t₁: persistenza (MP), sola rotazione differenziale (MR), trasporto superficiale (MS)?
+Valutazione predittiva condizionata a questa popolazione selezionata; non è una verifica del campo polare, della sorgente
+integrata o dell'assenza di emersione, e un vincitore è relativo ai candidati.
+
+## 1. Dati e separazione (decisione 1 della rev. 1)
+
+- **Sviluppo (24 coppie, già calcolate):** usate per calibrare il modello d'errore di BT (§4). Per BT si leggono anche i
+  residui dei modelli sullo sviluppo; per l'SFT descrittivo restano fuori dalla lettura finale come da schema A.4: il
+  registro SFT è già congelato (5967f98), quindi questi residui non possono più cambiare scelte SFT. Dichiarato.
+- **Verifica (48 coppie):** cieca per BT. Nessun prodotto della corsa di verifica (`reviews/SFT_VERIFY_RUN_20261207/`) si
+  apre e il riepilogo SFT della verifica non si esegue prima della ricevuta di BT. Il runner di BT verifica che la ricevuta
+  BT preceda (commit antenato) qualunque prodotto riassuntivo della verifica.
+- Campo principale: **mappa grezza** (come l'SFT); bilanciato e p1_source solo sensibilità.
+
+## 2. Candidati (decisione 5)
+
+MP, MR e **MS = trasporto di riferimento** (η = 466,8 km²/s, D_u = 0,025 km/s; Yeates 2020). Gli altri tre membri della
+griglia 2 × 2 si riportano a parte con lo stesso punteggio, **senza scegliere il migliore e senza miscele**. Parametri
+fisici mai riadattati; inizializzazione dalla mappa a t₀ per tutti.
+
+## 3. Osservabili (decisione 2)
+
+- **Primario — posizioni delle polarità:** vettore di 4 componenti, spostamento osservato meno previsto dei baricentri
+  positivo e negativo, in coordinate locali tangenti al baricentro iniziale della regione (est–ovest come differenza
+  circolare di longitudine × cos λ, nord–sud come differenza di latitudine), in gradi di arco. Non definito se una
+  polarità manca a t₁ nel modello o nell'osservazione: la coppia esce dal punteggio primario per **tutti** i candidati
+  (stesso insieme), con il conteggio delle perdite.
+- **Secondario — dipolo locale D_C** (scalare, in G), punteggio separato; atteso poco discriminante (protocollo SFT §6).
+- Diagnostici senza punteggio: flussi, tilt, separazione, L².
+- Nessun prodotto di likelihood indipendenti fra osservabili della stessa mappa.
+
+## 4. Modello d'errore (decisioni 3 e 4)
+
+Densità di lavoro, calibrata solo sullo sviluppo, per ogni candidato m e coppia i:
+
+  r_i = y_i(t₁) − T_m(y_i(t₀)) ~ t₄(0, s_m² (Δt_i / 1 g) I + Σ_num,i)
+
+- **s_m**: scala propria di ciascun candidato (gradi per √giorno per il primario, G per √giorno per D_C), con prior
+  semi-normale di scala 5° (primario) e 2 × la mediana di |D_C(t₀)| dello sviluppo (secondario); posteriore sulle 24
+  coppie di sviluppo calcolata su griglia. Riportata per ogni candidato: un modello non può «comprarsi» il punteggio
+  gonfiando la varianza senza che si veda.
+- **Crescita con il ritardo ∝ Δt** (varianza lineare nel tempo, come una diffusione): scelta dichiarata; sensibilità con
+  varianza costante e ∝ Δt².
+- **Σ_num,i**: errore di discretizzazione, diagonale, dalla prova di convergenza dello sviluppo (rapporto tecnico: le
+  grandezze geometriche non convergono a 10⁻³ in circa metà dei casi): quantile 0,9 di |res| delle componenti di posizione
+  sullo sviluppo, convertito in gradi; per D_C trascurabile (scarti ≤ 4·10⁻⁵).
+- t₄ per le code (residui con emersione e cancellazione non modellate); ν = 4 fisso.
+- C (ripetibilità a 1–2 ore) non entra nel punteggio: copertura del disco diversa (registro SFT, voce 17). Si riporta
+  come confronto descrittivo con la scala dell'errore iniziale.
+- La selezione del controllo al massimo di USFLUX condiziona i residui: densità di lavoro dichiarata, non likelihood
+  meccanistica.
+
+## 5. Punteggio e lettura (decisione 6)
+
+- Per candidato: S_m = Σ_i log p_m(r_i | sviluppo), densità predittiva integrata sulla posteriore di s_m, sulle coppie di
+  verifica con primario definito per tutti i candidati.
+- Differenze ΔS(MS − MP), ΔS(MS − MR), ΔS(MR − MP); incertezza con bootstrap per componenti del grafo di indipendenza
+  della verifica (famiglie e sovrapposizioni, come nel campione SFT), 2.000 repliche, seme da registrare.
+- **Verdetti (fissati ora):** «A preferito a B» se l'intervallo al 95 % di ΔS(A − B) esclude lo zero dal lato positivo;
+  «B preferito» se lo esclude dal lato negativo; altrimenti «non distinguibili». Nessun «vincitore» assoluto.
+- Adeguatezza assoluta per candidato: copertura degli intervalli predittivi al 50 % e al 90 %; PIT; residui contro Δt,
+  flusso, distanza dal meridiano e strato (dt × molteplicità).
+- Strati e trasporti secondari: descrittivi.
+
+## 6. Prove prima del congelamento (sintetiche)
+
+Su coppie sintetiche costruite dalle mappe di sviluppo: (a) verità MS + rumore → MS preferito con la frequenza attesa; (b)
+verità MP o MR → il candidato vero non perde; (c) emersione non modellata aggiunta → nessuna preferenza spuria
+sistematica; (d) polarità che scompare → esclusione coerente per tutti; (e) residui a code pesanti; (f) identità a Δt = 0.
+Riportare potenza e falsi verdetti; nessuna vittoria obbligatoria di MS.
+
+## 7. Cancelli
+
+Codice BT e selftest approvati; ricevuta BT (SHA del testo, del codice, dei prodotti di sviluppo e del META del campione)
+congelata prima di aprire la verifica; output conservati prima della lettura; riconteggio indipendente; un solo calcolo
+sulla verifica.
+
+## 8. Non cecità dichiarata
+
+Noti: P1/P1d, pilota mappa–bipolo, controllo C, rapporto tecnico dello sviluppo (soli controlli d'implementazione) e, per
+BT, i residui dei modelli sulle 24 coppie di sviluppo. Non noti: qualunque misura delle 48 coppie di verifica.
