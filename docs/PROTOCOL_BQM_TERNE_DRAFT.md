@@ -16,7 +16,7 @@ Le 19 terne di Codex (`reviews/CODEX_TMP_20261207_bqm_matching/TERNE_DA_ACQUISIR
 esposizioni entro un'ora (MDI–HMI ≤ 3,5 min, MWO–HMI 5–44 min), qualità HMI 0. **Campione principale: le 13 terne il cui
 arco MDI–HMI è certificato nell'inventario** (`mdi_hmi_second_sample_select.real_arcs`, categoria certified_both: stessa
 geometria, μ e impronta dei due campioni precedenti): NOAA 11066, 11067, 11068, 11072, 11073, 11075, 11076, 11092, 11095,
-11098, 11102, 11109, 11111 (strati: 10 centrali, 1 laterale; 6 Nord, 7 Sud). Le altre 6 (11083, 11084, 11089, 11097,
+11098, 11102, 11109, 11111 (strati: 12 centrali, 1 laterale; 7 Nord, 6 Sud). Le altre 6 (11083, 11084, 11089, 11097,
 11101, 11106) non hanno un arco certificato e restano fuori, con il motivo da registrare. NOAA 11068 è già misurata. Tutte fra maggio e ottobre 2010: l'unica
 finestra di sovrapposizione dei tre strumenti, all'inizio del ciclo 24 e vicino al minimo. Il ponte vale per regioni
 poco intense di quel periodo: va dichiarato in ogni uso.
@@ -38,7 +38,7 @@ poco intense di quel periodo: va dichiarato in ogni uso.
   standard, mediana |d_ax|, per coppia di strumenti; per emisfero se almeno 5 terne per emisfero.
 - **Sensibilità dichiarata ora:** solo le terne con polarità MWO bilanciate (rapporto dei flussi fra 0,5 e 2). NOAA 11068
   ne resterebbe fuori: il criterio è stato pensato dopo averla vista ed è quindi solo una sensibilità.
-- Nessuna correzione di scala o di offset si stima con 19 terne; i numeri servono a progettare il ponte di BQ-M (quanto
+- Nessuna correzione di scala o di offset si stima con 13 terne; i numeri servono a progettare il ponte di BQ-M (quanto
   rumore porta MWO, se c'è uno spostamento sistematico).
 
 ## 5. Acquisizione
