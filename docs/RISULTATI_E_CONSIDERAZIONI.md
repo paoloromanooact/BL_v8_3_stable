@@ -179,7 +179,8 @@ Tutti i numeri qui sotto sono stati verificati sui file delle corse; le letture 
   **+1,78° [−1,27; +4,61]** (97,5 %), non distinguibile da zero; T2 uguale (+1,75°). Sensibilità bassa: cali di 0,66° e
   1,32° rilevati nel 2,2 % e nell'8,6 % delle simulazioni contro l'1,1 % sotto il nullo. Concordanza L2 (M0, 4 catene,
   convergenza raggiunta): **+0,32° [−1,66; +2,62]**, P(Δ<0) = 0,37: stesso segno, intervallo più stretto, stima più
-  piccola (le code pesanti pesano meno le regioni anomale). MQ: [in corso]. Lettura:
+  piccola (le code pesanti pesano meno le regioni anomale). MQ: +0,50° [−1,48; +2,79], P(Δ<0) = 0,29, attività β = −2,25
+  [−6,6; +2,1]. Tutte le varianti concordano. Lettura:
   `reviews/JOY_24_25_OBSERVED_20261207/LETTURA_CONCORDATA.md`.
 - **3e, tilt dopo meno prima del massimo a parità di flusso (emendamento E1 congelato, fit unico):** sulle 65 HARP
   appaiabili **−5,32° [−11,91; +1,27]**, contiene lo zero (copertura calibrata 93,8 %, esclusione dello zero sotto il nullo

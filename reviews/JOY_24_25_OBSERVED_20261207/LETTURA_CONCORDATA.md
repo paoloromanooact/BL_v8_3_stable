@@ -20,5 +20,16 @@ controlli più stretti (manifest del nullo confrontato per intero; serie di robu
 tilt era già stato letto. Il fit non è stato fermato né ripetuto. I due controlli sono stati fatti subito dopo, sugli
 stessi file, e passano: `GATE_RECHECK_AFTER_CODEX.json`. Codex: «terrei il fit già eseguito».
 
-**Concordanza del §3 (L2 a 4 catene, MQ):** non ancora eseguita; da pianificare a parte con job autorizzati, senza
-ritardare il 3e.
+**Concordanza del §3 (eseguita il 7/12, `scripts/joy_24_25_concordance.py`, L2 a residui t4, 4 catene × 500 estrazioni,
+convergenza raggiunta in entrambi i modelli; cartelle `reviews/JOY_24_25_CONCORDANCE_20261207_M0` e `_MQ`):**
+
+| Fit | Δ a 16° | intervallo centrale al 97,5 % | P(Δ < 0) |
+|---|---|---|---|
+| Principale (L1, bootstrap-t) | +1,78° | [−1,27°; +4,61°] | — |
+| L2, M0 | +0,32° | [−1,66°; +2,62°] | 0,37 |
+| L2, MQ (con l'attività) | +0,50° | [−1,48°; +2,79°] | 0,29 |
+
+I tre fit concordano: stesso segno, intervalli che contengono lo zero. Con le code pesanti (L2) la stima è più piccola e
+l'intervallo più stretto: il +1,78° del fit principale dipende in parte da regioni con tilt anomali, che L2 pesa meno. In
+MQ il coefficiente dell'attività è β = −2,25 [−6,6; +2,1] (P(β<0) = 0,88): non distinguibile da zero, coerente con BQ-HMI.
+Il risultato Joy 24–25 resta «non distinguibile da zero» in tutte le varianti.
