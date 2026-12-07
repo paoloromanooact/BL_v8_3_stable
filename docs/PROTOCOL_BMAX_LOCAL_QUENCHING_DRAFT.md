@@ -54,7 +54,18 @@ Incertezza Monte Carlo sulle proporzioni: circa ±2 punti.
 Nodo 2,5 kG; massimo radiale grezzo (scansione di Codex) a 2,5 kG; 99,9° percentile al nodo equivalente (1,995 kG);
 covariata |LON| e log del numero di pixel ammissibili; supporto senza taglio di flusso (tutto il campione S).
 
-## 7. Da fare prima del fit
+## 7. Convergenza, partenze e sensibilità (Codex, 7/12)
 
-Seme e fit osservato in uno script con cancelli (ricevuta, chiavi del campione, impronte del campo); revisione (Codex al
+- **Partenze:** il fit principale usa esattamente le partenze della calibrazione (parametri del fit L1 D3 osservato di BQ-D,
+  ristretti ai limiti; base0 e base da quel punto, alt anche dall'ottimo di base): così i tassi calibrati valgono per la
+  stessa procedura. La ricerca a 20 partenze si riporta solo come diagnostico e non cambia il verdetto.
+- **Mancata convergenza:** nella calibrazione 6 repliche su 3.000 hanno almeno un fit con L-BFGS-B non riuscito e sono
+  state contate come valide; il fit osservato segue la stessa regola: il verdetto si calcola comunque e si riporta con il
+  flag `converged = False` accanto, insieme al diagnostico a 20 partenze. Nessun nuovo fit, nessuna sostituzione.
+- **Sensibilità (§6):** tutte descrittive, riportate senza verdetto e senza scegliere quella preferita.
+
+## 8. Da fare prima del fit
+
+Script con cancelli: `scripts/bmax_local_fit.py` (ricevuta con impronte del testo, del codice, degli ingressi effettivi —
+file della partenza, tabelle del campo, riepilogo della calibrazione —, chiavi del campione, commit completo, albero pulito); revisione (Codex al
 rientro o autorevisione di Claude); via di Gianluca; un solo fit.

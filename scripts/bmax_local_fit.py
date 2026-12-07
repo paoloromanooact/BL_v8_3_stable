@@ -2,7 +2,8 @@
 
 Reuses UNCHANGED the calibrated pieces of scripts/bmax_a4_calibration.py (support rule, profile L1 fit with BQ covariance,
 GLS coefficients). Gates before the observed tilt is read: freeze receipt docs/PROTOCOL_BMAX_LOCAL_QUENCHING_FREEZE.json
-(sha256 of the text, code_sha256, field_sha256 of the field tables, sample keys of the design frame, approval,
+(sha256 of the text, code_sha256, inputs_sha256 of the effective inputs — start file, field tables, calibration summary —,
+sample keys of the design frame, approval,
 freeze_commit full SHA ancestor of HEAD holding the text); tracked tree clean.
 
 Main (protocol §4): start of the calibration (observed D3 parameters), so that the calibrated error rates apply; a 20-start
@@ -41,6 +42,8 @@ THIS = "scripts/bmax_local_fit.py"
 TEXT = ROOT / "docs/PROTOCOL_BMAX_LOCAL_QUENCHING.md"
 FREEZE = ROOT / "docs/PROTOCOL_BMAX_LOCAL_QUENCHING_FREEZE.json"
 RAW = ROOT / "reviews/CODEX_TMP_20261207_bmax_a1_a3/DISEGNO_CAMPO.csv"
+CAL_V2 = ROOT / "reviews/BMAX_A4_CALIBRATION_20261207_node20_v2/SUMMARY.json"
+INPUTS = (A.TRUTH, A.FIELD, RAW, CAL_V2)                     # truth file (start), field tables, calibration summary
 CODE = (THIS, "scripts/bmax_a4_calibration.py", "scripts/bq_d_l1.py", "scripts/bq_bic_l1.py", "python/sharpbl/bq_core.py",
         "python/sharpbl/bq_design.py")
 FIELDS = {"jha": (A.FIELD, "Bmax_jha_mdi_scale_G"), "raw": (RAW, "Bmax_G"), "p999": (RAW, "Bp999_G")}
@@ -59,7 +62,7 @@ def gate_issues(receipt=FREEZE, text=TEXT, check_git=True):
     if not (Path(receipt).exists() and Path(text).exists()):
         return ["protocol not frozen (text or receipt missing)"]
     fz = json.loads(Path(receipt).read_text())
-    need = ("sha256", "code_sha256", "field_sha256", "sample_keys_sha256", "approval", "freeze_commit")
+    need = ("sha256", "code_sha256", "inputs_sha256", "sample_keys_sha256", "approval", "freeze_commit")
     iss = [f"receipt field missing: {k}" for k in need if k not in fz]
     if iss:
         return iss
@@ -67,8 +70,9 @@ def gate_issues(receipt=FREEZE, text=TEXT, check_git=True):
         iss.append("protocol text differs from the receipt")
     if set(fz["code_sha256"]) != set(CODE) or any(sha(ROOT / c) != h for c, h in fz["code_sha256"].items()):
         iss.append("code differs from the receipt")
-    if any(sha(ROOT / p) != h for p, h in fz["field_sha256"].items()) or set(fz["field_sha256"]) != {str(A.FIELD.relative_to(ROOT)), str(RAW.relative_to(ROOT))}:
-        iss.append("field tables differ from the receipt")
+    want = {str(p.relative_to(ROOT)) for p in INPUTS}
+    if set(fz["inputs_sha256"]) != want or any(sha(ROOT / p) != h for p, h in fz["inputs_sha256"].items()):
+        iss.append("effective inputs (start file, field tables, calibration summary) differ from the receipt")
     if fz["sample_keys_sha256"] != W.keys_sha256(W.design_frame()):
         iss.append("design sample differs from the receipt")
     if not (isinstance(fz["approval"], str) and fz["approval"].strip()):
@@ -132,8 +136,10 @@ def calibrated_starts():
 
 def analyse(g, y, multistart=False):
     starts = Q.starts_for(False) if multistart else calibrated_starts()
+    # exactly the starts of the calibration (bmax_a4_calibration.one): base0 and base from the same starts, alt also from
+    # the base optimum (Codex, 7/12: no extra start for base, which could change the verdict)
     f0 = A.profile_fit(g["base0"], y, starts)
-    fb = A.profile_fit(g["base"], y, [f0["x"]] + starts) if f0 else None
+    fb = A.profile_fit(g["base"], y, starts)
     fa = A.profile_fit(g["alt"], y, [fb["x"]] + starts) if fb else None
     if not (f0 and fb and fa):
         return dict(status="non_valido")

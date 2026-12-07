@@ -1,0 +1,1826 @@
+Reading additional input from stdin...
+WARNING: This thread is configured to ask a human for approval. `codex exec` runs non-interactively and immediately rejects approval requests it receives.
+- To review requests yourself, run this turn from the TUI.
+- To change the thread's saved reviewer, pass `--config 'approvals_reviewer="auto_review"'` to `codex exec resume`.
+- To disable approval prompts for this and future turns, pass `--config 'approval_policy="never"'` to `codex exec resume`.
+OpenAI Codex v0.174.0
+--------
+workdir: /home/gianluca/BL_v8_3_stable
+model: gpt-6.2-sol
+provider: openai
+approval: on-request
+sandbox: read-only
+reasoning effort: medium
+reasoning summaries: none
+session id: 01a250e8-232c-70c3-8313-87e7683a3064
+--------
+user
+Sei Codex. Regola permanente: NON eseguire comandi Git né strumenti Git, nemmeno in sola lettura. Sola lettura sui file.
+Niente calcoli pesanti; non leggere tilt osservati. Repository /home/gianluca/BL_v8_3_stable. Italiano, breve (al massimo
+10 righe), punti numerati con file:riga.
+Revisione prima del congelamento del test sul campo locale:
+- bozza docs/PROTOCOL_BMAX_LOCAL_QUENCHING_DRAFT.md (proxy radiale ispirata a Jha, supporto a 2 kG, 1.603 regioni; test
+  principale R3 lineare, R4 congiunto, R1 descrittivo; calibrazione A4 v2: nullo 3,8 %, Jha 61,8 %, metà 20,8 %);
+- script scripts/bmax_local_fit.py: cancelli (ricevuta, impronte di codice, tabelle del campo, chiavi del campione, freeze
+  completo, albero pulito); fit principale con la stessa partenza della calibrazione (parametri D3 osservati), così valgono
+  i tassi calibrati; ricerca a 20 partenze solo come diagnostico; sei sensibilità del §6. Selftest 10/10: riproduce
+  esattamente la replica di calibrazione AJ/0 (LR 11,282; con 20 partenze 11,445).
+Domande: (1) codice e bozza coerenti (sì/no, se no la riga)? (2) va bene usare la partenza calibrata per il principale e le 20
+partenze come diagnostico? (3) via tecnico al testo definitivo e al congelamento?
+codex
+Leggo i documenti di progetto, la bozza e lo script. Verifico dai file la coerenza dei cancelli e dei fit con la calibrazione.
+exec
+/bin/bash -lc "wc -l docs/BL_WORK_PLAN.md docs/HANDOFF.md README.md docs/PROJECT_STATUS.md docs/PROTOCOL_BMAX_LOCAL_QUENCHING_DRAFT.md scripts/bmax_local_fit.py; sed -n '1,115p' docs/BL_WORK_PLAN.md; sed -n '1,105p' docs/HANDOFF.md; sed -n '1,85p' README.md; sed -n '1,100p' docs/PROJECT_STATUS.md" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+   586 docs/BL_WORK_PLAN.md
+  2120 docs/HANDOFF.md
+   365 README.md
+   131 docs/PROJECT_STATUS.md
+    60 docs/PROTOCOL_BMAX_LOCAL_QUENCHING_DRAFT.md
+   225 scripts/bmax_local_fit.py
+  3487 total
+# Piano comune Codex–Claude — sorgente BL e quenching
+
+## Punti fissi del lavoro — decisione corrente dell'utente
+
+**Due pilastri, fase attuale solo HMI.** Questo riquadro prevale sugli ordini storici conservati sotto.
+
+1. **Sorgente BL regione per regione:** P1 e il prodotto osservativo gia costruito. La sua verifica e ancora
+   un obiettivo: mappa–bipolo dentro lo stesso SFT; confronto con osservazioni successive e ripetibilita C;
+   quindi BT, confronto bayesiano dei trasporti con un modello d'errore esplicito. Non presentare i piloti
+   pianificati o i test sintetici come validazione gia ottenuta contro il Sole. Il rapporto con i precedenti
+   bibliografici va dichiarato come replica/estensione, con le differenze di metodo documentate.
+2. **Quenching del tilt:** BQ-HMI confronta la dipendenza dall'attivita; BQ-D studia termini e forme predefiniti
+   (lineare, saturante o altre motivate prima dei nuovi fit), senza trasformare un'associazione in una causa.
+
+**BQ-M e rinviato:** HMI+MWO/eventuale MDI e ponte DPD appartengono alla fase multi-strumento futura, non
+alla fase solo HMI. Gli esiti HMI/MWO/MDI precedenti restano conservati e non vengono riabilitati dal piano.
+L'eventuale sintesi futura sorgente→campo polare (voce P gia pianificata sotto) appartiene al pilastro BL;
+non e un terzo obiettivo operativo ne una ricostruzione del campo polare gia validata.
+
+**Assegnazioni:** Claude implementa e completa i test in corso; Codex rivede metodi/codice e prepara controlli
+indipendenti, senza duplicare il lavoro. BQ-HMI prioritario; C e chiusura SFT procedono in parallelo come
+prerequisiti di BT. BQ-D richiede una specifica propria, non parte con una ricerca libera di modelli.
+Nests sospesi finche l'utente non li riattiva; SINDy e S42 completamente separati.
+Ogni nuovo compito dichiara il pilastro servito, il contributo aggiunto e lo stato (proposta, sintetici,
+misura osservata, verifica). Questo piano non congela protocolli o autorizza nuove corse/acquisizioni.
+
+### Risultati sui dati e confronto con la letteratura — 2 dicembre
+
+- Dare priorità a risultati quantitativi sui dati HMI che rispondano alle domande del piano. Usare le regole già
+  congelate e fare i controlli che servono al risultato. Nei resoconti separare misure osservate, esiti sintetici
+  e lavoro preparatorio. Indicare per ogni misura il campione, l'effetto con l'incertezza e il prossimo esito atteso.
+- Per i confronti fra modelli, quando applicabile, riportare log-verosimiglianza massimizzata, numero di parametri
+  e differenza di BIC sugli stessi dati, con la penalità e le ipotesi dichiarate. Quando le condizioni del BIC
+  formale mancano, dichiarare la sensibilità euristica della penalizzazione. Per verificare la tenuta del
+  risultato affiancare diagnostica e, secondo la domanda, controlli sintetici mirati e previsione fuori campione.
+- Usare gli articoli primari già letti e verificare le definizioni negli articoli completi quando serve. Per ogni
+  confronto chiarire che cosa coincide con il lavoro precedente, quali dati e metodi differiscono e quale
+  miglioramento o nuovo risultato l'analisi può effettivamente fornire.
+
+### Priorità operativa BQ-HMI del 30 novembre
+
+1. Allineare la bozza BQ-HMI e congelare le regole prima di leggere i tilt osservati.
+2. Dopo la ricevuta, eseguire prima il confronto L1 M0/MQ sullo stesso campione, con verifiche
+   dell'ottimo e penalità prefissate, poi il fit bayesiano L2 sull'intero campione con diagnostica e
+   controllo predittivo P2. La prima stima di β è condizionata al modello senza Joy variabile.
+3. P1, identificabilità e validazione incrociata sono verifiche successive. Il confronto a 500
+   particelle serve alla validazione predittiva. Usare le finestre notturne per le campagne lunghe,
+   coordinandole con la corsa SFT sulle coppie di sviluppo.
+4. **Esito (30 novembre, sera):** quenching con l'attività emisferica non rilevato su HMI (L1 favorisce M0; L2
+   β = −2,44 [−5,88; +1,06]; P2 «modello non adeguato»). Nota: `docs/BQ_HMI_FIRST_RESULT_20261130.md`.
+5. **Aggiunte di Claude, concordate:** studio di potenza L1 sul disegno HMI (`docs/BQ_POWER_L1_SPEC_20261130.md`,
+   notte del 30 novembre dopo la coda BQ); in BQ-D il candidato D6, pavimento della dispersione del tilt in funzione
+   del flusso, nato dalla diagnosi dei residui HMI; BQ-D in due fasi (rilevazione, poi forma solo se rilevata).
+   Prossimo risultato sul quenching: BQ-D fase 1 su HMI, al via dell'utente.
+6. **Stato del vecchio S-ID (2 dicembre, ore 10:54):** i 13 processi del pilota del 27 novembre,
+   precedentemente sospesi, non risultano più presenti. Non è accertato come né quando siano terminati.
+   Le tre catene già salvate sono presenti e leggibili in `reviews/BQ_SIZING_PILOT_20261127/CHAINS/`.
+
+### Finestra di calcolo condivisa da Codex e Claude
+
+**Decisione dell'utente del 30 novembre 2026.** Eseguire le campagne di controllo e le simulazioni lunghe BL–HMI nella finestra **18:00–09:00, ora locale Europe/Rome**. La verifica BQ a 500 particelle rientra in questa regola. Tra le 09:00 e le 18:00 dare priorità ad analisi, preparazione e prove brevi utili già previste nella tabella di marcia.
+
+**Precisazione del 2 dicembre.** La finestra 18:00–09:00 resta la regola generale. Si può anticipare una corsa
+quando la macchina è libera, i lavori diurni prioritari sono coperti e l'anticipo non rallenta un'altra corsa
+o il lancio già assegnato alla sera. Salvare ogni unità completata e usare la stessa configurazione e cartella
+alla ripresa. Per ogni anticipo fissare la fine in tempo per la coda successiva.
+
+Se una campagna richiede più di una notte, salvare i risultati delle corse concluse e proseguire dalle 18:00 nella finestra successiva. Per le singole corse interrotte usare la ripresa prevista dal driver oppure rilanciarle con la stessa configurazione. Impostare la scadenza alle 09:00 e usare i costi misurati per decidere quali corse avviare nella finestra residua.
+
+La verifica BQ a 500 particelle del 30 novembre, partita alle 15:11, è stata sospesa alle 16:10 su indicazione dell'utente, con ripresa programmata alle 18:00. Escludere la sospensione dalle misure di costo.
+
+## Quadro esteso precedente e cronologia (subordinato ai punti fissi sopra)
+
+**Domanda complessiva:** la sorgente Babcock–Leighton misurata nelle regioni attive, con il suo quenching, costruisce il
+campo polare osservato, ed entro quale errore?
+
+1. **Sorgente BL**, misurata regione per regione (P1) e verificata:
+   - nel modello di trasporto: pilota mappa–bipolo, replica ed estensione di Yeates 2020 e Wang, Jiang & Wang 2021;
+   - contro il Sole osservato: pilota dell'evoluzione e ripetibilità C;
+   - in forma bayesiana con un modello d'errore: BT.
+2. **Quenching del tilt:**
+   - BQ: c'è dipendenza dall'attività?
+   - BQ-D: da quali termini dipende e con quale forma (lineare, saturante, altre fissate prima).
+3. **Sintesi P**, centrale: il bilancio sorgente → campo polare.
+
+**FASE ATTUALE: SOLO HMI** (decisione dell'utente del 25 novembre). Ordine:
+1. BQ-HMI;
+2. BQ-D su HMI;
+3. piloti SFT e ripetibilità C, prerequisiti di BT;
+4. BT;
+5. P su HMI (cicli 24–25).
+
+BQ-M (MWO, MDI, DPD) e il prolungamento di P su più cicli sono RINVIATI a dopo la fase HMI. I nests restano sospesi
+in fondo. Le sezioni qui sotto conservano la storia delle decisioni: dove contraddicono questo riquadro, vale il
+riquadro.
+
+
+**Priorita permanenti concordate dall'utente il 25 novembre 2026:**
+1. **Confrontare mappa magnetica HMI e bipolo del proxy, facendoli evolvere nello stesso modello SFT.**
+2. **Confrontare l'evoluzione simulata con osservazioni successive, separate dai dati usati per scegliere i parametri.**
+
+Questi sono esattamente i punti 1 e 2 indicati dall'utente. Tenerli in primo
+piano in HANDOFF e nelle riprese di entrambe le sessioni. Ogni nuova attivita
+deve dichiarare a quale obiettivo serve e che cosa aggiunge. Questo e un
+piano di lavoro, **non un protocollo congelato**; non autorizza nuovi download
+ne anticipa scelte scientifiche ancora da fissare.
+
+**Voci aggiunte dall'utente il 25 novembre 2026:** ranking bayesiano del
+quenching su HMI (BQ) e del trasporto superficiale su HMI (BT). Sono due
+confronti distinti, da specificare e congelare; non sono ancora eseguiti.
+La preparazione metodologica puo procedere in parallelo, senza ritardare le
+priorita 1 e 2. Il ranking BT usa la verifica osservativa del punto 2 e
+richiede scelte congelate prima di accedere ai suoi esiti di verifica.
+
+**Ulteriore voce approvata dall'utente:** active-region nests su HMI (N),
+# Cold restart — SHARP BL
+
+## Regola operativa condivisa — CPU e banda di memoria
+
+**Finestra condivisa da Codex e Claude.** Di norma le campagne di controllo e le corse lunghe si eseguono dalle **18:00 alle 09:00** (ora locale Europe/Rome). Prima delle 18:00 hanno priorità analisi, preparazione e prove brevi già in tabella di marcia. Gli anticipi sono ammessi quando la macchina è libera e c’è margine per i lavori diurni e la coda serale. Il lavoro residuo riprende dai prodotti salvati nella finestra successiva. [Regola operativa nel piano comune](BL_WORK_PLAN.md#finestra-di-calcolo-condivisa-da-codex-e-claude)
+
+Dal 27 novembre 2026, Codex e Claude scelgono il parallelismo in base al
+lavoro completato per ora, misurato separatamente per ogni tipo di calcolo.
+Usare un thread numerico per processo: `OMP_NUM_THREADS=1`,
+`OPENBLAS_NUM_THREADS=1` e `MKL_NUM_THREADS=1`. Evitare che carichi pesanti
+si contendano la banda di memoria.
+
+- **SMC BQ L2/L3:** una corsa alla volta. Per la coda del weekend usare
+  `--procs 1` e per il preventivo usare i tempi in isolamento.
+- **Campionatore slice S-ID:** 12 processi a un thread, in isolamento, sulla
+  macchina provata. Se cambia il carico o la macchina, rimisurare la resa
+  prima di cambiare il numero di processi.
+
+## Ripresa operativa — 30 novembre 2026
+
+- **BQ-HMI:** il pilota del weekend si è fermato a 200 estrazioni di ψ per ESS dei pesi insufficiente in L2 e L3. La diagnostica L2 ha superato il gate per entrambi i modelli a 320 e 400. [Esiti, tempi e implicazioni](BQ_WEEKEND_PILOT_REPORT_20261130.md)
+- **Blocchi L2:** alle 09:41 il blocco 5 era in corso e due corse su quattro avevano superato i controlli. Il blocco 6 parte solo se passano tutte e quattro. Misurare il costo di ciascun blocco sulle corse effettive a chiusura.
+- **A macchina libera:** prova rapida, confronto 500/1.000 particelle, poi riscaldamento S-ID in una prova separata. I 13 processi del vecchio S-ID restano sospesi e le tre catene salvate si conservano. [Stato, ordine e semi delle prove](CODEX_NEXT_SESSION_20261130.md) · [Registro dei semi](SEED_REGISTRY.md)
+- **SFT osservativo:** da concordare la verifica delle quattro celle con i `T_OBS` degli header secondo la bozza, usando i soli metadati locali. [Perimetro della verifica](CODEX_NEXT_SESSION_20261130.md#sft-osservativo--verifica-di-copertura-da-concordare)
+
+## BQ-HMI — errore Monte Carlo del bridge
+
+Il bridge conserva i confini delle catene nella stima dell'ESS e della varianza
+della media posteriore. Il selftest sintetico verifica l'invarianza a una
+permutazione delle catene. Rimane da integrare il MCSE appaiato della differenza
+bridge–Savage–Dickey e da valutare l'adattamento della proposta.
+
+## BT: prima bozza di specifica, sola documentazione
+
+[BT-HMI rev.1](PROTOCOL_BT_HMI_DRAFT.md): persistenza, rotazione e SFT; dipolo/posizioni come osservabili da finalizzare, errore delle due mappe e discrepanza separati, selezione del controllo al massimo USFLUX e non cecita esplicite. Se la verifica del pilota viene gia letta, non puo diventare nuovamente cieca per BT. Sei scelte ancora aperte; nessun congelamento, codice o fit. Codex ha preparato il testo senza calcoli; Claude resta sui test BQ/A1/C. Riepilogo della prossima sessione aggiornato.
+
+
+## Ripresa della prossima sessione
+
+Per lo stato corrente leggere la [ripresa del 30 novembre](CODEX_NEXT_SESSION_20261130.md).
+Il [riepilogo operativo del 25 novembre](CODEX_NEXT_SESSION_20261125.md) documenta lo stato precedente: contiene obiettivi fissi, stato delle prove da confermare, rilievi C, decisioni BQ e sequenza da seguire. La bozza BT rev.1 e ora disponibile, non congelata: vedi PROTOCOL_BT_HMI_DRAFT.md. Verificare Git e la consegna finale di Claude prima di dichiarare approvati test o corse.
+
+
+## C: revisione preliminare del runner di lavoro (Codex)
+
+- [Rilievi e regressioni richieste](C_REPEATABILITY_PRELIMINARY_CODE_REVIEW_20261125.md), versioni identificate da SHA: copertura finita/geometrica, bilanciamento su C_fin, leading al taglio e con polarita mancanti, bootstrap con meno di 10 componenti valutabili, C_rot e validita dello stencil.
+- Lettura statica, nessun rilancio del selftest lungo e nessun pixel osservato; file di Claude non modificati. Non e l'approvazione del runner definitivo.
+- **Riconteggio C ancora da scrivere**, come precisato dall'utente. Prima della misura: correzioni, runner operativo, riconteggio indipendente e revisione/freeze. 82 coppie restano disponibilita metadata, non stima di sigma.
+- Claude completa A1/BQ in corso e poi integra i rilievi; Codex rivede il pacchetto committato. Nessun carico pesante aggiunto, nests fermi.
+
+
+## Punti fissi del lavoro — decisione corrente dell'utente
+
+**Due pilastri, fase attuale solo HMI.** Questo riquadro prevale sugli ordini storici conservati sotto.
+
+1. **Sorgente BL regione per regione:** P1 e il prodotto osservativo gia costruito. La sua verifica e ancora
+   un obiettivo: mappa–bipolo dentro lo stesso SFT; confronto con osservazioni successive e ripetibilita C;
+   quindi BT, confronto bayesiano dei trasporti con un modello d'errore esplicito. Non presentare i piloti
+   pianificati o i test sintetici come validazione gia ottenuta contro il Sole. Il rapporto con i precedenti
+   bibliografici va dichiarato come replica/estensione, con le differenze di metodo documentate.
+2. **Quenching del tilt:** BQ-HMI confronta la dipendenza dall'attivita; BQ-D studia termini e forme predefiniti
+   (lineare, saturante o altre motivate prima dei nuovi fit), senza trasformare un'associazione in una causa.
+
+**BQ-M e rinviato:** HMI+MWO/eventuale MDI e ponte DPD appartengono alla fase multi-strumento futura, non
+alla fase solo HMI. Gli esiti HMI/MWO/MDI precedenti restano conservati e non vengono riabilitati dal piano.
+L'eventuale sintesi futura sorgente→campo polare (voce P gia pianificata sotto) appartiene al pilastro BL;
+non e un terzo obiettivo operativo ne una ricostruzione del campo polare gia validata.
+
+**Assegnazioni:** Claude implementa e completa i test in corso; Codex rivede metodi/codice e prepara controlli
+indipendenti, senza duplicare il lavoro. BQ-HMI prioritario; C e chiusura SFT procedono in parallelo come
+prerequisiti di BT. BQ-D richiede una specifica propria, non parte con una ricerca libera di modelli.
+Nests sospesi finche l'utente non li riattiva; SINDy e S42 completamente separati.
+Ogni nuovo compito dichiara il pilastro servito, il contributo aggiunto e lo stato (proposta, sintetici,
+misura osservata, verifica). Questo piano non congela protocolli o autorizza nuove corse/acquisizioni.
+
+
+## C: fattibilita del disegno da metadati, senza pixel (Codex)
+
+- [Audit preliminare](C_REPEATABILITY_METADATA_CLOSURE_20261125.md): grafo di 1316 nodi (1020 bacino +296 coppie), 98 archi; 82 coppie in 80 HARP/79 componenti superano i soli filtri metadata proposti. Le precedenti 86 perdono quattro coppie per |LON_FWT|>60, non per tilt/flusso osservato.
+- USFLUX t0 disponibile per tutte le 82; terzili provvisori 28/26/28, lag 39/43. OBS_VR manca su tutte; nessuna ricostruzione orbitale. Concentrazione negli anni iniziali HMI da dichiarare.
+- `sft_c_metadata_closure.py`: selftest 10/10, hash delle keyword e fonti, nessun FITS aperto. `sft_c_metadata_graph_check.py`: 8/8, ricostruzione archi/partizione e BFS proprie; verifica delle tabelle, non misura indipendente di WCS/pixel.
+- Prodotti in `reviews/C_REPEATABILITY_METADATA_CLOSURE_20261125/`. 82 e disponibilita, non selezione congelata: C_fin/C_rot e finitezza possono ridurla. Quantili lineari e sorgente USFLUX da rendere espliciti nel freeze; semi completi e codice di misura ancora da chiudere. Nessuna sigma osservativa stimata.
+- BQ prioritario, C in parallelo, A1 affidato a Claude. Nests fermi; nessun risultato SINDy coinvolto.
+
+
+## BQ rev.4, C rev.3 e riferimento matematico (Codex)
+
+- [Risposta a Claude e prove](BQ_REV4_C_REPLY_AND_ORACLE_20261125.md): accolti 5aabb2d e 527b63e con precisazioni. BQ rev.4: scale v 5/20, L3 ripiegata predefinita con rami discreti/alias/coda da verificare, singleton integrati con modello corretto, slice da implementare e provare. Nessun fit.
+- C rev.3: rischio di sottostima a giorni, fattori 0,5/1/2/4 non garantiti, due lag e secondo momento, rotazione secondaria su supporto comune, terzili USFLUX di metadati con mancanti espliciti, confronto di rappresentativita. Disponibilita e semi da chiudere prima del congelamento; nessun pixel o sigma misurata.
+- `scripts/bq_gaussian_math_oracle.py`: 14/14 identita/controesempi sintetici deterministici, input e codice produttivi non importati. Covarianze, singleton, Woodbury/denso, Savage-Dickey, predizione a blocchi, densita ripiegata e rischio breve/giorni. Non e validazione MCMC.
+- Conteggi/benchmark di Claude accolti come preparatori, non risultati posteriori; blocco 8 estrapola in attivita e il costo totale BQ non e stimato dal solo caso base.
+- Claude rivede entrambe le bozze; A1 e i suoi script non modificati da questa consegna. C in parallelo, BQ-M dopo BQ; nests sospesi.
+
+
+## Revisione incrociata BQ rev.3 e A1 ccd49f9 (Codex)
+
+- [Revisione e consegna a Claude](BQ_A1_CROSS_REVIEW_20261125.md): otto punti BQ recepiti con correzioni; bozza rev.3 non congelata. Blocchi interni principali, previsione in avanti separata, sensibilita Joy temporale, L1/L2 t4 con SD coerente, prior e prove ancora da finalizzare. Nessun fit.
+- A1 non ancora congelabile: scarto fra griglie non e errore garantito; formula del rapporto al primo ordine insufficiente. Bound finito e controesempio documentati. f=1e-2 accettabile come tolleranza di scarto solo con regola numerica esplicita delle grandezze derivate; nessun allargamento automatico a 1e-1.
+- Proposta: controlli N/2N/4N e passo su tutti i rapporti destinati ai riepiloghi, stato/eleggibilita stabili e differenze <=0,01; m(t) verificato con la stessa popolazione, denominatori e quote di irrisolti. Da recepire e rivedere nel testo e nel codice, non una corsa approvata.
+- Sei controlli algebrici deterministici conservati, non validazione PDE o bayesiana. Riconteggio SFT finale/selftest da consegnare: questa revisione non dichiara i cinque gruppi del codice integralmente chiusi.
+- BQ al primo posto, C attivo in parallelo, BQ-M successivo. Nests sospesi; nessuna serie SINDy coinvolta.
+
+
+## BIC aggiunto alla bozza BQ (prima dei fit)
+
+# SHARP BL — sorgente Babcock–Leighton e quenching del tilt con HMI
+
+**Ultimo aggiornamento:** 3 dicembre 2026 (rivisto da Codex; un secondo giro di revisione è in corso). Branch `v8.4-python-gianluca` (porting Python di Gianluca Santagati della
+pipeline SHARP BL v8.3 di Paolo Romano). Questo README spiega **che cosa abbiamo fatto, che cosa abbiamo ottenuto, come
+si confronta con la letteratura e che cosa si può migliorare**. La parte tecnica (installazione, avvio della pipeline,
+parametri) è in [docs/README_TECNICO.md](docs/README_TECNICO.md). Considerazioni e decisioni recenti dell'utente:
+[docs/RISULTATI_E_CONSIDERAZIONI.md](docs/RISULTATI_E_CONSIDERAZIONI.md). Piano operativo:
+[docs/BL_HMI_WORK_PLAN.md](docs/BL_HMI_WORK_PLAN.md); piano generale: [docs/BL_WORK_PLAN.md](docs/BL_WORK_PLAN.md);
+storia dettagliata: [docs/HANDOFF.md](docs/HANDOFF.md).
+
+**Come leggere i numeri.** Ogni risultato ha un'etichetta: *validato* (supera una validazione pre-registrata su
+simulazioni), *descrittivo* (stima con intervallo nominale, senza verdetto), *non rilevato*, *superato* (sostituito da
+un'analisi successiva). Un intervallo che contiene lo zero non è un limite all'effetto. Le fonti sono indicate con il
+file e il commit; i numeri sono quelli delle fonti (virgola decimale come nei documenti).
+
+---
+
+## 1. Domanda scientifica e organizzazione
+
+**Domanda generale** (obiettivi approvati il 25 novembre 2026 da utente, Paolo Romano e Alessandro Bonanno): quanta
+parte del campo polare osservato si spiega con la sorgente Babcock–Leighton (BL) misurata nelle regioni attive, con il
+suo eventuale quenching, e con quale errore?
+
+Nel piano i pilastri sono due (sorgente BL; quenching); qui il filone 3 (B1, B2, sintesi P) è separato per chiarezza ma
+appartiene al pilastro della sorgente BL. Tre filoni:
+
+| Filone | Domanda | Stato al 3 dicembre |
+|---|---|---|
+| **1. Tilt e quenching** | L'attività riduce il tilt delle regioni bipolari? Da che cosa dipende il tilt? | BQ-HMI: quenching non rilevato. A3 (predizione D1/D3): 4 coppie complete su 10, nessuna classifica; restano aperte l'adeguatezza di BQ-HMI e la fase 2 di BQ-D. |
+| **2. Sorgente BL e trasporto** | Il bipolo del catalogo rappresenta la mappa? Il trasporto superficiale (SFT) riproduce l'evoluzione osservata? | A metà: pilota mappa–bipolo bloccato da un problema di memoria; sviluppo SFT 19/24 coppie. |
+| **3. Dalla sorgente al campo polare (P)** | Le regioni misurate costruiscono il campo polare osservato, ciclo per ciclo ed emisfero per emisfero? | All'inizio: B2 (verifica della previsione di Wang 2026) fatto; B1 in preparazione. |
+
+**Fase attuale: solo HMI.** MDI e MWO sono stati esplorati (§6) ma il programma multi-strumento (BQ-M) è rinviato.
+
+**Metodo di lavoro.** Le analisi con protocollo o ricevuta sono pre-registrate: protocollo scritto e congelato (SHA-256 e
+commit) prima di guardare i dati (le analisi successive non cieche sono dichiarate come tali), prove sintetiche prima delle stime, riconteggio indipendente degli output, revisione incrociata fra
+Codex e Claude, via esplicito dell'utente. Le analisi non cieche sono dichiarate.
+
+---
+
+## 2. Dati e misura (catalogo P1)
+
+- **Dati:** mappe SHARP CEA di HMI (`hmi.sharp_cea_720s`, `Br` e `bitmap` da JSOC), maggio 2010 → settembre 2026:
+  inventario dei metadati 8296 HARP; il catalogo misura 14195 record (primari e di controllo) di 7133 HARP; circa 5,69 GB
+  di FITS (inventario recente). Usiamo **sia le immagini** (verifica
+  mappa–bipolo, SFT) **sia i numeri del catalogo** che ne derivano.
+- **Pipeline:** porting Python della v8.3 di Paolo Romano (IDL/SolarSoft), con correzioni: WCS completa (CEA obliqua) e
+  grandezze sulla sfera; bitmap ≥ 33 e soglia 100 G; ciclo assegnato dalla latitudine nelle sovrapposizioni 2010–11 e
+  2017–21. Il metodo legacy riproduce esattamente la v8.3 sul caso 2024-05-08.
+- **Grandezze per HARP:** S_BL = hale_sign·Φ·d·cos λ·sin α (Mx cm); contributo al dipolo assiale
+  D = 3/(4πR²) Σ Br sin λ dA (G); D_bal = 3/(4πR²)·Φ̄·(⟨sin λ⟩₊ − ⟨sin λ⟩₋); tilt, flusso, separazione, latitudine.
+- **Record primario:** il più vicino al meridiano centrale (|LON_FWT| minimo entro 30°); record di controllo: USFLUX
+  massimo entro 60°. Il primario è scelto per posizione: non è all'emersione e può coincidere o no con il record di
+  massimo USFLUX osservato (rilevante per §3.5).
+- **Protocolli congelati il 3 novembre:** P1 (3983975), P1b (QUALITY 0x80, 8c363c2), P1c (regola del ciclo, non cieco,
+  23bc8af), P1d, P1e (sostituisce la sola regola delle ricomparse di P1d; ricomparse candidate: 443 HARP in 373 famiglie; 6,2 %
+  segnalati contro 1,2 % con longitudini casuali). Catalogo: `results/P1/P1_SBL_CATALOG_BY_HARP.csv` (120f852). Campione S delle analisi di
+  quenching: **2485 record primari HARP**, 210 CR rappresentate in P2 (in BQ: griglia temporale di 221 CR, 394 celle
+  CR × emisfero).
+
+### 2.1 Validazione esterna con BARD (P3)
+Protocolli P3 (6ffa258), P3b, P3c (non cieco); risultati `docs/P3_RESULTS_C1.md` (9824ac4).
+- 999 regioni (circa 69 % di BARD-HMI): distanza assiale mediana del tilt 3,4° [3,1; 3,8]; correlazione circolare
+  Fisher–Lee 0,72; polarità leading concorde 97,1 %; separazione Spearman 0,80; |Δλ| 0,21°. BARD-MDI (68): 2,1°.
+- **Rapporti dei flussi nostro/BARD: 1,67 (C1 contemporaneo, 999 abbinamenti), 1,82 (C2 controllo, 962), 0,95 (C2
+  primario, 829).** L'accordo riguarda soprattutto il ciclo 24.
+- **Verdetto:** accordo con BARD su geometria e convenzioni secondo tutti i criteri pre-registrati. **L'ampiezza di
+  S_BL, D e Φ non è validata**; il rapporto non è una calibrazione.
+
+### 2.2 Controlli della misura
+- **HARP dominanti** (piano f805c5a, risultati 36676a9): 120 HARP; i 20 dominanti per gruppo portano 21,5–35,1 % di
+  Σ|S_BL|; valori P1 riprodotti dai FITS entro la precisione macchina; lettura mirata delle 30 schede 25S con seconda
+  lettura esterna: compaiono complessi, **nessun errore macroscopico riconosciuto**.
+- **Concentrazione:** il 10 % delle regioni porta il 62–72 % di Σ|S_BL|.
+- **Morfologia** (21dfe6d, A2 su 24N, 24S, 25N: 90 letture, 30 doppie): accordo 24/30 sulle classi (esattamente alla
+  soglia) e 23/27 sull'indicatore C; studio della categoria S sospeso.
+- **Fattoriale maschera/geometria/ciclo** (esplorativo): domina la maschera (Φ relativo 0,30; tilt 5,6°); 1702 record
+  validi in v8.3 diventano non validi in v8.4.
+- **Sensibilità** (`docs/SENSITIVITY_SUMMARY.md`, descrittiva): le ricomparse candidate sono il 9–12 % dei primari validi ma
+  portano il 23–26 % di Σ|S_BL|; usare il record di controllo al posto del primario moltiplica S_BL netto per 1,19–1,67
+  e Φ per 1,89–2,18 (rapporti dei rispettivi campioni, con selezioni diverse; selezione ed evoluzione confuse).
+- **Riproducibilità fase 1** (piano 0f51e61): 5 CSV delle figure P1 identici byte per byte; le altre 107 tabelle non
+  ancora verificate.
+
+**Da migliorare:** calibrazione dell'ampiezza (rapporto 1,67 con BARD; ARISE moltiplica i flussi HMI per 1,36); manifesto
+# Stato del progetto
+
+## Punti fissi correnti — fase solo HMI
+
+- **Sorgente BL:** P1 gia prodotto; mappa–bipolo, C ed evoluzione osservata in preparazione/verifica;
+  BT successivo con modello d'errore. Nessuna nuova validazione contro il Sole gia ottenuta dai sintetici.
+- **Quenching:** BQ-HMI in preparazione e prove sintetiche; BQ-D successivo con specifica propria.
+- **Fuori dalla fase attuale:** BQ-M rinviato, nests sospesi; SINDy e S42 separati.
+- Claude completa implementazione/test; Codex revisioni e controlli indipendenti. Nessun nuovo carico pesante
+  mentre le prove in corso saturano la macchina. [Piano autorevole](BL_WORK_PLAN.md).
+
+Le priorita storiche sotto non prevalgono su questo riquadro.
+
+
+## Priorita correnti — 25 novembre 2026
+
+[Piano comune Codex–Claude](BL_WORK_PLAN.md), da leggere a ogni ripresa:
+
+1. **BQ-HMI:** confronto bayesiano del quenching, [bozza rev.1](PROTOCOL_BQ_HMI_DRAFT.md) pronta per revisione.
+2. **BQ-M:** estensione multi-strumento successiva a BQ-HMI, con identificabilita e confrontabilita da verificare.
+3. **C e SFT in parallelo:** [specifica C rev.2](SFT_HMI_REPEATABILITY_PLAN_DRAFT.md) per la ripetibilita e chiusura
+   del pilota mappa-bipolo; poi BT contro osservazioni successive. Nessuna sigma o posteriori reali gia stimati.
+4. **Nests:** conservati nel piano, ma lavoro sospeso su esplicita istruzione dell'utente.
+
+Inventario completato: [consegna SFT/HMI](BL_SFT_HMI_INVENTORY.md).
+Punto 1: protocollo congelato, emendamento numerico e correzioni del runner e
+del riconteggio richiesti in [revisione serale](SFT_Q4_EVENING_REVIEW_20261125.md).
+Punto 2: geometria rev.4 confermata; ripetibilita §7 attiva per decisione
+aggiornata dell'utente. Audit Codex T_OBS/header concluso: riserva conservativa
+di 86 coppie in 84 HARP; [rapporto](SFT_HMI_REPEATABILITY_METADATA_20261125.md).
+Specificare e congelare la misura prima dei pixel; nessun errore ancora
+stimato e nessuna corsa del pilota osservato.
+Il primo controlla l'approssimazione dentro il modello; il secondo il
+confronto con il Sole. Nessuno dei due piloti e ancora eseguito.
+
+**Aggiunte al piano dall'utente:** ranking bayesiano **BQ del quenching HMI**
+e **BT del trasporto superficiale HMI**. Specifiche e controlli propri da
+fissare; nessun calcolo bayesiano avviato. BT richiede criteri congelati prima
+della lettura della verifica osservativa. Le due priorita SFT restano attive.
+
+**Aggiunta successiva dell'utente:** active-region nests HMI, prima
+identificazione e contributo osservativo alla sorgente BL, poi analisi
+bayesiana delle dipendenze e del quenching. Voce N nel piano comune;
+nessun catalogo di nests gia costruito e nessuna nuova misura eseguita.
+Le candidate ricomparse P1e non sono una classificazione di nests.
+Inventario mirato concluso: 197 CSV, 8296 HARP; [consegna](HMI_NESTS_FEASIBILITY.md).
+[Note Finley e AIA/Solar Orbiter](HMI_NESTS_FINLEY_METHOD_NOTES.md), bozza metodologica
+N/bayesiana disponibile; nessun nest identificato o modello bayesiano adattato.
+
+La parte descrittiva del pilota MDI e conclusa. Q4 e eseguita, ricontata e
+letta; rapporto [MDI_PILOT_Q4_RESULTS.md](MDI_PILOT_Q4_RESULTS.md), formulazione
+rivista in aaf3d6f. Non rilanciarla. Catalogo MDI completo e nuovo T3 restano
+decisioni separate. Stato operativo e assegnazioni in [HANDOFF](HANDOFF.md).
+
+La tabella seguente conserva il quadro storico del 15 novembre; per lo stato
+operativo aggiornato usare il piano comune e [HANDOFF](HANDOFF.md).
+
+
+## Quadro storico del branch `v8.4-python-gianluca` (2026-11-15)
+
+Obiettivi: misurare un proxy osservativo della sorgente Babcock–Leighton dalle
+HARP HMI e studiarne il quenching rispetto all'attività solare. La priorità
+concordata è HMI; MDI/SMARP e l'esperimento di degradazione sono rinviati.
+
+| Livello | Stato attuale |
+|---|---|
+| Elaborazione P1 | completa: 14195 record, 7133 HARP (2010-05 → 2026-09); una misura per HARP, non necessariamente per regione fisica |
+| Controlli interni e BARD | controlli interni superati; accordo BARD su geometria e convenzioni nel campione confrontato |
+| Ampiezza della sorgente | senza validazione esterna equivalente: rapporto dei flussi nostro/BARD-HMI circa 1,67, non una calibrazione |
+| Diagnosi P2d/P2e | svolte le analisi A–D; hanno motivato lo sviluppo della procedura M, senza riabilitare i verdetti delle procedure storiche |
+| Quenching del tilt, P2f T3 | criteri di validazione superati negli scenari provati; applicazione unica: −3,59° per unità di attività, intervallo nominale 97,5% [−10,58°; +3,41°], **non deciso**; nessun effetto della griglia escluso. Potenza 4,55–11,10 % a −0,2·γ0 nei generatori della validazione, non sul processo reale |
+| Efficienza della sorgente, T5 | **non validato** per il fallimento sui salti di livello; resta descrittivo |
+| Diagnosi T5-D1 | esecuzione unica su 74000 righe sintetiche salvate; 201 controlli superati. Carenza di scala nello scenario 7; seguita da T5-D2 |
+| Diagnosi T5-D2 | controlli oracolo su 32000 cataloghi sintetici, verificatore separato 54/54. Nello scenario 7 sotto nulla (salti di 20 CR), con la componente temporale vera R ≈ 0,98 e falsi 1,90–1,94 %, sotto il nominale (conservativo); con la sola varianza individuale vera cambiamenti piccoli. In questa diagnosi e in questi cataloghi è compatibile con un ruolo principale della componente temporale, senza causa unica né metodo correttivo. SE di A2/A3/A2p ricalcolati in modo indipendente entro le dipendenze condivise dichiarate (superato; A1a/A1b no). Revisione incrociata Codex di fase 2, non cieca. Diagnosi sintetica: nulla è trasferito ai dati reali |
+| HARP dominanti | 120 controllate numericamente; 30 schede 25S esaminate, nessun errore macroscopico riconosciuto; interpretazione del tilt più debole nei complessi. Vale per le HARP esaminate, non per l'intero catalogo |
+| Morfologia HMI A2 | completata: 90 nuove letture, 30 doppie; accordo primario 24/30, C 23/27 casi entrambi valutabili; condizioni operative per la sola proposta di uno studio distinto su S soddisfatte |
+| Riproducibilità fase 1 | cinque CSV delle figure P1 rigenerati byte-identici, condizionatamente agli input distribuiti; non verifica tutta la catena |
+
+La misura è al record selezionato vicino al meridiano centrale, non
+necessariamente all'emersione; S_BL non è il campo polare dopo il trasporto.
+Il controllo numerico e la classificazione morfologica rispondono a domande
+separate. Le classi complesse non autorizzano esclusioni a posteriori.
+
+Quadro operativo: [misura HMI](HMI_MEASUREMENT_ASSESSMENT.md),
+[quenching e sensibilità](HMI_QUENCHING_SYNTHESIS.md),
+[risultati del controllo morfologico](MORPHOLOGY_RESULTS.md).
+Il controllo morfologico è concluso, senza classi concordate o modifiche
+alla serie. Il passo consentito è proporre un piano separato su S, non
+avviarlo automaticamente. Resta distinto il percorso T5: D1 ha motivato il piano
+[T5-D2](PROTOCOL_T5_ORACLE.md), con A1, eseguito, verificato e interpretato
+([risultati](T5_ORACLE_RESULTS.md)); il lavoro morfologico non ne ha usato gli output.
+Nessuna nuova procedura validata: un metodo per T5 richiede un protocollo proprio
+e una validazione con semi nuovi, scenario 7 compreso. MDI resta una possibile estensione futura,
+subordinata alla confrontabilità e al beneficio statistico atteso.
+Prossimi passi e cronologia:
+[HANDOFF](HANDOFF.md). Risultati originali: [indice](RESULTS_INDEX.md).
+
+---
+
+## Stato della v8.3 (registrato il 2026-09-15, conservato)
+
+exec
+/bin/bash -lc "nl -ba docs/PROTOCOL_BMAX_LOCAL_QUENCHING_DRAFT.md; nl -ba scripts/bmax_local_fit.py; rg -n -i 'bmax|campo locale|a4 v2' docs/BL_WORK_PLAN.md docs/HANDOFF.md; rg --files | rg 'BMAX|bmax|bq_d_local'" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+     1	# Quenching locale: la pendenza di Joy diminuisce con il campo massimo della regione? (HMI)
+     2	
+     3	Stato: **bozza**, 7 dicembre 2026, Claude da solo (Codex senza token: revisione al rientro). Accordo di partenza:
+     4	`reviews/BMAX_PREDICTION_CODEX_20261207/ESITO_REVISIONE_MUTUA.md` (A1–A5). Nessun tilt letto per questa bozza. **Non
+     5	cieca:** noti BQ-HMI (attività non rilevata), BQ-D (flusso, β_l = 9,48 ± 3,34), R1/R2, Joy 24–25 e la letteratura (Jha et
+     6	al. 2020: pendenza di Joy in calo di circa 15° sopra circa 2 kG, f = 1/(1 + (B/2,9 kG)^5,8)).
+     7	
+     8	## 1. Domanda e grandezza
+     9	
+    10	A flusso, latitudine, ciclo, emisfero e attività comparabili, la pendenza di Joy cala nelle regioni con campo locale più
+    11	intenso? Grandezza principale: il coefficiente lineare c del termine s·(B − 2 kG) aggiunto a D3, in gradi per unità di
+    12	sin λ per kG (negativo = quenching), riportato anche come cambio di tilt a 16° fra B = 2 e 3,5 kG.
+    13	
+    14	## 2. Campo locale
+    15	
+    16	**Proxy radiale ispirata a Jha** (accettata da Codex il 7/12 con questa descrizione): B = 1,4 × massimo, sulla maschera P1
+    17	(bitmap ≥ 33, |Br| ≤ 10 kG), di |Br| lisciato con una gaussiana di 3 pixel di FWHM; `reviews/BMAX_JHA_SCALE_20261207/CAMPO_JHA.csv`.
+    18	Jha et al. applicano lisciatura e fattore 1,4 a magnetogrammi **lungo la linea di vista** a disco intero; qui si lavora su Br
+    19	rimappato di SHARP CEA, quindi **2 kG sulle due scale non sono automaticamente equivalenti** e il confronto con la loro soglia
+    20	è solo indicativo. Campione S di BQ (Φ ≥ 10²¹ Mx), senza le regioni deboli. Il test lineare (§4) verifica un calo medio della
+    21	pendenza con il campo; la flessione sopra una soglia resta poco sensibile nelle simulazioni.
+    22	
+    23	## 3. Campione
+    24	
+    25	Regola di supporto di Codex (A1) sul campo di §2, nodo 2 kG: per ciclo × emisfero, le regioni con B nelle fasce
+    26	[1,5; 2) e [2; 2,5) kG; intersezione degli intervalli 5–95 % di log10 P1 delle due fasce; tutte le regioni della cella con
+    27	log10 P1 nell'intersezione. **1.603 regioni (815 sotto e 788 sopra il nodo).**
+    28	
+    29	## 4. Modelli e test (L1, covarianza BQ: AR(1) bivariato per CR, famiglie, σ_i dipendente dal flusso)
+    30	
+    31	- base0 = D3 (pendenze ciclo × emisfero, attività × s, log-flusso × s);
+    32	- base = base0 + s (B − 2 kG); alt = base + s max(B − 2 kG, 0).
+    33	- **Test principale R3:** LR(base contro base0) > 3,84 e c < 0 (calo lineare, unilaterale).
+    34	- **Test secondario R4:** LR(alt contro base0) > 5,99 e cambio della pendenza a 3,5 kG < 0 (forma libera, 2 gradi).
+    35	- R1 (flessione oltre il nodo sopra il termine lineare) solo descrittivo: non ha potenza (calibrazione v1).
+    36	
+    37	## 5. Calibrazione sul disegno reale (fatta, `scripts/bmax_a4_calibration.py --v2`, 500 repliche per scenario)
+    38	
+    39	| Scenario | R3 | R4 |
+    40	|---|---|---|
+    41	| Nullo | 3,8 % | 4,0 % |
+    42	| Dispersione che cala con B (−30 % fra 1,4 e 3,4 kG), media senza effetto | 1,8 % | 2,2 % |
+    43	| Effetto lineare positivo (+3 per kG) | 0,0 % | 2,6 % |
+    44	| Quenching di Jha intero | **61,8 %** | 55,0 % |
+    45	| Metà del quenching di Jha | 20,8 % | 16,0 % |
+    46	| Flessione −7 per kG oltre il nodo | 27,6 % | 24,4 % |
+    47	
+    48	Lettura fissata ora: un esito R3 positivo si riporta con i falsi positivi misurati (fino al 3,8 % sotto il nullo, contro il
+    49	2,5 % nominale); un esito negativo non esclude effetti più piccoli di quello di Jha (potenza 21 % a metà effetto).
+    50	Incertezza Monte Carlo sulle proporzioni: circa ±2 punti.
+    51	
+    52	## 6. Sensibilità (descrittive, fissate ora)
+    53	
+    54	Nodo 2,5 kG; massimo radiale grezzo (scansione di Codex) a 2,5 kG; 99,9° percentile al nodo equivalente (1,995 kG);
+    55	covariata |LON| e log del numero di pixel ammissibili; supporto senza taglio di flusso (tutto il campione S).
+    56	
+    57	## 7. Da fare prima del fit
+    58	
+    59	Seme e fit osservato in uno script con cancelli (ricevuta, chiavi del campione, impronte del campo); revisione (Codex al
+    60	rientro o autorevisione di Claude); via di Gianluca; un solo fit.
+     1	"""Local-field quenching: the observed fit of docs/PROTOCOL_BMAX_LOCAL_QUENCHING.md (one run, after its freeze).
+     2	
+     3	Reuses UNCHANGED the calibrated pieces of scripts/bmax_a4_calibration.py (support rule, profile L1 fit with BQ covariance,
+     4	GLS coefficients). Gates before the observed tilt is read: freeze receipt docs/PROTOCOL_BMAX_LOCAL_QUENCHING_FREEZE.json
+     5	(sha256 of the text, code_sha256, field_sha256 of the field tables, sample keys of the design frame, approval,
+     6	freeze_commit full SHA ancestor of HEAD holding the text); tracked tree clean.
+     7	
+     8	Main (protocol §4): start of the calibration (observed D3 parameters), so that the calibrated error rates apply; a 20-start
+     9	search is reported as a diagnostic only. Jha-inspired radial proxy, node 2 kG, support sample; base0 = D3; base = base0 + s (B - node);
+    10	alt = base + s max(B - node, 0). R3: LR(base vs base0) > 3.84 and c < 0; R4: LR(alt vs base0) > 5.99 and slope change at
+    11	node + 1.5 kG < 0; R1 (hinge) descriptive. Reported: c with GLS SE, tilt change at 16 deg between 2 and 3.5 kG, LRs, verdicts.
+    12	Sensitivities (§6, descriptive): node 2.5 kG; raw radial maximum (Codex scan) at 2.5 kG; 99.9th percentile at 1.995 kG; |LON|
+    13	and log number of pixels as extra covariates; whole sample S without the support cut.
+    14	
+    15	    OMP_NUM_THREADS=1 .venv/bin/python scripts/bmax_local_fit.py --selftest      # synthetic responses only
+    16	    OMP_NUM_THREADS=1 .venv/bin/python scripts/bmax_local_fit.py --fit --out reviews/BMAX_LOCAL_FIT_<date>
+    17	"""
+    18	from __future__ import annotations
+    19	
+    20	import argparse
+    21	import copy
+    22	import dataclasses
+    23	import hashlib
+    24	import json
+    25	import math
+    26	import subprocess
+    27	import sys
+    28	from pathlib import Path
+    29	
+    30	import numpy as np
+    31	import pandas as pd
+    32	
+    33	ROOT = Path(__file__).resolve().parents[1]
+    34	sys.path[:0] = [str(ROOT / "python"), str(ROOT / "scripts")]
+    35	import bmax_a4_calibration as A  # noqa: E402  (calibrated pieces, unchanged)
+    36	import bq_bic_l1 as L1  # noqa: E402
+    37	import bq_d_l1 as Q  # noqa: E402
+    38	from sharpbl import bq_cv as CV, bq_design as W  # noqa: E402
+    39	
+    40	THIS = "scripts/bmax_local_fit.py"
+    41	TEXT = ROOT / "docs/PROTOCOL_BMAX_LOCAL_QUENCHING.md"
+    42	FREEZE = ROOT / "docs/PROTOCOL_BMAX_LOCAL_QUENCHING_FREEZE.json"
+    43	RAW = ROOT / "reviews/CODEX_TMP_20261207_bmax_a1_a3/DISEGNO_CAMPO.csv"
+    44	CODE = (THIS, "scripts/bmax_a4_calibration.py", "scripts/bq_d_l1.py", "scripts/bq_bic_l1.py", "python/sharpbl/bq_core.py",
+    45	        "python/sharpbl/bq_design.py")
+    46	FIELDS = {"jha": (A.FIELD, "Bmax_jha_mdi_scale_G"), "raw": (RAW, "Bmax_G"), "p999": (RAW, "Bp999_G")}
+    47	SIN16 = math.sin(math.radians(16.0))
+    48	
+    49	
+    50	def sha(p):
+    51	    return hashlib.sha256(Path(p).read_bytes()).hexdigest()
+    52	
+    53	
+    54	def git(*a):
+    55	    return subprocess.run(["git", *a], cwd=ROOT, capture_output=True, text=True)
+    56	
+    57	
+    58	def gate_issues(receipt=FREEZE, text=TEXT, check_git=True):
+    59	    if not (Path(receipt).exists() and Path(text).exists()):
+    60	        return ["protocol not frozen (text or receipt missing)"]
+    61	    fz = json.loads(Path(receipt).read_text())
+    62	    need = ("sha256", "code_sha256", "field_sha256", "sample_keys_sha256", "approval", "freeze_commit")
+    63	    iss = [f"receipt field missing: {k}" for k in need if k not in fz]
+    64	    if iss:
+    65	        return iss
+    66	    if fz["sha256"] != sha(text):
+    67	        iss.append("protocol text differs from the receipt")
+    68	    if set(fz["code_sha256"]) != set(CODE) or any(sha(ROOT / c) != h for c, h in fz["code_sha256"].items()):
+    69	        iss.append("code differs from the receipt")
+    70	    if any(sha(ROOT / p) != h for p, h in fz["field_sha256"].items()) or set(fz["field_sha256"]) != {str(A.FIELD.relative_to(ROOT)), str(RAW.relative_to(ROOT))}:
+    71	        iss.append("field tables differ from the receipt")
+    72	    if fz["sample_keys_sha256"] != W.keys_sha256(W.design_frame()):
+    73	        iss.append("design sample differs from the receipt")
+    74	    if not (isinstance(fz["approval"], str) and fz["approval"].strip()):
+    75	        iss.append("approval missing")
+    76	    if check_git:
+    77	        fc = str(fz["freeze_commit"])
+    78	        if not (len(fc) == 40 and all(ch in "0123456789abcdef" for ch in fc)):
+    79	            return iss + ["freeze_commit is not a full SHA"]
+    80	        anc = git("merge-base", "--is-ancestor", fc, "HEAD").returncode == 0
+    81	        blob = subprocess.run(["git", "show", f"{fc}:{Path(text).relative_to(ROOT)}"], cwd=ROOT, capture_output=True)
+    82	        if not (anc and blob.returncode == 0 and hashlib.sha256(blob.stdout).hexdigest() == fz["sha256"]):
+    83	            iss.append("freeze commit missing, not an ancestor, or without the text")
+    84	        st = git("status", "--porcelain", "--untracked-files=no")
+    85	        if st.returncode != 0 or st.stdout.strip():
+    86	            iss.append("tracked tree not clean or git status failed")
+    87	    return iss
+    88	
+    89	
+    90	def field_values(frame, field):
+    91	    path, col = FIELDS[field]
+    92	    f = pd.read_csv(path)
+    93	    m = frame[["HARPNUM", "T_REC"]].merge(f[["HARPNUM", "T_REC", col] + (["LON_FWT", "n_pixels"] if field == "raw" else [])],
+    94	                                          on=["HARPNUM", "T_REC"], how="left", validate="one_to_one")
+    95	    if m[col].isna().any():
+    96	        raise SystemExit(f"field {field} does not cover the design")
+    97	    return m[col].to_numpy() / 1000.0
+    98	
+    99	
+   100	def build(node=2.0, field="jha", support=True, extra=False):
+   101	    """Designs base0 / base / alt on the sample (support rule of A1 or the whole S), as in the calibration."""
+   102	    d0 = L1.design(False)
+   103	    frame = W.design_frame()
+   104	    b = field_values(frame, field)
+   105	    keep = A.support(frame, b, node) if support else np.ones(d0.n, bool)
+   106	    sub = CV.subset(d0, keep)
+   107	    d3 = Q.design_for(sub, "D3")
+   108	    cols = [d3.X]
+   109	    if extra:                                                     # |LON| and log10 n_pixels x s (sensitivity)
+   110	        r = frame[["HARPNUM", "T_REC"]].merge(pd.read_csv(RAW)[["HARPNUM", "T_REC", "LON_FWT", "n_pixels"]], on=["HARPNUM", "T_REC"], how="left")
+   111	        cols += [(sub.s * np.abs(r.LON_FWT.to_numpy()[keep]) / 10.0)[:, None], (sub.s * np.log10(r.n_pixels.to_numpy()[keep]))[:, None]]
+   112	    X0 = np.hstack(cols)
+   113	    bs = b[keep]
+   114	
+   115	    def mk(X):
+   116	        d = dataclasses.replace(d3)
+   117	        d.X, d.m = X, X.shape[1]
+   118	        d.vprior = np.full(d.m, np.inf)
+   119	        return d
+   120	    base0 = mk(X0)
+   121	    base = mk(np.hstack([X0, (sub.s * (bs - node))[:, None]]))
+   122	    alt = mk(np.hstack([base.X, (sub.s * np.maximum(bs - node, 0.0))[:, None]]))
+   123	    return dict(keep=keep, base0=base0, base=base, alt=alt, b=bs, node=node, n=int(sub.n), n_above=int((bs >= node).sum()))
+   124	
+   125	
+   126	def calibrated_starts():
+   127	    """The start of the calibration (bmax_a4_calibration.one): the observed L1 D3 covariance parameters, clipped inside the
+   128	    bounds. The calibrated error rates hold for THIS procedure, so the main fit uses it (multistart only as a diagnostic)."""
+   129	    x = np.array(json.loads(A.TRUTH.read_text())["fits"]["D3"]["x_hat"])
+   130	    return [np.clip(x, [b[0] + 0.05 for b in L1.BOUNDS], [b[1] - 0.05 for b in L1.BOUNDS])]
+   131	
+   132	
+   133	def analyse(g, y, multistart=False):
+   134	    starts = Q.starts_for(False) if multistart else calibrated_starts()
+   135	    f0 = A.profile_fit(g["base0"], y, starts)
+   136	    fb = A.profile_fit(g["base"], y, [f0["x"]] + starts) if f0 else None
+   137	    fa = A.profile_fit(g["alt"], y, [fb["x"]] + starts) if fb else None
+   138	    if not (f0 and fb and fa):
+   139	        return dict(status="non_valido")
+   140	    (c,), cc = A.last_coefs(g["base"], fb["x"], y, 1)
+   141	    (l2, h2), c2 = A.last_coefs(g["alt"], fa["x"], y, 2)
+   142	    lr_lin, lr_joint, lr_h = 2 * (fb["ll"] - f0["ll"]), 2 * (fa["ll"] - f0["ll"]), 2 * (fa["ll"] - fb["ll"])
+   143	    change = 1.5 * l2 + 1.5 * h2
+   144	    return dict(status="valido", n=g["n"], n_above=g["n_above"], node=g["node"],
+   145	                c=float(c), c_se=float(math.sqrt(cc[0, 0])), tilt_change_16deg_2_to_35kG=float(c * 1.5 * SIN16),
+   146	                tilt_change_16deg_se=float(math.sqrt(cc[0, 0]) * 1.5 * SIN16), lr_lin=float(lr_lin), lr_joint=float(lr_joint),
+   147	                lr_hinge=float(lr_h), hinge=float(h2), alt_change_15=float(change),
+   148	                R3="calo rilevato" if (lr_lin > 3.84 and c < 0) else "non rilevato",
+   149	                R4="calo rilevato" if (lr_joint > 5.99 and change < 0) else "non rilevato",
+   150	                converged=bool(f0["ok"] and fb["ok"] and fa["ok"]))
+   151	
+   152	
+   153	VARIANTS = {"main": dict(node=2.0, field="jha"), "node_2.5": dict(node=2.5, field="jha"), "raw_max_2.5": dict(node=2.5, field="raw"),
+   154	            "p999_1.995": dict(node=1.995, field="p999"), "covariates_lon_npix": dict(node=2.0, field="jha", extra=True),
+   155	            "whole_sample": dict(node=2.0, field="jha", support=False)}
+   156	
+   157	
+   158	def observed_y(keep):
+   159	    from sharpbl import bq_observed as OBS
+   160	    full = W.design_frame()
+   161	    return OBS.observed_gamma(full)[keep]
+   162	
+   163	
+   164	def fit(out):
+   165	    iss = gate_issues()
+   166	    if iss:
+   167	        sys.exit("refused: " + "; ".join(iss))
+   168	    out = Path(out)
+   169	    out.mkdir(parents=True, exist_ok=False)
+   170	    res = {}
+   171	    for name, kw in VARIANTS.items():
+   172	        g = build(**kw)
+   173	        y = observed_y(g["keep"])
+   174	        res[name] = analyse(g, y)
+   175	        ms = analyse(g, y, multistart=True)                               # diagnostic: does a 20-start search find more?
+   176	        res[name]["multistart_diagnostic"] = {k: ms.get(k) for k in ("lr_lin", "lr_joint", "c", "R3", "R4")}
+   177	        print(name, {k: (round(v, 3) if isinstance(v, float) else v) for k, v in res[name].items() if k in ("n", "c", "c_se", "R3", "R4")}, flush=True)
+   178	    res["head"] = git("rev-parse", "HEAD").stdout.strip()
+   179	    (out / "RESULT.json").write_text(json.dumps(res, indent=1) + "\n")
+   180	
+   181	
+   182	def selftest():
+   183	    out = []
+   184	
+   185	    def ok(name, cond, info=""):
+   186	        out.append(bool(cond))
+   187	        print(f"[{'OK' if cond else 'FALLITO'}] {name} {info}", flush=True)
+   188	
+   189	    ok("gate refuses without a receipt", gate_issues(receipt=ROOT / "none.json", check_git=False) == ["protocol not frozen (text or receipt missing)"])
+   190	    g = build()
+   191	    A.setup(2.0)
+   192	    ok("main design identical to the calibration (same support, same columns)", g["n"] == A._G["sub"].n == 1603
+   193	       and np.array_equal(g["alt"].X, A._G["alt"].X) and np.array_equal(g["base0"].X, A._G["base0"].X), (g["n"], g["n_above"]))
+   194	    res = {}
+   195	    for scen in ("N0", "AJ"):
+   196	        y = A.simulate(A._G, scen, np.random.default_rng(A.SEED + 10_000 * A.SCEN.index(scen) + 0))
+   197	        res[scen] = analyse(g, y)
+   198	    A._G["v2"] = True
+   199	    r_cal = A.one(("AJ", 0, 2.0))
+   200	    ms = analyse(g, A.simulate(A._G, "AJ", np.random.default_rng(A.SEED + 10_000 * A.SCEN.index("AJ"))), multistart=True)
+   201	    print("diagnostic, 20 starts on AJ/0:", round(ms["lr_lin"], 3), "(calibrated start:", round(res["AJ"]["lr_lin"], 3), ")")
+   202	    ok("same synthetic response as calibration replicate AJ/0 gives the same LR and linear coefficient (calibrated start)",
+   203	       abs(res["AJ"]["lr_lin"] - r_cal["lr_lin"]) < 1e-6 and abs(res["AJ"]["c"] - r_cal["lin"]) < 1e-6,
+   204	       (round(res["AJ"]["lr_lin"], 3), round(r_cal["lr_lin"], 3)))
+   205	    ok("verdicts and reported quantities present; Jha replicate detected, null not", res["AJ"]["R3"] == "calo rilevato" and res["N0"]["R3"] == "non rilevato",
+   206	       {k: (res[k]["R3"], round(res[k]["c"], 2), round(res[k]["tilt_change_16deg_2_to_35kG"], 2)) for k in res})
+   207	    for name, kw in VARIANTS.items():
+   208	        gv = build(**kw)
+   209	        ok(f"variant {name}: design full rank", np.linalg.matrix_rank(gv["alt"].X) == gv["alt"].m, (gv["n"], gv["n_above"], gv["alt"].m))
+   210	    print(f"selftest: {sum(out)}/{len(out)}")
+   211	    return all(out)
+   212	
+   213	
+   214	if __name__ == "__main__":
+   215	    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+   216	    gr = ap.add_mutually_exclusive_group(required=True)
+   217	    gr.add_argument("--selftest", action="store_true")
+   218	    gr.add_argument("--fit", action="store_true")
+   219	    ap.add_argument("--out")
+   220	    a = ap.parse_args()
+   221	    if a.selftest:
+   222	        sys.exit(0 if selftest() else 1)
+   223	    if not a.out:
+   224	        sys.exit("--out required")
+   225	    fit(a.out)
+reviews/BMAX_JHA_SCALE_20261207/campo_jha.py
+reviews/BMAX_JHA_SCALE_20261207/CAMPO_JHA.csv
+docs/PROTOCOL_BMAX_LOCAL_QUENCHING_DRAFT.md
+docs/SEED_REGISTRY_ADDENDUM_20261207_BMAX.md
+reviews/BMAX_A4_V2_RUN_20261207.log
+reviews/CODEX_TMP_20261207_bmax_a1_a3/RIEPILOGO_A1_A3.json
+reviews/CODEX_TMP_20261207_bmax_a1_a3/CAMPO_APPAIATO.csv
+reviews/CODEX_TMP_20261207_bmax_a1_a3/CAMPO_PRIMARI.csv
+reviews/CODEX_TMP_20261207_bmax_a1_a3/CONTEGGI_PER_QUARTILE_CELLA.csv
+reviews/CODEX_TMP_20261207_bmax_a1_a3/SCAN.log
+reviews/CODEX_TMP_20261207_bmax_a1_a3/LEGGIMI.md
+reviews/CODEX_TMP_20261207_bmax_a1_a3/riepilogo.py
+reviews/CODEX_TMP_20261207_bmax_a1_a3/DISEGNO_CAMPO.csv
+reviews/CODEX_TMP_20261207_bmax_a1_a3/SHA256SUMS.txt
+reviews/CODEX_TMP_20261207_bmax_a1_a3/SUPPORTO_PER_CELLA.csv
+reviews/CODEX_TMP_20261207_bmax_a1_a3/inventario_campo.py
+reviews/BMAX_A4_CALIBRATION_20261207_node20/META.json
+reviews/BMAX_A4_CALIBRATION_20261207_node20/REPS.jsonl
+reviews/BMAX_A4_CALIBRATION_20261207_node20/SUMMARY.json
+reviews/BMAX_PREDICTION_CODEX_20261207/PROMPT_A_CODEX_1_REVISIONE.txt
+reviews/BMAX_PREDICTION_CODEX_20261207/CENSIMENTO.txt
+reviews/BMAX_PREDICTION_CODEX_20261207/BOZZA_QUENCHING_E_PREVISIONE_HMI.md
+reviews/BMAX_PREDICTION_CODEX_20261207/ESITO_REVISIONE_MUTUA.md
+reviews/BMAX_PREDICTION_CODEX_20261207/BMAX_RADIALE_COMPLETO.csv
+reviews/BMAX_PREDICTION_CODEX_20261207/REVISIONE_CLAUDE.md
+reviews/BMAX_PREDICTION_CODEX_20261207/PILOTA_APPAIATO.txt
+reviews/BMAX_PREDICTION_CODEX_20261207/BLOCCHI_METADATI.txt
+reviews/BMAX_PREDICTION_CODEX_20261207/censimento.py
+reviews/BMAX_PREDICTION_CODEX_20261207/censimento_completo.py
+reviews/BMAX_PREDICTION_CODEX_20261207/BMAX_RADIALE_PILOTA.csv
+reviews/BMAX_PREDICTION_CODEX_20261207/codex_exec_1.log
+reviews/BMAX_PREDICTION_CODEX_20261207/RISPOSTA_CODEX_1_REVISIONE.txt
+reviews/BMAX_PREDICTION_CODEX_20261207/SUPPORTO_CAMPO_FLUSSO.txt
+reviews/BMAX_PREDICTION_CODEX_20261207/BMAX_RADIALE_PILOTA_APPAIATO.csv
+reviews/BMAX_PREDICTION_CODEX_20261207/CENSIMENTO_COMPLETO.txt
+reviews/BMAX_A4_CALIBRATION_20261207_node20_v2/META.json
+reviews/BMAX_A4_CALIBRATION_20261207_node20_v2/REPS.jsonl
+reviews/BMAX_A4_CALIBRATION_20261207_node20_v2/SUMMARY.json
+scripts/bmax_a4_calibration.py
+scripts/bmax_local_fit.py
+reviews/BMAX_A4_RUN_20261207.log
+
+exec
+/bin/bash -lc "nl -ba scripts/bmax_a4_calibration.py; nl -ba python/sharpbl/bq_design.py; rg -n '"'^from |''^import |''^(def (design|subset|starts_for|design_for))|TRUTH'"' scripts/bq_bic_l1.py scripts/bq_d_l1.py python/sharpbl/bq_cv.py python/sharpbl/bq_observed.py python/sharpbl/bq_core.py" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+     1	"""A4: calibration on the real design of the local-field test of Joy's law (agreement of 7 Dec 2026, points A1-A5), with
+     2	synthetic responses only. No observed tilt is read.
+     3	
+     4	Field covariate: Jha et al. (2020, arXiv:1912.13223) scale, B = 1.4 x max over the P1 mask of |Br| smoothed with a
+     5	Gaussian of FWHM 3 pixels (reviews/BMAX_JHA_SCALE_20261207/CAMPO_JHA.csv), in kG. Node 2.0 kG (Jha), 2.5 kG in
+     6	sensitivity. Sample: Codex's support rule (A1) recomputed on this covariate: per cycle x hemisphere, the regions with B in
+     7	[node - 0.5, node) and [node, node + 0.5); intersection of the 5-95 % log10 P1 ranges of the two flanks; all regions of
+     8	the cell with log10 P1 in the intersection.
+     9	
+    10	Models (L1, BQ covariance: bivariate AR(1) by CR, families, sigma_i = sigma0 exp(q lphi); GLS coefficients profiled):
+    11	  base = D3 columns (cell slopes x s, activity x s, log-flux x s) + s (B - node);  alt = base + s max(B - node, 0).
+    12	  Statistic LR = 2 (loglik_alt - loglik_base) and the GLS hinge coefficient h with its SE.
+    13	  Rules calibrated: R1 "LR > 3.84 and h < 0" (one-sided at about 2.5 %); R2 "Delta BIC > 0 and h < 0" (LR > ln n).
+    14	  Version 2 (after the first calibration, where the hinge on top of the linear term had no power against Jha's smooth
+    15	  quenching): also base0 = D3 alone; R3 "LR(base vs base0) > 3.84 and linear coefficient < 0" (any linear decrease of the
+    16	  Joy slope with B, one-sided); R4 "LR(alt vs base0) > 5.99 and fitted slope change at B = node + 1.5 kG < 0" (joint
+    17	  2-df test of the field terms, directional). Same seeds as version 1 (same synthetic responses).
+    18	Truth: the observed L1 D3 fit of BQ-D (x_hat, coefficients) on the support sample, plus per scenario:
+    19	  N0 no field term; ND dispersion falling with B (sigma_i x exp(-0.178 (B - 2.4)), -30 % from 1.4 to 3.4 kG, Jha:
+    20	  scatter decreases with Bmax) and no mean effect; NL linear field term +3 per unit s per kG, no hinge;
+    21	  AJ Jha's quenching on the cell slopes, k s / (1 + (B / 2.9)^5.8) (their fit, n = 5.8, B0 = 2.9 kG); AH half of it;
+    22	  AK hinge -7 per unit s per kG above the node.
+    23	Seeds default_rng(36_900_000 + 10_000 * scenario + replicate) (docs/SEED_REGISTRY_ADDENDUM_20261207_BMAX.md).
+    24	
+    25	    OMP_NUM_THREADS=1 .venv/bin/python scripts/bmax_a4_calibration.py --selftest
+    26	    OMP_NUM_THREADS=1 .venv/bin/python scripts/bmax_a4_calibration.py --run --reps 500 --workers 6 --node 2.0 --out <dir>
+    27	"""
+    28	from __future__ import annotations
+    29	
+    30	import argparse
+    31	import dataclasses
+    32	import json
+    33	import math
+    34	import sys
+    35	import time
+    36	from pathlib import Path
+    37	
+    38	import numpy as np
+    39	import pandas as pd
+    40	from scipy.optimize import minimize
+    41	
+    42	ROOT = Path(__file__).resolve().parents[1]
+    43	sys.path[:0] = [str(ROOT / "python"), str(ROOT / "scripts")]
+    44	import bq_bic_l1 as L1  # noqa: E402
+    45	import bq_d_l1 as Q  # noqa: E402
+    46	from sharpbl import bq_core as B, bq_cv as CV, bq_design as W  # noqa: E402
+    47	
+    48	FIELD = ROOT / "reviews/BMAX_JHA_SCALE_20261207/CAMPO_JHA.csv"
+    49	TRUTH = ROOT / "reviews/BQ_D_HMI_OBSERVED_20261202/RESULT.json"
+    50	SEED = 36_900_000
+    51	SCEN = ["N0", "ND", "NL", "AJ", "AH", "AK"]
+    52	_G = {}
+    53	
+    54	
+    55	def support(frame, b, node):
+    56	    """Codex's A1 rule on covariate b (kG): boolean mask of the support sample."""
+    57	    lf = np.log10(frame.phi.to_numpy())
+    58	    keep = np.zeros(len(frame), bool)
+    59	    for (c, h), idx in frame.groupby(["cyc", "hemisphere"]).indices.items():
+    60	        bb, ll = b[idx], lf[idx]
+    61	        lo_f, hi_f = (bb >= node - 0.5) & (bb < node), (bb >= node) & (bb < node + 0.5)
+    62	        if lo_f.sum() < 5 or hi_f.sum() < 5:
+    63	            continue
+    64	        lo = max(np.quantile(ll[lo_f], .05), np.quantile(ll[hi_f], .05))
+    65	        hi = min(np.quantile(ll[lo_f], .95), np.quantile(ll[hi_f], .95))
+    66	        keep[idx[(ll >= lo) & (ll <= hi)]] = True
+    67	    return keep
+    68	
+    69	
+    70	def setup(node):
+    71	    if _G.get("node") == node:
+    72	        return _G
+    73	    d0 = L1.design(False)
+    74	    frame = W.design_frame()
+    75	    f = pd.read_csv(FIELD)
+    76	    m = frame[["HARPNUM", "T_REC"]].merge(f, on=["HARPNUM", "T_REC"], how="left", validate="one_to_one")
+    77	    if len(m) != d0.n or m.Bmax_jha_mdi_scale_G.isna().any():
+    78	        raise SystemExit("field covariate does not cover the design")
+    79	    b = m.Bmax_jha_mdi_scale_G.to_numpy() / 1000.0
+    80	    keep = support(frame, b, node)
+    81	    sub = CV.subset(d0, keep)
+    82	    d3 = Q.design_for(sub, "D3")
+    83	    bs = b[keep]
+    84	    base = dataclasses.replace(d3)
+    85	    base.X = np.hstack([d3.X, (sub.s * (bs - node))[:, None]])
+    86	    base.m = base.X.shape[1]
+    87	    base.vprior = np.full(base.m, np.inf)
+    88	    base0 = dataclasses.replace(d3)
+    89	    base0.X = d3.X.copy()
+    90	    base0.m = base0.X.shape[1]
+    91	    base0.vprior = np.full(base0.m, np.inf)
+    92	    alt = dataclasses.replace(base)
+    93	    alt.X = np.hstack([base.X, (sub.s * np.maximum(bs - node, 0.0))[:, None]])
+    94	    alt.m = alt.X.shape[1]
+    95	    alt.vprior = np.full(alt.m, np.inf)
+    96	    fit = json.loads(TRUTH.read_text())["fits"]["D3"]
+    97	    _G.clear()
+    98	    _G.update(node=node, keep=keep, sub=sub, d3=d3, base0=base0, base=base, alt=alt, b=bs, x=np.array(fit["x_hat"]), coef=np.array(fit["coefficients"]),
+    99	              n_above=int((bs >= node).sum()), n_below=int((bs < node).sum()))
+   100	    return _G
+   101	
+   102	
+   103	def simulate(g, scen, rng):
+   104	    d, x = g["d3"], g["x"]
+   105	    p = B.unpack(d, x)
+   106	    kcells = g["coef"][:4]
+   107	    s, bb, cell = d.s, g["b"], d.cell
+   108	    joy = kcells[cell] * s
+   109	    if scen == "AJ":
+   110	        joy = joy / (1.0 + (bb / 2.9) ** 5.8)
+   111	    elif scen == "AH":
+   112	        joy = joy * (1.0 - 0.5 * (1.0 - 1.0 / (1.0 + (bb / 2.9) ** 5.8)))
+   113	    mean = joy + d.X[:, 4] * g["coef"][4] + d.X[:, 5] * g["coef"][5]
+   114	    if scen == "NL":
+   115	        mean = mean + 3.0 * s * (bb - g["node"])
+   116	    if scen == "AK":
+   117	        mean = mean - 7.0 * s * np.maximum(bb - g["node"], 0.0)
+   118	    L = np.linalg.cholesky(np.array([[1.0, p["kappa"]], [p["kappa"], 1.0]]) * p["sigma_x"] ** 2 + 1e-12 * np.eye(2))
+   119	    u = np.zeros((d.n_t, 2))
+   120	    u[0] = L @ rng.standard_normal(2)
+   121	    a = math.sqrt(1.0 - p["phi"] ** 2)
+   122	    for t in range(1, d.n_t):
+   123	        u[t] = p["phi"] * u[t - 1] + a * (L @ rng.standard_normal(2))
+   124	    fam = p["sigma_f"] * rng.standard_normal(int(d.fam.max()) + 1)
+   125	    sig = p["sigma0"] * np.exp(p["q"] * d.lphi)
+   126	    if scen == "ND":
+   127	        sig = sig * np.exp(-0.178 * (bb - 2.4))
+   128	    return mean + u[d.t, d.h] + fam[d.fam] + sig * rng.standard_normal(d.n)
+   129	
+   130	
+   131	def profile_fit(d, y, starts):
+   132	    ev = Q.evaluate_factory(d, y, False)
+   133	    best = None
+   134	    for s0 in starts:
+   135	        try:
+   136	            r = minimize(lambda z: -ev(z)[0], s0, method="L-BFGS-B", bounds=L1.BOUNDS)
+   137	        except (np.linalg.LinAlgError, ValueError, FloatingPointError):
+   138	            continue
+   139	        if np.isfinite(r.fun) and (best is None or r.fun < best.fun):
+   140	            best = r
+   141	    if best is None:
+   142	        return None
+   143	    ll, st, sy, _ = ev(best.x)
+   144	    return dict(ll=float(ll), coef=np.asarray(st, float), x=best.x, ok=bool(best.success))
+   145	
+   146	
+   147	def last_coefs(d, x, y, k=1):
+   148	    import copy
+   149	    dd = copy.copy(d)
+   150	    dd.vprior = np.full(d.m, 1e8)
+   151	    _, st, cov = B.loglik(dd, x, y, return_post=True)
+   152	    return np.asarray(st[-k:], float), np.asarray(cov[-k:, -k:], float)
+   153	
+   154	
+   155	def hinge_se(d, x, y):
+   156	    import copy
+   157	    dd = copy.copy(d)
+   158	    dd.vprior = np.full(d.m, 1e8)                          # near-flat prior: GLS coefficient and SE
+   159	    _, st, cov = B.loglik(dd, x, y, return_post=True)
+   160	    return float(st[-1]), float(math.sqrt(cov[-1, -1]))
+   161	
+   162	
+   163	def one(task):
+   164	    scen, r, node = task
+   165	    g = setup(node)
+   166	    seed = SEED + 10_000 * SCEN.index(scen) + r
+   167	    y = simulate(g, scen, np.random.default_rng(seed))
+   168	    lb = np.array([b[0] + 0.05 for b in L1.BOUNDS]); ub = np.array([b[1] - 0.05 for b in L1.BOUNDS])
+   169	    starts = [np.clip(g["x"], lb, ub)]
+   170	    fb = profile_fit(g["base"], y, starts)
+   171	    fa = profile_fit(g["alt"], y, [fb["x"]] + starts) if fb else None
+   172	    if fb is None or fa is None:
+   173	        return dict(scen=scen, rep=r, seed=seed, status="non_valido")
+   174	    lr = 2.0 * (fa["ll"] - fb["ll"])
+   175	    h, hse = hinge_se(g["alt"], fa["x"], y)
+   176	    n = g["sub"].n
+   177	    out = dict(scen=scen, rep=r, seed=seed, node=node, status="valido", lr=lr, h=h, h_se=hse, z=h / hse,
+   178	               r1=bool(lr > 3.84 and h < 0), r2=bool(lr > math.log(n) and h < 0), ok=fb["ok"] and fa["ok"])
+   179	    if _G.get("v2"):
+   180	        f0 = profile_fit(g["base0"], y, starts)
+   181	        if f0 is None:
+   182	            return dict(out, status="non_valido")
+   183	        lr_lin, lr_joint = 2.0 * (fb["ll"] - f0["ll"]), 2.0 * (fa["ll"] - f0["ll"])
+   184	        (lin,), _ = last_coefs(g["base"], fb["x"], y, 1)
+   185	        (l2, h2), _ = last_coefs(g["alt"], fa["x"], y, 2)
+   186	        change = 1.5 * l2 + 1.5 * h2                      # slope change at B = node + 1.5 kG relative to the node
+   187	        out.update(lr_lin=lr_lin, lin=float(lin), lr_joint=lr_joint, change_15=float(change),
+   188	                   r3=bool(lr_lin > 3.84 and lin < 0), r4=bool(lr_joint > 5.99 and change < 0), ok=out["ok"] and f0["ok"])
+   189	    return out
+   190	
+   191	
+   192	def summarize(rows):
+   193	    out = {}
+   194	    for s in SCEN:
+   195	        R = [o for o in rows if o["scen"] == s]
+   196	        V = [o for o in R if o["status"] == "valido"]
+   197	        if not V:
+   198	            continue
+   199	        n = len(V)
+   200	        extra = {k: sum(o[k] for o in V) / n for k in ("r3", "r4") if k in V[0]}
+   201	        if "lin" in V[0]:
+   202	            extra.update(lin_mean=float(np.mean([o["lin"] for o in V])), change_15_mean=float(np.mean([o["change_15"] for o in V])))
+   203	        out[s] = dict(n=len(R), valid=n, r1=sum(o["r1"] for o in V) / n, r2=sum(o["r2"] for o in V) / n, **extra,
+   204	                      h_mean=float(np.mean([o["h"] for o in V])), h_sd=float(np.std([o["h"] for o in V], ddof=1)) if n > 1 else None,
+   205	                      h_se_mean=float(np.mean([o["h_se"] for o in V])), converged=sum(o["ok"] for o in V) / n)
+   206	    return out
+   207	
+   208	
+   209	def run(out, reps, workers, node, v2=False, scen=None):
+   210	    import multiprocessing as mp
+   211	    out = Path(out)
+   212	    out.mkdir(parents=True, exist_ok=False)
+   213	    setup(node)
+   214	    _G["v2"] = v2
+   215	    g = _G
+   216	    meta = dict(node=node, n=int(g["sub"].n), n_above=g["n_above"], n_below=g["n_below"], reps=reps, scenarios=SCEN, seed=SEED)
+   217	    (out / "META.json").write_text(json.dumps(meta, indent=1) + "\n")
+   218	    tasks = [(s, r, node) for r in range(reps) for s in (scen or SCEN)]
+   219	    rows = []
+   220	    with mp.get_context("fork").Pool(workers) as pool, (out / "REPS.jsonl").open("w") as fh:
+   221	        for o in pool.imap_unordered(one, tasks, chunksize=2):
+   222	            fh.write(json.dumps(o) + "\n")
+   223	            fh.flush()
+   224	            rows.append(o)
+   225	    s = summarize(rows)
+   226	    (out / "SUMMARY.json").write_text(json.dumps(dict(meta=meta, scenarios=s), indent=1) + "\n")
+   227	    print(json.dumps(s, indent=1))
+   228	
+   229	
+   230	def selftest():
+   231	    for node in (2.0, 2.5):
+   232	        g = setup(node)
+   233	        print(f"node {node}: support n {g['sub'].n} (below {g['n_below']}, above {g['n_above']}); base m {g['base'].m}, alt m {g['alt'].m}; "
+   234	              f"rank alt {np.linalg.matrix_rank(g['alt'].X)}")
+   235	    g = setup(2.0)
+   236	    t0 = time.time()
+   237	    res = [one((s, 9999, 2.0)) for s in ("N0", "AJ")]
+   238	    print(json.dumps(res), f"{(time.time() - t0) / 2:.1f} s per replicate")
+   239	    again = one(("N0", 9999, 2.0))
+   240	    ok = again["lr"] == res[0]["lr"] and all(r["status"] == "valido" for r in res) and np.linalg.matrix_rank(g["alt"].X) == g["alt"].m
+   241	    print("reproducible, valid, full rank:", ok)
+   242	    return ok
+   243	
+   244	
+   245	if __name__ == "__main__":
+   246	    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+   247	    gr = ap.add_mutually_exclusive_group(required=True)
+   248	    gr.add_argument("--selftest", action="store_true")
+   249	    gr.add_argument("--run", action="store_true")
+   250	    ap.add_argument("--reps", type=int, default=500)
+   251	    ap.add_argument("--workers", type=int, default=6)
+   252	    ap.add_argument("--node", type=float, default=2.0)
+   253	    ap.add_argument("--v2", action="store_true", help="also the tests against D3 alone (R3, R4)")
+   254	    ap.add_argument("--scen", nargs="*")
+   255	    ap.add_argument("--out")
+   256	    a = ap.parse_args()
+   257	    if a.selftest:
+   258	        sys.exit(0 if selftest() else 1)
+   259	    run(a.out, a.reps, a.workers, a.node, a.v2, a.scen)
+     1	"""BQ-HMI design from the P1 catalogue WITHOUT reading any response column (Codex, 30 Nov 2026).
+     2	
+     3	sharpbl.p2f_pilot.build_design passes through run_p2.prepare, which computes gamma (from sintilt) in memory before the
+     4	response columns are dropped. design_frame() reads only the selection and design columns of the catalogue and
+     5	reproduces the sample S of P2 §2 (cycles 24/25, valid_bl = 1, npos and nneg >= 20, primary records, Phi >= 1e21 Mx,
+     6	cycle_state not AMBIGUOUS) with the hemispheric monthly activity (run_p2.load_silso; finite activity required), in the
+     7	catalogue order, plus family_id and the full record key (HARPNUM, T_REC). Its equivalence with the old path is checked
+     8	by recomputing the masks and the synthetic responses (which use every design array) against the hashes of the LF
+     9	manifest (scripts/bq_design_check.py).
+    10	"""
+    11	from __future__ import annotations
+    12	
+    13	import hashlib
+    14	from pathlib import Path
+    15	
+    16	import numpy as np
+    17	import pandas as pd
+    18	
+    19	ROOT = Path(__file__).resolve().parents[2]
+    20	CATALOG = ROOT / "results/P1/P1_SBL_CATALOG_BY_HARP.csv"
+    21	USECOLS = ["HARPNUM", "T_REC", "CR", "role", "lat_mean_deg", "phi_mx", "cycle", "valid_bl", "npos", "nneg", "cycle_state", "family_id"]
+    22	FORBIDDEN = ("sintilt", "gamma", "s_bl", "d_axial_bal_g", "leg_sintilt", "leg_s_bl")
+    23	
+    24	
+    25	def design_frame(catalog=CATALOG):
+    26	    from sharpbl import run_p2
+    27	    assert not set(USECOLS) & set(FORBIDDEN)
+    28	    c = pd.read_csv(catalog, usecols=USECOLS, low_memory=False)
+    29	    c["t"] = pd.to_datetime(c["T_REC"].str.replace("_TAI", ""), format="%Y.%m.%d_%H:%M:%S")
+    30	    c["lat"], c["phi"], c["cyc"] = c["lat_mean_deg"], c["phi_mx"], c["cycle"]
+    31	    c["hemisphere"] = np.where(c["lat"] >= 0, "N", "S")
+    32	    c["sinlat"] = np.sin(np.radians(c["lat"].abs()))
+    33	    c = c[c["cyc"].isin([24, 25])]
+    34	    keep = ((c["valid_bl"] == 1) & (c["npos"] >= run_p2.NPIX_MIN) & (c["nneg"] >= run_p2.NPIX_MIN) & (c["role"] != "control")
+    35	            & (c["phi"] >= run_p2.PHI_MIN) & (c["cycle_state"] != "AMBIGUOUS"))
+    36	    s = run_p2.add_activity(c[keep], run_p2.load_silso())
+    37	    s = s[np.isfinite(s["A_monthly"])].reset_index(drop=True)
+    38	    d = s[["HARPNUM", "T_REC", "CR", "hemisphere", "lat", "sinlat", "phi", "cyc", "A_monthly", "family_id"]].copy()
+    39	    d["CR"] = d["CR"].astype(int)
+    40	    return d
+    41	
+    42	
+    43	def keys_sha256(d):
+    44	    """SHA-256 of the ordered record keys 'HARPNUM|T_REC' (one per line)."""
+    45	    return hashlib.sha256("".join(f"{int(h)}|{t}\n" for h, t in zip(d["HARPNUM"], d["T_REC"])).encode()).hexdigest()
+python/sharpbl/bq_core.py:23:from __future__ import annotations
+python/sharpbl/bq_core.py:25:import math
+python/sharpbl/bq_core.py:26:from dataclasses import dataclass, field
+python/sharpbl/bq_core.py:28:import numpy as np
+python/sharpbl/bq_core.py:29:from scipy.linalg import cho_factor, cho_solve, cholesky_banded, cho_solve_banded, solve_banded, solve_triangular
+python/sharpbl/bq_cv.py:14:from __future__ import annotations
+python/sharpbl/bq_cv.py:16:import math
+python/sharpbl/bq_cv.py:18:import numpy as np
+python/sharpbl/bq_cv.py:20:from . import bq_core as B
+python/sharpbl/bq_cv.py:42:def subset(d: B.Design, mask):
+python/sharpbl/bq_observed.py:14:from __future__ import annotations
+python/sharpbl/bq_observed.py:16:import hashlib
+python/sharpbl/bq_observed.py:17:import json
+python/sharpbl/bq_observed.py:18:import subprocess
+python/sharpbl/bq_observed.py:19:from pathlib import Path
+python/sharpbl/bq_observed.py:21:import numpy as np
+scripts/bq_d_l1.py:38:from __future__ import annotations
+scripts/bq_d_l1.py:40:import argparse
+scripts/bq_d_l1.py:41:import dataclasses
+scripts/bq_d_l1.py:42:import hashlib
+scripts/bq_d_l1.py:43:import json
+scripts/bq_d_l1.py:44:import math
+scripts/bq_d_l1.py:45:import sys
+scripts/bq_d_l1.py:46:import tempfile
+scripts/bq_d_l1.py:47:from pathlib import Path
+scripts/bq_d_l1.py:49:import numpy as np
+scripts/bq_d_l1.py:50:from scipy.optimize import minimize
+scripts/bq_d_l1.py:55:import bq_bic_l1 as L1  # noqa: E402  (design, bounds, starts, penalties: read only)
+scripts/bq_d_l1.py:56:import bq_cv_psi_smc as DV  # noqa: E402
+scripts/bq_d_l1.py:57:import bq_identifiability_pilot as IP  # noqa: E402
+scripts/bq_d_l1.py:58:from sharpbl import bq_core as B  # noqa: E402
+scripts/bq_d_l1.py:94:def design_for(d0, cand):
+scripts/bq_d_l1.py:130:def starts_for(floor):
+scripts/bq_bic_l1.py:28:from __future__ import annotations
+scripts/bq_bic_l1.py:30:import argparse
+scripts/bq_bic_l1.py:31:import dataclasses
+scripts/bq_bic_l1.py:32:import hashlib
+scripts/bq_bic_l1.py:33:import json
+scripts/bq_bic_l1.py:34:import math
+scripts/bq_bic_l1.py:35:import sys
+scripts/bq_bic_l1.py:36:import time
+scripts/bq_bic_l1.py:37:from pathlib import Path
+scripts/bq_bic_l1.py:39:import numpy as np
+scripts/bq_bic_l1.py:44:import bq_cv_psi_smc as DV  # noqa: E402  (x_start, generators)
+scripts/bq_bic_l1.py:45:import bq_l1_profile as PR  # noqa: E402
+scripts/bq_bic_l1.py:46:from sharpbl import bq_core as B  # noqa: E402
+scripts/bq_bic_l1.py:58:def design(synthetic=False):
+
+exec
+/bin/bash -lc "nl -ba reviews/BMAX_PREDICTION_CODEX_20261207/ESITO_REVISIONE_MUTUA.md; nl -ba reviews/BMAX_A4_CALIBRATION_20261207_node20_v2/META.json; nl -ba reviews/BMAX_A4_CALIBRATION_20261207_node20_v2/SUMMARY.json; rg -n -i '10/10|11\\.282|11\\.445|bmax|campo locale' README.md docs/PROJECT_STATUS.md docs/SEED_REGISTRY_ADDENDUM_20261207_BMAX.md reviews/BMAX_A4_V2_RUN_20261207.log" in /home/gianluca/BL_v8_3_stable
+ succeeded in 12ms:
+     1	# Esito della revisione mutua sulla bozza «Quenching locale e previsione del tilt HMI» (7 dicembre 2026)
+     2	
+     3	Revisione di Claude: REVISIONE_CLAUDE.md; risposta di Codex: RISPOSTA_CODEX_1_REVISIONE.txt. Claude accoglie tutte le
+     4	modifiche di Codex.
+     5	
+     6	**A. Campo massimo**
+     7	- A1: supporto comune in flusso attorno al nodo definito sui soli metadati; conteggi sopra e sotto il nodo per quartile di
+     8	  flusso, ciclo ed emisfero.
+     9	- A2: misura robusta = 99,9° percentile di |Br| sui pixel ammissibili; controllo di longitudine e numerosità dei pixel;
+    10	  scenari di sensibilità dal pilota appaiato (rumore ed evoluzione fra i record).
+    11	- A3: nodo principale 2,5 kG sul massimo radiale, 2 kG in sensibilità, termine continuo a flusso fissato; nodo del 99,9°
+    12	  percentile fissato per equivalenza di quantile, prima dei tilt.
+    13	- A4: effetto minimo e criterio di potenza fissati prima; calibrazione di nulli (con e senza dispersione dipendente dal
+    14	  campo) e alternative sul disegno reale; se la potenza non basta, solo stima descrittiva.
+    15	- A5: contrasto nel contributo al dipolo, con incertezza, a flusso e geometria comparabili.
+    16	
+    17	**B. Previsione fuori campione D1 contro D3** — titolo: «Rianalisi dell'archivio HMI con validazione incrociata temporale».
+    18	- B1: uso pregresso delle 246 HARP riservate (noise_params, BQ-D) registrato; la riserva resta solo per sensibilità.
+    19	- B4 (prima di B2): prova su sintetici con le dimensioni effettive dei training (con cinque blocchi i training sono in
+    20	  genere più piccoli che con dieci: correzione di Codex alla revisione di Claude), soglie diagnostiche invariate, tempi
+    21	  registrati, limite alle estensioni fissato prima.
+    22	- B2: gamma di effetti compatibili con R1/R2; frequenza con cui il disegno distingue il guadagno D3 − D1, con errore Monte
+    23	  Carlo e variabilità fra blocchi stimati separatamente. Decide se il confronto si fa.
+    24	- B3: media per record sui cinque blocchi come misura principale, guadagni per blocco separati (incluso quello da 94);
+    25	  esito inconclusivo prefissato se resta una coppia incompleta.
+    26	
+    27	**Ordine:** prima la specifica delle prove sintetiche; per B, B4 poi B2; per A, A1–A3 poi A4; protocolli congelati prima
+    28	di qualunque fit sui tilt osservati.
+     1	{
+     2	 "node": 2.0,
+     3	 "n": 1603,
+     4	 "n_above": 788,
+     5	 "n_below": 815,
+     6	 "reps": 500,
+     7	 "scenarios": [
+     8	  "N0",
+     9	  "ND",
+    10	  "NL",
+    11	  "AJ",
+    12	  "AH",
+    13	  "AK"
+    14	 ],
+    15	 "seed": 36900000
+    16	}
+     1	{
+     2	 "meta": {
+     3	  "node": 2.0,
+     4	  "n": 1603,
+     5	  "n_above": 788,
+     6	  "n_below": 815,
+     7	  "reps": 500,
+     8	  "scenarios": [
+     9	   "N0",
+    10	   "ND",
+    11	   "NL",
+    12	   "AJ",
+    13	   "AH",
+    14	   "AK"
+    15	  ],
+    16	  "seed": 36900000
+    17	 },
+    18	 "scenarios": {
+    19	  "N0": {
+    20	   "n": 500,
+    21	   "valid": 500,
+    22	   "r1": 0.026,
+    23	   "r2": 0.006,
+    24	   "r3": 0.038,
+    25	   "r4": 0.04,
+    26	   "lin_mean": -0.0723886730694643,
+    27	   "change_15_mean": -0.40542498774695873,
+    28	   "h_mean": -0.5725948441768945,
+    29	   "h_sd": 12.197185987987758,
+    30	   "h_se_mean": 12.559822875678847,
+    31	   "converged": 0.998
+    32	  },
+    33	  "ND": {
+    34	   "n": 500,
+    35	   "valid": 500,
+    36	   "r1": 0.014,
+    37	   "r2": 0.002,
+    38	   "r3": 0.018,
+    39	   "r4": 0.022,
+    40	   "lin_mean": 0.06306524673515117,
+    41	   "change_15_mean": 0.4817737757810305,
+    42	   "h_mean": 0.7659930479896282,
+    43	   "h_sd": 12.845021442606491,
+    44	   "h_se_mean": 13.290944432366956,
+    45	   "converged": 0.998
+    46	  },
+    47	  "NL": {
+    48	   "n": 500,
+    49	   "valid": 500,
+    50	   "r1": 0.036,
+    51	   "r2": 0.004,
+    52	   "r3": 0.0,
+    53	   "r4": 0.026,
+    54	   "lin_mean": 3.2393244178289953,
+    55	   "change_15_mean": 4.93157791468681,
+    56	   "h_mean": 0.14466381113699253,
+    57	   "h_sd": 13.289241864063024,
+    58	   "h_se_mean": 12.563309007950549,
+    59	   "converged": 1.0
+    60	  },
+    61	  "AJ": {
+    62	   "n": 500,
+    63	   "valid": 500,
+    64	   "r1": 0.07,
+    65	   "r2": 0.008,
+    66	   "r3": 0.618,
+    67	   "r4": 0.55,
+    68	   "lin_mean": -7.4565172169476615,
+    69	   "change_15_mean": -14.725206700353118,
+    70	   "h_mean": -6.842172915172569,
+    71	   "h_sd": 11.780281184792454,
+    72	   "h_se_mean": 12.563219849712969,
+    73	   "converged": 1.0
+    74	  },
+    75	  "AH": {
+    76	   "n": 500,
+    77	   "valid": 500,
+    78	   "r1": 0.046,
+    79	   "r2": 0.008,
+    80	   "r3": 0.208,
+    81	   "r4": 0.16,
+    82	   "lin_mean": -3.475746008909777,
+    83	   "change_15_mean": -6.837230389036015,
+    84	   "h_mean": -3.1295534114905146,
+    85	   "h_sd": 12.259502782377758,
+    86	   "h_se_mean": 12.541111089346293,
+    87	   "converged": 0.996
+    88	  },
+    89	  "AK": {
+    90	   "n": 500,
+    91	   "valid": 500,
+    92	   "r1": 0.076,
+    93	   "r2": 0.014,
+    94	   "r3": 0.276,
+    95	   "r4": 0.244,
+    96	   "lin_mean": -4.348412157539653,
+    97	   "change_15_mean": -10.12683150107506,
+    98	   "h_mean": -6.961965981465945,
+    99	   "h_sd": 12.500081401310915,
+   100	   "h_se_mean": 12.554728889047102,
+   101	   "converged": 0.996
+   102	  }
+   103	 }
+   104	}
+docs/SEED_REGISTRY_ADDENDUM_20261207_BMAX.md:1:# Registro dei semi — aggiunta del 7 dicembre 2026, campo locale (A4)
+docs/SEED_REGISTRY_ADDENDUM_20261207_BMAX.md:5:| 36_900_000–36_959_999 | Calibrazione A4 del test sul campo locale (`scripts/bmax_a4_calibration.py`), sei scenari N0, ND, NL, AJ, AH, AK | default_rng(36_900_000 + 10_000·scenario + replica), replica 0–999 (selftest: replica 9999) | registrata il 7 dicembre, prima della corsa |
+
+exec
+/bin/bash -lc "nl -ba scripts/bq_bic_l1.py | sed -n '44,105p'; nl -ba scripts/bq_d_l1.py | sed -n '90,155p'; nl -ba python/sharpbl/bq_observed.py | sed -n '20,155p'; rg -n 'SILSO|load_silso|def add_activity' python/sharpbl/run_p2.py; nl -ba reviews/BMAX_JHA_SCALE_20261207/campo_jha.py | sed -n '1,150p'; rg -n 'bmax_local_fit|11\\.282|11\\.445' docs reviews -g '*.md' -g '*.log' -g '*.txt'" in /home/gianluca/BL_v8_3_stable
+ succeeded in 21ms:
+    44	import bq_cv_psi_smc as DV  # noqa: E402  (x_start, generators)
+    45	import bq_l1_profile as PR  # noqa: E402
+    46	from sharpbl import bq_core as B  # noqa: E402
+    47	
+    48	SEED_STARTS, N_STARTS = 36_468_000, 20
+    49	BOUNDS = [(0.0, 6.0), (-3.0, 3.0), (-7.0, 5.0), (-5.0, 5.0), (-5.0, 5.0), (-7.0, 5.0)]
+    50	N_PENALTY = {"N_CR": 221, "N_regions": 394, "N_records": 2485}
+    51	TOL_SAME, BOUND_EPS = 1e-3, 0.01
+    52	
+    53	
+    54	def sha(p):
+    55	    return hashlib.sha256(Path(p).read_bytes()).hexdigest()
+    56	
+    57	
+    58	def design(synthetic=False):
+    59	    if synthetic:
+    60	        from bq_core_selftest import synth_design
+    61	        return synth_design(np.random.default_rng(36_403_900), n_t=30, n=160)
+    62	    import bq_smc_stability as BS
+    63	    return BS.design()
+    64	
+    65	
+    66	def response(a, d0):
+    67	    if a.response == "observed":
+    68	        from sharpbl import bq_observed as OBS, bq_design
+    69	        import bq_woodbury_benchmark as W
+    70	        probs = OBS.freeze_problems(manifest_meta=a.observed_manifest)
+    71	        if probs:
+    72	            sys.exit("refused: the observed HMI response is used only after the BQ-HMI freeze (" + "; ".join(probs) + ")")
+    73	        job = dict(kind="bic_l1", likelihood="L1", model="M0+MQ", v="none", seed_chain=SEED_STARTS, chain_stride=N_STARTS)
+    74	        probs = OBS.authorize_job(Path(a.observed_manifest).parent, job, bq_design.keys_sha256(W.design()))
+    75	        if probs:
+    76	            sys.exit("refused: job not authorized (" + "; ".join(probs) + ")")
+    77	        return OBS.observed_gamma(W.design())
+    78	    import bq_identifiability_pilot as IP
+    79	    IP.GEN.setdefault("G0", dict(beta=0.0, v=None))
+    80	    D = dict(t=d0.t, h=d0.h, s=d0.s, a=d0.a, lphi=d0.lphi, cell=d0.cell, fam=d0.fam, n_t=d0.n_t)
+    81	    return IP.simulate(D, a.response, np.random.default_rng(DV.SEED_RESP + 1000 * DV.GENS.index(a.response) + a.response_rep))
+    82	
+    83	
+    84	def gls_se(d, x, y):
+    85	    """GLS standard error of the last coefficient (beta) at the covariance parameters x, from the profile system."""
+    86	    fixed = dataclasses.replace(d)
+    87	    fixed.vprior = np.full(d.m, np.inf)
+    88	    sy = B._system(fixed, x, y)
+    89	    e = np.zeros(d.m)
+    90	    e[-1] = 1.0
+    91	    from scipy.linalg import cho_solve
+    92	    return float(math.sqrt(cho_solve(sy["cs"], e)[-1]))
+    93	
+    94	
+    95	def fit_model(d, y, starts):
+    96	    ev = PR.profile_l1(d, y)
+    97	    res = PR.fit_l1(d, y, starts, BOUNDS)
+    98	    lls = np.array([-r.fun for r in res])
+    99	    best = int(np.argmax(lls))
+   100	    xb = res[best].x
+   101	    ll, coef = ev(xb)
+   102	    ok = np.array([bool(r.success) for r in res])
+   103	    near = int(np.sum(ok & (lls >= lls[best] - TOL_SAME)))                 # only successful starts confirm the optimum
+   104	    at_bound = [d.names()[i] for i, (lo, hi) in enumerate(BOUNDS) if xb[i] - lo < BOUND_EPS or hi - xb[i] < BOUND_EPS]
+   105	    near_zero = [n for n, v in zip(d.names(), xb) if n.startswith("log_sigma") and v < -4.0]
+    90	def ell(d0):
+    91	    return d0.lphi - float(np.median(d0.lphi))
+    92	
+    93	
+    94	def design_for(d0, cand):
+    95	    """Design with the candidate's columns (cell intercepts x s, then a x s and/or l x s); flat prior (GLS)."""
+    96	    d = dataclasses.replace(d0, with_beta=False, with_v=False)
+    97	    cols = [d.X]
+    98	    if cand in ("D1", "D3", "D6"):
+    99	        cols.append((d.a * d.s)[:, None])
+   100	    if cand in ("D2", "D3"):
+   101	        cols.append((ell(d0) * d.s)[:, None])
+   102	    d.X = np.hstack(cols)
+   103	    d.m = d.X.shape[1]
+   104	    d.vprior = np.full(d.m, np.inf)
+   105	    return d
+   106	
+   107	
+   108	def k_of(d0):
+   109	    """Number of parameters of every candidate on the design d0 (as fit: covariance parameters + GLS coefficients)."""
+   110	    return {c: len(L1.BOUNDS) + (c == "D6") + design_for(d0, c).m for c in CANDIDATES}
+   111	
+   112	
+   113	def evaluate_factory(d, y, floor):
+   114	    """Profile log-likelihood (GLS coefficients) for covariance parameters x (6, or 7 with the floor)."""
+   115	    y = np.asarray(y, float)
+   116	
+   117	    def evaluate(x):
+   118	        x = np.asarray(x, float)
+   119	        lam = None
+   120	        if floor:
+   121	            base = (math.exp(x[0]) * np.exp(x[1] * d.lphi)) ** 2
+   122	            lam = base / (base + math.exp(2 * x[6]))
+   123	        sy = B._system(d, x[:6], y, lam=lam)
+   124	        logdet = np.log(sy["D"]).sum() + sy["ldK"] + sy["ldf"] + 2 * np.log(sy["cb"][-1]).sum()
+   125	        quad = y @ (sy["w"] * y) - sy["quad_f"] - sy["bx"] @ sy["Sx_b"] - sy["r"] @ sy["st"]
+   126	        return float(-0.5 * (d.n * B.LOG2PI + logdet + quad)), np.asarray(sy["st"], float), sy, lam
+   127	    return evaluate
+   128	
+   129	
+   130	def starts_for(floor):
+   131	    rng = np.random.default_rng(L1.SEED_STARTS)
+   132	    x0 = DV.x_start("L1", False)
+   133	    st = [x0] + [x0 + rng.normal(0.0, 0.5, len(x0)) for _ in range(L1.N_STARTS - 1)]
+   134	    st = [np.clip(s, [b[0] + 0.05 for b in L1.BOUNDS], [b[1] - 0.05 for b in L1.BOUNDS]) for s in st]
+   135	    if floor:
+   136	        st = [np.r_[s, (math.log(2.0), -1.0, 0.5)[i % 3]] for i, s in enumerate(st)]
+   137	    return st
+   138	
+   139	
+   140	def _minimize(f, s, bounds):
+   141	    """One L-BFGS-B start; None if the evaluation raises (the start counts as failed)."""
+   142	    try:
+   143	        return minimize(f, s, method="L-BFGS-B", bounds=bounds)
+   144	    except (np.linalg.LinAlgError, ValueError, FloatingPointError, ZeroDivisionError, OverflowError):
+   145	        return None
+   146	
+   147	
+   148	def fit(d0, y, cand):
+   149	    floor = cand == "D6"
+   150	    d = design_for(d0, cand)
+   151	    ev = evaluate_factory(d, y, floor)
+   152	    bounds = list(L1.BOUNDS) + ([BOUND_FLOOR] if floor else [])
+   153	    res = [_minimize(lambda z: -ev(z)[0], s, bounds) for s in starts_for(floor)]
+   154	    lls = np.array([-r.fun if r is not None and np.isfinite(r.fun) else -np.inf for r in res])
+   155	    ok = np.array([r is not None and bool(r.success) and bool(np.isfinite(r.fun)) for r in res])
+    20	
+    21	import numpy as np
+    22	
+    23	ROOT = Path(__file__).resolve().parents[2]
+    24	FREEZE = ROOT / "docs/PROTOCOL_BQ_HMI_FREEZE.json"
+    25	PROTOCOL = ROOT / "docs/PROTOCOL_BQ_HMI_DRAFT.md"
+    26	FIELDS = ("sha256", "manifest_sha256", "inputs_sha256", "code_sha256", "freeze_commit", "not_blind")
+    27	
+    28	
+    29	def _sha(p):
+    30	    return hashlib.sha256(Path(p).read_bytes()).hexdigest()
+    31	
+    32	
+    33	def freeze_problems(receipt=FREEZE, protocol=PROTOCOL, manifest_meta=None, root=ROOT, check_git=True):
+    34	    if not Path(receipt).exists():
+    35	        return ["BQ-HMI freeze receipt missing"]
+    36	    fz = json.loads(Path(receipt).read_text())
+    37	    probs = [f"receipt field missing: {k}" for k in FIELDS if k not in fz]
+    38	    if probs:
+    39	        return probs
+    40	    if fz["sha256"] != _sha(protocol):
+    41	        probs.append("protocol differs from the receipt")
+    42	    if manifest_meta is None or not Path(manifest_meta).exists() or fz["manifest_sha256"] != _sha(manifest_meta):
+    43	        probs.append("observed-input manifest missing or different from the receipt")
+    44	    for group in ("inputs_sha256", "code_sha256"):
+    45	        for rel, h in fz[group].items():
+    46	            p = Path(rel) if Path(rel).is_absolute() else Path(root) / rel
+    47	            if not p.exists() or _sha(p) != h:
+    48	                probs.append(f"{group}: {rel} differs from the receipt")
+    49	    if not (isinstance(fz["not_blind"], str) and fz["not_blind"].strip()):
+    50	        probs.append("non-blindness declaration missing")
+    51	    if check_git:
+    52	        fc = str(fz["freeze_commit"])
+    53	        anc = subprocess.run(["git", "merge-base", "--is-ancestor", fc, "HEAD"], cwd=root, capture_output=True).returncode == 0
+    54	        blob = subprocess.run(["git", "show", f"{fc}:{Path(protocol).resolve().relative_to(Path(root).resolve())}"], cwd=root, capture_output=True)
+    55	        if not (anc and blob.returncode == 0 and hashlib.sha256(blob.stdout).hexdigest() == fz["sha256"]):
+    56	            probs.append("freeze commit missing, not an ancestor of HEAD, or without this protocol")
+    57	        if subprocess.run(["git", "status", "--porcelain", "--untracked-files=no"], cwd=root, capture_output=True, text=True).stdout.strip():
+    58	            probs.append("tracked tree not clean")
+    59	    return probs
+    60	
+    61	
+    62	def align(design_keys, sample):
+    63	    """gamma of `sample` (columns HARPNUM, T_REC, gamma) in the order of the design; refused unless the ordered keys
+    64	    (HARPNUM, T_REC) are identical (same records, same order, no duplicate, no missing value)."""
+    65	    dk = [(int(h), str(t)) for h, t in design_keys]
+    66	    sk = [(int(h), str(t)) for h, t in zip(sample["HARPNUM"], sample["T_REC"])]
+    67	    if sk != dk or len(set(dk)) != len(dk):
+    68	        raise ValueError("observed sample and design differ in records, keys or order")
+    69	    g = np.asarray(sample["gamma"], float)
+    70	    if not np.isfinite(g).all():
+    71	        raise ValueError("non-finite observed response")
+    72	    return g
+    73	
+    74	
+    75	def authorize_job(manifest_dir, job, design_keys_sha256):
+    76	    """Problems (list) that forbid reading the response for `job` (dict with kind, variant, block_id, model, v,
+    77	    buffer_cr, mask_sha256, seed_smc, smc_stride, seed_chain, chain_stride; '' where not applicable)."""
+    78	    import csv
+    79	    md = Path(manifest_dir)
+    80	    meta = json.loads((md / "META.json").read_text())
+    81	    probs = [f"manifest product changed: {f}" for f, h in meta["products_sha256"].items() if not (md / f).exists() or _sha(md / f) != h]
+    82	    if meta.get("keys_sha256") != design_keys_sha256:
+    83	        probs.append("design keys (HARPNUM, T_REC) differ from the manifest")
+    84	    rows = list(csv.DictReader((md / "JOBS_OBSERVED.csv").open()))
+    85	    want = {k: str(v) for k, v in job.items()}
+    86	    match = [r for r in rows if all(r.get(k, "") == v for k, v in want.items())]
+    87	    if len(match) != 1:
+    88	        probs.append(f"job not authorized by the manifest (rows matching: {len(match)}): {want}")
+    89	    return probs
+    90	
+    91	
+    92	def observed_gamma(design):
+    93	    """Observed P2 response for the design records (after the freeze and the job authorization only)."""
+    94	    import pandas as pd
+    95	    from sharpbl import p2f_pilot as P, run_p2
+    96	    cat = pd.read_csv(ROOT / "results/P1/P1_SBL_CATALOG_BY_HARP.csv", low_memory=False)
+    97	    s = run_p2.add_activity(run_p2.samples(cat)["S"], run_p2.load_silso())
+    98	    s = s[np.isfinite(s[P.ACT])].reset_index(drop=True)
+    99	    return align(list(zip(design.HARPNUM, design.T_REC)), s[["HARPNUM", "T_REC", "gamma"]])
+6:ancillary/SILSO_HEMI/SN_m_hem_V2.0.csv; scrive results/P2/.
+40:SILSO = ROOT / "ancillary/SILSO_HEMI/SN_m_hem_V2.0.csv"
+48:def load_silso(path=SILSO):
+62:def add_activity(df, silso, sel=None):
+376:    """Catalogo sintetico (attivita' SILSO vera; tilt, latitudini, flussi, dipolo sintetici).
+383:    silso = load_silso()["monthly"]
+430:    silso = load_silso()
+494:    silso = silso or load_silso()
+613:    smp = {k: add_activity(v, load_silso(), sel) for k, v in samples(cat).items()}
+     1	"""Field covariate on the Jha et al. (2020, arXiv:1912.13223) scale, no tilt columns read: |Br| smoothed with a 2D
+     2	Gaussian of FWHM 3 pixels (their noise smoothing), maximum over the P1 membership mask (bitmap >= 33, |Br| <= MAX_ABS_BR),
+     3	times 1.4 (their HMI-to-MDI factor, Liu et al. 2012). Also the unsmoothed maximum, to compare with Codex's scan."""
+     4	import json
+     5	import sys
+     6	from pathlib import Path
+     7	
+     8	import numpy as np
+     9	import pandas as pd
+    10	from scipy.ndimage import gaussian_filter
+    11	
+    12	ROOT = Path(__file__).resolve().parents[2]
+    13	sys.path.insert(0, str(ROOT / "python"))
+    14	from sharpbl import bq_design, geometry, measure  # noqa: E402
+    15	from sharpbl.download_records import file_stem, record_dir  # noqa: E402
+    16	
+    17	SIGMA = 3.0 / (2.0 * np.sqrt(2.0 * np.log(2.0)))
+    18	rows = []
+    19	d = bq_design.design_frame()
+    20	for i, r in enumerate(d.itertuples(index=False), 1):
+    21	    folder, stem = record_dir(ROOT / "data/sharp/fits", r.T_REC), file_stem(int(r.HARPNUM), r.T_REC)
+    22	    br, _ = geometry.read_sharp(folder / f"{stem}.Br.fits")
+    23	    bm, _ = geometry.read_sharp(folder / f"{stem}.bitmap.fits")
+    24	    core = measure.base_mask(br, bm, bmap_min=33, max_abs_br=measure.MAX_ABS_BR_G)
+    25	    b = np.where(np.isfinite(br), br, 0.0)
+    26	    sm = np.abs(gaussian_filter(b, SIGMA))
+    27	    rows.append(dict(HARPNUM=r.HARPNUM, T_REC=r.T_REC, Bmax_raw_G=float(np.abs(br[core]).max()), Bmax_smooth_G=float(sm[core].max()),
+    28	                     Bmax_jha_mdi_scale_G=1.4 * float(sm[core].max())))
+    29	    if i % 500 == 0:
+    30	        print(i, flush=True)
+    31	out = pd.DataFrame(rows)
+    32	out.to_csv(Path(__file__).parent / "CAMPO_JHA.csv", index=False)
+    33	print(len(out))
+reviews/REVISIONE_MUTUA_20261207/codex_exec_5.log:24:- script scripts/bmax_local_fit.py: cancelli (ricevuta, impronte di codice, tabelle del campo, chiavi del campione, freeze
+reviews/REVISIONE_MUTUA_20261207/codex_exec_5.log:33:/bin/bash -lc "wc -l docs/BL_WORK_PLAN.md docs/HANDOFF.md README.md docs/PROJECT_STATUS.md docs/PROTOCOL_BMAX_LOCAL_QUENCHING_DRAFT.md scripts/bmax_local_fit.py; sed -n '1,115p' docs/BL_WORK_PLAN.md; sed -n '1,105p' docs/HANDOFF.md; sed -n '1,85p' README.md; sed -n '1,100p' docs/PROJECT_STATUS.md" in /home/gianluca/BL_v8_3_stable
+reviews/REVISIONE_MUTUA_20261207/codex_exec_5.log:40:   225 scripts/bmax_local_fit.py
+reviews/REVISIONE_MUTUA_20261207/codex_exec_5.log:449:/bin/bash -lc "nl -ba docs/PROTOCOL_BMAX_LOCAL_QUENCHING_DRAFT.md; nl -ba scripts/bmax_local_fit.py; rg -n -i 'bmax|campo locale|a4 v2' docs/BL_WORK_PLAN.md docs/HANDOFF.md; rg --files | rg 'BMAX|bmax|bq_d_local'" in /home/gianluca/BL_v8_3_stable
+reviews/REVISIONE_MUTUA_20261207/codex_exec_5.log:525:    15	    OMP_NUM_THREADS=1 .venv/bin/python scripts/bmax_local_fit.py --selftest      # synthetic responses only
+reviews/REVISIONE_MUTUA_20261207/codex_exec_5.log:526:    16	    OMP_NUM_THREADS=1 .venv/bin/python scripts/bmax_local_fit.py --fit --out reviews/BMAX_LOCAL_FIT_<date>
+reviews/REVISIONE_MUTUA_20261207/codex_exec_5.log:550:    40	THIS = "scripts/bmax_local_fit.py"
+reviews/REVISIONE_MUTUA_20261207/codex_exec_5.log:775:scripts/bmax_local_fit.py
+reviews/REVISIONE_MUTUA_20261207/codex_exec_5.log:1288:/bin/bash -lc "nl -ba scripts/bq_bic_l1.py | sed -n '44,105p'; nl -ba scripts/bq_d_l1.py | sed -n '90,155p'; nl -ba python/sharpbl/bq_observed.py | sed -n '20,155p'; rg -n 'SILSO|load_silso|def add_activity' python/sharpbl/run_p2.py; nl -ba reviews/BMAX_JHA_SCALE_20261207/campo_jha.py | sed -n '1,150p'; rg -n 'bmax_local_fit|11\\.282|11\\.445' docs reviews -g '*.md' -g '*.log' -g '*.txt'" in /home/gianluca/BL_v8_3_stable
+reviews/REVISIONE_MUTUA_20261207/PROMPT_A_CODEX_5_CAMPO_LOCALE.txt:7:- script scripts/bmax_local_fit.py: cancelli (ricevuta, impronte di codice, tabelle del campo, chiavi del campione, freeze
+
+exec
+/bin/bash -lc "rg -n '"'^(def design|def subset|def base_mask)|MAX_ABS_BR_G|''^(P1|SILSO)'"' scripts/bq_smc_stability.py scripts/bq_woodbury_benchmark.py python/sharpbl/bq_cv.py python/sharpbl/measure.py python/sharpbl/run_p2.py; rg -n -i 'potenza|a4|dipolo' reviews/BMAX_PREDICTION_CODEX_20261207/RISPOSTA_CODEX_1_REVISIONE.txt; rg -n '\"scen\": \"AJ\", \"rep\": 0,' reviews/BMAX_A4_CALIBRATION_20261207_node20_v2/REPS.jsonl; rg -n '"'^(#|##|###)'"' README_V84.md docs/PROTOCOL_P1_SBL_SERIES.md docs/PROTOCOL_P2_QUENCHING.md | head -35" in /home/gianluca/BL_v8_3_stable
+ succeeded in 95ms:
+python/sharpbl/bq_cv.py:42:def subset(d: B.Design, mask):
+scripts/bq_smc_stability.py:48:def design():
+python/sharpbl/measure.py:25:MAX_ABS_BR_G = 10000.0
+python/sharpbl/measure.py:40:def base_mask(br, bitmap, bmap_min, max_abs_br):
+python/sharpbl/measure.py:87:def measure_legacy(br, bitmap, header, threshold=THRESHOLD_G, max_abs_br=MAX_ABS_BR_G, bmap_min=1,
+python/sharpbl/measure.py:140:def measure_v84(br, bitmap, header, threshold=THRESHOLD_G, max_abs_br=MAX_ABS_BR_G,
+scripts/bq_woodbury_benchmark.py:30:def design():
+python/sharpbl/run_p2.py:40:SILSO = ROOT / "ancillary/SILSO_HEMI/SN_m_hem_V2.0.csv"
+4:4. **A4 — ACCETTO.** Prefissare effetto minimo e criterio di potenza, calibrare nulli e alternative sul disegno reale e limitarsi a una stima descrittiva se la potenza è insufficiente.
+5:5. **A5 — ACCETTO.** Stimare con incertezza il contrasto nel contributo al dipolo a flusso e geometria comparabili.
+11:11. **Ordine — MODIFICO.** Specificare prima le prove sintetiche. Per B, verifica diagnostica B4 prima della decisione B2. Per A, A1–A3 prima di A4. Congelare i protocolli prima dei fit osservativi.
+15:4. **A4 — ACCETTO.** Prefissare effetto minimo e criterio di potenza, calibrare nulli e alternative sul disegno reale e limitarsi a una stima descrittiva se la potenza è insufficiente.
+16:5. **A5 — ACCETTO.** Stimare con incertezza il contrasto nel contributo al dipolo a flusso e geometria comparabili.
+6:{"scen": "AJ", "rep": 0, "seed": 36930000, "node": 2.0, "status": "valido", "lr": 0.02157967383027426, "h": -1.8262510143849213, "h_se": 12.422650429638798, "z": -0.14700977257057224, "r1": false, "r2": false, "ok": true, "lr_lin": 11.281581909232045, "lin": -10.559634018352039, "lr_joint": 11.30316158306232, "change_15": -16.775936579879644, "r3": true, "r4": true}
+docs/PROTOCOL_P2_QUENCHING.md:1:# Protocollo P2 — Test osservativi del quenching Babcock–Leighton (v8.4)
+docs/PROTOCOL_P2_QUENCHING.md:9:## 0. Cosa è già stato visto
+docs/PROTOCOL_P2_QUENCHING.md:16:## 1. Domande
+docs/PROTOCOL_P2_QUENCHING.md:31:## 2. Dati e campione
+docs/PROTOCOL_P2_QUENCHING.md:54:## 3. Grandezze per regione
+docs/PROTOCOL_P2_QUENCHING.md:64:## 4. Test
+docs/PROTOCOL_P2_QUENCHING.md:70:### T0 — Controllo di potenza (iniezione sintetica)
+docs/PROTOCOL_P2_QUENCHING.md:78:### T1 — Legge di Joy (controllo)
+docs/PROTOCOL_P2_QUENCHING.md:84:### T2 — TQ tra cicli (descrittivo)
+docs/PROTOCOL_P2_QUENCHING.md:91:### T3 — TQ dentro il ciclo (**principale**)
+docs/PROTOCOL_P2_QUENCHING.md:98:### T4 — LQ dentro il ciclo
+docs/PROTOCOL_P2_QUENCHING.md:105:### T5 — Efficienza della sorgente (**principale**)
+docs/PROTOCOL_P2_QUENCHING.md:115:## 5. Regola di decisione
+docs/PROTOCOL_P2_QUENCHING.md:130:## 6. Cosa P2 non fa
+docs/PROTOCOL_P2_QUENCHING.md:140:## 7. Output (`results/P2/`)
+docs/PROTOCOL_P1_SBL_SERIES.md:1:# Protocollo P1 — Serie S_BL per regione e per rotazione di Carrington (v8.4)
+docs/PROTOCOL_P1_SBL_SERIES.md:9:## 0. Cosa è già stato visto (protocollo non del tutto cieco)
+docs/PROTOCOL_P1_SBL_SERIES.md:18:## 1. Scopo
+docs/PROTOCOL_P1_SBL_SERIES.md:27:## 2. Dati
+docs/PROTOCOL_P1_SBL_SERIES.md:34:## 3. Misura su una mappa (metodo `v84`, `python/sharpbl/measure.py`)
+docs/PROTOCOL_P1_SBL_SERIES.md:63:## 4. Selezione di un record per HARP
+docs/PROTOCOL_P1_SBL_SERIES.md:76:## 5. Assegnazione del ciclo
+docs/PROTOCOL_P1_SBL_SERIES.md:101:## 6. Flag per regione (nessuna esclusione automatica oltre §4)
+docs/PROTOCOL_P1_SBL_SERIES.md:109:## 7. Somme per CR ed emisfero
+docs/PROTOCOL_P1_SBL_SERIES.md:120:## 7b. Serie con il metodo di Paolo (v8.3), per confronto
+docs/PROTOCOL_P1_SBL_SERIES.md:131:## 8. Controlli (si riportano; nessuna regola viene adattata ai risultati)
+docs/PROTOCOL_P1_SBL_SERIES.md:145:## 9. Output (`results/P1/`)
+README_V84.md:1:# SHARP BL — v8.4 (Python), branch `v8.4-python-gianluca`
+README_V84.md:34:## Cosa cambia rispetto alla v8.3
+README_V84.md:53:## Protocolli (congelati prima di guardare la serie)
+README_V84.md:71:## Installazione
+README_V84.md:88:## Dati
+README_V84.md:101:## Codice (`python/sharpbl/`)
+README_V84.md:118:## Stato
+README_V84.md:165:## Ancillari
+
+exec
+/bin/bash -lc "nl -ba scripts/bq_smc_stability.py | sed -n '43,83p'; nl -ba scripts/bq_woodbury_benchmark.py | sed -n '24,47p'; nl -ba python/sharpbl/measure.py | sed -n '37,48p'; sed -n '1,69p' README_V84.md; sed -n '29,54p' docs/PROTOCOL_P2_QUENCHING.md; sed -n '32,62p' docs/PROTOCOL_P1_SBL_SERIES.md; rg --files docs | rg 'PROTOCOL_BMAX_LOCAL_QUENCHING'" in /home/gianluca/BL_v8_3_stable
+ succeeded in 41ms:
+    43	
+    44	def sha(p):
+    45	    return hashlib.sha256(Path(p).read_bytes()).hexdigest()
+    46	
+    47	
+    48	def design():
+    49	    dd = W.design()
+    50	    t_ = dd.CR.to_numpy() - dd.CR.min()
+    51	    hem = (dd.hemisphere.to_numpy() == "S").astype(int)
+    52	    _, fam = np.unique(dd.family_id.to_numpy(), return_inverse=True)
+    53	    return B.Design(t=t_, h=hem, s=dd.sinlat.to_numpy(), a=dd.A_monthly.to_numpy() - 1.0, lphi=np.log10(dd.phi.to_numpy() / 1e21),
+    54	                    cell=(dd.cyc.to_numpy() == 25).astype(int) * 2 + hem, fam=fam, n_t=int(t_.max()) + 1, n_cell=4)
+    55	
+    56	
+    57	def main():
+    58	    ap = argparse.ArgumentParser(description=__doc__)
+    59	    ap.add_argument("--out", required=True)
+    60	    ap.add_argument("--reps", type=int, default=8)
+    61	    ap.add_argument("--particles", type=int, default=1000)
+    62	    ap.add_argument("--sizes", default="22,102,236,395", help="T3 block sizes to use (records)")
+    63	    ap.add_argument("--kinds", default="L1,L2,L3")
+    64	    a = ap.parse_args()
+    65	    out = Path(a.out)
+    66	    if out.exists():
+    67	        sys.exit(f"{out} exists")
+    68	    srcs = [Path(__file__), ROOT / "python/sharpbl/bq_smc.py", ROOT / "python/sharpbl/bq_core.py", ROOT / "python/sharpbl/bq_cv.py",
+    69	            ROOT / "python/sharpbl/bq_cvpred.py", ROOT / "scripts/bq_woodbury_benchmark.py"]
+    70	    (out / "SOURCES").mkdir(parents=True)
+    71	    for f in srcs:
+    72	        (out / "SOURCES" / f.name).write_bytes(f.read_bytes())
+    73	    src_sha = {str(f.relative_to(ROOT)): sha(f) for f in srcs}
+    74	    meta = dict(status="running", sources_sha256=src_sha, seed0=SEED0, reps=a.reps, particles=a.particles, sizes=a.sizes, kinds=a.kinds,
+    75	                note="synthetic response on the real T3 design (metadata only); development measurement at fixed psi, not a validation")
+    76	    (out / "META.json").write_text(json.dumps(meta, indent=2) + "\n")
+    77	    rep_csv = out / "REPLICATES.csv"
+    78	
+    79	    def save(row):
+    80	        pd.DataFrame([row]).to_csv(rep_csv, mode="a", header=not rep_csv.exists(), index=False)
+    81	    d = design()
+    82	    blocks = CV.cv_blocks(d.n_t)
+    83	    want = [int(s) for s in a.sizes.split(",")]
+    24	sys.path.insert(0, str(ROOT / "python"))
+    25	from sharpbl import p2f_pilot as P  # noqa: E402
+    26	
+    27	SEED = 36_400_001
+    28	
+    29	
+    30	def design():
+    31	    """T3 design (sample S of P2 with activity and family_id), read WITHOUT any response column (sharpbl.bq_design,
+    32	    30 Nov 2026; equivalent to the former p2f_pilot.build_design path, checked by scripts/bq_design_check.py)."""
+    33	    from sharpbl import bq_design
+    34	    return bq_design.design_frame()
+    35	
+    36	
+    37	def ar1_biv_cov(n_t, sd, phi, kappa):
+    38	    """Stationary bivariate AR(1): Cov(x_(t,h), x_(t',h')) = sd^2 kappa^[h!=h'] phi^|t-t'|; index t*2+h."""
+    39	    t = np.arange(n_t)
+    40	    T = phi ** np.abs(t[:, None] - t[None, :])
+    41	    H = np.array([[1.0, kappa], [kappa, 1.0]])
+    42	    return sd * sd * np.kron(T, H)
+    43	
+    44	
+    45	def structure(d, with_v):
+    46	    cr0 = d.CR.min()
+    47	    n_t = d.CR.max() - cr0 + 1
+    37	    raise ValueError(f"T_REC non riconosciuto: {t_rec}")
+    38	
+    39	
+    40	def base_mask(br, bitmap, bmap_min, max_abs_br):
+    41	    m = np.isfinite(br) & (np.abs(br) <= max_abs_br)
+    42	    if bitmap is not None:
+    43	        m &= np.isfinite(bitmap) & (bitmap >= bmap_min)
+    44	    return m
+    45	
+    46	
+    47	def quality(nmask, npos, nneg, values):
+    48	    """Stessi codici di sharp_bl_quality_flag della v8.3."""
+# SHARP BL — v8.4 (Python), branch `v8.4-python-gianluca`
+
+> **Priorita comuni Codex–Claude:** [piano di lavoro](docs/BL_WORK_PLAN.md).
+> **1.** Evoluzione della mappa HMI contro il bipolo del proxy nello stesso SFT.
+> **2.** Confronto con osservazioni successive, separate dallo sviluppo del modello.
+> Stato delle altre linee e prossimi passi: [HANDOFF](docs/HANDOFF.md).
+
+Questo branch porta in Python la pipeline SHARP BL v8.3 di Paolo Romano,
+corregge geometria, maschera e assegnazione del ciclo, e la estende da un
+singolo istante a una **serie di tutta l'era HMI (2010–2026), con una misura
+per HARP**.
+
+**Obiettivo scientifico.** Costruire una serie osservativa della sorgente
+Babcock–Leighton (S_BL) e studiarne il **quenching**: verificare come tilt,
+latitudine ed efficienza della sorgente variano rispetto all'attività.
+Misura HMI: [valutazione](docs/HMI_MEASUREMENT_ASSESSMENT.md) e
+[sintesi storica sul quenching](docs/HMI_QUENCHING_SYNTHESIS.md). Le priorita
+operative e lo stato MDI aggiornato sono nel [piano comune](docs/BL_WORK_PLAN.md).
+
+Note sulle definizioni:
+- *Una misura per HARP* non equivale necessariamente a una misura per regione
+  fisica: una regione può ricomparire con una nuova HARP (ricomparse candidate,
+  protocollo P1e) e una HARP può essere complessa o contenere più regioni NOAA.
+- *S_BL* è un proxy della sorgente BL **misurato all'istante del record
+  selezionato** (il primario è il più vicino al meridiano centrale, non
+  necessariamente all'emersione). Non misura
+  direttamente quanto campo polare resterà al ciclo successivo: in mezzo
+  intervengono evoluzione, cancellazione e trasporto superficiale. Lo stesso
+  vale per il contributo al dipolo assiale D e D_bal.
+
+Il codice IDL v8.3 (`idl/`, `scripts/`) non è modificato e resta come
+riferimento; `main` non è toccato da questo branch.
+
+## Cosa cambia rispetto alla v8.3
+
+| | v8.3 (IDL) | v8.4 (Python) |
+|---|---|---|
+| Coordinate | latitudine da sin(CRVAL2) + (j − CRPIX2)·Δμ, distanze in pixel con scala unica | longitudine e latitudine dalla WCS completa (le mappe SHARP CEA sono **oblique**, centrate sulla patch); centroidi, d e tilt **sulla sfera** |
+| Maschera | bitmap ≥ 1 (include pixel **esterni** alla HARP) | **bitmap ≥ 33** (solo pixel interni) |
+| Soglia | 1000 G nella routine, 100 G nel launcher | **100 G** ovunque |
+| Ciclo | dalla sola data (ciclo 25 da 2019-12) | dalla data, ma **dalla latitudine** nelle finestre di sovrapposizione 2010–2011 e 2017–2021 (mistura di gaussiane, mai dalle polarità) |
+| Campione | tutte le HARP di un istante | **un record per HARP**, il più vicino al meridiano centrale (\|lon\| ≤ 30°, QUALITY = 0) |
+| Grandezze | S_BL = hale_sign · Φ · d · cos λ · sin α | la stessa S_BL, più il contributo al dipolo assiale D e D_bal (indipendenti da Hale e ciclo) |
+
+Effetto sul caso di prova 2024-05-08 03:12 TAI (tabella `output/test_20240508_compare.csv`,
+fuori da Git, rigenerata da `python/sharpbl/compare_test_case.py`):
+la geometria cambia d di circa il 2% e la latitudine fino a ~2°; la bitmap ha
+l'effetto grande. 11150 e 11192 non hanno pixel interni in quell'istante
+(USFLUX = 0) e il loro S_BL "anti-Hale" veniva da altre regioni; 11152 passa
+da tilt +74,9° (anti-Hale) a −18,4° (Hale normale). Il metodo `legacy`
+riproduce esattamente i risultati v8.3 di Paolo.
+
+## Protocolli (congelati prima di guardare la serie)
+
+- [`docs/PROTOCOL_P1_SBL_SERIES.md`](docs/PROTOCOL_P1_SBL_SERIES.md) — misura,
+  selezione dei record, regola del ciclo, somme per rotazione di Carrington ed
+  emisfero, e la stessa serie con il metodo v8.3 per confronto (§7b).
+- [`docs/PROTOCOL_P1B_QUALITY_0x80.md`](docs/PROTOCOL_P1B_QUALITY_0x80.md) — emendamento
+  di P1: accetta anche QUALITY = 0x80 (difetto di calibrazione noto, 2016-04 →
+  2017-03), con flag e varianti senza quei record.
+- [`docs/PROTOCOL_P1C_CYCLE_RULE.md`](docs/PROTOCOL_P1C_CYCLE_RULE.md) — emendamento
+  di P1 §5 (non cieco, solo latitudini): due cicli in un gruppo solo se media vecchia
+  ≤ 12°, nuova ≥ 18°, distanza ≥ 8°.
+- [`docs/PROTOCOL_P2_QUENCHING.md`](docs/PROTOCOL_P2_QUENCHING.md) — test del
+  quenching del tilt, in latitudine e dell'efficienza della sorgente; due test
+  principali (T3, T5) con intervalli al 97,5%; attività emisferica da SILSO.
+
+Una regola nuova o cambiata richiede un nuovo protocollo, scritto prima di
+eseguirlo; gli script registrano lo SHA-256 dei protocolli negli output.
+emisferi.
+
+## 2. Dati e campione
+
+- Catalogo P1 (`P1_SBL_CATALOG_BY_HARP.csv`), metodo v84, record primario.
+- **Campione principale (S):** `valid_bl` = 1, Φ ≥ 1·10²¹ Mx, npos ≥ 20 e
+  nneg ≥ 20 pixel, `cycle_state` ≠ AMBIGUOUS.
+- Sensibilità sul campione (riportate, non decisive):
+  - S1: Φ ≥ 5·10²⁰ Mx;
+  - S2: Φ ≥ 3·10²¹ Mx;
+  - S3: senza le regioni anti-Hale e LARGE_TILT;
+  - S4: solo HARP con esattamente una regione NOAA;
+  - S5: record di controllo (flusso massimo) al posto del primario;
+  - S6: con le regioni AMBIGUOUS;
+  - L: metodo legacy (v8.3) sugli stessi record.
+- **Attività emisferica A_h(t), indipendente dalle misure SHARP:** numero di
+  macchie emisferico mensile SILSO V2.0 (`ancillary/SILSO_HEMI/SN_m_hem_V2.0.csv`,
+  SHA-256 nel file `SHA256.txt`) del mese del record e dell'emisfero della
+  regione, diviso per la media di A_h su tutto il periodo HMI dello stesso
+  emisfero.
+  - Sensibilità: A_h media mobile su 13 mesi; somma di USFLUX (metadati) delle
+    altre HARP dello stesso emisfero nella stessa CR, esclusa la regione stessa.
+- **Fase del ciclo:** φ = (t − t_min) / 11 anni, con t_min = 2008-12 per il
+  ciclo 24 e 2019-12 per il ciclo 25.
+
+## 3. Grandezze per regione
+- Raggio solare: `RSUN_REF` dell'header (6,96·10¹⁰ cm).
+
+## 3. Misura su una mappa (metodo `v84`, `python/sharpbl/measure.py`)
+
+- Maschera: `Br` finito, |Br| ≤ 10 000 G, **bitmap ≥ 33** (solo pixel
+  interni alla HARP; i codici 1 e 2 sono pixel esterni).
+- Soglia: **|Br| ≥ 100 G** per flusso, centroidi e latitudine media.
+- Coordinate: longitudine di Carrington e latitudine di ogni pixel dalla WCS
+  completa (proiezione CEA obliqua centrata sulla patch).
+- Area del pixel: R²·Δφ·Δμ con CDELT in radianti (costante in CEA).
+- Φ = Σ|Br| dA sopra soglia; Φ₊ e Φ₋ separati.
+- Centroidi delle polarità: media dei vettori unitari pesata con |Br|,
+  rinormalizzata.
+- Latitudine media λ: centroide sferico di tutti i pixel sopra soglia, pesato
+  con |Br|.
+- d: distanza di cerchio massimo tra i centroidi, per R.
+- Leading: la polarità più a ovest (longitudine di Carrington maggiore).
+- Tilt: angolo del vettore leading→following nel piano tangente al punto
+  medio, con x verso ovest e y verso nord (convenzione v8.3); sin α > 0 se la
+  following è a nord della leading. Tilt ridotto in (−90°, 90°] come nella v8.3.
+- Ciclo: vedi §5. Polarità leading attesa (Hale): cicli dispari leading
+  positiva a nord, pari negativa a nord. `hale_sign` = +1 se la leading
+  osservata coincide con quella attesa, −1 altrimenti.
+- **S_BL = hale_sign · Φ · d · cos λ · sin α** (Mx·cm).
+- Contributo al dipolo assiale, indipendente da Hale e dal ciclo:
+  - D = 3/(4πR²) · Σ Br sin λ dA, su tutti i pixel sopra soglia (G);
+  - D_bal = 3/(4πR²) · Φ̄ · (⟨sin λ⟩₊ − ⟨sin λ⟩₋), con Φ̄ = (Φ₊+Φ₋)/2 e medie
+    pesate con |Br| (elimina il termine di monopolo dovuto allo sbilancio).
+- Codici di qualità e motivi diagnostici come nella v8.3 (`quality_flag`,
+  `diagnostic_reason`: ANTI_HALE, LARGE_TILT > 60°).
+
+docs/PROTOCOL_BMAX_LOCAL_QUENCHING_DRAFT.md
+
+codex
+1. **Coerenza parziale.** R3, R4, R1 descrittivo, le 1.603 regioni e i tassi A4 v2 coincidono. [Bozza:25](/home/gianluca/BL_v8_3_stable/docs/PROTOCOL_BMAX_LOCAL_QUENCHING_DRAFT.md:25) · [A4 v2:18](/home/gianluca/BL_v8_3_stable/reviews/BMAX_A4_CALIBRATION_20261207_node20_v2/SUMMARY.json:18)
+2. **Proxy da correggere nel testo.** Il codice liscia \(B_r\) con segno e poi prende il valore assoluto. La bozza descrive l’ordine inverso. [Bozza:16](/home/gianluca/BL_v8_3_stable/docs/PROTOCOL_BMAX_LOCAL_QUENCHING_DRAFT.md:16) · [campo_jha.py:24](/home/gianluca/BL_v8_3_stable/reviews/BMAX_JHA_SCALE_20261207/campo_jha.py:24)
+3. **Supporto e sensibilità.** Esplicitare il minimo di 5 HARP per fascia e cella. Sono cinque sensibilità oltre al principale, con \(|LON|\) e log dei pixel aggiunti insieme, entrambi moltiplicati per \(s\). Il campione S intero mantiene \(\Phi\ge10^{21}\) Mx. [Calibrazione:55](/home/gianluca/BL_v8_3_stable/scripts/bmax_a4_calibration.py:55) · [Fit:109](/home/gianluca/BL_v8_3_stable/scripts/bmax_local_fit.py:109) · [Fit:153](/home/gianluca/BL_v8_3_stable/scripts/bmax_local_fit.py:153)
+4. **Sì alla partenza calibrata come principale.** Replicare la sequenza A4 v2: anche `base` deve partire solo da D3. Oggi parte anche dall’ottimo di `base0`. AJ/0 a LR 11,282 conferma l’accordo su quella replica. [Calibrazione:168](/home/gianluca/BL_v8_3_stable/scripts/bmax_a4_calibration.py:168) · [Fit:133](/home/gianluca/BL_v8_3_stable/scripts/bmax_local_fit.py:133) · [AJ/0:6](/home/gianluca/BL_v8_3_stable/reviews/BMAX_A4_CALIBRATION_20261207_node20_v2/REPS.jsonl:6)
+5. **Sì alle 20 partenze come diagnostico.** Fissare nel testo che un cambio di verdetto va riportato e che il verdetto principale resta quello calibrato. Specificare anche come riportare una mancata convergenza. [Fit:148](/home/gianluca/BL_v8_3_stable/scripts/bmax_local_fit.py:148) · [Fit:174](/home/gianluca/BL_v8_3_stable/scripts/bmax_local_fit.py:174)
+6. **Via alla stesura definitiva, congelamento subordinato alle correzioni.** Oltre agli allineamenti sopra, fissare nella ricevuta il vettore iniziale D3 e un’impronta delle covariate del disegno. Oggi si verificano solo le chiavi e manca anche l’impronta di dipendenze operative come `bq_cv.py` e `bq_observed.py`. [Fit:44](/home/gianluca/BL_v8_3_stable/scripts/bmax_local_fit.py:44) · [Fit:62](/home/gianluca/BL_v8_3_stable/scripts/bmax_local_fit.py:62) · [Fit:126](/home/gianluca/BL_v8_3_stable/scripts/bmax_local_fit.py:126)
+tokens used
+42,891
+1. **Coerenza parziale.** R3, R4, R1 descrittivo, le 1.603 regioni e i tassi A4 v2 coincidono. [Bozza:25](/home/gianluca/BL_v8_3_stable/docs/PROTOCOL_BMAX_LOCAL_QUENCHING_DRAFT.md:25) · [A4 v2:18](/home/gianluca/BL_v8_3_stable/reviews/BMAX_A4_CALIBRATION_20261207_node20_v2/SUMMARY.json:18)
+2. **Proxy da correggere nel testo.** Il codice liscia \(B_r\) con segno e poi prende il valore assoluto. La bozza descrive l’ordine inverso. [Bozza:16](/home/gianluca/BL_v8_3_stable/docs/PROTOCOL_BMAX_LOCAL_QUENCHING_DRAFT.md:16) · [campo_jha.py:24](/home/gianluca/BL_v8_3_stable/reviews/BMAX_JHA_SCALE_20261207/campo_jha.py:24)
+3. **Supporto e sensibilità.** Esplicitare il minimo di 5 HARP per fascia e cella. Sono cinque sensibilità oltre al principale, con \(|LON|\) e log dei pixel aggiunti insieme, entrambi moltiplicati per \(s\). Il campione S intero mantiene \(\Phi\ge10^{21}\) Mx. [Calibrazione:55](/home/gianluca/BL_v8_3_stable/scripts/bmax_a4_calibration.py:55) · [Fit:109](/home/gianluca/BL_v8_3_stable/scripts/bmax_local_fit.py:109) · [Fit:153](/home/gianluca/BL_v8_3_stable/scripts/bmax_local_fit.py:153)
+4. **Sì alla partenza calibrata come principale.** Replicare la sequenza A4 v2: anche `base` deve partire solo da D3. Oggi parte anche dall’ottimo di `base0`. AJ/0 a LR 11,282 conferma l’accordo su quella replica. [Calibrazione:168](/home/gianluca/BL_v8_3_stable/scripts/bmax_a4_calibration.py:168) · [Fit:133](/home/gianluca/BL_v8_3_stable/scripts/bmax_local_fit.py:133) · [AJ/0:6](/home/gianluca/BL_v8_3_stable/reviews/BMAX_A4_CALIBRATION_20261207_node20_v2/REPS.jsonl:6)
+5. **Sì alle 20 partenze come diagnostico.** Fissare nel testo che un cambio di verdetto va riportato e che il verdetto principale resta quello calibrato. Specificare anche come riportare una mancata convergenza. [Fit:148](/home/gianluca/BL_v8_3_stable/scripts/bmax_local_fit.py:148) · [Fit:174](/home/gianluca/BL_v8_3_stable/scripts/bmax_local_fit.py:174)
+6. **Via alla stesura definitiva, congelamento subordinato alle correzioni.** Oltre agli allineamenti sopra, fissare nella ricevuta il vettore iniziale D3 e un’impronta delle covariate del disegno. Oggi si verificano solo le chiavi e manca anche l’impronta di dipendenze operative come `bq_cv.py` e `bq_observed.py`. [Fit:44](/home/gianluca/BL_v8_3_stable/scripts/bmax_local_fit.py:44) · [Fit:62](/home/gianluca/BL_v8_3_stable/scripts/bmax_local_fit.py:62) · [Fit:126](/home/gianluca/BL_v8_3_stable/scripts/bmax_local_fit.py:126)
