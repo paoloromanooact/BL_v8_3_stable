@@ -57,11 +57,11 @@ segnale dipendente dalle scelte), **in corso**, **da fare**. Confronto con la le
 | Misura | **Controlli** (dominanti, morfologia, sensibilità, riproducibilità) | Errori di misura? | Nessun errore macroscopico; il 10 % delle regioni porta il 62–72 % di Σ\|S_BL\| | descrittivo | §2.2 |
 | 1 Tilt | **P2, T0–T5** e **P2f** (T3 validato) | Il tilt cala con l'attività? | T1 Joy γ0 = 24,1°; T3 β = −3,59 [−10,58; +3,41] | non rilevato | §3.1–3.2 |
 | 1 Tilt | **Q1–Q3** | Joy fra cicli, latitudine, flusso | Q1 +3,27° (validazione non superata) | descrittivo | §3.3 |
-| 1 Tilt | **BQ-HMI** (bayesiano, L1/L2, HN20) e **MQ** | Quenching con l'attività emisferica | Contrasto a 16° −0,65° [−1,63; +0,34]; MQ β = −2,25 [−6,6; +2,1] | non rilevato | §3.4, §3.6 |
-| 1 Tilt | **BQ-D** (R1–R5, appendice A, A3) | Da che cosa dipende il tilt? | Tilt cresce con il flusso al meridiano (R1 +8,32 ± 3,28); A3 senza verdetto | descrittivo | §3.5 |
+| 1 Tilt | **BQ-HMI** (bayesiano, L1/L2, HN20) e **MQ** | Quenching con l'attività emisferica | Contrasto a 16° −0,65° [−1,63; +0,34]; MQ β = −2,25 [−6,6; +2,1]; BIC: M0 favorito | non rilevato, con bassa sensibilità agli effetti moderati | §3.4, §3.6 |
+| 1 Tilt | **BQ-D** (R1–R5, appendice A, A3, R4) | Da che cosa dipende il tilt? | A 16° un flusso dieci volte maggiore va con **+2,18 ± 0,95°** a parità di attività (R2); selezione BIC indecisa (R4: 9/20 inconclusivi); A3 senza verdetto | associazione ottenuta; BIC indeciso | §3.5, §3.6 |
 | 1 Tilt | **Tilt–flusso giornaliero** (entro contro fra regioni) | Il tilt cresce con il flusso dentro la stessa regione? | **+3,81° [+1,30; +6,33]** entro ±40° (calibrato); a ±50° +1,55° | ottenuto | §3.6 |
 | 1 Tilt | **Joy 24–25** (protocollo congelato) + **concordanza L2/MQ** | Il ciclo 25 ha una legge di Joy diversa? | +1,78° [−1,27; +4,61]; L2 +0,32° e +0,50° | ottenuto: compatibile con zero | §3.6 |
-| 1 Tilt | **3e** (emendamento E1) | Tilt dopo meno prima del massimo, a parità di flusso | −5,32° [−11,91; +1,27]; varianti discordi | indeciso | §3.6 |
+| 1 Tilt | **3e** (emendamento E1) | Tilt dopo meno prima del massimo, a parità di flusso | −5,32° [−11,91; +1,27] (copertura misurata 93,8 %); con i pesi di flusso +3,09° | indeciso | §3.6 |
 | 1 Tilt | **Campo locale** (proxy ispirata a Jha) | La pendenza di Joy cala con il campo massimo? | Calibrazione: test lineare 62 % contro l'effetto di Jha | da fare (protocollo in revisione) | §3.6 |
 | 1 Tilt | **Previsione fuori campione** (D3 contro D1, 20 blocchi) | Il flusso migliora la previsione del tilt? | Potenza 65 %; collaudo B4 tappa 1 superata | in corso | §3.6 |
 | 2 Sorgente | **Ripetibilità C** | Quanto cambiano le misure in 1–2 ore? | ΔD/S_D 0,0088; tilt 3,13° grezzo | ottenuto | §4 |
@@ -208,7 +208,9 @@ D6 (pavimento della dispersione). Congelamento 99b3eb8, fase 1 4d45cdb.
   - R2, a classe di fase fissata (rispetto al massimo osservato di USFLUX entro ±60°): +7,90 ± 3,44 (p 0,025), cioè circa +2,2 ± 1,0° a 16° per un flusso dieci volte maggiore;
   - **R3a, record al massimo osservato del flusso: −0,65 ± 4,33, p 0,87** (L1 con 100 partenze −2,98 ± 4,43); R3b
     appaiato −8,88 ± 10,35: differenza incerta, potenza 13 % per una differenza di 8;
-  - R4: calibrazione non superata, non eseguito;
+  - R4 (D6 contro D7, dispersione modellata in entrambi): calibrazione non superata — sotto il nullo G_floor 0 false
+    rilevazioni ma 9/20 confronti numericamente inconclusivi, oltre la soglia di 3; potenza G_l 7/20 — quindi non eseguito
+    sui dati;
   - R5: soglie 3e21 Mx +11,57 ± 4,85 e 5e21 Mx +9,84 ± 4,04; senza HARP misurati dopo il massimo +2,29 ± 4,43 (potenza 29 %);
     R5c intercette di fase +7,74 ± 3,40 (p 0,034).
 - **A3** (predizione fuori campione D1 contro D3, ricevuta f0f3464c, 189c9fb): eseguito la notte 3→4 dicembre da una copia
@@ -245,6 +247,27 @@ D6 (pavimento della dispersione). Congelamento 99b3eb8, fase 1 4d45cdb.
   revisione (`docs/PROTOCOL_BMAX_LOCAL_QUENCHING_DRAFT.md`).
 - **Previsione D3 − D1:** la potenza economica a 5 blocchi mostra che il confronto può dare un verdetto (65 % sopra 2 nat);
   il punteggio SMC di A3 non regge blocchi grandi → 20 blocchi; collaudo B4 tappa 1 superato 4/4.
+
+**Modelli di quenching confrontati e loro parametri (riepilogo).**
+
+| Modello | Parametri | Confronto | Esito |
+|---|---|---|---|
+| Attività emisferica dentro il ciclo | pendenze di Joy per ciclo × emisfero; MQ aggiunge β (pendenza contro attività); M0: β = 0 | BIC L1 e fit bayesiani L2 | M0 favorito (ΔBIC MQ − M0 da +4,05 a +6,47); L2 β = −2,44 [−5,88; +1,06]; a 16° −0,65° [−1,63; +0,34]; concordanza Joy MQ β = −2,25 [−6,6; +2,1] |
+| Flusso della regione a parità di attività | D1 (attività) contro D3 (+ log-flusso); D6/D7 con dispersione dipendente dal flusso | BIC (fase 1), R1–R5, R4, A3 | Associazione positiva (R2: +2,18 ± 0,95° a 16° per decade); BIC: D3 favorito di poco ma calibrazione non superata; A3 senza verdetto; previsione a 20 blocchi in preparazione |
+| Campo locale della regione | a flusso comparabile: nessun effetto; pendenza lineare c; cambio di pendenza h oltre il nodo (2 kG; 2,5 kG in sensibilità) | rapporto di verosimiglianza calibrato | Fit da fare; potenza 62 % per un effetto come quello di Jha; la sola flessione 7 %. I 2,9 kG e l'esponente 5,8 di Jha servono solo a simulare l'effetto: il fit non li stima |
+| Forza del ciclo | calo della pendenza media di Joy al crescere della forza del ciclo | con HMI solo 25 contro 24 | +1,78° [−1,27; +4,61] e concordanza L2; la legge contro la forza del ciclo richiede BQ-M |
+
+I parametri di rumore del modello BQ (persistenza fra rotazioni, correlazione fra emisferi, famiglie, dispersione che
+cambia con il flusso) servono a stimare bene l'incertezza; i controlli predittivi segnalano ancora persistenza e code nei
+residui.
+
+**Il «quando»: prima e dopo il massimo del flusso.** Il 3e è concluso (−5,32° [−11,91; +1,27], indeciso). Resta aperto se
+il tilt cambi davvero con la fase di evoluzione: dopo il massimo le regioni sono in media 35° più a ovest, quindi fase e
+posizione sul disco sono legate. Prossimi passi: controllo sintetico 3a-a sulla posizione; seguito osservativo con epoche a
+12 ore e coppie più simmetriche rispetto al meridiano; poi il confronto formale fra modelli sulle stesse coppie (flusso e
+posizione in entrambi; uno con un termine dopo il massimo; un terzo con l'interazione flusso × fase per la pendenza). Anche
+un BIC favorevole al termine di fase lascerebbe aperta la separazione fra evoluzione e posizione finché tutte le misure
+«dopo» sono più a ovest.
 
 ### 3.7 Confronto con la letteratura
 Fonti: `docs/LITERATURE_SYNTHESIS_20261202.md`, `docs/LITERATURE_FULLTEXT_QUENCHING_20261202.md` (23 articoli letti per
