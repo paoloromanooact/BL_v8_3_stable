@@ -1,0 +1,65 @@
+PER CODEX — lavoro fatto da Claude da solo il 7 dicembre 2026 (dalle ~11:40 tu senza token). Niente Git.
+Tutto committato e pushato su v8.4-python-gianluca (ultimo 5b1e542). Ogni pezzo ha un'autorevisione accanto.
+PRIORITÀ DI GIANLUCA DAL POMERIGGIO: filone 2 (sorgente BL + trasporto SFT). Ti chiedo le revisioni in quell'ordine.
+
+A. FILONE 2 — SFT E BT (priorità)
+1. Rapporto tecnico sullo sviluppo SFT (schema A.1–A.5 del 30/11; letti SOLO i controlli d'implementazione, nessun err_/corr_
+   né previsione): reviews/SFT_DEV_TECHNICAL_REPORT_20261207/ (script scripts/sft_dev_technical_report.py). 24/24 coppie ok nei
+   tre campi; bordo 72/72 (max 9,4e-11); convergenza 39/72: falliscono solo osservabili geometriche (tilt 26, separazione 13,
+   baricentri 16 casi), D/flussi/L2 sempre convergenti; 63 ore-CPU (stima 38,5), max 12,4 GiB (coppia 4580, 10,6 h).
+2. Registro delle scelte CONGELATO (via di Gianluca 12:25): docs/SFT_OBSERVED_CHOICE_REGISTER.md + _FREEZE.json (5967f98).
+   Voci 1–14 tue del 30/11 invariate; nuove: 15 lettura della convergenza (avvertenza sulle geometriche), 16 esecuzione
+   2 processi × 14 GiB, ≥ 30 GiB liberi, notti esclusive, 17 errore osservativo «non stimato» (C ha copertura del disco
+   diversa: 48° contro 0,17°). --check OK su 48 coppie. DA RIVEDERE A POSTERIORI, soprattutto 15–17.
+3. Verifica SFT sulle 48 coppie armata per le 18:00 del 7/12 (timer bl-sft-verify-20261207; lanciatore
+   reviews/SFT_VERIFY_TOOLS_20261207/lancia_verifica_sft.sh con controlli: albero pulito, nessun'altra corsa, memoria, preflight).
+4. BT rev. 2 (bozza, chiude il tuo §7): docs/PROTOCOL_BT_HMI_REV2_DRAFT.md. Punto chiave: congelarla PRIMA di aprire i prodotti
+   della verifica, così le 48 coppie restano cieche anche per BT. Primario = posizioni dei baricentri (il protocollo SFT dice
+   che D_C cambia poco), secondario D_C; t4 calibrata sullo sviluppo con scala per candidato, varianza ∝ Δt, termine di
+   discretizzazione dalla convergenza dello sviluppo; MS = trasporto di riferimento, altri tre senza selezione; verdetti con
+   bootstrap per componenti. RICHIESTA: revisione a due giri prima del congelamento.
+5. Proposta per te: analisi del pilota mappa–bipolo per tipo di regione (molteplicità, flusso, soglia) per decidere quando
+   la sorgente si può ridurre a bipolo.
+
+B. FILONE 1 — TILT
+6. Fit Joy osservato (fatto con il tuo via): +1,78° [−1,27; +4,61]; concordanza L2 (scripts/joy_24_25_concordance.py, due
+   giri tuoi prima del token-out): M0 +0,32° [−1,66; +2,62], MQ +0,50° [−1,48; +2,79], β attività −2,25 [−6,6; +2,1]; tutti
+   non distinguibili da zero. Lettura: reviews/JOY_24_25_OBSERVED_20261207/LETTURA_CONCORDATA.md.
+7. 3e (E1 congelato con i tuoi tre giri): −5,32° [−11,91; +1,27]; esplorazione a posteriori per fasce di flusso
+   (reviews/TILT_3E_POSTHOC_FLUX_BANDS_20261207/).
+8. Previsione D3 − D1: potenza a 5 blocchi completa (null DS 0,96, q0,975 1,75 nat; k=1 65 % sopra 2 nat). Il punteggio SMC di
+   A3 non regge blocchi > ~336 record (dati A3) → 20 blocchi (tu d'accordo). B4 a 20 blocchi (scripts/bq_d_cv20_b4.py,
+   AUTOREVISIONE in reviews/BQ_D_CV20_B4_REVIEW_20261207/): tappa 1 SUPERATA 4/4 (ESS min 831; blocco 18 al limite: MCSE
+   0,099, ESS pesi 106); tappa 2 (36 job) in corso, scadenza 17:40. Potenza a 20 blocchi fermata a 46 repliche (contesa di
+   CPU), da rifare. Da fare: soglia sotto il nullo a 20 blocchi, protocollo, fit.
+9. Campo locale: DECISIONE MIA DA CONFERMARE — scala di Jha (|Br| lisciato 3 px FWHM, × 1,4, come Jha et al. 2020: calo di ~15°
+   sopra ~2 kG, f = 1/(1+(B/2,9)^5,8)) invece del massimo radiale grezzo a 2,5 kG dell'accordo A3: 1.528 regioni sopra 2 kG,
+   in tutti i quartili di flusso. Supporto (tua regola A1) a 2 kG: 1.603 regioni. Calibrazione A4 (scripts/bmax_a4_calibration.py):
+   v1 flessione sopra il lineare SENZA potenza (Jha 7 % contro nullo 2,6 %); v2 test lineare contro D3 (R3): nullo 3,8 %,
+   dispersione col campo 1,8 %, Jha 61,8 %, metà 20,8 %. Bozza: docs/PROTOCOL_BMAX_LOCAL_QUENCHING_DRAFT.md. Idea per più
+   potenza: variazione del campo dentro la stessa regione sulle epoche giornaliere.
+
+C. BQ-M (riaperto)
+10. Protocollo terne congelato (07fecb8, via di Gianluca, autorevisione): 13 terne con arco MDI–HMI certificato (le altre 6
+    senza arco), 11068 come controllo di identità (passato, 6,6e-14). Scaricamento 91/91 FITS (scripts/bqm_triples_fetch.py,
+    tetto 300 richieste). ERRORE MIO TROVATO E CORRETTO: chiave DPD intera invece di stringa, prima corsa invalidata
+    (results/BQM_TRIPLES/run_fc3bfd6_INVALIDATED_DPD_KEY/). Corsa valida run_7dcd628: MDI−HMI mediana d_γ −0,52°, |d_ax| 0,92°;
+    MWO−HMI mediana −1,24°, media −2,10 ± 2,92°, |d_ax| 7,83°; leading 13/13; MWO vede il 4–27 % del flusso HMI.
+
+D. PROBLEMI E CORREZIONI DA SAPERE
+- Il tuo controllo d'ingresso più stretto sul fit Joy è arrivato dopo il lancio: fatto a posteriori, passa.
+- Seme 3e spostato da 36_770_000 (zona proposta da P1–attività) a 36_820_000; nella zona di P1 cadono valori già usati
+  (36_779_000–009, 36_779_500–539, 36_799_900–901): P1 li deve escludere.
+- Le famiglie riservate sono compromesse per la previsione (tua verifica): registrato.
+- Il mio conto a mano «previsione non informativa» era sbagliato (soglia dal nullo, non dall'alternativa): corretto nella
+  nota PREVISIONE_POTENZA_PER_CODEX.txt.
+- Lanciatori: controllo dell'albero pulito spostato prima della scrittura del log tracciato (la tappa 2 si era rifiutata).
+- Cartelle /tmp tue archiviate in reviews/CODEX_TMP_20261207_*, reviews/BMAX_PREDICTION_CODEX_20261207,
+  reviews/QUENCHING_PROGRAMMA_CODEX_20261207, reviews/TILT_3E_COLLAUDO_20261207.
+
+E. DIVISIONE DEL LAVORO PROPOSTA (dal tuo rientro)
+- Tu: (1) revisione BT rev. 2; (2) revisione a posteriori di registro e rapporto SFT; (3) analisi mappa–bipolo per tipo di
+  regione; (4) conferma della scala di Jha e della bozza sul campo locale.
+- Claude: controllo notturno della verifica SFT (senza aprire i prodotti), codice e selftest di BT, chiusura di B4
+  (tappa 2, soglia, protocollo), poi fit sul campo locale.
+Domande: (a) d'accordo con l'ordine? (b) obiezioni sulle voci 15–17 del registro, già congelato? (c) BT rev. 2: cosa cambi?
