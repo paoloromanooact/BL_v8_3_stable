@@ -2,7 +2,7 @@
 
 Reuses UNCHANGED the calibrated pieces of scripts/bmax_a4_calibration.py (support rule, profile L1 fit with BQ covariance,
 GLS coefficients). Gates before the observed tilt is read: freeze receipt docs/PROTOCOL_BMAX_LOCAL_QUENCHING_FREEZE.json
-(sha256 of the text, code_sha256 of every loaded repository module, inputs_sha256 of the effective inputs — start file, field tables, calibration summary —,
+(sha256 of the text, code_sha256 of every loaded repository module, inputs_sha256 of the effective inputs — start file, field tables, calibration summary, P1 catalogue, SILSO —,
 start_vector (clipped D3 start), design_sha256 (support, field, base0/base/alt matrices), sample keys of the design frame, approval,
 freeze_commit full SHA ancestor of HEAD holding the text); tracked tree clean.
 
@@ -43,7 +43,9 @@ TEXT = ROOT / "docs/PROTOCOL_BMAX_LOCAL_QUENCHING.md"
 FREEZE = ROOT / "docs/PROTOCOL_BMAX_LOCAL_QUENCHING_FREEZE.json"
 RAW = ROOT / "reviews/CODEX_TMP_20261207_bmax_a1_a3/DISEGNO_CAMPO.csv"
 CAL_V2 = ROOT / "reviews/BMAX_A4_CALIBRATION_20261207_node20_v2/SUMMARY.json"
-INPUTS = (A.TRUTH, A.FIELD, RAW, CAL_V2)                     # truth file (start), field tables, calibration summary
+SILSO_FILE = ROOT / "ancillary/SILSO_HEMI/SN_m_hem_V2.0.csv"
+# truth file (start), field tables, calibration summary, P1 catalogue (flux, latitude, CR, families) and SILSO (activity)
+INPUTS = (A.TRUTH, A.FIELD, RAW, CAL_V2, W.CATALOG, SILSO_FILE)
 from sharpbl import bq_observed as OBS  # noqa: E402  (imported here so that its code is fingerprinted by the gate)
 # operational dependencies otherwise imported lazily during the design and the fits: loaded here, before the gate
 from sharpbl import p2d, p2f_pilot, provenance, run_p2  # noqa: E402,F401
@@ -81,9 +83,11 @@ def gate_issues(receipt=FREEZE, text=TEXT, check_git=True):
         iss.append("protocol text differs from the receipt")
     if not set(local_modules()) <= set(fz["code_sha256"]) or any(sha(ROOT / c) != h for c, h in fz["code_sha256"].items()):
         iss.append("code differs from the receipt (or a loaded repository module is not fingerprinted)")
+    if Path(run_p2.SILSO).resolve() != SILSO_FILE.resolve():
+        iss.append("the design does not read the fingerprinted P1 catalogue / SILSO file")
     want = {str(p.relative_to(ROOT)) for p in INPUTS}
     if set(fz["inputs_sha256"]) != want or any(sha(ROOT / p) != h for p, h in fz["inputs_sha256"].items()):
-        iss.append("effective inputs (start file, field tables, calibration summary) differ from the receipt")
+        iss.append("effective inputs (start file, field tables, calibration summary, P1 catalogue, SILSO) differ from the receipt")
     if fz["sample_keys_sha256"] != W.keys_sha256(W.design_frame()):
         iss.append("design sample differs from the receipt")
     if not np.array_equal(np.array(fz["start_vector"], float), calibrated_starts()[0]):
@@ -192,6 +196,21 @@ def observed_y(keep):
     return OBS.observed_gamma(full)[keep]
 
 
+def summarise(name, r, ms):
+    """Main: calibrated verdicts + 20-start diagnostic (verdict change only if both fits valid and converged).
+    Sensitivities: estimates and diagnostics only, no verdict (protocol §6, §7)."""
+    r = dict(r)
+    r["multistart_diagnostic"] = {k: ms.get(k) for k in ("status", "lr_lin", "lr_joint", "c", "converged")}
+    if name == "main":
+        r["multistart_diagnostic"].update(R3=ms.get("R3"), R4=ms.get("R4"))
+        both_ok = (ms["status"] == "valido" and r["status"] == "valido" and ms.get("converged") and r.get("converged"))
+        r["multistart_changes_verdict"] = ({k: r.get(k) != ms.get(k) for k in ("R3", "R4")} if both_ok
+                                           else "main or diagnostic fit not valid or not converged: no comparison")
+    else:
+        r.pop("R3", None), r.pop("R4", None)
+    return r
+
+
 def fit(out):
     iss = gate_issues()
     if iss:
@@ -202,16 +221,8 @@ def fit(out):
     for name, kw in VARIANTS.items():
         g = build(**kw)
         y = observed_y(g["keep"])
-        r = analyse(g, y)
-        ms = analyse(g, y, multistart=True)                               # diagnostic: does a 20-start search find more?
-        r["multistart_diagnostic"] = {k: ms.get(k) for k in ("status", "lr_lin", "lr_joint", "c", "converged")}
-        if name == "main":                                                # verdicts only for the main analysis (§4, §7)
-            r["multistart_diagnostic"].update(R3=ms.get("R3"), R4=ms.get("R4"))
-            r["multistart_changes_verdict"] = ({k: r.get(k) != ms.get(k) for k in ("R3", "R4")} if ms["status"] == "valido"
-                                               and r["status"] == "valido" else "diagnostic or main fit not valid: no comparison")
-        else:                                                             # sensitivities: descriptive, no verdict (§6, §7)
-            r.pop("R3", None), r.pop("R4", None)
-        res[name] = r
+        res[name] = summarise(name, analyse(g, y), analyse(g, y, multistart=True))   # diagnostic: 20-start search
+        r = res[name]
         print(name, {k: (round(v, 3) if isinstance(v, float) else v) for k, v in r.items() if k in ("n", "c", "c_se", "R3", "R4")}, flush=True)
     if not set(local_modules()) <= set(json.loads(FREEZE.read_text())["code_sha256"]):
         sys.exit("refused: a repository module loaded during the fit is not fingerprinted in the receipt (nothing written)")
@@ -250,6 +261,10 @@ def selftest():
     for name, kw in VARIANTS.items():
         gv = build(**kw)
         ok(f"variant {name}: design full rank", np.linalg.matrix_rank(gv["alt"].X) == gv["alt"].m, (gv["n"], gv["n_above"], gv["alt"].m))
+    sm, sn = summarise("main", res["AJ"], dict(res["N0"], converged=False)), summarise("node_2.5", res["AJ"], res["N0"])
+    ok("summary: verdicts only for main; no comparison when a fit is not converged; sensitivities without verdicts",
+       "R3" in sm and isinstance(sm["multistart_changes_verdict"], str) and "R3" not in sn and "R4" not in sn
+       and "R3" not in sn["multistart_diagnostic"] and summarise("main", res["AJ"], res["N0"])["multistart_changes_verdict"]["R3"] is True)
     ok("every repository module loaded by the analysis is already loaded before the gate (fingerprint complete)",
        set(local_modules()) == set(MODS_AT_IMPORT), [m for m in local_modules() if m not in MODS_AT_IMPORT])
     print(f"selftest: {sum(out)}/{len(out)}")
