@@ -2,7 +2,7 @@
 
 Reuses UNCHANGED the calibrated pieces of scripts/bmax_a4_calibration.py (support rule, profile L1 fit with BQ covariance,
 GLS coefficients). Gates before the observed tilt is read: freeze receipt docs/PROTOCOL_BMAX_LOCAL_QUENCHING_FREEZE.json
-(sha256 of the text, code_sha256, inputs_sha256 of the effective inputs — start file, field tables, calibration summary —,
+(sha256 of the text, code_sha256 of every loaded repository module, inputs_sha256 of the effective inputs — start file, field tables, calibration summary —,
 start_vector (clipped D3 start), design_sha256 (support, field, base0/base/alt matrices), sample keys of the design frame, approval,
 freeze_commit full SHA ancestor of HEAD holding the text); tracked tree clean.
 
@@ -44,8 +44,18 @@ FREEZE = ROOT / "docs/PROTOCOL_BMAX_LOCAL_QUENCHING_FREEZE.json"
 RAW = ROOT / "reviews/CODEX_TMP_20261207_bmax_a1_a3/DISEGNO_CAMPO.csv"
 CAL_V2 = ROOT / "reviews/BMAX_A4_CALIBRATION_20261207_node20_v2/SUMMARY.json"
 INPUTS = (A.TRUTH, A.FIELD, RAW, CAL_V2)                     # truth file (start), field tables, calibration summary
-CODE = (THIS, "scripts/bmax_a4_calibration.py", "scripts/bq_d_l1.py", "scripts/bq_bic_l1.py", "python/sharpbl/bq_core.py",
-        "python/sharpbl/bq_design.py", "python/sharpbl/bq_cv.py", "python/sharpbl/bq_observed.py")
+from sharpbl import bq_observed as OBS  # noqa: E402  (imported here so that its code is fingerprinted by the gate)
+# operational dependencies otherwise imported lazily during the design and the fits: loaded here, before the gate
+from sharpbl import p2d, p2f_pilot, provenance, run_p2  # noqa: E402,F401
+import bq_smc_stability, bq_woodbury_benchmark  # noqa: E402,F401
+
+
+def local_modules():
+    """Every repository module loaded in this process (operational dependencies included: run_p2, bq_smc_stability, ...)."""
+    out = {str(Path(m.__file__).resolve().relative_to(ROOT)) for m in list(sys.modules.values())
+           if getattr(m, "__file__", None) and Path(m.__file__).resolve().is_relative_to(ROOT)
+           and not Path(m.__file__).resolve().relative_to(ROOT).parts[0].startswith(".")}
+    return sorted(out | {THIS})
 FIELDS = {"jha": (A.FIELD, "Bmax_jha_mdi_scale_G"), "raw": (RAW, "Bmax_G"), "p999": (RAW, "Bp999_G")}
 SIN16 = math.sin(math.radians(16.0))
 
@@ -69,8 +79,8 @@ def gate_issues(receipt=FREEZE, text=TEXT, check_git=True):
         return iss
     if fz["sha256"] != sha(text):
         iss.append("protocol text differs from the receipt")
-    if set(fz["code_sha256"]) != set(CODE) or any(sha(ROOT / c) != h for c, h in fz["code_sha256"].items()):
-        iss.append("code differs from the receipt")
+    if not set(local_modules()) <= set(fz["code_sha256"]) or any(sha(ROOT / c) != h for c, h in fz["code_sha256"].items()):
+        iss.append("code differs from the receipt (or a loaded repository module is not fingerprinted)")
     want = {str(p.relative_to(ROOT)) for p in INPUTS}
     if set(fz["inputs_sha256"]) != want or any(sha(ROOT / p) != h for p, h in fz["inputs_sha256"].items()):
         iss.append("effective inputs (start file, field tables, calibration summary) differ from the receipt")
@@ -133,10 +143,13 @@ def build(node=2.0, field="jha", support=True, extra=False):
 
 
 def design_sha256(g):
-    """Fingerprint of the main design: support mask, field values and the base0/base/alt matrices (no tilt)."""
+    """Fingerprint of the main design (no tilt): support mask, field values, base0/base/alt matrices and the covariance
+    structure (CR index, hemisphere, cell, family, sin latitude, activity, log flux)."""
     h = hashlib.sha256()
-    for a in (g["keep"].astype(np.uint8), g["b"], g["base0"].X, g["base"].X, g["alt"].X):
-        h.update(np.ascontiguousarray(a, dtype=np.uint8 if a.dtype == np.uint8 else float).tobytes())
+    d = g["base"]
+    h.update(np.array([d.n_t, d.n_cell], np.int64).tobytes())
+    for a in (g["keep"].astype(np.uint8), g["b"], g["base0"].X, g["base"].X, g["alt"].X, d.t, d.h, d.cell, d.fam, d.s, d.a, d.lphi):
+        h.update(np.ascontiguousarray(a, dtype=np.uint8 if a.dtype == np.uint8 else np.int64 if a.dtype.kind in "iu" else float).tobytes())
     return h.hexdigest()
 
 
@@ -175,7 +188,6 @@ VARIANTS = {"main": dict(node=2.0, field="jha"), "node_2.5": dict(node=2.5, fiel
 
 
 def observed_y(keep):
-    from sharpbl import bq_observed as OBS
     full = W.design_frame()
     return OBS.observed_gamma(full)[keep]
 
@@ -190,11 +202,19 @@ def fit(out):
     for name, kw in VARIANTS.items():
         g = build(**kw)
         y = observed_y(g["keep"])
-        res[name] = analyse(g, y)
+        r = analyse(g, y)
         ms = analyse(g, y, multistart=True)                               # diagnostic: does a 20-start search find more?
-        res[name]["multistart_diagnostic"] = {k: ms.get(k) for k in ("lr_lin", "lr_joint", "c", "R3", "R4")}
-        res[name]["multistart_changes_verdict"] = {k: res[name].get(k) != ms.get(k) for k in ("R3", "R4")}
-        print(name, {k: (round(v, 3) if isinstance(v, float) else v) for k, v in res[name].items() if k in ("n", "c", "c_se", "R3", "R4")}, flush=True)
+        r["multistart_diagnostic"] = {k: ms.get(k) for k in ("status", "lr_lin", "lr_joint", "c", "converged")}
+        if name == "main":                                                # verdicts only for the main analysis (§4, §7)
+            r["multistart_diagnostic"].update(R3=ms.get("R3"), R4=ms.get("R4"))
+            r["multistart_changes_verdict"] = ({k: r.get(k) != ms.get(k) for k in ("R3", "R4")} if ms["status"] == "valido"
+                                               and r["status"] == "valido" else "diagnostic or main fit not valid: no comparison")
+        else:                                                             # sensitivities: descriptive, no verdict (§6, §7)
+            r.pop("R3", None), r.pop("R4", None)
+        res[name] = r
+        print(name, {k: (round(v, 3) if isinstance(v, float) else v) for k, v in r.items() if k in ("n", "c", "c_se", "R3", "R4")}, flush=True)
+    if not set(local_modules()) <= set(json.loads(FREEZE.read_text())["code_sha256"]):
+        sys.exit("refused: a repository module loaded during the fit is not fingerprinted in the receipt (nothing written)")
     res["head"] = git("rev-parse", "HEAD").stdout.strip()
     (out / "RESULT.json").write_text(json.dumps(res, indent=1) + "\n")
 
@@ -230,9 +250,13 @@ def selftest():
     for name, kw in VARIANTS.items():
         gv = build(**kw)
         ok(f"variant {name}: design full rank", np.linalg.matrix_rank(gv["alt"].X) == gv["alt"].m, (gv["n"], gv["n_above"], gv["alt"].m))
+    ok("every repository module loaded by the analysis is already loaded before the gate (fingerprint complete)",
+       set(local_modules()) == set(MODS_AT_IMPORT), [m for m in local_modules() if m not in MODS_AT_IMPORT])
     print(f"selftest: {sum(out)}/{len(out)}")
     return all(out)
 
+
+MODS_AT_IMPORT = local_modules()
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)

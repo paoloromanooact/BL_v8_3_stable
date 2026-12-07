@@ -64,11 +64,12 @@ Cinque sensibilità oltre al principale: Nodo 2,5 kG; massimo radiale grezzo (sc
 - **Mancata convergenza:** nella calibrazione 6 repliche su 3.000 hanno almeno un fit con L-BFGS-B non riuscito e sono
   state contate come valide; il fit osservato segue la stessa regola: il verdetto si calcola comunque e si riporta con il
   flag `converged = False` accanto, insieme al diagnostico a 20 partenze. Nessun nuovo fit, nessuna sostituzione.
-- **Sensibilità (§6):** tutte descrittive, riportate senza verdetto e senza scegliere quella preferita.
+- **Sensibilità (§6):** tutte descrittive, riportate senza verdetto e senza scegliere quella preferita. Se il fit principale o il diagnostico
+  a 20 partenze non è valido, il confronto dei verdetti non si fa e si riporta che non è valido.
 
 ## 8. Da fare prima del fit
 
-Script con cancelli: `scripts/bmax_local_fit.py` (ricevuta con impronte del testo, del codice, degli ingressi effettivi —
+Script con cancelli: `scripts/bmax_local_fit.py` (ricevuta con impronte del testo, del codice (tutti i moduli del repository caricati, dipendenze operative comprese), degli ingressi effettivi —
 file della partenza, tabelle del campo, riepilogo della calibrazione —, vettore iniziale D3 dopo il taglio ai limiti,
-impronta delle covariate e del campo del disegno principale (matrici base0/base/alt), chiavi del campione, commit completo, albero pulito); revisione (Codex al
+impronta delle covariate e del campo del disegno principale (matrici base0/base/alt, CR, emisfero, cella, famiglie), chiavi del campione, commit completo, albero pulito); revisione (Codex al
 rientro o autorevisione di Claude); via di Gianluca; un solo fit.
