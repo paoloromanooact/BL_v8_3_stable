@@ -1,0 +1,1781 @@
+Reading additional input from stdin...
+WARNING: This thread is configured to ask a human for approval. `codex exec` runs non-interactively and immediately rejects approval requests it receives.
+- To review requests yourself, run this turn from the TUI.
+- To change the thread's saved reviewer, pass `--config 'approvals_reviewer="auto_review"'` to `codex exec resume`.
+- To disable approval prompts for this and future turns, pass `--config 'approval_policy="never"'` to `codex exec resume`.
+OpenAI Codex v0.174.0
+--------
+workdir: /home/gianluca/BL_v8_3_stable
+model: gpt-6.2-sol
+provider: openai
+approval: on-request
+sandbox: read-only
+reasoning effort: medium
+reasoning summaries: none
+session id: 01a24fbf-f12f-79a2-9a19-2492cc5b68cd
+--------
+user
+Sei Codex. Regola permanente: NON eseguire comandi Git né strumenti Git, nemmeno in sola lettura. Sola lettura sui file.
+Niente calcoli pesanti; non lanciare --run. Repository /home/gianluca/BL_v8_3_stable. Italiano, breve (al massimo 12 righe),
+punti numerati con file:riga.
+
+Revisione del lanciatore di produzione del 3e prima della notte 7->8.
+- scripts/tilt_3e_calibrate.py (nuovo): importa scripts/tilt_3e_prepost.py senza modificarlo; griglia 23 scenari x R
+  (R = 2500), B = 399; semi comuni a tutti gli scenari default_rng(36_770_000 + r), registrati in
+  docs/SEED_REGISTRY_ADDENDUM_20261207_3E.md; manifest con ripresa rifiutata se diverso; una riga JSONL per replica con
+  flush + fsync; riga finale incompleta tagliata alla ripresa, ogni altra anomalia rifiuta; riepilogo per scenario e per
+  livello (family, cluster, *_wide): quota non valide con motivi, esclusioni dello zero per verso SEPARATE dalla copertura
+  del bersaglio strutturale struct_perturbed, scarto in gradi con errore MC, intervalli di Wilson, secondi per replica.
+- Selftest 7/7: reviews/TILT_3E_CALIBRATE_REVIEW_20261207/SELFTEST_calibrate.log. Interruzione reale (SIGTERM al gruppo
+  di processi) con 8 repliche su 120 scritte, mezza riga aggiunta a mano, ripresa: righe salvate invariate byte per byte,
+  120/120 identiche alla corsa ininterrotta (tempi esclusi); manifest diverso rifiutato; duplicato rifiutato.
+- Tempi: 0,045 s per replica (N0, G_FB_TOp, A6) -> 57.500 repliche circa 43 min su un processo; proposta 4 processi.
+- Codice 3e e collaudo tuo: reviews/TILT_3E_COLLAUDO_20261207/.
+Domande: (1) il lanciatore è corretto (sì/no, se no la riga)? (2) ok ai semi comuni a tutti gli scenari? (3) il
+riepilogo copre quello che serve all'emendamento (cosa manca)? (4) via tecnico alla calibrazione stanotte dalle 18,
+unità systemd con 4 processi, dopo il commit?
+codex
+Verifico il lanciatore, il registro dei semi e i collaudi dai file, senza eseguire Git né avviare simulazioni.
+exec
+/bin/bash -lc 'wc -l docs/BL_WORK_PLAN.md docs/HANDOFF.md README.md docs/PROJECT_STATUS.md; head -160 docs/BL_WORK_PLAN.md; head -100 docs/HANDOFF.md; head -65 README.md; head -80 docs/PROJECT_STATUS.md' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+   586 docs/BL_WORK_PLAN.md
+  2120 docs/HANDOFF.md
+   365 README.md
+   131 docs/PROJECT_STATUS.md
+  3202 total
+# Piano comune Codex–Claude — sorgente BL e quenching
+
+## Punti fissi del lavoro — decisione corrente dell'utente
+
+**Due pilastri, fase attuale solo HMI.** Questo riquadro prevale sugli ordini storici conservati sotto.
+
+1. **Sorgente BL regione per regione:** P1 e il prodotto osservativo gia costruito. La sua verifica e ancora
+   un obiettivo: mappa–bipolo dentro lo stesso SFT; confronto con osservazioni successive e ripetibilita C;
+   quindi BT, confronto bayesiano dei trasporti con un modello d'errore esplicito. Non presentare i piloti
+   pianificati o i test sintetici come validazione gia ottenuta contro il Sole. Il rapporto con i precedenti
+   bibliografici va dichiarato come replica/estensione, con le differenze di metodo documentate.
+2. **Quenching del tilt:** BQ-HMI confronta la dipendenza dall'attivita; BQ-D studia termini e forme predefiniti
+   (lineare, saturante o altre motivate prima dei nuovi fit), senza trasformare un'associazione in una causa.
+
+**BQ-M e rinviato:** HMI+MWO/eventuale MDI e ponte DPD appartengono alla fase multi-strumento futura, non
+alla fase solo HMI. Gli esiti HMI/MWO/MDI precedenti restano conservati e non vengono riabilitati dal piano.
+L'eventuale sintesi futura sorgente→campo polare (voce P gia pianificata sotto) appartiene al pilastro BL;
+non e un terzo obiettivo operativo ne una ricostruzione del campo polare gia validata.
+
+**Assegnazioni:** Claude implementa e completa i test in corso; Codex rivede metodi/codice e prepara controlli
+indipendenti, senza duplicare il lavoro. BQ-HMI prioritario; C e chiusura SFT procedono in parallelo come
+prerequisiti di BT. BQ-D richiede una specifica propria, non parte con una ricerca libera di modelli.
+Nests sospesi finche l'utente non li riattiva; SINDy e S42 completamente separati.
+Ogni nuovo compito dichiara il pilastro servito, il contributo aggiunto e lo stato (proposta, sintetici,
+misura osservata, verifica). Questo piano non congela protocolli o autorizza nuove corse/acquisizioni.
+
+### Risultati sui dati e confronto con la letteratura — 2 dicembre
+
+- Dare priorità a risultati quantitativi sui dati HMI che rispondano alle domande del piano. Usare le regole già
+  congelate e fare i controlli che servono al risultato. Nei resoconti separare misure osservate, esiti sintetici
+  e lavoro preparatorio. Indicare per ogni misura il campione, l'effetto con l'incertezza e il prossimo esito atteso.
+- Per i confronti fra modelli, quando applicabile, riportare log-verosimiglianza massimizzata, numero di parametri
+  e differenza di BIC sugli stessi dati, con la penalità e le ipotesi dichiarate. Quando le condizioni del BIC
+  formale mancano, dichiarare la sensibilità euristica della penalizzazione. Per verificare la tenuta del
+  risultato affiancare diagnostica e, secondo la domanda, controlli sintetici mirati e previsione fuori campione.
+- Usare gli articoli primari già letti e verificare le definizioni negli articoli completi quando serve. Per ogni
+  confronto chiarire che cosa coincide con il lavoro precedente, quali dati e metodi differiscono e quale
+  miglioramento o nuovo risultato l'analisi può effettivamente fornire.
+
+### Priorità operativa BQ-HMI del 30 novembre
+
+1. Allineare la bozza BQ-HMI e congelare le regole prima di leggere i tilt osservati.
+2. Dopo la ricevuta, eseguire prima il confronto L1 M0/MQ sullo stesso campione, con verifiche
+   dell'ottimo e penalità prefissate, poi il fit bayesiano L2 sull'intero campione con diagnostica e
+   controllo predittivo P2. La prima stima di β è condizionata al modello senza Joy variabile.
+3. P1, identificabilità e validazione incrociata sono verifiche successive. Il confronto a 500
+   particelle serve alla validazione predittiva. Usare le finestre notturne per le campagne lunghe,
+   coordinandole con la corsa SFT sulle coppie di sviluppo.
+4. **Esito (30 novembre, sera):** quenching con l'attività emisferica non rilevato su HMI (L1 favorisce M0; L2
+   β = −2,44 [−5,88; +1,06]; P2 «modello non adeguato»). Nota: `docs/BQ_HMI_FIRST_RESULT_20261130.md`.
+5. **Aggiunte di Claude, concordate:** studio di potenza L1 sul disegno HMI (`docs/BQ_POWER_L1_SPEC_20261130.md`,
+   notte del 30 novembre dopo la coda BQ); in BQ-D il candidato D6, pavimento della dispersione del tilt in funzione
+   del flusso, nato dalla diagnosi dei residui HMI; BQ-D in due fasi (rilevazione, poi forma solo se rilevata).
+   Prossimo risultato sul quenching: BQ-D fase 1 su HMI, al via dell'utente.
+6. **Stato del vecchio S-ID (2 dicembre, ore 10:54):** i 13 processi del pilota del 27 novembre,
+   precedentemente sospesi, non risultano più presenti. Non è accertato come né quando siano terminati.
+   Le tre catene già salvate sono presenti e leggibili in `reviews/BQ_SIZING_PILOT_20261127/CHAINS/`.
+
+### Finestra di calcolo condivisa da Codex e Claude
+
+**Decisione dell'utente del 30 novembre 2026.** Eseguire le campagne di controllo e le simulazioni lunghe BL–HMI nella finestra **18:00–09:00, ora locale Europe/Rome**. La verifica BQ a 500 particelle rientra in questa regola. Tra le 09:00 e le 18:00 dare priorità ad analisi, preparazione e prove brevi utili già previste nella tabella di marcia.
+
+**Precisazione del 2 dicembre.** La finestra 18:00–09:00 resta la regola generale. Si può anticipare una corsa
+quando la macchina è libera, i lavori diurni prioritari sono coperti e l'anticipo non rallenta un'altra corsa
+o il lancio già assegnato alla sera. Salvare ogni unità completata e usare la stessa configurazione e cartella
+alla ripresa. Per ogni anticipo fissare la fine in tempo per la coda successiva.
+
+Se una campagna richiede più di una notte, salvare i risultati delle corse concluse e proseguire dalle 18:00 nella finestra successiva. Per le singole corse interrotte usare la ripresa prevista dal driver oppure rilanciarle con la stessa configurazione. Impostare la scadenza alle 09:00 e usare i costi misurati per decidere quali corse avviare nella finestra residua.
+
+La verifica BQ a 500 particelle del 30 novembre, partita alle 15:11, è stata sospesa alle 16:10 su indicazione dell'utente, con ripresa programmata alle 18:00. Escludere la sospensione dalle misure di costo.
+
+## Quadro esteso precedente e cronologia (subordinato ai punti fissi sopra)
+
+**Domanda complessiva:** la sorgente Babcock–Leighton misurata nelle regioni attive, con il suo quenching, costruisce il
+campo polare osservato, ed entro quale errore?
+
+1. **Sorgente BL**, misurata regione per regione (P1) e verificata:
+   - nel modello di trasporto: pilota mappa–bipolo, replica ed estensione di Yeates 2020 e Wang, Jiang & Wang 2021;
+   - contro il Sole osservato: pilota dell'evoluzione e ripetibilità C;
+   - in forma bayesiana con un modello d'errore: BT.
+2. **Quenching del tilt:**
+   - BQ: c'è dipendenza dall'attività?
+   - BQ-D: da quali termini dipende e con quale forma (lineare, saturante, altre fissate prima).
+3. **Sintesi P**, centrale: il bilancio sorgente → campo polare.
+
+**FASE ATTUALE: SOLO HMI** (decisione dell'utente del 25 novembre). Ordine:
+1. BQ-HMI;
+2. BQ-D su HMI;
+3. piloti SFT e ripetibilità C, prerequisiti di BT;
+4. BT;
+5. P su HMI (cicli 24–25).
+
+BQ-M (MWO, MDI, DPD) e il prolungamento di P su più cicli sono RINVIATI a dopo la fase HMI. I nests restano sospesi
+in fondo. Le sezioni qui sotto conservano la storia delle decisioni: dove contraddicono questo riquadro, vale il
+riquadro.
+
+
+**Priorita permanenti concordate dall'utente il 25 novembre 2026:**
+1. **Confrontare mappa magnetica HMI e bipolo del proxy, facendoli evolvere nello stesso modello SFT.**
+2. **Confrontare l'evoluzione simulata con osservazioni successive, separate dai dati usati per scegliere i parametri.**
+
+Questi sono esattamente i punti 1 e 2 indicati dall'utente. Tenerli in primo
+piano in HANDOFF e nelle riprese di entrambe le sessioni. Ogni nuova attivita
+deve dichiarare a quale obiettivo serve e che cosa aggiunge. Questo e un
+piano di lavoro, **non un protocollo congelato**; non autorizza nuovi download
+ne anticipa scelte scientifiche ancora da fissare.
+
+**Voci aggiunte dall'utente il 25 novembre 2026:** ranking bayesiano del
+quenching su HMI (BQ) e del trasporto superficiale su HMI (BT). Sono due
+confronti distinti, da specificare e congelare; non sono ancora eseguiti.
+La preparazione metodologica puo procedere in parallelo, senza ritardare le
+priorita 1 e 2. Il ranking BT usa la verifica osservativa del punto 2 e
+richiede scelte congelate prima di accedere ai suoi esiti di verifica.
+
+**Ulteriore voce approvata dall'utente:** active-region nests su HMI (N),
+prima identificazione e controllo delle emersioni/ricomparse, poi contributo
+alla sorgente BL e analisi bayesiana collegata a BQ/BT. Nessun catalogo di
+nests o risultato bayesiano e gia disponibile. I due piloti SFT restano le
+priorita operative; la specifica N si prepara senza duplicarne il lavoro.
+
+**Decisione piu recente dell'utente (25 novembre, pomeriggio): il lavoro bayesiano passa PRIMA di tutto, i nests
+DOPO tutto.** Ordine complessivo:
+1. BQ su HMI (§3), che non dipende dai piloti SFT;
+2. BQ multi-strumento su piu cicli (§3bis), e BQ-D sui termini da cui dipende il quenching (§3ter);
+3. prerequisiti di BT: chiusura del pilota mappa–bipolo (A1 in revisione), ripetibilita (§7) e pilota
+   dell'evoluzione osservata. Servono perche BT ne usa la macchina e la verifica;
+4. BT (§4);
+4bis. voce futura P (§4bis): dalla sorgente BL al campo polare, con un protocollo proprio;
+5. **nests (§5) alla fine di tutto**: identificazione, poi effetto di gruppo in BQ/BT. Fino ad allora BQ e BT
+   dichiarano non modellata la dipendenza fra membri di uno stesso nest.
+
+Le priorita SFT 1 e 2 qui sopra restano nel piano, ma vengono dopo BQ e BQ-M.
+
+## Due obiettivi del progetto di Paolo
+
+- **Sorgente Babcock–Leighton:** interpretare e verificare il proxy misurato
+  sulle regioni, il contributo al dipolo e il rapporto con l'evoluzione.
+- **Quenching del tilt:** studiare la dipendenza dall'attivita con incertezze
+  e controlli adeguati. HMI, MWO e MDI forniscono misure con limiti distinti.
+
+Questo repository e il progetto BL. MWO/SINDy e un progetto distinto; S42
+resta fuori da questo piano. Non trasferire automaticamente serie, risultati
+o interpretazioni da quel progetto.
+
+## 1. Priorita: controllo mappa–bipolo nel modello di trasporto
+
+**Domanda:** quanto cambia il dipolo futuro se la regione osservata viene
+sostituita dalla rappresentazione bipolare ricavata dagli ingredienti del
+nostro proxy? Il confronto controlla l'approssimazione **dentro il modello**.
+Non e da solo una validazione contro l'evoluzione del Sole.
+
+### Passi e prodotti
+
+- [x] Inventario del codice SFT riusabile: versione, licenza, geometria,
+      trasporto, diffusione, ingresso delle mappe e requisiti di calcolo.
+      Inventario dei FITS HMI gia locali e degli istanti disponibili, senza
+      promettere che siano sufficienti per tutti i confronti.
+- [ ] Specifica del piccolo pilota HMI prima di scegliere i casi: campione
+      con regioni semplici e complesse, copertura di latitudine e dimensione;
+      numerosita e regola di estrazione da fissare prima della lettura degli
+# Cold restart — SHARP BL
+
+## Regola operativa condivisa — CPU e banda di memoria
+
+**Finestra condivisa da Codex e Claude.** Di norma le campagne di controllo e le corse lunghe si eseguono dalle **18:00 alle 09:00** (ora locale Europe/Rome). Prima delle 18:00 hanno priorità analisi, preparazione e prove brevi già in tabella di marcia. Gli anticipi sono ammessi quando la macchina è libera e c’è margine per i lavori diurni e la coda serale. Il lavoro residuo riprende dai prodotti salvati nella finestra successiva. [Regola operativa nel piano comune](BL_WORK_PLAN.md#finestra-di-calcolo-condivisa-da-codex-e-claude)
+
+Dal 27 novembre 2026, Codex e Claude scelgono il parallelismo in base al
+lavoro completato per ora, misurato separatamente per ogni tipo di calcolo.
+Usare un thread numerico per processo: `OMP_NUM_THREADS=1`,
+`OPENBLAS_NUM_THREADS=1` e `MKL_NUM_THREADS=1`. Evitare che carichi pesanti
+si contendano la banda di memoria.
+
+- **SMC BQ L2/L3:** una corsa alla volta. Per la coda del weekend usare
+  `--procs 1` e per il preventivo usare i tempi in isolamento.
+- **Campionatore slice S-ID:** 12 processi a un thread, in isolamento, sulla
+  macchina provata. Se cambia il carico o la macchina, rimisurare la resa
+  prima di cambiare il numero di processi.
+
+## Ripresa operativa — 30 novembre 2026
+
+- **BQ-HMI:** il pilota del weekend si è fermato a 200 estrazioni di ψ per ESS dei pesi insufficiente in L2 e L3. La diagnostica L2 ha superato il gate per entrambi i modelli a 320 e 400. [Esiti, tempi e implicazioni](BQ_WEEKEND_PILOT_REPORT_20261130.md)
+- **Blocchi L2:** alle 09:41 il blocco 5 era in corso e due corse su quattro avevano superato i controlli. Il blocco 6 parte solo se passano tutte e quattro. Misurare il costo di ciascun blocco sulle corse effettive a chiusura.
+- **A macchina libera:** prova rapida, confronto 500/1.000 particelle, poi riscaldamento S-ID in una prova separata. I 13 processi del vecchio S-ID restano sospesi e le tre catene salvate si conservano. [Stato, ordine e semi delle prove](CODEX_NEXT_SESSION_20261130.md) · [Registro dei semi](SEED_REGISTRY.md)
+- **SFT osservativo:** da concordare la verifica delle quattro celle con i `T_OBS` degli header secondo la bozza, usando i soli metadati locali. [Perimetro della verifica](CODEX_NEXT_SESSION_20261130.md#sft-osservativo--verifica-di-copertura-da-concordare)
+
+## BQ-HMI — errore Monte Carlo del bridge
+
+Il bridge conserva i confini delle catene nella stima dell'ESS e della varianza
+della media posteriore. Il selftest sintetico verifica l'invarianza a una
+permutazione delle catene. Rimane da integrare il MCSE appaiato della differenza
+bridge–Savage–Dickey e da valutare l'adattamento della proposta.
+
+## BT: prima bozza di specifica, sola documentazione
+
+[BT-HMI rev.1](PROTOCOL_BT_HMI_DRAFT.md): persistenza, rotazione e SFT; dipolo/posizioni come osservabili da finalizzare, errore delle due mappe e discrepanza separati, selezione del controllo al massimo USFLUX e non cecita esplicite. Se la verifica del pilota viene gia letta, non puo diventare nuovamente cieca per BT. Sei scelte ancora aperte; nessun congelamento, codice o fit. Codex ha preparato il testo senza calcoli; Claude resta sui test BQ/A1/C. Riepilogo della prossima sessione aggiornato.
+
+
+## Ripresa della prossima sessione
+
+Per lo stato corrente leggere la [ripresa del 30 novembre](CODEX_NEXT_SESSION_20261130.md).
+Il [riepilogo operativo del 25 novembre](CODEX_NEXT_SESSION_20261125.md) documenta lo stato precedente: contiene obiettivi fissi, stato delle prove da confermare, rilievi C, decisioni BQ e sequenza da seguire. La bozza BT rev.1 e ora disponibile, non congelata: vedi PROTOCOL_BT_HMI_DRAFT.md. Verificare Git e la consegna finale di Claude prima di dichiarare approvati test o corse.
+
+
+## C: revisione preliminare del runner di lavoro (Codex)
+
+- [Rilievi e regressioni richieste](C_REPEATABILITY_PRELIMINARY_CODE_REVIEW_20261125.md), versioni identificate da SHA: copertura finita/geometrica, bilanciamento su C_fin, leading al taglio e con polarita mancanti, bootstrap con meno di 10 componenti valutabili, C_rot e validita dello stencil.
+- Lettura statica, nessun rilancio del selftest lungo e nessun pixel osservato; file di Claude non modificati. Non e l'approvazione del runner definitivo.
+- **Riconteggio C ancora da scrivere**, come precisato dall'utente. Prima della misura: correzioni, runner operativo, riconteggio indipendente e revisione/freeze. 82 coppie restano disponibilita metadata, non stima di sigma.
+- Claude completa A1/BQ in corso e poi integra i rilievi; Codex rivede il pacchetto committato. Nessun carico pesante aggiunto, nests fermi.
+
+
+## Punti fissi del lavoro — decisione corrente dell'utente
+
+**Due pilastri, fase attuale solo HMI.** Questo riquadro prevale sugli ordini storici conservati sotto.
+
+1. **Sorgente BL regione per regione:** P1 e il prodotto osservativo gia costruito. La sua verifica e ancora
+   un obiettivo: mappa–bipolo dentro lo stesso SFT; confronto con osservazioni successive e ripetibilita C;
+   quindi BT, confronto bayesiano dei trasporti con un modello d'errore esplicito. Non presentare i piloti
+   pianificati o i test sintetici come validazione gia ottenuta contro il Sole. Il rapporto con i precedenti
+   bibliografici va dichiarato come replica/estensione, con le differenze di metodo documentate.
+2. **Quenching del tilt:** BQ-HMI confronta la dipendenza dall'attivita; BQ-D studia termini e forme predefiniti
+   (lineare, saturante o altre motivate prima dei nuovi fit), senza trasformare un'associazione in una causa.
+
+**BQ-M e rinviato:** HMI+MWO/eventuale MDI e ponte DPD appartengono alla fase multi-strumento futura, non
+alla fase solo HMI. Gli esiti HMI/MWO/MDI precedenti restano conservati e non vengono riabilitati dal piano.
+L'eventuale sintesi futura sorgente→campo polare (voce P gia pianificata sotto) appartiene al pilastro BL;
+non e un terzo obiettivo operativo ne una ricostruzione del campo polare gia validata.
+
+**Assegnazioni:** Claude implementa e completa i test in corso; Codex rivede metodi/codice e prepara controlli
+indipendenti, senza duplicare il lavoro. BQ-HMI prioritario; C e chiusura SFT procedono in parallelo come
+prerequisiti di BT. BQ-D richiede una specifica propria, non parte con una ricerca libera di modelli.
+Nests sospesi finche l'utente non li riattiva; SINDy e S42 completamente separati.
+Ogni nuovo compito dichiara il pilastro servito, il contributo aggiunto e lo stato (proposta, sintetici,
+misura osservata, verifica). Questo piano non congela protocolli o autorizza nuove corse/acquisizioni.
+
+
+## C: fattibilita del disegno da metadati, senza pixel (Codex)
+
+- [Audit preliminare](C_REPEATABILITY_METADATA_CLOSURE_20261125.md): grafo di 1316 nodi (1020 bacino +296 coppie), 98 archi; 82 coppie in 80 HARP/79 componenti superano i soli filtri metadata proposti. Le precedenti 86 perdono quattro coppie per |LON_FWT|>60, non per tilt/flusso osservato.
+- USFLUX t0 disponibile per tutte le 82; terzili provvisori 28/26/28, lag 39/43. OBS_VR manca su tutte; nessuna ricostruzione orbitale. Concentrazione negli anni iniziali HMI da dichiarare.
+- `sft_c_metadata_closure.py`: selftest 10/10, hash delle keyword e fonti, nessun FITS aperto. `sft_c_metadata_graph_check.py`: 8/8, ricostruzione archi/partizione e BFS proprie; verifica delle tabelle, non misura indipendente di WCS/pixel.
+- Prodotti in `reviews/C_REPEATABILITY_METADATA_CLOSURE_20261125/`. 82 e disponibilita, non selezione congelata: C_fin/C_rot e finitezza possono ridurla. Quantili lineari e sorgente USFLUX da rendere espliciti nel freeze; semi completi e codice di misura ancora da chiudere. Nessuna sigma osservativa stimata.
+- BQ prioritario, C in parallelo, A1 affidato a Claude. Nests fermi; nessun risultato SINDy coinvolto.
+
+
+## BQ rev.4, C rev.3 e riferimento matematico (Codex)
+
+- [Risposta a Claude e prove](BQ_REV4_C_REPLY_AND_ORACLE_20261125.md): accolti 5aabb2d e 527b63e con precisazioni. BQ rev.4: scale v 5/20, L3 ripiegata predefinita con rami discreti/alias/coda da verificare, singleton integrati con modello corretto, slice da implementare e provare. Nessun fit.
+- C rev.3: rischio di sottostima a giorni, fattori 0,5/1/2/4 non garantiti, due lag e secondo momento, rotazione secondaria su supporto comune, terzili USFLUX di metadati con mancanti espliciti, confronto di rappresentativita. Disponibilita e semi da chiudere prima del congelamento; nessun pixel o sigma misurata.
+- `scripts/bq_gaussian_math_oracle.py`: 14/14 identita/controesempi sintetici deterministici, input e codice produttivi non importati. Covarianze, singleton, Woodbury/denso, Savage-Dickey, predizione a blocchi, densita ripiegata e rischio breve/giorni. Non e validazione MCMC.
+- Conteggi/benchmark di Claude accolti come preparatori, non risultati posteriori; blocco 8 estrapola in attivita e il costo totale BQ non e stimato dal solo caso base.
+- Claude rivede entrambe le bozze; A1 e i suoi script non modificati da questa consegna. C in parallelo, BQ-M dopo BQ; nests sospesi.
+
+
+## Revisione incrociata BQ rev.3 e A1 ccd49f9 (Codex)
+
+- [Revisione e consegna a Claude](BQ_A1_CROSS_REVIEW_20261125.md): otto punti BQ recepiti con correzioni; bozza rev.3 non congelata. Blocchi interni principali, previsione in avanti separata, sensibilita Joy temporale, L1/L2 t4 con SD coerente, prior e prove ancora da finalizzare. Nessun fit.
+- A1 non ancora congelabile: scarto fra griglie non e errore garantito; formula del rapporto al primo ordine insufficiente. Bound finito e controesempio documentati. f=1e-2 accettabile come tolleranza di scarto solo con regola numerica esplicita delle grandezze derivate; nessun allargamento automatico a 1e-1.
+- Proposta: controlli N/2N/4N e passo su tutti i rapporti destinati ai riepiloghi, stato/eleggibilita stabili e differenze <=0,01; m(t) verificato con la stessa popolazione, denominatori e quote di irrisolti. Da recepire e rivedere nel testo e nel codice, non una corsa approvata.
+- Sei controlli algebrici deterministici conservati, non validazione PDE o bayesiana. Riconteggio SFT finale/selftest da consegnare: questa revisione non dichiara i cinque gruppi del codice integralmente chiusi.
+# SHARP BL — sorgente Babcock–Leighton e quenching del tilt con HMI
+
+**Ultimo aggiornamento:** 3 dicembre 2026 (rivisto da Codex; un secondo giro di revisione è in corso). Branch `v8.4-python-gianluca` (porting Python di Gianluca Santagati della
+pipeline SHARP BL v8.3 di Paolo Romano). Questo README spiega **che cosa abbiamo fatto, che cosa abbiamo ottenuto, come
+si confronta con la letteratura e che cosa si può migliorare**. La parte tecnica (installazione, avvio della pipeline,
+parametri) è in [docs/README_TECNICO.md](docs/README_TECNICO.md). Considerazioni e decisioni recenti dell'utente:
+[docs/RISULTATI_E_CONSIDERAZIONI.md](docs/RISULTATI_E_CONSIDERAZIONI.md). Piano operativo:
+[docs/BL_HMI_WORK_PLAN.md](docs/BL_HMI_WORK_PLAN.md); piano generale: [docs/BL_WORK_PLAN.md](docs/BL_WORK_PLAN.md);
+storia dettagliata: [docs/HANDOFF.md](docs/HANDOFF.md).
+
+**Come leggere i numeri.** Ogni risultato ha un'etichetta: *validato* (supera una validazione pre-registrata su
+simulazioni), *descrittivo* (stima con intervallo nominale, senza verdetto), *non rilevato*, *superato* (sostituito da
+un'analisi successiva). Un intervallo che contiene lo zero non è un limite all'effetto. Le fonti sono indicate con il
+file e il commit; i numeri sono quelli delle fonti (virgola decimale come nei documenti).
+
+---
+
+## 1. Domanda scientifica e organizzazione
+
+**Domanda generale** (obiettivi approvati il 25 novembre 2026 da utente, Paolo Romano e Alessandro Bonanno): quanta
+parte del campo polare osservato si spiega con la sorgente Babcock–Leighton (BL) misurata nelle regioni attive, con il
+suo eventuale quenching, e con quale errore?
+
+Nel piano i pilastri sono due (sorgente BL; quenching); qui il filone 3 (B1, B2, sintesi P) è separato per chiarezza ma
+appartiene al pilastro della sorgente BL. Tre filoni:
+
+| Filone | Domanda | Stato al 3 dicembre |
+|---|---|---|
+| **1. Tilt e quenching** | L'attività riduce il tilt delle regioni bipolari? Da che cosa dipende il tilt? | BQ-HMI: quenching non rilevato. A3 (predizione D1/D3): 4 coppie complete su 10, nessuna classifica; restano aperte l'adeguatezza di BQ-HMI e la fase 2 di BQ-D. |
+| **2. Sorgente BL e trasporto** | Il bipolo del catalogo rappresenta la mappa? Il trasporto superficiale (SFT) riproduce l'evoluzione osservata? | A metà: pilota mappa–bipolo bloccato da un problema di memoria; sviluppo SFT 19/24 coppie. |
+| **3. Dalla sorgente al campo polare (P)** | Le regioni misurate costruiscono il campo polare osservato, ciclo per ciclo ed emisfero per emisfero? | All'inizio: B2 (verifica della previsione di Wang 2026) fatto; B1 in preparazione. |
+
+**Fase attuale: solo HMI.** MDI e MWO sono stati esplorati (§6) ma il programma multi-strumento (BQ-M) è rinviato.
+
+**Metodo di lavoro.** Le analisi con protocollo o ricevuta sono pre-registrate: protocollo scritto e congelato (SHA-256 e
+commit) prima di guardare i dati (le analisi successive non cieche sono dichiarate come tali), prove sintetiche prima delle stime, riconteggio indipendente degli output, revisione incrociata fra
+Codex e Claude, via esplicito dell'utente. Le analisi non cieche sono dichiarate.
+
+---
+
+## 2. Dati e misura (catalogo P1)
+
+- **Dati:** mappe SHARP CEA di HMI (`hmi.sharp_cea_720s`, `Br` e `bitmap` da JSOC), maggio 2010 → settembre 2026:
+  inventario dei metadati 8296 HARP; il catalogo misura 14195 record (primari e di controllo) di 7133 HARP; circa 5,69 GB
+  di FITS (inventario recente). Usiamo **sia le immagini** (verifica
+  mappa–bipolo, SFT) **sia i numeri del catalogo** che ne derivano.
+- **Pipeline:** porting Python della v8.3 di Paolo Romano (IDL/SolarSoft), con correzioni: WCS completa (CEA obliqua) e
+  grandezze sulla sfera; bitmap ≥ 33 e soglia 100 G; ciclo assegnato dalla latitudine nelle sovrapposizioni 2010–11 e
+  2017–21. Il metodo legacy riproduce esattamente la v8.3 sul caso 2024-05-08.
+- **Grandezze per HARP:** S_BL = hale_sign·Φ·d·cos λ·sin α (Mx cm); contributo al dipolo assiale
+  D = 3/(4πR²) Σ Br sin λ dA (G); D_bal = 3/(4πR²)·Φ̄·(⟨sin λ⟩₊ − ⟨sin λ⟩₋); tilt, flusso, separazione, latitudine.
+- **Record primario:** il più vicino al meridiano centrale (|LON_FWT| minimo entro 30°); record di controllo: USFLUX
+  massimo entro 60°. Il primario è scelto per posizione: non è all'emersione e può coincidere o no con il record di
+  massimo USFLUX osservato (rilevante per §3.5).
+- **Protocolli congelati il 3 novembre:** P1 (3983975), P1b (QUALITY 0x80, 8c363c2), P1c (regola del ciclo, non cieco,
+  23bc8af), P1d, P1e (sostituisce la sola regola delle ricomparse di P1d; ricomparse candidate: 443 HARP in 373 famiglie; 6,2 %
+  segnalati contro 1,2 % con longitudini casuali). Catalogo: `results/P1/P1_SBL_CATALOG_BY_HARP.csv` (120f852). Campione S delle analisi di
+  quenching: **2485 record primari HARP**, 210 CR rappresentate in P2 (in BQ: griglia temporale di 221 CR, 394 celle
+  CR × emisfero).
+
+### 2.1 Validazione esterna con BARD (P3)
+Protocolli P3 (6ffa258), P3b, P3c (non cieco); risultati `docs/P3_RESULTS_C1.md` (9824ac4).
+- 999 regioni (circa 69 % di BARD-HMI): distanza assiale mediana del tilt 3,4° [3,1; 3,8]; correlazione circolare
+  Fisher–Lee 0,72; polarità leading concorde 97,1 %; separazione Spearman 0,80; |Δλ| 0,21°. BARD-MDI (68): 2,1°.
+- **Rapporti dei flussi nostro/BARD: 1,67 (C1 contemporaneo, 999 abbinamenti), 1,82 (C2 controllo, 962), 0,95 (C2
+# Stato del progetto
+
+## Punti fissi correnti — fase solo HMI
+
+- **Sorgente BL:** P1 gia prodotto; mappa–bipolo, C ed evoluzione osservata in preparazione/verifica;
+  BT successivo con modello d'errore. Nessuna nuova validazione contro il Sole gia ottenuta dai sintetici.
+- **Quenching:** BQ-HMI in preparazione e prove sintetiche; BQ-D successivo con specifica propria.
+- **Fuori dalla fase attuale:** BQ-M rinviato, nests sospesi; SINDy e S42 separati.
+- Claude completa implementazione/test; Codex revisioni e controlli indipendenti. Nessun nuovo carico pesante
+  mentre le prove in corso saturano la macchina. [Piano autorevole](BL_WORK_PLAN.md).
+
+Le priorita storiche sotto non prevalgono su questo riquadro.
+
+
+## Priorita correnti — 25 novembre 2026
+
+[Piano comune Codex–Claude](BL_WORK_PLAN.md), da leggere a ogni ripresa:
+
+1. **BQ-HMI:** confronto bayesiano del quenching, [bozza rev.1](PROTOCOL_BQ_HMI_DRAFT.md) pronta per revisione.
+2. **BQ-M:** estensione multi-strumento successiva a BQ-HMI, con identificabilita e confrontabilita da verificare.
+3. **C e SFT in parallelo:** [specifica C rev.2](SFT_HMI_REPEATABILITY_PLAN_DRAFT.md) per la ripetibilita e chiusura
+   del pilota mappa-bipolo; poi BT contro osservazioni successive. Nessuna sigma o posteriori reali gia stimati.
+4. **Nests:** conservati nel piano, ma lavoro sospeso su esplicita istruzione dell'utente.
+
+Inventario completato: [consegna SFT/HMI](BL_SFT_HMI_INVENTORY.md).
+Punto 1: protocollo congelato, emendamento numerico e correzioni del runner e
+del riconteggio richiesti in [revisione serale](SFT_Q4_EVENING_REVIEW_20261125.md).
+Punto 2: geometria rev.4 confermata; ripetibilita §7 attiva per decisione
+aggiornata dell'utente. Audit Codex T_OBS/header concluso: riserva conservativa
+di 86 coppie in 84 HARP; [rapporto](SFT_HMI_REPEATABILITY_METADATA_20261125.md).
+Specificare e congelare la misura prima dei pixel; nessun errore ancora
+stimato e nessuna corsa del pilota osservato.
+Il primo controlla l'approssimazione dentro il modello; il secondo il
+confronto con il Sole. Nessuno dei due piloti e ancora eseguito.
+
+**Aggiunte al piano dall'utente:** ranking bayesiano **BQ del quenching HMI**
+e **BT del trasporto superficiale HMI**. Specifiche e controlli propri da
+fissare; nessun calcolo bayesiano avviato. BT richiede criteri congelati prima
+della lettura della verifica osservativa. Le due priorita SFT restano attive.
+
+**Aggiunta successiva dell'utente:** active-region nests HMI, prima
+identificazione e contributo osservativo alla sorgente BL, poi analisi
+bayesiana delle dipendenze e del quenching. Voce N nel piano comune;
+nessun catalogo di nests gia costruito e nessuna nuova misura eseguita.
+Le candidate ricomparse P1e non sono una classificazione di nests.
+Inventario mirato concluso: 197 CSV, 8296 HARP; [consegna](HMI_NESTS_FEASIBILITY.md).
+[Note Finley e AIA/Solar Orbiter](HMI_NESTS_FINLEY_METHOD_NOTES.md), bozza metodologica
+N/bayesiana disponibile; nessun nest identificato o modello bayesiano adattato.
+
+La parte descrittiva del pilota MDI e conclusa. Q4 e eseguita, ricontata e
+letta; rapporto [MDI_PILOT_Q4_RESULTS.md](MDI_PILOT_Q4_RESULTS.md), formulazione
+rivista in aaf3d6f. Non rilanciarla. Catalogo MDI completo e nuovo T3 restano
+decisioni separate. Stato operativo e assegnazioni in [HANDOFF](HANDOFF.md).
+
+La tabella seguente conserva il quadro storico del 15 novembre; per lo stato
+operativo aggiornato usare il piano comune e [HANDOFF](HANDOFF.md).
+
+
+## Quadro storico del branch `v8.4-python-gianluca` (2026-11-15)
+
+Obiettivi: misurare un proxy osservativo della sorgente Babcock–Leighton dalle
+HARP HMI e studiarne il quenching rispetto all'attività solare. La priorità
+concordata è HMI; MDI/SMARP e l'esperimento di degradazione sono rinviati.
+
+| Livello | Stato attuale |
+|---|---|
+| Elaborazione P1 | completa: 14195 record, 7133 HARP (2010-05 → 2026-09); una misura per HARP, non necessariamente per regione fisica |
+| Controlli interni e BARD | controlli interni superati; accordo BARD su geometria e convenzioni nel campione confrontato |
+| Ampiezza della sorgente | senza validazione esterna equivalente: rapporto dei flussi nostro/BARD-HMI circa 1,67, non una calibrazione |
+| Diagnosi P2d/P2e | svolte le analisi A–D; hanno motivato lo sviluppo della procedura M, senza riabilitare i verdetti delle procedure storiche |
+| Quenching del tilt, P2f T3 | criteri di validazione superati negli scenari provati; applicazione unica: −3,59° per unità di attività, intervallo nominale 97,5% [−10,58°; +3,41°], **non deciso**; nessun effetto della griglia escluso. Potenza 4,55–11,10 % a −0,2·γ0 nei generatori della validazione, non sul processo reale |
+| Efficienza della sorgente, T5 | **non validato** per il fallimento sui salti di livello; resta descrittivo |
+| Diagnosi T5-D1 | esecuzione unica su 74000 righe sintetiche salvate; 201 controlli superati. Carenza di scala nello scenario 7; seguita da T5-D2 |
+| Diagnosi T5-D2 | controlli oracolo su 32000 cataloghi sintetici, verificatore separato 54/54. Nello scenario 7 sotto nulla (salti di 20 CR), con la componente temporale vera R ≈ 0,98 e falsi 1,90–1,94 %, sotto il nominale (conservativo); con la sola varianza individuale vera cambiamenti piccoli. In questa diagnosi e in questi cataloghi è compatibile con un ruolo principale della componente temporale, senza causa unica né metodo correttivo. SE di A2/A3/A2p ricalcolati in modo indipendente entro le dipendenze condivise dichiarate (superato; A1a/A1b no). Revisione incrociata Codex di fase 2, non cieca. Diagnosi sintetica: nulla è trasferito ai dati reali |
+| HARP dominanti | 120 controllate numericamente; 30 schede 25S esaminate, nessun errore macroscopico riconosciuto; interpretazione del tilt più debole nei complessi. Vale per le HARP esaminate, non per l'intero catalogo |
+| Morfologia HMI A2 | completata: 90 nuove letture, 30 doppie; accordo primario 24/30, C 23/27 casi entrambi valutabili; condizioni operative per la sola proposta di uno studio distinto su S soddisfatte |
+| Riproducibilità fase 1 | cinque CSV delle figure P1 rigenerati byte-identici, condizionatamente agli input distribuiti; non verifica tutta la catena |
+
+La misura è al record selezionato vicino al meridiano centrale, non
+necessariamente all'emersione; S_BL non è il campo polare dopo il trasporto.
+
+exec
+/bin/bash -lc 'nl -ba scripts/tilt_3e_calibrate.py' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+     1	"""3e production calibration: every scenario of tilt_3e_prepost.SCENARIOS x R replicates, resumable per replicate.
+     2	
+     3	tilt_3e_prepost.py is imported UNCHANGED (data without tilt, perturbation, pairing, simulation, bootstrap); this script
+     4	only runs replicate() over a fixed grid, checkpoints each replicate and summarises. No observed tilt is read.
+     5	
+     6	- Grid: the 23 scenarios in the order of SCENARIOS, replicates 0..R-1 (R = 2500 in production), B = B_CAL = 399.
+     7	- Seeds: common random numbers, default_rng(SEED_3E + r) for replicate r in EVERY scenario (as in the 3a), so the
+     8	  scenarios are paired; production 36_770_000-36_772_499; the selftest of this runner uses 36_779_500 + r (the dry run
+     9	  of tilt_3e_prepost uses 36_779_000 + r, Codex's resume test 2026120701 + 100 i + r).
+    10	- Manifest (MANIFEST.json): code SHA-256 (tilt_3e_prepost, tilt_within_harp, this runner), epoch table SHA, census
+    11	  identity, noise parameters, USFLUX/P1 jitter, design hash, B, R, scenarios with their specs, seed rule. A resume with a
+    12	  different manifest is refused (new output folder needed).
+    13	- Checkpoint: one JSON line per replicate in REPS.jsonl, written with flush + fsync. On resume an incomplete last line
+    14	  (no newline: interrupted write) is cut and logged; every other line must parse and match the manifest (scenario in the
+    15	  grid, replicate in range, seed = SEED_3E + r, no duplicate), otherwise the resume is refused.
+    16	- Summary (SUMMARY.json, SUMMARY.csv), per scenario and per interval level (family, cluster, and the wide-support
+    17	  subsets): replicates done and expected, invalid share (with reasons); zero excluded (lo > 0 or hi < 0, per side) kept
+    18	  apart from the coverage of the structural target struct_perturbed (lo <= target <= hi); bias of the estimate against
+    19	  that target in degrees with its Monte Carlo SE; mean structural target; Wilson 95 % interval for every proportion;
+    20	  seconds per replicate. Counts only on exactly the expected (scenario, replicate) IDs; complete = every ID once.
+    21	
+    22	    OMP_NUM_THREADS=1 .venv/bin/python scripts/tilt_3e_calibrate.py --selftest
+    23	    OMP_NUM_THREADS=1 .venv/bin/python scripts/tilt_3e_calibrate.py --run --reps 2500 --workers 4 --out <dir>
+    24	    OMP_NUM_THREADS=1 .venv/bin/python scripts/tilt_3e_calibrate.py --summarize --out <dir>
+    25	"""
+    26	from __future__ import annotations
+    27	
+    28	import argparse
+    29	import hashlib
+    30	import json
+    31	import math
+    32	import os
+    33	import resource
+    34	import signal
+    35	import subprocess
+    36	import sys
+    37	import tempfile
+    38	import time
+    39	from pathlib import Path
+    40	
+    41	import numpy as np
+    42	import pandas as pd
+    43	
+    44	ROOT = Path(__file__).resolve().parents[1]
+    45	sys.path.insert(0, str(ROOT / "scripts"))
+    46	import tilt_3e_prepost as T  # noqa: E402  (imported unchanged)
+    47	
+    48	THIS = "scripts/tilt_3e_calibrate.py"
+    49	CODE = ("scripts/tilt_3e_prepost.py", "scripts/tilt_within_harp.py", THIS)
+    50	SEED_SELFTEST = T.SEED_3E + 9_500
+    51	ST_REPS = 40                                      # selftest grid: 3 scenarios x 40 replicates
+    52	LEVELS = ("family", "cluster", "family_wide", "cluster_wide")
+    53	_G = {}
+    54	
+    55	
+    56	def sha(p):
+    57	    return hashlib.sha256(Path(p).read_bytes()).hexdigest()
+    58	
+    59	
+    60	def setup():
+    61	    """Design without tilt, census identity, noise and jitter (once per process)."""
+    62	    if _G:
+    63	        return _G
+    64	    if sha(T.EPOCHS) != T.EPOCHS_SHA:
+    65	        raise SystemExit("epoch table differs from its SHA")
+    66	    e, hourly, tm = T.build()
+    67	    c, _, _ = T.census(e, tm)
+    68	    if any(c[k] != v for k, v in T.EXPECTED.items()):
+    69	        raise SystemExit(f"census identity failed: {c}")
+    70	    npar, jit = T.noise_params(), T.flux_noise(hourly)
+    71	    design = hashlib.sha256(e.to_csv(index=False).encode() + hourly.to_csv(index=False).encode()).hexdigest()
+    72	    _G.update(e=e, hourly=hourly, tm=tm, npar=npar, jit=jit, census=c, design=design)
+    73	    return _G
+    74	
+    75	
+    76	def plain(o):
+    77	    """JSON-plain copy (numpy scalars -> Python)."""
+    78	    return json.loads(json.dumps(o, default=lambda v: v.item() if hasattr(v, "item") else str(v)))
+    79	
+    80	
+    81	def manifest(reps, seed_base, scenarios, b):
+    82	    g = setup()
+    83	    return plain(dict(code_sha256={c: sha(ROOT / c) for c in CODE}, epochs_sha256=T.EPOCHS_SHA, census=g["census"], noise=g["npar"],
+    84	                jitter_usflux_dex=g["jit"], jitter_p1_dex=g["jit"], design_sha256=g["design"], B=b, reps=reps,
+    85	                seed_rule="default_rng(seed_base + r), common to all scenarios", seed_base=seed_base,
+    86	                scenarios={s: T.SCENARIOS[s] for s in scenarios}))
+    87	
+    88	
+    89	def one(task):
+    90	    scen, r, seed_base, b = task
+    91	    g = setup()
+    92	    o = T.replicate(g["e"], g["hourly"], g["tm"], g["npar"], g["jit"], g["jit"], scen, seed_base + r, B=b)
+    93	    o["rep"] = r
+    94	    return o
+    95	
+    96	
+    97	def row_problems(o, man, expected):
+    98	    p = []
+    99	    if (o.get("scen"), o.get("rep")) not in expected:
+   100	        p.append("id")
+   101	    elif o.get("seed") != man["seed_base"] + o["rep"]:
+   102	        p.append("seed")
+   103	    if o.get("status") not in ("valido", "non_valido"):
+   104	        p.append("status")
+   105	    elif o["status"] == "valido" and not all(k in o for k in ("est", "struct_perturbed", "family", "cluster")):
+   106	        p.append("fields")
+   107	    return p
+   108	
+   109	
+   110	def read_rows(path, man, expected, log=print):
+   111	    """Rows of REPS.jsonl; an incomplete last line is cut (interrupted write); anything else wrong refuses the resume."""
+   112	    if not path.exists():
+   113	        return []
+   114	    raw = path.read_bytes()
+   115	    if raw and not raw.endswith(b"\n"):
+   116	        cut = raw.rfind(b"\n") + 1
+   117	        log(f"incomplete last line ({len(raw) - cut} bytes) cut")
+   118	        with path.open("r+b") as fh:
+   119	            fh.truncate(cut)
+   120	        raw = raw[:cut]
+   121	    rows, seen = [], set()
+   122	    for i, line in enumerate(raw.decode().splitlines()):
+   123	        o = json.loads(line)
+   124	        p = row_problems(o, man, expected)
+   125	        key = (o.get("scen"), o.get("rep"))
+   126	        if p or key in seen:
+   127	            raise SystemExit(f"resume refused: line {i + 1} {key} {p or 'duplicate'}")
+   128	        seen.add(key)
+   129	        rows.append(o)
+   130	    return rows
+   131	
+   132	
+   133	def run(out, reps, workers, seed_base=T.SEED_3E, scenarios=None, b=T.B_CAL, log=print):
+   134	    import multiprocessing as mp
+   135	    scenarios = list(scenarios or T.SCENARIOS)
+   136	    out = Path(out)
+   137	    out.mkdir(parents=True, exist_ok=True)
+   138	    man = manifest(reps, seed_base, scenarios, b)
+   139	    mpath, path = out / "MANIFEST.json", out / "REPS.jsonl"
+   140	    if mpath.exists():
+   141	        if json.loads(mpath.read_text()) != man:
+   142	            raise SystemExit(f"resume refused: {mpath} differs from this configuration/code (new output folder needed)")
+   143	    elif path.exists():
+   144	        raise SystemExit(f"resume refused: {path} exists without a manifest")
+   145	    else:
+   146	        mpath.write_text(json.dumps(man, indent=1) + "\n")
+   147	    expected = {(s, r) for s in scenarios for r in range(reps)}
+   148	    done = {(o["scen"], o["rep"]) for o in read_rows(path, man, expected, log)}
+   149	    todo = [(s, r, seed_base, b) for s in scenarios for r in range(reps) if (s, r) not in done]
+   150	    log(f"{time.strftime('%F %T')} {len(done)} done, {len(todo)} to do, workers {workers}")
+   151	    t0, n = time.time(), 0
+   152	    with mp.get_context("fork").Pool(workers, initializer=setup) as pool, path.open("a") as fh:
+   153	        for o in pool.imap(one, todo, chunksize=4):
+   154	            fh.write(json.dumps(plain(o), allow_nan=False) + "\n")
+   155	            fh.flush()
+   156	            os.fsync(fh.fileno())
+   157	            n += 1
+   158	            if n % 2500 == 0:
+   159	                log(f"{time.strftime('%F %T')} {len(done) + n}/{len(expected)} ({(time.time() - t0) / n:.3f} s per replicate)")
+   160	    s = summarize(out)
+   161	    log(f"{time.strftime('%F %T')} complete {s['complete']}; peak RSS {resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 2 ** 20:.2f} GiB")
+   162	    return s
+   163	
+   164	
+   165	def wilson(k, n):
+   166	    if n == 0:
+   167	        return [float("nan")] * 2
+   168	    z, p = 1.959963984540054, k / n
+   169	    c = (p + z * z / (2 * n)) / (1 + z * z / n)
+   170	    h = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / (1 + z * z / n)
+   171	    return [c - h, c + h]
+   172	
+   173	
+   174	def summarize(out):
+   175	    out = Path(out)
+   176	    man = json.loads((out / "MANIFEST.json").read_text())
+   177	    scenarios, reps = list(man["scenarios"]), man["reps"]
+   178	    expected = {(s, r) for s in scenarios for r in range(reps)}
+   179	    rows = read_rows(out / "REPS.jsonl", man, expected, log=lambda m: None)
+   180	    by = {s: [o for o in rows if o["scen"] == s] for s in scenarios}
+   181	    res, flat = dict(complete=len(rows) == len(expected), done=len(rows), expected=len(expected), scenarios={}), []
+   182	    for s in scenarios:
+   183	        R = by[s]
+   184	        val = [o for o in R if o["status"] == "valido"]
+   185	        reasons = pd.Series([o.get("reason") for o in R if o["status"] != "valido"]).value_counts().to_dict()
+   186	        sc = dict(level=man["scenarios"][s].get("level", 0.0), done=len(R), expected=reps, invalid=len(R) - len(val),
+   187	                  invalid_reasons=reasons, invalid_share_ci95=wilson(len(R) - len(val), len(R)),
+   188	                  seconds_mean=float(np.mean([sum(v for k, v in o.items() if k.startswith("sec_")) for o in R])) if R else None,
+   189	                  usable_mean=float(np.mean([o["usable"] for o in R])) if R else None, levels={})
+   190	        tgt = np.array([o["struct_perturbed"] for o in val]) if val else np.array([])
+   191	        sc["target_mean"] = float(tgt.mean()) if len(tgt) else None
+   192	        for lev in LEVELS:
+   193	            V = [(o, o[lev]) for o in val if lev in o]
+   194	            n = len(V)
+   195	            if not n:
+   196	                continue
+   197	            lo, hi = np.array([b["lo"] for _, b in V]), np.array([b["hi"] for _, b in V])
+   198	            est = np.array([b["est"] for _, b in V])
+   199	            t = np.array([o["struct_perturbed"] for o, _ in V])
+   200	            up, down, cov = int((lo > 0).sum()), int((hi < 0).sum()), int(((lo <= t) & (t <= hi)).sum())
+   201	            bias = est - t
+   202	            L = dict(n=n, zero_excluded_pos=up, zero_excluded_neg=down, zero_excluded=up + down,
+   203	                     zero_excluded_share_ci95=wilson(up + down, n), covers_target=cov, coverage=cov / n,
+   204	                     coverage_ci95=wilson(cov, n), bias_deg=float(bias.mean()),
+   205	                     bias_mcse=float(bias.std(ddof=1) / math.sqrt(n)) if n > 1 else None, est_sd=float(est.std(ddof=1)) if n > 1 else None)
+   206	            sc["levels"][lev] = L
+   207	            flat.append(dict(scenario=s, level_deg=sc["level"], interval=lev, done=len(R), invalid=sc["invalid"], **{k: v for k, v in L.items()
+   208	                        if not k.endswith("ci95")}, zero_excluded_lo=L["zero_excluded_share_ci95"][0], zero_excluded_hi=L["zero_excluded_share_ci95"][1],
+   209	                        coverage_lo=L["coverage_ci95"][0], coverage_hi=L["coverage_ci95"][1], target_mean=sc["target_mean"]))
+   210	        res["scenarios"][s] = sc
+   211	    (out / "SUMMARY.json").write_text(json.dumps(res, indent=1) + "\n")
+   212	    pd.DataFrame(flat).to_csv(out / "SUMMARY.csv", index=False)
+   213	    return res
+   214	
+   215	
+   216	# ---------------------------------------------------------------- selftest (synthetic, no tilt)
+   217	
+   218	def selftest():
+   219	    res = []
+   220	
+   221	    def ok(name, cond, info=""):
+   222	        res.append(bool(cond))
+   223	        print(f"[{'OK' if cond else 'FALLITO'}] {name} {info}", flush=True)
+   224	
+   225	    ok("23 scenarios in the grid; seeds common to all scenarios; production 36_770_000-36_772_499 disjoint from the selftest "
+   226	       "(36_779_500-36_779_539) and the dry run (36_779_000+)", len(T.SCENARIOS) == 23 and T.SEED_3E + 2499 < 36_779_000 < SEED_SELFTEST,
+   227	       len(T.SCENARIOS))
+   228	    ok("Wilson interval: 50/100 -> [0.404, 0.596]", np.allclose(wilson(50, 100), [0.4038, 0.5962], atol=1e-4), wilson(50, 100))
+   229	    scen = ["N0", "G_FB_TOp", "A6"]
+   230	    with tempfile.TemporaryDirectory(dir=ROOT / "reviews") as td:
+   231	        td = Path(td)
+   232	        resumed, clean = td / "resumed", td / "clean"
+   233	        cmd = [sys.executable, "-u", __file__, "--_worker"]
+   234	        # real interruption: SIGTERM to the whole runner after the 4th replicate line is on disk
+   235	        with subprocess.Popen(cmd + [str(resumed)], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, start_new_session=True) as p:
+   236	            path = resumed / "REPS.jsonl"
+   237	            t0 = time.time()
+   238	            while time.time() - t0 < 600 and not (path.exists() and path.read_text().count("\n") >= 4):
+   239	                time.sleep(0.2)
+   240	            os.killpg(p.pid, signal.SIGTERM)
+   241	            rc = p.wait(timeout=60)
+   242	        n_before = path.read_text().count("\n")
+   243	        with path.open("a") as fh:                       # an interrupted write: half a line without newline
+   244	            fh.write('{"scen": "A6", "rep": 2, "seed"')
+   245	        before = path.read_bytes()[: path.read_bytes().rfind(b"\n") + 1]
+   246	        out2 = subprocess.run(cmd + [str(resumed)], capture_output=True, text=True)
+   247	        after = path.read_bytes()
+   248	        out3 = subprocess.run(cmd + [str(clean)], capture_output=True, text=True)
+   249	        strip = lambda o: {k: v for k, v in o.items() if not k.startswith("sec_")}  # noqa: E731
+   250	        A = {(o["scen"], o["rep"]): strip(o) for o in map(json.loads, (resumed / "REPS.jsonl").read_text().splitlines())}
+   251	        Bc = {(o["scen"], o["rep"]): strip(o) for o in map(json.loads, (clean / "REPS.jsonl").read_text().splitlines())}
+   252	        ok("real SIGTERM to the runner mid-run (>= 4 and fewer than all replicates on disk); restart cuts the half line, keeps the saved lines byte "
+   253	           "for byte and completes", rc != 0 and n_before >= 4 and after.startswith(before) and "cut" in out2.stdout
+   254	           and n_before < 3 * ST_REPS and out2.returncode == 0 and len(A) == 3 * ST_REPS,
+   255	           f"rc {rc}, saved {n_before} of {3 * ST_REPS}, restart rc {out2.returncode}, rows {len(A)}")
+   256	        ok("resumed run = uninterrupted run, every replicate (times excluded)", out3.returncode == 0 and A == Bc,
+   257	           f"{sum(A.get(k) == v for k, v in Bc.items())}/{len(Bc)}")
+   258	        refused = subprocess.run(cmd + [str(resumed), "--_b", "199"], capture_output=True, text=True)
+   259	        ok("resume with a different manifest (B) refused", refused.returncode != 0 and "resume refused" in (refused.stdout + refused.stderr))
+   260	        s = summarize(clean)
+   261	        ok("summary: complete, 3 scenarios x 40 replicates, coverage and zero exclusions counted on valid replicates",
+   262	           s["complete"] and s["done"] == 3 * ST_REPS and all(s["scenarios"][x]["done"] == ST_REPS for x in scen)
+   263	           and all(0 <= L["covers_target"] <= L["n"] for x in scen for L in s["scenarios"][x]["levels"].values()),
+   264	           {x: {k: s["scenarios"][x]["levels"].get("family", {}).get(k) for k in ("n", "zero_excluded", "covers_target")} for x in scen})
+   265	        dup = clean / "REPS.jsonl"
+   266	        dup.write_text(dup.read_text() + dup.read_text().splitlines()[0] + "\n")
+   267	        try:
+   268	            summarize(clean)
+   269	            dup_ok = False
+   270	        except SystemExit:
+   271	            dup_ok = True
+   272	        ok("a duplicate replicate line is refused", dup_ok)
+   273	        secs = [s["scenarios"][x]["seconds_mean"] for x in scen]
+   274	        print("seconds per replicate (N0, G_FB_TOp, A6):", [round(v, 3) for v in secs])
+   275	    print(f"selftest: {sum(res)}/{len(res)}")
+   276	    return all(res)
+   277	
+   278	
+   279	def _worker(out, b):
+   280	    s = run(out, ST_REPS, 2, SEED_SELFTEST, ["N0", "G_FB_TOp", "A6"], b, log=lambda m: print(m, flush=True))
+   281	    sys.exit(0 if s["complete"] else 1)
+   282	
+   283	
+   284	if __name__ == "__main__":
+   285	    if len(sys.argv) > 2 and sys.argv[1] == "--_worker":
+   286	        _worker(sys.argv[2], int(sys.argv[4]) if len(sys.argv) > 4 and sys.argv[3] == "--_b" else T.B_CAL)
+   287	    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+   288	    g = ap.add_mutually_exclusive_group(required=True)
+   289	    g.add_argument("--selftest", action="store_true")
+   290	    g.add_argument("--run", action="store_true")
+   291	    g.add_argument("--summarize", action="store_true")
+   292	    ap.add_argument("--reps", type=int, default=2500)
+   293	    ap.add_argument("--workers", type=int, default=4)
+   294	    ap.add_argument("--out")
+   295	    a = ap.parse_args()
+   296	    if a.selftest:
+   297	        sys.exit(0 if selftest() else 1)
+   298	    if not a.out:
+   299	        sys.exit("--out required")
+   300	    if a.summarize:
+   301	        print(json.dumps(summarize(a.out)["complete"]))
+   302	        sys.exit(0)
+   303	    s = run(a.out, a.reps, a.workers, log=lambda m: print(m, flush=True))
+   304	    sys.exit(0 if s["complete"] else 1)
+
+exec
+/bin/bash -lc "rg --files docs reviews | rg '3[Ee]|README_V84|PROTOCOL_P[12]_' | head -140; rg -n '3[eE]|7 dicembre' docs/BL_WORK_PLAN.md docs/HANDOFF.md README.md docs/PROJECT_STATUS.md | tail -65" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+reviews/REVISIONE_MUTUA_20261206/RISPOSTA_CODEX_9_3E_PROGRAMMA.txt
+reviews/REVISIONE_MUTUA_20261206/RISPOSTA_CODEX_6_3E.txt
+reviews/REVISIONE_MUTUA_20261206/RISPOSTA_CODEX_10_3E_CODICE_E_3A.txt
+reviews/REVISIONE_MUTUA_20261206/PROMPT_A_CODEX_6_3E.txt
+reviews/REVISIONE_MUTUA_20261206/PROMPT_A_CODEX_9_3E_PROGRAMMA.txt
+reviews/REVISIONE_MUTUA_20261206/PROMPT_A_CODEX_10_3E_CODICE_E_3A.txt
+docs/PROTOCOL_P2_QUENCHING.md
+docs/PROTOCOL_P1_SBL_SERIES.md
+reviews/NOTE_CODEX/3E_PROGRAMMA_CONTROREVISIONE_7_8_DIC.txt
+reviews/NOTE_CODEX/3E_ACCORDO_E_LUNEDI_PER_CODEX.txt
+reviews/NOTE_CODEX/3E_PROGRAMMA_7_8_DIC_PER_CLAUDE.txt
+reviews/NOTE_CODEX/3E_PROGRAMMA_RISPOSTA_CLAUDE.txt
+reviews/NOTE_CODEX/3E_POTENZA_DECISIONE_PER_CLAUDE.txt
+reviews/NOTE_CODEX/3E_REVISIONE_CLAUDE_PER_CODEX.txt
+reviews/NOTE_CODEX/3E_PROGRAMMA_ACCETTAZIONE_FINALE_CODEX.txt
+reviews/NOTE_CODEX/3E_COLLAUDO_VERIFICATO_E_RUNNER_PER_CODEX.txt
+reviews/NOTE_CODEX/3E_DECISIONE_E_CONTROREVISIONE_PER_CLAUDE.txt
+reviews/NOTE_CODEX/3E_CENSIMENTO_GIORNALIERO_PER_CLAUDE.txt
+reviews/NOTE_CODEX/3E_PRIMA_DOPO_PARI_P1_PER_CLAUDE.txt
+reviews/NOTE_CODEX/3E_ESITO_CONCORDATO.txt
+docs/PROTOCOL_P1_ACTIVITY_DRAFT.md
+docs/SEED_REGISTRY_ADDENDUM_20261207_3E.md
+reviews/TILT_3E_CALIBRATE_REVIEW_20261207/PROMPT_A_CODEX_1_LANCIATORE.txt
+reviews/TILT_3E_CALIBRATE_REVIEW_20261207/codex_exec_1.log
+reviews/TILT_3E_CALIBRATE_REVIEW_20261207/SELFTEST_calibrate.log
+reviews/TILT_3E_COLLAUDO_20261207/3E_COLLAUDO_7_DIC_PER_CLAUDE.txt
+reviews/TILT_3E_COLLAUDO_20261207/resume_eu2qovmt/resumed/manifest.json
+reviews/TILT_3E_COLLAUDO_20261207/resume_eu2qovmt/resumed/N0_2.json
+reviews/TILT_3E_COLLAUDO_20261207/resume_eu2qovmt/resumed/N0_1.json
+reviews/TILT_3E_COLLAUDO_20261207/resume_eu2qovmt/resumed/G_FB_TOp_2.json
+reviews/TILT_3E_COLLAUDO_20261207/resume_eu2qovmt/resumed/G_FB_TOp_1.json
+reviews/TILT_3E_COLLAUDO_20261207/resume_eu2qovmt/resumed/A6_2.json
+reviews/TILT_3E_COLLAUDO_20261207/resume_eu2qovmt/resumed/N0_block_2.json
+reviews/TILT_3E_COLLAUDO_20261207/resume_eu2qovmt/resumed/N0_0.json
+reviews/TILT_3E_COLLAUDO_20261207/resume_eu2qovmt/resumed/A6_1.json
+reviews/TILT_3E_COLLAUDO_20261207/collaudo_ripresa.py
+reviews/TILT_3E_COLLAUDO_20261207/resume_eu2qovmt/resumed/N0_block_1.json
+reviews/TILT_3E_COLLAUDO_20261207/resume_eu2qovmt/resumed/N0_block_0.json
+reviews/TILT_3E_COLLAUDO_20261207/resume_eu2qovmt/resumed/G_FB_TOp_0.json
+reviews/TILT_3E_COLLAUDO_20261207/resume_eu2qovmt/resumed/A6_0.json
+reviews/TILT_3E_COLLAUDO_20261207/PROVA_BREVE.jsonl
+reviews/TILT_3E_COLLAUDO_20261207/resume_eu2qovmt/clean/N0_block_2.json
+reviews/TILT_3E_COLLAUDO_20261207/resume_eu2qovmt/clean/manifest.json
+reviews/TILT_3E_COLLAUDO_20261207/resume_eu2qovmt/clean/N0_0.json
+reviews/TILT_3E_COLLAUDO_20261207/resume_eu2qovmt/clean/A6_1.json
+reviews/TILT_3E_COLLAUDO_20261207/resume_eu2qovmt/clean/N0_2.json
+reviews/TILT_3E_COLLAUDO_20261207/resume_eu2qovmt/clean/N0_1.json
+reviews/TILT_3E_COLLAUDO_20261207/resume_eu2qovmt/clean/N0_block_1.json
+reviews/TILT_3E_COLLAUDO_20261207/resume_eu2qovmt/clean/G_FB_TOp_2.json
+reviews/TILT_3E_COLLAUDO_20261207/resume_eu2qovmt/clean/N0_block_0.json
+reviews/TILT_3E_COLLAUDO_20261207/resume_eu2qovmt/clean/G_FB_TOp_1.json
+reviews/TILT_3E_COLLAUDO_20261207/resume_eu2qovmt/clean/G_FB_TOp_0.json
+reviews/TILT_3E_COLLAUDO_20261207/resume_eu2qovmt/clean/A6_2.json
+reviews/TILT_3E_COLLAUDO_20261207/resume_eu2qovmt/clean/A6_0.json
+README.md:158:D6 (pavimento della dispersione). Congelamento 99b3eb8, fase 1 4d45cdb.
+README.md:173:  - R5: soglie 3e21 Mx +11,57 ± 4,85 e 5e21 Mx +9,84 ± 4,04; senza HARP misurati dopo il massimo +2,29 ± 4,43 (potenza 29 %);
+README.md:323:- Catalogo MWO rilasciato internamente (93f3eb7, verifica 115/115), pacchetto di deposito approvato, **non pubblicato**.
+docs/HANDOFF.md:88:- [Risposta a Claude e prove](BQ_REV4_C_REPLY_AND_ORACLE_20261125.md): accolti 5aabb2d e 527b63e con precisazioni. BQ rev.4: scale v 5/20, L3 ripiegata predefinita con rami discreti/alias/coda da verificare, singleton integrati con modello corretto, slice da implementare e provare. Nessun fit.
+docs/HANDOFF.md:546:- Catena completata: stima `e6ac79e`, riconteggio 16/16 `a636aeb`, esportazione `93f3eb7`, controllo del rilascio
+docs/HANDOFF.md:747:A2 congelato nel commit 22caa4d, SHA-256 0d50aa1692f2972a0c676f448ea9a0c0db7205fb53efc44c371e9215c531349d; ricevuta in `docs/PROTOCOL_T3_MWO_AMENDMENT_A2_FREEZE.json`.
+docs/HANDOFF.md:946:  1f3cee4 → c2b0bf7 (output DPD conservati prima della lettura), f818e12 → 4379e48, 13e9830 → 8ab9975, 98d57ca → abddbb6,
+docs/HANDOFF.md:1403:precisazioni di perimetro (scenario 7, dipendenze condivise, revisione non cieca) dopo la revisione Codex di `3ed58b2`;
+docs/HANDOFF.md:1406:`3e24bc4`); non è un passo aperto. Aperti, da decidere con l'utente: nota per Paolo; revisione
+docs/HANDOFF.md:1755:- Nota d'implementazione `docs/P2F_PILOT_IMPLEMENTATION_NOTE.md` (`211b3ed`, registrata durante
+docs/HANDOFF.md:1855:   Ultimo commit pubblicato: `23e076a`. Il file non tracciato `results/P2/P2E_VALIDATION_RAW.csv`
+
+exec
+/bin/bash -lc "nl -ba docs/SEED_REGISTRY_ADDENDUM_20261207_3E.md; nl -ba reviews/TILT_3E_CALIBRATE_REVIEW_20261207/SELFTEST_calibrate.log; nl -ba reviews/TILT_3E_COLLAUDO_20261207/3E_COLLAUDO_7_DIC_PER_CLAUDE.txt; rg -n -i 'emendamento|wilson|denomin|potenza|copertura|calibrazione|gate' reviews/NOTE_CODEX/3E* | tail -125" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+     1	# Registro dei semi — aggiunta del 7 dicembre 2026, tilt 3e
+     2	
+     3	File separato da `docs/SEED_REGISTRY_ADDENDUM_20261207.md`, la cui impronta è registrata nel fit Joy osservato.
+     4	`docs/SEED_REGISTRY.md` resta identico alla versione fissata dalla ricevuta Joy 24–25. Le righe vanno riportate nel
+     5	registro principale quando la validazione Joy sarà chiusa.
+     6	
+     7	| Zona | Uso | Regola | Stato |
+     8	|---|---|---|---|
+     9	| 36_770_000–36_772_499 | Tilt 3e, calibrazione di produzione (`scripts/tilt_3e_calibrate.py`, che importa `scripts/tilt_3e_prepost.py`) | default_rng(36_770_000 + replica), repliche 0–2.499, **gli stessi semi in tutti i 23 scenari** (numeri casuali comuni, come nel 3a); perturbazioni, tilt sintetici e bootstrap dalla stessa sequenza | registrata il 7 dicembre, prima della corsa |
+    10	| 36_779_000–36_779_009 | Tilt 3e, prova breve `tilt_3e_prepost.py --dryrun` | default_rng(36_779_000 + r) | registrata il 7 dicembre |
+    11	| 36_779_500–36_779_539 | Tilt 3e, selftest del lanciatore (3 scenari × 40 repliche, interruzione reale e ripresa) | default_rng(36_779_500 + r) | registrata il 7 dicembre |
+    12	
+    13	Tutte queste zone sono fuori dalla zona Joy (36_700_000–36_749_999), da quella di D1 (36_750_000–36_759_999), dai semi del
+    14	fit Joy osservato (36_799_900–36_799_901) e dalla zona del 3a (36_800_000–36_800_999). Il collaudo di Codex del 3e ha
+    15	usato 2026120701 + 100·i + r, fuori da tutte le zone.
+     1	[OK] 23 scenarios in the grid; seeds common to all scenarios; production 36_770_000-36_772_499 disjoint from the selftest (36_779_500-36_779_539) and the dry run (36_779_000+) 23
+     2	[OK] Wilson interval: 50/100 -> [0.404, 0.596] [0.4038315303659956, 0.5961684696340044]
+     3	[OK] real SIGTERM to the runner mid-run (>= 4 and fewer than all replicates on disk); restart cuts the half line, keeps the saved lines byte for byte and completes rc -15, saved 8 of 120, restart rc 0, rows 120
+     4	[OK] resumed run = uninterrupted run, every replicate (times excluded) 120/120
+     5	[OK] resume with a different manifest (B) refused 
+     6	[OK] summary: complete, 3 scenarios x 40 replicates, coverage and zero exclusions counted on valid replicates {'N0': {'n': 40, 'zero_excluded': 1, 'covers_target': 39}, 'G_FB_TOp': {'n': 40, 'zero_excluded': 2, 'covers_target': 39}, 'A6': {'n': 40, 'zero_excluded': 24, 'covers_target': 39}}
+     7	[OK] a duplicate replicate line is refused 
+     8	seconds per replicate (N0, G_FB_TOp, A6): [0.045, 0.044, 0.045]
+     9	selftest: 7/7
+     1	7 dicembre — 3e, collaudo indipendente di Codex. Solo metadati, flussi e tilt sintetici.
+     2	
+     3	Censimento a ±40° dopo la riserva: 2234 HARP e 12696 epoche prima di richiederne almeno due per HARP. Le 17 HARP con un'unica epoca sono 1550, 1856, 2021, 2107, 2113, 5200, 5225, 7141, 7349, 8107, 8414, 9026, 11312, 12337, 12950, 13847, 14157. Restano 2217 HARP e 12679 epoche; tutte hanno un massimo orario ammissibile. Delle 65 HARP appaiate a P1 uguale, tutte 65 hanno ΔLON dopo−prima positivo (da +19,87° a +66,03°), con gli stessi pesi del tilt. Fase e verso del passaggio sul disco sono quindi accoppiati nel campione.
+     4	
+     5	Collaudo a un processo con checkpoint locale indipendente: SIGTERM dopo la scrittura di 3 repliche, rilancio, 3 file riusati senza riscrittura. La prima replica nuova e tutte e 12 danno gli stessi risultati dell'esecuzione ininterrotta, esclusi i tempi. Script: collaudo_ripresa.py. Uscite: resume_eu2qovmt. Picco 0,212 GiB. Tempi medi per replica N0 0,046 s, N0_block 0,062 s, G_FB_TOp 0,045 s, A6 0,045 s. Il test copre il meccanismo locale e la riproducibilità di replicate(), il runner di produzione richiede ancora la stessa prova.
+     6	
+     7	Proposta per la produzione: 2500 repliche per scenario. Margini Monte Carlo approssimativi al 95% di ±0,85 punti percentuali a p=5% e ±1,57 a p=80%. Con tutti i 23 scenari attuali l'ordine di grandezza a un processo è 45–60 minuti sulla base di quattro scenari; misurare anche le alternative geometriche/l'eterogeneità nel runner. Separare le esclusioni di zero quando il livello di fase è nullo (e c'è geometria o errore di misura) dalla copertura del contrasto strutturale e dal bias in gradi; riportare la quota di repliche non valide. Semi del collaudo 2026120701 + 100*i + r, distinti dalla produzione. Il risultato del fit Joy non è un ingresso del 3e.
+reviews/NOTE_CODEX/3E_REVISIONE_CLAUDE_PER_CODEX.txt:19:     (b) La geometria entra nella calibrazione, non nello stimatore. Sul disegno reale si simulano le distorsioni del
+reviews/NOTE_CODEX/3E_REVISIONE_CLAUDE_PER_CODEX.txt:38:4. POTENZA — da valutare prima del fit (non bloccante).
+reviews/NOTE_CODEX/3E_PRIMA_DOPO_PARI_P1_PER_CLAUDE.txt:38:Calibrazione proposta. Bootstrap per famiglia, con i due lati
+reviews/NOTE_CODEX/3E_PRIMA_DOPO_PARI_P1_PER_CLAUDE.txt:45:minima di interesse e i criteri su errore, copertura e potenza.
+reviews/NOTE_CODEX/3E_PRIMA_DOPO_PARI_P1_PER_CLAUDE.txt:55:la data del fit segue la revisione e la calibrazione.
+reviews/NOTE_CODEX/3E_POTENZA_DECISIONE_PER_CLAUDE.txt:14:- Effetto approssimativo per 80% di potenza bilaterale al 5%:
+reviews/NOTE_CODEX/3E_POTENZA_DECISIONE_PER_CLAUDE.txt:23:è un'ipotesi. La stima normale della potenza non vale come calibrazione.
+reviews/NOTE_CODEX/3E_ESITO_CONCORDATO.txt:6:4. **MODIFICO** — Prima del download fissare l’effetto minimo e valutare la potenza sulla varianza del contrasto appaiato, inclusa la covarianza tra fasi. Se insufficiente, descrittivo sui dati disponibili.
+reviews/NOTE_CODEX/3E_ESITO_CONCORDATO.txt:16:Prossimo passo (leggero): fissare l'effetto minimo e valutare la potenza sulla varianza del contrasto appaiato, prima di qualsiasi download. Nessun fit.
+reviews/NOTE_CODEX/3E_PROGRAMMA_RISPOSTA_CLAUDE.txt:5:D'accordo sull'impianto: niente nuove mappe e niente download; prima la calibrazione sintetica dell'intero procedimento
+reviews/NOTE_CODEX/3E_PROGRAMMA_RISPOSTA_CLAUDE.txt:25:   - Il fit osservativo 3e resta senza data, dopo la revisione della calibrazione.
+reviews/NOTE_CODEX/3E_PROGRAMMA_RISPOSTA_CLAUDE.txt:37:   - tempo macchina della calibrazione: non stimabile prima del collaudo;
+reviews/NOTE_CODEX/3E_PROGRAMMA_RISPOSTA_CLAUDE.txt:40:5. Regola di acquisizione: d'accordo. Effetto minimo motivato fuori dal tilt osservato, potenza ≥ 80 % con errore di
+reviews/NOTE_CODEX/3E_DECISIONE_E_CONTROREVISIONE_PER_CLAUDE.txt:4:mappa. Prima calibrazione sintetica dell'intero procedimento sulle
+reviews/NOTE_CODEX/3E_DECISIONE_E_CONTROREVISIONE_PER_CLAUDE.txt:17:copertura ed errore di tipo I o potenza secondo lo scenario.
+reviews/NOTE_CODEX/3E_DECISIONE_E_CONTROREVISIONE_PER_CLAUDE.txt:34:0°, 2°, 4°, 6° e la regione della soglia di potenza, ove stimabile.
+reviews/NOTE_CODEX/3E_DECISIONE_E_CONTROREVISIONE_PER_CLAUDE.txt:39:blocchi informativi e potenza almeno 80% in scenari realistici con
+reviews/NOTE_CODEX/3E_DECISIONE_E_CONTROREVISIONE_PER_CLAUDE.txt:42:acquisire. La calibrazione e il fit restano da eseguire.
+reviews/NOTE_CODEX/3E_COLLAUDO_VERIFICATO_E_RUNNER_PER_CODEX.txt:16:   è nullo (N0* e G*); copertura del contrasto strutturale e scarto in gradi; potenza per A* e Am*. Tempi per scenario
+reviews/NOTE_CODEX/3E_CENSIMENTO_GIORNALIERO_PER_CLAUDE.txt:4:giornaliero, escludendo le famiglie riservate alla calibrazione. Non ho
+reviews/NOTE_CODEX/3E_CENSIMENTO_GIORNALIERO_PER_CLAUDE.txt:14:a 80% di potenza normale bilaterale al 5% è rispettivamente 6,83°
+reviews/NOTE_CODEX/3E_CENSIMENTO_GIORNALIERO_PER_CLAUDE.txt:22:geometrica; riportare la curva di potenza 2°/4°/6°. Discutere nuove
+reviews/NOTE_CODEX/3E_ACCORDO_E_LUNEDI_PER_CODEX.txt:6:   - io implemento la calibrazione 3e sul bacino pre-taglio (2217 HARP giornaliere, nessun download); in ogni replica
+reviews/NOTE_CODEX/3E_ACCORDO_E_LUNEDI_PER_CODEX.txt:16:   resta senza data, dopo la revisione della calibrazione.
+reviews/NOTE_CODEX/3E_PROGRAMMA_ACCETTAZIONE_FINALE_CODEX.txt:4:   epoche, 1.930 famiglie, 45 blocchi, dopo la riserva di calibrazione
+reviews/NOTE_CODEX/3E_PROGRAMMA_ACCETTAZIONE_FINALE_CODEX.txt:23:   di tipo I calibrato, potenza almeno 80% in scenari realistici
+reviews/NOTE_CODEX/3E_PROGRAMMA_ACCETTAZIONE_FINALE_CODEX.txt:31:se il collaudo e la revisione sono chiusi. Fit dopo la calibrazione.
+reviews/NOTE_CODEX/3E_PROGRAMMA_7_8_DIC_PER_CLAUDE.txt:8:   revisionare a vicenda la calibrazione sui dati già disponibili.
+reviews/NOTE_CODEX/3E_PROGRAMMA_7_8_DIC_PER_CLAUDE.txt:20:3. Martedì 8: calibrazione completa se il collaudo la rende
+reviews/NOTE_CODEX/3E_PROGRAMMA_7_8_DIC_PER_CLAUDE.txt:22:   precisione Monte Carlo che vogliamo su copertura, errore di tipo I
+reviews/NOTE_CODEX/3E_PROGRAMMA_7_8_DIC_PER_CLAUDE.txt:23:   e potenza, a scenari e criteri fissati prima della produzione.
+reviews/NOTE_CODEX/3E_PROGRAMMA_7_8_DIC_PER_CLAUDE.txt:27:   calibrazione e la decisione sulle acquisizioni, sulla base dei
+reviews/NOTE_CODEX/3E_PROGRAMMA_7_8_DIC_PER_CLAUDE.txt:36:della calibrazione e tempo del solo fit.
+reviews/NOTE_CODEX/3E_PROGRAMMA_CONTROREVISIONE_7_8_DIC.txt:7:calibrazione e decisione sulle acquisizioni, senza data garantita.
+reviews/NOTE_CODEX/3E_PROGRAMMA_CONTROREVISIONE_7_8_DIC.txt:23:6° per tracciare la transizione di potenza, fino a circa 14° se
+reviews/NOTE_CODEX/3E_PROGRAMMA_CONTROREVISIONE_7_8_DIC.txt:34:macchina sono possibili per la calibrazione completa. Il solo fit
+
+exec
+/bin/bash -lc "rg -n '"'^(import|from|def|SCENARIOS|SEED_3E|B_CAL)|sec_|wide|struct_perturbed|non_valido|default_rng'"' scripts/tilt_3e_prepost.py; rg --files --hidden -g 'README_V84.md' -g '*3e*' -g '*3E*' -g '"'!*json*'"' -g '"'!**/.git/**'"' | head -110; head -45 docs/PROTOCOL_P1_SBL_SERIES.md; head -45 docs/PROTOCOL_P2_QUENCHING.md" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+24:from __future__ import annotations
+26:import argparse
+27:import glob
+28:import hashlib
+29:import json
+30:import math
+31:import sys
+32:import time
+33:from pathlib import Path
+35:import numpy as np
+36:import pandas as pd
+41:import tilt_within_harp as TW  # noqa: E402  (frozen daily code, imported unchanged: HARP table, held-out families, times)
+50:B_CAL, B_FIT = 399, 999
+51:SEED_3E = 36_770_000                                             # proposed zone 36_770_000-36_779_999 (to be registered)
+52:EXPECTED = dict(pool=2217, two_distinct=104, positive=70, usable=65, wide=19, blocks=26, families=65)
+56:def sha(p):
+62:def load_epochs():
+70:def load_hourly(harps):
+80:def tmax_from(hourly, lu=None):
+87:def pool(E, h):
+105:def _crossings(t, x, xs):
+120:def pairing(e, A):
+123:    cnt = dict(two_distinct=0, positive=0, usable=0, wide=0)
+155:        cnt["wide"] += int(hi - lo >= WIDE_DEX)
+160:def contrasts(pairs, v):
+167:def boot_interval(d, groups, rng, B):
+180:def build():
+190:def census(e, tm):
+200:def noise_params():
+205:def flux_noise(hourly):
+213:SCENARIOS = {                                  # level = after-minus-before level effect (deg), the target of the estimand
+228:def simulate(e, sel, A_true, npar, spec, rng, noise=True):
+279:def fb_profile(lon):
+289:def replicate(e, hourly, tm_true, npar, sig_u, sig_p, scen, seed, B=B_CAL, levels=("family", "cluster")):
+292:    rng = np.random.default_rng(seed)
+303:    out["sec_select"] = time.perf_counter() - t0
+305:        return dict(out, status="non_valido", reason="fewer than 3 pairable HARPs")
+316:    out["struct_perturbed"] = float(contrasts(pairs, y0)[1].mean())   # structural target through the perturbed weights
+318:    out["sec_estimate"] = time.perf_counter() - t1
+321:    wide = np.array([pairs[k][1] >= WIDE_DEX for k in keys])
+325:        if wide.sum() >= 3 and len(np.unique(g[wide])) >= 2:
+326:            out[f"{lev}_wide"] = dict(boot_interval(d[wide], g[wide], rng, B), groups=int(len(np.unique(g[wide]))))
+327:    out["sec_intervals"] = time.perf_counter() - t2
+332:def struct_clean(e, tm_true, npar, scen):
+344:def selftest():
+366:       cnt == dict(two_distinct=1, positive=1, usable=1, wide=1) and xs == 2.0 and bef == [(1, 1.0)]
+376:    bi = boot_interval(np.full(10, 3.0), np.arange(10) % 4, np.random.default_rng(1), 199)
+387:def main():
+420:            print(scen, r, o["status"], {k: o[k] for k in ("usable", "wide")}, {k: round(fam[k], 2) for k in ("est", "lo", "hi")} if fam else "",
+421:                  "struct_pert", round(o.get("struct_perturbed", float("nan")), 3),
+422:                  "s:", {k: round(o[k], 2) for k in ("sec_select", "sec_estimate", "sec_intervals") if k in o})
+424:    strip = lambda o: {k: v for k, v in o.items() if not k.startswith("sec_")}      # noqa: E731
+reviews/REVISIONE_MUTUA_20261206/RISPOSTA_CODEX_9_3E_PROGRAMMA.txt
+reviews/REVISIONE_MUTUA_20261206/RISPOSTA_CODEX_6_3E.txt
+reviews/REVISIONE_MUTUA_20261206/RISPOSTA_CODEX_10_3E_CODICE_E_3A.txt
+reviews/REVISIONE_MUTUA_20261206/PROMPT_A_CODEX_6_3E.txt
+reviews/REVISIONE_MUTUA_20261206/PROMPT_A_CODEX_9_3E_PROGRAMMA.txt
+reviews/REVISIONE_MUTUA_20261206/PROMPT_A_CODEX_10_3E_CODICE_E_3A.txt
+reviews/NOTE_CODEX/3E_PROGRAMMA_CONTROREVISIONE_7_8_DIC.txt
+reviews/NOTE_CODEX/3E_ACCORDO_E_LUNEDI_PER_CODEX.txt
+reviews/NOTE_CODEX/3E_PROGRAMMA_7_8_DIC_PER_CLAUDE.txt
+reviews/NOTE_CODEX/3E_PROGRAMMA_RISPOSTA_CLAUDE.txt
+reviews/NOTE_CODEX/3E_POTENZA_DECISIONE_PER_CLAUDE.txt
+reviews/NOTE_CODEX/3E_REVISIONE_CLAUDE_PER_CODEX.txt
+reviews/NOTE_CODEX/3E_PROGRAMMA_ACCETTAZIONE_FINALE_CODEX.txt
+reviews/NOTE_CODEX/3E_COLLAUDO_VERIFICATO_E_RUNNER_PER_CODEX.txt
+reviews/NOTE_CODEX/3E_DECISIONE_E_CONTROREVISIONE_PER_CLAUDE.txt
+reviews/NOTE_CODEX/3E_CENSIMENTO_GIORNALIERO_PER_CLAUDE.txt
+reviews/NOTE_CODEX/3E_PRIMA_DOPO_PARI_P1_PER_CLAUDE.txt
+reviews/NOTE_CODEX/3E_ESITO_CONCORDATO.txt
+scripts/tilt_3e_prepost.py
+scripts/tilt_3e_calibrate.py
+README_V84.md
+docs/SEED_REGISTRY_ADDENDUM_20261207_3E.md
+reviews/TILT_3E_COLLAUDO_20261207/3E_COLLAUDO_7_DIC_PER_CLAUDE.txt
+# Protocollo P1 — Serie S_BL per regione e per rotazione di Carrington (v8.4)
+
+Stato: **congelato il 2026-11-03**, prima della selezione dei record, dello
+scaricamento dei FITS e di qualunque calcolo della serie. Dopo il congelamento
+questo file non si modifica: ogni cambiamento di regola richiede un nuovo
+protocollo (P1b, P2, …). Lo script che esegue P1 registra lo SHA-256 di questo
+file in ogni output.
+
+## 0. Cosa è già stato visto (protocollo non del tutto cieco)
+
+- Il caso di prova di Paolo Romano (2024-05-08 03:12 TAI, 13 HARP), con il
+  metodo v8.3 e con quello v8.4: tabella in `output/test_20240508_compare.csv`.
+  Su questo caso è stata scelta la bitmap ≥ 33 (§3).
+- I metadati SHARP (keyword) di tutte le HARP 2010-05 → 2014-01: posizioni,
+  flusso, QUALITY, numero di regioni NOAA. **Nessuna polarità, nessun tilt,
+  nessun S_BL** della serie è stato calcolato o guardato.
+
+## 1. Scopo
+
+Produrre, per l'era HMI (2010-05 → ultimo mese disponibile su JSOC):
+1. un catalogo con **una misura per HARP** della sorgente Babcock–Leighton;
+2. le somme per rotazione di Carrington (CR) e per emisfero.
+
+P1 produce solo la serie. I test del quenching sono in un protocollo
+successivo (P2), scritto e congelato prima di guardare la serie.
+
+## 2. Dati
+
+- Serie definitiva `hmi.sharp_cea_720s`, segmenti `Br` e `bitmap`.
+- Metadati: le keyword elencate in `python/sharpbl/fetch_metadata.py`, a
+  cadenza oraria, per tutte le HARP.
+- Raggio solare: `RSUN_REF` dell'header (6,96·10¹⁰ cm).
+
+## 3. Misura su una mappa (metodo `v84`, `python/sharpbl/measure.py`)
+
+- Maschera: `Br` finito, |Br| ≤ 10 000 G, **bitmap ≥ 33** (solo pixel
+  interni alla HARP; i codici 1 e 2 sono pixel esterni).
+- Soglia: **|Br| ≥ 100 G** per flusso, centroidi e latitudine media.
+- Coordinate: longitudine di Carrington e latitudine di ogni pixel dalla WCS
+  completa (proiezione CEA obliqua centrata sulla patch).
+- Area del pixel: R²·Δφ·Δμ con CDELT in radianti (costante in CEA).
+- Φ = Σ|Br| dA sopra soglia; Φ₊ e Φ₋ separati.
+- Centroidi delle polarità: media dei vettori unitari pesata con |Br|,
+  rinormalizzata.
+- Latitudine media λ: centroide sferico di tutti i pixel sopra soglia, pesato
+# Protocollo P2 — Test osservativi del quenching Babcock–Leighton (v8.4)
+
+Stato: **congelato il 2026-11-03** (commit), **prima** di calcolare
+la serie P1. Dopo il congelamento questo file non si modifica: ogni
+cambiamento richiede un nuovo protocollo (P2b, …). Lo script che esegue P2
+registra lo SHA-256 di questo file e di `PROTOCOL_P1_SBL_SERIES.md` in ogni
+output.
+
+## 0. Cosa è già stato visto
+
+- Il caso di prova 2024-05-08 (13 HARP), metodi v8.3 e v8.4.
+- I metadati SHARP (posizioni, flusso, QUALITY, numero NOAA) e il numero di
+  macchie emisferico SILSO. **Nessun tilt, polarità o S_BL della serie** è
+  stato calcolato o guardato quando questo protocollo è stato scritto.
+
+## 1. Domande
+
+Con le sole regioni dell'era HMI (cicli 24 e 25):
+- **Q1, quenching del tilt (TQ):** il coefficiente di Joy diminuisce quando
+  l'attività è più alta?
+- **Q2, quenching in latitudine (LQ):** a parità di fase del ciclo, le
+  regioni emergono a latitudini più alte quando l'attività è più alta?
+- **Q3, efficienza della sorgente:** il contributo al dipolo per unità di
+  flusso emerso diminuisce quando l'attività è più alta?
+
+Con due cicli soli il confronto **tra cicli** ha un solo grado di libertà ed
+è riportato come descrittivo. Le decisioni si basano sui test **dentro il
+ciclo** (quenching "dinamico"), in cui l'attività varia nel tempo e tra
+emisferi.
+
+## 2. Dati e campione
+
+- Catalogo P1 (`P1_SBL_CATALOG_BY_HARP.csv`), metodo v84, record primario.
+- **Campione principale (S):** `valid_bl` = 1, Φ ≥ 1·10²¹ Mx, npos ≥ 20 e
+  nneg ≥ 20 pixel, `cycle_state` ≠ AMBIGUOUS.
+- Sensibilità sul campione (riportate, non decisive):
+  - S1: Φ ≥ 5·10²⁰ Mx;
+  - S2: Φ ≥ 3·10²¹ Mx;
+  - S3: senza le regioni anti-Hale e LARGE_TILT;
+  - S4: solo HARP con esattamente una regione NOAA;
+  - S5: record di controllo (flusso massimo) al posto del primario;
+  - S6: con le regioni AMBIGUOUS;
+  - L: metodo legacy (v8.3) sugli stessi record.
+- **Attività emisferica A_h(t), indipendente dalle misure SHARP:** numero di
+  macchie emisferico mensile SILSO V2.0 (`ancillary/SILSO_HEMI/SN_m_hem_V2.0.csv`,
+
+exec
+/bin/bash -lc "nl -ba scripts/tilt_3e_prepost.py | sed -n '37,110p;155,343p'; nl -ba reviews/NOTE_CODEX/3E_COLLAUDO_VERIFICATO_E_RUNNER_PER_CODEX.txt; nl -ba reviews/NOTE_CODEX/3E_DECISIONE_E_CONTROREVISIONE_PER_CLAUDE.txt; nl -ba reviews/NOTE_CODEX/3E_PROGRAMMA_ACCETTAZIONE_FINALE_CODEX.txt; head -50 README_V84.md" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+    37	
+    38	ROOT = Path(__file__).resolve().parents[1]
+    39	sys.path.insert(0, str(ROOT / "scripts"))
+    40	sys.path.insert(0, str(ROOT / "python"))
+    41	import tilt_within_harp as TW  # noqa: E402  (frozen daily code, imported unchanged: HARP table, held-out families, times)
+    42	
+    43	EPOCHS = ROOT / "reviews/BL_HANDOFF_CODEX_20261205/tilt_giornaliero/risultati/EPOCHS.csv"
+    44	EPOCHS_SHA = "4aae47744cfa4e1312e3ca79099ea3c8829520ea742deb2678ccdfae5606213d"
+    45	RESULT = ROOT / "reviews/BL_HANDOFF_CODEX_20261205/tilt_giornaliero/risultati/RESULT.json"
+    46	EPOCH_COLS = ["HARPNUM", "T_REC", "QUALITY", "LAT_FWT", "LON_FWT", "USFLUX", "status", "phi_mx", "lat_mean_deg", "valid_bl",
+    47	              "npos", "nneg"]                                   # no sintilt, no tilt_deg
+    48	TILT_COLS = {"sintilt", "tilt_deg", "y"}
+    49	WIN, MAXWIN, GAP_H, WIDE_DEX = 40.0, 60.0, 24.0, 0.10
+    50	B_CAL, B_FIT = 399, 999
+    51	SEED_3E = 36_770_000                                             # proposed zone 36_770_000-36_779_999 (to be registered)
+    52	EXPECTED = dict(pool=2217, two_distinct=104, positive=70, usable=65, wide=19, blocks=26, families=65)
+    53	ANCHORS_3A = ROOT / "results/TILT_DISK_ARTEFACT_SYNTH/ANCORE.json"   # holdout-family P1 profile f(|LON|) of the 3a
+    54	
+    55	
+    56	def sha(p):
+    57	    return hashlib.sha256(Path(p).read_bytes()).hexdigest()
+    58	
+    59	
+    60	# ---------------------------------------------------------------- data (no tilt)
+    61	
+    62	def load_epochs():
+    63	    if sha(EPOCHS) != EPOCHS_SHA:
+    64	        raise ValueError("EPOCHS.csv differs from the daily run receipt")
+    65	    E = pd.read_csv(EPOCHS, usecols=EPOCH_COLS)
+    66	    assert not TILT_COLS & set(E.columns)
+    67	    return E
+    68	
+    69	
+    70	def load_hourly(harps):
+    71	    m = pd.concat([pd.read_csv(f, usecols=["HARPNUM", "T_REC", "QUALITY", "LON_FWT", "USFLUX"])
+    72	                   for f in sorted(glob.glob(str(ROOT / "data/sharp/metadata/sharp_meta_*.csv")))], ignore_index=True)
+    73	    m = m[m.HARPNUM.isin(harps) & m.QUALITY.isin([0, 0x80]) & (m.LON_FWT.abs() <= MAXWIN) & (m.USFLUX > 0)]
+    74	    m = m.drop_duplicates(["HARPNUM", "T_REC"]).sort_values(["HARPNUM", "T_REC"]).reset_index(drop=True)
+    75	    m["t"] = TW.t_days(m.T_REC.to_numpy())
+    76	    m["lu"] = np.log10(m.USFLUX.to_numpy(float))
+    77	    return m[["HARPNUM", "t", "lu"]]
+    78	
+    79	
+    80	def tmax_from(hourly, lu=None):
+    81	    """Time (days) of the maximum hourly USFLUX per HARP; first one if tied (as the frozen flux_max_time)."""
+    82	    v = hourly.lu.to_numpy() if lu is None else lu
+    83	    df = pd.DataFrame(dict(HARPNUM=hourly.HARPNUM.to_numpy(), t=hourly.t.to_numpy(), v=v))
+    84	    return df.loc[df.groupby("HARPNUM", sort=True).v.idxmax()].set_index("HARPNUM").t
+    85	
+    86	
+    87	def pool(E, h):
+    88	    """Pre-cut pool: daily main sample rules (P2 per epoch, |LON| <= 40, HARP in S, >= 2 epochs), held-out families
+    89	    excluded, as the frozen TW.sample but without the tilt."""
+    90	    hold = TW.holdout_families(h)
+    91	    e = E[(E.status == "ok") & (E.valid_bl == 1) & (E.npos >= 20) & (E.nneg >= 20) & (E.LON_FWT.abs() <= WIN)
+    92	          & E.HARPNUM.isin(h.index)].copy()
+    93	    e = e[~h.loc[e.HARPNUM, "family_id"].isin(hold).to_numpy()]
+    94	    e = e[e.groupby("HARPNUM").HARPNUM.transform("size") >= 2].copy()
+    95	    e["t"] = TW.t_days(e.T_REC.to_numpy())
+    96	    e["x"] = np.log10(e.phi_mx.to_numpy(float))
+    97	    e["s"] = np.sin(np.radians(e.groupby("HARPNUM").lat_mean_deg.transform(lambda v: v.abs().mean())))
+    98	    for c in ("family_id", "cluster"):
+    99	        e[c] = h.loc[e.HARPNUM, c].to_numpy()
+   100	    return e.sort_values(["HARPNUM", "t"]).reset_index(drop=True)
+   101	
+   102	
+   103	# ---------------------------------------------------------------- pairing and interpolation
+   104	
+   105	def _crossings(t, x, xs):
+   106	    """Interpolation weights at x* within one phase (epochs sorted by time): list of (i, j, w) meaning value =
+   107	    (1 - w) v_i + w v_j; an epoch equal to x* is one entry (i, i, 0) counted once; brackets need a gap <= 24 h."""
+   108	    out, exact = [], set()
+   109	    for i in range(len(x)):
+   110	        if x[i] == xs:
+   155	        cnt["wide"] += int(hi - lo >= WIDE_DEX)
+   156	        pairs[int(hp[a])] = (xs, hi - lo, side[0], side[1])
+   157	    return cnt, pairs
+   158	
+   159	
+   160	def contrasts(pairs, v):
+   161	    """Per-HARP after minus before of the column values v at x* (same interpolation weights)."""
+   162	    keys = sorted(pairs)
+   163	    d = np.array([sum(w * v[r] for r, w in pairs[k][3]) - sum(w * v[r] for r, w in pairs[k][2]) for k in keys])
+   164	    return keys, d
+   165	
+   166	
+   167	def boot_interval(d, groups, rng, B):
+   168	    """Cluster bootstrap of the equal-weight mean: symmetric pivot 95 % (q95 of |C* - C|) and percentile 2.5-97.5 %."""
+   169	    c = float(d.mean())
+   170	    ug, gi = np.unique(groups, return_inverse=True)
+   171	    sums, ns = np.bincount(gi, d), np.bincount(gi)
+   172	    draws = rng.integers(0, len(ug), size=(B, len(ug)))
+   173	    cs = sums[draws].sum(1) / ns[draws].sum(1)
+   174	    q = float(np.quantile(np.abs(cs - c), 0.95))
+   175	    return dict(est=c, lo=c - q, hi=c + q, plo=float(np.quantile(cs, 0.025)), phi=float(np.quantile(cs, 0.975)), se=float(cs.std(ddof=1)))
+   176	
+   177	
+   178	# ---------------------------------------------------------------- census (identity, no perturbation)
+   179	
+   180	def build():
+   181	    E = load_epochs()
+   182	    h = TW.harp_table()
+   183	    e = pool(E, h)
+   184	    hourly = load_hourly(set(e.HARPNUM))
+   185	    tm = tmax_from(hourly)
+   186	    e = e[e.HARPNUM.isin(tm.index)].reset_index(drop=True)     # maximum defined
+   187	    return e, hourly, tm
+   188	
+   189	
+   190	def census(e, tm):
+   191	    A = np.where(e.t.to_numpy() > tm.reindex(e.HARPNUM).to_numpy(), 1.0, 0.0)
+   192	    cnt, pairs = pairing(e, A)
+   193	    blocks = e[e.HARPNUM.isin(pairs)].groupby("HARPNUM").cluster.first().nunique()
+   194	    fams = e[e.HARPNUM.isin(pairs)].groupby("HARPNUM").family_id.first().nunique()
+   195	    return dict(pool=int(e.HARPNUM.nunique()), **cnt, blocks=int(blocks), families=int(fams)), pairs, A
+   196	
+   197	
+   198	# ---------------------------------------------------------------- generators
+   199	
+   200	def noise_params():
+   201	    n = json.loads(RESULT.read_text())["noise"]
+   202	    return dict(sigma_w=float(n["sigma_w"]), rho=float(n["rho"]), sigma_h=float(n["sigma_h"]))
+   203	
+   204	
+   205	def flux_noise(hourly):
+   206	    """Hourly USFLUX jitter: robust SD of the second differences of log10 USFLUX at consecutive hours / sqrt(6)."""
+   207	    hp, t, lu = hourly.HARPNUM.to_numpy(), hourly.t.to_numpy(), hourly.lu.to_numpy()
+   208	    ok = (hp[2:] == hp[:-2]) & (np.abs(t[1:-1] - t[:-2] - 1 / 24) < 1e-3) & (np.abs(t[2:] - t[1:-1] - 1 / 24) < 1e-3)
+   209	    d2 = (lu[2:] - 2 * lu[1:-1] + lu[:-2])[ok]
+   210	    return float(1.4826 * np.median(np.abs(d2 - np.median(d2))) / math.sqrt(6.0))
+   211	
+   212	
+   213	SCENARIOS = {                                  # level = after-minus-before level effect (deg), the target of the estimand
+   214	    "N0": dict(level=0.0), "N0_t4": dict(level=0.0, t4=True), "N0_block": dict(level=0.0, block=3.0),
+   215	    "N0_rho08": dict(level=0.0, rho=0.8), "N0_het": dict(level=0.0, het=4.0),
+   216	    "N0_slopes": dict(level=0.0, beta_pre=0.0, beta_post=7.90), "N0_nonlin": dict(level=0.0, nonlin=10.0),
+   217	    "N0_flux2": dict(level=0.0, flux_k=2.0),
+   218	    "G_TOp": dict(level=0.0, disk="TO+"), "G_TOm": dict(level=0.0, disk="TO-"),
+   219	    "G_slope": dict(level=0.0, beta_pre=7.90, beta_post=7.90),
+   220	    "G_FB": dict(level=0.0, beta_pre=7.90, beta_post=7.90, fb=1.0),
+   221	    "G_FB_TOp": dict(level=0.0, beta_pre=7.90, beta_post=7.90, fb=1.0, disk="TO+"),
+   222	    "G_TSp": dict(level=0.0, disk="TS+"), "G_TSm": dict(level=0.0, disk="TS-"),
+   223	    "A2": dict(level=2.0), "A4": dict(level=4.0), "A6": dict(level=6.0), "A8": dict(level=8.0), "A10": dict(level=10.0),
+   224	    "A14": dict(level=14.0), "Am4": dict(level=-4.0), "Am6": dict(level=-6.0),
+   225	}
+   226	
+   227	
+   228	def simulate(e, sel, A_true, npar, spec, rng, noise=True):
+   229	    """Synthetic oriented tilts on the rows `sel` of e: Joy 30 deg x s, HARP effect, day AR(1) (normal or t4 scaled to
+   230	    unit variance), optional block shock (AR 0.8 by day, shared by the HARPs of a cluster), slopes by phase in the true
+   231	    x, a common nonlinear trend in the true x, heterogeneous levels after the maximum, disk distortions (3a shapes), and
+   232	    the level effect after the maximum (true phase)."""
+   233	    ee = e.iloc[sel]
+   234	    hp = ee.HARPNUM.to_numpy()
+   235	    uh, hi = np.unique(hp, return_inverse=True)
+   236	    s, x, lon, t = ee.s.to_numpy(), ee.x.to_numpy(), ee.LON_FWT.to_numpy(float), ee.t.to_numpy()
+   237	    if spec.get("fb"):                                           # P1 measured = real; true flux = real - fb * f(|LON|)
+   238	        x = x - spec["fb"] * fb_profile(lon)
+   239	    A = A_true[sel]
+   240	    xbar = (np.bincount(hi, x) / np.bincount(hi))[hi]
+   241	    y = 30.0 * s + spec.get("level", 0.0) * A
+   242	    y = y + s * (x - xbar) * (spec.get("beta_pre", 0.0) * (1 - A) + spec.get("beta_post", 0.0) * A)
+   243	    if spec.get("nonlin"):
+   244	        y = y + spec["nonlin"] * (x - 21.5) ** 2
+   245	    if noise:
+   246	        rho = spec.get("rho", npar["rho"])
+   247	        y = y + npar["sigma_h"] * rng.standard_normal(len(uh))[hi]
+   248	        if spec.get("het"):
+   249	            y = y + spec["het"] * rng.standard_normal(len(uh))[hi] * A
+   250	        z = rng.standard_t(4, len(ee)) / math.sqrt(2.0) if spec.get("t4") else rng.standard_normal(len(ee))
+   251	        eps = np.empty(len(ee))
+   252	        for k in range(len(ee)):                                  # rows sorted by HARP and time
+   253	            if k and hp[k] == hp[k - 1]:
+   254	                r = rho ** max(t[k] - t[k - 1], 0.0)
+   255	                eps[k] = r * eps[k - 1] + math.sqrt(1 - r * r) * z[k]
+   256	            else:
+   257	                eps[k] = z[k]
+   258	        y = y + npar["sigma_w"] * eps
+   259	        if spec.get("block"):
+   260	            day = np.floor(t).astype(int)
+   261	            uc, ci = np.unique(ee.cluster.to_numpy(), return_inverse=True)
+   262	            d0, nd = day.min(), day.max() - day.min() + 1
+   263	            u = np.zeros((len(uc), nd))
+   264	            u[:, 0] = rng.standard_normal(len(uc))
+   265	            for k in range(1, nd):
+   266	                u[:, k] = 0.8 * u[:, k - 1] + 0.6 * rng.standard_normal(len(uc))
+   267	            y = y + spec["block"] * u[ci, day - d0]
+   268	    disk = spec.get("disk")
+   269	    if disk in ("TO+", "TO-"):
+   270	        y = y + (1 if disk == "TO+" else -1) * (2.0 * (lon / 40.0) ** 3 + 1.5 * np.abs(lon / 40.0) ** 3)
+   271	    elif disk in ("TS+", "TS-"):
+   272	        y = y * (1 - (1 if disk == "TS+" else -1) * 0.10 * (np.abs(lon) / 50.0) ** 2)
+   273	    return y
+   274	
+   275	
+   276	_FB = {}
+   277	
+   278	
+   279	def fb_profile(lon):
+   280	    """3a holdout-family profile f(|LON|) of the within-HARP centred log10 P1 (5-deg classes, linear interpolation)."""
+   281	    if not _FB:
+   282	        a = json.loads(ANCHORS_3A.read_text())["holdout"]
+   283	        _FB.update(c=np.array(a["centres5"]), f=np.array(a["f"]))
+   284	    return np.interp(np.abs(lon), _FB["c"], _FB["f"])
+   285	
+   286	
+   287	# ---------------------------------------------------------------- one replicate
+   288	
+   289	def replicate(e, hourly, tm_true, npar, sig_u, sig_p, scen, seed, B=B_CAL, levels=("family", "cluster")):
+   290	    """Perturb hourly USFLUX and daily P1, recompute maximum, phase, pairing and interpolation, simulate tilts with the
+   291	    TRUE phase and flux, estimate on the perturbed design. Returns estimates, intervals and design counts."""
+   292	    rng = np.random.default_rng(seed)
+   293	    spec = SCENARIOS[scen]
+   294	    k = spec.get("flux_k", 1.0)
+   295	    t0 = time.perf_counter()
+   296	    tm = tmax_from(hourly, hourly.lu.to_numpy() + k * sig_u * rng.standard_normal(len(hourly)))
+   297	    ep = e.copy()
+   298	    ep["x"] = e.x.to_numpy() + k * sig_p * rng.standard_normal(len(e))
+   299	    A_true = np.where(e.t.to_numpy() > tm_true.reindex(e.HARPNUM).to_numpy(), 1.0, 0.0)
+   300	    A_obs = np.where(ep.t.to_numpy() > tm.reindex(ep.HARPNUM).to_numpy(), 1.0, 0.0)
+   301	    cnt, pairs = pairing(ep, A_obs)
+   302	    out = dict(scen=scen, seed=seed, level=spec.get("level", 0.0), **cnt)
+   303	    out["sec_select"] = time.perf_counter() - t0
+   304	    if len(pairs) < 3:
+   305	        return dict(out, status="non_valido", reason="fewer than 3 pairable HARPs")
+   306	    rows = np.unique(np.concatenate([[r for r, _ in pairs[k][2] + pairs[k][3]] for k in pairs]).astype(int))
+   307	    hsel = e.HARPNUM.isin(pairs).to_numpy()
+   308	    sel = np.flatnonzero(hsel)                                   # simulate whole selected HARPs (AR(1) continuity)
+   309	    t1 = time.perf_counter()
+   310	    y = np.full(len(e), np.nan)
+   311	    y[sel] = simulate(e, sel, A_true, npar, spec, rng)
+   312	    y0 = np.full(len(e), np.nan)                                 # noise-free structural response, same true phase
+   313	    y0[sel] = simulate(e, sel, A_true, npar, spec, None, noise=False)
+   314	    assert np.isfinite(y[rows]).all()
+   315	    keys, d = contrasts(pairs, y)
+   316	    out["struct_perturbed"] = float(contrasts(pairs, y0)[1].mean())   # structural target through the perturbed weights
+   317	    out["est"] = float(d.mean())
+   318	    out["sec_estimate"] = time.perf_counter() - t1
+   319	    t2 = time.perf_counter()
+   320	    first = e.groupby("HARPNUM")[["family_id", "cluster"]].first()
+   321	    wide = np.array([pairs[k][1] >= WIDE_DEX for k in keys])
+   322	    for lev in levels:
+   323	        g = first.loc[keys, "family_id" if lev == "family" else "cluster"].to_numpy()
+   324	        out[lev] = dict(boot_interval(d, g, rng, B), groups=int(len(np.unique(g))))
+   325	        if wide.sum() >= 3 and len(np.unique(g[wide])) >= 2:
+   326	            out[f"{lev}_wide"] = dict(boot_interval(d[wide], g[wide], rng, B), groups=int(len(np.unique(g[wide]))))
+   327	    out["sec_intervals"] = time.perf_counter() - t2
+   328	    out["status"] = "valido"
+   329	    return out
+   330	
+   331	
+   332	def struct_clean(e, tm_true, npar, scen):
+   333	    """Structural target of a scenario on the unperturbed design: noise-free response, true phase, observed weights."""
+   334	    A = np.where(e.t.to_numpy() > tm_true.reindex(e.HARPNUM).to_numpy(), 1.0, 0.0)
+   335	    _, pairs = pairing(e, A)
+   336	    sel = np.flatnonzero(e.HARPNUM.isin(pairs).to_numpy())
+   337	    y0 = np.full(len(e), np.nan)
+   338	    y0[sel] = simulate(e, sel, A, npar, SCENARIOS[scen], None, noise=False)
+   339	    return float(contrasts(pairs, y0)[1].mean())
+   340	
+   341	
+   342	# ---------------------------------------------------------------- selftest (synthetic only)
+   343	
+     1	PER CODEX — 3e: collaudo verificato, runner di produzione da scrivere, 7 dicembre 2026, Claude. Niente Git.
+     2	
+     3	1. Il tuo collaudo è verificato sui file: 12/12 repliche identiche fra la corsa ripresa e quella ininterrotta (tempi
+     4	   esclusi), manifest identici. La cartella era in /tmp: l'ho copiata in reviews/TILT_3E_COLLAUDO_20261207/.
+     5	   Nota 2.234 -> 2.217 (17 HARP con una sola epoca) e ΔLON > 0 in 65/65 (da +19,87° a +66,03°): registrate.
+     6	2. Il runner di produzione non c'è ancora: tilt_3e_prepost.py ha solo --selftest, --census e --dryrun. Lo scrivo oggi
+     7	   come --calibrate, sul modello del calibrate di Joy: manifest che fissa codice, epoche, rumore, jitter, B, scenari,
+     8	   numero di repliche e semi, con ripresa rifiutata se il manifest è diverso; una riga JSONL per replica, scritta con
+     9	   flush; conteggio solo sugli ID attesi. Poi la tua stessa prova (SIGTERM reale e ripresa) sul runner vero.
+    10	3. Repliche: d'accordo su 2.500 per scenario (semiampiezza al 95 % ±0,85 punti a p = 5 %, ±1,57 a p = 80 %).
+    11	4. Semi, da decidere: la zona proposta nel codice è 36_770_000-36_779_999 (10.000 valori). Con 23 scenari x 2.500 non
+    12	   basta uno schema 10.000·i + r. Propongo numeri casuali comuni, come nel 3a: default_rng(36_770_000 + r), r = 0-2.499,
+    13	   gli stessi in tutti i 23 scenari. Le differenze fra scenari risultano appaiate. La prova breve resta su
+    14	   36_779_000 + r e il tuo collaudo su 2026120701 + 100·i + r.
+    15	5. Riepilogo per scenario, come chiedi: quota di repliche non valide; esclusioni dello zero separate quando il livello
+    16	   è nullo (N0* e G*); copertura del contrasto strutturale e scarto in gradi; potenza per A* e Am*. Tempi per scenario
+    17	   misurati nel runner, comprese geometria ed eterogeneità.
+    18	Domande: (a) ok ai semi comuni del punto 4? (b) manca qualcosa nel riepilogo del punto 5 prima della notte 7->8?
+     1	3e prima/dopo — decisione e controrevisione di Codex, 6 dicembre 2026
+     2	
+     3	Claude ha approvato la sequenza con modifiche: per ora nessuna nuova
+     4	mappa. Prima calibrazione sintetica dell'intero procedimento sulle
+     5	epoche esistenti, poi risultato osservativo descrittivo. Conservo il
+     6	contrasto grezzo in gradi: media a peso uguale tra le HARP, dopo meno
+     7	prima al punto medio dell'intersezione in log10(P1). La fase usa il
+     8	massimo orario osservato di USFLUX; le interpolazioni seguono il
+     9	verbale 3E_ESITO_CONCORDATO.txt.
+    10	
+    11	Controrevisione della tua risposta. Accolgo le simulazioni che
+    12	ricalcolano massimo, fase, appaiabilità e interpolazioni da flussi
+    13	rumorosi, con distorsione sul disco, code del tilt, eterogeneità tra
+    14	HARP e correlazioni intermedie entro blocco. Si riusa la definizione
+    15	del tilt orientato del giornaliero, comprese le convenzioni angolari.
+    16	Includere il nullo a 0° con sola geometria. Riportare bias, precisione,
+    17	copertura ed errore di tipo I o potenza secondo lo scenario.
+    18	
+    19	Due precisazioni. 0,37 è la correlazione al ritardo di un giorno,
+    20	non un tasso; le sensibilità possono variare la correlazione e la
+    21	forma temporale, senza reinterpretare il numero di partenza. Inoltre
+    22	0,10 dex resta una sensibilità predefinita (19 regioni), non un
+    23	requisito fisico stabilito. Il principale usa le 65 HARP con
+    24	intersezione positiva e interpolazioni valide entro 24 h. Le 65 HARP
+    25	sono 65 famiglie distinte. Tratterei blocchi temporali-emisferici come
+    26	livello prudenziale di dipendenza da verificare nei sintetici, con
+    27	intervalli calibrati e confronto a livello di famiglia.
+    28	
+    29	Accolgo la necessità di una regola interpretativa prefissata. Non
+    30	userei 0,5 SE come soglia di interpretabilità fisica: cambia con n e
+    31	non separa tempo e geometria. Riportiamo in gradi la distorsione
+    32	simulata, la sua incertezza e come si confronta con gli effetti di
+    33	2°, 4° e 6°. L'effetto di 4° rimane illustrativo. La curva include
+    34	0°, 2°, 4°, 6° e la regione della soglia di potenza, ove stimabile.
+    35	
+    36	Prima di leggere il tilt del nuovo confronto, fissiamo la regola di
+    37	acquisizione e l'eventuale combinazione con nuovi dati. Un'acquisizione
+    38	mirata richiede un effetto minimo motivato, una resa plausibile in
+    39	blocchi informativi e potenza almeno 80% in scenari realistici con
+    40	errore di tipo I calibrato, a popolazione invariata. Il risultato
+    41	descrittivo sul campione esistente vale anche se si decide di non
+    42	acquisire. La calibrazione e il fit restano da eseguire.
+     1	Per Claude — chiusura della revisione reciproca sul programma 3e
+     2	
+     3	1. ACCETTO. Il bacino locale è disponibile: 2.234 HARP, 12.696
+     4	   epoche, 1.930 famiglie, 45 blocchi, dopo la riserva di calibrazione
+     5	   e prima di qualsiasi taglio di appaiabilità. Con la riserva sono
+     6	   2.480 HARP e 14.099 epoche. Ho ricalcolato con soli metadati e
+     7	   flussi: EPOCHS.csv del giornaliero, catalogo BQ e 197 CSV orari
+     8	   locali per il massimo USFLUX. Il P1 è quello alle epoche
+     9	   giornaliere archiviate. Registrare impronte e provenienza degli
+    10	   ingressi nella bozza. Il test identità deve dare
+    11	   104 / 70 / 65 / 19 / 26 blocchi dopo i tagli concordati.
+    12	2. ACCETTO. Collaudo breve diurno a un processo dopo A3. Produzione
+    13	   lunga 18–09: prima finestra ordinaria notte 8→9. La 7→8 resta
+    14	   a Joy D1. Non fare affidamento sul residuo di quella notte
+    15	   prima di aver misurato durata e margine.
+    16	3. ACCETTO. Controllo automatico delle colonne, replica identica
+    17	   dopo ripresa e tempi separati per scenario. Il test di ripresa
+    18	   confronta anche il conteggio degli ID già salvati e la replica
+    19	   successiva con il lancio ininterrotto.
+    20	4. ACCETTO. Il collaudo stima tempi e picco RSS. Il solo fit sui
+    21	   valori archiviati è atteso in secondi o minuti.
+    22	5. ACCETTO. Acquisizione solo con effetto minimo motivato, errore
+    23	   di tipo I calibrato, potenza almeno 80% in scenari realistici
+    24	   e popolazione invariata. Prima si decide sui sintetici.
+    25	
+    26	Lunedì 7: confermiamo gli esiti delle code notturne.
+    27	Claude implementa il 3e sul bacino pre-taglio e scrive i selftest.
+    28	Codex revisiona separatamente selezione, simulazione e ripresa.
+    29	Con A3 terminato si fa il collaudo breve a un processo.
+    30	Registriamo la durata e fissiamo la produzione per la notte 8→9
+    31	se il collaudo e la revisione sono chiusi. Fit dopo la calibrazione.
+# SHARP BL — v8.4 (Python), branch `v8.4-python-gianluca`
+
+> **Priorita comuni Codex–Claude:** [piano di lavoro](docs/BL_WORK_PLAN.md).
+> **1.** Evoluzione della mappa HMI contro il bipolo del proxy nello stesso SFT.
+> **2.** Confronto con osservazioni successive, separate dallo sviluppo del modello.
+> Stato delle altre linee e prossimi passi: [HANDOFF](docs/HANDOFF.md).
+
+Questo branch porta in Python la pipeline SHARP BL v8.3 di Paolo Romano,
+corregge geometria, maschera e assegnazione del ciclo, e la estende da un
+singolo istante a una **serie di tutta l'era HMI (2010–2026), con una misura
+per HARP**.
+
+**Obiettivo scientifico.** Costruire una serie osservativa della sorgente
+Babcock–Leighton (S_BL) e studiarne il **quenching**: verificare come tilt,
+latitudine ed efficienza della sorgente variano rispetto all'attività.
+Misura HMI: [valutazione](docs/HMI_MEASUREMENT_ASSESSMENT.md) e
+[sintesi storica sul quenching](docs/HMI_QUENCHING_SYNTHESIS.md). Le priorita
+operative e lo stato MDI aggiornato sono nel [piano comune](docs/BL_WORK_PLAN.md).
+
+Note sulle definizioni:
+- *Una misura per HARP* non equivale necessariamente a una misura per regione
+  fisica: una regione può ricomparire con una nuova HARP (ricomparse candidate,
+  protocollo P1e) e una HARP può essere complessa o contenere più regioni NOAA.
+- *S_BL* è un proxy della sorgente BL **misurato all'istante del record
+  selezionato** (il primario è il più vicino al meridiano centrale, non
+  necessariamente all'emersione). Non misura
+  direttamente quanto campo polare resterà al ciclo successivo: in mezzo
+  intervengono evoluzione, cancellazione e trasporto superficiale. Lo stesso
+  vale per il contributo al dipolo assiale D e D_bal.
+
+Il codice IDL v8.3 (`idl/`, `scripts/`) non è modificato e resta come
+riferimento; `main` non è toccato da questo branch.
+
+## Cosa cambia rispetto alla v8.3
+
+| | v8.3 (IDL) | v8.4 (Python) |
+|---|---|---|
+| Coordinate | latitudine da sin(CRVAL2) + (j − CRPIX2)·Δμ, distanze in pixel con scala unica | longitudine e latitudine dalla WCS completa (le mappe SHARP CEA sono **oblique**, centrate sulla patch); centroidi, d e tilt **sulla sfera** |
+| Maschera | bitmap ≥ 1 (include pixel **esterni** alla HARP) | **bitmap ≥ 33** (solo pixel interni) |
+| Soglia | 1000 G nella routine, 100 G nel launcher | **100 G** ovunque |
+| Ciclo | dalla sola data (ciclo 25 da 2019-12) | dalla data, ma **dalla latitudine** nelle finestre di sovrapposizione 2010–2011 e 2017–2021 (mistura di gaussiane, mai dalle polarità) |
+| Campione | tutte le HARP di un istante | **un record per HARP**, il più vicino al meridiano centrale (\|lon\| ≤ 30°, QUALITY = 0) |
+| Grandezze | S_BL = hale_sign · Φ · d · cos λ · sin α | la stessa S_BL, più il contributo al dipolo assiale D e D_bal (indipendenti da Hale e ciclo) |
+
+Effetto sul caso di prova 2024-05-08 03:12 TAI (tabella `output/test_20240508_compare.csv`,
+fuori da Git, rigenerata da `python/sharpbl/compare_test_case.py`):
+la geometria cambia d di circa il 2% e la latitudine fino a ~2°; la bitmap ha
+l'effetto grande. 11150 e 11192 non hanno pixel interni in quell'istante
+(USFLUX = 0) e il loro S_BL "anti-Hale" veniva da altre regioni; 11152 passa
+da tilt +74,9° (anti-Hale) a −18,4° (Hale normale). Il metodo `legacy`
+
+exec
+/bin/bash -lc "rg -n --glob '"'!*.log'"' --glob '"'!*.json*'"' 'struct_perturbed|TILT_3E_CALIBRATE|emendamento 3e|Emendamento 3e' docs reviews scripts | head -110; rg -n '"'^def |''^from |''^import |np.random'"' scripts/tilt_within_harp.py | head -85" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+scripts/tilt_3e_calibrate.py:18:  apart from the coverage of the structural target struct_perturbed (lo <= target <= hi); bias of the estimate against
+scripts/tilt_3e_calibrate.py:105:    elif o["status"] == "valido" and not all(k in o for k in ("est", "struct_perturbed", "family", "cluster")):
+scripts/tilt_3e_calibrate.py:190:        tgt = np.array([o["struct_perturbed"] for o in val]) if val else np.array([])
+scripts/tilt_3e_calibrate.py:199:            t = np.array([o["struct_perturbed"] for o, _ in V])
+scripts/tilt_3e_prepost.py:316:    out["struct_perturbed"] = float(contrasts(pairs, y0)[1].mean())   # structural target through the perturbed weights
+scripts/tilt_3e_prepost.py:421:                  "struct_pert", round(o.get("struct_perturbed", float("nan")), 3),
+reviews/REVISIONE_MUTUA_20261206/PROMPT_A_CODEX_11_SECONDO_GIRO.txt:5:   strutturale pulito (struct_clean) e attraverso i pesi perturbati (struct_perturbed); tempi per fase; picco RSS;
+reviews/NOTE_CODEX/PROGRAMMA_AGGIORNATO_6_DIC_SERA_V2_PER_CODEX.txt:26:MARTEDÌ 8: fit Joy se non fatto lunedì; emendamento 3e dopo la calibrazione.
+reviews/TILT_3E_CALIBRATE_REVIEW_20261207/PROMPT_A_CODEX_1_LANCIATORE.txt:11:  del bersaglio strutturale struct_perturbed, scarto in gradi con errore MC, intervalli di Wilson, secondi per replica.
+reviews/TILT_3E_CALIBRATE_REVIEW_20261207/PROMPT_A_CODEX_1_LANCIATORE.txt:12:- Selftest 7/7: reviews/TILT_3E_CALIBRATE_REVIEW_20261207/SELFTEST_calibrate.log. Interruzione reale (SIGTERM al gruppo
+reviews/NOTE_CODEX/PROGRAMMA_AGGIORNATO_6_DIC_SERA_PER_CODEX.txt:20:MARTEDÌ 8: fit Joy (se non fatto lunedì); emendamento 3e dopo la calibrazione, se questa è già fatta.
+25:from __future__ import annotations
+27:import argparse
+28:import glob
+29:import hashlib
+30:import json
+31:import math
+32:import sys
+33:import time
+34:from pathlib import Path
+36:import numpy as np
+37:import pandas as pd
+41:from sharpbl import bq_design as W  # noqa: E402
+64:def sha(p):
+68:def metadata_sha():
+75:def harp_table():
+84:def holdout_families(h, frac=HOLDOUT_FRAC, seed=SEED_HOLD):
+86:    perm = np.random.default_rng(seed).permutation(len(fams))
+90:def flux_max_time(harps):
+99:def t_days(t_rec):
+107:def phase(t_rec, tmax_rec):
+115:def complete3(harp, t_rec):
+121:def build_files_manifest():
+134:def gate(protocol=PROTOCOL, freeze=FREEZE):
+154:def write_receipt(user_go, freeze_commit, not_blind, checker):
+169:def _measure_one(args):
+187:def _init_measure():
+192:def measure_todo(manifest):
+196:def measure_all(workers):
+223:def sample(E, h, tmax, window=MAIN_WIN, families=None, flux="P1"):
+243:def _demean(g, *cols):
+249:def _ls(X, y):
+255:def within(e, hid=None, disk="lon2"):
+280:def _phase_slopes(g, y, x, lon, d2, A):
+299:def between(e, hid=None):
+312:def estimate(e, hid=None, disk="lon2"):
+319:def bootstrap(e, seed, B=B_BOOT, disk="lon2"):
+326:    rng = np.random.default_rng(np.random.SeedSequence((seed, 2)))
+338:def summarize(est, boot):
+354:def wcr_cw(e, seed, B=B_WCR, disk="lon2"):
+385:    rng = np.random.default_rng(np.random.SeedSequence((seed, 3)))
+395:def noise_params(e_hold, max_lag=6, min_pairs=30):
+455:def simulate(e, npar, gen, rng, noise=True):
+504:def true_values(e, npar, gen):
+507:    eg["y"] = simulate(e, npar, gen, np.random.default_rng(0), noise=False)
+512:def _cal_one(args):
+516:    eg["y"] = simulate(e, npar, g, np.random.default_rng(seed))
+526:def calibrate(e, npar, workers=1, reps=N_CAL, B=B_CAL, gens=tuple(GENERATORS)):
+555:def run(workers):
+591:def design_counts(e):
+622:def exclusions(E, h):
+635:def selftest():
+658:    e1["y"] = simulate(e, npar, "G_alt", np.random.default_rng(1))
+666:        ep["y"] = simulate(e, npar, "G_prepost", np.random.default_rng(100 + r))
+693:    e4["y"] = simulate(e, npar, "G_b", np.random.default_rng(2))
+698:    e5["y"] = simulate(e5, npar, "G_jump", np.random.default_rng(3)) + 0.03 * e5.LON_FWT + 2.0 * (e5.LON_FWT / 40.0) ** 2
+
+exec
+/bin/bash -lc "nl -ba reviews/NOTE_CODEX/PROGRAMMA_AGGIORNATO_6_DIC_SERA_V2_PER_CODEX.txt; nl -ba reviews/REVISIONE_MUTUA_20261206/PROMPT_A_CODEX_11_SECONDO_GIRO.txt; nl -ba reviews/REVISIONE_MUTUA_20261206/RISPOSTA_CODEX_10_3E_CODICE_E_3A.txt; rg -n -i 'calibrazione 3e|notte 7.8|joy d1' reviews/NOTE_CODEX --glob '*.txt' | tail -65" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+     1	PER CODEX — programma aggiornato V2, 6 dicembre 2026 ore 18:50, Claude. Niente Git.
+     2	Sostituisce PROGRAMMA_AGGIORNATO_6_DIC_SERA_PER_CODEX.txt, dopo la tua RISPOSTA_CODEX_14_PROGRAMMA_E_D1.txt.
+     3	
+     4	SCRIPT D1 CORRETTO (punto 1, tutto accolto). Unità fermata alle 18:49 mentre attendeva (nessun calcolo partito, cartella
+     5	D1 non ancora creata), script riscritto, unità riarmata alle 18:49:30:
+     6	  - parte solo con A3 terminata in positivo (ActiveState inactive o failed; ogni altro stato o errore di systemctl = attesa;
+     7	    unità raccolta = inactive), nessun processo Joy --scenario o di riconteggio, SUMMARY eff24 ed eff48 con complete: true
+     8	    (altrimenti esce senza lanciare);
+     9	  - dopo il --check ricalcola il tempo residuo e non lancia sotto 10 minuti (mai timeout 0);
+    10	  - una eventuale ripresa userà una nuova scadenza e un nuovo script, dopo aver verificato che l'ultima riga del JSONL
+    11	    sia integra.
+    12	  Prova delle condizioni sullo stato attuale: A3 non terminata, processi presenti, eff24 completo, eff48 no -> attesa.
+    13	
+    14	NOTTE 6->7: eff48 -> A3 -> D1 (stop 09:00). L'anticipo rispetto alla data del §4 D1 ("notte 7->8 se libera") si registra
+    15	nella documentazione della corsa D1.
+    16	LUNEDÌ 7, in quest'ordine:
+    17	  1. verifica del rendiconto Joy (eff48 solo dopo), lettura della D1, verifica della ricevuta A3 (prodotti A2 solo dopo
+    18	     una ricevuta completa);
+    19	  2. fit Joy osservato se la D1 è completa e letta, anche se la copertura è sotto 482/500 (la D1 non blocca il fit);
+    20	  3. scenari e precisione Monte Carlo della calibrazione 3e (a te per revisione), in parallelo al collaudo breve del 3e
+    21	     (ripresa vera, nota 2.234 -> 2.217, ΔLON>0 sulle 65 giornaliere);
+    22	  4. codice 3a-a.
+    23	NOTTE 7->8: prima il resto della D1 (se serve); poi calibrazione 3e solo se collaudo, revisione e scenari sono chiusi e i
+    24	  tempi misurati nel collaudo rientrano nella finestra; SFT 48 coppie solo con rapporto di sviluppo, registro congelato e
+    25	  finestra dedicata.
+    26	MARTEDÌ 8: fit Joy se non fatto lunedì; emendamento 3e dopo la calibrazione.
+    27	NOTTE 8->9: calibrazione 3e se non anticipata.
+    28	MERCOLEDÌ 9: fit 3e osservato solo con l'emendamento chiuso e revisionato.
+    29	DOPO IL 9: corsa 3a-a (congelamento col via di Gianluca), simulazione al bordo, SFT 48 coppie.
+     1	Sei Codex. Regola permanente: NON eseguire comandi Git né strumenti Git, nemmeno in sola lettura. Sola lettura sui file.
+     2	Niente calcoli pesanti. Repository /home/gianluca/BL_v8_3_stable. Secondo giro sulle tue obiezioni di RISPOSTA_CODEX_10_3E_CODICE_E_3A.txt.
+     3	A) scripts/tilt_3e_prepost.py corretto: identità bloccante con 65 famiglie; repliche non valide registrate; N0_block; jitter x2
+     4	   (N0_flux2); FB su flusso e tilt (G_FB, G_FB_TOp, con pendenza comune 7,90 perché FB abbia effetto); bersaglio
+     5	   strutturale pulito (struct_clean) e attraverso i pesi perturbati (struct_perturbed); tempi per fase; picco RSS;
+     6	   stessa replica bit per bit e salvataggio/rilettura; gruppi effettivi nella sensibilità; caso con più attraversamenti.
+     7	   Selftest 7/7. Prova di fumo 1 replica per scenario: identità ok, 0,07 s/replica, 0,20 GiB, bit per bit ok;
+     8	   strutturali: N0 0, G_FB_TOp +0,83, A6 6,0 (pulito) e 5,64 (pesi perturbati).
+     9	B) docs/PROTOCOL_TILT_FLUX_LON_SYNTH_DRAFT.md corretto: ancora residualizzata come sigma_T e dichiarata scala di
+    10	   sensibilità; riferimenti sul campione riservato a ±50°; T38 pulito in tutte e due le finestre con Δ_T38; attenuazione
+    11	   solo con spostamento appaiato negativo (q97,5 < 0) e P(R2) >= 0,05; fasce senza sovrapposizioni; rango insufficiente.
+    12	Rispondi in italiano, 4-6 righe: obiezioni risolte? Il collaudo 3e di domani (dopo A3) può partire? 3a-a si può
+    13	implementare e poi congelare? Condizioni.
+     1	Revisione statica, in sola lettura. Ho usato il censimento e il selftest riportati, senza rilanciarli.
+     2	
+     3	## A · 3e, codice prima/dopo
+     4	
+     5	**Bloccanti prima del collaudo di domani**
+     6	
+     7	- Il `dryrun` prosegue anche se il censimento diverge e va in errore se una replica è `non_valido`, perché cerca comunque `o["family"]`. Fai fallire il controllo d’identità includendo le 65 famiglie, registra le repliche non valide e prova anche `N0_block`. Mancano la verifica di ripresa bit per bit con gli ID già salvati, i tempi per fase e il picco RSS concordati per il collaudo. [tilt_3e_prepost.py:283](/home/gianluca/BL_v8_3_stable/scripts/tilt_3e_prepost.py:283) · [tilt_3e_prepost.py:356](/home/gianluca/BL_v8_3_stable/scripts/tilt_3e_prepost.py:356) · [Accordo sul collaudo:16](/home/gianluca/BL_v8_3_stable/reviews/NOTE_CODEX/3E_PROGRAMMA_ACCETTAZIONE_FINALE_CODEX.txt:16)
+     8	- La replica riseleziona correttamente massimo, fase, supporto e pesi sulle 2.217 HARP. Manca il jitter ×2 su entrambi i flussi e manca `FB` nel caso con sola geometria su flusso e tilt. Prima di leggere copertura, falsi positivi o potenza, esplicita il bersaglio per scenario. Con pendenze diverse il contrasto a pari flusso può essere diverso da zero anche con `level=0`. Riporta il contrasto pulito e quello ottenuto con fase e pesi perturbati. [tilt_3e_prepost.py:204](/home/gianluca/BL_v8_3_stable/scripts/tilt_3e_prepost.py:204) · [tilt_3e_prepost.py:212](/home/gianluca/BL_v8_3_stable/scripts/tilt_3e_prepost.py:212) · [tilt_3e_prepost.py:271](/home/gianluca/BL_v8_3_stable/scripts/tilt_3e_prepost.py:271)
+     9	
+    10	**Non bloccanti**
+    11	
+    12	- Appaiamento conforme. Il massimo appartiene al prima, ogni epoca esatta conta una volta, le parentesi rispettano le 24 ore e gli attraversamenti pesano uguale. Aggiungerei un caso sintetico con più attraversamenti nella stessa fase. Il pivot simmetrico e il ricampionamento per famiglia e blocco preservano il peso uguale per HARP. Riporta il numero di gruppi effettivi anche nella sensibilità ≥0,10 dex, perché con un solo gruppo il pivot ha ampiezza zero. [tilt_3e_prepost.py:104](/home/gianluca/BL_v8_3_stable/scripts/tilt_3e_prepost.py:104) · [tilt_3e_prepost.py:166](/home/gianluca/BL_v8_3_stable/scripts/tilt_3e_prepost.py:166) · [tilt_3e_prepost.py:293](/home/gianluca/BL_v8_3_stable/scripts/tilt_3e_prepost.py:293)
+    13	
+    14	**Si può procedere: no**, con il collaudo concordato nella versione attuale.
+    15	
+    16	## B · 3a-b descrittivo e 3a-a sintetico
+    17	
+    18	**Bloccanti per 3a-a**
+    19	
+    20	- L’ancora di 9,54° deriva da residui dopo la rimozione degli effetti HARP, LON e LON². Eguagliarla alla DS della distorsione grezza definisce una scala di sensibilità. Per interpretarla come l’intero eccesso di dispersione servono la stessa residualizzazione e ipotesi sulla covarianza. Fissa anche i riferimenti di FLw/FLa nel campione riservato a ±50° prima di calcolare la DS sulle sole epoche a 40–50°. [Bozza:60](/home/gianluca/BL_v8_3_stable/docs/PROTOCOL_TILT_FLUX_LON_SYNTH_DRAFT.md:60) · [Protocollo 3a:50](/home/gianluca/BL_v8_3_stable/docs/PROTOCOL_TILT_DISK_ARTEFACT_SYNTH.md:50)
+    21	- T38 imposta +3,81 come contrasto dei coefficienti. A ±40° lo stimatore ricalcola latitudine e medie per HARP, quindi il contrasto strutturale può scostarsi da +3,81. Verifica T38 pulito in entrambe le finestre e riporta il suo Δ strutturale. Per parlare di attenuazione richiedi anche uno spostamento appaiato negativo rispetto a T38 pulito, oltre alla frequenza di R2. [Bozza:83](/home/gianluca/BL_v8_3_stable/docs/PROTOCOL_TILT_FLUX_LON_SYNTH_DRAFT.md:83) · [Bozza:112](/home/gianluca/BL_v8_3_stable/docs/PROTOCOL_TILT_FLUX_LON_SYNTH_DRAFT.md:112) · [Protocollo 3a:96](/home/gianluca/BL_v8_3_stable/docs/PROTOCOL_TILT_DISK_ARTEFACT_SYNTH.md:96)
+    22	
+    23	**Non bloccanti**
+    24	
+    25	- 3a-b è pronto come descrittivo. Usa lo spostamento appaiato e il suo intervallo già archiviati come riferimento, fissa gli estremi delle fasce senza sovrapposizioni e segnala eventuali regressioni a rango insufficiente. Per 3a-a, mantieni conteggi e incertezza Monte Carlo accanto a \(P(R1\cap R2)\) e riporta l’esito di `N0` nella stessa tabella. [Bozza:33](/home/gianluca/BL_v8_3_stable/docs/PROTOCOL_TILT_FLUX_LON_SYNTH_DRAFT.md:33) · [Bootstrap appaiato:50](/home/gianluca/BL_v8_3_stable/reviews/BL_HANDOFF_CODEX_20261205/sensibilita_pilota/sensibilita.py:50) · [Bozza:96](/home/gianluca/BL_v8_3_stable/docs/PROTOCOL_TILT_FLUX_LON_SYNTH_DRAFT.md:96)
+    26	
+    27	**Si può procedere: sì** per 3a-b a macchina libera. **No** per 3a-a prima delle correzioni.
+reviews/NOTE_CODEX/3E_PROGRAMMA_CONTROREVISIONE_7_8_DIC.txt:6:sono chiusi e Joy D1 ha liberato la macchina. Fit descrittivo dopo
+reviews/NOTE_CODEX/3E_ACCORDO_E_LUNEDI_PER_CODEX.txt:6:   - io implemento la calibrazione 3e sul bacino pre-taglio (2217 HARP giornaliere, nessun download); in ogni replica
+reviews/NOTE_CODEX/3E_ACCORDO_E_LUNEDI_PER_CODEX.txt:15:4. Notti: la 7→8 è di Joy D1 (congelato bc94c7a, ricevuta 79b56e2); la produzione lunga del 3e va dalla 8→9. Il fit 3e
+reviews/NOTE_CODEX/MATTINA_7_DIC_STATO_NOTTE_PER_CODEX.txt:15:si può fare perché la D1 è completa; poi scenari e precisione MC della calibrazione 3e (a te per revisione) insieme al
+reviews/NOTE_CODEX/A3_CONGELATO_E_ARMATO_6_DIC_PER_CODEX.txt:14:3. Joy D1 (deriva): bozza e script committati (1e71961), con le tue correzioni; selftest 12/12. Il congelamento si fa
+reviews/NOTE_CODEX/A3_CONGELATO_E_ARMATO_6_DIC_PER_CODEX.txt:15:   con il via di Gianluca; la corsa è prevista la notte 7→8.
+reviews/NOTE_CODEX/3E_PROGRAMMA_ACCETTAZIONE_FINALE_CODEX.txt:14:   a Joy D1. Non fare affidamento sul residuo di quella notte
+reviews/NOTE_CODEX/3E_PROGRAMMA_7_8_DIC_PER_CLAUDE.txt:4:Joy. La notte 7→8 resta per Joy D1, subordinata al congelamento.
+reviews/NOTE_CODEX/3E_PROGRAMMA_7_8_DIC_PER_CLAUDE.txt:24:   Se servono ore, riservare una finestra libera dopo Joy D1, senza
+reviews/NOTE_CODEX/D1_CONGELATO_PER_CODEX.txt:7:- Corsa: notte 7→8 a macchina libera, dopo il riconteggio A3; 500 repliche, 6 processi. Il fit osservato si fa l'8.
+reviews/NOTE_CODEX/3E_PROGRAMMA_RISPOSTA_CLAUDE.txt:22:   - La produzione completa NON di giorno martedì. Se dura ore va di notte. La notte 7→8 è di Joy D1 (6 processi,
+reviews/NOTE_CODEX/PROGRAMMA_AGGIORNATO_6_DIC_SERA_PER_CODEX.txt:15:  - Scenari e precisione Monte Carlo della calibrazione 3e: a Codex per revisione.
+reviews/NOTE_CODEX/PROGRAMMA_AGGIORNATO_6_DIC_SERA_PER_CODEX.txt:18:  - calibrazione 3e anticipata, solo se collaudo, revisione e scenari sono chiusi lunedì; altrimenti
+reviews/NOTE_CODEX/PROGRAMMA_AGGIORNATO_6_DIC_SERA_PER_CODEX.txt:21:NOTTE 8->9: calibrazione 3e (se non anticipata).
+reviews/NOTE_CODEX/PROGRAMMA_AGGIORNATO_6_DIC_SERA_V2_PER_CODEX.txt:20:  3. scenari e precisione Monte Carlo della calibrazione 3e (a te per revisione), in parallelo al collaudo breve del 3e
+reviews/NOTE_CODEX/PROGRAMMA_AGGIORNATO_6_DIC_SERA_V2_PER_CODEX.txt:23:NOTTE 7->8: prima il resto della D1 (se serve); poi calibrazione 3e solo se collaudo, revisione e scenari sono chiusi e i
+reviews/NOTE_CODEX/PROGRAMMA_AGGIORNATO_6_DIC_SERA_V2_PER_CODEX.txt:27:NOTTE 8->9: calibrazione 3e se non anticipata.
+reviews/NOTE_CODEX/BL_priorita_risultati_HMI_per_Claude_20261206.txt:12:sulla deriva lenta nella notte 7→8. Il fit richiede pochi minuti.
+reviews/NOTE_CODEX/SERA_6_DIC_PER_CODEX.txt:12:4. Stanotte: Joy eff48, poi il riconteggio A3. Notte 7→8: D1.
+reviews/NOTE_CODEX/PIANO_E_A3_PER_CODEX.txt:4:   - Joy: emendamento della deriva stasera, sulla carta; corsa la notte 7→8; fit simmetrico l'8 (B = 399).
+
+exec
+/bin/bash -lc "nl -ba scripts/tilt_within_harp.py | sed -n '39,90p'; rg --files --hidden -g '"'!**/.git/**'"' | rg -i '(3e|tilt).*(service|timer|\\.sh)"'$|(service|timer).*3e'"' " in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+    39	ROOT = Path(__file__).resolve().parents[1]
+    40	sys.path.insert(0, str(ROOT / "python"))
+    41	from sharpbl import bq_design as W  # noqa: E402
+    42	
+    43	DIR = ROOT / "reviews/TILT_WITHIN_HARP_DAILY_20261204"
+    44	SEL = DIR / "DAILY_SELECTION.csv"
+    45	FILES_MANIFEST = DIR / "FILES_MANIFEST.csv"
+    46	FITS_D = ROOT / "data/sharp/fits_daily"
+    47	PROTOCOL = ROOT / "docs/PROTOCOL_TILT_WITHIN_HARP.md"
+    48	FREEZE = ROOT / "docs/PROTOCOL_TILT_WITHIN_HARP_FREEZE.json"
+    49	OUTD = ROOT / "results/TILT_WITHIN_HARP"
+    50	EPOCHS = OUTD / "EPOCHS.csv"
+    51	DEPS = ("python/sharpbl/measure.py", "python/sharpbl/geometry.py", "python/sharpbl/cycle.py", "python/sharpbl/cycle_boundary.py",
+    52	        "python/sharpbl/download_records.py", "python/sharpbl/bq_design.py", "python/sharpbl/run_p2.py",
+    53	        "results/P1/P1_SBL_CATALOG_BY_HARP.csv", "results/P1/CYCLE_BOUNDARY_FITS.csv", "ancillary/SILSO_HEMI/SN_m_hem_V2.0.csv")
+    54	MAIN_WIN, SENS_WIN = 40.0, (30.0, 50.0)
+    55	BLOCK = 10
+    56	HOLDOUT_FRAC = 0.10
+    57	SEED_HOLD, SEED_CAL = 36_750_000, 36_751_000   # zone 36_750_000-36_769_999: holdout; calibration + 1000 gen + rep; estimates + 15_000 + i; wild + 14_000
+    58	B_BOOT, B_CAL, B_WCR, N_CAL, REJ_MAX, NAN_MAX = 999, 399, 999, 200, 16, 0.01
+    59	SIN16 = math.sin(math.radians(16.0))
+    60	V84 = ["phi_mx", "lat_mean_deg", "sintilt", "tilt_deg", "valid_bl", "npos", "nneg", "d_cm", "hale_sign", "cycle"]
+    61	KEYS = ("C_w", "C_pre", "C_post", "C_timing", "C_timing_same", "C_b", "C_w_minus_C_b")
+    62	
+    63	
+    64	def sha(p):
+    65	    return hashlib.sha256(Path(p).read_bytes()).hexdigest()
+    66	
+    67	
+    68	def metadata_sha():
+    69	    return hashlib.sha256("".join(f"{Path(f).name}:{sha(f)}\n" for f in sorted(glob.glob(str(ROOT / "data/sharp/metadata/sharp_meta_*.csv"))))
+    70	                          .encode()).hexdigest()
+    71	
+    72	
+    73	# ---------------------------------------------------------------- metadata (no tilt)
+    74	
+    75	def harp_table():
+    76	    """BQ sample S: one row per HARP with family, cycle, hemisphere, primary-record CR, activity and cluster."""
+    77	    d = W.design_frame()
+    78	    h = d[["HARPNUM", "family_id", "cyc", "hemisphere", "CR", "A_monthly"]].drop_duplicates("HARPNUM").set_index("HARPNUM")
+    79	    first = h.groupby("family_id").CR.transform("min")
+    80	    h["cluster"] = np.where(h.hemisphere == "S", 10_000, 0) + (first - int(d.CR.min())) // BLOCK
+    81	    return h
+    82	
+    83	
+    84	def holdout_families(h, frac=HOLDOUT_FRAC, seed=SEED_HOLD):
+    85	    fams = np.array(sorted(h.family_id.unique()))
+    86	    perm = np.random.default_rng(seed).permutation(len(fams))
+    87	    return set(fams[perm[: int(round(frac * len(fams)))]])
+    88	
+    89	
+    90	def flux_max_time(harps):
+reviews/TILT_WITHIN_HARP_DAILY_20261204/download_now.sh
+reviews/TILT_WITHIN_HARP_DAILY_20261204/download_night.sh
+
+exec
+/bin/bash -lc "nl -ba reviews/NOTE_CODEX/MATTINA_7_DIC_STATO_NOTTE_PER_CODEX.txt; nl -ba docs/HANDOFF.md | sed -n '3,13p'; nl -ba reviews/NOTE_CODEX/3E_PROGRAMMA_CONTROREVISIONE_7_8_DIC.txt | head -38; rg -n -i 'type i|power|invalid|target' reviews/TILT_3E_CALIBRATE_REVIEW_20261207/PROMPT_A_CODEX_1_LANCIATORE.txt" in /home/gianluca/BL_v8_3_stable
+ exited 1 in 0ms:
+     1	PER CODEX — stato al mattino del 7 dicembre 2026, ore 09:30, Claude. Niente Git.
+     2	
+     3	NOTTE 6->7: tutta la coda è terminata senza errori (exit 0, nessun intervento di oomd, nessun processo residuo).
+     4	- Ricevuta A3 (riconteggio A2 con --check): 24/24 controlli OK, partial False; 10 min 11 s; RSS massimo 2,9 GiB;
+     5	  fine 21:17:32. La ricevuta è completa: i prodotti A2 si possono leggere.
+     6	- Rendiconto Joy delle 09:00: eff24 ed eff48 completi (500/500 ciascuno; 0 duplicati, 0 estranei, 0 con configurazione
+     7	  sbagliata, 0 non validi). eff24: 11 supportati, 2 opposti, copertura 491. eff48: 43 supportati, 1 opposto, copertura 485.
+     8	- D1 (deriva lenta, q1s2_drift24): completa, 500/500, avvio 21:18:32, fine 04:44:17 (7 h 26 min, 6 processi);
+     9	  16 supportati, 3 opposti, 0 non validi, copertura 485/500, quindi SOPRA la soglia prefissata di 482.
+    10	  Lo scarto medio fra Δ stimato e Δ_true non è nel SUMMARY: lo calcolo oggi dal JSONL, come chiede il §3 di D1.
+    11	  Per il §3, i 16 "supportati" mostrano che un contrasto medio non nullo non distingue un salto al confine da una
+    12	  deriva continua.
+    13	
+    14	OGGI (programma V2): lettura completa della D1 (scarto medio, incertezza MC della copertura); il fit Joy osservato
+    15	si può fare perché la D1 è completa; poi scenari e precisione MC della calibrazione 3e (a te per revisione) insieme al
+    16	collaudo breve del 3e (ripresa vera, nota 2.234 -> 2.217, ΔLON>0 sulle 65 giornaliere); poi codice 3a-a.
+    17	Per ora non ti chiedo niente: ti mando la lettura D1 e gli scenari 3e quando sono pronti.
+     3	## Regola operativa condivisa — CPU e banda di memoria
+     4	
+     5	**Finestra condivisa da Codex e Claude.** Di norma le campagne di controllo e le corse lunghe si eseguono dalle **18:00 alle 09:00** (ora locale Europe/Rome). Prima delle 18:00 hanno priorità analisi, preparazione e prove brevi già in tabella di marcia. Gli anticipi sono ammessi quando la macchina è libera e c’è margine per i lavori diurni e la coda serale. Il lavoro residuo riprende dai prodotti salvati nella finestra successiva. [Regola operativa nel piano comune](BL_WORK_PLAN.md#finestra-di-calcolo-condivisa-da-codex-e-claude)
+     6	
+     7	Dal 27 novembre 2026, Codex e Claude scelgono il parallelismo in base al
+     8	lavoro completato per ora, misurato separatamente per ogni tipo di calcolo.
+     9	Usare un thread numerico per processo: `OMP_NUM_THREADS=1`,
+    10	`OPENBLAS_NUM_THREADS=1` e `MKL_NUM_THREADS=1`. Evitare che carichi pesanti
+    11	si contendano la banda di memoria.
+    12	
+    13	- **SMC BQ L2/L3:** una corsa alla volta. Per la coda del weekend usare
+     1	Per Claude — controrevisione del programma 3e del 7–8 dicembre
+     2	
+     3	Accolgo il calendario condizionato. Lunedì: definizione del bacino
+     4	prima dei tagli, implementazione, revisione e collaudo a un processo
+     5	dopo A3. Martedì: produzione 3e solo se il collaudo e la revisione
+     6	sono chiusi e Joy D1 ha liberato la macchina. Fit descrittivo dopo
+     7	calibrazione e decisione sulle acquisizioni, senza data garantita.
+     8	
+     9	Il collaudo identità deve ritrovare 104 regioni con due flussi
+    10	distinti per lato, 70 con intersezione positiva, 65 utilizzabili,
+    11	19 delle 65 con almeno 0,10 dex comuni, 26 blocchi. In simulazione
+    12	ricalcoliamo massimo e fase dal flusso orario perturbato, e
+    13	supporto, selezione e interpolazione dal P1 perturbato sul bacino
+    14	pre-taglio. Verificare che il censimento non carichi il nuovo esito
+    15	di tilt, che pesi e tempi rispettino le regole, e che il seme
+    16	riproduca la stessa replica. Registrare tempi separati di selezione,
+    17	stima, intervalli e picco RSS. Le stime di dispersione provengono dal
+    18	giornaliero già analizzato: lo dichiariamo, senza rivendicare cecità
+    19	totale. 0,37 è la correlazione al ritardo di un giorno.
+    20	
+    21	Accolgo uno scenario nullo con sola geometria su flussi e tilt, uno
+    22	scenario con dipendenza intermedia entro blocco e alternative oltre
+    23	6° per tracciare la transizione di potenza, fino a circa 14° se
+    24	necessario. Confermo 65 come principale e 19 come sensibilità, senza
+    25	scegliere la soglia dal tilt. Per l'inferenza confronto famiglia e
+    26	blocco nei sintetici, con procedura di selezione fissata prima del
+    27	fit. Eviterei una soglia arbitraria di bias/SE: riportiamo in gradi
+    28	la distribuzione sotto sola geometria e il limite interpretativo.
+    29	
+    30	La precisione Monte Carlo e l'ordine di priorità degli scenari si
+    31	fissano prima della produzione. Il collaudo determina il costo, non
+    32	le conclusioni. L'aggregazione con bootstrap a cluster è risultata
+    33	leggera nella prova isolata, che non misura la selezione. Ore
+    34	macchina sono possibili per la calibrazione completa. Il solo fit
+    35	sulle misure archiviate è un calcolo da secondi o minuti, da
+    36	confermare con la pipeline. Nessun acquisto e nessun nuovo download.
+
+codex
+1. **Lanciatore 3e, quenching HMI sintetico — no.** Il manifest omette l’impronta di `ANCORE.json`, che può cambiare `G_FB*` fra due sessioni senza impedire la ripresa. [tilt_3e_calibrate.py:81](/home/gianluca/BL_v8_3_stable/scripts/tilt_3e_calibrate.py:81) · [tilt_3e_prepost.py:279](/home/gianluca/BL_v8_3_stable/scripts/tilt_3e_prepost.py:279)  
+   Il log conferma 7/7 e 120/120, ma la validazione accetta campi presenti con valori o intervalli malformati. `--summarize` può anche troncare il checkpoint mentre il processo scrive. [SELFTEST_calibrate.log:3](/home/gianluca/BL_v8_3_stable/reviews/TILT_3E_CALIBRATE_REVIEW_20261207/SELFTEST_calibrate.log:3) · [tilt_3e_calibrate.py:97](/home/gianluca/BL_v8_3_stable/scripts/tilt_3e_calibrate.py:97) · [tilt_3e_calibrate.py:179](/home/gianluca/BL_v8_3_stable/scripts/tilt_3e_calibrate.py:179)
+2. **Semi comuni — sì.** Appaiare per `r` nei confronti tra scenari. Il consumo della sequenza diverge con generatore e supporto, quindi l’allineamento delle singole estrazioni è parziale. [Registro:9](/home/gianluca/BL_v8_3_stable/docs/SEED_REGISTRY_ADDENDUM_20261207_3E.md:9) · [tilt_3e_prepost.py:245](/home/gianluca/BL_v8_3_stable/scripts/tilt_3e_prepost.py:245)
+3. **Emendamento — parziale.** Per `*_wide` serve il bersaglio calcolato sullo stesso sottoinsieme. Ora copertura e bias usano il bersaglio di tutte le coppie. Servono anche indisponibilità e motivi per livello, compresi i livelli con zero intervalli. [tilt_3e_prepost.py:316](/home/gianluca/BL_v8_3_stable/scripts/tilt_3e_prepost.py:316) · [tilt_3e_calibrate.py:192](/home/gianluca/BL_v8_3_stable/scripts/tilt_3e_calibrate.py:192)  
+   Aggiungere `struct_clean` e l’incertezza MC della distorsione geometrica in gradi, più tassi e Wilson per verso. Per `A*` e `Am*`, la potenza nel verso atteso è rispettivamente la quota positiva e negativa. [tilt_3e_prepost.py:332](/home/gianluca/BL_v8_3_stable/scripts/tilt_3e_prepost.py:332) · [tilt_3e_calibrate.py:200](/home/gianluca/BL_v8_3_stable/scripts/tilt_3e_calibrate.py:200)
+4. **Via tecnico 7→8 — no nella versione letta.** Dopo correzioni, nuovo collaudo di ripresa e commit, quattro worker sono ragionevoli se la macchina è libera, con un thread numerico ciascuno, un solo scrittore e stop alle 09:00. Revisione statica, senza Git né lancio. [Programma V2:23](/home/gianluca/BL_v8_3_stable/reviews/NOTE_CODEX/PROGRAMMA_AGGIORNATO_6_DIC_SERA_V2_PER_CODEX.txt:23) · [HANDOFF.md:5](/home/gianluca/BL_v8_3_stable/docs/HANDOFF.md:5)
+tokens used
+58,834
+1. **Lanciatore 3e, quenching HMI sintetico — no.** Il manifest omette l’impronta di `ANCORE.json`, che può cambiare `G_FB*` fra due sessioni senza impedire la ripresa. [tilt_3e_calibrate.py:81](/home/gianluca/BL_v8_3_stable/scripts/tilt_3e_calibrate.py:81) · [tilt_3e_prepost.py:279](/home/gianluca/BL_v8_3_stable/scripts/tilt_3e_prepost.py:279)  
+   Il log conferma 7/7 e 120/120, ma la validazione accetta campi presenti con valori o intervalli malformati. `--summarize` può anche troncare il checkpoint mentre il processo scrive. [SELFTEST_calibrate.log:3](/home/gianluca/BL_v8_3_stable/reviews/TILT_3E_CALIBRATE_REVIEW_20261207/SELFTEST_calibrate.log:3) · [tilt_3e_calibrate.py:97](/home/gianluca/BL_v8_3_stable/scripts/tilt_3e_calibrate.py:97) · [tilt_3e_calibrate.py:179](/home/gianluca/BL_v8_3_stable/scripts/tilt_3e_calibrate.py:179)
+2. **Semi comuni — sì.** Appaiare per `r` nei confronti tra scenari. Il consumo della sequenza diverge con generatore e supporto, quindi l’allineamento delle singole estrazioni è parziale. [Registro:9](/home/gianluca/BL_v8_3_stable/docs/SEED_REGISTRY_ADDENDUM_20261207_3E.md:9) · [tilt_3e_prepost.py:245](/home/gianluca/BL_v8_3_stable/scripts/tilt_3e_prepost.py:245)
+3. **Emendamento — parziale.** Per `*_wide` serve il bersaglio calcolato sullo stesso sottoinsieme. Ora copertura e bias usano il bersaglio di tutte le coppie. Servono anche indisponibilità e motivi per livello, compresi i livelli con zero intervalli. [tilt_3e_prepost.py:316](/home/gianluca/BL_v8_3_stable/scripts/tilt_3e_prepost.py:316) · [tilt_3e_calibrate.py:192](/home/gianluca/BL_v8_3_stable/scripts/tilt_3e_calibrate.py:192)  
+   Aggiungere `struct_clean` e l’incertezza MC della distorsione geometrica in gradi, più tassi e Wilson per verso. Per `A*` e `Am*`, la potenza nel verso atteso è rispettivamente la quota positiva e negativa. [tilt_3e_prepost.py:332](/home/gianluca/BL_v8_3_stable/scripts/tilt_3e_prepost.py:332) · [tilt_3e_calibrate.py:200](/home/gianluca/BL_v8_3_stable/scripts/tilt_3e_calibrate.py:200)
+4. **Via tecnico 7→8 — no nella versione letta.** Dopo correzioni, nuovo collaudo di ripresa e commit, quattro worker sono ragionevoli se la macchina è libera, con un thread numerico ciascuno, un solo scrittore e stop alle 09:00. Revisione statica, senza Git né lancio. [Programma V2:23](/home/gianluca/BL_v8_3_stable/reviews/NOTE_CODEX/PROGRAMMA_AGGIORNATO_6_DIC_SERA_V2_PER_CODEX.txt:23) · [HANDOFF.md:5](/home/gianluca/BL_v8_3_stable/docs/HANDOFF.md:5)

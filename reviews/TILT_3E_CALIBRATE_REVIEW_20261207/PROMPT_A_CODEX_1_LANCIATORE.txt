@@ -1,0 +1,19 @@
+Sei Codex. Regola permanente: NON eseguire comandi Git né strumenti Git, nemmeno in sola lettura. Sola lettura sui file.
+Niente calcoli pesanti; non lanciare --run. Repository /home/gianluca/BL_v8_3_stable. Italiano, breve (al massimo 12 righe),
+punti numerati con file:riga.
+
+Revisione del lanciatore di produzione del 3e prima della notte 7->8.
+- scripts/tilt_3e_calibrate.py (nuovo): importa scripts/tilt_3e_prepost.py senza modificarlo; griglia 23 scenari x R
+  (R = 2500), B = 399; semi comuni a tutti gli scenari default_rng(36_770_000 + r), registrati in
+  docs/SEED_REGISTRY_ADDENDUM_20261207_3E.md; manifest con ripresa rifiutata se diverso; una riga JSONL per replica con
+  flush + fsync; riga finale incompleta tagliata alla ripresa, ogni altra anomalia rifiuta; riepilogo per scenario e per
+  livello (family, cluster, *_wide): quota non valide con motivi, esclusioni dello zero per verso SEPARATE dalla copertura
+  del bersaglio strutturale struct_perturbed, scarto in gradi con errore MC, intervalli di Wilson, secondi per replica.
+- Selftest 7/7: reviews/TILT_3E_CALIBRATE_REVIEW_20261207/SELFTEST_calibrate.log. Interruzione reale (SIGTERM al gruppo
+  di processi) con 8 repliche su 120 scritte, mezza riga aggiunta a mano, ripresa: righe salvate invariate byte per byte,
+  120/120 identiche alla corsa ininterrotta (tempi esclusi); manifest diverso rifiutato; duplicato rifiutato.
+- Tempi: 0,045 s per replica (N0, G_FB_TOp, A6) -> 57.500 repliche circa 43 min su un processo; proposta 4 processi.
+- Codice 3e e collaudo tuo: reviews/TILT_3E_COLLAUDO_20261207/.
+Domande: (1) il lanciatore è corretto (sì/no, se no la riga)? (2) ok ai semi comuni a tutti gli scenari? (3) il
+riepilogo copre quello che serve all'emendamento (cosa manca)? (4) via tecnico alla calibrazione stanotte dalle 18,
+unità systemd con 4 processi, dopo il commit?

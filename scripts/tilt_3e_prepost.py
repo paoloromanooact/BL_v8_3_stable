@@ -48,7 +48,7 @@ EPOCH_COLS = ["HARPNUM", "T_REC", "QUALITY", "LAT_FWT", "LON_FWT", "USFLUX", "st
 TILT_COLS = {"sintilt", "tilt_deg", "y"}
 WIN, MAXWIN, GAP_H, WIDE_DEX = 40.0, 60.0, 24.0, 0.10
 B_CAL, B_FIT = 399, 999
-SEED_3E = 36_770_000                                             # proposed zone 36_770_000-36_779_999 (to be registered)
+SEED_3E = 36_820_000          # zone 36_820_000-36_829_999 (SEED_REGISTRY_ADDENDUM_20261207_3E); 36_770_000 clashed with P1-activity
 EXPECTED = dict(pool=2217, two_distinct=104, positive=70, usable=65, wide=19, blocks=26, families=65)
 ANCHORS_3A = ROOT / "results/TILT_DISK_ARTEFACT_SYNTH/ANCORE.json"   # holdout-family P1 profile f(|LON|) of the 3a
 
@@ -313,17 +313,23 @@ def replicate(e, hourly, tm_true, npar, sig_u, sig_p, scen, seed, B=B_CAL, level
     y0[sel] = simulate(e, sel, A_true, npar, spec, None, noise=False)
     assert np.isfinite(y[rows]).all()
     keys, d = contrasts(pairs, y)
-    out["struct_perturbed"] = float(contrasts(pairs, y0)[1].mean())   # structural target through the perturbed weights
+    d0 = contrasts(pairs, y0)[1]
+    out["struct_perturbed"] = float(d0.mean())                  # structural target through the perturbed weights
     out["est"] = float(d.mean())
     out["sec_estimate"] = time.perf_counter() - t1
     t2 = time.perf_counter()
     first = e.groupby("HARPNUM")[["family_id", "cluster"]].first()
     wide = np.array([pairs[k][1] >= WIDE_DEX for k in keys])
+    out["n_wide"] = int(wide.sum())
+    if wide.any():                                              # target on the same wide-support subset (no draw used)
+        out["struct_perturbed_wide"] = float(d0[wide].mean())
     for lev in levels:
         g = first.loc[keys, "family_id" if lev == "family" else "cluster"].to_numpy()
         out[lev] = dict(boot_interval(d, g, rng, B), groups=int(len(np.unique(g))))
         if wide.sum() >= 3 and len(np.unique(g[wide])) >= 2:
             out[f"{lev}_wide"] = dict(boot_interval(d[wide], g[wide], rng, B), groups=int(len(np.unique(g[wide]))))
+        else:
+            out[f"{lev}_wide_unavailable"] = "fewer than 3 wide HARPs" if wide.sum() < 3 else "fewer than 2 groups among the wide HARPs"
     out["sec_intervals"] = time.perf_counter() - t2
     out["status"] = "valido"
     return out
