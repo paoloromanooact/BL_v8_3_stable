@@ -1,0 +1,58 @@
+# Quenching locale: la pendenza di Joy diminuisce con il campo massimo della regione? (HMI)
+
+Stato: **bozza**, 7 dicembre 2026, Claude da solo (Codex senza token: revisione al rientro). Accordo di partenza:
+`reviews/BMAX_PREDICTION_CODEX_20261207/ESITO_REVISIONE_MUTUA.md` (A1–A5). Nessun tilt letto per questa bozza. **Non
+cieca:** noti BQ-HMI (attività non rilevata), BQ-D (flusso, β_l = 9,48 ± 3,34), R1/R2, Joy 24–25 e la letteratura (Jha et
+al. 2020: pendenza di Joy in calo di circa 15° sopra circa 2 kG, f = 1/(1 + (B/2,9 kG)^5,8)).
+
+## 1. Domanda e grandezza
+
+A flusso, latitudine, ciclo, emisfero e attività comparabili, la pendenza di Joy cala nelle regioni con campo locale più
+intenso? Grandezza principale: il coefficiente lineare c del termine s·(B − 2 kG) aggiunto a D3, in gradi per unità di
+sin λ per kG (negativo = quenching), riportato anche come cambio di tilt a 16° fra B = 2 e 3,5 kG.
+
+## 2. Campo locale
+
+**Scala di Jha** (scelta di Claude, diversa da A3 dell'accordo che usava il massimo radiale grezzo a 2,5 kG: da confermare
+con Codex): B = 1,4 × massimo, sulla maschera P1 (bitmap ≥ 33, |Br| ≤ 10 kG), di |Br| lisciato con una gaussiana di 3 pixel
+di FWHM, come in Jha et al. (lisciatura e fattore HMI → MDI); `reviews/BMAX_JHA_SCALE_20261207/CAMPO_JHA.csv`. Differenze
+dichiarate: Br di SHARP CEA invece del LOS a disco intero; campione S di BQ (Φ ≥ 10²¹ Mx), senza le regioni deboli.
+
+## 3. Campione
+
+Regola di supporto di Codex (A1) sul campo di §2, nodo 2 kG: per ciclo × emisfero, le regioni con B nelle fasce
+[1,5; 2) e [2; 2,5) kG; intersezione degli intervalli 5–95 % di log10 P1 delle due fasce; tutte le regioni della cella con
+log10 P1 nell'intersezione. **1.603 regioni (815 sotto e 788 sopra il nodo).**
+
+## 4. Modelli e test (L1, covarianza BQ: AR(1) bivariato per CR, famiglie, σ_i dipendente dal flusso)
+
+- base0 = D3 (pendenze ciclo × emisfero, attività × s, log-flusso × s);
+- base = base0 + s (B − 2 kG); alt = base + s max(B − 2 kG, 0).
+- **Test principale R3:** LR(base contro base0) > 3,84 e c < 0 (calo lineare, unilaterale).
+- **Test secondario R4:** LR(alt contro base0) > 5,99 e cambio della pendenza a 3,5 kG < 0 (forma libera, 2 gradi).
+- R1 (flessione oltre il nodo sopra il termine lineare) solo descrittivo: non ha potenza (calibrazione v1).
+
+## 5. Calibrazione sul disegno reale (fatta, `scripts/bmax_a4_calibration.py --v2`, 500 repliche per scenario)
+
+| Scenario | R3 | R4 |
+|---|---|---|
+| Nullo | 3,8 % | 4,0 % |
+| Dispersione che cala con B (−30 % fra 1,4 e 3,4 kG), media senza effetto | 1,8 % | 2,2 % |
+| Effetto lineare positivo (+3 per kG) | 0,0 % | 2,6 % |
+| Quenching di Jha intero | **61,8 %** | 55,0 % |
+| Metà del quenching di Jha | 20,8 % | 16,0 % |
+| Flessione −7 per kG oltre il nodo | 27,6 % | 24,4 % |
+
+Lettura fissata ora: un esito R3 positivo si riporta con i falsi positivi misurati (fino al 3,8 % sotto il nullo, contro il
+2,5 % nominale); un esito negativo non esclude effetti più piccoli di quello di Jha (potenza 21 % a metà effetto).
+Incertezza Monte Carlo sulle proporzioni: circa ±2 punti.
+
+## 6. Sensibilità (descrittive, fissate ora)
+
+Nodo 2,5 kG; massimo radiale grezzo (scansione di Codex) a 2,5 kG; 99,9° percentile al nodo equivalente (1,995 kG);
+covariata |LON| e log del numero di pixel ammissibili; supporto senza taglio di flusso (tutto il campione S).
+
+## 7. Da fare prima del fit
+
+Seme e fit osservato in uno script con cancelli (ricevuta, chiavi del campione, impronte del campo); revisione (Codex al
+rientro o autorevisione di Claude); via di Gianluca; un solo fit.
