@@ -11,6 +11,10 @@ Models (L1, BQ covariance: bivariate AR(1) by CR, families, sigma_i = sigma0 exp
   base = D3 columns (cell slopes x s, activity x s, log-flux x s) + s (B - node);  alt = base + s max(B - node, 0).
   Statistic LR = 2 (loglik_alt - loglik_base) and the GLS hinge coefficient h with its SE.
   Rules calibrated: R1 "LR > 3.84 and h < 0" (one-sided at about 2.5 %); R2 "Delta BIC > 0 and h < 0" (LR > ln n).
+  Version 2 (after the first calibration, where the hinge on top of the linear term had no power against Jha's smooth
+  quenching): also base0 = D3 alone; R3 "LR(base vs base0) > 3.84 and linear coefficient < 0" (any linear decrease of the
+  Joy slope with B, one-sided); R4 "LR(alt vs base0) > 5.99 and fitted slope change at B = node + 1.5 kG < 0" (joint
+  2-df test of the field terms, directional). Same seeds as version 1 (same synthetic responses).
 Truth: the observed L1 D3 fit of BQ-D (x_hat, coefficients) on the support sample, plus per scenario:
   N0 no field term; ND dispersion falling with B (sigma_i x exp(-0.178 (B - 2.4)), -30 % from 1.4 to 3.4 kG, Jha:
   scatter decreases with Bmax) and no mean effect; NL linear field term +3 per unit s per kG, no hinge;
@@ -81,13 +85,17 @@ def setup(node):
     base.X = np.hstack([d3.X, (sub.s * (bs - node))[:, None]])
     base.m = base.X.shape[1]
     base.vprior = np.full(base.m, np.inf)
+    base0 = dataclasses.replace(d3)
+    base0.X = d3.X.copy()
+    base0.m = base0.X.shape[1]
+    base0.vprior = np.full(base0.m, np.inf)
     alt = dataclasses.replace(base)
     alt.X = np.hstack([base.X, (sub.s * np.maximum(bs - node, 0.0))[:, None]])
     alt.m = alt.X.shape[1]
     alt.vprior = np.full(alt.m, np.inf)
     fit = json.loads(TRUTH.read_text())["fits"]["D3"]
     _G.clear()
-    _G.update(node=node, keep=keep, sub=sub, d3=d3, base=base, alt=alt, b=bs, x=np.array(fit["x_hat"]), coef=np.array(fit["coefficients"]),
+    _G.update(node=node, keep=keep, sub=sub, d3=d3, base0=base0, base=base, alt=alt, b=bs, x=np.array(fit["x_hat"]), coef=np.array(fit["coefficients"]),
               n_above=int((bs >= node).sum()), n_below=int((bs < node).sum()))
     return _G
 
@@ -136,6 +144,14 @@ def profile_fit(d, y, starts):
     return dict(ll=float(ll), coef=np.asarray(st, float), x=best.x, ok=bool(best.success))
 
 
+def last_coefs(d, x, y, k=1):
+    import copy
+    dd = copy.copy(d)
+    dd.vprior = np.full(d.m, 1e8)
+    _, st, cov = B.loglik(dd, x, y, return_post=True)
+    return np.asarray(st[-k:], float), np.asarray(cov[-k:, -k:], float)
+
+
 def hinge_se(d, x, y):
     import copy
     dd = copy.copy(d)
@@ -158,8 +174,19 @@ def one(task):
     lr = 2.0 * (fa["ll"] - fb["ll"])
     h, hse = hinge_se(g["alt"], fa["x"], y)
     n = g["sub"].n
-    return dict(scen=scen, rep=r, seed=seed, node=node, status="valido", lr=lr, h=h, h_se=hse, z=h / hse,
-                r1=bool(lr > 3.84 and h < 0), r2=bool(lr > math.log(n) and h < 0), ok=fb["ok"] and fa["ok"])
+    out = dict(scen=scen, rep=r, seed=seed, node=node, status="valido", lr=lr, h=h, h_se=hse, z=h / hse,
+               r1=bool(lr > 3.84 and h < 0), r2=bool(lr > math.log(n) and h < 0), ok=fb["ok"] and fa["ok"])
+    if _G.get("v2"):
+        f0 = profile_fit(g["base0"], y, starts)
+        if f0 is None:
+            return dict(out, status="non_valido")
+        lr_lin, lr_joint = 2.0 * (fb["ll"] - f0["ll"]), 2.0 * (fa["ll"] - f0["ll"])
+        (lin,), _ = last_coefs(g["base"], fb["x"], y, 1)
+        (l2, h2), _ = last_coefs(g["alt"], fa["x"], y, 2)
+        change = 1.5 * l2 + 1.5 * h2                      # slope change at B = node + 1.5 kG relative to the node
+        out.update(lr_lin=lr_lin, lin=float(lin), lr_joint=lr_joint, change_15=float(change),
+                   r3=bool(lr_lin > 3.84 and lin < 0), r4=bool(lr_joint > 5.99 and change < 0), ok=out["ok"] and f0["ok"])
+    return out
 
 
 def summarize(rows):
@@ -170,21 +197,25 @@ def summarize(rows):
         if not V:
             continue
         n = len(V)
-        out[s] = dict(n=len(R), valid=n, r1=sum(o["r1"] for o in V) / n, r2=sum(o["r2"] for o in V) / n,
+        extra = {k: sum(o[k] for o in V) / n for k in ("r3", "r4") if k in V[0]}
+        if "lin" in V[0]:
+            extra.update(lin_mean=float(np.mean([o["lin"] for o in V])), change_15_mean=float(np.mean([o["change_15"] for o in V])))
+        out[s] = dict(n=len(R), valid=n, r1=sum(o["r1"] for o in V) / n, r2=sum(o["r2"] for o in V) / n, **extra,
                       h_mean=float(np.mean([o["h"] for o in V])), h_sd=float(np.std([o["h"] for o in V], ddof=1)) if n > 1 else None,
                       h_se_mean=float(np.mean([o["h_se"] for o in V])), converged=sum(o["ok"] for o in V) / n)
     return out
 
 
-def run(out, reps, workers, node):
+def run(out, reps, workers, node, v2=False, scen=None):
     import multiprocessing as mp
     out = Path(out)
     out.mkdir(parents=True, exist_ok=False)
     setup(node)
+    _G["v2"] = v2
     g = _G
     meta = dict(node=node, n=int(g["sub"].n), n_above=g["n_above"], n_below=g["n_below"], reps=reps, scenarios=SCEN, seed=SEED)
     (out / "META.json").write_text(json.dumps(meta, indent=1) + "\n")
-    tasks = [(s, r, node) for r in range(reps) for s in SCEN]
+    tasks = [(s, r, node) for r in range(reps) for s in (scen or SCEN)]
     rows = []
     with mp.get_context("fork").Pool(workers) as pool, (out / "REPS.jsonl").open("w") as fh:
         for o in pool.imap_unordered(one, tasks, chunksize=2):
@@ -219,8 +250,10 @@ if __name__ == "__main__":
     ap.add_argument("--reps", type=int, default=500)
     ap.add_argument("--workers", type=int, default=6)
     ap.add_argument("--node", type=float, default=2.0)
+    ap.add_argument("--v2", action="store_true", help="also the tests against D3 alone (R3, R4)")
+    ap.add_argument("--scen", nargs="*")
     ap.add_argument("--out")
     a = ap.parse_args()
     if a.selftest:
         sys.exit(0 if selftest() else 1)
-    run(a.out, a.reps, a.workers, a.node)
+    run(a.out, a.reps, a.workers, a.node, a.v2, a.scen)
