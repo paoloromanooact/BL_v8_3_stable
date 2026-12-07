@@ -29,7 +29,9 @@ k ~ N(0, 40²), β ~ N(0, 10²)), verosimiglianza L2 (residui t4), come in A3.
 k ∈ {0, 1, 2, 3}; per blocco, ψ al massimo della verosimiglianza marginale del training; punteggio esatto
 log p(y_verifica | y_training, ψ̂); guadagno = somma sui blocchi di D3 − D1. 200 repliche per k.
 
-[RISULTATI FINALI DA INSERIRE: media, DS, quantili del guadagno sotto k = 0 e quota sopra la soglia per k = 1, 2, 3.]
+Risultati a cinque blocchi (800 repliche, 5 incomplete): k = 0 guadagno medio −0,53, DS 0,96, quantili 0,95 / 0,975 /
+0,99 = 0,96 / 1,75 / 2,31 nat; k = 1 medio +3,45, DS 2,66, quota sopra 1 nat 83 % e sopra 2 nat 65 %; k = 2 e 3: 100 %.
+**Da rifare a 20 blocchi** (il disegno a cinque blocchi è sospeso, vedi lo stato): la soglia T si fissa su quella corsa.
 
 Limiti: verità gaussiana (L1) mentre i dati hanno code più pesanti; ψ al massimo invece della posteriore; nessun errore
 Monte Carlo dello SMC. La potenza del metodo L2 resta da misurare (B4).
