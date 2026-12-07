@@ -1,6 +1,6 @@
 # B1 — Attribuzione del campo polare Nord debole 2025–26 alle regioni HMI (BOZZA, non congelata)
 
-Bozza di Claude, 4 dicembre 2026, con il via dell'utente alla stesura. Riparte dalla bozza consolidata del 3 dicembre
+Bozza di Claude, 4 dicembre 2026, aggiornata il 7 dicembre (pilota mappa–bipolo chiuso, errore accettabile), con il via dell'utente alla stesura. Riparte dalla bozza consolidata del 3 dicembre
 (`reviews/BL_REVISIONE_RECIPROCA_20261203/03_consegna_claude.md`, §§1–8) e dalla consegna di Codex (`03_consegna_codex.md`),
 e recepisce le decisioni del 4 dicembre concordate con Codex. Nessun calcolo sulle risposte osservate prima del congelamento;
 il congelamento richiede il via esplicito dell'utente e la ricevuta con SHA-256. Pilastro: sorgente BL → campo polare (filone 3).
@@ -62,6 +62,15 @@ e (C) con le ricomparse candidate `family_rank > 0`.
   da Codex per le emersioni sul lato nascosto). **Punto da decidere:** Codex ha proposto E_h come data operativa; qui E_h serve
   per la coorte per emersione e come sensibilità. Per il campo polare a 1–2 anni l'effetto di qualche giorno dovrebbe essere
   piccolo, ma va misurato e non presunto.
+- **Aggiornamento 7 dicembre (pilota A2 chiuso, lettura per tipo `reviews/SFT_MAP_BIPOLE_LETTURA_PER_TIPO_20261207.md`):** a tre
+  anni il bipolo riproduce il dipolo della mappa entro −0,9/+4,4 % (q10/q90) per il flusso basso, −6,6/+12,3 % per il medio,
+  −27/+36 % per l'alto, oltre ±100 % in alcune regioni intense complesse. Proposta da verificare (Codex, 7/12): bipolo
+  ammissibile per le classi di flusso 1–2, mappa per la classe 3. **Prima di farne una regola si fissa l'errore accettabile
+  sulla grandezza finale di B1**, ΔB_W nella fascia 60–75° N a t₁ (§8): proposta, la sostituzione mappa → bipolo è ammessa
+  per una classe se lo scarto atteso che porta su ΔB_W è minore del più grande fra (a) metà della dispersione di ΔB_W fra i
+  quattro trasporti e (b) 0,03 G (circa 5 % del campo osservato al Nord nel 2026, −0,65 G in B2). Lo scarto atteso si stima
+  propagando i quantili del pilota con i dipoli delle regioni di W nella classe, prima di qualunque corsa B1. La regola
+  resta comunque una sensibilità: si riportano sempre entrambe le rappresentazioni.
 - Sensibilità di sottrazione: partire da una sinottica successiva (CR 2296) e togliere le patch di W. Solo sensibilità, perché
   parte del loro flusso a quel punto si è già dispersa o cancellata.
 
@@ -77,7 +86,9 @@ e (C) con le ricomparse candidate `family_rank > 0`.
   B_mod e quindi in R.
 - Il solutore locale 2D (`sft_local.py`) usa minmod e non è lineare: non entra in B1; se in futuro servisse, la proprietà va
   verificata a parte.
-- Limite: lo sviluppo SFT (19/24 coppie, riquadri locali) non valida il trasporto globale fino ai poli.
+- Limite: lo sviluppo SFT (24/24 coppie, rapporto tecnico del 7/12) e la verifica sulle 48 coppie (dal 7/12) misurano il
+  trasporto locale a 1–4,5 giorni su riquadri: non validano il trasporto globale fino ai poli. L'errore del trasporto
+  locale misurato dalla verifica (e da BT) entra in §8 come descrizione, non come calibrazione del trasporto globale.
 
 ## 7. Confronto osservato
 
@@ -103,4 +114,6 @@ significatività senza calibrazione: le quantità sono descrittive, gli interval
    insieme di HARP disponibili in entrambe.
 
 Restano da fare prima del congelamento: scaricamento delle Mr non riempite (CR 2283–2284 e mappa di riempimento) con
-manifest; esito del pilota mappa–bipolo (dopo l'A2); codice e selftest; revisione Codex; via dell'utente.
+manifest; regola sull'errore accettabile mappa → bipolo (§5, proposta del 7/12) da concordare con Codex; esito della
+verifica SFT e di BT come descrizione dell'errore di trasporto locale; codice e selftest; revisione Codex; via dell'utente.
+(Pilota mappa–bipolo: chiuso il 6–7/12, riconteggio A3 24/24.)
