@@ -1,7 +1,7 @@
 # BT-HMI — confronto bayesiano del trasporto sulle coppie SFT (testo definitivo)
 
-Stato: **testo definitivo, da congelare** (ricevuta `docs/PROTOCOL_BT_HMI_FREEZE.json` con il via di Gianluca, dopo la
-revisione finale di Codex). Scritto da Claude il 7 dicembre 2026 dalla rev. 1 di Codex (`docs/PROTOCOL_BT_HMI_DRAFT.md`) e
+Stato: **congelato** il 7 dicembre 2026 (ricevuta `docs/PROTOCOL_BT_HMI_FREEZE.json`), dopo il via tecnico di Codex
+(revisione finale, secondo giro) e il via di Gianluca, prima del lancio della verifica SFT e senza alcun accesso alle 48 coppie. Scritto da Claude il 7 dicembre 2026 dalla rev. 1 di Codex (`docs/PROTOCOL_BT_HMI_DRAFT.md`) e
 dalla rev. 2 (`docs/PROTOCOL_BT_HMI_REV2_DRAFT.md`), con tre giri di revisione di Codex lo stesso giorno
 (`reviews/REVISIONE_MUTUA_20261207/`). Codice: `scripts/bt_hmi.py`, `scripts/bt_hmi_verify.py`. Seme del bootstrap della
 verifica: 36_845_000 (`docs/SEED_REGISTRY_ADDENDUM_20261207_BT.md`). Pilastro: sorgente BL e trasporto (filone 2).
