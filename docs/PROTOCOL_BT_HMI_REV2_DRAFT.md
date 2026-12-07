@@ -52,9 +52,12 @@ Densità di lavoro, calibrata solo sullo sviluppo, per ogni candidato m e coppia
   gonfiando la varianza senza che si veda.
 - **Crescita con il ritardo ∝ Δt** (varianza lineare nel tempo, come una diffusione): scelta dichiarata; sensibilità con
   varianza costante e ∝ Δt².
-- **Σ_num,i**: errore di discretizzazione, diagonale, dalla prova di convergenza dello sviluppo (rapporto tecnico: le
-  grandezze geometriche non convergono a 10⁻³ in circa metà dei casi): quantile 0,9 di |res| delle componenti di posizione
-  sullo sviluppo, convertito in gradi; per D_C trascurabile (scarti ≤ 4·10⁻⁵).
+- **Σ_num**: errore di discretizzazione, diagonale e **uguale per tutte le coppie** (la verifica non ha prova di
+  convergenza): quantile 0,9 di |res| delle componenti di posizione nella convergenza dello sviluppo (longitudine × cos λ₀).
+  Valori: 0,0004°, 0,0001°, 0,0011°, 0,0007°, trascurabili rispetto agli scarti fisici; per D_C trascurabile.
+- **Coppie con residuo non definito** (una polarità assente nella previsione o nell'osservazione) non entrano nella
+  calibrazione di quel candidato e, nella verifica, escono dal punteggio di tutti i candidati (contate). Sullo sviluppo:
+  MP 0, MR 0, MS 2.
 - t₄ per le code (residui con emersione e cancellazione non modellate); ν = 4 fisso.
 - C (ripetibilità a 1–2 ore) non entra nel punteggio: copertura del disco diversa (registro SFT, voce 17). Si riporta
   come confronto descrittivo con la scala dell'errore iniziale.
@@ -80,6 +83,16 @@ verità MP o MR → il candidato vero non perde; (c) emersione non modellata agg
 sistematica; (d) polarità che scompare → esclusione coerente per tutti; (e) residui a code pesanti; (f) identità a Δt = 0.
 Riportare potenza e falsi verdetti; nessuna vittoria obbligatoria di MS.
 
+**Esito (7/12, `scripts/bt_hmi.py --selftest`, 200 repliche per scenario, `reviews/BT_HMI_SELFTEST_20261207/`):** coppie
+sintetiche = coppie di sviluppo ricampionate (24 per la calibrazione, 48 per la «verifica»), osservato = previsione del
+modello vero + rumore t4 con la scala di MS stimata sullo sviluppo. Nei confronti con il modello vero, il vero è
+preferito in 194–200 casi su 200 e **non perde mai** (0 falsi verdetti contro il vero su 800 confronti con verità MS);
+con il 20 % di coppie con spostamento a code pesanti di una polarità (emersione non modellata) l'esito non cambia. I
+confronti fra due modelli entrambi falsi danno esiti variabili (per esempio MR − MP con verità MS: MR preferito 123/200).
+Limite: le differenze fra i candidati vengono dalle coppie reali di sviluppo, quindi la prova misura la capacità del disegno
+di riconoscere il vero con quel rumore, non la realtà della verifica. Prove (d) e (f) coperte dalla regola delle coppie non
+definite e dalla densità a residuo nullo.
+
 ## 7. Cancelli
 
 Codice BT e selftest approvati; ricevuta BT (SHA del testo, del codice, dei prodotti di sviluppo e del META del campione)
@@ -87,6 +100,15 @@ congelata prima di aprire la verifica; output conservati prima della lettura; ri
 sulla verifica.
 
 ## 8. Non cecità dichiarata
+
+**Visto sullo sviluppo prima del congelamento (dichiarato):** posteriore della scala delle posizioni, mediane MP 0,36°,
+MR 0,32°, **MS 0,47°** per √giorno: sui baricentri il trasporto di riferimento va peggio della sola rotazione e della
+persistenza. Spiegazione fisica scritta ora, prima della verifica: con η = 466,8 km²/s la lunghezza di diffusione in
+3,5 giorni è √(4ηt) ≈ 24 Mm ≈ 2°; la diffusione dell'SFT, pensata per il flusso disperso su mesi, allarga in pochi giorni
+le regioni intense e sposta i baricentri misurati su C anche di 1°. Stesso profilo di rotazione in MR e MS
+(`omega_rel_deg_day`), quindi non è un errore di codice. Sulla verifica ci si aspetta quindi MR ≥ MS sulle posizioni: un
+esito diverso andrebbe letto alla luce di questa aspettativa dichiarata.
+
 
 Noti: P1/P1d, pilota mappa–bipolo, controllo C, rapporto tecnico dello sviluppo (soli controlli d'implementazione) e, per
 BT, i residui dei modelli sulle 24 coppie di sviluppo. Non noti: qualunque misura delle 48 coppie di verifica.
