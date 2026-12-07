@@ -9,6 +9,7 @@ registro principale quando la validazione Joy sarà chiusa.
 | 36_820_000–36_822_499 | Tilt 3e, calibrazione di produzione (`scripts/tilt_3e_calibrate.py`, che importa `scripts/tilt_3e_prepost.py`) | default_rng(36_820_000 + replica), repliche 0–2.499, **gli stessi semi in tutti i 23 scenari** (numeri casuali comuni, come nel 3a); confronti appaiati per replica, allineamento delle singole estrazioni solo parziale | registrata il 7 dicembre, prima della corsa |
 | 36_829_000–36_829_009 | Tilt 3e, prova breve `tilt_3e_prepost.py --dryrun` (da ora in poi) | default_rng(36_829_000 + r) | registrata il 7 dicembre |
 | 36_829_500–36_829_539 | Tilt 3e, selftest del lanciatore (3 scenari × 40 repliche, interruzione reale e ripresa) | default_rng(36_829_500 + r) | registrata il 7 dicembre |
+| 36_829_900 | Tilt 3e, bootstrap del fit osservato (`scripts/tilt_3e_fit.py`, emendamento E1): una sola sequenza default_rng(36_829_900) per tutti gli intervalli, nell'ordine fisso del codice; selftest con default_rng(1) e risposte sintetiche default_rng(7) | registrato il 7 dicembre, prima del congelamento di E1 |
 | 36_779_000–36_779_009 (già usati) | Tilt 3e, prove brevi `--dryrun` del 6 e 7 dicembre, prima dello spostamento | default_rng(36_779_000 + r) | usati; dentro la zona proposta da P1–attività |
 | 36_779_500–36_779_539 (già usati) | Tilt 3e, selftest del lanciatore del 7 dicembre, prima dello spostamento | default_rng(36_779_500 + r) | usati; dentro la zona proposta da P1–attività |
 

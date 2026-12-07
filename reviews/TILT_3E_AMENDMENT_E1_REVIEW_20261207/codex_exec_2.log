@@ -1,0 +1,2047 @@
+Reading additional input from stdin...
+WARNING: This thread is configured to ask a human for approval. `codex exec` runs non-interactively and immediately rejects approval requests it receives.
+- To review requests yourself, run this turn from the TUI.
+- To change the thread's saved reviewer, pass `--config 'approvals_reviewer="auto_review"'` to `codex exec resume`.
+- To disable approval prompts for this and future turns, pass `--config 'approval_policy="never"'` to `codex exec resume`.
+OpenAI Codex v0.174.0
+--------
+workdir: /home/gianluca/BL_v8_3_stable
+model: gpt-6.2-sol
+provider: openai
+approval: on-request
+sandbox: read-only
+reasoning effort: medium
+reasoning summaries: none
+session id: 01a24fdc-7edc-73b3-af36-018895145a6a
+--------
+user
+Sei Codex. Regola permanente: NON eseguire comandi Git né strumenti Git, nemmeno in sola lettura. Sola lettura sui file.
+Niente calcoli pesanti; NON lanciare --fit e non leggere tilt osservati. Repository /home/gianluca/BL_v8_3_stable.
+Italiano, breve (al massimo 12 righe), punti numerati con file:riga.
+Secondo giro su E1 e primo sul codice del fit. Accolti tutti i punti di RISPOSTA_CODEX_1_E1.txt (stessa cartella):
+- docs/PROTOCOL_TILT_3E_AMENDMENT_E1_DRAFT.md: precisazioni MC (semiampiezza ~±1 punto vicino al 6 %, errore standard MC
+  del bias in N0), 99,96 % a 14°; B = 399 come calibrato (B_FIT 999 non usato); regole fissate per pesi di flusso
+  (w ∝ 10^x*, rapporto delle somme pesate nel bootstrap), massimo escluso (epoche entro 12 h dal massimo orario tolte,
+  appaiamento ricalcolato), sottoinsiemi piccoli (intervallo con >= 3 HARP e >= 2 gruppi; 1-2 HARP solo stima; 0 non
+  calcolabile; < 10 instabile); 12 h sull'archivio stratificato con confronto 12 h contro 24 h sulle HARP comuni, non
+  cieca (dichiarato nel §5); confronto appaiabili contro altre per flusso, latitudine e durata.
+- scripts/tilt_3e_fit.py (nuovo): importa tilt_3e_prepost senza modificarlo; cancelli prima di leggere il tilt (ricevuta
+  E1 con SHA del testo, del codice, di EPOCHS/archivio 12 h/catalogo, dei metadati orari, seme 36_829_900, freeze_commit
+  antenato di HEAD con lo stesso testo, non cecità; albero pulito; identità del censimento); un solo rng per tutti gli
+  intervalli in ordine fisso. Selftest 11/11 su tilt sintetici: SELFTEST_fit.log (livello 6° senza rumore -> 6 esatto
+  in tutte le varianti; 12 h: 40 appaiabili, 17 comuni; massimo escluso: 23 HARP restano su 65).
+- seme registrato in docs/SEED_REGISTRY_ADDENDUM_20261207_3E.md.
+Domande: (1) E1 è pronto da congelare (sì/no, se no la riga)? (2) il codice applica E1 (sì/no, se no la riga)?
+(3) via tecnico al congelamento e poi a un solo --fit?
+codex
+Rileggo E1 e il codice del fit, poi confronto i cancelli e le stime con il protocollo. Uso solo letture di file.
+exec
+/bin/bash -lc 'head -n 105 docs/BL_WORK_PLAN.md; head -n 85 docs/HANDOFF.md; head -n 75 README.md; head -n 75 docs/PROJECT_STATUS.md' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+# Piano comune Codex–Claude — sorgente BL e quenching
+
+## Punti fissi del lavoro — decisione corrente dell'utente
+
+**Due pilastri, fase attuale solo HMI.** Questo riquadro prevale sugli ordini storici conservati sotto.
+
+1. **Sorgente BL regione per regione:** P1 e il prodotto osservativo gia costruito. La sua verifica e ancora
+   un obiettivo: mappa–bipolo dentro lo stesso SFT; confronto con osservazioni successive e ripetibilita C;
+   quindi BT, confronto bayesiano dei trasporti con un modello d'errore esplicito. Non presentare i piloti
+   pianificati o i test sintetici come validazione gia ottenuta contro il Sole. Il rapporto con i precedenti
+   bibliografici va dichiarato come replica/estensione, con le differenze di metodo documentate.
+2. **Quenching del tilt:** BQ-HMI confronta la dipendenza dall'attivita; BQ-D studia termini e forme predefiniti
+   (lineare, saturante o altre motivate prima dei nuovi fit), senza trasformare un'associazione in una causa.
+
+**BQ-M e rinviato:** HMI+MWO/eventuale MDI e ponte DPD appartengono alla fase multi-strumento futura, non
+alla fase solo HMI. Gli esiti HMI/MWO/MDI precedenti restano conservati e non vengono riabilitati dal piano.
+L'eventuale sintesi futura sorgente→campo polare (voce P gia pianificata sotto) appartiene al pilastro BL;
+non e un terzo obiettivo operativo ne una ricostruzione del campo polare gia validata.
+
+**Assegnazioni:** Claude implementa e completa i test in corso; Codex rivede metodi/codice e prepara controlli
+indipendenti, senza duplicare il lavoro. BQ-HMI prioritario; C e chiusura SFT procedono in parallelo come
+prerequisiti di BT. BQ-D richiede una specifica propria, non parte con una ricerca libera di modelli.
+Nests sospesi finche l'utente non li riattiva; SINDy e S42 completamente separati.
+Ogni nuovo compito dichiara il pilastro servito, il contributo aggiunto e lo stato (proposta, sintetici,
+misura osservata, verifica). Questo piano non congela protocolli o autorizza nuove corse/acquisizioni.
+
+### Risultati sui dati e confronto con la letteratura — 2 dicembre
+
+- Dare priorità a risultati quantitativi sui dati HMI che rispondano alle domande del piano. Usare le regole già
+  congelate e fare i controlli che servono al risultato. Nei resoconti separare misure osservate, esiti sintetici
+  e lavoro preparatorio. Indicare per ogni misura il campione, l'effetto con l'incertezza e il prossimo esito atteso.
+- Per i confronti fra modelli, quando applicabile, riportare log-verosimiglianza massimizzata, numero di parametri
+  e differenza di BIC sugli stessi dati, con la penalità e le ipotesi dichiarate. Quando le condizioni del BIC
+  formale mancano, dichiarare la sensibilità euristica della penalizzazione. Per verificare la tenuta del
+  risultato affiancare diagnostica e, secondo la domanda, controlli sintetici mirati e previsione fuori campione.
+- Usare gli articoli primari già letti e verificare le definizioni negli articoli completi quando serve. Per ogni
+  confronto chiarire che cosa coincide con il lavoro precedente, quali dati e metodi differiscono e quale
+  miglioramento o nuovo risultato l'analisi può effettivamente fornire.
+
+### Priorità operativa BQ-HMI del 30 novembre
+
+1. Allineare la bozza BQ-HMI e congelare le regole prima di leggere i tilt osservati.
+2. Dopo la ricevuta, eseguire prima il confronto L1 M0/MQ sullo stesso campione, con verifiche
+   dell'ottimo e penalità prefissate, poi il fit bayesiano L2 sull'intero campione con diagnostica e
+   controllo predittivo P2. La prima stima di β è condizionata al modello senza Joy variabile.
+3. P1, identificabilità e validazione incrociata sono verifiche successive. Il confronto a 500
+   particelle serve alla validazione predittiva. Usare le finestre notturne per le campagne lunghe,
+   coordinandole con la corsa SFT sulle coppie di sviluppo.
+4. **Esito (30 novembre, sera):** quenching con l'attività emisferica non rilevato su HMI (L1 favorisce M0; L2
+   β = −2,44 [−5,88; +1,06]; P2 «modello non adeguato»). Nota: `docs/BQ_HMI_FIRST_RESULT_20261130.md`.
+5. **Aggiunte di Claude, concordate:** studio di potenza L1 sul disegno HMI (`docs/BQ_POWER_L1_SPEC_20261130.md`,
+   notte del 30 novembre dopo la coda BQ); in BQ-D il candidato D6, pavimento della dispersione del tilt in funzione
+   del flusso, nato dalla diagnosi dei residui HMI; BQ-D in due fasi (rilevazione, poi forma solo se rilevata).
+   Prossimo risultato sul quenching: BQ-D fase 1 su HMI, al via dell'utente.
+6. **Stato del vecchio S-ID (2 dicembre, ore 10:54):** i 13 processi del pilota del 27 novembre,
+   precedentemente sospesi, non risultano più presenti. Non è accertato come né quando siano terminati.
+   Le tre catene già salvate sono presenti e leggibili in `reviews/BQ_SIZING_PILOT_20261127/CHAINS/`.
+
+### Finestra di calcolo condivisa da Codex e Claude
+
+**Decisione dell'utente del 30 novembre 2026.** Eseguire le campagne di controllo e le simulazioni lunghe BL–HMI nella finestra **18:00–09:00, ora locale Europe/Rome**. La verifica BQ a 500 particelle rientra in questa regola. Tra le 09:00 e le 18:00 dare priorità ad analisi, preparazione e prove brevi utili già previste nella tabella di marcia.
+
+**Precisazione del 2 dicembre.** La finestra 18:00–09:00 resta la regola generale. Si può anticipare una corsa
+quando la macchina è libera, i lavori diurni prioritari sono coperti e l'anticipo non rallenta un'altra corsa
+o il lancio già assegnato alla sera. Salvare ogni unità completata e usare la stessa configurazione e cartella
+alla ripresa. Per ogni anticipo fissare la fine in tempo per la coda successiva.
+
+Se una campagna richiede più di una notte, salvare i risultati delle corse concluse e proseguire dalle 18:00 nella finestra successiva. Per le singole corse interrotte usare la ripresa prevista dal driver oppure rilanciarle con la stessa configurazione. Impostare la scadenza alle 09:00 e usare i costi misurati per decidere quali corse avviare nella finestra residua.
+
+La verifica BQ a 500 particelle del 30 novembre, partita alle 15:11, è stata sospesa alle 16:10 su indicazione dell'utente, con ripresa programmata alle 18:00. Escludere la sospensione dalle misure di costo.
+
+## Quadro esteso precedente e cronologia (subordinato ai punti fissi sopra)
+
+**Domanda complessiva:** la sorgente Babcock–Leighton misurata nelle regioni attive, con il suo quenching, costruisce il
+campo polare osservato, ed entro quale errore?
+
+1. **Sorgente BL**, misurata regione per regione (P1) e verificata:
+   - nel modello di trasporto: pilota mappa–bipolo, replica ed estensione di Yeates 2020 e Wang, Jiang & Wang 2021;
+   - contro il Sole osservato: pilota dell'evoluzione e ripetibilità C;
+   - in forma bayesiana con un modello d'errore: BT.
+2. **Quenching del tilt:**
+   - BQ: c'è dipendenza dall'attività?
+   - BQ-D: da quali termini dipende e con quale forma (lineare, saturante, altre fissate prima).
+3. **Sintesi P**, centrale: il bilancio sorgente → campo polare.
+
+**FASE ATTUALE: SOLO HMI** (decisione dell'utente del 25 novembre). Ordine:
+1. BQ-HMI;
+2. BQ-D su HMI;
+3. piloti SFT e ripetibilità C, prerequisiti di BT;
+4. BT;
+5. P su HMI (cicli 24–25).
+
+BQ-M (MWO, MDI, DPD) e il prolungamento di P su più cicli sono RINVIATI a dopo la fase HMI. I nests restano sospesi
+in fondo. Le sezioni qui sotto conservano la storia delle decisioni: dove contraddicono questo riquadro, vale il
+riquadro.
+
+
+**Priorita permanenti concordate dall'utente il 25 novembre 2026:**
+1. **Confrontare mappa magnetica HMI e bipolo del proxy, facendoli evolvere nello stesso modello SFT.**
+2. **Confrontare l'evoluzione simulata con osservazioni successive, separate dai dati usati per scegliere i parametri.**
+
+Questi sono esattamente i punti 1 e 2 indicati dall'utente. Tenerli in primo
+piano in HANDOFF e nelle riprese di entrambe le sessioni. Ogni nuova attivita
+deve dichiarare a quale obiettivo serve e che cosa aggiunge. Questo e un
+piano di lavoro, **non un protocollo congelato**; non autorizza nuovi download
+# Cold restart — SHARP BL
+
+## Regola operativa condivisa — CPU e banda di memoria
+
+**Finestra condivisa da Codex e Claude.** Di norma le campagne di controllo e le corse lunghe si eseguono dalle **18:00 alle 09:00** (ora locale Europe/Rome). Prima delle 18:00 hanno priorità analisi, preparazione e prove brevi già in tabella di marcia. Gli anticipi sono ammessi quando la macchina è libera e c’è margine per i lavori diurni e la coda serale. Il lavoro residuo riprende dai prodotti salvati nella finestra successiva. [Regola operativa nel piano comune](BL_WORK_PLAN.md#finestra-di-calcolo-condivisa-da-codex-e-claude)
+
+Dal 27 novembre 2026, Codex e Claude scelgono il parallelismo in base al
+lavoro completato per ora, misurato separatamente per ogni tipo di calcolo.
+Usare un thread numerico per processo: `OMP_NUM_THREADS=1`,
+`OPENBLAS_NUM_THREADS=1` e `MKL_NUM_THREADS=1`. Evitare che carichi pesanti
+si contendano la banda di memoria.
+
+- **SMC BQ L2/L3:** una corsa alla volta. Per la coda del weekend usare
+  `--procs 1` e per il preventivo usare i tempi in isolamento.
+- **Campionatore slice S-ID:** 12 processi a un thread, in isolamento, sulla
+  macchina provata. Se cambia il carico o la macchina, rimisurare la resa
+  prima di cambiare il numero di processi.
+
+## Ripresa operativa — 30 novembre 2026
+
+- **BQ-HMI:** il pilota del weekend si è fermato a 200 estrazioni di ψ per ESS dei pesi insufficiente in L2 e L3. La diagnostica L2 ha superato il gate per entrambi i modelli a 320 e 400. [Esiti, tempi e implicazioni](BQ_WEEKEND_PILOT_REPORT_20261130.md)
+- **Blocchi L2:** alle 09:41 il blocco 5 era in corso e due corse su quattro avevano superato i controlli. Il blocco 6 parte solo se passano tutte e quattro. Misurare il costo di ciascun blocco sulle corse effettive a chiusura.
+- **A macchina libera:** prova rapida, confronto 500/1.000 particelle, poi riscaldamento S-ID in una prova separata. I 13 processi del vecchio S-ID restano sospesi e le tre catene salvate si conservano. [Stato, ordine e semi delle prove](CODEX_NEXT_SESSION_20261130.md) · [Registro dei semi](SEED_REGISTRY.md)
+- **SFT osservativo:** da concordare la verifica delle quattro celle con i `T_OBS` degli header secondo la bozza, usando i soli metadati locali. [Perimetro della verifica](CODEX_NEXT_SESSION_20261130.md#sft-osservativo--verifica-di-copertura-da-concordare)
+
+## BQ-HMI — errore Monte Carlo del bridge
+
+Il bridge conserva i confini delle catene nella stima dell'ESS e della varianza
+della media posteriore. Il selftest sintetico verifica l'invarianza a una
+permutazione delle catene. Rimane da integrare il MCSE appaiato della differenza
+bridge–Savage–Dickey e da valutare l'adattamento della proposta.
+
+## BT: prima bozza di specifica, sola documentazione
+
+[BT-HMI rev.1](PROTOCOL_BT_HMI_DRAFT.md): persistenza, rotazione e SFT; dipolo/posizioni come osservabili da finalizzare, errore delle due mappe e discrepanza separati, selezione del controllo al massimo USFLUX e non cecita esplicite. Se la verifica del pilota viene gia letta, non puo diventare nuovamente cieca per BT. Sei scelte ancora aperte; nessun congelamento, codice o fit. Codex ha preparato il testo senza calcoli; Claude resta sui test BQ/A1/C. Riepilogo della prossima sessione aggiornato.
+
+
+## Ripresa della prossima sessione
+
+Per lo stato corrente leggere la [ripresa del 30 novembre](CODEX_NEXT_SESSION_20261130.md).
+Il [riepilogo operativo del 25 novembre](CODEX_NEXT_SESSION_20261125.md) documenta lo stato precedente: contiene obiettivi fissi, stato delle prove da confermare, rilievi C, decisioni BQ e sequenza da seguire. La bozza BT rev.1 e ora disponibile, non congelata: vedi PROTOCOL_BT_HMI_DRAFT.md. Verificare Git e la consegna finale di Claude prima di dichiarare approvati test o corse.
+
+
+## C: revisione preliminare del runner di lavoro (Codex)
+
+- [Rilievi e regressioni richieste](C_REPEATABILITY_PRELIMINARY_CODE_REVIEW_20261125.md), versioni identificate da SHA: copertura finita/geometrica, bilanciamento su C_fin, leading al taglio e con polarita mancanti, bootstrap con meno di 10 componenti valutabili, C_rot e validita dello stencil.
+- Lettura statica, nessun rilancio del selftest lungo e nessun pixel osservato; file di Claude non modificati. Non e l'approvazione del runner definitivo.
+- **Riconteggio C ancora da scrivere**, come precisato dall'utente. Prima della misura: correzioni, runner operativo, riconteggio indipendente e revisione/freeze. 82 coppie restano disponibilita metadata, non stima di sigma.
+- Claude completa A1/BQ in corso e poi integra i rilievi; Codex rivede il pacchetto committato. Nessun carico pesante aggiunto, nests fermi.
+
+
+## Punti fissi del lavoro — decisione corrente dell'utente
+
+**Due pilastri, fase attuale solo HMI.** Questo riquadro prevale sugli ordini storici conservati sotto.
+
+1. **Sorgente BL regione per regione:** P1 e il prodotto osservativo gia costruito. La sua verifica e ancora
+   un obiettivo: mappa–bipolo dentro lo stesso SFT; confronto con osservazioni successive e ripetibilita C;
+   quindi BT, confronto bayesiano dei trasporti con un modello d'errore esplicito. Non presentare i piloti
+   pianificati o i test sintetici come validazione gia ottenuta contro il Sole. Il rapporto con i precedenti
+   bibliografici va dichiarato come replica/estensione, con le differenze di metodo documentate.
+2. **Quenching del tilt:** BQ-HMI confronta la dipendenza dall'attivita; BQ-D studia termini e forme predefiniti
+   (lineare, saturante o altre motivate prima dei nuovi fit), senza trasformare un'associazione in una causa.
+
+**BQ-M e rinviato:** HMI+MWO/eventuale MDI e ponte DPD appartengono alla fase multi-strumento futura, non
+alla fase solo HMI. Gli esiti HMI/MWO/MDI precedenti restano conservati e non vengono riabilitati dal piano.
+L'eventuale sintesi futura sorgente→campo polare (voce P gia pianificata sotto) appartiene al pilastro BL;
+non e un terzo obiettivo operativo ne una ricostruzione del campo polare gia validata.
+
+**Assegnazioni:** Claude implementa e completa i test in corso; Codex rivede metodi/codice e prepara controlli
+indipendenti, senza duplicare il lavoro. BQ-HMI prioritario; C e chiusura SFT procedono in parallelo come
+prerequisiti di BT. BQ-D richiede una specifica propria, non parte con una ricerca libera di modelli.
+Nests sospesi finche l'utente non li riattiva; SINDy e S42 completamente separati.
+Ogni nuovo compito dichiara il pilastro servito, il contributo aggiunto e lo stato (proposta, sintetici,
+misura osservata, verifica). Questo piano non congela protocolli o autorizza nuove corse/acquisizioni.
+
+
+## C: fattibilita del disegno da metadati, senza pixel (Codex)
+
+- [Audit preliminare](C_REPEATABILITY_METADATA_CLOSURE_20261125.md): grafo di 1316 nodi (1020 bacino +296 coppie), 98 archi; 82 coppie in 80 HARP/79 componenti superano i soli filtri metadata proposti. Le precedenti 86 perdono quattro coppie per |LON_FWT|>60, non per tilt/flusso osservato.
+- USFLUX t0 disponibile per tutte le 82; terzili provvisori 28/26/28, lag 39/43. OBS_VR manca su tutte; nessuna ricostruzione orbitale. Concentrazione negli anni iniziali HMI da dichiarare.
+- `sft_c_metadata_closure.py`: selftest 10/10, hash delle keyword e fonti, nessun FITS aperto. `sft_c_metadata_graph_check.py`: 8/8, ricostruzione archi/partizione e BFS proprie; verifica delle tabelle, non misura indipendente di WCS/pixel.
+- Prodotti in `reviews/C_REPEATABILITY_METADATA_CLOSURE_20261125/`. 82 e disponibilita, non selezione congelata: C_fin/C_rot e finitezza possono ridurla. Quantili lineari e sorgente USFLUX da rendere espliciti nel freeze; semi completi e codice di misura ancora da chiudere. Nessuna sigma osservativa stimata.
+- BQ prioritario, C in parallelo, A1 affidato a Claude. Nests fermi; nessun risultato SINDy coinvolto.
+
+
+# SHARP BL — sorgente Babcock–Leighton e quenching del tilt con HMI
+
+**Ultimo aggiornamento:** 3 dicembre 2026 (rivisto da Codex; un secondo giro di revisione è in corso). Branch `v8.4-python-gianluca` (porting Python di Gianluca Santagati della
+pipeline SHARP BL v8.3 di Paolo Romano). Questo README spiega **che cosa abbiamo fatto, che cosa abbiamo ottenuto, come
+si confronta con la letteratura e che cosa si può migliorare**. La parte tecnica (installazione, avvio della pipeline,
+parametri) è in [docs/README_TECNICO.md](docs/README_TECNICO.md). Considerazioni e decisioni recenti dell'utente:
+[docs/RISULTATI_E_CONSIDERAZIONI.md](docs/RISULTATI_E_CONSIDERAZIONI.md). Piano operativo:
+[docs/BL_HMI_WORK_PLAN.md](docs/BL_HMI_WORK_PLAN.md); piano generale: [docs/BL_WORK_PLAN.md](docs/BL_WORK_PLAN.md);
+storia dettagliata: [docs/HANDOFF.md](docs/HANDOFF.md).
+
+**Come leggere i numeri.** Ogni risultato ha un'etichetta: *validato* (supera una validazione pre-registrata su
+simulazioni), *descrittivo* (stima con intervallo nominale, senza verdetto), *non rilevato*, *superato* (sostituito da
+un'analisi successiva). Un intervallo che contiene lo zero non è un limite all'effetto. Le fonti sono indicate con il
+file e il commit; i numeri sono quelli delle fonti (virgola decimale come nei documenti).
+
+---
+
+## 1. Domanda scientifica e organizzazione
+
+**Domanda generale** (obiettivi approvati il 25 novembre 2026 da utente, Paolo Romano e Alessandro Bonanno): quanta
+parte del campo polare osservato si spiega con la sorgente Babcock–Leighton (BL) misurata nelle regioni attive, con il
+suo eventuale quenching, e con quale errore?
+
+Nel piano i pilastri sono due (sorgente BL; quenching); qui il filone 3 (B1, B2, sintesi P) è separato per chiarezza ma
+appartiene al pilastro della sorgente BL. Tre filoni:
+
+| Filone | Domanda | Stato al 3 dicembre |
+|---|---|---|
+| **1. Tilt e quenching** | L'attività riduce il tilt delle regioni bipolari? Da che cosa dipende il tilt? | BQ-HMI: quenching non rilevato. A3 (predizione D1/D3): 4 coppie complete su 10, nessuna classifica; restano aperte l'adeguatezza di BQ-HMI e la fase 2 di BQ-D. |
+| **2. Sorgente BL e trasporto** | Il bipolo del catalogo rappresenta la mappa? Il trasporto superficiale (SFT) riproduce l'evoluzione osservata? | A metà: pilota mappa–bipolo bloccato da un problema di memoria; sviluppo SFT 19/24 coppie. |
+| **3. Dalla sorgente al campo polare (P)** | Le regioni misurate costruiscono il campo polare osservato, ciclo per ciclo ed emisfero per emisfero? | All'inizio: B2 (verifica della previsione di Wang 2026) fatto; B1 in preparazione. |
+
+**Fase attuale: solo HMI.** MDI e MWO sono stati esplorati (§6) ma il programma multi-strumento (BQ-M) è rinviato.
+
+**Metodo di lavoro.** Le analisi con protocollo o ricevuta sono pre-registrate: protocollo scritto e congelato (SHA-256 e
+commit) prima di guardare i dati (le analisi successive non cieche sono dichiarate come tali), prove sintetiche prima delle stime, riconteggio indipendente degli output, revisione incrociata fra
+Codex e Claude, via esplicito dell'utente. Le analisi non cieche sono dichiarate.
+
+---
+
+## 2. Dati e misura (catalogo P1)
+
+- **Dati:** mappe SHARP CEA di HMI (`hmi.sharp_cea_720s`, `Br` e `bitmap` da JSOC), maggio 2010 → settembre 2026:
+  inventario dei metadati 8296 HARP; il catalogo misura 14195 record (primari e di controllo) di 7133 HARP; circa 5,69 GB
+  di FITS (inventario recente). Usiamo **sia le immagini** (verifica
+  mappa–bipolo, SFT) **sia i numeri del catalogo** che ne derivano.
+- **Pipeline:** porting Python della v8.3 di Paolo Romano (IDL/SolarSoft), con correzioni: WCS completa (CEA obliqua) e
+  grandezze sulla sfera; bitmap ≥ 33 e soglia 100 G; ciclo assegnato dalla latitudine nelle sovrapposizioni 2010–11 e
+  2017–21. Il metodo legacy riproduce esattamente la v8.3 sul caso 2024-05-08.
+- **Grandezze per HARP:** S_BL = hale_sign·Φ·d·cos λ·sin α (Mx cm); contributo al dipolo assiale
+  D = 3/(4πR²) Σ Br sin λ dA (G); D_bal = 3/(4πR²)·Φ̄·(⟨sin λ⟩₊ − ⟨sin λ⟩₋); tilt, flusso, separazione, latitudine.
+- **Record primario:** il più vicino al meridiano centrale (|LON_FWT| minimo entro 30°); record di controllo: USFLUX
+  massimo entro 60°. Il primario è scelto per posizione: non è all'emersione e può coincidere o no con il record di
+  massimo USFLUX osservato (rilevante per §3.5).
+- **Protocolli congelati il 3 novembre:** P1 (3983975), P1b (QUALITY 0x80, 8c363c2), P1c (regola del ciclo, non cieco,
+  23bc8af), P1d, P1e (sostituisce la sola regola delle ricomparse di P1d; ricomparse candidate: 443 HARP in 373 famiglie; 6,2 %
+  segnalati contro 1,2 % con longitudini casuali). Catalogo: `results/P1/P1_SBL_CATALOG_BY_HARP.csv` (120f852). Campione S delle analisi di
+  quenching: **2485 record primari HARP**, 210 CR rappresentate in P2 (in BQ: griglia temporale di 221 CR, 394 celle
+  CR × emisfero).
+
+### 2.1 Validazione esterna con BARD (P3)
+Protocolli P3 (6ffa258), P3b, P3c (non cieco); risultati `docs/P3_RESULTS_C1.md` (9824ac4).
+- 999 regioni (circa 69 % di BARD-HMI): distanza assiale mediana del tilt 3,4° [3,1; 3,8]; correlazione circolare
+  Fisher–Lee 0,72; polarità leading concorde 97,1 %; separazione Spearman 0,80; |Δλ| 0,21°. BARD-MDI (68): 2,1°.
+- **Rapporti dei flussi nostro/BARD: 1,67 (C1 contemporaneo, 999 abbinamenti), 1,82 (C2 controllo, 962), 0,95 (C2
+  primario, 829).** L'accordo riguarda soprattutto il ciclo 24.
+- **Verdetto:** accordo con BARD su geometria e convenzioni secondo tutti i criteri pre-registrati. **L'ampiezza di
+  S_BL, D e Φ non è validata**; il rapporto non è una calibrazione.
+
+### 2.2 Controlli della misura
+- **HARP dominanti** (piano f805c5a, risultati 36676a9): 120 HARP; i 20 dominanti per gruppo portano 21,5–35,1 % di
+  Σ|S_BL|; valori P1 riprodotti dai FITS entro la precisione macchina; lettura mirata delle 30 schede 25S con seconda
+  lettura esterna: compaiono complessi, **nessun errore macroscopico riconosciuto**.
+- **Concentrazione:** il 10 % delle regioni porta il 62–72 % di Σ|S_BL|.
+- **Morfologia** (21dfe6d, A2 su 24N, 24S, 25N: 90 letture, 30 doppie): accordo 24/30 sulle classi (esattamente alla
+# Stato del progetto
+
+## Punti fissi correnti — fase solo HMI
+
+- **Sorgente BL:** P1 gia prodotto; mappa–bipolo, C ed evoluzione osservata in preparazione/verifica;
+  BT successivo con modello d'errore. Nessuna nuova validazione contro il Sole gia ottenuta dai sintetici.
+- **Quenching:** BQ-HMI in preparazione e prove sintetiche; BQ-D successivo con specifica propria.
+- **Fuori dalla fase attuale:** BQ-M rinviato, nests sospesi; SINDy e S42 separati.
+- Claude completa implementazione/test; Codex revisioni e controlli indipendenti. Nessun nuovo carico pesante
+  mentre le prove in corso saturano la macchina. [Piano autorevole](BL_WORK_PLAN.md).
+
+Le priorita storiche sotto non prevalgono su questo riquadro.
+
+
+## Priorita correnti — 25 novembre 2026
+
+[Piano comune Codex–Claude](BL_WORK_PLAN.md), da leggere a ogni ripresa:
+
+1. **BQ-HMI:** confronto bayesiano del quenching, [bozza rev.1](PROTOCOL_BQ_HMI_DRAFT.md) pronta per revisione.
+2. **BQ-M:** estensione multi-strumento successiva a BQ-HMI, con identificabilita e confrontabilita da verificare.
+3. **C e SFT in parallelo:** [specifica C rev.2](SFT_HMI_REPEATABILITY_PLAN_DRAFT.md) per la ripetibilita e chiusura
+   del pilota mappa-bipolo; poi BT contro osservazioni successive. Nessuna sigma o posteriori reali gia stimati.
+4. **Nests:** conservati nel piano, ma lavoro sospeso su esplicita istruzione dell'utente.
+
+Inventario completato: [consegna SFT/HMI](BL_SFT_HMI_INVENTORY.md).
+Punto 1: protocollo congelato, emendamento numerico e correzioni del runner e
+del riconteggio richiesti in [revisione serale](SFT_Q4_EVENING_REVIEW_20261125.md).
+Punto 2: geometria rev.4 confermata; ripetibilita §7 attiva per decisione
+aggiornata dell'utente. Audit Codex T_OBS/header concluso: riserva conservativa
+di 86 coppie in 84 HARP; [rapporto](SFT_HMI_REPEATABILITY_METADATA_20261125.md).
+Specificare e congelare la misura prima dei pixel; nessun errore ancora
+stimato e nessuna corsa del pilota osservato.
+Il primo controlla l'approssimazione dentro il modello; il secondo il
+confronto con il Sole. Nessuno dei due piloti e ancora eseguito.
+
+**Aggiunte al piano dall'utente:** ranking bayesiano **BQ del quenching HMI**
+e **BT del trasporto superficiale HMI**. Specifiche e controlli propri da
+fissare; nessun calcolo bayesiano avviato. BT richiede criteri congelati prima
+della lettura della verifica osservativa. Le due priorita SFT restano attive.
+
+**Aggiunta successiva dell'utente:** active-region nests HMI, prima
+identificazione e contributo osservativo alla sorgente BL, poi analisi
+bayesiana delle dipendenze e del quenching. Voce N nel piano comune;
+nessun catalogo di nests gia costruito e nessuna nuova misura eseguita.
+Le candidate ricomparse P1e non sono una classificazione di nests.
+Inventario mirato concluso: 197 CSV, 8296 HARP; [consegna](HMI_NESTS_FEASIBILITY.md).
+[Note Finley e AIA/Solar Orbiter](HMI_NESTS_FINLEY_METHOD_NOTES.md), bozza metodologica
+N/bayesiana disponibile; nessun nest identificato o modello bayesiano adattato.
+
+La parte descrittiva del pilota MDI e conclusa. Q4 e eseguita, ricontata e
+letta; rapporto [MDI_PILOT_Q4_RESULTS.md](MDI_PILOT_Q4_RESULTS.md), formulazione
+rivista in aaf3d6f. Non rilanciarla. Catalogo MDI completo e nuovo T3 restano
+decisioni separate. Stato operativo e assegnazioni in [HANDOFF](HANDOFF.md).
+
+La tabella seguente conserva il quadro storico del 15 novembre; per lo stato
+operativo aggiornato usare il piano comune e [HANDOFF](HANDOFF.md).
+
+
+## Quadro storico del branch `v8.4-python-gianluca` (2026-11-15)
+
+Obiettivi: misurare un proxy osservativo della sorgente Babcock–Leighton dalle
+HARP HMI e studiarne il quenching rispetto all'attività solare. La priorità
+concordata è HMI; MDI/SMARP e l'esperimento di degradazione sono rinviati.
+
+| Livello | Stato attuale |
+|---|---|
+| Elaborazione P1 | completa: 14195 record, 7133 HARP (2010-05 → 2026-09); una misura per HARP, non necessariamente per regione fisica |
+| Controlli interni e BARD | controlli interni superati; accordo BARD su geometria e convenzioni nel campione confrontato |
+| Ampiezza della sorgente | senza validazione esterna equivalente: rapporto dei flussi nostro/BARD-HMI circa 1,67, non una calibrazione |
+| Diagnosi P2d/P2e | svolte le analisi A–D; hanno motivato lo sviluppo della procedura M, senza riabilitare i verdetti delle procedure storiche |
+| Quenching del tilt, P2f T3 | criteri di validazione superati negli scenari provati; applicazione unica: −3,59° per unità di attività, intervallo nominale 97,5% [−10,58°; +3,41°], **non deciso**; nessun effetto della griglia escluso. Potenza 4,55–11,10 % a −0,2·γ0 nei generatori della validazione, non sul processo reale |
+| Efficienza della sorgente, T5 | **non validato** per il fallimento sui salti di livello; resta descrittivo |
+| Diagnosi T5-D1 | esecuzione unica su 74000 righe sintetiche salvate; 201 controlli superati. Carenza di scala nello scenario 7; seguita da T5-D2 |
+| Diagnosi T5-D2 | controlli oracolo su 32000 cataloghi sintetici, verificatore separato 54/54. Nello scenario 7 sotto nulla (salti di 20 CR), con la componente temporale vera R ≈ 0,98 e falsi 1,90–1,94 %, sotto il nominale (conservativo); con la sola varianza individuale vera cambiamenti piccoli. In questa diagnosi e in questi cataloghi è compatibile con un ruolo principale della componente temporale, senza causa unica né metodo correttivo. SE di A2/A3/A2p ricalcolati in modo indipendente entro le dipendenze condivise dichiarate (superato; A1a/A1b no). Revisione incrociata Codex di fase 2, non cieca. Diagnosi sintetica: nulla è trasferito ai dati reali |
+| HARP dominanti | 120 controllate numericamente; 30 schede 25S esaminate, nessun errore macroscopico riconosciuto; interpretazione del tilt più debole nei complessi. Vale per le HARP esaminate, non per l'intero catalogo |
+
+exec
+/bin/bash -lc "wc -l docs/BL_WORK_PLAN.md docs/HANDOFF.md README.md docs/PROJECT_STATUS.md docs/PROTOCOL_TILT_3E_AMENDMENT_E1_DRAFT.md scripts/tilt_3e_fit.py; rg --files --hidden -g '"'!.git'"' -g '*RISPOSTA_CODEX_1_E1*' -g '*SELFTEST_fit.log' -g '*SEED_REGISTRY_ADDENDUM_20261207_3E*' -g '*tilt_3e_prepost*'" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+   586 docs/BL_WORK_PLAN.md
+  2120 docs/HANDOFF.md
+   365 README.md
+   131 docs/PROJECT_STATUS.md
+   104 docs/PROTOCOL_TILT_3E_AMENDMENT_E1_DRAFT.md
+   328 scripts/tilt_3e_fit.py
+  3634 total
+scripts/tilt_3e_prepost.py
+docs/SEED_REGISTRY_ADDENDUM_20261207_3E.md
+reviews/TILT_3E_AMENDMENT_E1_REVIEW_20261207/RISPOSTA_CODEX_1_E1.txt
+reviews/TILT_3E_AMENDMENT_E1_REVIEW_20261207/SELFTEST_fit.log
+
+exec
+/bin/bash -lc 'nl -ba scripts/tilt_3e_fit.py' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+     1	"""3e observed fit: tilt after minus before the observed USFLUX maximum at equal P1 flux within the same HARP, read by
+     2	amendment E1 (docs/PROTOCOL_TILT_3E_AMENDMENT_E1.md, frozen by docs/PROTOCOL_TILT_3E_AMENDMENT_E1_FREEZE.json).
+     3	
+     4	tilt_3e_prepost.py is imported UNCHANGED (pool, maximum, pairing, interpolation weights, bootstrap). No observed tilt is
+     5	read before the gates pass (--fit):
+     6	- the E1 receipt holds: sha256 of the E1 text, code_sha256 {path: sha} (this script, tilt_3e_prepost, tilt_within_harp,
+     7	  bq_design), inputs_sha256 (daily EPOCHS.csv, 12 h archive EPOCHE_TILT.csv, P1 catalogue), hourly_metadata_sha256
+     8	  (tilt_within_harp.metadata_sha), seed, freeze_commit (an ancestor of HEAD holding the E1 text with the same SHA),
+     9	  not_blind (non-empty text); the tracked tree is clean;
+    10	- the census identity of E1 §1 holds (2217 / 104 / 70 / 65 / 19, 65 families, 26 blocks).
+    11	Then: the daily tilt gamma = sign(lat) * degrees(arcsin(clip(sintilt))) (tilt_within_harp convention) is read by key
+    12	(HARPNUM, T_REC) for the pool rows, and the 12 h archive tilt column y for its rows.
+    13	
+    14	Analyses (E1 §2), one rng default_rng(SEED_FIT) consumed in this fixed order: main family interval (B = 399), cluster,
+    15	wide family, wide cluster (calibrated); quasi-symmetry <= 10 deg and <= 20 deg, maximum excluded (epochs within 12 h of
+    16	the hourly maximum removed, pairing recomputed), flux weights w ~ 10^x* (descriptive); 12 h (all pairable, and 12 h vs
+    17	24 h on the HARPs pairable in both); covariates of pairable vs other HARPs (no tilt). Intervals only with >= 3 HARPs and
+    18	>= 2 groups; 1-2 HARPs -> estimate only; 0 -> not computable; < 10 HARPs flagged unstable.
+    19	
+    20	    OMP_NUM_THREADS=1 .venv/bin/python scripts/tilt_3e_fit.py --selftest     # synthetic tilts only
+    21	    OMP_NUM_THREADS=1 .venv/bin/python scripts/tilt_3e_fit.py --check        # gates only, reads no tilt
+    22	    OMP_NUM_THREADS=1 .venv/bin/python scripts/tilt_3e_fit.py --fit --out reviews/TILT_3E_OBSERVED_<date>
+    23	"""
+    24	from __future__ import annotations
+    25	
+    26	import argparse
+    27	import hashlib
+    28	import json
+    29	import subprocess
+    30	import sys
+    31	import time
+    32	from pathlib import Path
+    33	
+    34	import numpy as np
+    35	import pandas as pd
+    36	
+    37	ROOT = Path(__file__).resolve().parents[1]
+    38	sys.path.insert(0, str(ROOT / "scripts"))
+    39	sys.path.insert(0, str(ROOT / "python"))
+    40	import tilt_3e_prepost as T  # noqa: E402  (imported unchanged)
+    41	import tilt_within_harp as TW  # noqa: E402
+    42	
+    43	THIS = "scripts/tilt_3e_fit.py"
+    44	E1 = ROOT / "docs/PROTOCOL_TILT_3E_AMENDMENT_E1.md"
+    45	E1_FREEZE = ROOT / "docs/PROTOCOL_TILT_3E_AMENDMENT_E1_FREEZE.json"
+    46	ARCH12 = ROOT / "reviews/BL_HANDOFF_CODEX_20261205/fit_12h/EPOCHE_TILT.csv"
+    47	CATALOG = ROOT / "results/P1/P1_SBL_CATALOG_BY_HARP.csv"
+    48	CODE = (THIS, "scripts/tilt_3e_prepost.py", "scripts/tilt_within_harp.py", "python/sharpbl/bq_design.py")
+    49	INPUTS = {"EPOCHS": T.EPOCHS, "ARCH12": ARCH12, "CATALOG": CATALOG}
+    50	SEED_FIT = 36_829_900                                      # SEED_REGISTRY_ADDENDUM_20261207_3E
+    51	B = T.B_CAL                                                # 399, as calibrated (E1 §2)
+    52	MAX_EXCL_H = 12.0
+    53	ARCH12_COLS = ["HARPNUM", "T_REC", "LON_FWT", "phase", "phi_mx", "lat_mean_deg", "status", "valid_p1", "cluster"]
+    54	
+    55	
+    56	def sha(p):
+    57	    return hashlib.sha256(Path(p).read_bytes()).hexdigest()
+    58	
+    59	
+    60	def git(*a):
+    61	    return subprocess.run(["git", *a], cwd=ROOT, capture_output=True, text=True)
+    62	
+    63	
+    64	# ---------------------------------------------------------------- gates (no tilt)
+    65	
+    66	def gate_issues(receipt=E1_FREEZE, text=E1, check_git=True):
+    67	    if not Path(receipt).exists() or not Path(text).exists():
+    68	        return ["E1 not frozen (text or receipt missing)"]
+    69	    fz = json.loads(Path(receipt).read_text())
+    70	    need = ("sha256", "code_sha256", "inputs_sha256", "hourly_metadata_sha256", "seed", "freeze_commit", "not_blind")
+    71	    iss = [f"receipt field missing: {k}" for k in need if k not in fz]
+    72	    if iss:
+    73	        return iss
+    74	    if fz["sha256"] != sha(text):
+    75	        iss.append("E1 text differs from its receipt")
+    76	    if set(fz["code_sha256"]) != set(CODE) or any(sha(ROOT / c) != h for c, h in fz["code_sha256"].items()):
+    77	        iss.append("code differs from the receipt")
+    78	    if set(fz["inputs_sha256"]) != set(INPUTS) or any(sha(INPUTS[k]) != h for k, h in fz["inputs_sha256"].items()):
+    79	        iss.append("inputs differ from the receipt")
+    80	    if fz["inputs_sha256"].get("EPOCHS") != T.EPOCHS_SHA:
+    81	        iss.append("daily EPOCHS SHA differs from tilt_3e_prepost.EPOCHS_SHA")
+    82	    if fz["hourly_metadata_sha256"] != TW.metadata_sha():
+    83	        iss.append("hourly metadata differ from the receipt")
+    84	    if fz["seed"] != SEED_FIT:
+    85	        iss.append("seed differs from the receipt")
+    86	    if not (isinstance(fz["not_blind"], str) and fz["not_blind"].strip()):
+    87	        iss.append("non-blindness declaration missing")
+    88	    if check_git:
+    89	        fc = str(fz["freeze_commit"])
+    90	        anc = git("merge-base", "--is-ancestor", fc, "HEAD").returncode == 0
+    91	        blob = subprocess.run(["git", "show", f"{fc}:{Path(text).relative_to(ROOT)}"], cwd=ROOT, capture_output=True)
+    92	        if not (anc and blob.returncode == 0 and hashlib.sha256(blob.stdout).hexdigest() == fz["sha256"]):
+    93	            iss.append("freeze commit missing, not an ancestor of HEAD, or without this E1 text")
+    94	        if git("status", "--porcelain", "--untracked-files=no").stdout.strip():
+    95	            iss.append("tracked tree not clean")
+    96	    return iss
+    97	
+    98	
+    99	def design():
+   100	    """Pool, hourly maximum, census (identity checked), phase and pairing of the main daily design (no tilt)."""
+   101	    e, hourly, tm = T.build()
+   102	    c, pairs, A = T.census(e, tm)
+   103	    if any(c[k] != v for k, v in T.EXPECTED.items()):
+   104	        raise SystemExit(f"census identity failed: {c}")
+   105	    return e, hourly, tm, c, pairs, A
+   106	
+   107	
+   108	def design12(h):
+   109	    """12 h archive WITHOUT its tilt column: pool rules of the daily design where they apply (|LON| <= 40, P1 valid,
+   110	    status ok, held-out families excluded), x = log10 phi_mx, phase from the archive (after the hourly maximum)."""
+   111	    a = pd.read_csv(ARCH12, usecols=ARCH12_COLS)
+   112	    assert "y" not in a.columns
+   113	    hold = TW.holdout_families(h)
+   114	    a = a[(a.status == "ok") & a.valid_p1 & (a.LON_FWT.abs() <= T.WIN) & a.HARPNUM.isin(h.index)].copy()
+   115	    a = a[~h.loc[a.HARPNUM, "family_id"].isin(hold).to_numpy()]
+   116	    a["t"] = TW.t_days(a.T_REC.to_numpy())
+   117	    a["x"] = np.log10(a.phi_mx.to_numpy(float))
+   118	    a["family_id"] = h.loc[a.HARPNUM, "family_id"].to_numpy()
+   119	    a["A"] = (a.phase == "after").astype(float)
+   120	    return a.sort_values(["HARPNUM", "t"]).reset_index(drop=True)
+   121	
+   122	
+   123	# ---------------------------------------------------------------- estimates (response given)
+   124	
+   125	def side_values(pairs, v):
+   126	    """Per HARP (sorted keys): before and after values of column v with the interpolation weights."""
+   127	    keys = sorted(pairs)
+   128	    bef = np.array([sum(w * v[r] for r, w in pairs[k][2]) for k in keys])
+   129	    aft = np.array([sum(w * v[r] for r, w in pairs[k][3]) for k in keys])
+   130	    return keys, bef, aft
+   131	
+   132	
+   133	def weighted_interval(d, w, groups, rng, b=B):
+   134	    """Cluster bootstrap of the weighted mean (ratio of weighted sums), symmetric pivot 95 %."""
+   135	    c = float((w * d).sum() / w.sum())
+   136	    ug, gi = np.unique(groups, return_inverse=True)
+   137	    sw, swd = np.bincount(gi, w), np.bincount(gi, w * d)
+   138	    draws = rng.integers(0, len(ug), size=(b, len(ug)))
+   139	    cs = swd[draws].sum(1) / sw[draws].sum(1)
+   140	    q = float(np.quantile(np.abs(cs - c), 0.95))
+   141	    return dict(est=c, lo=c - q, hi=c + q, plo=float(np.quantile(cs, 0.025)), phi=float(np.quantile(cs, 0.975)), se=float(cs.std(ddof=1)))
+   142	
+   143	
+   144	def summary(d, groups, rng, w=None, b=B):
+   145	    """Small-subset rule of E1 §2."""
+   146	    n, ng = len(d), len(np.unique(groups)) if len(d) else 0
+   147	    out = dict(n_harps=int(n), n_groups=int(ng), unstable=bool(0 < n < 10))
+   148	    if n == 0:
+   149	        return dict(out, status="non calcolabile")
+   150	    if n < 3 or ng < 2:
+   151	        est = float(d.mean()) if w is None else float((w * d).sum() / w.sum())
+   152	        return dict(out, status="solo stima", est=est)
+   153	    iv = T.boot_interval(d, groups, rng, b) if w is None else weighted_interval(d, w, groups, rng, b)
+   154	    return dict(out, status="intervallo", **iv, verdict="positivo" if iv["lo"] > 0 else "negativo" if iv["hi"] < 0 else "contiene zero")
+   155	
+   156	
+   157	def analyse(e, tm, pairs, y, e12=None, y12=None, seed=SEED_FIT):
+   158	    rng = np.random.default_rng(seed)
+   159	    first = e.groupby("HARPNUM")[["family_id", "cluster"]].first()
+   160	    keys, d = T.contrasts(pairs, y)
+   161	    fam, clu = first.loc[keys, "family_id"].to_numpy(), first.loc[keys, "cluster"].to_numpy()
+   162	    wide = np.array([pairs[k][1] >= T.WIDE_DEX for k in keys])
+   163	    lon = e.LON_FWT.to_numpy(float)
+   164	    _, lb, la = side_values(pairs, lon)
+   165	    res = dict(n_harps=len(keys), n_families=int(len(np.unique(fam))), n_clusters=int(len(np.unique(clu))),
+   166	               dlon_mean=float((la - lb).mean()), dlon_min=float((la - lb).min()), dlon_max=float((la - lb).max()))
+   167	    res["main_family"] = summary(d, fam, rng)                           # calibrated (E1 §2-3)
+   168	    res["cluster"] = summary(d, clu, rng)
+   169	    res["wide_family"] = summary(d[wide], fam[wide], rng)
+   170	    res["wide_cluster"] = summary(d[wide], clu[wide], rng)
+   171	    for lim in (10.0, 20.0):                                            # descriptive, not calibrated
+   172	        m = np.abs(lb + la) <= lim
+   173	        res[f"quasi_symmetric_{int(lim)}"] = summary(d[m], fam[m], rng)
+   174	    t = e.t.to_numpy()
+   175	    keep = np.abs(t - tm.reindex(e.HARPNUM).to_numpy()) * 24.0 > MAX_EXCL_H
+   176	    ex = e[keep].reset_index(drop=True)
+   177	    _, pairs_x = T.pairing(ex, A_of(ex, tm))
+   178	    kx, dx = T.contrasts(pairs_x, y[keep])
+   179	    fx = ex.groupby("HARPNUM").family_id.first().loc[kx].to_numpy() if kx else np.array([])
+   180	    res["max_excluded"] = dict(summary(dx, fx, rng), harps_dropped=int(len(set(keys) - set(kx))), harps_added=int(len(set(kx) - set(keys))))
+   181	    w = 10.0 ** np.array([pairs[k][0] for k in keys])
+   182	    res["flux_weights"] = summary(d, fam, rng, w=w / w.sum())
+   183	    if e12 is not None:
+   184	        _, p12 = T.pairing(e12, e12.A.to_numpy())
+   185	        k12, d12 = T.contrasts(p12, y12)
+   186	        f12 = e12.groupby("HARPNUM").family_id.first().loc[k12].to_numpy() if k12 else np.array([])
+   187	        res["h12_all"] = summary(d12, f12, rng)
+   188	        common = sorted(set(k12) & set(keys))
+   189	        i12 = [k12.index(k) for k in common]
+   190	        i24 = [keys.index(k) for k in common]
+   191	        fc = first.loc[common, "family_id"].to_numpy() if common else np.array([])
+   192	        res["h12_common"] = summary(d12[i12], fc, rng)
+   193	        res["h24_common"] = summary(d[i24], fc, rng)
+   194	        res["h12_minus_h24_common"] = summary(d12[i12] - d[i24], fc, rng)
+   195	    return res
+   196	
+   197	
+   198	def A_of(e, tm):
+   199	    return np.where(e.t.to_numpy() > tm.reindex(e.HARPNUM).to_numpy(), 1.0, 0.0)
+   200	
+   201	
+   202	def covariates(e, pairs):
+   203	    """Pairable vs other HARPs of the pool (no tilt): log10 P1 maximum over epochs, mean |lat|, duration in days."""
+   204	    g = e.groupby("HARPNUM").agg(x_max=("x", "max"), lat=("lat_mean_deg", lambda v: v.abs().mean()), t0=("t", "min"), t1=("t", "max"))
+   205	    g["duration_days"] = g.t1 - g.t0
+   206	    out = {}
+   207	    for name, m in (("pairable", g.index.isin(pairs)), ("others", ~g.index.isin(pairs))):
+   208	        out[name] = {c: dict(n=int(m.sum()), **{q: float(g.loc[m, c].quantile(p)) for q, p in (("q25", .25), ("median", .5), ("q75", .75))})
+   209	                     for c in ("x_max", "lat", "duration_days")}
+   210	    return out
+   211	
+   212	
+   213	# ---------------------------------------------------------------- observed tilt (after the gates only)
+   214	
+   215	def observed_daily(e):
+   216	    E = pd.read_csv(T.EPOCHS, usecols=["HARPNUM", "T_REC", "sintilt", "lat_mean_deg"])
+   217	    E["y"] = np.sign(E.lat_mean_deg) * np.degrees(np.arcsin(np.clip(E.sintilt, -1, 1)))
+   218	    m = e[["HARPNUM", "T_REC"]].merge(E.drop_duplicates(["HARPNUM", "T_REC"]), on=["HARPNUM", "T_REC"], how="left", validate="one_to_one")
+   219	    if len(m) != len(e) or not np.isfinite(m.y.to_numpy(float)).all():
+   220	        raise SystemExit("observed daily tilt missing or not finite for some pool rows")
+   221	    return m.y.to_numpy(float)
+   222	
+   223	
+   224	def observed_12h(e12):
+   225	    a = pd.read_csv(ARCH12, usecols=["HARPNUM", "T_REC", "y"])
+   226	    m = e12[["HARPNUM", "T_REC"]].merge(a, on=["HARPNUM", "T_REC"], how="left", validate="one_to_one")
+   227	    if not np.isfinite(m.y.to_numpy(float)).all():
+   228	        raise SystemExit("12 h tilt missing for some rows")
+   229	    return m.y.to_numpy(float)
+   230	
+   231	
+   232	def fit(out):
+   233	    iss = gate_issues()
+   234	    if iss:
+   235	        sys.exit("refused: " + "; ".join(iss))
+   236	    out = Path(out)
+   237	    out.mkdir(parents=True, exist_ok=False)
+   238	    e, hourly, tm, c, pairs, A = design()
+   239	    h = TW.harp_table()
+   240	    e12 = design12(h)
+   241	    meta = dict(head=git("rev-parse", "HEAD").stdout.strip(), started=time.strftime("%FT%T%z"), census=c, seed=SEED_FIT, B=B,
+   242	                receipt_sha256=sha(E1_FREEZE), covariates=covariates(e, pairs))
+   243	    (out / "META.json").write_text(json.dumps(meta, indent=1, default=float) + "\n")
+   244	    y, y12 = observed_daily(e), observed_12h(e12)                      # first tilt read
+   245	    res = analyse(e, tm, pairs, y, e12, y12)
+   246	    meta["finished"] = time.strftime("%FT%T%z")
+   247	    (out / "META.json").write_text(json.dumps(meta, indent=1, default=float) + "\n")
+   248	    (out / "RESULT.json").write_text(json.dumps(res, indent=1, default=float) + "\n")
+   249	    m = res["main_family"]
+   250	    print(f"main (family, B = {B}): {m['est']:.2f} deg [{m['lo']:.2f}; {m['hi']:.2f}] on {m['n_harps']} HARPs; "
+   251	          f"dLON mean {res['dlon_mean']:.1f} deg")
+   252	    return True
+   253	
+   254	
+   255	# ---------------------------------------------------------------- selftest (synthetic tilts only)
+   256	
+   257	def selftest():
+   258	    res = []
+   259	
+   260	    def ok(name, cond, info=""):
+   261	        res.append(bool(cond))
+   262	        print(f"[{'OK' if cond else 'FALLITO'}] {name} {info}", flush=True)
+   263	
+   264	    ok("seed 36_829_900 inside the registered 3e zone and outside production/selftest/dry-run values",
+   265	       36_829_539 < SEED_FIT < 36_830_000 and "36_829_900" in (ROOT / "docs/SEED_REGISTRY_ADDENDUM_20261207_3E.md").read_text())
+   266	    iss = gate_issues(receipt=ROOT / "nonexistent.json", check_git=False)
+   267	    ok("gate refuses without the E1 receipt", iss == ["E1 not frozen (text or receipt missing)"], iss)
+   268	    e, hourly, tm, c, pairs, A = design()
+   269	    ok("census identity (2217 / 104 / 70 / 65 / 19, 65 families, 26 blocks)", True, c)
+   270	    h = TW.harp_table()
+   271	    e12 = design12(h)
+   272	    ok("12 h archive read without its tilt column; pool rules applied", "y" not in e12.columns and len(e12) > 0
+   273	       and e12.LON_FWT.abs().max() <= T.WIN, f"{len(e12)} rows, {e12.HARPNUM.nunique()} HARPs")
+   274	    npar = T.noise_params()
+   275	    sel = np.arange(len(e))
+   276	    y_lvl = T.simulate(e, sel, A, npar, dict(level=6.0), None, noise=False)
+   277	    s12 = np.sin(np.radians(e12.groupby("HARPNUM").lat_mean_deg.transform(lambda v: v.abs().mean()).to_numpy()))
+   278	    y12_lvl = 30.0 * s12 + 6.0 * e12.A.to_numpy()                      # per-HARP Joy term, cancels in the contrast
+   279	    r0 = analyse(e, tm, pairs, y_lvl, e12, y12_lvl, seed=1)
+   280	    m0 = r0["main_family"]
+   281	    ok("noise-free level 6 deg after the maximum (Joy term cancels at equal x): main estimate = 6 with a zero-width interval; "
+   282	       "flux weights and quasi-symmetric subsets also 6", abs(m0["est"] - 6) < 1e-9 and abs(m0["hi"] - m0["lo"]) < 1e-9
+   283	       and abs(r0["flux_weights"]["est"] - 6) < 1e-9 and all(abs(r0[k].get("est", 6) - 6) < 1e-9 for k in ("quasi_symmetric_10", "quasi_symmetric_20")),
+   284	       {k: (r0[k]["status"], r0[k]["n_harps"]) for k in ("main_family", "quasi_symmetric_10", "quasi_symmetric_20", "max_excluded")})
+   285	    ok("12 h noise-free level: estimate 6 on all and on the common HARPs; 12 h minus 24 h = 0",
+   286	       abs(r0["h12_all"].get("est", np.nan) - 6) < 1e-9 and abs(r0["h12_minus_h24_common"].get("est", 0)) < 1e-9,
+   287	       {k: (r0[k]["status"], r0[k]["n_harps"]) for k in ("h12_all", "h12_common", "h12_minus_h24_common")})
+   288	    y = T.simulate(e, sel, A, npar, dict(level=0.0), np.random.default_rng(7))
+   289	    keys, d = T.contrasts(pairs, y)
+   290	    r1 = analyse(e, tm, pairs, y, e12, y12_lvl, seed=1)
+   291	    r2 = analyse(e, tm, pairs, y, e12, y12_lvl, seed=1)
+   292	    ok("noisy synthetic: main estimate = mean of the 65 per-HARP contrasts; equal flux weights reproduce it; same seed -> "
+   293	       "identical result", abs(r1["main_family"]["est"] - d.mean()) < 1e-12 and r1 == r2
+   294	       and abs(summary(d, np.arange(len(d)) % 5, np.random.default_rng(0), w=np.ones(len(d)))["est"] - d.mean()) < 1e-12,
+   295	       f"{r1['main_family']['est']:.2f} [{r1['main_family']['lo']:.2f}; {r1['main_family']['hi']:.2f}]")
+   296	    ok("ΔLON with the tilt weights: positive in all 65 HARPs (+19.87 to +66.03 deg)", abs(r1["dlon_min"] - 19.87) < 0.01
+   297	       and abs(r1["dlon_max"] - 66.03) < 0.01, f"{r1['dlon_min']:.2f} .. {r1['dlon_max']:.2f}, mean {r1['dlon_mean']:.2f}")
+   298	    sm = [summary(np.array([]), np.array([]), np.random.default_rng(0)), summary(np.array([1.0, 2.0]), np.array([1, 2]), np.random.default_rng(0)),
+   299	          summary(np.array([1.0, 2.0, 3.0]), np.array([1, 1, 1]), np.random.default_rng(0)), summary(np.arange(5.0), np.arange(5) % 2, np.random.default_rng(0))]
+   300	    ok("small subsets: 0 -> not computable; 2 HARPs -> estimate only; 1 group -> estimate only; 5 HARPs 2 groups -> interval, unstable",
+   301	       [s["status"] for s in sm] == ["non calcolabile", "solo stima", "solo stima", "intervallo"] and sm[3]["unstable"])
+   302	    mx = r1["max_excluded"]
+   303	    ok("maximum excluded: pairing recomputed on the remaining epochs (dropped/added HARPs counted)",
+   304	       mx["n_harps"] == 65 - mx["harps_dropped"] + mx["harps_added"], {k: mx[k] for k in ("n_harps", "harps_dropped", "harps_added", "status")})
+   305	    cv = covariates(e, pairs)
+   306	    ok("covariates: 65 pairable vs 2152 others", cv["pairable"]["x_max"]["n"] == 65 and cv["others"]["x_max"]["n"] == 2152,
+   307	       {g: {k: round(v["median"], 2) for k, v in cv[g].items()} for g in cv})
+   308	    print(f"selftest: {sum(res)}/{len(res)}")
+   309	    return all(res)
+   310	
+   311	
+   312	if __name__ == "__main__":
+   313	    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+   314	    g = ap.add_mutually_exclusive_group(required=True)
+   315	    g.add_argument("--selftest", action="store_true")
+   316	    g.add_argument("--check", action="store_true")
+   317	    g.add_argument("--fit", action="store_true")
+   318	    ap.add_argument("--out")
+   319	    a = ap.parse_args()
+   320	    if a.selftest:
+   321	        sys.exit(0 if selftest() else 1)
+   322	    if a.check:
+   323	        iss = gate_issues()
+   324	        print("check:", "OK" if not iss else "; ".join(iss))
+   325	        sys.exit(0 if not iss else 1)
+   326	    if not a.out:
+   327	        sys.exit("--out required")
+   328	    sys.exit(0 if fit(a.out) else 1)
+
+exec
+/bin/bash -lc "rg -n '"'^(def |[A-Z_]+ ?=)|3E|E1'"' scripts/tilt_3e_prepost.py docs/BL_WORK_PLAN.md docs/HANDOFF.md; rg --files docs | rg 'TILT_3E|README_V84|PROTOCOL_P1_SBL_SERIES|PROTOCOL_P2_QUENCHING'" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+docs/HANDOFF.md:444:- Correzioni c2e7fb3 verificate: `docs/MDI_TILT_PILOT_PHASE123_CODEX_CLOSE.md`.
+docs/HANDOFF.md:452:- Revisione di b5913f6: `docs/MDI_TILT_PILOT_PHASE123_CODEX_REVIEW.md`; non ancora via alla misura L1.
+docs/HANDOFF.md:562:  - S1: 573/2000 repliche singolari, tutte dalle celle non verificabili E1N ed E7S.
+docs/HANDOFF.md:899:  e non aggiorna i conteggi congelati. E1 ed E7 sono particolarmente fragili rispetto alla verificabilità
+docs/HANDOFF.md:1314:fase convenzionale e trasferimento di E1, ordine fisso di unione degli strati, singoletti, realizzazione decima,
+docs/HANDOFF.md:1679:(`docs/REPRO_PHASE1_RESULTS.md`): i 5 CSV delle figure P1 rigenerati byte-identici da `120f852`;
+docs/HANDOFF.md:1690:riproducibilità (`docs/REPRO_PHASE1_PLAN.md`, congelato in `0f51e61`, solo dopo P2f); studio
+docs/HANDOFF.md:1808:- Congelata solo la prima verifica in `docs/REPRO_PHASE1_PLAN.md`: cinque CSV delle figure
+scripts/tilt_3e_prepost.py:3:Agreed design (Claude-Codex, 6 Dec 2026; reviews/NOTE_CODEX/3E_ESITO_CONCORDATO.txt, 3E_PROGRAMMA_*):
+scripts/tilt_3e_prepost.py:38:ROOT = Path(__file__).resolve().parents[1]
+scripts/tilt_3e_prepost.py:43:EPOCHS = ROOT / "reviews/BL_HANDOFF_CODEX_20261205/tilt_giornaliero/risultati/EPOCHS.csv"
+scripts/tilt_3e_prepost.py:44:EPOCHS_SHA = "4aae47744cfa4e1312e3ca79099ea3c8829520ea742deb2678ccdfae5606213d"
+scripts/tilt_3e_prepost.py:45:RESULT = ROOT / "reviews/BL_HANDOFF_CODEX_20261205/tilt_giornaliero/risultati/RESULT.json"
+scripts/tilt_3e_prepost.py:46:EPOCH_COLS = ["HARPNUM", "T_REC", "QUALITY", "LAT_FWT", "LON_FWT", "USFLUX", "status", "phi_mx", "lat_mean_deg", "valid_bl",
+scripts/tilt_3e_prepost.py:48:TILT_COLS = {"sintilt", "tilt_deg", "y"}
+scripts/tilt_3e_prepost.py:51:SEED_3E = 36_820_000          # zone 36_820_000-36_829_999 (SEED_REGISTRY_ADDENDUM_20261207_3E); 36_770_000 clashed with P1-activity
+scripts/tilt_3e_prepost.py:52:EXPECTED = dict(pool=2217, two_distinct=104, positive=70, usable=65, wide=19, blocks=26, families=65)
+scripts/tilt_3e_prepost.py:56:def sha(p):
+scripts/tilt_3e_prepost.py:62:def load_epochs():
+scripts/tilt_3e_prepost.py:70:def load_hourly(harps):
+scripts/tilt_3e_prepost.py:80:def tmax_from(hourly, lu=None):
+scripts/tilt_3e_prepost.py:87:def pool(E, h):
+scripts/tilt_3e_prepost.py:105:def _crossings(t, x, xs):
+scripts/tilt_3e_prepost.py:120:def pairing(e, A):
+scripts/tilt_3e_prepost.py:160:def contrasts(pairs, v):
+scripts/tilt_3e_prepost.py:167:def boot_interval(d, groups, rng, B):
+scripts/tilt_3e_prepost.py:180:def build():
+scripts/tilt_3e_prepost.py:190:def census(e, tm):
+scripts/tilt_3e_prepost.py:200:def noise_params():
+scripts/tilt_3e_prepost.py:205:def flux_noise(hourly):
+scripts/tilt_3e_prepost.py:213:SCENARIOS = {                                  # level = after-minus-before level effect (deg), the target of the estimand
+scripts/tilt_3e_prepost.py:228:def simulate(e, sel, A_true, npar, spec, rng, noise=True):
+scripts/tilt_3e_prepost.py:276:_FB = {}
+scripts/tilt_3e_prepost.py:279:def fb_profile(lon):
+scripts/tilt_3e_prepost.py:289:def replicate(e, hourly, tm_true, npar, sig_u, sig_p, scen, seed, B=B_CAL, levels=("family", "cluster")):
+scripts/tilt_3e_prepost.py:338:def struct_clean(e, tm_true, npar, scen):
+scripts/tilt_3e_prepost.py:350:def selftest():
+scripts/tilt_3e_prepost.py:393:def main():
+scripts/tilt_3e_prepost.py:423:            o = replicate(e, hourly, tm, npar, sig_u, sig_u, scen, SEED_3E + 9_000 + r)
+docs/PROTOCOL_P2_QUENCHING.md
+docs/PROTOCOL_P1_SBL_SERIES.md
+docs/PROTOCOL_TILT_3E_AMENDMENT_E1_DRAFT.md
+
+exec
+/bin/bash -lc 'nl -ba docs/PROTOCOL_TILT_3E_AMENDMENT_E1_DRAFT.md; nl -ba reviews/TILT_3E_AMENDMENT_E1_REVIEW_20261207/RISPOSTA_CODEX_1_E1.txt; nl -ba docs/SEED_REGISTRY_ADDENDUM_20261207_3E.md; nl -ba reviews/TILT_3E_AMENDMENT_E1_REVIEW_20261207/SELFTEST_fit.log' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+     1	# 3e — tilt dopo meno prima del massimo a parità di flusso: emendamento E1 (lettura del fit osservato)
+     2	
+     3	Stato: **bozza**, 7 dicembre 2026, Claude, dopo la calibrazione di produzione e le indicazioni di Codex dello stesso
+     4	giorno. Da revisionare con Codex e congelare (ricevuta con SHA del testo, del codice e degli ingressi) **prima** di
+     5	leggere un solo tilt osservato del 3e. Regole del disegno: `reviews/NOTE_CODEX/3E_ESITO_CONCORDATO.txt` e
+     6	`3E_PROGRAMMA_ACCETTAZIONE_FINALE_CODEX.txt`; codice `scripts/tilt_3e_prepost.py`, calibrazione
+     7	`scripts/tilt_3e_calibrate.py`.
+     8	
+     9	## 1. Grandezza e campione
+    10	
+    11	- Media, a peso uguale fra le HARP appaiabili, del tilt orientato **dopo meno prima** del massimo orario osservato di
+    12	  USFLUX (entro ±60°, QUALITY 0/0x80; l'epoca del massimo è «prima»), allo stesso flusso P1 entro HARP:
+    13	  x* = punto medio dell'intersezione positiva dei due intervalli osservati di log10 P1; interpolazione fra epoche
+    14	  consecutive entro 24 h che racchiudono x*; media uniforme degli attraversamenti validi di ciascuna fase; nessuna
+    15	  estrapolazione. In gradi di livello, senza divisione per decade.
+    16	- Epoche giornaliere a ±40° (`EPOCHS.csv` del giornaliero, SHA in `tilt_3e_prepost.EPOCHS_SHA`), famiglie riservate
+    17	  escluse. Identità del censimento: 2.217 HARP con almeno due epoche (17 delle 2.234 hanno un'unica epoca), 104 con
+    18	  almeno due flussi distinti per fase, 70 con intersezione positiva, **65 appaiabili** (65 famiglie, 26 blocchi), 19 con
+    19	  supporto comune ≥ 0,10 dex. Il fit non parte se l'identità non torna.
+    20	- **Il contrasto combina tempo e longitudine:** in tutte le 65 HARP l'epoca «dopo» è più a ovest (ΔLON da +19,87° a
+    21	  +66,03° con gli stessi pesi del tilt). Fase e verso del passaggio sul disco sono accoppiati nel campione.
+    22	
+    23	## 2. Procedura del fit osservato
+    24	
+    25	- Stima: la media delle 65 differenze per HARP.
+    26	- **Intervallo principale:** bootstrap per famiglia (le due fasi della stessa HARP insieme), pivot simmetrico al 95 %
+    27	  (quantile 0,95 di |C* − C|), **B = 399 come nella calibrazione** (la proposta iniziale B = 999 di `tilt_3e_prepost.B_FIT`
+    28	  non si usa: l'intervallo deve essere quello calibrato). Seme da registrare prima del congelamento.
+    29	- **Sensibilità calibrate** (stesse regole della calibrazione): bootstrap per cluster (emisfero × blocco di 10 CR);
+    30	  sottoinsieme a supporto comune ≥ 0,10 dex, per famiglia e per cluster.
+    31	- **Sensibilità non calibrate, descrittive** (regole fissate qui):
+    32	  - quasi-simmetria: HARP con |L_prima + L_dopo| ≤ 10° e ≤ 20°, dove L_fase è la longitudine LON_FWT interpolata con gli
+    33	    stessi pesi del tilt;
+    34	  - massimo escluso: si tolgono le epoche giornaliere entro 12 h dal massimo orario, poi si **ricalcolano** fase,
+    35	    appaiabilità, x* e interpolazioni con le stesse regole (le HARP appaiabili possono cambiare);
+    36	  - pesi di flusso: media pesata con w_h ∝ 10^{x*_h} (flusso P1 al punto di appaiamento), normalizzata; bootstrap per
+    37	    famiglia con gli stessi pesi (rapporto delle somme pesate);
+    38	  - 12 h: archivio stratificato `reviews/BL_HANDOFF_CODEX_20261205/fit_12h/EPOCHE_TILT.csv` (P1 e tilt orientato già
+    39	    misurati; 40 HARP appaiabili su 48 nel censimento concordato), stesse regole su x = log10 phi_mx, peso uguale per HARP
+    40	    (pesi di inclusione dello strato ignorati, dichiarato); confronto 12 h contro 24 h sulle HARP appaiabili in entrambi i
+    41	    disegni.
+    42	  - **Sottoinsiemi piccoli:** intervallo solo con almeno 3 HARP e almeno 2 gruppi di ricampionamento (come nella
+    43	    calibrazione); con 1–2 HARP si riporta la sola stima; con 0 si scrive «non calcolabile». Sotto 10 HARP la stima si
+    44	    segnala come instabile.
+    45	- Si riportano anche: numero di HARP, di famiglie e di cluster; ΔLON medio con gli stessi pesi.
+    46	- **Confronto appaiabili contro altre HARP del bacino** (concordato il 6/12, solo covariate, nessun tilt): distribuzioni
+    47	  (mediana, quartili) di log10 P1 al massimo, |latitudine| media e durata (giorni fra la prima e l'ultima epoca entro
+    48	  ±40°) per le 65 appaiabili e per le altre 2.152.
+    49	
+    50	## 3. Calibrazione (corsa del 7/12, `reviews/TILT_3E_CALIBRATION_20261207/`)
+    51	
+    52	23 scenari × 2.500 repliche, semi comuni a tutti gli scenari (36_820_000 + r), 57.500/57.500 complete, nessuna non
+    53	valida. In ogni replica si perturbano USFLUX orario e P1 giornaliero e si ricalcolano massimo, fase, appaiabilità e
+    54	interpolazioni sul bacino prima del taglio; i tilt sintetici usano fase e flusso veri. Incertezza Monte Carlo: la
+    55	semiampiezza dell'intervallo al 95 % è circa ±1 punto per proporzioni vicine al 6 % (intervalli di Wilson riportati
+    56	fra parentesi); per gli scarti si riporta l'errore standard Monte Carlo.
+    57	
+    58	| Intervallo per famiglia | Esito |
+    59	|---|---|
+    60	| Copertura del bersaglio strutturale (nullo semplice N0) | 93,8 % [92,7; 94,6] |
+    61	| Esclusione dello zero sotto il nullo semplice N0 | 6,2 % [5,4; 7,3], circa metà per verso |
+    62	| Esclusione dello zero sotto gli altri nulli senza geometria (code t4, shock di blocco, ρ 0,8, eterogeneità, pendenze per fase, trend non lineare, rumore di flusso doppio) | 5,4–7,3 % |
+    63	| Distorsione geometrica più forte simulata (TO±, e TO+ con flusso apparente FB) | contrasto strutturale ±0,82–0,83°; esclusioni dello zero fino all'8,0 % |
+    64	| Altre distorsioni (TS±, FB, pendenza comune) | ≤ 0,02° |
+    65	| Scarto della stima dal bersaglio strutturale perturbato (N0) | +0,013°, errore standard Monte Carlo 0,049° |
+    66	| Attenuazione da rumore su flusso e fase | bersaglio perturbato ≈ 0,957 × livello vero (6° → 5,74°) |
+    67	| Potenza nel verso atteso | 14 % a 2°, 38 % a 4°, 68 % a 6°, 89 % a 8°, 97,5 % a 10°, 99,96 % a 14° (2.499/2.500) (−4°: 37 %, −6°: 67 %) |
+    68	| Deviazione standard della stima | 2,46° |
+    69	
+    70	Cluster: copertura 91,6–93,7 %, esclusioni sotto i nulli senza geometria 6,2–8,4 %, con la geometria TO fino al 9,1 %. Supporto comune ≥ 0,10 dex: copertura 91,7–93,2 %,
+    71	potenza 30 % a 6°, 64 % a 10°.
+    72	
+    73	## 4. Lettura, fissata prima del fit
+    74	
+    75	1. **Misura principale:** il contrasto osservato in gradi con il suo intervallo per famiglia, come **risultato
+    76	   descrittivo con la calibrazione esplicita**: si scrive che l'intervallo ha copertura misurata del 93,8 % e che sotto il
+    77	   nullo semplice esclude lo zero nel 6,2 % delle repliche (non il 5 % nominale).
+    78	2. **Geometria accanto al fit, non sottratta:** le distorsioni simulate più forti producono circa 0,8° di contrasto e
+    79	   portano le esclusioni dello zero fino all'8,0 %. Vale per gli scenari simulati: un contrasto osservato più grande non
+    80	   basta da solo ad attribuire la differenza alla fase, perché il campione accoppia fase e longitudine e la geometria
+    81	   reale può differire da quella simulata.
+    82	3. **Sensibilità senza soglie rigide:** potenza 38 % a 4°, 68 % a 6°, 89 % a 8°. Un intervallo che contiene lo zero non
+    83	   esclude effetti di qualche grado; non si fissa una soglia di «effetto escluso».
+    84	4. Le sensibilità del §2 si riportano tutte, senza sceglierne una a posteriori; un esito diverso fra principale e
+    85	   sensibilità si descrive, non si risolve.
+    86	5. Nessun confronto diretto con +17,20° del giornaliero: quello è un contrasto di pendenza per decade su 104 HARP, non un
+    87	   livello a parità di flusso.
+    88	
+    89	## 5. Non cecità (dichiarata)
+    90	
+    91	Sono noti, prima del fit: i risultati del giornaliero tilt–flusso (contrasto entro meno fra +3,81° a ±40°; confronto
+    92	prima/dopo di pendenza sulle stesse 104 HARP +17,20° [−19,47; +53,87]); le proiezioni di potenza sul pilota (SE 4,83–6,03°
+    93	giornaliero); la calibrazione del §3; il censimento delle 65 HARP con ΔLON (solo metadati, flussi e longitudini).
+    94	L'archivio a 12 h è **già stato usato** con i suoi tilt per il fit delle pendenze del 5/12 (`fit_12h/RISULTATO_FIT.json`):
+    95	la sensibilità a 12 h non è cieca. Nessun
+    96	tilt osservato del 3e è stato letto: il codice legge le epoche con una lista di colonne senza `sintilt` e `tilt_deg`. La
+    97	ricevuta del giornaliero ha `freeze_commit` vuoto (dichiarato nel programma del 6/12).
+    98	
+    99	## 6. Da fare prima del congelamento
+   100	
+   101	Codice `--fit` in `tilt_3e_prepost.py` (finora assente di proposito), con selftest su tilt sintetici; prima di caricare
+   102	le colonne di tilt il codice verifica la ricevuta di E1, gli SHA di tutti gli ingressi (epoche, CSV orari, catalogo,
+   103	archivio 12 h, ancore) e l'identità del censimento; seme del bootstrap osservato registrato; revisione di Codex; via di
+   104	Gianluca.
+     1	1. **Sì sui tre punti centrali.** Nel nullo semplice la copertura è 93,76% e l’esclusione dello zero 6,24%. La geometria simulata vale circa 0,8°, con esclusioni fino all’8,04%, e va riportata accanto al fit. La potenza nel verso atteso è 38,28%, 67,96% e 88,72% a 4°, 6° e 8°: corretta la lettura descrittiva senza soglia rigida. [SUMMARY.csv:2](/home/gianluca/BL_v8_3_stable/reviews/TILT_3E_CALIBRATION_20261207/SUMMARY.csv:2) · [SUMMARY.csv:38](/home/gianluca/BL_v8_3_stable/reviews/TILT_3E_CALIBRATION_20261207/SUMMARY.csv:38) · [SUMMARY.csv:66](/home/gianluca/BL_v8_3_stable/reviews/TILT_3E_CALIBRATION_20261207/SUMMARY.csv:66)
+     2	2. **Precisazioni ai numeri.** A riga 37 specificare che ±1 punto è circa la semilarghezza dell’IC Monte Carlo al 95% vicino al 6%. A riga 47 etichettare ±0,049° come errore standard Monte Carlo del bias in N0. A riga 49 scrivere 99,96% a 14° (2.499/2.500). [E1:37](/home/gianluca/BL_v8_3_stable/docs/PROTOCOL_TILT_3E_AMENDMENT_E1_DRAFT.md:37) · [SUMMARY.csv:82](/home/gianluca/BL_v8_3_stable/reviews/TILT_3E_CALIBRATION_20261207/SUMMARY.csv:82)
+     3	3. **12 h fattibile sul campione stratificato archiviato.** `EPOCHE_TILT.csv` contiene P1 e tilt orientato. Il censimento concordato dava 40 HARP appaiabili su 48. Per valutare la cadenza, confrontare 12 e 24 h sulle stesse HARP appaiabili in entrambi i disegni. Dichiarare nel §5 che l’archivio era già stato usato per il fit delle pendenze. [fit.py:48](/home/gianluca/BL_v8_3_stable/reviews/BL_HANDOFF_CODEX_20261205/fit_12h/fit.py:48) · [3E_ESITO_CONCORDATO.txt:4](/home/gianluca/BL_v8_3_stable/reviews/NOTE_CODEX/3E_ESITO_CONCORDATO.txt:4)
+     4	4. **Prima di scrivere `--fit`.** Fissare la formula dei pesi di flusso, il ricalcolo dell’appaiamento dopo l’esclusione del massimo e la regola per sottoinsiemi troppo piccoli. Ripristinare il confronto concordato tra appaiabili e altre HARP per flusso, latitudine e durata. [E1:28](/home/gianluca/BL_v8_3_stable/docs/PROTOCOL_TILT_3E_AMENDMENT_E1_DRAFT.md:28) · [3E_ESITO_CONCORDATO.txt:5](/home/gianluca/BL_v8_3_stable/reviews/NOTE_CODEX/3E_ESITO_CONCORDATO.txt:5)
+     5	5. **Prima del congelamento.** Allineare il bootstrap al `B=399` calibrato oppure dichiarare esplicitamente lo scarto con `B=999`. Registrare il seme e verificare ricevuta, SHA di tutti gli ingressi e identità del censimento prima di caricare le colonne di tilt. Revisione svolta in sola lettura, senza leggere quei valori. [MANIFEST.json:29](/home/gianluca/BL_v8_3_stable/reviews/TILT_3E_CALIBRATION_20261207/MANIFEST.json:29) · [E1:79](/home/gianluca/BL_v8_3_stable/docs/PROTOCOL_TILT_3E_AMENDMENT_E1_DRAFT.md:79)
+     6	tokens used
+     7	74,870
+     8	1. **Sì sui tre punti centrali.** Nel nullo semplice la copertura è 93,76% e l’esclusione dello zero 6,24%. La geometria simulata vale circa 0,8°, con esclusioni fino all’8,04%, e va riportata accanto al fit. La potenza nel verso atteso è 38,28%, 67,96% e 88,72% a 4°, 6° e 8°: corretta la lettura descrittiva senza soglia rigida. [SUMMARY.csv:2](/home/gianluca/BL_v8_3_stable/reviews/TILT_3E_CALIBRATION_20261207/SUMMARY.csv:2) · [SUMMARY.csv:38](/home/gianluca/BL_v8_3_stable/reviews/TILT_3E_CALIBRATION_20261207/SUMMARY.csv:38) · [SUMMARY.csv:66](/home/gianluca/BL_v8_3_stable/reviews/TILT_3E_CALIBRATION_20261207/SUMMARY.csv:66)
+     9	2. **Precisazioni ai numeri.** A riga 37 specificare che ±1 punto è circa la semilarghezza dell’IC Monte Carlo al 95% vicino al 6%. A riga 47 etichettare ±0,049° come errore standard Monte Carlo del bias in N0. A riga 49 scrivere 99,96% a 14° (2.499/2.500). [E1:37](/home/gianluca/BL_v8_3_stable/docs/PROTOCOL_TILT_3E_AMENDMENT_E1_DRAFT.md:37) · [SUMMARY.csv:82](/home/gianluca/BL_v8_3_stable/reviews/TILT_3E_CALIBRATION_20261207/SUMMARY.csv:82)
+    10	3. **12 h fattibile sul campione stratificato archiviato.** `EPOCHE_TILT.csv` contiene P1 e tilt orientato. Il censimento concordato dava 40 HARP appaiabili su 48. Per valutare la cadenza, confrontare 12 e 24 h sulle stesse HARP appaiabili in entrambi i disegni. Dichiarare nel §5 che l’archivio era già stato usato per il fit delle pendenze. [fit.py:48](/home/gianluca/BL_v8_3_stable/reviews/BL_HANDOFF_CODEX_20261205/fit_12h/fit.py:48) · [3E_ESITO_CONCORDATO.txt:4](/home/gianluca/BL_v8_3_stable/reviews/NOTE_CODEX/3E_ESITO_CONCORDATO.txt:4)
+    11	4. **Prima di scrivere `--fit`.** Fissare la formula dei pesi di flusso, il ricalcolo dell’appaiamento dopo l’esclusione del massimo e la regola per sottoinsiemi troppo piccoli. Ripristinare il confronto concordato tra appaiabili e altre HARP per flusso, latitudine e durata. [E1:28](/home/gianluca/BL_v8_3_stable/docs/PROTOCOL_TILT_3E_AMENDMENT_E1_DRAFT.md:28) · [3E_ESITO_CONCORDATO.txt:5](/home/gianluca/BL_v8_3_stable/reviews/NOTE_CODEX/3E_ESITO_CONCORDATO.txt:5)
+    12	5. **Prima del congelamento.** Allineare il bootstrap al `B=399` calibrato oppure dichiarare esplicitamente lo scarto con `B=999`. Registrare il seme e verificare ricevuta, SHA di tutti gli ingressi e identità del censimento prima di caricare le colonne di tilt. Revisione svolta in sola lettura, senza leggere quei valori. [MANIFEST.json:29](/home/gianluca/BL_v8_3_stable/reviews/TILT_3E_CALIBRATION_20261207/MANIFEST.json:29) · [E1:79](/home/gianluca/BL_v8_3_stable/docs/PROTOCOL_TILT_3E_AMENDMENT_E1_DRAFT.md:79)
+     1	# Registro dei semi — aggiunta del 7 dicembre 2026, tilt 3e
+     2	
+     3	File separato da `docs/SEED_REGISTRY_ADDENDUM_20261207.md`, la cui impronta è registrata nel fit Joy osservato.
+     4	`docs/SEED_REGISTRY.md` resta identico alla versione fissata dalla ricevuta Joy 24–25. Le righe vanno riportate nel
+     5	registro principale quando la validazione Joy sarà chiusa.
+     6	
+     7	| Zona | Uso | Regola | Stato |
+     8	|---|---|---|---|
+     9	| 36_820_000–36_822_499 | Tilt 3e, calibrazione di produzione (`scripts/tilt_3e_calibrate.py`, che importa `scripts/tilt_3e_prepost.py`) | default_rng(36_820_000 + replica), repliche 0–2.499, **gli stessi semi in tutti i 23 scenari** (numeri casuali comuni, come nel 3a); confronti appaiati per replica, allineamento delle singole estrazioni solo parziale | registrata il 7 dicembre, prima della corsa |
+    10	| 36_829_000–36_829_009 | Tilt 3e, prova breve `tilt_3e_prepost.py --dryrun` (da ora in poi) | default_rng(36_829_000 + r) | registrata il 7 dicembre |
+    11	| 36_829_500–36_829_539 | Tilt 3e, selftest del lanciatore (3 scenari × 40 repliche, interruzione reale e ripresa) | default_rng(36_829_500 + r) | registrata il 7 dicembre |
+    12	| 36_829_900 | Tilt 3e, bootstrap del fit osservato (`scripts/tilt_3e_fit.py`, emendamento E1): una sola sequenza default_rng(36_829_900) per tutti gli intervalli, nell'ordine fisso del codice; selftest con default_rng(1) e risposte sintetiche default_rng(7) | registrato il 7 dicembre, prima del congelamento di E1 |
+    13	| 36_779_000–36_779_009 (già usati) | Tilt 3e, prove brevi `--dryrun` del 6 e 7 dicembre, prima dello spostamento | default_rng(36_779_000 + r) | usati; dentro la zona proposta da P1–attività |
+    14	| 36_779_500–36_779_539 (già usati) | Tilt 3e, selftest del lanciatore del 7 dicembre, prima dello spostamento | default_rng(36_779_500 + r) | usati; dentro la zona proposta da P1–attività |
+    15	
+    16	**Sovrapposizione segnalata da Codex il 7/12.** La bozza P1–attività (`scripts/p1_activity.py`,
+    17	`docs/PROTOCOL_P1_ACTIVITY_DRAFT.md`) propone la zona 36_770_000–36_799_999, non ancora registrata e non ancora usata.
+    18	Il 3e si sposta quindi a 36_820_000–36_829_999. Dentro la zona di P1 cadono valori già usati: le prove 3e
+    19	36_779_000–36_779_009 e 36_779_500–36_779_539 e i semi del fit Joy osservato 36_799_900–36_799_901. P1 li deve escludere,
+    20	oppure prendere un'altra zona, prima del suo congelamento. Nessun risultato cambia: le prove 3e erano sintetiche e P1 non
+    21	ha ancora usato semi.
+    22	
+    23	Tutte le zone di produzione sono fuori dalla zona Joy (36_700_000–36_749_999), da quella di D1 (36_750_000–36_759_999),
+    24	dal 3a (36_800_000–36_800_999) e dalla bozza tilt–flusso–LON (36_810_000–36_810_999). Il collaudo di Codex del 3e ha
+    25	usato 2026120701 + 100·i + r, fuori da tutte le zone.
+     1	[OK] seed 36_829_900 inside the registered 3e zone and outside production/selftest/dry-run values 
+     2	[OK] gate refuses without the E1 receipt ['E1 not frozen (text or receipt missing)']
+     3	[OK] census identity (2217 / 104 / 70 / 65 / 19, 65 families, 26 blocks) {'pool': 2217, 'two_distinct': 104, 'positive': 70, 'usable': 65, 'wide': 19, 'blocks': 26, 'families': 65}
+     4	[OK] 12 h archive read without its tilt column; pool rules applied 538 rows, 48 HARPs
+     5	[OK] noise-free level 6 deg after the maximum (Joy term cancels at equal x): main estimate = 6 with a zero-width interval; flux weights and quasi-symmetric subsets also 6 {'main_family': ('intervallo', 65), 'quasi_symmetric_10': ('intervallo', 24), 'quasi_symmetric_20': ('intervallo', 47), 'max_excluded': ('intervallo', 23)}
+     6	[OK] 12 h noise-free level: estimate 6 on all and on the common HARPs; 12 h minus 24 h = 0 {'h12_all': ('intervallo', 40), 'h12_common': ('intervallo', 17), 'h12_minus_h24_common': ('intervallo', 17)}
+     7	[OK] noisy synthetic: main estimate = mean of the 65 per-HARP contrasts; equal flux weights reproduce it; same seed -> identical result 2.98 [-1.15; 7.12]
+     8	[OK] ΔLON with the tilt weights: positive in all 65 HARPs (+19.87 to +66.03 deg) 19.87 .. 66.03, mean 35.28
+     9	[OK] small subsets: 0 -> not computable; 2 HARPs -> estimate only; 1 group -> estimate only; 5 HARPs 2 groups -> interval, unstable 
+    10	[OK] maximum excluded: pairing recomputed on the remaining epochs (dropped/added HARPs counted) {'n_harps': 23, 'harps_dropped': 42, 'harps_added': 0, 'status': 'intervallo'}
+    11	[OK] covariates: 65 pairable vs 2152 others {'pairable': {'x_max': 21.65, 'lat': 18.94, 'duration_days': 5.0}, 'others': {'x_max': 22.02, 'lat': 16.05, 'duration_days': 5.0}}
+    12	selftest: 11/11
+
+exec
+/bin/bash -lc "nl -ba scripts/tilt_3e_fit.py | sed -n '1,105p'; nl -ba scripts/tilt_3e_prepost.py | sed -n '32,205p'; rg -n 'def (metadata_sha|holdout_families|harp_table|hourly)|"'^[A-Z_]+ ='"' scripts/tilt_within_harp.py" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+     1	"""3e observed fit: tilt after minus before the observed USFLUX maximum at equal P1 flux within the same HARP, read by
+     2	amendment E1 (docs/PROTOCOL_TILT_3E_AMENDMENT_E1.md, frozen by docs/PROTOCOL_TILT_3E_AMENDMENT_E1_FREEZE.json).
+     3	
+     4	tilt_3e_prepost.py is imported UNCHANGED (pool, maximum, pairing, interpolation weights, bootstrap). No observed tilt is
+     5	read before the gates pass (--fit):
+     6	- the E1 receipt holds: sha256 of the E1 text, code_sha256 {path: sha} (this script, tilt_3e_prepost, tilt_within_harp,
+     7	  bq_design), inputs_sha256 (daily EPOCHS.csv, 12 h archive EPOCHE_TILT.csv, P1 catalogue), hourly_metadata_sha256
+     8	  (tilt_within_harp.metadata_sha), seed, freeze_commit (an ancestor of HEAD holding the E1 text with the same SHA),
+     9	  not_blind (non-empty text); the tracked tree is clean;
+    10	- the census identity of E1 §1 holds (2217 / 104 / 70 / 65 / 19, 65 families, 26 blocks).
+    11	Then: the daily tilt gamma = sign(lat) * degrees(arcsin(clip(sintilt))) (tilt_within_harp convention) is read by key
+    12	(HARPNUM, T_REC) for the pool rows, and the 12 h archive tilt column y for its rows.
+    13	
+    14	Analyses (E1 §2), one rng default_rng(SEED_FIT) consumed in this fixed order: main family interval (B = 399), cluster,
+    15	wide family, wide cluster (calibrated); quasi-symmetry <= 10 deg and <= 20 deg, maximum excluded (epochs within 12 h of
+    16	the hourly maximum removed, pairing recomputed), flux weights w ~ 10^x* (descriptive); 12 h (all pairable, and 12 h vs
+    17	24 h on the HARPs pairable in both); covariates of pairable vs other HARPs (no tilt). Intervals only with >= 3 HARPs and
+    18	>= 2 groups; 1-2 HARPs -> estimate only; 0 -> not computable; < 10 HARPs flagged unstable.
+    19	
+    20	    OMP_NUM_THREADS=1 .venv/bin/python scripts/tilt_3e_fit.py --selftest     # synthetic tilts only
+    21	    OMP_NUM_THREADS=1 .venv/bin/python scripts/tilt_3e_fit.py --check        # gates only, reads no tilt
+    22	    OMP_NUM_THREADS=1 .venv/bin/python scripts/tilt_3e_fit.py --fit --out reviews/TILT_3E_OBSERVED_<date>
+    23	"""
+    24	from __future__ import annotations
+    25	
+    26	import argparse
+    27	import hashlib
+    28	import json
+    29	import subprocess
+    30	import sys
+    31	import time
+    32	from pathlib import Path
+    33	
+    34	import numpy as np
+    35	import pandas as pd
+    36	
+    37	ROOT = Path(__file__).resolve().parents[1]
+    38	sys.path.insert(0, str(ROOT / "scripts"))
+    39	sys.path.insert(0, str(ROOT / "python"))
+    40	import tilt_3e_prepost as T  # noqa: E402  (imported unchanged)
+    41	import tilt_within_harp as TW  # noqa: E402
+    42	
+    43	THIS = "scripts/tilt_3e_fit.py"
+    44	E1 = ROOT / "docs/PROTOCOL_TILT_3E_AMENDMENT_E1.md"
+    45	E1_FREEZE = ROOT / "docs/PROTOCOL_TILT_3E_AMENDMENT_E1_FREEZE.json"
+    46	ARCH12 = ROOT / "reviews/BL_HANDOFF_CODEX_20261205/fit_12h/EPOCHE_TILT.csv"
+    47	CATALOG = ROOT / "results/P1/P1_SBL_CATALOG_BY_HARP.csv"
+    48	CODE = (THIS, "scripts/tilt_3e_prepost.py", "scripts/tilt_within_harp.py", "python/sharpbl/bq_design.py")
+    49	INPUTS = {"EPOCHS": T.EPOCHS, "ARCH12": ARCH12, "CATALOG": CATALOG}
+    50	SEED_FIT = 36_829_900                                      # SEED_REGISTRY_ADDENDUM_20261207_3E
+    51	B = T.B_CAL                                                # 399, as calibrated (E1 §2)
+    52	MAX_EXCL_H = 12.0
+    53	ARCH12_COLS = ["HARPNUM", "T_REC", "LON_FWT", "phase", "phi_mx", "lat_mean_deg", "status", "valid_p1", "cluster"]
+    54	
+    55	
+    56	def sha(p):
+    57	    return hashlib.sha256(Path(p).read_bytes()).hexdigest()
+    58	
+    59	
+    60	def git(*a):
+    61	    return subprocess.run(["git", *a], cwd=ROOT, capture_output=True, text=True)
+    62	
+    63	
+    64	# ---------------------------------------------------------------- gates (no tilt)
+    65	
+    66	def gate_issues(receipt=E1_FREEZE, text=E1, check_git=True):
+    67	    if not Path(receipt).exists() or not Path(text).exists():
+    68	        return ["E1 not frozen (text or receipt missing)"]
+    69	    fz = json.loads(Path(receipt).read_text())
+    70	    need = ("sha256", "code_sha256", "inputs_sha256", "hourly_metadata_sha256", "seed", "freeze_commit", "not_blind")
+    71	    iss = [f"receipt field missing: {k}" for k in need if k not in fz]
+    72	    if iss:
+    73	        return iss
+    74	    if fz["sha256"] != sha(text):
+    75	        iss.append("E1 text differs from its receipt")
+    76	    if set(fz["code_sha256"]) != set(CODE) or any(sha(ROOT / c) != h for c, h in fz["code_sha256"].items()):
+    77	        iss.append("code differs from the receipt")
+    78	    if set(fz["inputs_sha256"]) != set(INPUTS) or any(sha(INPUTS[k]) != h for k, h in fz["inputs_sha256"].items()):
+    79	        iss.append("inputs differ from the receipt")
+    80	    if fz["inputs_sha256"].get("EPOCHS") != T.EPOCHS_SHA:
+    81	        iss.append("daily EPOCHS SHA differs from tilt_3e_prepost.EPOCHS_SHA")
+    82	    if fz["hourly_metadata_sha256"] != TW.metadata_sha():
+    83	        iss.append("hourly metadata differ from the receipt")
+    84	    if fz["seed"] != SEED_FIT:
+    85	        iss.append("seed differs from the receipt")
+    86	    if not (isinstance(fz["not_blind"], str) and fz["not_blind"].strip()):
+    87	        iss.append("non-blindness declaration missing")
+    88	    if check_git:
+    89	        fc = str(fz["freeze_commit"])
+    90	        anc = git("merge-base", "--is-ancestor", fc, "HEAD").returncode == 0
+    91	        blob = subprocess.run(["git", "show", f"{fc}:{Path(text).relative_to(ROOT)}"], cwd=ROOT, capture_output=True)
+    92	        if not (anc and blob.returncode == 0 and hashlib.sha256(blob.stdout).hexdigest() == fz["sha256"]):
+    93	            iss.append("freeze commit missing, not an ancestor of HEAD, or without this E1 text")
+    94	        if git("status", "--porcelain", "--untracked-files=no").stdout.strip():
+    95	            iss.append("tracked tree not clean")
+    96	    return iss
+    97	
+    98	
+    99	def design():
+   100	    """Pool, hourly maximum, census (identity checked), phase and pairing of the main daily design (no tilt)."""
+   101	    e, hourly, tm = T.build()
+   102	    c, pairs, A = T.census(e, tm)
+   103	    if any(c[k] != v for k, v in T.EXPECTED.items()):
+   104	        raise SystemExit(f"census identity failed: {c}")
+   105	    return e, hourly, tm, c, pairs, A
+    32	import time
+    33	from pathlib import Path
+    34	
+    35	import numpy as np
+    36	import pandas as pd
+    37	
+    38	ROOT = Path(__file__).resolve().parents[1]
+    39	sys.path.insert(0, str(ROOT / "scripts"))
+    40	sys.path.insert(0, str(ROOT / "python"))
+    41	import tilt_within_harp as TW  # noqa: E402  (frozen daily code, imported unchanged: HARP table, held-out families, times)
+    42	
+    43	EPOCHS = ROOT / "reviews/BL_HANDOFF_CODEX_20261205/tilt_giornaliero/risultati/EPOCHS.csv"
+    44	EPOCHS_SHA = "4aae47744cfa4e1312e3ca79099ea3c8829520ea742deb2678ccdfae5606213d"
+    45	RESULT = ROOT / "reviews/BL_HANDOFF_CODEX_20261205/tilt_giornaliero/risultati/RESULT.json"
+    46	EPOCH_COLS = ["HARPNUM", "T_REC", "QUALITY", "LAT_FWT", "LON_FWT", "USFLUX", "status", "phi_mx", "lat_mean_deg", "valid_bl",
+    47	              "npos", "nneg"]                                   # no sintilt, no tilt_deg
+    48	TILT_COLS = {"sintilt", "tilt_deg", "y"}
+    49	WIN, MAXWIN, GAP_H, WIDE_DEX = 40.0, 60.0, 24.0, 0.10
+    50	B_CAL, B_FIT = 399, 999
+    51	SEED_3E = 36_820_000          # zone 36_820_000-36_829_999 (SEED_REGISTRY_ADDENDUM_20261207_3E); 36_770_000 clashed with P1-activity
+    52	EXPECTED = dict(pool=2217, two_distinct=104, positive=70, usable=65, wide=19, blocks=26, families=65)
+    53	ANCHORS_3A = ROOT / "results/TILT_DISK_ARTEFACT_SYNTH/ANCORE.json"   # holdout-family P1 profile f(|LON|) of the 3a
+    54	
+    55	
+    56	def sha(p):
+    57	    return hashlib.sha256(Path(p).read_bytes()).hexdigest()
+    58	
+    59	
+    60	# ---------------------------------------------------------------- data (no tilt)
+    61	
+    62	def load_epochs():
+    63	    if sha(EPOCHS) != EPOCHS_SHA:
+    64	        raise ValueError("EPOCHS.csv differs from the daily run receipt")
+    65	    E = pd.read_csv(EPOCHS, usecols=EPOCH_COLS)
+    66	    assert not TILT_COLS & set(E.columns)
+    67	    return E
+    68	
+    69	
+    70	def load_hourly(harps):
+    71	    m = pd.concat([pd.read_csv(f, usecols=["HARPNUM", "T_REC", "QUALITY", "LON_FWT", "USFLUX"])
+    72	                   for f in sorted(glob.glob(str(ROOT / "data/sharp/metadata/sharp_meta_*.csv")))], ignore_index=True)
+    73	    m = m[m.HARPNUM.isin(harps) & m.QUALITY.isin([0, 0x80]) & (m.LON_FWT.abs() <= MAXWIN) & (m.USFLUX > 0)]
+    74	    m = m.drop_duplicates(["HARPNUM", "T_REC"]).sort_values(["HARPNUM", "T_REC"]).reset_index(drop=True)
+    75	    m["t"] = TW.t_days(m.T_REC.to_numpy())
+    76	    m["lu"] = np.log10(m.USFLUX.to_numpy(float))
+    77	    return m[["HARPNUM", "t", "lu"]]
+    78	
+    79	
+    80	def tmax_from(hourly, lu=None):
+    81	    """Time (days) of the maximum hourly USFLUX per HARP; first one if tied (as the frozen flux_max_time)."""
+    82	    v = hourly.lu.to_numpy() if lu is None else lu
+    83	    df = pd.DataFrame(dict(HARPNUM=hourly.HARPNUM.to_numpy(), t=hourly.t.to_numpy(), v=v))
+    84	    return df.loc[df.groupby("HARPNUM", sort=True).v.idxmax()].set_index("HARPNUM").t
+    85	
+    86	
+    87	def pool(E, h):
+    88	    """Pre-cut pool: daily main sample rules (P2 per epoch, |LON| <= 40, HARP in S, >= 2 epochs), held-out families
+    89	    excluded, as the frozen TW.sample but without the tilt."""
+    90	    hold = TW.holdout_families(h)
+    91	    e = E[(E.status == "ok") & (E.valid_bl == 1) & (E.npos >= 20) & (E.nneg >= 20) & (E.LON_FWT.abs() <= WIN)
+    92	          & E.HARPNUM.isin(h.index)].copy()
+    93	    e = e[~h.loc[e.HARPNUM, "family_id"].isin(hold).to_numpy()]
+    94	    e = e[e.groupby("HARPNUM").HARPNUM.transform("size") >= 2].copy()
+    95	    e["t"] = TW.t_days(e.T_REC.to_numpy())
+    96	    e["x"] = np.log10(e.phi_mx.to_numpy(float))
+    97	    e["s"] = np.sin(np.radians(e.groupby("HARPNUM").lat_mean_deg.transform(lambda v: v.abs().mean())))
+    98	    for c in ("family_id", "cluster"):
+    99	        e[c] = h.loc[e.HARPNUM, c].to_numpy()
+   100	    return e.sort_values(["HARPNUM", "t"]).reset_index(drop=True)
+   101	
+   102	
+   103	# ---------------------------------------------------------------- pairing and interpolation
+   104	
+   105	def _crossings(t, x, xs):
+   106	    """Interpolation weights at x* within one phase (epochs sorted by time): list of (i, j, w) meaning value =
+   107	    (1 - w) v_i + w v_j; an epoch equal to x* is one entry (i, i, 0) counted once; brackets need a gap <= 24 h."""
+   108	    out, exact = [], set()
+   109	    for i in range(len(x)):
+   110	        if x[i] == xs:
+   111	            exact.add(i)
+   112	            out.append((i, i, 0.0))
+   113	    for i in range(len(x) - 1):
+   114	        j = i + 1
+   115	        if (x[i] - xs) * (x[j] - xs) < 0 and (t[j] - t[i]) * 24.0 <= GAP_H + 1e-6:
+   116	            out.append((i, j, (xs - x[i]) / (x[j] - x[i])))
+   117	    return out
+   118	
+   119	
+   120	def pairing(e, A):
+   121	    """Per HARP of e (sorted by HARPNUM, t) with phase A (1 after, 0 at/before): census flags and the interpolation
+   122	    weights of each usable HARP as {HARP: (x*, width, before [(row, weight)], after [(row, weight)])}."""
+   123	    cnt = dict(two_distinct=0, positive=0, usable=0, wide=0)
+   124	    pairs = {}
+   125	    hp, t, x = e.HARPNUM.to_numpy(), e.t.to_numpy(), e.x.to_numpy()
+   126	    bounds = np.flatnonzero(np.r_[True, hp[1:] != hp[:-1], True])
+   127	    for a, b in zip(bounds[:-1], bounds[1:]):
+   128	        idx = np.arange(a, b)
+   129	        ph = A[idx]
+   130	        if not np.isfinite(ph).all():
+   131	            continue
+   132	        ib, ia = idx[ph == 0], idx[ph == 1]
+   133	        if len(np.unique(x[ib])) < 2 or len(np.unique(x[ia])) < 2:
+   134	            continue
+   135	        cnt["two_distinct"] += 1
+   136	        lo, hi = max(x[ib].min(), x[ia].min()), min(x[ib].max(), x[ia].max())
+   137	        if not hi > lo:
+   138	            continue
+   139	        cnt["positive"] += 1
+   140	        xs = 0.5 * (lo + hi)
+   141	        side = []
+   142	        for ii in (ib, ia):
+   143	            cr = _crossings(t[ii], x[ii], xs)
+   144	            if not cr:
+   145	                break
+   146	            wts = {}
+   147	            for i, j, w in cr:                                   # uniform mean of the valid crossings
+   148	                wts[ii[i]] = wts.get(ii[i], 0.0) + (1.0 - w) / len(cr)
+   149	                if j != i:
+   150	                    wts[ii[j]] = wts.get(ii[j], 0.0) + w / len(cr)
+   151	            side.append(sorted(wts.items()))
+   152	        if len(side) < 2:
+   153	            continue
+   154	        cnt["usable"] += 1
+   155	        cnt["wide"] += int(hi - lo >= WIDE_DEX)
+   156	        pairs[int(hp[a])] = (xs, hi - lo, side[0], side[1])
+   157	    return cnt, pairs
+   158	
+   159	
+   160	def contrasts(pairs, v):
+   161	    """Per-HARP after minus before of the column values v at x* (same interpolation weights)."""
+   162	    keys = sorted(pairs)
+   163	    d = np.array([sum(w * v[r] for r, w in pairs[k][3]) - sum(w * v[r] for r, w in pairs[k][2]) for k in keys])
+   164	    return keys, d
+   165	
+   166	
+   167	def boot_interval(d, groups, rng, B):
+   168	    """Cluster bootstrap of the equal-weight mean: symmetric pivot 95 % (q95 of |C* - C|) and percentile 2.5-97.5 %."""
+   169	    c = float(d.mean())
+   170	    ug, gi = np.unique(groups, return_inverse=True)
+   171	    sums, ns = np.bincount(gi, d), np.bincount(gi)
+   172	    draws = rng.integers(0, len(ug), size=(B, len(ug)))
+   173	    cs = sums[draws].sum(1) / ns[draws].sum(1)
+   174	    q = float(np.quantile(np.abs(cs - c), 0.95))
+   175	    return dict(est=c, lo=c - q, hi=c + q, plo=float(np.quantile(cs, 0.025)), phi=float(np.quantile(cs, 0.975)), se=float(cs.std(ddof=1)))
+   176	
+   177	
+   178	# ---------------------------------------------------------------- census (identity, no perturbation)
+   179	
+   180	def build():
+   181	    E = load_epochs()
+   182	    h = TW.harp_table()
+   183	    e = pool(E, h)
+   184	    hourly = load_hourly(set(e.HARPNUM))
+   185	    tm = tmax_from(hourly)
+   186	    e = e[e.HARPNUM.isin(tm.index)].reset_index(drop=True)     # maximum defined
+   187	    return e, hourly, tm
+   188	
+   189	
+   190	def census(e, tm):
+   191	    A = np.where(e.t.to_numpy() > tm.reindex(e.HARPNUM).to_numpy(), 1.0, 0.0)
+   192	    cnt, pairs = pairing(e, A)
+   193	    blocks = e[e.HARPNUM.isin(pairs)].groupby("HARPNUM").cluster.first().nunique()
+   194	    fams = e[e.HARPNUM.isin(pairs)].groupby("HARPNUM").family_id.first().nunique()
+   195	    return dict(pool=int(e.HARPNUM.nunique()), **cnt, blocks=int(blocks), families=int(fams)), pairs, A
+   196	
+   197	
+   198	# ---------------------------------------------------------------- generators
+   199	
+   200	def noise_params():
+   201	    n = json.loads(RESULT.read_text())["noise"]
+   202	    return dict(sigma_w=float(n["sigma_w"]), rho=float(n["rho"]), sigma_h=float(n["sigma_h"]))
+   203	
+   204	
+   205	def flux_noise(hourly):
+39:ROOT = Path(__file__).resolve().parents[1]
+43:DIR = ROOT / "reviews/TILT_WITHIN_HARP_DAILY_20261204"
+44:SEL = DIR / "DAILY_SELECTION.csv"
+45:FILES_MANIFEST = DIR / "FILES_MANIFEST.csv"
+46:FITS_D = ROOT / "data/sharp/fits_daily"
+47:PROTOCOL = ROOT / "docs/PROTOCOL_TILT_WITHIN_HARP.md"
+48:FREEZE = ROOT / "docs/PROTOCOL_TILT_WITHIN_HARP_FREEZE.json"
+49:OUTD = ROOT / "results/TILT_WITHIN_HARP"
+50:EPOCHS = OUTD / "EPOCHS.csv"
+51:DEPS = ("python/sharpbl/measure.py", "python/sharpbl/geometry.py", "python/sharpbl/cycle.py", "python/sharpbl/cycle_boundary.py",
+55:BLOCK = 10
+56:HOLDOUT_FRAC = 0.10
+61:KEYS = ("C_w", "C_pre", "C_post", "C_timing", "C_timing_same", "C_b", "C_w_minus_C_b")
+68:def metadata_sha():
+75:def harp_table():
+84:def holdout_families(h, frac=HOLDOUT_FRAC, seed=SEED_HOLD):
+166:_B = {}
+443:GENERATORS = {
+448:NULLS = {"C_w": ("G0", "G0_rho0", "G0_rho05", "G0_rho08", "G0_cluster_tv", "G_disco_in", "G_disco_out", "G_jump", "G_jump_h", "G_b"),
+452:POWER = {"C_w": "G_alt", "C_timing_same": "G_prepost", "C_timing": "G_prepost", "C_w_minus_C_b": "G_b"}
+
+exec
+/bin/bash -lc "rg --files --hidden -g '"'!.git'"' | rg '3E_ESITO|3E_PROGRAMMA_ACCETTAZIONE|README_V84|fit_12h/fit.py'; rg -n '"'^#|tilt'"' docs/PROTOCOL_P1_SBL_SERIES.md docs/PROTOCOL_P2_QUENCHING.md | head -n 40; nl -ba reviews/NOTE_CODEX/3E_ESITO_CONCORDATO.txt; rg -n 'sintilt|arcsin|[Pp]hase|log10|valid_p1' reviews/BL_HANDOFF_CODEX_20261205/fit_12h/fit.py | head -n 50" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+README_V84.md
+reviews/NOTE_CODEX/3E_PROGRAMMA_ACCETTAZIONE_FINALE_CODEX.txt
+reviews/NOTE_CODEX/3E_ESITO_CONCORDATO.txt
+reviews/BL_HANDOFF_CODEX_20261205/fit_12h/fit.py
+docs/PROTOCOL_P2_QUENCHING.md:1:# Protocollo P2 — Test osservativi del quenching Babcock–Leighton (v8.4)
+docs/PROTOCOL_P2_QUENCHING.md:9:## 0. Cosa è già stato visto
+docs/PROTOCOL_P2_QUENCHING.md:13:  macchie emisferico SILSO. **Nessun tilt, polarità o S_BL della serie** è
+docs/PROTOCOL_P2_QUENCHING.md:16:## 1. Domande
+docs/PROTOCOL_P2_QUENCHING.md:19:- **Q1, quenching del tilt (TQ):** il coefficiente di Joy diminuisce quando
+docs/PROTOCOL_P2_QUENCHING.md:31:## 2. Dati e campione
+docs/PROTOCOL_P2_QUENCHING.md:54:## 3. Grandezze per regione
+docs/PROTOCOL_P2_QUENCHING.md:64:## 4. Test
+docs/PROTOCOL_P2_QUENCHING.md:70:### T0 — Controllo di potenza (iniezione sintetica)
+docs/PROTOCOL_P2_QUENCHING.md:72:Prima dei test reali, su tilt sintetici γ_i = (γ₀ + β·Â_i) sin|λ_i| + ε_i:
+docs/PROTOCOL_P2_QUENCHING.md:78:### T1 — Legge di Joy (controllo)
+docs/PROTOCOL_P2_QUENCHING.md:84:### T2 — TQ tra cicli (descrittivo)
+docs/PROTOCOL_P2_QUENCHING.md:91:### T3 — TQ dentro il ciclo (**principale**)
+docs/PROTOCOL_P2_QUENCHING.md:98:### T4 — LQ dentro il ciclo
+docs/PROTOCOL_P2_QUENCHING.md:105:### T5 — Efficienza della sorgente (**principale**)
+docs/PROTOCOL_P2_QUENCHING.md:115:## 5. Regola di decisione
+docs/PROTOCOL_P2_QUENCHING.md:130:## 6. Cosa P2 non fa
+docs/PROTOCOL_P2_QUENCHING.md:138:  tilt dalla dimensione).
+docs/PROTOCOL_P2_QUENCHING.md:140:## 7. Output (`results/P2/`)
+docs/PROTOCOL_P1_SBL_SERIES.md:1:# Protocollo P1 — Serie S_BL per regione e per rotazione di Carrington (v8.4)
+docs/PROTOCOL_P1_SBL_SERIES.md:9:## 0. Cosa è già stato visto (protocollo non del tutto cieco)
+docs/PROTOCOL_P1_SBL_SERIES.md:15:  flusso, QUALITY, numero di regioni NOAA. **Nessuna polarità, nessun tilt,
+docs/PROTOCOL_P1_SBL_SERIES.md:18:## 1. Scopo
+docs/PROTOCOL_P1_SBL_SERIES.md:27:## 2. Dati
+docs/PROTOCOL_P1_SBL_SERIES.md:34:## 3. Misura su una mappa (metodo `v84`, `python/sharpbl/measure.py`)
+docs/PROTOCOL_P1_SBL_SERIES.md:63:## 4. Selezione di un record per HARP
+docs/PROTOCOL_P1_SBL_SERIES.md:76:## 5. Assegnazione del ciclo
+docs/PROTOCOL_P1_SBL_SERIES.md:101:## 6. Flag per regione (nessuna esclusione automatica oltre §4)
+docs/PROTOCOL_P1_SBL_SERIES.md:109:## 7. Somme per CR ed emisfero
+docs/PROTOCOL_P1_SBL_SERIES.md:120:## 7b. Serie con il metodo di Paolo (v8.3), per confronto
+docs/PROTOCOL_P1_SBL_SERIES.md:127:per regione e per CR: differenza di S_BL, di tilt, di λ, cambi di
+docs/PROTOCOL_P1_SBL_SERIES.md:131:## 8. Controlli (si riportano; nessuna regola viene adattata ai risultati)
+docs/PROTOCOL_P1_SBL_SERIES.md:135:   tilt ridotto di 11152 pari a 74,9° ± 0,1°.
+docs/PROTOCOL_P1_SBL_SERIES.md:145:## 9. Output (`results/P1/`)
+     1	Esito del 3e dopo due giri Claude–Codex, 6/12. Prompt e risposta: REVISIONE_MUTUA_20261206/PROMPT_A_CODEX_6_3E.txt e RISPOSTA_CODEX_6_3E.txt.
+     2	
+     3	1. **ACCETTO** — Contrasto grezzo. A 12 h, il dopo è più a ovest in 41/41 HARP, con ΔLON da +10,6° a +62,6°. La distorsione geometrica si valuta in simulazione.
+     4	2. **MODIFICO** — Media uniforme degli attraversamenti validi per fase, contando ogni misura esatta una volta. Con parentesi ≤24 h restano 40 HARP a 12 h e 17 giornaliere.
+     5	3. **ACCETTO** — Peso uguale per HARP. Confronto tra appaiabili e altre per flusso, latitudine e durata. Pesi di flusso in sensibilità.
+     6	4. **MODIFICO** — Prima del download fissare l’effetto minimo e valutare la potenza sulla varianza del contrasto appaiato, inclusa la covarianza tra fasi. Se insufficiente, descrittivo sui dati disponibili.
+     7	
+     8	**3e HMI — estimando e regole finali**
+     9	
+    10	- Media tra HARP appaiabili del tilt orientato dopo meno prima, in gradi, allo stesso flusso P1 entro HARP. Il contrasto combina tempo e longitudine.
+    11	- Giornaliero principale, 12 h in sensibilità. Finestra ±40°, massimo orario osservato di USFLUX entro ±60° assegnato al prima.
+    12	- In \(x=\log_{10}\Phi_{\mathrm{P1}}\), usare il punto medio dell’intersezione positiva. Interpolare tra epoche consecutive entro 24 h, senza estrapolare.
+    13	- Bootstrap per famiglia con le due fasi insieme. Calibrare sul disegno TO/TS/FB, errore P1, fase incerta e correlazione temporale. Riportare la distorsione simulata senza sottrarla.
+    14	- Sensibilità descrittive con quasi-simmetria \(|L_{\rm prima}+L_{\rm dopo}|\le10^\circ,20^\circ\), supporto comune ≥0,10 dex, massimo escluso e pesi di flusso.
+    15	
+    16	Prossimo passo (leggero): fissare l'effetto minimo e valutare la potenza sulla varianza del contrasto appaiato, prima di qualsiasi download. Nessun fit.
+23:                      usecols=['HARPNUM','T_REC','sintilt','phi_mx','lat_mean_deg'])
+27:e = e[e.valid_p1].copy().reset_index(drop=True)
+46:    assert np.isfinite(v['sintilt'])
+47:    measured.append(v['sintilt'])
+48:e['y'] = np.sign(e.lat_mean_deg)*np.degrees(np.arcsin(np.clip(measured,-1,1)))
+49:e['A'] = e.phase.eq('after').astype(int)
+86:    d['ell']=np.log10(d.phi_mx)
+92:    grouped=design.phase_design(g,x,d.y.to_numpy(),lon,lon**2,a,np.searchsorted(universe,d.cluster),n)
+
+exec
+/bin/bash -lc "head -n 60 README_V84.md; head -n 32 docs/PROTOCOL_P1_SBL_SERIES.md; head -n 32 docs/PROTOCOL_P2_QUENCHING.md; rg --files --hidden -g '"'!.git'"' docs | rg 'TILT_3E_AMENDMENT_E1'" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+# SHARP BL — v8.4 (Python), branch `v8.4-python-gianluca`
+
+> **Priorita comuni Codex–Claude:** [piano di lavoro](docs/BL_WORK_PLAN.md).
+> **1.** Evoluzione della mappa HMI contro il bipolo del proxy nello stesso SFT.
+> **2.** Confronto con osservazioni successive, separate dallo sviluppo del modello.
+> Stato delle altre linee e prossimi passi: [HANDOFF](docs/HANDOFF.md).
+
+Questo branch porta in Python la pipeline SHARP BL v8.3 di Paolo Romano,
+corregge geometria, maschera e assegnazione del ciclo, e la estende da un
+singolo istante a una **serie di tutta l'era HMI (2010–2026), con una misura
+per HARP**.
+
+**Obiettivo scientifico.** Costruire una serie osservativa della sorgente
+Babcock–Leighton (S_BL) e studiarne il **quenching**: verificare come tilt,
+latitudine ed efficienza della sorgente variano rispetto all'attività.
+Misura HMI: [valutazione](docs/HMI_MEASUREMENT_ASSESSMENT.md) e
+[sintesi storica sul quenching](docs/HMI_QUENCHING_SYNTHESIS.md). Le priorita
+operative e lo stato MDI aggiornato sono nel [piano comune](docs/BL_WORK_PLAN.md).
+
+Note sulle definizioni:
+- *Una misura per HARP* non equivale necessariamente a una misura per regione
+  fisica: una regione può ricomparire con una nuova HARP (ricomparse candidate,
+  protocollo P1e) e una HARP può essere complessa o contenere più regioni NOAA.
+- *S_BL* è un proxy della sorgente BL **misurato all'istante del record
+  selezionato** (il primario è il più vicino al meridiano centrale, non
+  necessariamente all'emersione). Non misura
+  direttamente quanto campo polare resterà al ciclo successivo: in mezzo
+  intervengono evoluzione, cancellazione e trasporto superficiale. Lo stesso
+  vale per il contributo al dipolo assiale D e D_bal.
+
+Il codice IDL v8.3 (`idl/`, `scripts/`) non è modificato e resta come
+riferimento; `main` non è toccato da questo branch.
+
+## Cosa cambia rispetto alla v8.3
+
+| | v8.3 (IDL) | v8.4 (Python) |
+|---|---|---|
+| Coordinate | latitudine da sin(CRVAL2) + (j − CRPIX2)·Δμ, distanze in pixel con scala unica | longitudine e latitudine dalla WCS completa (le mappe SHARP CEA sono **oblique**, centrate sulla patch); centroidi, d e tilt **sulla sfera** |
+| Maschera | bitmap ≥ 1 (include pixel **esterni** alla HARP) | **bitmap ≥ 33** (solo pixel interni) |
+| Soglia | 1000 G nella routine, 100 G nel launcher | **100 G** ovunque |
+| Ciclo | dalla sola data (ciclo 25 da 2019-12) | dalla data, ma **dalla latitudine** nelle finestre di sovrapposizione 2010–2011 e 2017–2021 (mistura di gaussiane, mai dalle polarità) |
+| Campione | tutte le HARP di un istante | **un record per HARP**, il più vicino al meridiano centrale (\|lon\| ≤ 30°, QUALITY = 0) |
+| Grandezze | S_BL = hale_sign · Φ · d · cos λ · sin α | la stessa S_BL, più il contributo al dipolo assiale D e D_bal (indipendenti da Hale e ciclo) |
+
+Effetto sul caso di prova 2024-05-08 03:12 TAI (tabella `output/test_20240508_compare.csv`,
+fuori da Git, rigenerata da `python/sharpbl/compare_test_case.py`):
+la geometria cambia d di circa il 2% e la latitudine fino a ~2°; la bitmap ha
+l'effetto grande. 11150 e 11192 non hanno pixel interni in quell'istante
+(USFLUX = 0) e il loro S_BL "anti-Hale" veniva da altre regioni; 11152 passa
+da tilt +74,9° (anti-Hale) a −18,4° (Hale normale). Il metodo `legacy`
+riproduce esattamente i risultati v8.3 di Paolo.
+
+## Protocolli (congelati prima di guardare la serie)
+
+- [`docs/PROTOCOL_P1_SBL_SERIES.md`](docs/PROTOCOL_P1_SBL_SERIES.md) — misura,
+  selezione dei record, regola del ciclo, somme per rotazione di Carrington ed
+  emisfero, e la stessa serie con il metodo v8.3 per confronto (§7b).
+- [`docs/PROTOCOL_P1B_QUALITY_0x80.md`](docs/PROTOCOL_P1B_QUALITY_0x80.md) — emendamento
+  di P1: accetta anche QUALITY = 0x80 (difetto di calibrazione noto, 2016-04 →
+  2017-03), con flag e varianti senza quei record.
+# Protocollo P1 — Serie S_BL per regione e per rotazione di Carrington (v8.4)
+
+Stato: **congelato il 2026-11-03**, prima della selezione dei record, dello
+scaricamento dei FITS e di qualunque calcolo della serie. Dopo il congelamento
+questo file non si modifica: ogni cambiamento di regola richiede un nuovo
+protocollo (P1b, P2, …). Lo script che esegue P1 registra lo SHA-256 di questo
+file in ogni output.
+
+## 0. Cosa è già stato visto (protocollo non del tutto cieco)
+
+- Il caso di prova di Paolo Romano (2024-05-08 03:12 TAI, 13 HARP), con il
+  metodo v8.3 e con quello v8.4: tabella in `output/test_20240508_compare.csv`.
+  Su questo caso è stata scelta la bitmap ≥ 33 (§3).
+- I metadati SHARP (keyword) di tutte le HARP 2010-05 → 2014-01: posizioni,
+  flusso, QUALITY, numero di regioni NOAA. **Nessuna polarità, nessun tilt,
+  nessun S_BL** della serie è stato calcolato o guardato.
+
+## 1. Scopo
+
+Produrre, per l'era HMI (2010-05 → ultimo mese disponibile su JSOC):
+1. un catalogo con **una misura per HARP** della sorgente Babcock–Leighton;
+2. le somme per rotazione di Carrington (CR) e per emisfero.
+
+P1 produce solo la serie. I test del quenching sono in un protocollo
+successivo (P2), scritto e congelato prima di guardare la serie.
+
+## 2. Dati
+
+- Serie definitiva `hmi.sharp_cea_720s`, segmenti `Br` e `bitmap`.
+- Metadati: le keyword elencate in `python/sharpbl/fetch_metadata.py`, a
+  cadenza oraria, per tutte le HARP.
+- Raggio solare: `RSUN_REF` dell'header (6,96·10¹⁰ cm).
+# Protocollo P2 — Test osservativi del quenching Babcock–Leighton (v8.4)
+
+Stato: **congelato il 2026-11-03** (commit), **prima** di calcolare
+la serie P1. Dopo il congelamento questo file non si modifica: ogni
+cambiamento richiede un nuovo protocollo (P2b, …). Lo script che esegue P2
+registra lo SHA-256 di questo file e di `PROTOCOL_P1_SBL_SERIES.md` in ogni
+output.
+
+## 0. Cosa è già stato visto
+
+- Il caso di prova 2024-05-08 (13 HARP), metodi v8.3 e v8.4.
+- I metadati SHARP (posizioni, flusso, QUALITY, numero NOAA) e il numero di
+  macchie emisferico SILSO. **Nessun tilt, polarità o S_BL della serie** è
+  stato calcolato o guardato quando questo protocollo è stato scritto.
+
+## 1. Domande
+
+Con le sole regioni dell'era HMI (cicli 24 e 25):
+- **Q1, quenching del tilt (TQ):** il coefficiente di Joy diminuisce quando
+  l'attività è più alta?
+- **Q2, quenching in latitudine (LQ):** a parità di fase del ciclo, le
+  regioni emergono a latitudini più alte quando l'attività è più alta?
+- **Q3, efficienza della sorgente:** il contributo al dipolo per unità di
+  flusso emerso diminuisce quando l'attività è più alta?
+
+Con due cicli soli il confronto **tra cicli** ha un solo grado di libertà ed
+è riportato come descrittivo. Le decisioni si basano sui test **dentro il
+ciclo** (quenching "dinamico"), in cui l'attività varia nel tempo e tra
+emisferi.
+
+## 2. Dati e campione
+
+docs/PROTOCOL_TILT_3E_AMENDMENT_E1_DRAFT.md
+
+exec
+/bin/bash -lc "nl -ba scripts/tilt_within_harp.py | sed -n '30,105p'; rg -n 'def (load|.*design)|P1_SBL_CATALOG|read_csv|"'^(from|import)'"' python/sharpbl/bq_design.py; nl -ba reviews/NOTE_CODEX/3E_PROGRAMMA_ACCETTAZIONE_FINALE_CODEX.txt | head -n 120; rg -n 'x_max|flusso al massimo|P1 al massimo|covariate' reviews/TILT_3E_AMENDMENT_E1_REVIEW_20261207 reviews/NOTE_CODEX -g '*3E*' -g '*E1*'" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+    30	import json
+    31	import math
+    32	import sys
+    33	import time
+    34	from pathlib import Path
+    35	
+    36	import numpy as np
+    37	import pandas as pd
+    38	
+    39	ROOT = Path(__file__).resolve().parents[1]
+    40	sys.path.insert(0, str(ROOT / "python"))
+    41	from sharpbl import bq_design as W  # noqa: E402
+    42	
+    43	DIR = ROOT / "reviews/TILT_WITHIN_HARP_DAILY_20261204"
+    44	SEL = DIR / "DAILY_SELECTION.csv"
+    45	FILES_MANIFEST = DIR / "FILES_MANIFEST.csv"
+    46	FITS_D = ROOT / "data/sharp/fits_daily"
+    47	PROTOCOL = ROOT / "docs/PROTOCOL_TILT_WITHIN_HARP.md"
+    48	FREEZE = ROOT / "docs/PROTOCOL_TILT_WITHIN_HARP_FREEZE.json"
+    49	OUTD = ROOT / "results/TILT_WITHIN_HARP"
+    50	EPOCHS = OUTD / "EPOCHS.csv"
+    51	DEPS = ("python/sharpbl/measure.py", "python/sharpbl/geometry.py", "python/sharpbl/cycle.py", "python/sharpbl/cycle_boundary.py",
+    52	        "python/sharpbl/download_records.py", "python/sharpbl/bq_design.py", "python/sharpbl/run_p2.py",
+    53	        "results/P1/P1_SBL_CATALOG_BY_HARP.csv", "results/P1/CYCLE_BOUNDARY_FITS.csv", "ancillary/SILSO_HEMI/SN_m_hem_V2.0.csv")
+    54	MAIN_WIN, SENS_WIN = 40.0, (30.0, 50.0)
+    55	BLOCK = 10
+    56	HOLDOUT_FRAC = 0.10
+    57	SEED_HOLD, SEED_CAL = 36_750_000, 36_751_000   # zone 36_750_000-36_769_999: holdout; calibration + 1000 gen + rep; estimates + 15_000 + i; wild + 14_000
+    58	B_BOOT, B_CAL, B_WCR, N_CAL, REJ_MAX, NAN_MAX = 999, 399, 999, 200, 16, 0.01
+    59	SIN16 = math.sin(math.radians(16.0))
+    60	V84 = ["phi_mx", "lat_mean_deg", "sintilt", "tilt_deg", "valid_bl", "npos", "nneg", "d_cm", "hale_sign", "cycle"]
+    61	KEYS = ("C_w", "C_pre", "C_post", "C_timing", "C_timing_same", "C_b", "C_w_minus_C_b")
+    62	
+    63	
+    64	def sha(p):
+    65	    return hashlib.sha256(Path(p).read_bytes()).hexdigest()
+    66	
+    67	
+    68	def metadata_sha():
+    69	    return hashlib.sha256("".join(f"{Path(f).name}:{sha(f)}\n" for f in sorted(glob.glob(str(ROOT / "data/sharp/metadata/sharp_meta_*.csv"))))
+    70	                          .encode()).hexdigest()
+    71	
+    72	
+    73	# ---------------------------------------------------------------- metadata (no tilt)
+    74	
+    75	def harp_table():
+    76	    """BQ sample S: one row per HARP with family, cycle, hemisphere, primary-record CR, activity and cluster."""
+    77	    d = W.design_frame()
+    78	    h = d[["HARPNUM", "family_id", "cyc", "hemisphere", "CR", "A_monthly"]].drop_duplicates("HARPNUM").set_index("HARPNUM")
+    79	    first = h.groupby("family_id").CR.transform("min")
+    80	    h["cluster"] = np.where(h.hemisphere == "S", 10_000, 0) + (first - int(d.CR.min())) // BLOCK
+    81	    return h
+    82	
+    83	
+    84	def holdout_families(h, frac=HOLDOUT_FRAC, seed=SEED_HOLD):
+    85	    fams = np.array(sorted(h.family_id.unique()))
+    86	    perm = np.random.default_rng(seed).permutation(len(fams))
+    87	    return set(fams[perm[: int(round(frac * len(fams)))]])
+    88	
+    89	
+    90	def flux_max_time(harps):
+    91	    """T_REC of the maximum USFLUX within |LON_FWT| <= 60, QUALITY 0/0x80 (hourly metadata); first one if tied."""
+    92	    m = pd.concat([pd.read_csv(f, usecols=["HARPNUM", "T_REC", "QUALITY", "LON_FWT", "USFLUX"])
+    93	                   for f in sorted(glob.glob(str(ROOT / "data/sharp/metadata/sharp_meta_*.csv")))], ignore_index=True)
+    94	    m = m[m.HARPNUM.isin(harps) & m.QUALITY.isin([0, 0x80]) & (m.LON_FWT.abs() <= 60) & (m.USFLUX > 0)]
+    95	    m = m.sort_values(["HARPNUM", "T_REC"])
+    96	    return m.loc[m.groupby("HARPNUM").USFLUX.idxmax()].set_index("HARPNUM").T_REC
+    97	
+    98	
+    99	def t_days(t_rec):
+   100	    s = pd.Series(t_rec, dtype=object)
+   101	    out = np.full(len(s), np.nan)
+   102	    ok = s.notna().to_numpy()
+   103	    out[ok] = pd.to_datetime(s[ok].str.replace("_TAI", ""), format="%Y.%m.%d_%H:%M:%S").astype("int64").to_numpy() / 8.64e13
+   104	    return out
+   105	
+11:from __future__ import annotations
+13:import hashlib
+14:from pathlib import Path
+16:import numpy as np
+17:import pandas as pd
+20:CATALOG = ROOT / "results/P1/P1_SBL_CATALOG_BY_HARP.csv"
+25:def design_frame(catalog=CATALOG):
+28:    c = pd.read_csv(catalog, usecols=USECOLS, low_memory=False)
+     1	Per Claude — chiusura della revisione reciproca sul programma 3e
+     2	
+     3	1. ACCETTO. Il bacino locale è disponibile: 2.234 HARP, 12.696
+     4	   epoche, 1.930 famiglie, 45 blocchi, dopo la riserva di calibrazione
+     5	   e prima di qualsiasi taglio di appaiabilità. Con la riserva sono
+     6	   2.480 HARP e 14.099 epoche. Ho ricalcolato con soli metadati e
+     7	   flussi: EPOCHS.csv del giornaliero, catalogo BQ e 197 CSV orari
+     8	   locali per il massimo USFLUX. Il P1 è quello alle epoche
+     9	   giornaliere archiviate. Registrare impronte e provenienza degli
+    10	   ingressi nella bozza. Il test identità deve dare
+    11	   104 / 70 / 65 / 19 / 26 blocchi dopo i tagli concordati.
+    12	2. ACCETTO. Collaudo breve diurno a un processo dopo A3. Produzione
+    13	   lunga 18–09: prima finestra ordinaria notte 8→9. La 7→8 resta
+    14	   a Joy D1. Non fare affidamento sul residuo di quella notte
+    15	   prima di aver misurato durata e margine.
+    16	3. ACCETTO. Controllo automatico delle colonne, replica identica
+    17	   dopo ripresa e tempi separati per scenario. Il test di ripresa
+    18	   confronta anche il conteggio degli ID già salvati e la replica
+    19	   successiva con il lancio ininterrotto.
+    20	4. ACCETTO. Il collaudo stima tempi e picco RSS. Il solo fit sui
+    21	   valori archiviati è atteso in secondi o minuti.
+    22	5. ACCETTO. Acquisizione solo con effetto minimo motivato, errore
+    23	   di tipo I calibrato, potenza almeno 80% in scenari realistici
+    24	   e popolazione invariata. Prima si decide sui sintetici.
+    25	
+    26	Lunedì 7: confermiamo gli esiti delle code notturne.
+    27	Claude implementa il 3e sul bacino pre-taglio e scrive i selftest.
+    28	Codex revisiona separatamente selezione, simulazione e ripresa.
+    29	Con A3 terminato si fa il collaudo breve a un processo.
+    30	Registriamo la durata e fissiamo la produzione per la notte 8→9
+    31	se il collaudo e la revisione sono chiusi. Fit dopo la calibrazione.
+reviews/NOTE_CODEX/3E_POTENZA_DECISIONE_PER_CLAUDE.txt:26:giornaliero già archiviato, con le regole 3e e sole covariate, e
+
+exec
+/bin/bash -lc "rg -n 'via|freeze|un sol[oa]|una sola' reviews/TILT_3E_AMENDMENT_E1_REVIEW_20261207 -g '*.md' -g '*.txt'; ls reviews/TILT_3E_AMENDMENT_E1_REVIEW_20261207" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+reviews/TILT_3E_AMENDMENT_E1_REVIEW_20261207/PROMPT_A_CODEX_1_E1.txt:8:Domande: (1) numeri e lettura corretti (sì/no, se no la riga)? (2) la 12 h: gli ingressi archiviati la permettono o la
+reviews/TILT_3E_AMENDMENT_E1_REVIEW_20261207/PROMPT_A_CODEX_2_E1_E_FIT.txt:12:  E1 con SHA del testo, del codice, di EPOCHS/archivio 12 h/catalogo, dei metadati orari, seme 36_829_900, freeze_commit
+reviews/TILT_3E_AMENDMENT_E1_REVIEW_20261207/PROMPT_A_CODEX_2_E1_E_FIT.txt:13:  antenato di HEAD con lo stesso testo, non cecità; albero pulito; identità del censimento); un solo rng per tutti gli
+reviews/TILT_3E_AMENDMENT_E1_REVIEW_20261207/PROMPT_A_CODEX_2_E1_E_FIT.txt:18:(3) via tecnico al congelamento e poi a un solo --fit?
+reviews/TILT_3E_AMENDMENT_E1_REVIEW_20261207/RISPOSTA_CODEX_1_E1.txt:3:3. **12 h fattibile sul campione stratificato archiviato.** `EPOCHE_TILT.csv` contiene P1 e tilt orientato. Il censimento concordato dava 40 HARP appaiabili su 48. Per valutare la cadenza, confrontare 12 e 24 h sulle stesse HARP appaiabili in entrambi i disegni. Dichiarare nel §5 che l’archivio era già stato usato per il fit delle pendenze. [fit.py:48](/home/gianluca/BL_v8_3_stable/reviews/BL_HANDOFF_CODEX_20261205/fit_12h/fit.py:48) · [3E_ESITO_CONCORDATO.txt:4](/home/gianluca/BL_v8_3_stable/reviews/NOTE_CODEX/3E_ESITO_CONCORDATO.txt:4)
+reviews/TILT_3E_AMENDMENT_E1_REVIEW_20261207/RISPOSTA_CODEX_1_E1.txt:10:3. **12 h fattibile sul campione stratificato archiviato.** `EPOCHE_TILT.csv` contiene P1 e tilt orientato. Il censimento concordato dava 40 HARP appaiabili su 48. Per valutare la cadenza, confrontare 12 e 24 h sulle stesse HARP appaiabili in entrambi i disegni. Dichiarare nel §5 che l’archivio era già stato usato per il fit delle pendenze. [fit.py:48](/home/gianluca/BL_v8_3_stable/reviews/BL_HANDOFF_CODEX_20261205/fit_12h/fit.py:48) · [3E_ESITO_CONCORDATO.txt:4](/home/gianluca/BL_v8_3_stable/reviews/NOTE_CODEX/3E_ESITO_CONCORDATO.txt:4)
+PROMPT_A_CODEX_1_E1.txt
+PROMPT_A_CODEX_2_E1_E_FIT.txt
+RISPOSTA_CODEX_1_E1.txt
+SELFTEST_fit.log
+codex_exec_1.log
+codex_exec_2.log
+
+exec
+/bin/bash -lc "nl -ba python/sharpbl/bq_design.py | sed -n '18,100p'; rg -n 'phase|EPOCHE_TILT' reviews/BL_HANDOFF_CODEX_20261205/fit_12h -g '*.py'; rg -n 'sintilt|def sample|isfinite' scripts/tilt_within_harp.py | head -n 40; rg -n 'anchors|ANCHORS|MAIN|status|B_CAL' scripts/tilt_3e_calibrate.py scripts/tilt_3e_prepost.py | head -n 45; rg --files python/sharpbl | rg '/__init__\\.py"'$'"'" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+    18	
+    19	ROOT = Path(__file__).resolve().parents[2]
+    20	CATALOG = ROOT / "results/P1/P1_SBL_CATALOG_BY_HARP.csv"
+    21	USECOLS = ["HARPNUM", "T_REC", "CR", "role", "lat_mean_deg", "phi_mx", "cycle", "valid_bl", "npos", "nneg", "cycle_state", "family_id"]
+    22	FORBIDDEN = ("sintilt", "gamma", "s_bl", "d_axial_bal_g", "leg_sintilt", "leg_s_bl")
+    23	
+    24	
+    25	def design_frame(catalog=CATALOG):
+    26	    from sharpbl import run_p2
+    27	    assert not set(USECOLS) & set(FORBIDDEN)
+    28	    c = pd.read_csv(catalog, usecols=USECOLS, low_memory=False)
+    29	    c["t"] = pd.to_datetime(c["T_REC"].str.replace("_TAI", ""), format="%Y.%m.%d_%H:%M:%S")
+    30	    c["lat"], c["phi"], c["cyc"] = c["lat_mean_deg"], c["phi_mx"], c["cycle"]
+    31	    c["hemisphere"] = np.where(c["lat"] >= 0, "N", "S")
+    32	    c["sinlat"] = np.sin(np.radians(c["lat"].abs()))
+    33	    c = c[c["cyc"].isin([24, 25])]
+    34	    keep = ((c["valid_bl"] == 1) & (c["npos"] >= run_p2.NPIX_MIN) & (c["nneg"] >= run_p2.NPIX_MIN) & (c["role"] != "control")
+    35	            & (c["phi"] >= run_p2.PHI_MIN) & (c["cycle_state"] != "AMBIGUOUS"))
+    36	    s = run_p2.add_activity(c[keep], run_p2.load_silso())
+    37	    s = s[np.isfinite(s["A_monthly"])].reset_index(drop=True)
+    38	    d = s[["HARPNUM", "T_REC", "CR", "hemisphere", "lat", "sinlat", "phi", "cyc", "A_monthly", "family_id"]].copy()
+    39	    d["CR"] = d["CR"].astype(int)
+    40	    return d
+    41	
+    42	
+    43	def keys_sha256(d):
+    44	    """SHA-256 of the ordered record keys 'HARPNUM|T_REC' (one per line)."""
+    45	    return hashlib.sha256("".join(f"{int(h)}|{t}\n" for h, t in zip(d["HARPNUM"], d["T_REC"])).encode()).hexdigest()
+reviews/BL_HANDOFF_CODEX_20261205/fit_12h/fit.py:49:e['A'] = e.phase.eq('after').astype(int)
+reviews/BL_HANDOFF_CODEX_20261205/fit_12h/fit.py:53:e.to_csv(out/'EPOCHE_TILT.csv',index=False)
+reviews/BL_HANDOFF_CODEX_20261205/fit_12h/fit.py:92:    grouped=design.phase_design(g,x,d.y.to_numpy(),lon,lon**2,a,np.searchsorted(universe,d.cluster),n)
+11:Response gamma = sign(lat) * asin(sintilt) in degrees (P2 convention, run_p2); l = log10 of the P1 flux of the epoch;
+60:V84 = ["phi_mx", "lat_mean_deg", "sintilt", "tilt_deg", "valid_bl", "npos", "nneg", "d_cm", "hale_sign", "cycle"]
+110:    return np.where(np.isfinite(tm), (t > tm).astype(float), np.nan)
+223:def sample(E, h, tmax, window=MAIN_WIN, families=None, flux="P1"):
+230:    e["y"] = np.sign(e.lat_mean_deg) * np.degrees(np.arcsin(np.clip(e.sintilt, -1, 1)))
+263:    if not np.isfinite(d2).all():                                    # e.g. mu without CRLT_OBS: this analysis only is NaN
+285:    m = np.isfinite(A)
+343:        fin = np.isfinite(bj)
+344:        if not np.isfinite(est[k]) or (1 - fin.mean()) > NAN_MAX:
+361:    if not np.isfinite(d2).all():
+383:    if not np.isfinite(t0):
+387:    if np.mean(~np.isfinite(ts)) > NAN_MAX:
+389:    ts = ts[np.isfinite(ts)]
+544:        defined = all(g in truth and np.isfinite(truth[g][k]) for g in nulls)
+545:        exact = [g for g in nulls if g in truth and np.isfinite(truth[g][k]) and abs(truth[g][k]) < 1e-9]
+608:        grp = pd.Series(np.where(~np.isfinite(tmd.reindex(first.index)), "no_max",
+651:    E = sel.assign(status="ok", valid_bl=1, npos=50, nneg=50, phi_mx=sel.USFLUX / 2.0, lat_mean_deg=sel.LAT_FWT, sintilt=0.0)
+691:       abs(estimate(e1, e1.HARPNUM.to_numpy() * 1000)["C_w"] - est["C_w"]) < 1e-9 and np.isfinite(bt).all())
+717:    ok("degenerate: no maximum anywhere -> C_w kept, phase contrasts NaN", np.isfinite(w6["C_w"]) and np.isnan(w6["C_timing"]))
+728:       wcr_cw(e7, 1, B=3)["status"] == "non_valido" and np.isnan(within(e1, disk="mu")["C_w"]) and np.isfinite(within(e1)["C_w"]))
+scripts/tilt_3e_prepost.py:46:EPOCH_COLS = ["HARPNUM", "T_REC", "QUALITY", "LAT_FWT", "LON_FWT", "USFLUX", "status", "phi_mx", "lat_mean_deg", "valid_bl",
+scripts/tilt_3e_prepost.py:50:B_CAL, B_FIT = 399, 999
+scripts/tilt_3e_prepost.py:53:ANCHORS_3A = ROOT / "results/TILT_DISK_ARTEFACT_SYNTH/ANCORE.json"   # holdout-family P1 profile f(|LON|) of the 3a
+scripts/tilt_3e_prepost.py:91:    e = E[(E.status == "ok") & (E.valid_bl == 1) & (E.npos >= 20) & (E.nneg >= 20) & (E.LON_FWT.abs() <= WIN)
+scripts/tilt_3e_prepost.py:282:        a = json.loads(ANCHORS_3A.read_text())["holdout"]
+scripts/tilt_3e_prepost.py:289:def replicate(e, hourly, tm_true, npar, sig_u, sig_p, scen, seed, B=B_CAL, levels=("family", "cluster")):
+scripts/tilt_3e_prepost.py:305:        return dict(out, status="non_valido", reason="fewer than 3 pairable HARPs")
+scripts/tilt_3e_prepost.py:334:    out["status"] = "valido"
+scripts/tilt_3e_prepost.py:426:            print(scen, r, o["status"], {k: o[k] for k in ("usable", "wide")}, {k: round(fam[k], 2) for k in ("est", "lo", "hi")} if fam else "",
+scripts/tilt_3e_calibrate.py:6:- Grid: the 23 scenarios in the order of SCENARIOS, replicates 0..R-1 (R = 2500 in production), B = B_CAL = 399.
+scripts/tilt_3e_calibrate.py:86:                inputs_sha256={str(p.relative_to(ROOT)): sha(p) for p in (T.ANCHORS_3A, T.RESULT)}, census=g["census"], noise=g["npar"],
+scripts/tilt_3e_calibrate.py:116:    if o.get("status") == "non_valido":
+scripts/tilt_3e_calibrate.py:119:    elif o.get("status") == "valido":
+scripts/tilt_3e_calibrate.py:133:        p.append("status")
+scripts/tilt_3e_calibrate.py:163:def run(out, reps, workers, seed_base=T.SEED_3E, scenarios=None, b=T.B_CAL, log=print):
+scripts/tilt_3e_calibrate.py:223:        val = [o for o in R if o["status"] == "valido"]
+scripts/tilt_3e_calibrate.py:225:        reasons = pd.Series([o["reason"] for o in R if o["status"] != "valido"], dtype=object).value_counts().to_dict()
+scripts/tilt_3e_calibrate.py:321:           set(man["inputs_sha256"]) == {str(T.ANCHORS_3A.relative_to(ROOT)), str(T.RESULT.relative_to(ROOT))}
+scripts/tilt_3e_calibrate.py:331:                    "non_valido without reason": dict(rows[0], status="non_valido", reason=""),
+scripts/tilt_3e_calibrate.py:366:        _worker(sys.argv[2], int(sys.argv[4]) if len(sys.argv) > 4 and sys.argv[3] == "--_b" else T.B_CAL)
+python/sharpbl/__init__.py
+
+codex
+Le stime principali seguono E1. Ho trovato una dipendenza del censimento fuori dalla ricevuta e sto verificando come incide sul controllo prima del fit.
+exec
+/bin/bash -lc "nl -ba reviews/TILT_3E_CALIBRATION_20261207/MANIFEST.json | head -n 70; rg -n 'run_p2|SILSO|metadata_sha|freeze_commit' scripts/joy* | head -n 30" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+     1	{
+     2	 "code_sha256": {
+     3	  "scripts/tilt_3e_prepost.py": "79a8f178ef224ab26427bbc59aac4b6efc062568a59ab78dec713190c679d3fd",
+     4	  "scripts/tilt_within_harp.py": "911d3038a6df77fb563e5470c418c0e221ac3d27209485df9655ffaa6ba86e30",
+     5	  "scripts/tilt_3e_calibrate.py": "ceb88989bea33a0ce3619a33f49f2f2ca0b94010ca66b984208a89324160bad1"
+     6	 },
+     7	 "epochs_sha256": "4aae47744cfa4e1312e3ca79099ea3c8829520ea742deb2678ccdfae5606213d",
+     8	 "inputs_sha256": {
+     9	  "results/TILT_DISK_ARTEFACT_SYNTH/ANCORE.json": "b11146391da8ae08f3183cd9f371aff48f879c78b9a5d23d0c4beb71f01cb1d5",
+    10	  "reviews/BL_HANDOFF_CODEX_20261205/tilt_giornaliero/risultati/RESULT.json": "69200e92d3952531fe157e0b833bc476099f467b639adbc8f794ff9c8c969b3c"
+    11	 },
+    12	 "census": {
+    13	  "pool": 2217,
+    14	  "two_distinct": 104,
+    15	  "positive": 70,
+    16	  "usable": 65,
+    17	  "wide": 19,
+    18	  "blocks": 26,
+    19	  "families": 65
+    20	 },
+    21	 "noise": {
+    22	  "sigma_w": 17.265316827265565,
+    23	  "rho": 0.37,
+    24	  "sigma_h": 17.101788484284523
+    25	 },
+    26	 "jitter_usflux_dex": 0.0060479925588113005,
+    27	 "jitter_p1_dex": 0.0060479925588113005,
+    28	 "design_sha256": "f37632bb3fbbcab9903236c793e4378a3a55f64e7e8e29bd7635d424658ec0be",
+    29	 "B": 399,
+    30	 "reps": 2500,
+    31	 "seed_rule": "default_rng(seed_base + r), common to all scenarios",
+    32	 "seed_base": 36820000,
+    33	 "scenarios": {
+    34	  "N0": {
+    35	   "level": 0.0
+    36	  },
+    37	  "N0_t4": {
+    38	   "level": 0.0,
+    39	   "t4": true
+    40	  },
+    41	  "N0_block": {
+    42	   "level": 0.0,
+    43	   "block": 3.0
+    44	  },
+    45	  "N0_rho08": {
+    46	   "level": 0.0,
+    47	   "rho": 0.8
+    48	  },
+    49	  "N0_het": {
+    50	   "level": 0.0,
+    51	   "het": 4.0
+    52	  },
+    53	  "N0_slopes": {
+    54	   "level": 0.0,
+    55	   "beta_pre": 0.0,
+    56	   "beta_post": 7.9
+    57	  },
+    58	  "N0_nonlin": {
+    59	   "level": 0.0,
+    60	   "nonlin": 10.0
+    61	  },
+    62	  "N0_flux2": {
+    63	   "level": 0.0,
+    64	   "flux_k": 2.0
+    65	  },
+    66	  "G_TOp": {
+    67	   "level": 0.0,
+    68	   "disk": "TO+"
+    69	  },
+    70	  "G_TOm": {
+scripts/joy_24_25.py:38:from sharpbl.run_p2 import T_MIN  # noqa: E402
+scripts/joy_24_25.py:190:        "python/sharpbl/run_p2.py")
+
+exec
+/bin/bash -lc "rg -n '"'^(from|import|[A-Z_]+'"\\s*=|def load_silso|def add_activity)' python/sharpbl/run_p2.py python/sharpbl/__init__.py; nl -ba scripts/tilt_3e_prepost.py | sed -n '289,340p'; nl -ba reviews/BL_HANDOFF_CODEX_20261205/fit_12h/fit.py | sed -n '14,53p'; rg -n 'phase.?=|\\[.phase.\\]|phase,' reviews/BL_HANDOFF_CODEX_20261205 -g '*.py' | head -n 50" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+python/sharpbl/run_p2.py:21:from __future__ import annotations
+python/sharpbl/run_p2.py:23:import sys
+python/sharpbl/run_p2.py:24:from pathlib import Path
+python/sharpbl/run_p2.py:26:import numpy as np
+python/sharpbl/run_p2.py:27:import pandas as pd
+python/sharpbl/run_p2.py:30:from sharpbl.provenance import ROOT, stamp  # noqa: E402
+python/sharpbl/run_p2.py:32:SEED = 20261104
+python/sharpbl/run_p2.py:33:NBOOT = 2000
+python/sharpbl/run_p2.py:35:PHI_MIN = 1e21
+python/sharpbl/run_p2.py:36:NPIX_MIN = 20
+python/sharpbl/run_p2.py:37:T_MIN = {24: pd.Timestamp("2008-12-01"), 25: pd.Timestamp("2019-12-01")}
+python/sharpbl/run_p2.py:38:S_CYCLE = {24: 1.0, 25: -1.0}
+python/sharpbl/run_p2.py:40:SILSO = ROOT / "ancillary/SILSO_HEMI/SN_m_hem_V2.0.csv"
+python/sharpbl/run_p2.py:41:OUT = ROOT / "results/P2"
+python/sharpbl/run_p2.py:42:CH = [(24, "N"), (24, "S"), (25, "N"), (25, "S")]
+python/sharpbl/run_p2.py:43:ROBUST = ["S1", "S2", "S3", "S4", "S5", "S6"]
+python/sharpbl/run_p2.py:48:def load_silso(path=SILSO):
+python/sharpbl/run_p2.py:62:def add_activity(df, silso, sel=None):
+python/sharpbl/run_p2.py:133:SCHEME = ("cr",)
+python/sharpbl/run_p2.py:135:BLOCK_LENGTHS = (3, 6, 13)
+   289	def replicate(e, hourly, tm_true, npar, sig_u, sig_p, scen, seed, B=B_CAL, levels=("family", "cluster")):
+   290	    """Perturb hourly USFLUX and daily P1, recompute maximum, phase, pairing and interpolation, simulate tilts with the
+   291	    TRUE phase and flux, estimate on the perturbed design. Returns estimates, intervals and design counts."""
+   292	    rng = np.random.default_rng(seed)
+   293	    spec = SCENARIOS[scen]
+   294	    k = spec.get("flux_k", 1.0)
+   295	    t0 = time.perf_counter()
+   296	    tm = tmax_from(hourly, hourly.lu.to_numpy() + k * sig_u * rng.standard_normal(len(hourly)))
+   297	    ep = e.copy()
+   298	    ep["x"] = e.x.to_numpy() + k * sig_p * rng.standard_normal(len(e))
+   299	    A_true = np.where(e.t.to_numpy() > tm_true.reindex(e.HARPNUM).to_numpy(), 1.0, 0.0)
+   300	    A_obs = np.where(ep.t.to_numpy() > tm.reindex(ep.HARPNUM).to_numpy(), 1.0, 0.0)
+   301	    cnt, pairs = pairing(ep, A_obs)
+   302	    out = dict(scen=scen, seed=seed, level=spec.get("level", 0.0), **cnt)
+   303	    out["sec_select"] = time.perf_counter() - t0
+   304	    if len(pairs) < 3:
+   305	        return dict(out, status="non_valido", reason="fewer than 3 pairable HARPs")
+   306	    rows = np.unique(np.concatenate([[r for r, _ in pairs[k][2] + pairs[k][3]] for k in pairs]).astype(int))
+   307	    hsel = e.HARPNUM.isin(pairs).to_numpy()
+   308	    sel = np.flatnonzero(hsel)                                   # simulate whole selected HARPs (AR(1) continuity)
+   309	    t1 = time.perf_counter()
+   310	    y = np.full(len(e), np.nan)
+   311	    y[sel] = simulate(e, sel, A_true, npar, spec, rng)
+   312	    y0 = np.full(len(e), np.nan)                                 # noise-free structural response, same true phase
+   313	    y0[sel] = simulate(e, sel, A_true, npar, spec, None, noise=False)
+   314	    assert np.isfinite(y[rows]).all()
+   315	    keys, d = contrasts(pairs, y)
+   316	    d0 = contrasts(pairs, y0)[1]
+   317	    out["struct_perturbed"] = float(d0.mean())                  # structural target through the perturbed weights
+   318	    out["est"] = float(d.mean())
+   319	    out["sec_estimate"] = time.perf_counter() - t1
+   320	    t2 = time.perf_counter()
+   321	    first = e.groupby("HARPNUM")[["family_id", "cluster"]].first()
+   322	    wide = np.array([pairs[k][1] >= WIDE_DEX for k in keys])
+   323	    out["n_wide"] = int(wide.sum())
+   324	    if wide.any():                                              # target on the same wide-support subset (no draw used)
+   325	        out["struct_perturbed_wide"] = float(d0[wide].mean())
+   326	    for lev in levels:
+   327	        g = first.loc[keys, "family_id" if lev == "family" else "cluster"].to_numpy()
+   328	        out[lev] = dict(boot_interval(d, g, rng, B), groups=int(len(np.unique(g))))
+   329	        if wide.sum() >= 3 and len(np.unique(g[wide])) >= 2:
+   330	            out[f"{lev}_wide"] = dict(boot_interval(d[wide], g[wide], rng, B), groups=int(len(np.unique(g[wide]))))
+   331	        else:
+   332	            out[f"{lev}_wide_unavailable"] = "fewer than 3 wide HARPs" if wide.sum() < 3 else "fewer than 2 groups among the wide HARPs"
+   333	    out["sec_intervals"] = time.perf_counter() - t2
+   334	    out["status"] = "valido"
+   335	    return out
+   336	
+   337	
+   338	def struct_clean(e, tm_true, npar, scen):
+   339	    """Structural target of a scenario on the unperturbed design: noise-free response, true phase, observed weights."""
+   340	    A = np.where(e.t.to_numpy() > tm_true.reindex(e.HARPNUM).to_numpy(), 1.0, 0.0)
+    14	design = importlib.util.module_from_spec(spec)
+    15	spec.loader.exec_module(design)
+    16	from sharpbl import download_records as dr, geometry, measure
+    17	from sharpbl.cycle_boundary import load_boundary
+    18	
+    19	protocol_sha = design.sha(out / 'DISEGNO_FIT.md')
+    20	assert protocol_sha == 'c71d76632de9d2e8dc2a61b7e887c5f4518c7e59e74ce94c1e69a253818ebc16'
+    21	h = design.harp_table()
+    22	archive = pd.read_csv(bundle/'tilt_giornaliero/risultati/EPOCHS.csv',
+    23	                      usecols=['HARPNUM','T_REC','sintilt','phi_mx','lat_mean_deg'])
+    24	archive = archive.set_index(['HARPNUM','T_REC']).to_dict('index')
+    25	map_manifest = pd.read_csv(source/'MAPPE_SHA256.csv').set_index(['HARPNUM','T_REC']).to_dict('index')
+    26	e = pd.read_csv(source/'FLUSSI_P1.csv')
+    27	e = e[e.valid_p1].copy().reset_index(drop=True)
+    28	assert len(e)==538 and e.LON_FWT.abs().le(40).all()
+    29	boundary = load_boundary()
+    30	measured = []
+    31	for r in e.itertuples():
+    32	    key = (r.HARPNUM,r.T_REC)
+    33	    if r.source == 'archived':
+    34	        v = archive[key]
+    35	    else:
+    36	        manifest = map_manifest[key]
+    37	        stem = dr.file_stem(*key)
+    38	        paths = [Path(manifest['source_dir'])/f'{stem}.{suffix}' for suffix in ('Br.fits','bitmap.fits','keys.json')]
+    39	        assert all(design.sha(path)==manifest[digest] for path,digest in zip(paths,('Br_sha256','bitmap_sha256','keys_sha256')))
+    40	        br, header = geometry.read_sharp(paths[0])
+    41	        bm, _ = geometry.read_sharp(paths[1])
+    42	        v = measure.measure_v84(br, bm, header, boundary=boundary)
+    43	        assert v['valid_bl']==1 and v['npos']>=20 and v['nneg']>=20
+    44	    assert np.isclose(v['phi_mx'],r.phi_mx,rtol=1e-10)
+    45	    assert np.isclose(v['lat_mean_deg'],r.lat_mean_deg,rtol=1e-10,atol=1e-12)
+    46	    assert np.isfinite(v['sintilt'])
+    47	    measured.append(v['sintilt'])
+    48	e['y'] = np.sign(e.lat_mean_deg)*np.degrees(np.arcsin(np.clip(measured,-1,1)))
+    49	e['A'] = e.phase.eq('after').astype(int)
+    50	assert (e.A == (e.T_REC > e.peak)).all()
+    51	e['cluster'] = e.HARPNUM.map(h.cluster)
+    52	assert e.cluster.notna().all()
+    53	e.to_csv(out/'EPOCHE_TILT.csv',index=False)
+reviews/BL_HANDOFF_CODEX_20261205/supporto_giornaliero/supporto_p1.py:24:e['phase'] = np.where(e.T_REC > e.peak, 'after', 'before')
+reviews/BL_HANDOFF_CODEX_20261205/sensibilita_pilota/pilota_12h.py:37:    d['phase'] = np.where(d.T_REC > d.peak, 'after', 'before')
+reviews/BL_HANDOFF_CODEX_20261205/campione_12h/estrai.py:31:data['phase'] = np.where(data.T_REC > data.peak, 'after', 'before')
+
+exec
+/bin/bash -lc "rg -n 'non_blind|freeze_commit|status' scripts/joy_24_25.py | head -n 25; rg -n 'f37632|design_sha' scripts/tilt_3e_calibrate.py" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+130:        return dict(status="non_valido", reason="fit_on_data", verdict="non_valido")
+140:                return dict(status="non_valido", reason="bootstrap_failures", verdict="non_valido", delta=f0["delta"],
+148:    return dict(status="valido", verdict=verdict, delta=f0["delta"], se=f0["se"], lo=float(lo), hi=float(hi), fails=fails,
+182:    if res["status"] == "valido":
+215:    if r.get("status") == "valido":
+219:    elif r.get("status") == "non_valido":
+223:        probs.append("status")
+266:                 non_valido=int((R.status == "non_valido").sum()), covers=int(R.covers.sum()), median_seconds=float(R.seconds.median()),
+309:       r8["status"] == "valido" and r8["valid"] == 79 and r8["fails"] == 8 and r9["status"] == "non_valido"
+310:       and r9["reason"] == "bootstrap_failures" and r0["reason"] == "fit_on_data", f"{r8.get('fails')} {r9['status']} {r0['reason']}")
+334:    ok("Q1 scenario 2 null replicate: valid interval with B = 79 (timing only)", r["status"] == "valido",
+347:            return dict(rep=k, scen=scen, seed=SEED_BASE + 10_000 * SCEN_INDEX["q1s2"] + k if seed is None else seed, status="valido",
+87:                jitter_usflux_dex=g["jit"], jitter_p1_dex=g["jit"], design_sha256=g["design"], B=b, reps=reps,
+
+exec
+/bin/bash -lc "nl -ba scripts/tilt_3e_calibrate.py | sed -n '55,94p'; nl -ba python/sharpbl/run_p2.py | sed -n '27,92p'; nl -ba reviews/BL_HANDOFF_CODEX_20261205/campione_12h/estrai.py | sed -n '15,38p'; nl -ba python/sharpbl/provenance.py | sed -n '1,58p'; sha256sum scripts/tilt_3e_prepost.py scripts/tilt_within_harp.py scripts/tilt_3e_calibrate.py" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+    55	
+    56	
+    57	def sha(p):
+    58	    return hashlib.sha256(Path(p).read_bytes()).hexdigest()
+    59	
+    60	
+    61	def setup():
+    62	    """Design without tilt, census identity, noise and jitter (once per process)."""
+    63	    if _G:
+    64	        return _G
+    65	    if sha(T.EPOCHS) != T.EPOCHS_SHA:
+    66	        raise SystemExit("epoch table differs from its SHA")
+    67	    e, hourly, tm = T.build()
+    68	    c, _, _ = T.census(e, tm)
+    69	    if any(c[k] != v for k, v in T.EXPECTED.items()):
+    70	        raise SystemExit(f"census identity failed: {c}")
+    71	    npar, jit = T.noise_params(), T.flux_noise(hourly)
+    72	    design = hashlib.sha256(e.to_csv(index=False).encode() + hourly.to_csv(index=False).encode()).hexdigest()
+    73	    clean = {s: T.struct_clean(e, tm, npar, s) for s in T.SCENARIOS}
+    74	    _G.update(e=e, hourly=hourly, tm=tm, npar=npar, jit=jit, census=c, design=design, struct_clean=clean)
+    75	    return _G
+    76	
+    77	
+    78	def plain(o):
+    79	    """JSON-plain copy (numpy scalars -> Python)."""
+    80	    return json.loads(json.dumps(o, default=lambda v: v.item() if hasattr(v, "item") else str(v)))
+    81	
+    82	
+    83	def manifest(reps, seed_base, scenarios, b):
+    84	    g = setup()
+    85	    return plain(dict(code_sha256={c: sha(ROOT / c) for c in CODE}, epochs_sha256=T.EPOCHS_SHA,
+    86	                inputs_sha256={str(p.relative_to(ROOT)): sha(p) for p in (T.ANCHORS_3A, T.RESULT)}, census=g["census"], noise=g["npar"],
+    87	                jitter_usflux_dex=g["jit"], jitter_p1_dex=g["jit"], design_sha256=g["design"], B=b, reps=reps,
+    88	                seed_rule="default_rng(seed_base + r), common to all scenarios", seed_base=seed_base,
+    89	                scenarios={s: T.SCENARIOS[s] for s in scenarios}, struct_clean={s: g["struct_clean"][s] for s in scenarios}))
+    90	
+    91	
+    92	def one(task):
+    93	    scen, r, seed_base, b = task
+    94	    g = setup()
+    27	import pandas as pd
+    28	
+    29	sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    30	from sharpbl.provenance import ROOT, stamp  # noqa: E402
+    31	
+    32	SEED = 20261104
+    33	NBOOT = 2000
+    34	NREAL_T0 = 200
+    35	PHI_MIN = 1e21
+    36	NPIX_MIN = 20
+    37	T_MIN = {24: pd.Timestamp("2008-12-01"), 25: pd.Timestamp("2019-12-01")}
+    38	S_CYCLE = {24: 1.0, 25: -1.0}
+    39	NORM_START, NORM_END = "2010-05", "2026-09"
+    40	SILSO = ROOT / "ancillary/SILSO_HEMI/SN_m_hem_V2.0.csv"
+    41	OUT = ROOT / "results/P2"
+    42	CH = [(24, "N"), (24, "S"), (25, "N"), (25, "S")]
+    43	ROBUST = ["S1", "S2", "S3", "S4", "S5", "S6"]
+    44	
+    45	
+    46	# ---------------------------------------------------------------- attivita'
+    47	
+    48	def load_silso(path=SILSO):
+    49	    s = pd.read_csv(path, sep=";", header=None, skipinitialspace=True)
+    50	    s = s.iloc[:, [0, 1, 4, 5]]
+    51	    s.columns = ["year", "month", "N", "S"]
+    52	    s["ym"] = s["year"].astype(int).astype(str) + "-" + s["month"].astype(int).map("{:02d}".format)
+    53	    s = s.set_index("ym")[["N", "S"]].astype(float).replace(-1.0, np.nan)
+    54	    out = {}
+    55	    for kind in ("monthly", "smooth13"):
+    56	        x = s if kind == "monthly" else s.rolling(13, center=True, min_periods=7).mean()
+    57	        norm = x.loc[NORM_START:NORM_END].mean()
+    58	        out[kind] = x / norm
+    59	    return out
+    60	
+    61	
+    62	def add_activity(df, silso, sel=None):
+    63	    """Colonne A_monthly, A_smooth13, A_usflux (attivita' normalizzata per emisfero)."""
+    64	    df = df.copy()
+    65	    ym = df["t"].dt.strftime("%Y-%m")
+    66	    for kind, tab in silso.items():
+    67	        df[f"A_{kind}"] = [tab.at[m, h] if m in tab.index and h in ("N", "S") else np.nan
+    68	                           for m, h in zip(ym, df["hemisphere"])]
+    69	    if sel is not None:
+    70	        p = sel[sel["role"] != "control"].copy()
+    71	        p["CR"] = p["CR"].astype(float)
+    72	        p["hem"] = np.where(p["LAT_FWT"] >= 0, "N", "S")
+    73	        tot = p.groupby(["CR", "hem"])["USFLUX"].sum()
+    74	        norm = tot.groupby(level="hem").mean()
+    75	        own = df["USFLUX"].fillna(0.0).to_numpy()
+    76	        key = list(zip(df["CR"].astype(float), df["hemisphere"]))
+    77	        other = np.array([tot.get(k, np.nan) for k in key]) - own
+    78	        df["A_usflux"] = other / np.array([norm.get(h, np.nan) for h in df["hemisphere"]])
+    79	    else:
+    80	        df["A_usflux"] = np.nan
+    81	    return df
+    82	
+    83	
+    84	# ---------------------------------------------------------------- campioni
+    85	
+    86	def prepare(cat, legacy=False):
+    87	    df = cat.copy()
+    88	    df["t"] = pd.to_datetime(df["T_REC"].str.replace("_TAI", ""), format="%Y.%m.%d_%H:%M:%S")
+    89	    p = "leg_" if legacy else ""
+    90	    df["lat"] = df[f"{p}lat_mean_deg"]
+    91	    df["phi"] = df[f"{p}phi_mx"]
+    92	    df["cyc"] = df[f"{p}cycle"]
+    15	from sharpbl import download_records as dr
+    16	
+    17	h = design.harp_table()
+    18	in_pilot = set(pd.read_csv(pilot / 'PILOTA_SELEZIONE.csv', usecols=['HARPNUM']).HARPNUM)
+    19	h = h[~h.family_id.isin(design.holdout_families(h)) & ~h.index.isin(in_pilot)]
+    20	peak = design.flux_max_time(h.index)
+    21	cols = ['HARPNUM','T_REC','QUALITY','LON_FWT','USFLUX']
+    22	rows = []
+    23	for path in sorted((design.ROOT / 'data/sharp/metadata').glob('sharp_meta_*.csv')):
+    24	    m = pd.read_csv(path, usecols=cols)
+    25	    rows.append(m[m.HARPNUM.isin(h.index) & m.QUALITY.isin([0,128]) &
+    26	                  m.LON_FWT.abs().le(40) & m.USFLUX.gt(0) &
+    27	                  m.T_REC.str.slice(11,19).isin(['00:00:00','12:00:00'])])
+    28	data = pd.concat(rows, ignore_index=True).drop_duplicates(['HARPNUM','T_REC'])
+    29	data['peak'] = data.HARPNUM.map(peak)
+    30	data = data[data.peak.notna()].copy()
+    31	data['phase'] = np.where(data.T_REC > data.peak, 'after', 'before')
+    32	data['daily'] = data.T_REC.str.slice(11,19).eq('12:00:00')
+    33	data['log_flux'] = np.log10(data.USFLUX)
+    34	
+    35	def support(d):
+    36	    v = d.groupby(['HARPNUM','phase']).log_flux.agg(['size','min','max']).unstack()
+    37	    v = v[v['size'].fillna(0).min(axis=1).ge(2)]
+    38	    return (v['max'].min(axis=1) - v['min'].max(axis=1)).clip(lower=0)
+     1	"""SHA-256 dei protocolli e commit git, da registrare negli output."""
+     2	from __future__ import annotations
+     3	
+     4	import hashlib
+     5	import subprocess
+     6	from pathlib import Path
+     7	
+     8	ROOT = Path(__file__).resolve().parents[2]
+     9	PROTOCOLS = {
+    10	    "P1": "docs/PROTOCOL_P1_SBL_SERIES.md",
+    11	    "P1b": "docs/PROTOCOL_P1B_QUALITY_0x80.md",
+    12	    "P1c": "docs/PROTOCOL_P1C_CYCLE_RULE.md",
+    13	    "P1d": "docs/PROTOCOL_P1D_RECURRENCE_EVOLUTION.md",
+    14	    "P2b": "docs/PROTOCOL_P2B_TEMPORAL_DEPENDENCE.md",
+    15	    "P1e": "docs/PROTOCOL_P1E_CANDIDATE_RECURRENCES.md",
+    16	    "P2c": "docs/PROTOCOL_P2C_P2B_CLARIFICATIONS.md",
+    17	    "P3": "docs/PROTOCOL_P3_EXTERNAL_VALIDATION.md",
+    18	    "P3b": "docs/PROTOCOL_P3B_AXIAL_TILT_STATISTICS.md",
+    19	    "P3c": "docs/PROTOCOL_P3C_BARD_TILT_CONVENTION.md",
+    20	    "P2d": "docs/PROTOCOL_P2D_SIMULATION_CALIBRATED_TEST.md",
+    21	    "P2e": "docs/PROTOCOL_P2E_ATTENUATION_CORRECTION.md",
+    22	    "P2": "docs/PROTOCOL_P2_QUENCHING.md",
+    23	}
+    24	
+    25	
+    26	def sha256(path: Path) -> str:
+    27	    return hashlib.sha256(path.read_bytes()).hexdigest()
+    28	
+    29	
+    30	def stamp(names=("P1", "P1b", "P1c")) -> dict:
+    31	    out = {f"sha256_{n}": sha256(ROOT / PROTOCOLS[n]) for n in names}
+    32	    try:
+    33	        out["git_commit"] = subprocess.run(["git", "-C", str(ROOT), "rev-parse", "HEAD"],
+    34	                                           capture_output=True, text=True, check=True).stdout.strip()
+    35	        dirty = subprocess.run(["git", "-C", str(ROOT), "status", "--porcelain", "--untracked-files=no"],
+    36	                               capture_output=True, text=True, check=True).stdout.strip()
+    37	        out["git_dirty"] = int(bool(dirty))
+    38	    except (OSError, subprocess.CalledProcessError):
+    39	        out["git_commit"], out["git_dirty"] = "unknown", -1
+    40	    return out
+79a8f178ef224ab26427bbc59aac4b6efc062568a59ab78dec713190c679d3fd  scripts/tilt_3e_prepost.py
+911d3038a6df77fb563e5470c418c0e221ac3d27209485df9655ffaa6ba86e30  scripts/tilt_within_harp.py
+ceb88989bea33a0ce3619a33f49f2f2ca0b94010ca66b984208a89324160bad1  scripts/tilt_3e_calibrate.py
+
+codex
+1. **E1 pronto da congelare? No.** Definire «P1 al massimo»: il codice usa il massimo P1 delle epoche giornaliere, che può cadere a un’ora diversa dal massimo orario di USFLUX. `docs/PROTOCOL_TILT_3E_AMENDMENT_E1_DRAFT.md:47` · `scripts/tilt_3e_fit.py:204`
+2. Aggiornare il §6 con il runner effettivo e il seme già registrato. Le ancore sono ingressi della calibrazione e vanno richiamate tramite il suo manifest. `docs/PROTOCOL_TILT_3E_AMENDMENT_E1_DRAFT.md:101` · `docs/SEED_REGISTRY_ADDENDUM_20261207_3E.md:12` · `scripts/tilt_3e_calibrate.py:85`
+3. **Il codice applica E1? No, ancora incompleto.** Stima principale, bootstrap a 399 repliche e sensibilità sono coerenti. Il ΔLON medio è emesso solo per il campione principale: esplicitare se il §2 lo richiede anche per le varianti, in particolare con pesi di flusso. `scripts/tilt_3e_fit.py:165` · `docs/PROTOCOL_TILT_3E_AMENDMENT_E1_DRAFT.md:45`
+4. La ricevuta omette `run_p2.py` e il CSV SILSO, che determinano l’ammissione al campione S. I conteggi aggregati non garantiscono l’identità del disegno. Vincolare le dipendenze e verificare l’impronta del disegno contro il manifest della calibrazione. `scripts/tilt_3e_fit.py:48` · `python/sharpbl/bq_design.py:25` · `scripts/tilt_3e_calibrate.py:72`
+5. Il cancello accetta `HEAD` come `freeze_commit` e ignora l’esito del comando di stato. Richiedere un identificatore completo e immutabile e bloccare il fit se il controllo dello stato fallisce. `scripts/tilt_3e_fit.py:89`
+6. **Via tecnico? No, per ora.** Dopo le correzioni, verificare ricevuta e censimenti prima del lancio: `--check` oggi controlla solo la ricevuta e `--fit` controlla solo il censimento giornaliero. Verificare anche le 40 appaiabili a 12 h e le 17 comuni prima di autorizzare un solo `--fit`. Revisione statica, in sola lettura, senza Git né accesso ai tilt osservati. `scripts/tilt_3e_fit.py:238` · `scripts/tilt_3e_fit.py:322`
+tokens used
+66,716
+1. **E1 pronto da congelare? No.** Definire «P1 al massimo»: il codice usa il massimo P1 delle epoche giornaliere, che può cadere a un’ora diversa dal massimo orario di USFLUX. `docs/PROTOCOL_TILT_3E_AMENDMENT_E1_DRAFT.md:47` · `scripts/tilt_3e_fit.py:204`
+2. Aggiornare il §6 con il runner effettivo e il seme già registrato. Le ancore sono ingressi della calibrazione e vanno richiamate tramite il suo manifest. `docs/PROTOCOL_TILT_3E_AMENDMENT_E1_DRAFT.md:101` · `docs/SEED_REGISTRY_ADDENDUM_20261207_3E.md:12` · `scripts/tilt_3e_calibrate.py:85`
+3. **Il codice applica E1? No, ancora incompleto.** Stima principale, bootstrap a 399 repliche e sensibilità sono coerenti. Il ΔLON medio è emesso solo per il campione principale: esplicitare se il §2 lo richiede anche per le varianti, in particolare con pesi di flusso. `scripts/tilt_3e_fit.py:165` · `docs/PROTOCOL_TILT_3E_AMENDMENT_E1_DRAFT.md:45`
+4. La ricevuta omette `run_p2.py` e il CSV SILSO, che determinano l’ammissione al campione S. I conteggi aggregati non garantiscono l’identità del disegno. Vincolare le dipendenze e verificare l’impronta del disegno contro il manifest della calibrazione. `scripts/tilt_3e_fit.py:48` · `python/sharpbl/bq_design.py:25` · `scripts/tilt_3e_calibrate.py:72`
+5. Il cancello accetta `HEAD` come `freeze_commit` e ignora l’esito del comando di stato. Richiedere un identificatore completo e immutabile e bloccare il fit se il controllo dello stato fallisce. `scripts/tilt_3e_fit.py:89`
+6. **Via tecnico? No, per ora.** Dopo le correzioni, verificare ricevuta e censimenti prima del lancio: `--check` oggi controlla solo la ricevuta e `--fit` controlla solo il censimento giornaliero. Verificare anche le 40 appaiabili a 12 h e le 17 comuni prima di autorizzare un solo `--fit`. Revisione statica, in sola lettura, senza Git né accesso ai tilt osservati. `scripts/tilt_3e_fit.py:238` · `scripts/tilt_3e_fit.py:322`
