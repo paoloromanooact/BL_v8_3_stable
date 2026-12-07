@@ -1,0 +1,1797 @@
+Reading additional input from stdin...
+WARNING: This thread is configured to ask a human for approval. `codex exec` runs non-interactively and immediately rejects approval requests it receives.
+- To review requests yourself, run this turn from the TUI.
+- To change the thread's saved reviewer, pass `--config 'approvals_reviewer="auto_review"'` to `codex exec resume`.
+- To disable approval prompts for this and future turns, pass `--config 'approval_policy="never"'` to `codex exec resume`.
+OpenAI Codex v0.174.0
+--------
+workdir: /home/gianluca/BL_v8_3_stable
+model: gpt-6.2-sol
+provider: openai
+approval: on-request
+sandbox: read-only
+reasoning effort: medium
+reasoning summaries: none
+session id: 01a250c2-2829-70c1-ad54-d8cdd253c499
+--------
+user
+Sei Codex. Regola permanente: NON eseguire comandi Git né strumenti Git, nemmeno in sola lettura. Sola lettura sui file.
+Niente calcoli pesanti; non aprire reviews/SFT_VERIFY_RUN_20261207. Repository /home/gianluca/BL_v8_3_stable. Italiano,
+breve (al massimo 10 righe), punti numerati con file:riga.
+A) Terzo giro BT. Claude ha accolto i punti 1, 3, 5, 6 di RISPOSTA_CODEX_1_BT_SFT_SECONDO_GIRO.txt: commento del lanciatore SFT
+   (budget totale); in scripts/bt_hmi_verify.py controllo sulle righe raw effettive (48 HARP autorizzate, nessun duplicato) e
+   rifiuto con ricevuta del registro SFT diversa; regola di precedenza verificabile (riepilogo SFT solo in
+   reviews/SFT_VERIFY_SUMMARY*, il cancello rifiuta se la cartella esiste); PAIRS.csv con log-densità e PIT per coppia;
+   sensibilità Δt⁰ e Δt². Selftest 8/8. Bozza aggiornata: docs/PROTOCOL_BT_HMI_REV2_DRAFT.md §1 e §7.
+   Domanda: via tecnico a scrivere il testo definitivo docs/PROTOCOL_BT_HMI.md e congelarlo (col via di Gianluca)?
+B) Divisione dei compiti proposta: reviews/NOTE_CODEX/DIVISIONE_COMPITI_7_DIC_PER_CODEX.txt (tu: errore accettabile
+   mappa→bipolo per B1 e manifest delle sinottiche Mr non riempite; revisione a posteriori di BQ-M terne, B4, campo locale;
+   revisione del testo definitivo BT. Claude: BT, verifica SFT, B4, campo locale, note e Git).
+   Domanda: d'accordo (sì/no, e cosa scambieresti)?
+codex
+Controllo il cancello BT, la bozza e la divisione dei compiti in sola lettura, lasciando chiusa la directory riservata.
+exec
+/bin/bash -lc "wc -l docs/BL_WORK_PLAN.md docs/HANDOFF.md README.md docs/PROJECT_STATUS.md; sed -n '1,150p' docs/BL_WORK_PLAN.md; sed -n '1,115p' docs/HANDOFF.md; sed -n '1,85p' README.md; sed -n '1,95p' docs/PROJECT_STATUS.md" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+   586 docs/BL_WORK_PLAN.md
+  2120 docs/HANDOFF.md
+   365 README.md
+   131 docs/PROJECT_STATUS.md
+  3202 total
+# Piano comune Codex–Claude — sorgente BL e quenching
+
+## Punti fissi del lavoro — decisione corrente dell'utente
+
+**Due pilastri, fase attuale solo HMI.** Questo riquadro prevale sugli ordini storici conservati sotto.
+
+1. **Sorgente BL regione per regione:** P1 e il prodotto osservativo gia costruito. La sua verifica e ancora
+   un obiettivo: mappa–bipolo dentro lo stesso SFT; confronto con osservazioni successive e ripetibilita C;
+   quindi BT, confronto bayesiano dei trasporti con un modello d'errore esplicito. Non presentare i piloti
+   pianificati o i test sintetici come validazione gia ottenuta contro il Sole. Il rapporto con i precedenti
+   bibliografici va dichiarato come replica/estensione, con le differenze di metodo documentate.
+2. **Quenching del tilt:** BQ-HMI confronta la dipendenza dall'attivita; BQ-D studia termini e forme predefiniti
+   (lineare, saturante o altre motivate prima dei nuovi fit), senza trasformare un'associazione in una causa.
+
+**BQ-M e rinviato:** HMI+MWO/eventuale MDI e ponte DPD appartengono alla fase multi-strumento futura, non
+alla fase solo HMI. Gli esiti HMI/MWO/MDI precedenti restano conservati e non vengono riabilitati dal piano.
+L'eventuale sintesi futura sorgente→campo polare (voce P gia pianificata sotto) appartiene al pilastro BL;
+non e un terzo obiettivo operativo ne una ricostruzione del campo polare gia validata.
+
+**Assegnazioni:** Claude implementa e completa i test in corso; Codex rivede metodi/codice e prepara controlli
+indipendenti, senza duplicare il lavoro. BQ-HMI prioritario; C e chiusura SFT procedono in parallelo come
+prerequisiti di BT. BQ-D richiede una specifica propria, non parte con una ricerca libera di modelli.
+Nests sospesi finche l'utente non li riattiva; SINDy e S42 completamente separati.
+Ogni nuovo compito dichiara il pilastro servito, il contributo aggiunto e lo stato (proposta, sintetici,
+misura osservata, verifica). Questo piano non congela protocolli o autorizza nuove corse/acquisizioni.
+
+### Risultati sui dati e confronto con la letteratura — 2 dicembre
+
+- Dare priorità a risultati quantitativi sui dati HMI che rispondano alle domande del piano. Usare le regole già
+  congelate e fare i controlli che servono al risultato. Nei resoconti separare misure osservate, esiti sintetici
+  e lavoro preparatorio. Indicare per ogni misura il campione, l'effetto con l'incertezza e il prossimo esito atteso.
+- Per i confronti fra modelli, quando applicabile, riportare log-verosimiglianza massimizzata, numero di parametri
+  e differenza di BIC sugli stessi dati, con la penalità e le ipotesi dichiarate. Quando le condizioni del BIC
+  formale mancano, dichiarare la sensibilità euristica della penalizzazione. Per verificare la tenuta del
+  risultato affiancare diagnostica e, secondo la domanda, controlli sintetici mirati e previsione fuori campione.
+- Usare gli articoli primari già letti e verificare le definizioni negli articoli completi quando serve. Per ogni
+  confronto chiarire che cosa coincide con il lavoro precedente, quali dati e metodi differiscono e quale
+  miglioramento o nuovo risultato l'analisi può effettivamente fornire.
+
+### Priorità operativa BQ-HMI del 30 novembre
+
+1. Allineare la bozza BQ-HMI e congelare le regole prima di leggere i tilt osservati.
+2. Dopo la ricevuta, eseguire prima il confronto L1 M0/MQ sullo stesso campione, con verifiche
+   dell'ottimo e penalità prefissate, poi il fit bayesiano L2 sull'intero campione con diagnostica e
+   controllo predittivo P2. La prima stima di β è condizionata al modello senza Joy variabile.
+3. P1, identificabilità e validazione incrociata sono verifiche successive. Il confronto a 500
+   particelle serve alla validazione predittiva. Usare le finestre notturne per le campagne lunghe,
+   coordinandole con la corsa SFT sulle coppie di sviluppo.
+4. **Esito (30 novembre, sera):** quenching con l'attività emisferica non rilevato su HMI (L1 favorisce M0; L2
+   β = −2,44 [−5,88; +1,06]; P2 «modello non adeguato»). Nota: `docs/BQ_HMI_FIRST_RESULT_20261130.md`.
+5. **Aggiunte di Claude, concordate:** studio di potenza L1 sul disegno HMI (`docs/BQ_POWER_L1_SPEC_20261130.md`,
+   notte del 30 novembre dopo la coda BQ); in BQ-D il candidato D6, pavimento della dispersione del tilt in funzione
+   del flusso, nato dalla diagnosi dei residui HMI; BQ-D in due fasi (rilevazione, poi forma solo se rilevata).
+   Prossimo risultato sul quenching: BQ-D fase 1 su HMI, al via dell'utente.
+6. **Stato del vecchio S-ID (2 dicembre, ore 10:54):** i 13 processi del pilota del 27 novembre,
+   precedentemente sospesi, non risultano più presenti. Non è accertato come né quando siano terminati.
+   Le tre catene già salvate sono presenti e leggibili in `reviews/BQ_SIZING_PILOT_20261127/CHAINS/`.
+
+### Finestra di calcolo condivisa da Codex e Claude
+
+**Decisione dell'utente del 30 novembre 2026.** Eseguire le campagne di controllo e le simulazioni lunghe BL–HMI nella finestra **18:00–09:00, ora locale Europe/Rome**. La verifica BQ a 500 particelle rientra in questa regola. Tra le 09:00 e le 18:00 dare priorità ad analisi, preparazione e prove brevi utili già previste nella tabella di marcia.
+
+**Precisazione del 2 dicembre.** La finestra 18:00–09:00 resta la regola generale. Si può anticipare una corsa
+quando la macchina è libera, i lavori diurni prioritari sono coperti e l'anticipo non rallenta un'altra corsa
+o il lancio già assegnato alla sera. Salvare ogni unità completata e usare la stessa configurazione e cartella
+alla ripresa. Per ogni anticipo fissare la fine in tempo per la coda successiva.
+
+Se una campagna richiede più di una notte, salvare i risultati delle corse concluse e proseguire dalle 18:00 nella finestra successiva. Per le singole corse interrotte usare la ripresa prevista dal driver oppure rilanciarle con la stessa configurazione. Impostare la scadenza alle 09:00 e usare i costi misurati per decidere quali corse avviare nella finestra residua.
+
+La verifica BQ a 500 particelle del 30 novembre, partita alle 15:11, è stata sospesa alle 16:10 su indicazione dell'utente, con ripresa programmata alle 18:00. Escludere la sospensione dalle misure di costo.
+
+## Quadro esteso precedente e cronologia (subordinato ai punti fissi sopra)
+
+**Domanda complessiva:** la sorgente Babcock–Leighton misurata nelle regioni attive, con il suo quenching, costruisce il
+campo polare osservato, ed entro quale errore?
+
+1. **Sorgente BL**, misurata regione per regione (P1) e verificata:
+   - nel modello di trasporto: pilota mappa–bipolo, replica ed estensione di Yeates 2020 e Wang, Jiang & Wang 2021;
+   - contro il Sole osservato: pilota dell'evoluzione e ripetibilità C;
+   - in forma bayesiana con un modello d'errore: BT.
+2. **Quenching del tilt:**
+   - BQ: c'è dipendenza dall'attività?
+   - BQ-D: da quali termini dipende e con quale forma (lineare, saturante, altre fissate prima).
+3. **Sintesi P**, centrale: il bilancio sorgente → campo polare.
+
+**FASE ATTUALE: SOLO HMI** (decisione dell'utente del 25 novembre). Ordine:
+1. BQ-HMI;
+2. BQ-D su HMI;
+3. piloti SFT e ripetibilità C, prerequisiti di BT;
+4. BT;
+5. P su HMI (cicli 24–25).
+
+BQ-M (MWO, MDI, DPD) e il prolungamento di P su più cicli sono RINVIATI a dopo la fase HMI. I nests restano sospesi
+in fondo. Le sezioni qui sotto conservano la storia delle decisioni: dove contraddicono questo riquadro, vale il
+riquadro.
+
+
+**Priorita permanenti concordate dall'utente il 25 novembre 2026:**
+1. **Confrontare mappa magnetica HMI e bipolo del proxy, facendoli evolvere nello stesso modello SFT.**
+2. **Confrontare l'evoluzione simulata con osservazioni successive, separate dai dati usati per scegliere i parametri.**
+
+Questi sono esattamente i punti 1 e 2 indicati dall'utente. Tenerli in primo
+piano in HANDOFF e nelle riprese di entrambe le sessioni. Ogni nuova attivita
+deve dichiarare a quale obiettivo serve e che cosa aggiunge. Questo e un
+piano di lavoro, **non un protocollo congelato**; non autorizza nuovi download
+ne anticipa scelte scientifiche ancora da fissare.
+
+**Voci aggiunte dall'utente il 25 novembre 2026:** ranking bayesiano del
+quenching su HMI (BQ) e del trasporto superficiale su HMI (BT). Sono due
+confronti distinti, da specificare e congelare; non sono ancora eseguiti.
+La preparazione metodologica puo procedere in parallelo, senza ritardare le
+priorita 1 e 2. Il ranking BT usa la verifica osservativa del punto 2 e
+richiede scelte congelate prima di accedere ai suoi esiti di verifica.
+
+**Ulteriore voce approvata dall'utente:** active-region nests su HMI (N),
+prima identificazione e controllo delle emersioni/ricomparse, poi contributo
+alla sorgente BL e analisi bayesiana collegata a BQ/BT. Nessun catalogo di
+nests o risultato bayesiano e gia disponibile. I due piloti SFT restano le
+priorita operative; la specifica N si prepara senza duplicarne il lavoro.
+
+**Decisione piu recente dell'utente (25 novembre, pomeriggio): il lavoro bayesiano passa PRIMA di tutto, i nests
+DOPO tutto.** Ordine complessivo:
+1. BQ su HMI (§3), che non dipende dai piloti SFT;
+2. BQ multi-strumento su piu cicli (§3bis), e BQ-D sui termini da cui dipende il quenching (§3ter);
+3. prerequisiti di BT: chiusura del pilota mappa–bipolo (A1 in revisione), ripetibilita (§7) e pilota
+   dell'evoluzione osservata. Servono perche BT ne usa la macchina e la verifica;
+4. BT (§4);
+4bis. voce futura P (§4bis): dalla sorgente BL al campo polare, con un protocollo proprio;
+5. **nests (§5) alla fine di tutto**: identificazione, poi effetto di gruppo in BQ/BT. Fino ad allora BQ e BT
+   dichiarano non modellata la dipendenza fra membri di uno stesso nest.
+
+Le priorita SFT 1 e 2 qui sopra restano nel piano, ma vengono dopo BQ e BQ-M.
+
+## Due obiettivi del progetto di Paolo
+
+- **Sorgente Babcock–Leighton:** interpretare e verificare il proxy misurato
+  sulle regioni, il contributo al dipolo e il rapporto con l'evoluzione.
+- **Quenching del tilt:** studiare la dipendenza dall'attivita con incertezze
+  e controlli adeguati. HMI, MWO e MDI forniscono misure con limiti distinti.
+
+Questo repository e il progetto BL. MWO/SINDy e un progetto distinto; S42
+resta fuori da questo piano. Non trasferire automaticamente serie, risultati
+o interpretazioni da quel progetto.
+
+## 1. Priorita: controllo mappa–bipolo nel modello di trasporto
+
+**Domanda:** quanto cambia il dipolo futuro se la regione osservata viene
+sostituita dalla rappresentazione bipolare ricavata dagli ingredienti del
+nostro proxy? Il confronto controlla l'approssimazione **dentro il modello**.
+Non e da solo una validazione contro l'evoluzione del Sole.
+# Cold restart — SHARP BL
+
+## Regola operativa condivisa — CPU e banda di memoria
+
+**Finestra condivisa da Codex e Claude.** Di norma le campagne di controllo e le corse lunghe si eseguono dalle **18:00 alle 09:00** (ora locale Europe/Rome). Prima delle 18:00 hanno priorità analisi, preparazione e prove brevi già in tabella di marcia. Gli anticipi sono ammessi quando la macchina è libera e c’è margine per i lavori diurni e la coda serale. Il lavoro residuo riprende dai prodotti salvati nella finestra successiva. [Regola operativa nel piano comune](BL_WORK_PLAN.md#finestra-di-calcolo-condivisa-da-codex-e-claude)
+
+Dal 27 novembre 2026, Codex e Claude scelgono il parallelismo in base al
+lavoro completato per ora, misurato separatamente per ogni tipo di calcolo.
+Usare un thread numerico per processo: `OMP_NUM_THREADS=1`,
+`OPENBLAS_NUM_THREADS=1` e `MKL_NUM_THREADS=1`. Evitare che carichi pesanti
+si contendano la banda di memoria.
+
+- **SMC BQ L2/L3:** una corsa alla volta. Per la coda del weekend usare
+  `--procs 1` e per il preventivo usare i tempi in isolamento.
+- **Campionatore slice S-ID:** 12 processi a un thread, in isolamento, sulla
+  macchina provata. Se cambia il carico o la macchina, rimisurare la resa
+  prima di cambiare il numero di processi.
+
+## Ripresa operativa — 30 novembre 2026
+
+- **BQ-HMI:** il pilota del weekend si è fermato a 200 estrazioni di ψ per ESS dei pesi insufficiente in L2 e L3. La diagnostica L2 ha superato il gate per entrambi i modelli a 320 e 400. [Esiti, tempi e implicazioni](BQ_WEEKEND_PILOT_REPORT_20261130.md)
+- **Blocchi L2:** alle 09:41 il blocco 5 era in corso e due corse su quattro avevano superato i controlli. Il blocco 6 parte solo se passano tutte e quattro. Misurare il costo di ciascun blocco sulle corse effettive a chiusura.
+- **A macchina libera:** prova rapida, confronto 500/1.000 particelle, poi riscaldamento S-ID in una prova separata. I 13 processi del vecchio S-ID restano sospesi e le tre catene salvate si conservano. [Stato, ordine e semi delle prove](CODEX_NEXT_SESSION_20261130.md) · [Registro dei semi](SEED_REGISTRY.md)
+- **SFT osservativo:** da concordare la verifica delle quattro celle con i `T_OBS` degli header secondo la bozza, usando i soli metadati locali. [Perimetro della verifica](CODEX_NEXT_SESSION_20261130.md#sft-osservativo--verifica-di-copertura-da-concordare)
+
+## BQ-HMI — errore Monte Carlo del bridge
+
+Il bridge conserva i confini delle catene nella stima dell'ESS e della varianza
+della media posteriore. Il selftest sintetico verifica l'invarianza a una
+permutazione delle catene. Rimane da integrare il MCSE appaiato della differenza
+bridge–Savage–Dickey e da valutare l'adattamento della proposta.
+
+## BT: prima bozza di specifica, sola documentazione
+
+[BT-HMI rev.1](PROTOCOL_BT_HMI_DRAFT.md): persistenza, rotazione e SFT; dipolo/posizioni come osservabili da finalizzare, errore delle due mappe e discrepanza separati, selezione del controllo al massimo USFLUX e non cecita esplicite. Se la verifica del pilota viene gia letta, non puo diventare nuovamente cieca per BT. Sei scelte ancora aperte; nessun congelamento, codice o fit. Codex ha preparato il testo senza calcoli; Claude resta sui test BQ/A1/C. Riepilogo della prossima sessione aggiornato.
+
+
+## Ripresa della prossima sessione
+
+Per lo stato corrente leggere la [ripresa del 30 novembre](CODEX_NEXT_SESSION_20261130.md).
+Il [riepilogo operativo del 25 novembre](CODEX_NEXT_SESSION_20261125.md) documenta lo stato precedente: contiene obiettivi fissi, stato delle prove da confermare, rilievi C, decisioni BQ e sequenza da seguire. La bozza BT rev.1 e ora disponibile, non congelata: vedi PROTOCOL_BT_HMI_DRAFT.md. Verificare Git e la consegna finale di Claude prima di dichiarare approvati test o corse.
+
+
+## C: revisione preliminare del runner di lavoro (Codex)
+
+- [Rilievi e regressioni richieste](C_REPEATABILITY_PRELIMINARY_CODE_REVIEW_20261125.md), versioni identificate da SHA: copertura finita/geometrica, bilanciamento su C_fin, leading al taglio e con polarita mancanti, bootstrap con meno di 10 componenti valutabili, C_rot e validita dello stencil.
+- Lettura statica, nessun rilancio del selftest lungo e nessun pixel osservato; file di Claude non modificati. Non e l'approvazione del runner definitivo.
+- **Riconteggio C ancora da scrivere**, come precisato dall'utente. Prima della misura: correzioni, runner operativo, riconteggio indipendente e revisione/freeze. 82 coppie restano disponibilita metadata, non stima di sigma.
+- Claude completa A1/BQ in corso e poi integra i rilievi; Codex rivede il pacchetto committato. Nessun carico pesante aggiunto, nests fermi.
+
+
+## Punti fissi del lavoro — decisione corrente dell'utente
+
+**Due pilastri, fase attuale solo HMI.** Questo riquadro prevale sugli ordini storici conservati sotto.
+
+1. **Sorgente BL regione per regione:** P1 e il prodotto osservativo gia costruito. La sua verifica e ancora
+   un obiettivo: mappa–bipolo dentro lo stesso SFT; confronto con osservazioni successive e ripetibilita C;
+   quindi BT, confronto bayesiano dei trasporti con un modello d'errore esplicito. Non presentare i piloti
+   pianificati o i test sintetici come validazione gia ottenuta contro il Sole. Il rapporto con i precedenti
+   bibliografici va dichiarato come replica/estensione, con le differenze di metodo documentate.
+2. **Quenching del tilt:** BQ-HMI confronta la dipendenza dall'attivita; BQ-D studia termini e forme predefiniti
+   (lineare, saturante o altre motivate prima dei nuovi fit), senza trasformare un'associazione in una causa.
+
+**BQ-M e rinviato:** HMI+MWO/eventuale MDI e ponte DPD appartengono alla fase multi-strumento futura, non
+alla fase solo HMI. Gli esiti HMI/MWO/MDI precedenti restano conservati e non vengono riabilitati dal piano.
+L'eventuale sintesi futura sorgente→campo polare (voce P gia pianificata sotto) appartiene al pilastro BL;
+non e un terzo obiettivo operativo ne una ricostruzione del campo polare gia validata.
+
+**Assegnazioni:** Claude implementa e completa i test in corso; Codex rivede metodi/codice e prepara controlli
+indipendenti, senza duplicare il lavoro. BQ-HMI prioritario; C e chiusura SFT procedono in parallelo come
+prerequisiti di BT. BQ-D richiede una specifica propria, non parte con una ricerca libera di modelli.
+Nests sospesi finche l'utente non li riattiva; SINDy e S42 completamente separati.
+Ogni nuovo compito dichiara il pilastro servito, il contributo aggiunto e lo stato (proposta, sintetici,
+misura osservata, verifica). Questo piano non congela protocolli o autorizza nuove corse/acquisizioni.
+
+
+## C: fattibilita del disegno da metadati, senza pixel (Codex)
+
+- [Audit preliminare](C_REPEATABILITY_METADATA_CLOSURE_20261125.md): grafo di 1316 nodi (1020 bacino +296 coppie), 98 archi; 82 coppie in 80 HARP/79 componenti superano i soli filtri metadata proposti. Le precedenti 86 perdono quattro coppie per |LON_FWT|>60, non per tilt/flusso osservato.
+- USFLUX t0 disponibile per tutte le 82; terzili provvisori 28/26/28, lag 39/43. OBS_VR manca su tutte; nessuna ricostruzione orbitale. Concentrazione negli anni iniziali HMI da dichiarare.
+- `sft_c_metadata_closure.py`: selftest 10/10, hash delle keyword e fonti, nessun FITS aperto. `sft_c_metadata_graph_check.py`: 8/8, ricostruzione archi/partizione e BFS proprie; verifica delle tabelle, non misura indipendente di WCS/pixel.
+- Prodotti in `reviews/C_REPEATABILITY_METADATA_CLOSURE_20261125/`. 82 e disponibilita, non selezione congelata: C_fin/C_rot e finitezza possono ridurla. Quantili lineari e sorgente USFLUX da rendere espliciti nel freeze; semi completi e codice di misura ancora da chiudere. Nessuna sigma osservativa stimata.
+- BQ prioritario, C in parallelo, A1 affidato a Claude. Nests fermi; nessun risultato SINDy coinvolto.
+
+
+## BQ rev.4, C rev.3 e riferimento matematico (Codex)
+
+- [Risposta a Claude e prove](BQ_REV4_C_REPLY_AND_ORACLE_20261125.md): accolti 5aabb2d e 527b63e con precisazioni. BQ rev.4: scale v 5/20, L3 ripiegata predefinita con rami discreti/alias/coda da verificare, singleton integrati con modello corretto, slice da implementare e provare. Nessun fit.
+- C rev.3: rischio di sottostima a giorni, fattori 0,5/1/2/4 non garantiti, due lag e secondo momento, rotazione secondaria su supporto comune, terzili USFLUX di metadati con mancanti espliciti, confronto di rappresentativita. Disponibilita e semi da chiudere prima del congelamento; nessun pixel o sigma misurata.
+- `scripts/bq_gaussian_math_oracle.py`: 14/14 identita/controesempi sintetici deterministici, input e codice produttivi non importati. Covarianze, singleton, Woodbury/denso, Savage-Dickey, predizione a blocchi, densita ripiegata e rischio breve/giorni. Non e validazione MCMC.
+- Conteggi/benchmark di Claude accolti come preparatori, non risultati posteriori; blocco 8 estrapola in attivita e il costo totale BQ non e stimato dal solo caso base.
+- Claude rivede entrambe le bozze; A1 e i suoi script non modificati da questa consegna. C in parallelo, BQ-M dopo BQ; nests sospesi.
+
+
+## Revisione incrociata BQ rev.3 e A1 ccd49f9 (Codex)
+
+- [Revisione e consegna a Claude](BQ_A1_CROSS_REVIEW_20261125.md): otto punti BQ recepiti con correzioni; bozza rev.3 non congelata. Blocchi interni principali, previsione in avanti separata, sensibilita Joy temporale, L1/L2 t4 con SD coerente, prior e prove ancora da finalizzare. Nessun fit.
+- A1 non ancora congelabile: scarto fra griglie non e errore garantito; formula del rapporto al primo ordine insufficiente. Bound finito e controesempio documentati. f=1e-2 accettabile come tolleranza di scarto solo con regola numerica esplicita delle grandezze derivate; nessun allargamento automatico a 1e-1.
+- Proposta: controlli N/2N/4N e passo su tutti i rapporti destinati ai riepiloghi, stato/eleggibilita stabili e differenze <=0,01; m(t) verificato con la stessa popolazione, denominatori e quote di irrisolti. Da recepire e rivedere nel testo e nel codice, non una corsa approvata.
+- Sei controlli algebrici deterministici conservati, non validazione PDE o bayesiana. Riconteggio SFT finale/selftest da consegnare: questa revisione non dichiara i cinque gruppi del codice integralmente chiusi.
+- BQ al primo posto, C attivo in parallelo, BQ-M successivo. Nests sospesi; nessuna serie SINDy coinvolta.
+
+
+## BIC aggiunto alla bozza BQ (prima dei fit)
+
+- [BQ rev.2, §6bis](PROTOCOL_BQ_HMI_DRAFT.md): BIC come controllo secondario, non conversione dei risultati REML storici. ML marginale rispetto ai latenti, effetti fissi massimizzati, conteggio nominale dei parametri e asintotica da giustificare.
+- Proposta gaussiana attuale: k0=10, kQ=11 se tutti i parametri sono identificabili; gli stati CR/famiglia integrati non si contano come singoli parametri liberi. Bordi/identificabilita e ottimizzazione devono essere verificati.
+- Non approvata la proposta di due BIC validati ottenuti cambiando solo n (regioni/CR). Eventuali due formule sono sensibilita euristica della penalizzazione se manca una derivazione applicabile. Nessun valore BIC reale calcolato.
+- Predizione, Bayes factor espliciti e BIC hanno condizioni/obiettivi diversi: riportare e spiegare eventuali discordanze, senza imporre un vincitore o attribuirle automaticamente a poca informazione.
+- Nests sospesi; BQ-HMI prioritario e C attivo. Claude rivede la bozza prima del codice e del congelamento.
+
+
+## Consegna Codex: BQ-HMI, specifica C e nests sospesi
+
+**Decisioni correnti dell'utente:** BQ-HMI al primo posto, BQ-M dopo; C attivo e SFT continua a preparare BT.
+# SHARP BL — sorgente Babcock–Leighton e quenching del tilt con HMI
+
+**Ultimo aggiornamento:** 3 dicembre 2026 (rivisto da Codex; un secondo giro di revisione è in corso). Branch `v8.4-python-gianluca` (porting Python di Gianluca Santagati della
+pipeline SHARP BL v8.3 di Paolo Romano). Questo README spiega **che cosa abbiamo fatto, che cosa abbiamo ottenuto, come
+si confronta con la letteratura e che cosa si può migliorare**. La parte tecnica (installazione, avvio della pipeline,
+parametri) è in [docs/README_TECNICO.md](docs/README_TECNICO.md). Considerazioni e decisioni recenti dell'utente:
+[docs/RISULTATI_E_CONSIDERAZIONI.md](docs/RISULTATI_E_CONSIDERAZIONI.md). Piano operativo:
+[docs/BL_HMI_WORK_PLAN.md](docs/BL_HMI_WORK_PLAN.md); piano generale: [docs/BL_WORK_PLAN.md](docs/BL_WORK_PLAN.md);
+storia dettagliata: [docs/HANDOFF.md](docs/HANDOFF.md).
+
+**Come leggere i numeri.** Ogni risultato ha un'etichetta: *validato* (supera una validazione pre-registrata su
+simulazioni), *descrittivo* (stima con intervallo nominale, senza verdetto), *non rilevato*, *superato* (sostituito da
+un'analisi successiva). Un intervallo che contiene lo zero non è un limite all'effetto. Le fonti sono indicate con il
+file e il commit; i numeri sono quelli delle fonti (virgola decimale come nei documenti).
+
+---
+
+## 1. Domanda scientifica e organizzazione
+
+**Domanda generale** (obiettivi approvati il 25 novembre 2026 da utente, Paolo Romano e Alessandro Bonanno): quanta
+parte del campo polare osservato si spiega con la sorgente Babcock–Leighton (BL) misurata nelle regioni attive, con il
+suo eventuale quenching, e con quale errore?
+
+Nel piano i pilastri sono due (sorgente BL; quenching); qui il filone 3 (B1, B2, sintesi P) è separato per chiarezza ma
+appartiene al pilastro della sorgente BL. Tre filoni:
+
+| Filone | Domanda | Stato al 3 dicembre |
+|---|---|---|
+| **1. Tilt e quenching** | L'attività riduce il tilt delle regioni bipolari? Da che cosa dipende il tilt? | BQ-HMI: quenching non rilevato. A3 (predizione D1/D3): 4 coppie complete su 10, nessuna classifica; restano aperte l'adeguatezza di BQ-HMI e la fase 2 di BQ-D. |
+| **2. Sorgente BL e trasporto** | Il bipolo del catalogo rappresenta la mappa? Il trasporto superficiale (SFT) riproduce l'evoluzione osservata? | A metà: pilota mappa–bipolo bloccato da un problema di memoria; sviluppo SFT 19/24 coppie. |
+| **3. Dalla sorgente al campo polare (P)** | Le regioni misurate costruiscono il campo polare osservato, ciclo per ciclo ed emisfero per emisfero? | All'inizio: B2 (verifica della previsione di Wang 2026) fatto; B1 in preparazione. |
+
+**Fase attuale: solo HMI.** MDI e MWO sono stati esplorati (§6) ma il programma multi-strumento (BQ-M) è rinviato.
+
+**Metodo di lavoro.** Le analisi con protocollo o ricevuta sono pre-registrate: protocollo scritto e congelato (SHA-256 e
+commit) prima di guardare i dati (le analisi successive non cieche sono dichiarate come tali), prove sintetiche prima delle stime, riconteggio indipendente degli output, revisione incrociata fra
+Codex e Claude, via esplicito dell'utente. Le analisi non cieche sono dichiarate.
+
+---
+
+## 2. Dati e misura (catalogo P1)
+
+- **Dati:** mappe SHARP CEA di HMI (`hmi.sharp_cea_720s`, `Br` e `bitmap` da JSOC), maggio 2010 → settembre 2026:
+  inventario dei metadati 8296 HARP; il catalogo misura 14195 record (primari e di controllo) di 7133 HARP; circa 5,69 GB
+  di FITS (inventario recente). Usiamo **sia le immagini** (verifica
+  mappa–bipolo, SFT) **sia i numeri del catalogo** che ne derivano.
+- **Pipeline:** porting Python della v8.3 di Paolo Romano (IDL/SolarSoft), con correzioni: WCS completa (CEA obliqua) e
+  grandezze sulla sfera; bitmap ≥ 33 e soglia 100 G; ciclo assegnato dalla latitudine nelle sovrapposizioni 2010–11 e
+  2017–21. Il metodo legacy riproduce esattamente la v8.3 sul caso 2024-05-08.
+- **Grandezze per HARP:** S_BL = hale_sign·Φ·d·cos λ·sin α (Mx cm); contributo al dipolo assiale
+  D = 3/(4πR²) Σ Br sin λ dA (G); D_bal = 3/(4πR²)·Φ̄·(⟨sin λ⟩₊ − ⟨sin λ⟩₋); tilt, flusso, separazione, latitudine.
+- **Record primario:** il più vicino al meridiano centrale (|LON_FWT| minimo entro 30°); record di controllo: USFLUX
+  massimo entro 60°. Il primario è scelto per posizione: non è all'emersione e può coincidere o no con il record di
+  massimo USFLUX osservato (rilevante per §3.5).
+- **Protocolli congelati il 3 novembre:** P1 (3983975), P1b (QUALITY 0x80, 8c363c2), P1c (regola del ciclo, non cieco,
+  23bc8af), P1d, P1e (sostituisce la sola regola delle ricomparse di P1d; ricomparse candidate: 443 HARP in 373 famiglie; 6,2 %
+  segnalati contro 1,2 % con longitudini casuali). Catalogo: `results/P1/P1_SBL_CATALOG_BY_HARP.csv` (120f852). Campione S delle analisi di
+  quenching: **2485 record primari HARP**, 210 CR rappresentate in P2 (in BQ: griglia temporale di 221 CR, 394 celle
+  CR × emisfero).
+
+### 2.1 Validazione esterna con BARD (P3)
+Protocolli P3 (6ffa258), P3b, P3c (non cieco); risultati `docs/P3_RESULTS_C1.md` (9824ac4).
+- 999 regioni (circa 69 % di BARD-HMI): distanza assiale mediana del tilt 3,4° [3,1; 3,8]; correlazione circolare
+  Fisher–Lee 0,72; polarità leading concorde 97,1 %; separazione Spearman 0,80; |Δλ| 0,21°. BARD-MDI (68): 2,1°.
+- **Rapporti dei flussi nostro/BARD: 1,67 (C1 contemporaneo, 999 abbinamenti), 1,82 (C2 controllo, 962), 0,95 (C2
+  primario, 829).** L'accordo riguarda soprattutto il ciclo 24.
+- **Verdetto:** accordo con BARD su geometria e convenzioni secondo tutti i criteri pre-registrati. **L'ampiezza di
+  S_BL, D e Φ non è validata**; il rapporto non è una calibrazione.
+
+### 2.2 Controlli della misura
+- **HARP dominanti** (piano f805c5a, risultati 36676a9): 120 HARP; i 20 dominanti per gruppo portano 21,5–35,1 % di
+  Σ|S_BL|; valori P1 riprodotti dai FITS entro la precisione macchina; lettura mirata delle 30 schede 25S con seconda
+  lettura esterna: compaiono complessi, **nessun errore macroscopico riconosciuto**.
+- **Concentrazione:** il 10 % delle regioni porta il 62–72 % di Σ|S_BL|.
+- **Morfologia** (21dfe6d, A2 su 24N, 24S, 25N: 90 letture, 30 doppie): accordo 24/30 sulle classi (esattamente alla
+  soglia) e 23/27 sull'indicatore C; studio della categoria S sospeso.
+- **Fattoriale maschera/geometria/ciclo** (esplorativo): domina la maschera (Φ relativo 0,30; tilt 5,6°); 1702 record
+  validi in v8.3 diventano non validi in v8.4.
+- **Sensibilità** (`docs/SENSITIVITY_SUMMARY.md`, descrittiva): le ricomparse candidate sono il 9–12 % dei primari validi ma
+  portano il 23–26 % di Σ|S_BL|; usare il record di controllo al posto del primario moltiplica S_BL netto per 1,19–1,67
+  e Φ per 1,89–2,18 (rapporti dei rispettivi campioni, con selezioni diverse; selezione ed evoluzione confuse).
+- **Riproducibilità fase 1** (piano 0f51e61): 5 CSV delle figure P1 identici byte per byte; le altre 107 tabelle non
+  ancora verificate.
+
+**Da migliorare:** calibrazione dell'ampiezza (rapporto 1,67 con BARD; ARISE moltiplica i flussi HMI per 1,36); manifesto
+# Stato del progetto
+
+## Punti fissi correnti — fase solo HMI
+
+- **Sorgente BL:** P1 gia prodotto; mappa–bipolo, C ed evoluzione osservata in preparazione/verifica;
+  BT successivo con modello d'errore. Nessuna nuova validazione contro il Sole gia ottenuta dai sintetici.
+- **Quenching:** BQ-HMI in preparazione e prove sintetiche; BQ-D successivo con specifica propria.
+- **Fuori dalla fase attuale:** BQ-M rinviato, nests sospesi; SINDy e S42 separati.
+- Claude completa implementazione/test; Codex revisioni e controlli indipendenti. Nessun nuovo carico pesante
+  mentre le prove in corso saturano la macchina. [Piano autorevole](BL_WORK_PLAN.md).
+
+Le priorita storiche sotto non prevalgono su questo riquadro.
+
+
+## Priorita correnti — 25 novembre 2026
+
+[Piano comune Codex–Claude](BL_WORK_PLAN.md), da leggere a ogni ripresa:
+
+1. **BQ-HMI:** confronto bayesiano del quenching, [bozza rev.1](PROTOCOL_BQ_HMI_DRAFT.md) pronta per revisione.
+2. **BQ-M:** estensione multi-strumento successiva a BQ-HMI, con identificabilita e confrontabilita da verificare.
+3. **C e SFT in parallelo:** [specifica C rev.2](SFT_HMI_REPEATABILITY_PLAN_DRAFT.md) per la ripetibilita e chiusura
+   del pilota mappa-bipolo; poi BT contro osservazioni successive. Nessuna sigma o posteriori reali gia stimati.
+4. **Nests:** conservati nel piano, ma lavoro sospeso su esplicita istruzione dell'utente.
+
+Inventario completato: [consegna SFT/HMI](BL_SFT_HMI_INVENTORY.md).
+Punto 1: protocollo congelato, emendamento numerico e correzioni del runner e
+del riconteggio richiesti in [revisione serale](SFT_Q4_EVENING_REVIEW_20261125.md).
+Punto 2: geometria rev.4 confermata; ripetibilita §7 attiva per decisione
+aggiornata dell'utente. Audit Codex T_OBS/header concluso: riserva conservativa
+di 86 coppie in 84 HARP; [rapporto](SFT_HMI_REPEATABILITY_METADATA_20261125.md).
+Specificare e congelare la misura prima dei pixel; nessun errore ancora
+stimato e nessuna corsa del pilota osservato.
+Il primo controlla l'approssimazione dentro il modello; il secondo il
+confronto con il Sole. Nessuno dei due piloti e ancora eseguito.
+
+**Aggiunte al piano dall'utente:** ranking bayesiano **BQ del quenching HMI**
+e **BT del trasporto superficiale HMI**. Specifiche e controlli propri da
+fissare; nessun calcolo bayesiano avviato. BT richiede criteri congelati prima
+della lettura della verifica osservativa. Le due priorita SFT restano attive.
+
+**Aggiunta successiva dell'utente:** active-region nests HMI, prima
+identificazione e contributo osservativo alla sorgente BL, poi analisi
+bayesiana delle dipendenze e del quenching. Voce N nel piano comune;
+nessun catalogo di nests gia costruito e nessuna nuova misura eseguita.
+Le candidate ricomparse P1e non sono una classificazione di nests.
+Inventario mirato concluso: 197 CSV, 8296 HARP; [consegna](HMI_NESTS_FEASIBILITY.md).
+[Note Finley e AIA/Solar Orbiter](HMI_NESTS_FINLEY_METHOD_NOTES.md), bozza metodologica
+N/bayesiana disponibile; nessun nest identificato o modello bayesiano adattato.
+
+La parte descrittiva del pilota MDI e conclusa. Q4 e eseguita, ricontata e
+letta; rapporto [MDI_PILOT_Q4_RESULTS.md](MDI_PILOT_Q4_RESULTS.md), formulazione
+rivista in aaf3d6f. Non rilanciarla. Catalogo MDI completo e nuovo T3 restano
+decisioni separate. Stato operativo e assegnazioni in [HANDOFF](HANDOFF.md).
+
+La tabella seguente conserva il quadro storico del 15 novembre; per lo stato
+operativo aggiornato usare il piano comune e [HANDOFF](HANDOFF.md).
+
+
+## Quadro storico del branch `v8.4-python-gianluca` (2026-11-15)
+
+Obiettivi: misurare un proxy osservativo della sorgente Babcock–Leighton dalle
+HARP HMI e studiarne il quenching rispetto all'attività solare. La priorità
+concordata è HMI; MDI/SMARP e l'esperimento di degradazione sono rinviati.
+
+| Livello | Stato attuale |
+|---|---|
+| Elaborazione P1 | completa: 14195 record, 7133 HARP (2010-05 → 2026-09); una misura per HARP, non necessariamente per regione fisica |
+| Controlli interni e BARD | controlli interni superati; accordo BARD su geometria e convenzioni nel campione confrontato |
+| Ampiezza della sorgente | senza validazione esterna equivalente: rapporto dei flussi nostro/BARD-HMI circa 1,67, non una calibrazione |
+| Diagnosi P2d/P2e | svolte le analisi A–D; hanno motivato lo sviluppo della procedura M, senza riabilitare i verdetti delle procedure storiche |
+| Quenching del tilt, P2f T3 | criteri di validazione superati negli scenari provati; applicazione unica: −3,59° per unità di attività, intervallo nominale 97,5% [−10,58°; +3,41°], **non deciso**; nessun effetto della griglia escluso. Potenza 4,55–11,10 % a −0,2·γ0 nei generatori della validazione, non sul processo reale |
+| Efficienza della sorgente, T5 | **non validato** per il fallimento sui salti di livello; resta descrittivo |
+| Diagnosi T5-D1 | esecuzione unica su 74000 righe sintetiche salvate; 201 controlli superati. Carenza di scala nello scenario 7; seguita da T5-D2 |
+| Diagnosi T5-D2 | controlli oracolo su 32000 cataloghi sintetici, verificatore separato 54/54. Nello scenario 7 sotto nulla (salti di 20 CR), con la componente temporale vera R ≈ 0,98 e falsi 1,90–1,94 %, sotto il nominale (conservativo); con la sola varianza individuale vera cambiamenti piccoli. In questa diagnosi e in questi cataloghi è compatibile con un ruolo principale della componente temporale, senza causa unica né metodo correttivo. SE di A2/A3/A2p ricalcolati in modo indipendente entro le dipendenze condivise dichiarate (superato; A1a/A1b no). Revisione incrociata Codex di fase 2, non cieca. Diagnosi sintetica: nulla è trasferito ai dati reali |
+| HARP dominanti | 120 controllate numericamente; 30 schede 25S esaminate, nessun errore macroscopico riconosciuto; interpretazione del tilt più debole nei complessi. Vale per le HARP esaminate, non per l'intero catalogo |
+| Morfologia HMI A2 | completata: 90 nuove letture, 30 doppie; accordo primario 24/30, C 23/27 casi entrambi valutabili; condizioni operative per la sola proposta di uno studio distinto su S soddisfatte |
+| Riproducibilità fase 1 | cinque CSV delle figure P1 rigenerati byte-identici, condizionatamente agli input distribuiti; non verifica tutta la catena |
+
+La misura è al record selezionato vicino al meridiano centrale, non
+necessariamente all'emersione; S_BL non è il campo polare dopo il trasporto.
+Il controllo numerico e la classificazione morfologica rispondono a domande
+separate. Le classi complesse non autorizzano esclusioni a posteriori.
+
+Quadro operativo: [misura HMI](HMI_MEASUREMENT_ASSESSMENT.md),
+[quenching e sensibilità](HMI_QUENCHING_SYNTHESIS.md),
+[risultati del controllo morfologico](MORPHOLOGY_RESULTS.md).
+Il controllo morfologico è concluso, senza classi concordate o modifiche
+alla serie. Il passo consentito è proporre un piano separato su S, non
+avviarlo automaticamente. Resta distinto il percorso T5: D1 ha motivato il piano
+[T5-D2](PROTOCOL_T5_ORACLE.md), con A1, eseguito, verificato e interpretato
+([risultati](T5_ORACLE_RESULTS.md)); il lavoro morfologico non ne ha usato gli output.
+Nessuna nuova procedura validata: un metodo per T5 richiede un protocollo proprio
+e una validazione con semi nuovi, scenario 7 compreso. MDI resta una possibile estensione futura,
+subordinata alla confrontabilità e al beneficio statistico atteso.
+Prossimi passi e cronologia:
+
+exec
+/bin/bash -lc "rg -n 'receipt|ricevuta|SUMMARY|PAIRS|selftest|def |dt|PIT' scripts/bt_hmi_verify.py; rg --files scripts reviews/NOTE_CODEX -g '*SECONDO_GIRO*' -g '*sft*verify*' -g '*SFT*VERIFY*'; rg -n '7 dicembre|20261207|BQ-M.*terne|sinottiche' docs/HANDOFF.md docs/BL_WORK_PLAN.md; wc -l README_V84.md docs/PROTOCOL_P1_SBL_SERIES.md docs/PROTOCOL_P2_QUENCHING.md" in /home/gianluca/BL_v8_3_stable
+exec
+/bin/bash -lc 'nl -ba docs/PROTOCOL_BT_HMI_REV2_DRAFT.md; nl -ba reviews/NOTE_CODEX/DIVISIONE_COMPITI_7_DIC_PER_CODEX.txt' in /home/gianluca/BL_v8_3_stable
+ succeeded in 6ms:
+     1	# BT-HMI — confronto bayesiano del trasporto sulle coppie SFT: BOZZA rev. 2
+     2	
+     3	7 dicembre 2026, Claude (Codex senza token; rev. 1 di Codex del 25/11 in `docs/PROTOCOL_BT_HMI_DRAFT.md`, di cui questa
+     4	chiude le decisioni del §7). **Non congelata.** Pilastro: sorgente BL e trasporto (filone 2, priorità dell'utente dal 7/12).
+     5	
+     6	**Vincolo di tempo:** va congelata **prima di aprire qualunque prodotto della verifica SFT** sulle 48 coppie (corsa dal 7/12
+     7	sera, 4–5 notti). Così le stesse 48 coppie restano cieche anche per BT (rev. 1, §1).
+     8	
+     9	## 0. Domanda e limiti (invariati dalla rev. 1)
+    10	
+    11	Sulle coppie primario → controllo del pilota SFT (1–4,5 giorni, controllo al massimo di USFLUX), quale modello predice
+    12	meglio la mappa osservata a t₁: persistenza (MP), sola rotazione differenziale (MR), trasporto superficiale (MS)?
+    13	Valutazione predittiva condizionata a questa popolazione selezionata; non è una verifica del campo polare, della sorgente
+    14	integrata o dell'assenza di emersione, e un vincitore è relativo ai candidati.
+    15	
+    16	## 1. Dati e separazione (decisione 1 della rev. 1)
+    17	
+    18	- **Sviluppo (24 coppie, già calcolate):** usate per calibrare il modello d'errore di BT (§4). Per BT si leggono anche i
+    19	  residui dei modelli sullo sviluppo; per l'SFT descrittivo restano fuori dalla lettura finale come da schema A.4: il
+    20	  registro SFT è già congelato (5967f98), quindi questi residui non possono più cambiare scelte SFT. Dichiarato.
+    21	- **Verifica (48 coppie):** cieca per BT. Nessun prodotto della corsa di verifica (`reviews/SFT_VERIFY_RUN_20261207/`) si
+    22	  apre e il riepilogo SFT della verifica non si esegue prima del **calcolo** BT. Regola verificabile (Codex, 7/12): il
+    23	  riepilogo SFT della verifica si scrive solo in `reviews/SFT_VERIFY_SUMMARY_<data>/`; il runner di BT rifiuta se esiste
+    24	  già una cartella `reviews/SFT_VERIFY_SUMMARY*` o un prodotto riassuntivo nella cartella della corsa. Prima di leggere
+    25	  misure il runner controlla anche: corsa legata alla ricevuta del registro SFT, impronta di MAIN.csv uguale al suo META,
+    26	  righe raw = esattamente le 48 HARP autorizzate, senza duplicati.
+    27	- Campo principale: **mappa grezza** (come l'SFT); bilanciato e p1_source solo sensibilità.
+    28	
+    29	## 2. Candidati (decisione 5)
+    30	
+    31	MP, MR e **MS = trasporto di riferimento** (η = 466,8 km²/s, D_u = 0,025 km/s; Yeates 2020). Gli altri tre membri della
+    32	griglia 2 × 2 si riportano a parte con lo stesso punteggio, **senza scegliere il migliore e senza miscele**. Parametri
+    33	fisici mai riadattati; inizializzazione dalla mappa a t₀ per tutti.
+    34	
+    35	## 3. Osservabili (decisione 2)
+    36	
+    37	- **Primario — posizioni delle polarità:** vettore di 4 componenti, spostamento osservato meno previsto dei baricentri
+    38	  positivo e negativo, in coordinate locali tangenti al baricentro iniziale della regione (est–ovest come differenza
+    39	  circolare di longitudine × cos λ, nord–sud come differenza di latitudine), in gradi di arco. Non definito se una
+    40	  polarità manca a t₁ nel modello o nell'osservazione: la coppia esce dal punteggio primario per **tutti** i candidati
+    41	  (stesso insieme), con il conteggio delle perdite.
+    42	- **Secondario — dipolo locale D_C** (scalare, in G), punteggio separato; atteso poco discriminante (protocollo SFT §6).
+    43	- Diagnostici senza punteggio: flussi, tilt, separazione, L².
+    44	- Nessun prodotto di likelihood indipendenti fra osservabili della stessa mappa.
+    45	
+    46	## 4. Modello d'errore (decisioni 3 e 4)
+    47	
+    48	Densità di lavoro, calibrata solo sullo sviluppo, per ogni candidato m e coppia i:
+    49	
+    50	  r_i = y_i(t₁) − T_m(y_i(t₀)) ~ t₄(0, s_m² (Δt_i / 1 g) I + Σ_num,i)
+    51	
+    52	- **s_m**: scala propria di ciascun candidato (gradi per √giorno per il primario, G per √giorno per D_C), con prior
+    53	  semi-normale di scala 5° (primario) e 2 × la mediana di |D_C(t₀)| dello sviluppo (secondario); posteriore sulle 24
+    54	  coppie di sviluppo calcolata su griglia. Riportata per ogni candidato: un modello non può «comprarsi» il punteggio
+    55	  gonfiando la varianza senza che si veda.
+    56	- **Crescita con il ritardo ∝ Δt** (varianza lineare nel tempo, come una diffusione): scelta dichiarata; sensibilità con
+    57	  varianza costante e ∝ Δt².
+    58	- **Σ_num**: errore di discretizzazione, diagonale e **uguale per tutte le coppie** (la verifica non ha prova di
+    59	  convergenza): quantile 0,9 di |res| delle componenti di posizione nella convergenza dello sviluppo (longitudine × cos λ₀).
+    60	  Valori: 0,0004°, 0,0001°, 0,0011°, 0,0007°, trascurabili rispetto agli scarti fisici; per D_C trascurabile.
+    61	- **Coppie con residuo non definito** (una polarità assente nella previsione o nell'osservazione) non entrano nella
+    62	  calibrazione di quel candidato e, nella verifica, escono dal punteggio di tutti i candidati (contate). Sullo sviluppo:
+    63	  MP 0, MR 0, MS 2.
+    64	- t₄ per le code (residui con emersione e cancellazione non modellate); ν = 4 fisso.
+    65	- C (ripetibilità a 1–2 ore) non entra nel punteggio: copertura del disco diversa (registro SFT, voce 17). Si riporta
+    66	  come confronto descrittivo con la scala dell'errore iniziale.
+    67	- La selezione del controllo al massimo di USFLUX condiziona i residui: densità di lavoro dichiarata, non likelihood
+    68	  meccanistica.
+    69	
+    70	## 5. Punteggio e lettura (decisione 6)
+    71	
+    72	- Per candidato: S_m = Σ_i log p_m(r_i | sviluppo), densità predittiva integrata sulla posteriore di s_m, sulle coppie di
+    73	  verifica con primario definito per tutti i candidati.
+    74	- Differenze ΔS(MS − MP), ΔS(MS − MR), ΔS(MR − MP); incertezza con bootstrap per componenti del grafo di indipendenza
+    75	  della verifica (famiglie e sovrapposizioni, come nel campione SFT), 2.000 repliche, seme da registrare.
+    76	- **Verdetti (fissati ora):** «A preferito a B» se l'intervallo al 95 % di ΔS(A − B) esclude lo zero dal lato positivo;
+    77	  «B preferito» se lo esclude dal lato negativo; altrimenti «non distinguibili». Nessun «vincitore» assoluto.
+    78	- Adeguatezza assoluta per candidato: copertura degli intervalli predittivi al 50 % e al 90 %; PIT; residui contro Δt,
+    79	  flusso, distanza dal meridiano e strato (dt × molteplicità).
+    80	- Strati e trasporti secondari: descrittivi.
+    81	
+    82	## 6. Prove prima del congelamento (sintetiche)
+    83	
+    84	Su coppie sintetiche costruite dalle mappe di sviluppo: (a) verità MS + rumore → MS preferito con la frequenza attesa; (b)
+    85	verità MP o MR → il candidato vero non perde; (c) emersione non modellata aggiunta → nessuna preferenza spuria
+    86	sistematica; (d) polarità che scompare → esclusione coerente per tutti; (e) residui a code pesanti; (f) identità a Δt = 0.
+    87	Riportare potenza e falsi verdetti; nessuna vittoria obbligatoria di MS.
+    88	
+    89	**Esito (7/12, `scripts/bt_hmi.py --selftest`, 200 repliche per scenario, `reviews/BT_HMI_SELFTEST_20261207/`):** coppie
+    90	sintetiche = coppie di sviluppo ricampionate (24 per la calibrazione, 48 per la «verifica»), osservato = previsione del
+    91	modello vero + rumore t4 con la scala di MS stimata sullo sviluppo. Nei confronti con il modello vero, il vero è
+    92	preferito in 194–200 casi su 200 e **non perde mai** (0 falsi verdetti contro il vero su 800 confronti con verità MS);
+    93	con il 20 % di coppie con spostamento a code pesanti di una polarità (emersione non modellata) l'esito non cambia. I
+    94	confronti fra due modelli entrambi falsi danno esiti variabili (per esempio MR − MP con verità MS: MR preferito 123/200).
+    95	Limite: le differenze fra i candidati vengono dalle coppie reali di sviluppo, quindi la prova misura la capacità del disegno
+    96	di riconoscere il vero con quel rumore, non la realtà della verifica. Prove (d) e (f) coperte dalla regola delle coppie non
+    97	definite e dalla densità a residuo nullo.
+    98	
+    99	## 7. Cancelli
+   100	
+   101	Codice BT e selftest approvati; ricevuta BT (SHA del testo, del codice, di tutti i prodotti di sviluppo letti — MAIN.csv e
+   102	CONVERGENCE.csv —, del META del campione, **seme**, via) congelata prima di aprire la verifica; il seme si legge solo dalla
+   103	ricevuta; output conservati prima della lettura: `RESULT.json` (punteggi, verdetti, copertura, coppie perse per modello,
+   104	sensibilità della crescita della varianza ∝ Δt⁰ e Δt², trasporti secondari) e `PAIRS.csv` (per coppia e candidato:
+   105	log-densità predittiva e PIT, primario e secondario); riconteggio indipendente; un solo calcolo sulla verifica.
+   106	
+   107	## 8. Non cecità dichiarata
+   108	
+   109	**Visto sullo sviluppo prima del congelamento (dichiarato):** posteriore della scala delle posizioni, mediane MP 0,36°,
+   110	MR 0,32°, **MS 0,47°** per √giorno: sui baricentri il trasporto di riferimento va peggio della sola rotazione e della
+   111	persistenza. Spiegazione fisica scritta ora, prima della verifica: con η = 466,8 km²/s la lunghezza di diffusione in
+   112	3,5 giorni è √(4ηt) ≈ 24 Mm ≈ 2°; la diffusione dell'SFT, pensata per il flusso disperso su mesi, allarga in pochi giorni
+   113	le regioni intense e sposta i baricentri misurati su C anche di 1°. Stesso profilo di rotazione in MR e MS
+   114	(`omega_rel_deg_day`), quindi non è un errore di codice. Sulla verifica ci si aspetta quindi MR ≥ MS sulle posizioni: un
+   115	esito diverso andrebbe letto alla luce di questa aspettativa dichiarata.
+   116	
+   117	
+   118	Noti: P1/P1d, pilota mappa–bipolo, controllo C, rapporto tecnico dello sviluppo (soli controlli d'implementazione) e, per
+   119	BT, i residui dei modelli sulle 24 coppie di sviluppo. Non noti: qualunque misura delle 48 coppie di verifica.
+     1	PER CODEX — divisione dei compiti da oggi pomeriggio, 7 dicembre 2026, Claude. Niente Git (resta a Claude).
+     2	Priorità di Gianluca: filone 2 (sorgente BL + trasporto SFT), poi B1. Ognuno rivede il lavoro dell'altro (due giri).
+     3	
+     4	CODEX
+     5	1. B1 — errore accettabile mappa → bipolo (bozza §5, docs/PROTOCOL_B1_NORTH_POLAR_ATTRIBUTION_DRAFT.md): stima, solo da metadati
+     6	   e catalogo P1, dello scarto che la sostituzione porterebbe su ΔB_W (fascia 60–75° N, t₁ = CR 2308) per classe di flusso,
+     7	   propagando i quantili del pilota (reviews/SFT_MAP_BIPOLE_LETTURA_PER_TIPO_20261207.md) con i dipoli delle 303 regioni di W.
+     8	   Nessuna corsa SFT globale, nessuna lettura di B_obs. Proposta di soglia (0,03 G o metà della dispersione fra trasporti) da
+     9	   confermare o cambiare.
+    10	2. B1 — manifest di scaricamento delle sinottiche HMI Mr NON riempite (CR 2283–2284 e mappa di riempimento polare ≤ t₀, §3),
+    11	   con SHA-256: solo la lista e la stima di dimensione; lo scaricamento lo lancia Claude con il via di Gianluca.
+    12	3. Revisione a posteriori di quanto Claude ha fatto da solo (in quest'ordine): BQ-M terne (results/BQM_TRIPLES/run_7dcd628,
+    13	   protocollo congelato 07fecb8); lanciatore e tappe di B4 (reviews/BQ_D_CV20_B4_REVIEW_20261207/); bozza del test sul campo
+    14	   locale (docs/PROTOCOL_BMAX_LOCAL_QUENCHING_DRAFT.md) e calibrazione A4 v2.
+    15	4. Revisione del testo definitivo di BT quando Claude lo scrive (dopo il tuo secondo giro di oggi).
+    16	
+    17	CLAUDE
+    18	1. BT: testo definitivo docs/PROTOCOL_BT_HMI.md dalla rev. 2 con le tue correzioni, seme, ricevuta, congelamento con il via di
+    19	   Gianluca — prima che la verifica SFT finisca (4–5 notti) e prima di aprirne qualunque prodotto.
+    20	2. Verifica SFT: partenza alle 18:00, controllo ogni mattina (avanzamento, memoria, eventuali skip_memory) SENZA aprire i
+    21	   prodotti; a fine corsa: BT sulla verifica (scripts/bt_hmi_verify.py), poi riepilogo e riconteggio SFT.
+    22	3. B4 e previsione: lettura della tappa 2 (entro le 17:40), potenza a 20 blocchi da rifare di giorno a macchina libera, soglia
+    23	   sotto il nullo, protocollo del confronto D3 − D1.
+    24	4. Campo locale: script del fit con cancelli e congelamento dopo la tua revisione (punto 3), poi un solo fit (leggero).
+    25	5. Note e documento dei risultati aggiornati; commit e push.
+    26	
+    27	In coda per entrambi (dopo la verifica SFT): BQ-M con MWO 1974–2012 + MDI ciclo 23 + HMI; ampliamento del 3e.
+    28	Domanda: d'accordo con la divisione? Se preferisci scambiare un compito, dimmelo.
+
+ succeeded in 54ms:
+4:- BT receipt docs/PROTOCOL_BT_HMI_FREEZE.json: sha256 of docs/PROTOCOL_BT_HMI.md, code_sha256 (bt_hmi.py, this script),
+11:(coverage of the 50 % and 90 % predictive regions of the quadratic form), sensitivity of the variance growth (dt^0, dt^2).
+12:Output: RESULT.json (scores, verdicts, coverage, lost pairs per model, sensitivities) and PAIRS.csv (per pair and
+13:candidate: predictive log density and PIT, primary and secondary). The SFT verification summary must be written under
+14:reviews/SFT_VERIFY_SUMMARY* and only after this computation (the gate refuses if such a folder exists).
+16:    .venv/bin/python scripts/bt_hmi_verify.py --selftest
+18:(the seed is read from the receipt; no command-line seed)
+42:SUMMARY_GLOBS = ("SUMMARY*", "*_SUMMARY*", "RECOUNT*")
+44:SUMMARY_DIR_GLOB = "SFT_VERIFY_SUMMARY*"                         # the SFT verification summary must be written there (BT §7)                 # every development product read by bt_hmi
+48:def sha(p):
+52:def git(*a):
+56:def gate_issues(verify_dir, receipt=FREEZE, text=TEXT, check_git=True):
+57:    if not (Path(receipt).exists() and Path(text).exists()):
+58:        return ["BT not frozen (text or receipt missing)"]
+59:    fz = json.loads(Path(receipt).read_text())
+61:    iss = [f"receipt field missing: {k}" for k in need if k not in fz]
+65:        iss.append("BT text differs from the receipt")
+67:        iss.append("BT code differs from the receipt")
+69:        iss.append("development products differ from the receipt (all products read by BT are required)")
+73:        iss.append("SFT sample META differs from the receipt")
+80:    if any(any(vd.glob(g)) for g in SUMMARY_GLOBS) or any((ROOT / "reviews").glob(SUMMARY_DIR_GLOB)):
+97:def authorized_verification_harps():
+104:def verification_identity_issues(vd, meta):
+105:    """Before reading any measurement: the run is the authorized one (SFT register receipt), MAIN.csv has the SHA recorded
+110:    if meta.get("register_receipt_sha256") != sha(SFT_REGISTER_RECEIPT):
+111:        iss.append("verification run not tied to the frozen SFT register receipt")
+126:def groups_for(harps):
+131:def coverage(post, ver, num, which, levels=(0.5, 0.9)):
+138:        x, dt = x[fin], ver["dt"][fin]
+140:        var = BT.scale_matrix(dt, BT.GRID, nn)                                    # (n, G, k)
+148:def with_dt_power(d, p):
+149:    """Copy of a pair set with dt replaced by dt**p (variance s^2 dt^p): p = 1 main, 0 and 2 sensitivities."""
+150:    return dict(d, dt=np.asarray(d["dt"], float) ** p)
+153:def pair_table(post, ver, num, models=BT.MODELS):
+154:    """Per verification pair and candidate: predictive log density and PIT of the quadratic form (primary and secondary)."""
+156:    for i in range(len(ver["dt"])):
+157:        r = dict(HARPNUM=int(ver["harp"][i]), dt_days=float(ver["dt"][i]))
+164:                dt = ver["dt"][i:i + 1]
+165:                r[f"{which}_logp_{m}"] = float(BT.predictive_logpdf(x, dt, nn, post[m][which])[0])
+166:                var = BT.scale_matrix(dt, BT.GRID, nn)[0]
+173:def compute(ver, rng, models=BT.MODELS, dt_power=1.0, table=False):
+174:    dev = with_dt_power(BT.load_pairs(models=models), dt_power)
+175:    ver = with_dt_power(ver, dt_power)
+178:    res = dict(n_pairs=int(len(ver["dt"])), sigma_num_sqrt=np.sqrt(num).tolist(),
+193:def run(verify_dir, out):
+197:    rng_seed = int(json.loads(FREEZE.read_text())["seed"])                # the seed comes from the receipt only
+201:    if len(ver["dt"]) != 48:
+205:    main.pop("_table").to_csv(out / "PAIRS.csv", index=False)
+206:    res = dict(main=main, dt_power_sensitivity={str(p): compute(ver, rng, dt_power=p) for p in (0.0, 2.0)})
+215:def selftest():
+218:    def ok(name, cond, info=""):
+222:    iss = gate_issues(BT.DEV, receipt=ROOT / "nonexistent.json", check_git=False)
+223:    ok("gate refuses without the BT receipt", iss == ["BT not frozen (text or receipt missing)"], iss)
+230:        meta_ok = dict(set="verification", status="complete", pairs_done=48, register_receipt_sha256=sha(SFT_REGISTER_RECEIPT),
+237:        g_ok = gate_issues(t, receipt=t / "R.json", text=t / "T.md", check_git=False)
+240:        g_ids = gate_issues(t, receipt=t / "R.json", text=t / "T.md", check_git=False)
+242:        g_sha = gate_issues(t, receipt=t / "R.json", text=t / "T.md", check_git=False)
+244:        g_seed = gate_issues(t, receipt=t / "R.json", text=t / "T.md", check_git=False)
+248:        g_dup = gate_issues(t, receipt=t / "R.json", text=t / "T.md", check_git=False)
+250:        (t / "META.json").write_text(json.dumps(dict(meta_ok, register_receipt_sha256="0" * 64)))
+251:        g_reg = gate_issues(t, receipt=t / "R.json", text=t / "T.md", check_git=False)
+254:        (t / "SUMMARY.csv").write_text("x")
+255:        g_sum = gate_issues(t, receipt=t / "R.json", text=t / "T.md", check_git=False)
+257:        g_part = gate_issues(t, receipt=t / "R.json", text=t / "T.md", check_git=False)
+258:    ok("gate: complete receipt and run pass; existing SFT summary, incomplete run, foreign HARP IDs, MAIN.csv SHA different from "
+263:    ok("gate: a duplicated raw row compensating a missing HARP refuses; a run tied to a different SFT register receipt refuses",
+264:       any("duplicate" in i for i in g_dup) and any("register receipt" in i for i in g_reg)
+271:    ok("pair table: one row per pair, log density and PIT per candidate (MS missing exactly where its residual is undefined)",
+273:    r0 = compute(dev, np.random.default_rng(5), dt_power=0.0)
+274:    ok("variance-growth sensitivity (dt^0) runs and changes the scores", r0["pos"]["score"] != r["pos"]["score"])
+282:    print(f"selftest: {sum(res)}/{len(res)}")
+289:    gr.add_argument("--selftest", action="store_true")
+294:    if a.selftest:
+295:        sys.exit(0 if selftest() else 1)
+scripts/sft_observed_verify_run.py
+scripts/sft_observed_verify_sample.py
+docs/HANDOFF.md:480:- Parere in `docs/MDI_TILT_PILOT_SYNOPTIC_CODEX_REVIEW.md`: sinottiche utilizzabili come prodotto da valutare,
+  168 README_V84.md
+  154 docs/PROTOCOL_P1_SBL_SERIES.md
+  146 docs/PROTOCOL_P2_QUENCHING.md
+  468 total
+
+exec
+/bin/bash -lc "nl -ba scripts/bt_hmi_verify.py | sed -n '20,300p'; rg -n 'def |loc\\[|drop_duplicates|scale_matrix|bootstrap|T_OBS' scripts/bt_hmi.py" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+    20	from __future__ import annotations
+    21	
+    22	import argparse
+    23	import hashlib
+    24	import json
+    25	import subprocess
+    26	import sys
+    27	from pathlib import Path
+    28	
+    29	import numpy as np
+    30	import pandas as pd
+    31	from scipy.special import logsumexp
+    32	from scipy.stats import f as fdist
+    33	
+    34	ROOT = Path(__file__).resolve().parents[1]
+    35	sys.path.insert(0, str(ROOT / "scripts"))
+    36	import bt_hmi as BT  # noqa: E402
+    37	
+    38	TEXT = ROOT / "docs/PROTOCOL_BT_HMI.md"
+    39	FREEZE = ROOT / "docs/PROTOCOL_BT_HMI_FREEZE.json"
+    40	SAMPLE = ROOT / "reviews/SFT_OBSERVED_SAMPLE_20261130"
+    41	CODE = ("scripts/bt_hmi.py", "scripts/bt_hmi_verify.py")
+    42	SUMMARY_GLOBS = ("SUMMARY*", "*_SUMMARY*", "RECOUNT*")
+    43	DEV_PRODUCTS = ("MAIN.csv", "CONVERGENCE.csv")
+    44	SUMMARY_DIR_GLOB = "SFT_VERIFY_SUMMARY*"                         # the SFT verification summary must be written there (BT §7)                 # every development product read by bt_hmi
+    45	SFT_REGISTER_RECEIPT = ROOT / "docs/SFT_OBSERVED_CHOICE_REGISTER_FREEZE.json"
+    46	
+    47	
+    48	def sha(p):
+    49	    return hashlib.sha256(Path(p).read_bytes()).hexdigest()
+    50	
+    51	
+    52	def git(*a):
+    53	    return subprocess.run(["git", *a], cwd=ROOT, capture_output=True, text=True)
+    54	
+    55	
+    56	def gate_issues(verify_dir, receipt=FREEZE, text=TEXT, check_git=True):
+    57	    if not (Path(receipt).exists() and Path(text).exists()):
+    58	        return ["BT not frozen (text or receipt missing)"]
+    59	    fz = json.loads(Path(receipt).read_text())
+    60	    need = ("sha256", "code_sha256", "development_sha256", "sample_meta_sha256", "seed", "approval", "freeze_commit")
+    61	    iss = [f"receipt field missing: {k}" for k in need if k not in fz]
+    62	    if iss:
+    63	        return iss
+    64	    if fz["sha256"] != sha(text):
+    65	        iss.append("BT text differs from the receipt")
+    66	    if set(fz["code_sha256"]) != set(CODE) or any(sha(ROOT / c) != h for c, h in fz["code_sha256"].items()):
+    67	        iss.append("BT code differs from the receipt")
+    68	    if set(fz["development_sha256"]) != set(DEV_PRODUCTS) or any(sha(BT.DEV / n) != h for n, h in fz["development_sha256"].items()):
+    69	        iss.append("development products differ from the receipt (all products read by BT are required)")
+    70	    if not isinstance(fz["seed"], int):
+    71	        iss.append("seed missing or not an integer")
+    72	    if fz["sample_meta_sha256"] != sha(SAMPLE / "META.json"):
+    73	        iss.append("SFT sample META differs from the receipt")
+    74	    if not (isinstance(fz["approval"], str) and fz["approval"].strip()):
+    75	        iss.append("approval missing")
+    76	    vd = Path(verify_dir)
+    77	    meta = json.loads((vd / "META.json").read_text()) if (vd / "META.json").exists() else {}
+    78	    if meta.get("set") != "verification" or meta.get("status") != "complete" or meta.get("pairs_done") != 48:
+    79	        iss.append("SFT verification run not complete (48 pairs)")
+    80	    if any(any(vd.glob(g)) for g in SUMMARY_GLOBS) or any((ROOT / "reviews").glob(SUMMARY_DIR_GLOB)):
+    81	        iss.append("an SFT verification summary already exists: BT must run before the SFT reading")
+    82	    iss += verification_identity_issues(vd, meta)
+    83	    if check_git:
+    84	        fc = str(fz["freeze_commit"])
+    85	        if not (len(fc) == 40 and all(ch in "0123456789abcdef" for ch in fc)):
+    86	            return iss + ["freeze_commit is not a full SHA"]
+    87	        anc = git("merge-base", "--is-ancestor", fc, "HEAD").returncode == 0
+    88	        blob = subprocess.run(["git", "show", f"{fc}:{Path(text).relative_to(ROOT)}"], cwd=ROOT, capture_output=True)
+    89	        if not (anc and blob.returncode == 0 and hashlib.sha256(blob.stdout).hexdigest() == fz["sha256"]):
+    90	            iss.append("freeze commit missing, not an ancestor, or without the BT text")
+    91	        st = git("status", "--porcelain", "--untracked-files=no")
+    92	        if st.returncode != 0 or st.stdout.strip():
+    93	            iss.append("tracked tree not clean or git status failed")
+    94	    return iss
+    95	
+    96	
+    97	def authorized_verification_harps():
+    98	    sys.path.insert(0, str(ROOT / "scripts"))
+    99	    import sft_observed_dev_run as D
+   100	    from sft_observed_verify_sample import verification_rows
+   101	    return {int(r["HARPNUM"]) for r in verification_rows(D.SAMPLE_DIR, D.P.FREEZE)}
+   102	
+   103	
+   104	def verification_identity_issues(vd, meta):
+   105	    """Before reading any measurement: the run is the authorized one (SFT register receipt), MAIN.csv has the SHA recorded
+   106	    in its META, and its HARP IDs (only that column is read) are exactly the 48 authorized verification HARPs."""
+   107	    iss = []
+   108	    if not meta:
+   109	        return iss
+   110	    if meta.get("register_receipt_sha256") != sha(SFT_REGISTER_RECEIPT):
+   111	        iss.append("verification run not tied to the frozen SFT register receipt")
+   112	    main = vd / "MAIN.csv"
+   113	    if not main.exists() or meta.get("products_sha256", {}).get("MAIN.csv") != sha(main):
+   114	        iss.append("verification MAIN.csv missing or different from its META")
+   115	        return iss
+   116	    rows = pd.read_csv(main, usecols=["HARPNUM", "kind", "status"])        # identifiers only, no measurement
+   117	    for kind in ("raw",):
+   118	        ids = rows[rows.kind == kind].HARPNUM.astype(int)
+   119	        if ids.duplicated().any():
+   120	            iss.append(f"duplicate {kind} rows in the verification MAIN.csv")
+   121	        if set(ids) != authorized_verification_harps() or len(ids) != 48:
+   122	            iss.append(f"verification {kind} rows differ from the 48 authorized HARPs")
+   123	    return iss
+   124	
+   125	
+   126	def groups_for(harps):
+   127	    s = pd.read_csv(SAMPLE / "SAMPLE.csv", usecols=["HARPNUM", "component"]).set_index("HARPNUM").component
+   128	    return s.reindex(harps).to_numpy()
+   129	
+   130	
+   131	def coverage(post, ver, num, which, levels=(0.5, 0.9)):
+   132	    """Share of pairs whose quadratic form falls inside the central predictive region of each level (mixture over s)."""
+   133	    out = {}
+   134	    for m in ver[which]:
+   135	        x = ver[which][m] if which == "pos" else ver[which][m][:, None]
+   136	        nn = num if which == "pos" else np.zeros(1)
+   137	        fin = np.isfinite(x).all(axis=1)
+   138	        x, dt = x[fin], ver["dt"][fin]
+   139	        k = x.shape[1]
+   140	        var = BT.scale_matrix(dt, BT.GRID, nn)                                    # (n, G, k)
+   141	        q = np.sum(x[:, None, :] ** 2 / var, axis=-1) / k                         # ~ F(k, nu) for each s
+   142	        w = np.exp(post[m][which])
+   143	        pit = (fdist.cdf(q, k, BT.NU) * w[None, :]).sum(1)
+   144	        out[m] = {str(l): float(np.mean(pit <= l)) for l in levels}
+   145	    return out
+   146	
+   147	
+   148	def with_dt_power(d, p):
+   149	    """Copy of a pair set with dt replaced by dt**p (variance s^2 dt^p): p = 1 main, 0 and 2 sensitivities."""
+   150	    return dict(d, dt=np.asarray(d["dt"], float) ** p)
+   151	
+   152	
+   153	def pair_table(post, ver, num, models=BT.MODELS):
+   154	    """Per verification pair and candidate: predictive log density and PIT of the quadratic form (primary and secondary)."""
+   155	    rows = []
+   156	    for i in range(len(ver["dt"])):
+   157	        r = dict(HARPNUM=int(ver["harp"][i]), dt_days=float(ver["dt"][i]))
+   158	        for which in ("pos", "D"):
+   159	            nn = num if which == "pos" else np.zeros(1)
+   160	            for m in models:
+   161	                x = (ver[which][m][i:i + 1] if which == "pos" else ver[which][m][i:i + 1, None])
+   162	                if not np.isfinite(x).all():
+   163	                    continue
+   164	                dt = ver["dt"][i:i + 1]
+   165	                r[f"{which}_logp_{m}"] = float(BT.predictive_logpdf(x, dt, nn, post[m][which])[0])
+   166	                var = BT.scale_matrix(dt, BT.GRID, nn)[0]
+   167	                q = np.sum(x[0][None, :] ** 2 / var, axis=-1) / x.shape[1]
+   168	                r[f"{which}_pit_{m}"] = float((fdist.cdf(q, x.shape[1], BT.NU) * np.exp(post[m][which])).sum())
+   169	        rows.append(r)
+   170	    return pd.DataFrame(rows)
+   171	
+   172	
+   173	def compute(ver, rng, models=BT.MODELS, dt_power=1.0, table=False):
+   174	    dev = with_dt_power(BT.load_pairs(models=models), dt_power)
+   175	    ver = with_dt_power(ver, dt_power)
+   176	    num = BT.sigma_num()
+   177	    post = BT.fit_dev(dev, num)
+   178	    res = dict(n_pairs=int(len(ver["dt"])), sigma_num_sqrt=np.sqrt(num).tolist(),
+   179	               dev_scales={m: dict(pos=BT.posterior_summary(post[m]["pos"]), D=BT.posterior_summary(post[m]["D"])) for m in models})
+   180	    for which in ("pos", "D"):
+   181	        lp, keep = BT.score(post, ver, num, which)
+   182	        g = groups_for(ver["harp"][keep])
+   183	        pairs = [(a, b) for a in models for b in models if a < b] if set(models) != set(BT.MODELS) else (("MS", "MP"), ("MS", "MR"), ("MR", "MP"))
+   184	        x = {m: (ver[which][m] if which == "pos" else ver[which][m][:, None]) for m in models}
+   185	        lost = {m: int((~np.isfinite(x[m]).all(axis=1)).sum()) for m in models}
+   186	        res[which] = dict(n_scored=int(keep.sum()), undefined=int((~keep).sum()), lost_by_model=lost, score={m: float(v.sum()) for m, v in lp.items()},
+   187	                          verdicts=BT.verdicts(lp, g, rng, pairs=pairs), coverage=coverage(post, ver, num, which))
+   188	    if table:
+   189	        res["_table"] = pair_table(post, ver, num, models)
+   190	    return res
+   191	
+   192	
+   193	def run(verify_dir, out):
+   194	    iss = gate_issues(verify_dir)
+   195	    if iss:
+   196	        sys.exit("refused: " + "; ".join(iss))
+   197	    rng_seed = int(json.loads(FREEZE.read_text())["seed"])                # the seed comes from the receipt only
+   198	    out = Path(out)
+   199	    out.mkdir(parents=True, exist_ok=False)
+   200	    ver = BT.load_pairs(verify_dir)
+   201	    if len(ver["dt"]) != 48:
+   202	        sys.exit("verification pairs are not 48")
+   203	    rng = np.random.default_rng(rng_seed)
+   204	    main = compute(ver, rng, table=True)
+   205	    main.pop("_table").to_csv(out / "PAIRS.csv", index=False)
+   206	    res = dict(main=main, dt_power_sensitivity={str(p): compute(ver, rng, dt_power=p) for p in (0.0, 2.0)})
+   207	    sec_models = {"MP": BT.MODELS["MP"], **{t: t for t in BT.SECONDARY_TRANSPORTS}}
+   208	    ver2 = BT.load_pairs(verify_dir, models=sec_models)
+   209	    res["secondary_transports"] = compute(ver2, rng, models=sec_models)
+   210	    res.update(head=git("rev-parse", "HEAD").stdout.strip(), seed=rng_seed, verify_main_sha256=sha(Path(verify_dir) / "MAIN.csv"))
+   211	    (out / "RESULT.json").write_text(json.dumps(res, indent=1, default=float) + "\n")
+   212	    print(json.dumps(res["main"]["pos"]["verdicts"], indent=1, ensure_ascii=False))
+   213	
+   214	
+   215	def selftest():
+   216	    res = []
+   217	
+   218	    def ok(name, cond, info=""):
+   219	        res.append(bool(cond))
+   220	        print(f"[{'OK' if cond else 'FALLITO'}] {name} {info}", flush=True)
+   221	
+   222	    iss = gate_issues(BT.DEV, receipt=ROOT / "nonexistent.json", check_git=False)
+   223	    ok("gate refuses without the BT receipt", iss == ["BT not frozen (text or receipt missing)"], iss)
+   224	    import tempfile
+   225	    with tempfile.TemporaryDirectory() as td:
+   226	        t = Path(td)
+   227	        (t / "T.md").write_text("x")
+   228	        auth = sorted(authorized_verification_harps())
+   229	        pd.DataFrame(dict(HARPNUM=auth, kind="raw", status="ok")).to_csv(t / "MAIN.csv", index=False)
+   230	        meta_ok = dict(set="verification", status="complete", pairs_done=48, register_receipt_sha256=sha(SFT_REGISTER_RECEIPT),
+   231	                       products_sha256={"MAIN.csv": sha(t / "MAIN.csv")})
+   232	        (t / "META.json").write_text(json.dumps(meta_ok))
+   233	        fz = dict(sha256=sha(t / "T.md"), code_sha256={c: sha(ROOT / c) for c in CODE},
+   234	                  development_sha256={n: sha(BT.DEV / n) for n in ("MAIN.csv", "CONVERGENCE.csv")}, sample_meta_sha256=sha(SAMPLE / "META.json"),
+   235	                  seed=1, approval="x", freeze_commit="0" * 40)
+   236	        (t / "R.json").write_text(json.dumps(fz))
+   237	        g_ok = gate_issues(t, receipt=t / "R.json", text=t / "T.md", check_git=False)
+   238	        pd.DataFrame(dict(HARPNUM=auth[:-1] + [999999], kind="raw", status="ok")).to_csv(t / "MAIN.csv", index=False)
+   239	        (t / "META.json").write_text(json.dumps(dict(meta_ok, products_sha256={"MAIN.csv": sha(t / "MAIN.csv")})))
+   240	        g_ids = gate_issues(t, receipt=t / "R.json", text=t / "T.md", check_git=False)
+   241	        (t / "META.json").write_text(json.dumps(dict(meta_ok, products_sha256={"MAIN.csv": "0" * 64})))
+   242	        g_sha = gate_issues(t, receipt=t / "R.json", text=t / "T.md", check_git=False)
+   243	        (t / "R.json").write_text(json.dumps(dict(fz, seed="1", development_sha256={"MAIN.csv": fz["development_sha256"]["MAIN.csv"]})))
+   244	        g_seed = gate_issues(t, receipt=t / "R.json", text=t / "T.md", check_git=False)
+   245	        (t / "R.json").write_text(json.dumps(fz))
+   246	        pd.DataFrame(dict(HARPNUM=auth[:-1] + [auth[0]], kind="raw", status="ok")).to_csv(t / "MAIN.csv", index=False)
+   247	        (t / "META.json").write_text(json.dumps(dict(meta_ok, products_sha256={"MAIN.csv": sha(t / "MAIN.csv")})))
+   248	        g_dup = gate_issues(t, receipt=t / "R.json", text=t / "T.md", check_git=False)
+   249	        pd.DataFrame(dict(HARPNUM=auth, kind="raw", status="ok")).to_csv(t / "MAIN.csv", index=False)
+   250	        (t / "META.json").write_text(json.dumps(dict(meta_ok, register_receipt_sha256="0" * 64)))
+   251	        g_reg = gate_issues(t, receipt=t / "R.json", text=t / "T.md", check_git=False)
+   252	        (t / "R.json").write_text(json.dumps(fz))
+   253	        (t / "META.json").write_text(json.dumps(meta_ok))
+   254	        (t / "SUMMARY.csv").write_text("x")
+   255	        g_sum = gate_issues(t, receipt=t / "R.json", text=t / "T.md", check_git=False)
+   256	        (t / "META.json").write_text(json.dumps(dict(meta_ok, status="partial", pairs_done=30)))
+   257	        g_part = gate_issues(t, receipt=t / "R.json", text=t / "T.md", check_git=False)
+   258	    ok("gate: complete receipt and run pass; existing SFT summary, incomplete run, foreign HARP IDs, MAIN.csv SHA different from "
+   259	       "its META, non-integer seed and missing development products all refuse",
+   260	       g_ok == [] and any("summary" in i for i in g_sum) and any("not complete" in i for i in g_part)
+   261	       and any("48 authorized" in i for i in g_ids) and any("MAIN.csv" in i for i in g_sha)
+   262	       and any("seed" in i for i in g_seed) and any("development products" in i for i in g_seed), (g_ok, g_ids, g_sha, g_seed))
+   263	    ok("gate: a duplicated raw row compensating a missing HARP refuses; a run tied to a different SFT register receipt refuses",
+   264	       any("duplicate" in i for i in g_dup) and any("register receipt" in i for i in g_reg)
+   265	       and not any("development" in i for i in g_dup + g_reg), (g_dup, g_reg))
+   266	    dev = BT.load_pairs()
+   267	    g = groups_for(dev["harp"])
+   268	    ok("components available for every development pair (bootstrap groups)", not pd.isna(g).any(), f"{len(np.unique(g))} components")
+   269	    r = compute(dev, np.random.default_rng(5), table=True)
+   270	    tab = r.pop("_table")
+   271	    ok("pair table: one row per pair, log density and PIT per candidate (MS missing exactly where its residual is undefined)",
+   272	       len(tab) == 24 and tab["pos_logp_MS"].notna().sum() == 22 and tab["pos_pit_MP"].between(0, 1).all(), list(tab.columns)[:6])
+   273	    r0 = compute(dev, np.random.default_rng(5), dt_power=0.0)
+   274	    ok("variance-growth sensitivity (dt^0) runs and changes the scores", r0["pos"]["score"] != r["pos"]["score"])
+   275	    ok("end to end on the development pairs as a stand-in (not a result): scores, verdicts, coverage finite; lost pairs per model",
+   276	       all(np.isfinite(v) for v in r["pos"]["score"].values()) and set(r["pos"]["verdicts"]) == {"MS-MP", "MS-MR", "MR-MP"}
+   277	       and r["pos"]["lost_by_model"] == {"MP": 0, "MR": 0, "MS": 2},
+   278	       {k: v["verdict"] for k, v in r["pos"]["verdicts"].items()})
+   279	    sec = {"MP": BT.MODELS["MP"], **{t: t for t in BT.SECONDARY_TRANSPORTS}}
+   280	    r2 = compute(BT.load_pairs(models=sec), np.random.default_rng(5), models=sec)
+   281	    ok("secondary transports scored separately, every pair of candidates compared", len(r2["pos"]["verdicts"]) == 6, list(r2["pos"]["verdicts"]))
+   282	    print(f"selftest: {sum(res)}/{len(res)}")
+   283	    return all(res)
+   284	
+   285	
+   286	if __name__ == "__main__":
+   287	    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+   288	    gr = ap.add_mutually_exclusive_group(required=True)
+   289	    gr.add_argument("--selftest", action="store_true")
+   290	    gr.add_argument("--run", action="store_true")
+   291	    ap.add_argument("--verify-dir")
+   292	    ap.add_argument("--out")
+   293	    a = ap.parse_args()
+   294	    if a.selftest:
+   295	        sys.exit(0 if selftest() else 1)
+   296	    if not (a.verify_dir and a.out):
+   297	        sys.exit("--verify-dir and --out required")
+   298	    run(a.verify_dir, a.out)
+11:- Score S_m = sum_i log p_m(r_i | development) on the scored pairs; differences with a grouped bootstrap.
+37:def circ(a, b):
+41:def load_pairs(run_dir=DEV, kind="raw", models=MODELS):
+59:def sigma_num(run_dir=DEV, kind="raw"):
+71:def t_logpdf_diag(r, var):
+79:def scale_matrix(dt, s, num):
+84:def posterior_grid(r, dt, num, prior_sd):
+89:    ll = t_logpdf_diag(r[:, None, :], scale_matrix(dt, GRID, num)).sum(0)
+95:def predictive_logpdf(r, dt, num, logw):
+97:    return logsumexp(t_logpdf_diag(r[:, None, :], scale_matrix(dt, GRID, num)) + logw[None, :], axis=1)
+100:def fit_dev(dev, num):
+110:def score(post, ver, num, which="pos"):
+124:def verdicts(lp, groups, rng, B=2000, pairs=(("MS", "MP"), ("MS", "MR"), ("MR", "MP"))):
+138:def posterior_summary(logw):
+146:def synthetic_set(dev, truth, s_true, n, rng, emergence=0.0):
+166:def selftest(reps=200):
+169:    def ok(name, cond, info=""):
+
+exec
+/bin/bash -lc "rg -n 'budget|register_receipt|sha256|SUMMARY|MAIN.csv|META.json|pairs_done|verify' scripts/sft_observed_verify_run.py; rg -n 'RISPOSTA_CODEX_1_BT_SFT_SECONDO_GIRO' reviews/NOTE_CODEX docs; sed -n '1,30p' README_V84.md; sed -n '1,27p' docs/PROTOCOL_P1_SBL_SERIES.md; sed -n '1,27p' docs/PROTOCOL_P2_QUENCHING.md" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+9:from sft_observed_verify_sample import digest, verification_rows
+13:DEVELOPMENT_PRODUCTS = ("MAIN.csv", "CONVERGENCE.csv", "TIMING.csv")
+33:        "sft_observed_verify_run.py",
+34:        "sft_observed_verify_sample.py",
+53:        "register_sha256": register,
+54:        "sample_meta_sha256": development.SAMPLE_DIR / "META.json",
+55:        "development_meta_sha256": dev_meta,
+61:    if dev.get("set") != "development" or dev.get("status") != "complete" or dev.get("pairs_done") != 24:
+63:    if dev.get("pairs_missing") != [] or dev.get("sample_meta_sha256") != frozen["sample_meta_sha256"]:
+65:    if dev.get("receipt_sha256") != digest(development.P.FREEZE):
+69:        if not product.is_file() or digest(product) != dev.get("products_sha256", {}).get(name):
+71:    if frozen["code_sha256"] != code_hashes():
+77:        "register_receipt_sha256": digest(receipt),
+78:        "sample_meta_sha256": frozen["sample_meta_sha256"],
+79:        "receipt_sha256": digest(development.P.FREEZE),
+84:        if (out / "META.json").exists():
+85:            stored = json.loads((out / "META.json").read_text())
+127:    print(json.dumps({key: run[key] for key in ("status", "pairs_done", "pairs_missing")}))
+# SHARP BL — v8.4 (Python), branch `v8.4-python-gianluca`
+
+> **Priorita comuni Codex–Claude:** [piano di lavoro](docs/BL_WORK_PLAN.md).
+> **1.** Evoluzione della mappa HMI contro il bipolo del proxy nello stesso SFT.
+> **2.** Confronto con osservazioni successive, separate dallo sviluppo del modello.
+> Stato delle altre linee e prossimi passi: [HANDOFF](docs/HANDOFF.md).
+
+Questo branch porta in Python la pipeline SHARP BL v8.3 di Paolo Romano,
+corregge geometria, maschera e assegnazione del ciclo, e la estende da un
+singolo istante a una **serie di tutta l'era HMI (2010–2026), con una misura
+per HARP**.
+
+**Obiettivo scientifico.** Costruire una serie osservativa della sorgente
+Babcock–Leighton (S_BL) e studiarne il **quenching**: verificare come tilt,
+latitudine ed efficienza della sorgente variano rispetto all'attività.
+Misura HMI: [valutazione](docs/HMI_MEASUREMENT_ASSESSMENT.md) e
+[sintesi storica sul quenching](docs/HMI_QUENCHING_SYNTHESIS.md). Le priorita
+operative e lo stato MDI aggiornato sono nel [piano comune](docs/BL_WORK_PLAN.md).
+
+Note sulle definizioni:
+- *Una misura per HARP* non equivale necessariamente a una misura per regione
+  fisica: una regione può ricomparire con una nuova HARP (ricomparse candidate,
+  protocollo P1e) e una HARP può essere complessa o contenere più regioni NOAA.
+- *S_BL* è un proxy della sorgente BL **misurato all'istante del record
+  selezionato** (il primario è il più vicino al meridiano centrale, non
+  necessariamente all'emersione). Non misura
+  direttamente quanto campo polare resterà al ciclo successivo: in mezzo
+  intervengono evoluzione, cancellazione e trasporto superficiale. Lo stesso
+  vale per il contributo al dipolo assiale D e D_bal.
+
+# Protocollo P1 — Serie S_BL per regione e per rotazione di Carrington (v8.4)
+
+Stato: **congelato il 2026-11-03**, prima della selezione dei record, dello
+scaricamento dei FITS e di qualunque calcolo della serie. Dopo il congelamento
+questo file non si modifica: ogni cambiamento di regola richiede un nuovo
+protocollo (P1b, P2, …). Lo script che esegue P1 registra lo SHA-256 di questo
+file in ogni output.
+
+## 0. Cosa è già stato visto (protocollo non del tutto cieco)
+
+- Il caso di prova di Paolo Romano (2024-05-08 03:12 TAI, 13 HARP), con il
+  metodo v8.3 e con quello v8.4: tabella in `output/test_20240508_compare.csv`.
+  Su questo caso è stata scelta la bitmap ≥ 33 (§3).
+- I metadati SHARP (keyword) di tutte le HARP 2010-05 → 2014-01: posizioni,
+  flusso, QUALITY, numero di regioni NOAA. **Nessuna polarità, nessun tilt,
+  nessun S_BL** della serie è stato calcolato o guardato.
+
+## 1. Scopo
+
+Produrre, per l'era HMI (2010-05 → ultimo mese disponibile su JSOC):
+1. un catalogo con **una misura per HARP** della sorgente Babcock–Leighton;
+2. le somme per rotazione di Carrington (CR) e per emisfero.
+
+P1 produce solo la serie. I test del quenching sono in un protocollo
+successivo (P2), scritto e congelato prima di guardare la serie.
+
+## 2. Dati
+# Protocollo P2 — Test osservativi del quenching Babcock–Leighton (v8.4)
+
+Stato: **congelato il 2026-11-03** (commit), **prima** di calcolare
+la serie P1. Dopo il congelamento questo file non si modifica: ogni
+cambiamento richiede un nuovo protocollo (P2b, …). Lo script che esegue P2
+registra lo SHA-256 di questo file e di `PROTOCOL_P1_SBL_SERIES.md` in ogni
+output.
+
+## 0. Cosa è già stato visto
+
+- Il caso di prova 2024-05-08 (13 HARP), metodi v8.3 e v8.4.
+- I metadati SHARP (posizioni, flusso, QUALITY, numero NOAA) e il numero di
+  macchie emisferico SILSO. **Nessun tilt, polarità o S_BL della serie** è
+  stato calcolato o guardato quando questo protocollo è stato scritto.
+
+## 1. Domande
+
+Con le sole regioni dell'era HMI (cicli 24 e 25):
+- **Q1, quenching del tilt (TQ):** il coefficiente di Joy diminuisce quando
+  l'attività è più alta?
+- **Q2, quenching in latitudine (LQ):** a parità di fase del ciclo, le
+  regioni emergono a latitudini più alte quando l'attività è più alta?
+- **Q3, efficienza della sorgente:** il contributo al dipolo per unità di
+  flusso emerso diminuisce quando l'attività è più alta?
+
+Con due cicli soli il confronto **tra cicli** ha un solo grado di libertà ed
+è riportato come descrittivo. Le decisioni si basano sui test **dentro il
+
+exec
+/bin/bash -lc "nl -ba scripts/bt_hmi.py | sed -n '25,145p'; nl -ba scripts/sft_observed_verify_sample.py | sed -n '1,150p'; nl -ba scripts/sft_observed_verify_run.py | sed -n '70,133p'" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+    25	import pandas as pd
+    26	from scipy.special import gammaln, logsumexp
+    27	
+    28	ROOT = Path(__file__).resolve().parents[1]
+    29	DEV = Path("/home/gianluca/BL_wt_sft/reviews/SFT_DEV_RUN_20261201")
+    30	MODELS = {"MP": "persistence", "MR": "rotation", "MS": "eta466.8_du0.025"}
+    31	SECONDARY_TRANSPORTS = ("eta350_du0.025", "eta350_du0.041", "eta466.8_du0.041")
+    32	NU = 4.0
+    33	GRID = np.exp(np.linspace(math.log(1e-3), math.log(50.0), 600))
+    34	COMP = ("lon_pos", "lat_pos", "lon_neg", "lat_neg")
+    35	
+    36	
+    37	def circ(a, b):
+    38	    return (np.asarray(a) - np.asarray(b) + 180.0) % 360.0 - 180.0
+    39	
+    40	
+    41	def load_pairs(run_dir=DEV, kind="raw", models=MODELS):
+    42	    """Per pair: dt (days), lat0, D0, residual vectors per candidate (primary 4-vector, secondary scalar)."""
+    43	    cols = ["HARPNUM", "kind", "gap_s", "status", "obs_D_g", "init_D_g", "init_lat_pos", "init_lat_neg"] + [f"obs_{c}" for c in COMP]
+    44	    for p in models.values():
+    45	        cols += [f"{p}_D_g"] + [f"{p}_{c}" for c in COMP]
+    46	    m = pd.read_csv(Path(run_dir) / "MAIN.csv", usecols=cols)
+    47	    m = m[(m.kind == kind) & (m.status == "ok")].sort_values("HARPNUM").reset_index(drop=True)
+    48	    lat0 = 0.5 * (m.init_lat_pos + m.init_lat_neg).to_numpy()
+    49	    out = dict(harp=m.HARPNUM.to_numpy(), dt=m.gap_s.to_numpy() / 86400.0, lat0=lat0, D0=m.init_D_g.to_numpy(), pos={}, D={})
+    50	    c0 = np.cos(np.radians(lat0))
+    51	    for name, p in models.items():
+    52	        r = np.column_stack([circ(m[f"obs_lon_pos"], m[f"{p}_lon_pos"]) * c0, m.obs_lat_pos - m[f"{p}_lat_pos"],
+    53	                             circ(m[f"obs_lon_neg"], m[f"{p}_lon_neg"]) * c0, m.obs_lat_neg - m[f"{p}_lat_neg"]])
+    54	        out["pos"][name] = r
+    55	        out["D"][name] = (m.obs_D_g - m[f"{p}_D_g"]).to_numpy()
+    56	    return out
+    57	
+    58	
+    59	def sigma_num(run_dir=DEV, kind="raw"):
+    60	    """Diagonal discretization variance (deg^2) of the 4 centroid components: 0.9 quantile of the development convergence
+    61	    residuals (0.06 vs 0.03 deg), longitude residuals scaled by cos(lat0) of their pair."""
+    62	    c = pd.read_csv(Path(run_dir) / "CONVERGENCE.csv", usecols=["HARPNUM", "kind", "res_lon_pos", "res_lat_pos", "res_lon_neg", "res_lat_neg"])
+    63	    m = pd.read_csv(Path(run_dir) / "MAIN.csv", usecols=["HARPNUM", "kind", "init_lat_pos", "init_lat_neg"])
+    64	    c = c[c.kind == kind].merge(m[m.kind == kind], on=["HARPNUM", "kind"])
+    65	    cl = np.cos(np.radians(0.5 * (c.init_lat_pos + c.init_lat_neg)))
+    66	    q = [np.nanquantile(np.abs(c.res_lon_pos) * cl, 0.9), np.nanquantile(np.abs(c.res_lat_pos), 0.9),
+    67	         np.nanquantile(np.abs(c.res_lon_neg) * cl, 0.9), np.nanquantile(np.abs(c.res_lat_neg), 0.9)]
+    68	    return np.square(np.asarray(q, float))
+    69	
+    70	
+    71	def t_logpdf_diag(r, var):
+    72	    """Multivariate Student t (nu = NU) with diagonal scale matrix var (shape (..., k)); r shape (..., k)."""
+    73	    k = r.shape[-1]
+    74	    q = np.sum(r * r / var, axis=-1)
+    75	    return (gammaln((NU + k) / 2) - gammaln(NU / 2) - 0.5 * k * math.log(NU * math.pi) - 0.5 * np.sum(np.log(var), axis=-1)
+    76	            - 0.5 * (NU + k) * np.log1p(q / NU))
+    77	
+    78	
+    79	def scale_matrix(dt, s, num):
+    80	    """(n, G, k) diagonal of s^2 dt + num, for residual dimension k = len(num)."""
+    81	    return (s[None, :, None] ** 2) * dt[:, None, None] + num[None, None, :]
+    82	
+    83	
+    84	def posterior_grid(r, dt, num, prior_sd):
+    85	    """Log posterior weights of s on GRID from residuals r (n, k); pairs with an undefined residual (a polarity missing)
+    86	    do not enter the calibration of that candidate (counted by the caller)."""
+    87	    fin = np.isfinite(r).all(axis=1)
+    88	    r, dt = r[fin], dt[fin]
+    89	    ll = t_logpdf_diag(r[:, None, :], scale_matrix(dt, GRID, num)).sum(0)
+    90	    lp = -0.5 * (GRID / prior_sd) ** 2 + np.log(GRID)        # half-normal prior on s, log-grid Jacobian
+    91	    w = ll + lp
+    92	    return w - logsumexp(w)
+    93	
+    94	
+    95	def predictive_logpdf(r, dt, num, logw):
+    96	    """log p(r_i | development) for each new pair: mixture over the posterior grid."""
+    97	    return logsumexp(t_logpdf_diag(r[:, None, :], scale_matrix(dt, GRID, num)) + logw[None, :], axis=1)
+    98	
+    99	
+   100	def fit_dev(dev, num):
+   101	    """Posterior weights per candidate for primary and secondary."""
+   102	    dsd = 2.0 * float(np.median(np.abs(dev["D0"])))
+   103	    post = {}
+   104	    for m in dev["pos"]:
+   105	        post[m] = dict(pos=posterior_grid(dev["pos"][m], dev["dt"], num, 5.0),
+   106	                       D=posterior_grid(dev["D"][m][:, None], dev["dt"], np.zeros(1), dsd))
+   107	    return post
+   108	
+   109	
+   110	def score(post, ver, num, which="pos"):
+   111	    """Per-pair predictive log densities on the scored set (pairs with every candidate defined)."""
+   112	    ok = np.ones(len(ver["dt"]), bool)
+   113	    for m in ver[which]:
+   114	        x = ver[which][m] if which == "pos" else ver[which][m][:, None]
+   115	        ok &= np.isfinite(x).all(axis=1)
+   116	    out = {}
+   117	    for m in ver[which]:
+   118	        x = ver[which][m] if which == "pos" else ver[which][m][:, None]
+   119	        nn = num if which == "pos" else np.zeros(1)
+   120	        out[m] = predictive_logpdf(x[ok], ver["dt"][ok], nn, post[m][which])
+   121	    return out, ok
+   122	
+   123	
+   124	def verdicts(lp, groups, rng, B=2000, pairs=(("MS", "MP"), ("MS", "MR"), ("MR", "MP"))):
+   125	    ug, gi = np.unique(groups, return_inverse=True)
+   126	    res = {}
+   127	    for a, b in pairs:
+   128	        d = lp[a] - lp[b]
+   129	        sums = np.bincount(gi, d)
+   130	        draws = rng.integers(0, len(ug), size=(B, len(ug)))
+   131	        boot = sums[draws].sum(1)
+   132	        lo, hi = np.quantile(boot, [0.025, 0.975])
+   133	        res[f"{a}-{b}"] = dict(delta=float(d.sum()), lo=float(lo), hi=float(hi),
+   134	                               verdict=f"{a} preferito" if lo > 0 else f"{b} preferito" if hi < 0 else "non distinguibili")
+   135	    return res
+   136	
+   137	
+   138	def posterior_summary(logw):
+   139	    w = np.exp(logw)
+   140	    cdf = np.cumsum(w)
+   141	    return dict(median=float(GRID[np.searchsorted(cdf, 0.5)]), q05=float(GRID[np.searchsorted(cdf, 0.05)]), q95=float(GRID[np.searchsorted(cdf, 0.95)]))
+   142	
+   143	
+   144	# ---------------------------------------------------------------- synthetic checks (section 6), development pairs only
+   145	
+     1	"""Metadata check for the frozen SFT verification sample."""
+     2	from collections import Counter
+     3	import csv
+     4	from hashlib import sha256
+     5	import json
+     6	from pathlib import Path
+     7	
+     8	
+     9	def digest(path):
+    10	    return sha256(path.read_bytes()).hexdigest()
+    11	
+    12	
+    13	def verification_rows(sample_dir, sample_receipt, requested=None):
+    14	    meta = json.loads((sample_dir / "META.json").read_text())
+    15	    if meta["receipt_sha256"] != digest(sample_receipt):
+    16	        raise ValueError("Il campione fa riferimento a un'altra ricevuta.")
+    17	    products = meta["products_sha256"]
+    18	    if not {"SAMPLE.csv", "FOOTPRINTS.csv"} <= products.keys():
+    19	        raise ValueError("Nel campione mancano le impronte di SAMPLE.csv o FOOTPRINTS.csv.")
+    20	    for name, expected in products.items():
+    21	        if Path(name).name != name or digest(sample_dir / name) != expected:
+    22	            raise ValueError(f"Prodotto del campione alterato: {name}")
+    23	    with (sample_dir / "SAMPLE.csv").open(newline="") as stream:
+    24	        rows = list(csv.DictReader(stream))
+    25	    ids = [int(row["HARPNUM"]) for row in rows]
+    26	    if len(ids) != 72 or len(set(ids)) != 72:
+    27	        raise ValueError("Il campione deve contenere 72 HARP distinte.")
+    28	    if {row["set"] for row in rows} != {"development", "verification"}:
+    29	        raise ValueError("Il campione contiene uno split inatteso.")
+    30	    verify = [row for row in rows if row["set"] == "verification"]
+    31	    cells = Counter(row["cell"] for row in verify)
+    32	    development = Counter(row["cell"] for row in rows if row["set"] == "development")
+    33	    if len(cells) != 4 or any(n != 12 for n in cells.values()):
+    34	        raise ValueError("La verifica deve contenere 12 HARP in ciascuna delle quattro celle.")
+    35	    if development != Counter({cell: 6 for cell in cells}):
+    36	        raise ValueError("Lo sviluppo deve contenere 6 HARP nelle stesse quattro celle.")
+    37	    if requested is None:
+    38	        return verify
+    39	    allowed = {int(row["HARPNUM"]) for row in verify}
+    40	    if set(requested) - allowed:
+    41	        raise ValueError("Richiesta una HARP esterna alla verifica.")
+    42	    return [row for row in verify if int(row["HARPNUM"]) in requested]
+    70	            raise ValueError(f"Prodotto dello sviluppo assente o alterato: {name}")
+    71	    if frozen["code_sha256"] != code_hashes():
+    72	        raise ValueError("Il codice di esecuzione differisce dalla ricevuta.")
+    73	    rows = verification_rows(development.SAMPLE_DIR, development.P.FREEZE)
+    74	    allowed = {int(row["HARPNUM"]) for row in rows}
+    75	    identity = {
+    76	        "set": "verification",
+    77	        "register_receipt_sha256": digest(receipt),
+    78	        "sample_meta_sha256": frozen["sample_meta_sha256"],
+    79	        "receipt_sha256": digest(development.P.FREEZE),
+    80	    }
+    81	    if out.exists():
+    82	        if out.resolve() == dev_meta.parent.resolve():
+    83	            raise ValueError("La directory dello sviluppo non può contenere la verifica.")
+    84	        if (out / "META.json").exists():
+    85	            stored = json.loads((out / "META.json").read_text())
+    86	            if any(stored.get(k) != v for k, v in identity.items()):
+    87	                raise ValueError("La directory contiene prodotti con provenienza diversa.")
+    88	        for path in (out / "PAIRS").glob("*.json"):
+    89	            stored = json.loads(path.read_text())
+    90	            if int(path.stem) not in allowed or stored.get("ident") != identity:
+    91	                raise ValueError(f"Coppia con provenienza diversa: {path.name}")
+    92	    return rows, identity
+    93	
+    94	
+    95	def main():
+    96	    parser = argparse.ArgumentParser(description=__doc__)
+    97	    parser.add_argument("--register", type=Path, required=True)
+    98	    parser.add_argument("--receipt", type=Path, required=True)
+    99	    parser.add_argument("--development-meta", type=Path, required=True)
+   100	    parser.add_argument("--out", type=Path, required=True)
+   101	    mode = parser.add_mutually_exclusive_group(required=True)
+   102	    mode.add_argument("--check", action="store_true")
+   103	    mode.add_argument("--run", action="store_true")
+   104	    parser.add_argument("--workers", type=int, default=1)
+   105	    parser.add_argument("--mem-gb", type=float)
+   106	    parser.add_argument("--deadline", type=datetime.fromisoformat)
+   107	    args = parser.parse_args()
+   108	    if args.workers < 1 or (args.mem_gb is not None and args.mem_gb <= 0):
+   109	        parser.error("Usare un numero positivo di processi e un tetto di memoria positivo.")
+   110	    try:
+   111	        deadline = night_deadline(datetime.now(LOCAL), args.deadline) if args.run else None
+   112	        rows, identity = preflight(args.register, args.receipt, args.development_meta, args.out)
+   113	    except (OSError, KeyError, ValueError) as error:
+   114	        parser.exit(2, f"Verifica rifiutata: {error}\n")
+   115	    if args.check:
+   116	        print(f"Preflight OK: {len(rows)} coppie di verifica.")
+   117	        return
+   118	    frame = development.pd.DataFrame(rows)
+   119	    frame["HARPNUM"] = frame["HARPNUM"].astype(int)
+   120	    footprints = development.pd.read_csv(development.SAMPLE_DIR / "FOOTPRINTS.csv")
+   121	    units = development.work_units(frame, footprints)
+   122	    run = development.run_pairs(
+   123	        frame, development.FITS, args.out, development.P.TRANSPORTS, development.KINDS, (),
+   124	        workers=args.workers, deadline=deadline.timestamp(),
+   125	        units=units, extra_meta=identity, mem_mb=1024 * args.mem_gb if args.mem_gb else None,
+   126	    )
+   127	    print(json.dumps({key: run[key] for key in ("status", "pairs_done", "pairs_missing")}))
+   128	
+   129	
+   130	if __name__ == "__main__":
+   131	    main()
+
+exec
+/bin/bash -lc "rg -n 'budget totale|total budget|SFT_VERIFY_SUMMARY|SECONDO_GIRO' scripts reviews/NOTE_CODEX docs/PROTOCOL_BT_HMI_REV2_DRAFT.md; rg -n 'B1|7 dicembre|2026-12-07' docs/BL_HMI_WORK_PLAN.md | head -40; nl -ba docs/BL_WORK_PLAN.md | sed -n '10,24p'" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+docs/PROTOCOL_BT_HMI_REV2_DRAFT.md:23:  riepilogo SFT della verifica si scrive solo in `reviews/SFT_VERIFY_SUMMARY_<data>/`; il runner di BT rifiuta se esiste
+docs/PROTOCOL_BT_HMI_REV2_DRAFT.md:24:  già una cartella `reviews/SFT_VERIFY_SUMMARY*` o un prodotto riassuntivo nella cartella della corsa. Prima di leggere
+reviews/NOTE_CODEX/PRIORITA_HMI_ESITO_CONCORDATO_PER_CODEX.txt:2:File: REVISIONE_CLAUDE_PRIORITA_HMI.txt; PROMPT/RISPOSTA_CODEX_12_PRIORITA_HMI.txt; PROMPT/RISPOSTA_CODEX_13_..._SECONDO_GIRO.txt.
+scripts/bt_hmi_verify.py:14:reviews/SFT_VERIFY_SUMMARY* and only after this computation (the gate refuses if such a folder exists).
+scripts/bt_hmi_verify.py:44:SUMMARY_DIR_GLOB = "SFT_VERIFY_SUMMARY*"                         # the SFT verification summary must be written there (BT §7)                 # every development product read by bt_hmi
+    10	   pianificati o i test sintetici come validazione gia ottenuta contro il Sole. Il rapporto con i precedenti
+    11	   bibliografici va dichiarato come replica/estensione, con le differenze di metodo documentate.
+    12	2. **Quenching del tilt:** BQ-HMI confronta la dipendenza dall'attivita; BQ-D studia termini e forme predefiniti
+    13	   (lineare, saturante o altre motivate prima dei nuovi fit), senza trasformare un'associazione in una causa.
+    14	
+    15	**BQ-M e rinviato:** HMI+MWO/eventuale MDI e ponte DPD appartengono alla fase multi-strumento futura, non
+    16	alla fase solo HMI. Gli esiti HMI/MWO/MDI precedenti restano conservati e non vengono riabilitati dal piano.
+    17	L'eventuale sintesi futura sorgente→campo polare (voce P gia pianificata sotto) appartiene al pilastro BL;
+    18	non e un terzo obiettivo operativo ne una ricostruzione del campo polare gia validata.
+    19	
+    20	**Assegnazioni:** Claude implementa e completa i test in corso; Codex rivede metodi/codice e prepara controlli
+    21	indipendenti, senza duplicare il lavoro. BQ-HMI prioritario; C e chiusura SFT procedono in parallelo come
+    22	prerequisiti di BT. BQ-D richiede una specifica propria, non parte con una ricerca libera di modelli.
+    23	Nests sospesi finche l'utente non li riattiva; SINDy e S42 completamente separati.
+    24	Ogni nuovo compito dichiara il pilastro servito, il contributo aggiunto e lo stato (proposta, sintetici,
+
+exec
+/bin/bash -lc "nl -ba reviews/NOTE_CODEX/PRIORITA_HMI_ESITO_CONCORDATO_PER_CODEX.txt | sed -n '1,100p'; rg -n 'PROTOCOL_BT_HMI|B4|campo locale|BQ-M terne' reviews/NOTE_CODEX -g '*.txt' | head -55" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+     1	Esito della revisione mutua Claude-Codex sulla nota delle 18:32 (priorità ai risultati HMI), 6/12 sera, due giri.
+     2	File: REVISIONE_CLAUDE_PRIORITA_HMI.txt; PROMPT/RISPOSTA_CODEX_12_PRIORITA_HMI.txt; PROMPT/RISPOSTA_CODEX_13_..._SECONDO_GIRO.txt.
+     3	Codex, secondo giro: "Sì, siamo d'accordo su tutto."
+     4	
+     5	Joy
+     6	- Frase concordata: "a −0,66° a 16° il fit rileva il calo nel 2,2 % delle repliche, contro l'1,1 % sotto il nullo
+     7	  (nullo critico 4/12: 11/1000 nel verso atteso); 2 opposti; copertura 491/500". Eff48 solo dopo la verifica del rendiconto.
+     8	- M0 +1,57° [−0,90; +4,03] è sul campione intero; il fit di martedì è sulla finestra comune 0,129-0,620: non confrontarli.
+     9	- Un intervallo osservato che contiene zero si legge alla luce di questa bassa sensibilità; la soglia di copertura D1 guida
+    10	  l'interpretazione.
+    11	Tilt-flusso
+    12	- Accanto al divario +3,81° [+1,30; +6,33] entro ±40° si riporta il calo di 2,17° estendendo a ±50°, causa aperta.
+    13	3e
+    14	- Fit osservato: contrasto grezzo, intervallo, numero di HARP; distorsione simulata a fianco, NON sottratta.
+    15	- Sensibilità dichiarata prima: 6,83° e 12,77° all'80 % sulle 65 HARP (proiezioni preliminari).
+    16	- Emendamento SÌ: Claude lo scrive dopo la calibrazione 8->9 (lettura descrittiva, sensibilità, distorsione), revisione
+    17	  di Codex; il fit del 9 parte solo se è chiuso.
+    18	- Lunedì, nel collaudo: spiegare 2.234 -> 2.217 HARP (requisito del massimo orario); contare le 65 giornaliere con ΔLON>0
+    19	  e min-max di LON_FWT con gli stessi pesi (solo geometria e flusso, senza tilt).
+    20	- Prima della notte 8->9: scenari e precisione Monte Carlo fissati e mandati a Codex; nel documento la non cecità parziale
+    21	  e il freeze_commit vuoto della ricevuta giornaliera.
+    22	3a-a: codice lunedì; corsa dopo il 9 solo con N0 = 3a a pari seme, T38 pulito nelle due finestre con Δ_T38, revisione
+    23	e via di Gianluca. Simulazione al bordo dopo il 9.
+reviews/NOTE_CODEX/PREVISIONE_POTENZA_PER_CODEX.txt:15:20 blocchi; la soglia si rifà sui 20 blocchi (corsa in corso, reviews/BQ_D_CV20_POWER_20261207/), e B4 tappa 1 (blocchi
+reviews/NOTE_CODEX/CV5_PUNTEGGIO_BLOCCHI_GRANDI_PER_CODEX.txt:13:B4 a cinque blocchi fallirebbe quasi certamente per il punteggio, non per la convergenza.
+reviews/NOTE_CODEX/CV5_PUNTEGGIO_BLOCCHI_GRANDI_PER_CODEX.txt:19:Passi: (1) ripeto la simulazione di potenza economica con 20 blocchi (circa mezz'ora, 6 processi); (2) B4 su 20 blocchi
+reviews/NOTE_CODEX/DIVISIONE_COMPITI_7_DIC_PER_CODEX.txt:12:3. Revisione a posteriori di quanto Claude ha fatto da solo (in quest'ordine): BQ-M terne (results/BQM_TRIPLES/run_7dcd628,
+reviews/NOTE_CODEX/DIVISIONE_COMPITI_7_DIC_PER_CODEX.txt:13:   protocollo congelato 07fecb8); lanciatore e tappe di B4 (reviews/BQ_D_CV20_B4_REVIEW_20261207/); bozza del test sul campo
+reviews/NOTE_CODEX/DIVISIONE_COMPITI_7_DIC_PER_CODEX.txt:18:1. BT: testo definitivo docs/PROTOCOL_BT_HMI.md dalla rev. 2 con le tue correzioni, seme, ricevuta, congelamento con il via di
+reviews/NOTE_CODEX/DIVISIONE_COMPITI_7_DIC_PER_CODEX.txt:22:3. B4 e previsione: lettura della tappa 2 (entro le 17:40), potenza a 20 blocchi da rifare di giorno a macchina libera, soglia
+reviews/NOTE_CODEX/LAVORO_DA_SOLO_7_DIC_PER_CODEX.txt:16:4. BT rev. 2 (bozza, chiude il tuo §7): docs/PROTOCOL_BT_HMI_REV2_DRAFT.md. Punto chiave: congelarla PRIMA di aprire i prodotti
+reviews/NOTE_CODEX/LAVORO_DA_SOLO_7_DIC_PER_CODEX.txt:31:   A3 non regge blocchi > ~336 record (dati A3) → 20 blocchi (tu d'accordo). B4 a 20 blocchi (scripts/bq_d_cv20_b4.py,
+reviews/NOTE_CODEX/LAVORO_DA_SOLO_7_DIC_PER_CODEX.txt:32:   AUTOREVISIONE in reviews/BQ_D_CV20_B4_REVIEW_20261207/): tappa 1 SUPERATA 4/4 (ESS min 831; blocco 18 al limite: MCSE
+reviews/NOTE_CODEX/LAVORO_DA_SOLO_7_DIC_PER_CODEX.txt:62:  regione; (4) conferma della scala di Jha e della bozza sul campo locale.
+reviews/NOTE_CODEX/LAVORO_DA_SOLO_7_DIC_PER_CODEX.txt:63:- Claude: controllo notturno della verifica SFT (senza aprire i prodotti), codice e selftest di BT, chiusura di B4
+reviews/NOTE_CODEX/LAVORO_DA_SOLO_7_DIC_PER_CODEX.txt:64:  (tappa 2, soglia, protocollo), poi fit sul campo locale.
+reviews/NOTE_CODEX/LAVORO_DA_SOLO_7_DIC_PER_CODEX.txt:74:   rotazione in MR e MS. Bozza aggiornata: docs/PROTOCOL_BT_HMI_REV2_DRAFT.md. Da fare: testo definitivo
+reviews/NOTE_CODEX/LAVORO_DA_SOLO_7_DIC_PER_CODEX.txt:75:   docs/PROTOCOL_BT_HMI.md, seme, ricevuta, prima che la verifica finisca.
+
+exec
+/bin/bash -lc "rg -n 'SAMPLE_DIR|skip_memory|pairs_done|status.*complete|mem_mb' scripts/sft_observed_dev_run.py; rg --files --hidden -g '"'!.git'"' -g '"'!reviews/SFT_VERIFY_RUN_20261207/**'"' -g '*SECONDO_GIRO*' -g '*launch*' -g '*lancia*' -g '*VERIFY*' reviews docs scripts; nl -ba docs/SFT_OBSERVED_CHOICE_REGISTER_FREEZE.json | sed -n '1,46p'" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+65:SAMPLE_DIR = ROOT / "reviews/SFT_OBSERVED_SAMPLE_20261130"
+93:def gate(sample_dir=SAMPLE_DIR, pool_dir=POOL_DIR, root=ROOT, check_git=True):
+390:    meta = dict(status="complete" if not missing else "partial", pairs_done=len(done), pairs_missing=missing, config=cfg,
+408:              mem_mb=None, poll_s=2.0):
+458:            used = sum(est_mb(units[h]["cells"]) for h in running) if units and mem_mb else 0.0
+459:            if units and mem_mb:                    # a pair above the budget never starts, not even alone
+460:                over = [r for r in todo if est_mb(units[int(r.HARPNUM)]["cells"]) > mem_mb]
+462:                    note(f"skip_memory {int(r.HARPNUM)} estimated {est_mb(units[int(r.HARPNUM)]['cells']):.0f} MB > budget {mem_mb:.0f} MB")
+463:                todo = [r for r in todo if est_mb(units[int(r.HARPNUM)]["cells"]) <= mem_mb]
+464:            fit = [r for r in todo if not (units and mem_mb) or used + est_mb(units[int(r.HARPNUM)]["cells"]) <= mem_mb]
+512:    S = pd.read_csv(SAMPLE_DIR / "SAMPLE.csv")
+514:    U = work_units(dev, pd.read_csv(SAMPLE_DIR / "FOOTPRINTS.csv"))
+621:        ok("run: both synthetic pairs saved, tables and META written (complete)", meta["status"] == "complete" and meta["pairs_done"] == 2
+679:           "killed_deadline 12" in lg5 and m5["pairs_done"] == 0 and m6["pairs_done"] == 1)
+689:        run_pairs(dev, base, Path(td) / "OUT4", small, ("raw",), ("raw",), workers=2, units=um, mem_mb=1.5 * est_mb(1e6))
+694:        m7 = run_pairs(dev, base, Path(td) / "OUT7", small, ("raw",), ("raw",), workers=2, units=uo, mem_mb=1.2 * est_mb(1e6))
+697:           "skip_memory 12" in lg7 and "started 12" not in lg7 and m7["pairs_done"] == 1 and m7["status"] == "partial")
+699:           m3["status"] == "partial" and m3["pairs_done"] == 0 and "skip_time" in (Path(td) / "OUT3/progress.log").read_text())
+706:        for f in SAMPLE_DIR.iterdir():
+736:        S = pd.read_csv(SAMPLE_DIR / "SAMPLE.csv")
+737:        U = work_units(S[S["set"] == "development"], pd.read_csv(SAMPLE_DIR / "FOOTPRINTS.csv"))
+742:    units = work_units(dev, pd.read_csv(SAMPLE_DIR / "FOOTPRINTS.csv"))
+745:                     mem_mb=1024 * a.mem_gb if a.mem_gb else None,
+746:                     extra_meta=dict(receipt_sha256=sha(P.FREEZE), sample_meta_sha256=sha(SAMPLE_DIR / "META.json"), set="development"))
+747:    print(json.dumps({k: meta[k] for k in ("status", "pairs_done", "pairs_missing", "convergence_ok", "convergence_passes")}))
+docs/SFT_OBSERVED_VERIFY_HANDOFF_20261202.md
+reviews/REVISIONE_MUTUA_20261206/RISPOSTA_CODEX_15_PROGRAMMA_E_D1_SECONDO_GIRO.txt
+reviews/REVISIONE_MUTUA_20261206/RISPOSTA_CODEX_11_SECONDO_GIRO.txt
+reviews/REVISIONE_MUTUA_20261206/PROMPT_A_CODEX_13_PRIORITA_HMI_SECONDO_GIRO.txt
+reviews/REVISIONE_MUTUA_20261206/PROMPT_A_CODEX_15_PROGRAMMA_E_D1_SECONDO_GIRO.txt
+reviews/REVISIONE_MUTUA_20261206/PROMPT_A_CODEX_11_SECONDO_GIRO.txt
+reviews/REVISIONE_MUTUA_20261206/RISPOSTA_CODEX_13_PRIORITA_HMI_SECONDO_GIRO.txt
+reviews/SFT_VERIFY_TOOLS_20261207/lancia_verifica_sft.sh
+reviews/CODEX_REVIEW_20261204_1430/launch.sh
+reviews/A1_EMPTY_CASE_FIX_20261127/launch1_recount_36of36.log
+reviews/A1_EMPTY_CASE_FIX_20261127/SHA_launch1.txt
+reviews/A1_EMPTY_CASE_FIX_20261127/launch1_runner_24of24.log
+reviews/TILT_3E_CALIBRATE_REVIEW_20261207/PROMPT_A_CODEX_2_SECONDO_GIRO.txt
+reviews/TILT_3E_CALIBRATE_REVIEW_20261207/RISPOSTA_CODEX_2_SECONDO_GIRO.txt
+reviews/TILT_3E_CALIBRATE_REVIEW_20261207/lancia_notte_3e.sh
+reviews/BQ_D_CV20_B4_REVIEW_20261207/lancia_tappa2.sh
+reviews/BQ_D_CV20_B4_REVIEW_20261207/lancia_tappa1.sh
+reviews/REVISIONE_MUTUA_20261207/PROMPT_A_CODEX_1_BT_SFT_SECONDO_GIRO.txt
+reviews/REVISIONE_MUTUA_20261207/RISPOSTA_CODEX_1_BT_SFT_SECONDO_GIRO.txt
+reviews/BQ_WEEKEND_20261127/launch_extension.sh
+reviews/BQ_WEEKEND_20261127/launch_after_bridge.sh
+     1	{
+     2	  "authorized": true,
+     3	  "approval": "Gianluca, chat del 7 dicembre 2026 ore 12:25: «ok congela il registro, avvia la verifica alle 18»",
+     4	  "frozen_at": "2026-12-07T12:27:52+01:00",
+     5	  "register_sha256": "6b4422f44bda8fa0fe30c8c773b7c4991d3aeebfb679f56c3d2b0e57c6c6b9c7",
+     6	  "sample_meta_sha256": "8db559e5b211f63e6036afb6e497f913b89401d63cf4b1b3c83fe6874d83d1d3",
+     7	  "development_meta_sha256": "1f04cb3ad5aff38c501204779186fb33f7bdedc90979b384841e430db1b8d0dc",
+     8	  "code_sha256": {
+     9	    "scripts/sft_observed_dev_run.py": "ae1d5786da2b0dcd3c3bb93b26b4a32c3f869ecd9806ea2b147989428cffdac7",
+    10	    "scripts/sft_observed_pilot.py": "dec3c4cea56e9c11760751fe050a424c02481d80b53aacc54657d9bcda972ffb",
+    11	    "python/sharpbl/sft_local.py": "4598f0330a044421f4208832b804799400555c0a87792a20fea100109b83a647",
+    12	    "python/sharpbl/sft_core.py": "0a1ebc54648c53dbdd33dcb32398a4937653f9421929f9598361ea455cbbb897",
+    13	    "python/sharpbl/geometry.py": "22e329d8257b3193b4b10979a12cf7961ab4011e75d57264a1de7bf42d6637c2",
+    14	    "python/sharpbl/measure.py": "7a60f5e61fd80cfb71228db1d5cf193d1d6b01f686a7db68029a18610a56e69e",
+    15	    "scripts/sft_observed_verify_run.py": "3b5b01813b2b3199e253c939e08ff6b3c1f773e51ce34fdf869c604a4d5a9c09",
+    16	    "scripts/sft_observed_verify_sample.py": "7a9df223c373cc3fd5225cfca6bdb3eded8a190495f3ffc487a29fa503098a62",
+    17	    "scripts/sft_observed_summary.py": "adc824bf6de019f43c6202f945ef23faba89f41baa77b4118123d49513c45bc3",
+    18	    "scripts/sft_observed_summary_recount.py": "06c6e31478fa5d5cd3ec2082eec3178cc4a82173eeb342c82d45313cede6eb9e"
+    19	  },
+    20	  "development_dir": "/home/gianluca/BL_wt_sft/reviews/SFT_DEV_RUN_20261201",
+    21	  "review": "Claude self-review (Codex out of tokens); items 1-14 confirmed by Codex on 30 Nov"
+    22	}
+
+exec
+/bin/bash -lc "nl -ba reviews/REVISIONE_MUTUA_20261207/RISPOSTA_CODEX_1_BT_SFT_SECONDO_GIRO.txt; nl -ba reviews/SFT_VERIFY_TOOLS_20261207/lancia_verifica_sft.sh | sed -n '1,120p'" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+     1	1. **SFT sì.** I 14 GiB sono il budget stimato complessivo. La nota prevede il controllo mattutino di `skip_memory` e l’impronta del registro coincide con la ricevuta. Il commento del launcher dice ancora «14 GiB each». `NOTA_ESECUZIONE_MEMORIA.md:3`, `lancia_verifica_sft.sh:3`
+     2	2. **BT sì** per seme dalla ricevuta, impronte di entrambi i CSV di sviluppo, legame al registro SFT, SHA di `MAIN.csv` e perdite per modello. Selftest esaminato a codice, senza rilanciarlo. `scripts/bt_hmi_verify.py:64,106,151,161,184`
+     3	3. **BT no** per l’identità delle 48 righe effettivamente valutate. Il controllo usa l’insieme HARP dell’intero CSV. Una riga `raw/ok` duplicata può compensarne una mancante. Verificare ID e unicità sulle righe effettive e aggiungere un caso di rifiuto per ricevuta SFT errata. `scripts/bt_hmi_verify.py:112,165,199`, `scripts/bt_hmi.py:47`
+     4	4. **Bmax sì.** «Proxy radiale ispirata a Jha» e soglia solo indicativa fra le due scale. `docs/PROTOCOL_BMAX_LOCAL_QUENCHING_DRAFT.md:16`
+     5	5. **Prima del definitivo BT**, allineare la regola di precedenza al codice. Il gate cerca riepiloghi nella cartella della corsa, ma SFT accetta un `--out` separato. `docs/PROTOCOL_BT_HMI_REV2_DRAFT.md:21`, `scripts/bt_hmi_verify.py:76`, `scripts/sft_observed_summary.py:343`
+     6	6. Allineare anche gli output promessi. Il runner scrive solo `RESULT.json`. Mancano `PAIRS.csv`, i PIT individuali e le sensibilità temporali previste dalla bozza. `scripts/bt_hmi_verify.py:11,135,173`, `docs/PROTOCOL_BT_HMI_REV2_DRAFT.md:53,75`
+     7	1. **SFT sì.** I 14 GiB sono il budget stimato complessivo. La nota prevede il controllo mattutino di `skip_memory` e l’impronta del registro coincide con la ricevuta. Il commento del launcher dice ancora «14 GiB each». `NOTA_ESECUZIONE_MEMORIA.md:3`, `lancia_verifica_sft.sh:3`
+     8	2. **BT sì** per seme dalla ricevuta, impronte di entrambi i CSV di sviluppo, legame al registro SFT, SHA di `MAIN.csv` e perdite per modello. Selftest esaminato a codice, senza rilanciarlo. `scripts/bt_hmi_verify.py:64,106,151,161,184`
+     9	3. **BT no** per l’identità delle 48 righe effettivamente valutate. Il controllo usa l’insieme HARP dell’intero CSV. Una riga `raw/ok` duplicata può compensarne una mancante. Verificare ID e unicità sulle righe effettive e aggiungere un caso di rifiuto per ricevuta SFT errata. `scripts/bt_hmi_verify.py:112,165,199`, `scripts/bt_hmi.py:47`
+    10	4. **Bmax sì.** «Proxy radiale ispirata a Jha» e soglia solo indicativa fra le due scale. `docs/PROTOCOL_BMAX_LOCAL_QUENCHING_DRAFT.md:16`
+    11	5. **Prima del definitivo BT**, allineare la regola di precedenza al codice. Il gate cerca riepiloghi nella cartella della corsa, ma SFT accetta un `--out` separato. `docs/PROTOCOL_BT_HMI_REV2_DRAFT.md:21`, `scripts/bt_hmi_verify.py:76`, `scripts/sft_observed_summary.py:343`
+    12	6. Allineare anche gli output promessi. Il runner scrive solo `RESULT.json`. Mancano `PAIRS.csv`, i PIT individuali e le sensibilità temporali previste dalla bozza. `scripts/bt_hmi_verify.py:11,135,173`, `docs/PROTOCOL_BT_HMI_REV2_DRAFT.md:53,75`
+     1	#!/bin/bash
+     2	# SFT verification on the 48 reserved pairs (frozen register 5967f98, item 16): from 18:00, exclusive night, at most 2
+     3	# processes with a TOTAL estimated-memory budget of 14 GiB (--mem-gb, see NOTA_ESECUZIONE_MEMORIA.md), >= 30 GiB available at start; deadline 09:00 (default of the runner); resumable.
+     4	BL=/home/gianluca/BL_v8_3_stable; cd "$BL" || exit 1
+     5	export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1
+     6	LOG=$BL/reviews/SFT_VERIFY_RUN_20261207.log
+     7	DEV=/home/gianluca/BL_wt_sft/reviews/SFT_DEV_RUN_20261201/META.json
+     8	[ -n "$(git status --porcelain --untracked-files=no)" ] && { echo "refused: tracked tree not clean $(date -Is)" >> "$LOG"; exit 1; }
+     9	echo "=== start $(date -Is) HEAD $(git rev-parse HEAD)" >> "$LOG"
+    10	for u in bl-b4-stage1-20261207 bl-b4-stage2-20261207 bl-bmax-a4v2-20261207 bl-bmax-a4-20261207 bl-joy-concordance-20261207 bl-cv5-power-20261207; do
+    11	  systemctl --user is-active --quiet "$u" && { echo "refused: $u still active (exclusive night)" >> "$LOG"; exit 1; }
+    12	done
+    13	AVAIL=$(awk '/MemAvailable/ {printf "%d", $2/1048576}' /proc/meminfo)
+    14	[ "$AVAIL" -lt 30 ] && { echo "refused: MemAvailable ${AVAIL} GiB < 30" >> "$LOG"; exit 1; }
+    15	echo "=== MemAvailable ${AVAIL} GiB" >> "$LOG"
+    16	.venv/bin/python scripts/sft_observed_verify_run.py --check --register docs/SFT_OBSERVED_CHOICE_REGISTER.md \
+    17	  --receipt docs/SFT_OBSERVED_CHOICE_REGISTER_FREEZE.json --development-meta $DEV --out reviews/SFT_VERIFY_RUN_20261207 >> "$LOG" 2>&1 || exit 1
+    18	/usr/bin/time -v .venv/bin/python -u scripts/sft_observed_verify_run.py --run --register docs/SFT_OBSERVED_CHOICE_REGISTER.md \
+    19	  --receipt docs/SFT_OBSERVED_CHOICE_REGISTER_FREEZE.json --development-meta $DEV --out reviews/SFT_VERIFY_RUN_20261207 \
+    20	  --workers 2 --mem-gb 14 >> "$LOG" 2>&1
+    21	RC=$?; echo "=== end $(date -Is) EXIT $RC" >> "$LOG"; exit $RC
+
+exec
+/bin/bash -lc "rg -n 'add_argument|out|verify' scripts/sft_observed_summary.py scripts/sft_observed_summary_recount.py | tail -65; nl -ba scripts/sft_observed_dev_run.py | sed -n '365,404p'; nl -ba docs/PROTOCOL_B1_NORTH_POLAR_ATTRIBUTION_DRAFT.md | sed -n '55,122p'" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+scripts/sft_observed_summary_recount.py:134:            for t in ("not_evaluable", "deposition_out_of_range", "balance_unavailable", "no_row"):
+scripts/sft_observed_summary_recount.py:205:    ap.add_argument("summary")
+scripts/sft_observed_summary_recount.py:206:    ap.add_argument("--run", required=True)
+scripts/sft_observed_summary_recount.py:207:    ap.add_argument("--sample", default=str(SAMPLE))
+scripts/sft_observed_summary.py:4:scripts/sft_observed_pilot.py (in the receipt). Reading is descriptive only, without validation thresholds (§8).
+scripts/sft_observed_summary.py:17:  technical states (coverage < 25 deg2 = not_evaluable, deposition_out_of_range, balance_unavailable, no row) and
+scripts/sft_observed_summary.py:35:    .venv/bin/python scripts/sft_observed_summary.py --run <run dir> --set verification --out <dir>
+scripts/sft_observed_summary.py:59:TECH = ("not_evaluable", "deposition_out_of_range", "balance_unavailable", "no_row")
+scripts/sft_observed_summary.py:192:def write(out, tables, meta, inputs):
+scripts/sft_observed_summary.py:193:    out = Path(out)
+scripts/sft_observed_summary.py:194:    if out.exists():
+scripts/sft_observed_summary.py:195:        sys.exit(f"{out} exists")
+scripts/sft_observed_summary.py:196:    tmp = out.with_name(out.name + ".tmp")
+scripts/sft_observed_summary.py:205:    tmp.rename(out)
+scripts/sft_observed_summary.py:316:        ok("observational error: 'errore non stimato' without a repeatability table (§7)", meta["observational_error"].startswith("errore non stimato"))
+scripts/sft_observed_summary.py:329:        main_cli(["--run", "x", "--set", "development", "--out", "y"])
+scripts/sft_observed_summary.py:333:    ok("development set refused without an existing verification summary (appendix only after the verification)", refused)
+scripts/sft_observed_summary.py:340:    ap.add_argument("--selftest", action="store_true")
+scripts/sft_observed_summary.py:341:    ap.add_argument("--run")
+scripts/sft_observed_summary.py:342:    ap.add_argument("--set", default="verification", choices=("verification", "development"))
+scripts/sft_observed_summary.py:343:    ap.add_argument("--out")
+scripts/sft_observed_summary.py:344:    ap.add_argument("--sample", default=str(SAMPLE))
+scripts/sft_observed_summary.py:345:    ap.add_argument("--repeatability")
+scripts/sft_observed_summary.py:346:    ap.add_argument("--after-verification", help="verification summary directory (required for the development appendix)")
+scripts/sft_observed_summary.py:365:    meta = write(a.out, T, meta, inputs)
+   365	    rec = dict(HARPNUM=int(row["HARPNUM"]), T_REC_p=row["T_REC_p"], T_REC_c=row["T_REC_c"], config_sha256=cfg_hash, ident=ident, inputs=inputs,
+   366	               main=main, convergence=conv,
+   367	               timing=dict(seconds_main=t_main, seconds_convergence=t_conv, seconds_total=time.time() - t0,
+   368	                           max_rss_mb=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024.0),
+   369	               finished=datetime.now().isoformat(timespec="seconds"))
+   370	    tmp = Path(out_dir) / "PAIRS" / f".{int(row['HARPNUM'])}.json.tmp"
+   371	    tmp.write_text(json.dumps(rec, default=float) + "\n")
+   372	    os.replace(tmp, Path(out_dir) / "PAIRS" / f"{int(row['HARPNUM'])}.json")
+   373	
+   374	
+   375	def assemble(out, dev, cfg, cfg_hash, extra_meta):
+   376	    out = Path(out)
+   377	    done = {int(p.stem): json.loads(p.read_text()) for p in (out / "PAIRS").glob("*.json")}
+   378	    rows_m, rows_c, rows_t = [], [], []
+   379	    for h, r in sorted(done.items()):
+   380	        rows_m += r["main"]
+   381	        rows_c += r["convergence"]
+   382	        rows_t.append(dict(HARPNUM=h, seconds_main=r["timing"]["seconds_main"], seconds_total=r["timing"]["seconds_total"],
+   383	                           max_rss_mb=r["timing"]["max_rss_mb"], **{f"seconds_conv_{k}": v for k, v in r["timing"]["seconds_convergence"].items()}))
+   384	    prods = {}
+   385	    for name, rows in (("MAIN.csv", rows_m), ("CONVERGENCE.csv", rows_c), ("TIMING.csv", rows_t)):
+   386	        pd.DataFrame(rows).to_csv(out / name, index=False, lineterminator="\n")
+   387	        prods[name] = sha(out / name)
+   388	    missing = sorted(set(int(h) for h in dev.HARPNUM) - set(done))
+   389	    conv, mainr = pd.DataFrame(rows_c), pd.DataFrame(rows_m)
+   390	    meta = dict(status="complete" if not missing else "partial", pairs_done=len(done), pairs_missing=missing, config=cfg,
+   391	                config_sha256=cfg_hash, products_sha256=prods, pairs_sha256={str(h): sha(out / "PAIRS" / f"{h}.json") for h in sorted(done)},
+   392	                convergence_ok=int((conv.get("status") == "ok").sum()) if len(conv) else 0,
+   393	                convergence_passes=int(conv.get("passes", pd.Series(dtype=bool)).fillna(False).astype(bool).sum()) if len(conv) else 0,
+   394	                boundary_ok=int((mainr.get("boundary_status") == "ok").sum()) if len(mainr) else 0,
+   395	                boundary_passes=int(mainr.get("boundary_passes", pd.Series(dtype=bool)).fillna(False).astype(bool).sum()) if len(mainr) else 0,
+   396	                **extra_meta)
+   397	    tmp = out / ".META.json.tmp"
+   398	    tmp.write_text(json.dumps(meta, indent=2, default=float) + "\n")
+   399	    os.replace(tmp, out / "META.json")
+   400	    return meta
+   401	
+   402	
+   403	def est_mb(cells):
+   404	    return MB_BASE + MB_PER_FINE_CELL * 4 * cells
+    55	
+    56	- **Regola di scelta fissata prima della lettura del pilota mappa–bipolo:** primaria la mappa M (patch P1 alla soglia 100 G,
+    57	  depositata in s come nel pilota, §4 del suo protocollo), perché porta la distribuzione misurata del flusso; per le regioni
+    58	  in cui M non è disponibile (`deposition_out_of_range`, mappa assente) si usa il bipolo puntiforme B, con conteggio dichiarato.
+    59	  **Si riportano sempre entrambe** (tutta W con M e tutta W con B). Il pilota quantifica la differenza fra le due, non sceglie.
+    60	- **Istante:** il campo iniettato è quello misurato al record primario, quindi l'istante principale è il suo T_REC (campo e
+    61	  tempo coerenti, come P1). Sensibilità: iniezione allo stesso campo a E_h (primo record osservato, la data operativa proposta
+    62	  da Codex per le emersioni sul lato nascosto). **Punto da decidere:** Codex ha proposto E_h come data operativa; qui E_h serve
+    63	  per la coorte per emersione e come sensibilità. Per il campo polare a 1–2 anni l'effetto di qualche giorno dovrebbe essere
+    64	  piccolo, ma va misurato e non presunto.
+    65	- **Aggiornamento 7 dicembre (pilota A2 chiuso, lettura per tipo `reviews/SFT_MAP_BIPOLE_LETTURA_PER_TIPO_20261207.md`):** a tre
+    66	  anni il bipolo riproduce il dipolo della mappa entro −0,9/+4,4 % (q10/q90) per il flusso basso, −6,6/+12,3 % per il medio,
+    67	  −27/+36 % per l'alto, oltre ±100 % in alcune regioni intense complesse. Proposta da verificare (Codex, 7/12): bipolo
+    68	  ammissibile per le classi di flusso 1–2, mappa per la classe 3. **Prima di farne una regola si fissa l'errore accettabile
+    69	  sulla grandezza finale di B1**, ΔB_W nella fascia 60–75° N a t₁ (§8): proposta, la sostituzione mappa → bipolo è ammessa
+    70	  per una classe se lo scarto atteso che porta su ΔB_W è minore del più grande fra (a) metà della dispersione di ΔB_W fra i
+    71	  quattro trasporti e (b) 0,03 G (circa 5 % del campo osservato al Nord nel 2026, −0,65 G in B2). Lo scarto atteso si stima
+    72	  propagando i quantili del pilota con i dipoli delle regioni di W nella classe, prima di qualunque corsa B1. La regola
+    73	  resta comunque una sensibilità: si riportano sempre entrambe le rappresentazioni.
+    74	- Sensibilità di sottrazione: partire da una sinottica successiva (CR 2296) e togliere le patch di W. Solo sensibilità, perché
+    75	  parte del loro flusso a quel punto si è già dispersa o cancellata.
+    76	
+    77	## 6. Trasporto
+    78	
+    79	- Solutore globale `SFT1D` (`python/sharpbl/sft_core.py`): parametri di riferimento `REFERENCE` (η 466,8 km²/s, Yeates 2020) e
+    80	  griglia 2×2 `SENSITIVITY`, già nel codice; τ = ∞ principale. **Nessun parametro si regola sul campo polare Nord**: tutto è
+    81	  fissato al congelamento. Griglia N e passo dal preflight di convergenza come nell'emendamento A1 del pilota.
+    82	- **Linearità.** SFT1D è lineare a parametri fissi: ΔB_W coincide con la corsa delle sole sorgenti W da campo nullo, e la somma
+    83	  delle classi coincide con la corsa di tutta W. Verifica numerica obbligatoria prima dei risultati, su un caso, con stessa
+    84	  griglia, stessi passi e stessi istanti di iniezione: max|ΔB_W − B_W-sole| ≤ 10⁻¹⁰ · max|B_W-sole| (soglia da confermare).
+    85	  Conseguenza da dichiarare: il fondo e il suo riempimento polare non cambiano il contributo attribuito, entrano solo nel totale
+    86	  B_mod e quindi in R.
+    87	- Il solutore locale 2D (`sft_local.py`) usa minmod e non è lineare: non entra in B1; se in futuro servisse, la proprietà va
+    88	  verificata a parte.
+    89	- Limite: lo sviluppo SFT (24/24 coppie, rapporto tecnico del 7/12) e la verifica sulle 48 coppie (dal 7/12) misurano il
+    90	  trasporto locale a 1–4,5 giorni su riquadri: non validano il trasporto globale fino ai poli. L'errore del trasporto
+    91	  locale misurato dalla verifica (e da BT) entra in §8 come descrizione, non come calibrazione del trasporto globale.
+    92	
+    93	## 7. Confronto osservato
+    94	
+    95	B_obs nella fascia 60–75° N per CR, con la stessa misura di B2 (`reviews/B2_WANG_CHECK_20261203/B2_POLAR_BANDS_BY_CR.csv`).
+    96	t₁ principale: CR 2308 (lo stesso bersaglio di B2); serie CR 2285–2312 descrittiva. Si riportano ΔB_W(t₁) per classe, B_mod,
+    97	B_obs, R, e la frazione ΔB_W / (B_mod(t₁) − B_fondo(t₁)) come descrittiva.
+    98	
+    99	## 8. Incertezze
+   100	
+   101	Bootstrap sulle regioni dentro ogni classe (seme nuovo da registrare in `docs/SEED_REGISTRY.md` al congelamento); dispersione
+   102	fra i quattro trasporti e i τ; M contro B; istante di iniezione; mappa iniziale e riempimento (per B_mod e R). Nessun livello di
+   103	significatività senza calibrazione: le quantità sono descrittive, gli intervalli includono lo zero quando lo includono.
+   104	
+   105	## 9. Decisioni concordate con Codex (4 dicembre 2026)
+   106	
+   107	1. **Riempimento polare:** profilo zonale più recente ricavato da osservazioni già disponibili a t₀, applicato ai soli
+   108	   pixel mancanti; si registrano la mappa sorgente e la sua data.
+   109	2. **Istante di iniezione:** T_REC del record primario come principale (è l'istante della mappa iniettata); E_h (primo
+   110	   record osservato) come sensibilità sul tempo d'iniezione.
+   111	3. **Linearità:** tolleranza relativa 10⁻¹⁰ con norma e scala fissate prima; si confronta anche il residuo in gauss nella
+   112	   fascia 60–75° Nord.
+   113	4. **Rappresentazione:** mappa M primaria, bipolo B come ripiego dichiarato dove M manca; confronto M contro B sullo stesso
+   114	   insieme di HARP disponibili in entrambe.
+   115	
+   116	Restano da fare prima del congelamento: scaricamento delle Mr non riempite (CR 2283–2284 e mappa di riempimento) con
+   117	manifest; regola sull'errore accettabile mappa → bipolo (§5, proposta del 7/12) da concordare con Codex; esito della
+   118	verifica SFT e di BT come descrizione dell'errore di trasporto locale; codice e selftest; revisione Codex; via dell'utente.
+   119	(Pilota mappa–bipolo: chiuso il 6–7/12, riconteggio A3 24/24.)
+
+exec
+/bin/bash -lc "nl -ba scripts/sft_observed_summary.py | sed -n '336,370p'; rg -n 'status=|\\[\"status\"\\]|flus|lon_fwt|strat' scripts/sft_observed_dev_run.py | head -35; rg -n 'SFT_VERIFY_SUMMARY|sft_observed_summary.py' reviews/SFT_VERIFY_TOOLS_20261207 docs/SFT_OBSERVED_VERIFY_HANDOFF_20261202.md; nl -ba scripts/bt_hmi.py | sed -n '164,228p'" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+   336	
+   337	
+   338	def main_cli(argv=None):
+   339	    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+   340	    ap.add_argument("--selftest", action="store_true")
+   341	    ap.add_argument("--run")
+   342	    ap.add_argument("--set", default="verification", choices=("verification", "development"))
+   343	    ap.add_argument("--out")
+   344	    ap.add_argument("--sample", default=str(SAMPLE))
+   345	    ap.add_argument("--repeatability")
+   346	    ap.add_argument("--after-verification", help="verification summary directory (required for the development appendix)")
+   347	    a = ap.parse_args(argv)
+   348	    if a.selftest:
+   349	        return 0 if selftest() else 1
+   350	    if a.set == "development":
+   351	        v = Path(a.after_verification) if a.after_verification else None
+   352	        if not (v and (v / "META.json").exists() and json.loads((v / "META.json").read_text()).get("set") == "verification"):
+   353	            sys.exit("refused: the development set is summarised only as an appendix after the verification summary exists")
+   354	    run = Path(a.run)
+   355	    M, S = pd.read_csv(run / "MAIN.csv"), pd.read_csv(a.sample)
+   356	    try:
+   357	        C = pd.read_csv(run / "CONVERGENCE.csv")
+   358	    except pd.errors.EmptyDataError:
+   359	        if a.set != "verification":
+   360	            raise
+   361	        # The protocol calls for the grid-refinement test on development pairs.
+   362	        C = pd.DataFrame()
+   363	    T, meta = summarise(M, S, C, set_name=a.set, repeatability=a.repeatability)
+   364	    inputs = {"MAIN.csv": run / "MAIN.csv", "CONVERGENCE.csv": run / "CONVERGENCE.csv", "SAMPLE.csv": Path(a.sample)}
+   365	    meta = write(a.out, T, meta, inputs)
+   366	    print(json.dumps({k: meta[k] for k in ("set", "n_pairs", "observational_error")}))
+   367	    return 0
+   368	
+   369	
+   370	if __name__ == "__main__":
+177:        return dict(base, status="balance_unavailable")
+183:        return dict(base, status="not_evaluable")
+187:        return dict(base, status="grid_misaligned")
+192:        return dict(base, status="deposition_out_of_range")
+204:    rec = dict(base, status="ok", dt_coarse=coarse.dt, dt_fine=fine.dt, steps_coarse=math.ceil(gap_s / coarse.dt),
+227:        return dict(boundary_status="grid_misaligned")
+231:        return dict(boundary_status="deposition_out_of_range")
+242:    return dict(boundary_status="ok", boundary_eta=BOUNDARY["eta_km2s"], boundary_du=BOUNDARY["du_kms"], boundary_dt=narrow.dt,
+279:            out.append(dict(base, kind=kind, status="balance_unavailable"))
+285:            out.append(dict(rec, status="not_evaluable"))
+291:            out.append(dict(rec, status="deposition_out_of_range"))
+300:        rec.update(status="ok", t1_pixels_outside_box=int((~keep).sum()), C_cells=int(Cm.sum()), C_flux_initial_out=float(np.abs(B0[~Cm] * rot_box.A[~Cm]).sum()),
+390:    meta = dict(status="complete" if not missing else "partial", pairs_done=len(done), pairs_missing=missing, config=cfg,
+535:            print(json.dumps(per_step[(h, name)]), flush=True)
+608:        print(f"[{'OK' if cond else 'FALLITO'}] {name} {info}", flush=True)
+621:        ok("run: both synthetic pairs saved, tables and META written (complete)", meta["status"] == "complete" and meta["pairs_done"] == 2
+697:           "skip_memory 12" in lg7 and "started 12" not in lg7 and m7["pairs_done"] == 1 and m7["status"] == "partial")
+699:           m3["status"] == "partial" and m3["pairs_done"] == 0 and "skip_time" in (Path(td) / "OUT3/progress.log").read_text())
+   164	
+   165	
+   166	def selftest(reps=200):
+   167	    res = []
+   168	
+   169	    def ok(name, cond, info=""):
+   170	        res.append(bool(cond))
+   171	        print(f"[{'OK' if cond else 'FALLITO'}] {name} {info}", flush=True)
+   172	
+   173	    dev = load_pairs()
+   174	    num = sigma_num()
+   175	    undefined = {m: int((~np.isfinite(dev["pos"][m]).all(axis=1)).sum()) for m in MODELS}
+   176	    ok("development: 24 raw pairs; undefined primary residuals counted per candidate (polarity missing)", len(dev["dt"]) == 24,
+   177	       f"undefined {undefined}; dt {dev['dt'].min():.2f}-{dev['dt'].max():.2f} d; sqrt(Sigma_num) {np.round(np.sqrt(num), 4).tolist()} deg")
+   178	    post = fit_dev(dev, num)
+   179	    summ = {m: posterior_summary(post[m]["pos"]) for m in MODELS}
+   180	    ok("posterior of s per candidate on the development pairs (primary), proper and inside the grid",
+   181	       all(GRID[0] < v["q05"] and v["q95"] < GRID[-1] for v in summ.values()), {m: round(v["median"], 3) for m, v in summ.items()})
+   182	    # identity: a candidate equal to the truth with zero noise and tiny scale has the best score
+   183	    x = np.zeros((5, 4))
+   184	    lp0 = predictive_logpdf(x, np.ones(5), num, post["MS"]["pos"])
+   185	    ok("predictive density finite and larger at zero residual than at 1 deg", np.isfinite(lp0).all()
+   186	       and (lp0 > predictive_logpdf(np.ones((5, 4)), np.ones(5), num, post["MS"]["pos"])).all())
+   187	    rng = np.random.default_rng(2026120799)
+   188	    s_true = summ["MS"]["median"]
+   189	    tallies = {}
+   190	    for truth in ("MS", "MP", "MR"):
+   191	        for emerg in (0.0, 0.2):
+   192	            t = {}
+   193	            for r in range(reps):
+   194	                d_syn = synthetic_set(dev, truth, s_true, 24, rng, emerg)       # synthetic development (calibration)
+   195	                v_syn = synthetic_set(dev, truth, s_true, 48, rng, emerg)       # synthetic verification
+   196	                p = fit_dev(d_syn, num)
+   197	                lp, keep = score(p, v_syn, num)
+   198	                vv = verdicts(lp, v_syn["harp"][keep], rng, B=500)
+   199	                for k, v in vv.items():
+   200	                    t.setdefault(k, {}).setdefault(v["verdict"], 0)
+   201	                    t[k][v["verdict"]] += 1
+   202	            tallies[f"{truth}_emerg{emerg}"] = t
+   203	    for k, v in tallies.items():
+   204	        print(k, json.dumps(v, ensure_ascii=False))
+   205	    wrong = sum(v.get(f"{b} preferito", 0) for key, t in tallies.items() if key.startswith("MS") for pair, v in t.items()
+   206	                for b in [pair.split("-")[1]] if pair.startswith("MS"))
+   207	    ok("truth MS: MS is never beaten in the MS-vs-X comparisons beyond the false-verdict level (< 5 %)",
+   208	       wrong <= 0.05 * 2 * 2 * reps, f"wrong {wrong} of {4 * reps}")
+   209	    print(f"selftest: {sum(res)}/{len(res)}")
+   210	    (ROOT / "reviews/BT_HMI_SELFTEST_20261207").mkdir(parents=True, exist_ok=True)
+   211	    (ROOT / "reviews/BT_HMI_SELFTEST_20261207/SYNTHETIC_TALLIES.json").write_text(json.dumps(dict(s_true=s_true, posterior=summ,
+   212	        sigma_num_sqrt=np.sqrt(num).tolist(), reps=reps, tallies=tallies), indent=1, ensure_ascii=False) + "\n")
+   213	    return all(res)
+   214	
+   215	
+   216	if __name__ == "__main__":
+   217	    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+   218	    ap.add_argument("--selftest", action="store_true")
+   219	    ap.add_argument("--reps", type=int, default=200)
+   220	    a = ap.parse_args()
+   221	    if a.selftest:
+   222	        sys.exit(0 if selftest(a.reps) else 1)
+
+codex
+1. **A — Sì alla stesura, congelamento dopo le correzioni sotto, la revisione finale e il via di Gianluca.** [docs/PROTOCOL_BT_HMI_REV2_DRAFT.md:99](/home/gianluca/BL_v8_3_stable/docs/PROTOCOL_BT_HMI_REV2_DRAFT.md:99)
+2. Confermo in lettura statica il budget totale di 14 GiB, il rifiuto della ricevuta SFT difforme, `PAIRS.csv` con log-densità e PIT e le sensibilità Δt⁰/Δt². Selftest 8/8 riferito da Claude. `reviews/SFT_VERIFY_TOOLS_20261207/lancia_verifica_sft.sh:3`, `scripts/bt_hmi_verify.py:110,153,206`
+3. Il cancello controlla le righe `raw`, mentre BT usa `raw/ok`. Fissare prima del congelamento come trattare le righe con stato diverso da `ok` e verificare gli ID effettivamente ammessi prima di caricare le misure. `scripts/bt_hmi_verify.py:116,200`, `scripts/bt_hmi.py:47`
+4. Il riepilogo SFT accetta ancora qualsiasi `--out`. Fissare nel lanciatore operativo la destinazione `reviews/SFT_VERIFY_SUMMARY*` e subordinare il riepilogo al completamento di BT. `scripts/sft_observed_summary.py:343,355`, `scripts/bt_hmi_verify.py:80`
+5. Nel definitivo precisare che PIT e copertura riguardano il raggio predittivo e allineare i diagnostici promessi con quelli prodotti: mancano i residui per ritardo, flusso, distanza dal meridiano e strato. `docs/PROTOCOL_BT_HMI_REV2_DRAFT.md:78`, `scripts/bt_hmi_verify.py:131,153,186`
+6. **B — Sì, nessuno scambio di responsabilità.** Metterei la revisione del definitivo BT in testa, poi B1 e il manifest Mr. Fra le altre revisioni anticiperei B4 e campo locale rispetto all’audit a posteriori delle terne BQ-M. `reviews/NOTE_CODEX/DIVISIONE_COMPITI_7_DIC_PER_CODEX.txt:5,12,18`, `docs/BL_WORK_PLAN.md:15`
+tokens used
+49,259
+1. **A — Sì alla stesura, congelamento dopo le correzioni sotto, la revisione finale e il via di Gianluca.** [docs/PROTOCOL_BT_HMI_REV2_DRAFT.md:99](/home/gianluca/BL_v8_3_stable/docs/PROTOCOL_BT_HMI_REV2_DRAFT.md:99)
+2. Confermo in lettura statica il budget totale di 14 GiB, il rifiuto della ricevuta SFT difforme, `PAIRS.csv` con log-densità e PIT e le sensibilità Δt⁰/Δt². Selftest 8/8 riferito da Claude. `reviews/SFT_VERIFY_TOOLS_20261207/lancia_verifica_sft.sh:3`, `scripts/bt_hmi_verify.py:110,153,206`
+3. Il cancello controlla le righe `raw`, mentre BT usa `raw/ok`. Fissare prima del congelamento come trattare le righe con stato diverso da `ok` e verificare gli ID effettivamente ammessi prima di caricare le misure. `scripts/bt_hmi_verify.py:116,200`, `scripts/bt_hmi.py:47`
+4. Il riepilogo SFT accetta ancora qualsiasi `--out`. Fissare nel lanciatore operativo la destinazione `reviews/SFT_VERIFY_SUMMARY*` e subordinare il riepilogo al completamento di BT. `scripts/sft_observed_summary.py:343,355`, `scripts/bt_hmi_verify.py:80`
+5. Nel definitivo precisare che PIT e copertura riguardano il raggio predittivo e allineare i diagnostici promessi con quelli prodotti: mancano i residui per ritardo, flusso, distanza dal meridiano e strato. `docs/PROTOCOL_BT_HMI_REV2_DRAFT.md:78`, `scripts/bt_hmi_verify.py:131,153,186`
+6. **B — Sì, nessuno scambio di responsabilità.** Metterei la revisione del definitivo BT in testa, poi B1 e il manifest Mr. Fra le altre revisioni anticiperei B4 e campo locale rispetto all’audit a posteriori delle terne BQ-M. `reviews/NOTE_CODEX/DIVISIONE_COMPITI_7_DIC_PER_CODEX.txt:5,12,18`, `docs/BL_WORK_PLAN.md:15`

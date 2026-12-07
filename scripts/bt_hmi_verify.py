@@ -41,7 +41,8 @@ SAMPLE = ROOT / "reviews/SFT_OBSERVED_SAMPLE_20261130"
 CODE = ("scripts/bt_hmi.py", "scripts/bt_hmi_verify.py")
 SUMMARY_GLOBS = ("SUMMARY*", "*_SUMMARY*", "RECOUNT*")
 DEV_PRODUCTS = ("MAIN.csv", "CONVERGENCE.csv")
-SUMMARY_DIR_GLOB = "SFT_VERIFY_SUMMARY*"                         # the SFT verification summary must be written there (BT §7)                 # every development product read by bt_hmi
+SUMMARY_DIR_GLOB = "SFT_VERIFY_SUMMARY*"
+ALLOWED_STATUS = {"ok", "not_evaluable", "balance_unavailable", "deposition_out_of_range"}                         # the SFT verification summary must be written there (BT §7)                 # every development product read by bt_hmi
 SFT_REGISTER_RECEIPT = ROOT / "docs/SFT_OBSERVED_CHOICE_REGISTER_FREEZE.json"
 
 
@@ -113,14 +114,25 @@ def verification_identity_issues(vd, meta):
     if not main.exists() or meta.get("products_sha256", {}).get("MAIN.csv") != sha(main):
         iss.append("verification MAIN.csv missing or different from its META")
         return iss
-    rows = pd.read_csv(main, usecols=["HARPNUM", "kind", "status"])        # identifiers only, no measurement
-    for kind in ("raw",):
-        ids = rows[rows.kind == kind].HARPNUM.astype(int)
-        if ids.duplicated().any():
-            iss.append(f"duplicate {kind} rows in the verification MAIN.csv")
-        if set(ids) != authorized_verification_harps() or len(ids) != 48:
-            iss.append(f"verification {kind} rows differ from the 48 authorized HARPs")
+    rows = pd.read_csv(main, usecols=["HARPNUM", "kind", "status"])        # identifiers and statuses only, no measurement
+    raw = rows[rows.kind == "raw"]
+    ids = raw.HARPNUM.astype(int)
+    if ids.duplicated().any():
+        iss.append("duplicate raw rows in the verification MAIN.csv")
+    if set(ids) != authorized_verification_harps() or len(ids) != 48:
+        iss.append("verification raw rows differ from the 48 authorized HARPs")
+    if not set(raw.status) <= ALLOWED_STATUS:
+        iss.append(f"unknown raw status in the verification MAIN.csv: {sorted(set(raw.status) - ALLOWED_STATUS)}")
     return iss
+
+
+def admitted_ids(verify_dir):
+    """Rule fixed before the freeze (Codex, 7/12): BT scores the raw rows with status 'ok'; raw rows with another known
+    status (not_evaluable, balance_unavailable, deposition_out_of_range) are not evaluable for BT and are counted, for all
+    candidates. Read from identifiers and statuses only, before any measurement is loaded."""
+    rows = pd.read_csv(Path(verify_dir) / "MAIN.csv", usecols=["HARPNUM", "kind", "status"])
+    raw = rows[rows.kind == "raw"]
+    return sorted(raw.loc[raw.status == "ok", "HARPNUM"].astype(int)), raw.loc[raw.status != "ok"].set_index("HARPNUM").status.to_dict()
 
 
 def groups_for(harps):
@@ -170,6 +182,32 @@ def pair_table(post, ver, num, models=BT.MODELS):
     return pd.DataFrame(rows)
 
 
+def add_covariates(tab, verify_dir):
+    """Covariates of the residual diagnostics (BT §5): Δt, USFLUX ratio and stratum from the sample, distance of the patch centre
+    from the central meridian at t1 (keys.json, as the SFT summary), P1-flux ratio from the run (p1_phi_t1 / p1_phi_t0)."""
+    import sft_observed_summary as SS
+    smp = pd.read_csv(SAMPLE / "SAMPLE.csv", usecols=["HARPNUM", "usflux_ratio", "cell", "keys_c"])
+    smp["meridian_dist_t1"] = [SS.meridian_distance(k, ROOT) for k in smp.keys_c]
+    m = pd.read_csv(Path(verify_dir) / "MAIN.csv", usecols=["HARPNUM", "kind", "p1_phi_t0", "p1_phi_t1"])
+    m = m[m.kind == "raw"].assign(p1_ratio=lambda d: d.p1_phi_t1 / d.p1_phi_t0)[["HARPNUM", "p1_ratio"]]
+    return tab.merge(smp.drop(columns="keys_c"), on="HARPNUM", how="left").merge(m, on="HARPNUM", how="left")
+
+
+def diagnostics(tab, models=BT.MODELS, covs=("dt_days", "usflux_ratio", "p1_ratio", "meridian_dist_t1")):
+    """Descriptive residual diagnostics: Spearman of the PIT of the predictive radius and of the log density with each
+    covariate, per candidate (primary), and the mean log density per stratum. No threshold."""
+    out = dict(spearman={}, by_stratum={})
+    for m in models:
+        for col in (f"pos_pit_{m}", f"pos_logp_{m}"):
+            if col not in tab:
+                continue
+            out["spearman"][col] = {c: (float(tab[[col, c]].dropna().corr(method="spearman").iloc[0, 1])
+                                        if tab[[col, c]].dropna().shape[0] >= 3 else None) for c in covs}
+        if f"pos_logp_{m}" in tab:
+            out["by_stratum"][m] = tab.groupby("cell")[f"pos_logp_{m}"].agg(["count", "mean"]).round(6).to_dict(orient="index")
+    return out
+
+
 def compute(ver, rng, models=BT.MODELS, dt_power=1.0, table=False):
     dev = with_dt_power(BT.load_pairs(models=models), dt_power)
     ver = with_dt_power(ver, dt_power)
@@ -197,17 +235,23 @@ def run(verify_dir, out):
     rng_seed = int(json.loads(FREEZE.read_text())["seed"])                # the seed comes from the receipt only
     out = Path(out)
     out.mkdir(parents=True, exist_ok=False)
+    admitted, not_ok = admitted_ids(verify_dir)
+    if not set(admitted) <= authorized_verification_harps():
+        sys.exit("admitted HARPs outside the authorized set")
     ver = BT.load_pairs(verify_dir)
-    if len(ver["dt"]) != 48:
-        sys.exit("verification pairs are not 48")
+    if sorted(int(h) for h in ver["harp"]) != admitted:
+        sys.exit("loaded pairs differ from the admitted raw/ok rows")
     rng = np.random.default_rng(rng_seed)
     main = compute(ver, rng, table=True)
-    main.pop("_table").to_csv(out / "PAIRS.csv", index=False)
+    tab = add_covariates(main.pop("_table"), verify_dir)
+    tab.to_csv(out / "PAIRS.csv", index=False)
+    main["diagnostics"] = diagnostics(tab)
     res = dict(main=main, dt_power_sensitivity={str(p): compute(ver, rng, dt_power=p) for p in (0.0, 2.0)})
     sec_models = {"MP": BT.MODELS["MP"], **{t: t for t in BT.SECONDARY_TRANSPORTS}}
     ver2 = BT.load_pairs(verify_dir, models=sec_models)
     res["secondary_transports"] = compute(ver2, rng, models=sec_models)
-    res.update(head=git("rev-parse", "HEAD").stdout.strip(), seed=rng_seed, verify_main_sha256=sha(Path(verify_dir) / "MAIN.csv"))
+    res.update(head=git("rev-parse", "HEAD").stdout.strip(), seed=rng_seed, verify_main_sha256=sha(Path(verify_dir) / "MAIN.csv"),
+               raw_not_ok=not_ok, n_admitted=len(admitted))
     (out / "RESULT.json").write_text(json.dumps(res, indent=1, default=float) + "\n")
     print(json.dumps(res["main"]["pos"]["verdicts"], indent=1, ensure_ascii=False))
 
@@ -272,6 +316,13 @@ def selftest():
        len(tab) == 24 and tab["pos_logp_MS"].notna().sum() == 22 and tab["pos_pit_MP"].between(0, 1).all(), list(tab.columns)[:6])
     r0 = compute(dev, np.random.default_rng(5), dt_power=0.0)
     ok("variance-growth sensitivity (dt^0) runs and changes the scores", r0["pos"]["score"] != r["pos"]["score"])
+    tab_dev = add_covariates(tab, BT.DEV)
+    dg = diagnostics(tab_dev)
+    ok("residual diagnostics: covariates attached (Δt, USFLUX ratio, P1 ratio, meridian distance, stratum) and Spearman per candidate",
+       tab_dev[["usflux_ratio", "p1_ratio", "meridian_dist_t1", "cell"]].notna().all().all() and "pos_pit_MS" in dg["spearman"],
+       {k: round(v["meridian_dist_t1"], 2) for k, v in dg["spearman"].items() if k.startswith("pos_pit")})
+    adm, nok = admitted_ids(BT.DEV)
+    ok("admitted ids from statuses only: development raw/ok = 24, none excluded", len(adm) == 24 and nok == {}, (len(adm), nok))
     ok("end to end on the development pairs as a stand-in (not a result): scores, verdicts, coverage finite; lost pairs per model",
        all(np.isfinite(v) for v in r["pos"]["score"].values()) and set(r["pos"]["verdicts"]) == {"MS-MP", "MS-MR", "MR-MP"}
        and r["pos"]["lost_by_model"] == {"MP": 0, "MR": 0, "MS": 2},
