@@ -1,0 +1,52 @@
+--- a/scripts/sft_observed_dev_run.py
++++ b/scripts/sft_observed_dev_run.py
+@@ -230,7 +230,10 @@
+     if Bw is None:
+         return dict(boundary_status="deposition_out_of_range")
+     Bw = wide.evolve(Bw, gap_s)
++    # The wide solution is needed below, but its sparse factors are no longer used.
++    wide._ops.clear()
+     Bn = narrow.evolve(B0, gap_s)
++    narrow._ops.clear()
+     sub = Bw[ky:ky + rot_box.ny, kx:kx + rot_box.nx]
+     mw, mr = rot_box.measures(sub, Cm), rot_box.measures(Bn, Cm)
+     res, sc = residuals(mr, mw, m0, Bn, sub, rot_box, Cm, B0)
+@@ -292,10 +295,17 @@
+             continue
+         mobs = rot_box.measures(B1, Cm)
+         m0 = rot_box.measures(B0, Cm)
+-        models = {"persistence": B0, "rotation": rot_box.evolve(B0, gap_s)}
+-        for tn, par in transports.items():
+-            bx = L.LocalBox(lat_rng, lon_rng, P.STEP, **par)
+-            models[tn] = bx.evolve(B0, gap_s)
++        def model_fields():
++            yield "persistence", B0
++            yield "rotation", rot_box.evolve(B0, gap_s)
++            rot_box._ops.clear()
++            for name, par in transports.items():
++                box = L.LocalBox(lat_rng, lon_rng, P.STEP, **par)
++                field = box.evolve(B0, gap_s)
++                del box
++                yield name, field
++                del field
++
+         cut = rot_box.measures(B1, Cm, threshold=100.0)
+         rec.update(status="ok", t1_pixels_outside_box=int((~keep).sum()), C_cells=int(Cm.sum()), C_flux_initial_out=float(np.abs(B0[~Cm] * rot_box.A[~Cm]).sum()),
+                    **{f"obs_{k}": mobs[k] for k in P.OBS}, obs_L2=float(np.sqrt((B1[Cm] ** 2 * rot_box.A[Cm]).sum())),
+@@ -310,7 +320,7 @@
+                 rec["weak_field_D_g"] = mobs["D_g"] - mm1["D_g"]
+                 rec["weak_field_unsigned_rel"] = float((np.abs(B1[Cm] * rot_box.A[Cm]).sum() - np.abs(B1m[Cm] * rot_box.A[Cm]).sum())
+                                                        / max(np.abs(B1[Cm] * rot_box.A[Cm]).sum(), 1e-300))
+-        for name, B in models.items():
++        for name, B in model_fields():
+             mm = rot_box.measures(B, Cm)
+             e = P.errors(mobs, mm)
+             rec.update({f"{name}_{k}": mm[k] for k in P.OBS})
+@@ -320,6 +330,7 @@
+             x, y, w = B1[Cm], B[Cm], rot_box.A[Cm]
+             vx, vy = np.average((x - np.average(x, weights=w)) ** 2, weights=w), np.average((y - np.average(y, weights=w)) ** 2, weights=w)
+             rec[f"corr_{name}"] = float(np.average((x - np.average(x, weights=w)) * (y - np.average(y, weights=w)), weights=w) / math.sqrt(vx * vy)) if vx > 0 and vy > 0 else np.nan
++            del B, x, y, w
+         if kind == "raw":
+             bsel = P.measure.base_mask(br0, bm0, 33, P.measure.MAX_ABS_BR_G) & fin0
+             am = P.advected_mask(rot_box, P.coverage(rot_box, LAT0[bsel], LON0[bsel]), gap_s)
