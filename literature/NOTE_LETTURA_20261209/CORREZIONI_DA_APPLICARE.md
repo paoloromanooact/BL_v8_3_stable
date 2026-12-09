@@ -99,3 +99,47 @@ IMPRECISE:
 - [ ] docs/LITERATURE_BL_SOURCE_TO_POLAR_FIELD_20261125.md:40 — «dalla sola latitudine e da τ, a parametri SFT fissati»; :44 Nagy 2017: basta una sola regione, risultato di modello.
 - [ ] docs/LITERATURE_FULLTEXT_BL_SOURCE_20261202.md:637 (a 20° l'effetto è ~50 %), :743 e :818 (segno di AR 12673 rispetto al D iniziale della mappa; nessun bipolo simulato), :1413 (sovrastima solo per le asimmetriche), :622 (formula rms).
 - Incoerenza interna Petrovay 2020: A = 3,75 contro Fig. 2 (≈3,55) e Fig. 4.
+
+## Lettore K (Nogueira 2026, Chatterjee & Hazra 2026, Alhosani 2026, Pan 2026, Nalavadi & Sudhakar 2026)
+Corretta: Nogueira «circa 1σ secondo gli autori» (p. 6, Fig. 7). Nota: Eq. 8/A.5 stampano +3,75 ma la Fig. 8 mostra un calo (refuso).
+- [ ] docs/LITERATURE_FULLTEXT_QUENCHING_20261202.md:233 — «σ_J = 25,57 − 3,75 log(Φ/10²¹ Mx); stampato +3,75 nelle Eq. 8 e A.5, Fig. 8 mostra un calo».
+- [ ] docs/LITERATURE_STUDY_POLAR_SFT_SCALING_20261202.md:37 («volume non presente nel PDF»), :51 («~5 % citando Muñoz-Jaramillo 2021», non 4,7 %), :67–68 (R(Δt) e confronto con la persistenza: proposta nostra, ispirata ai confronti visivi di Chatterjee & Hazra).
+- [ ] docs/LITERATURE_UPDATE_TILT_FLUX_20261202.md:13 — «Hale e Joy insieme 67,5 %, conformi a Joy 69,8 %; 2616 regioni rilevate, 156 unipolari escluse, ~2415 nei test».
+- [ ] docs/LITERATURE_FULLTEXT_BL_SOURCE_20261202.md:155 — Alhosani: griglia con τ = 8 e ∞; 8–10 anni è la preferenza degli autori; testo e tabella discordano; :30, :154, :1635 → «letto integralmente il 10/12».
+- [ ] stesso file:1563 — Nalavadi: campioni vicini nel tempo (36 min); rumore dei pixel assunto non correlato. Nota a :1473 e :1499: dato di Upton et al. 2024 incoerente (10²² Mx contro 25–30 %), controllare sulla fonte.
+- Chatterjee & Hazra 2026: τ dipende dal modo l; 2 anni con mappe intere, 7 con sole regioni; confronti solo visivi.
+
+## Lettore J (Weber 2012, Talafha 2022 e 2025, Gao & Xu 2024, Iijima 2019, Petrovay Living Review)
+Tutte IMPRECISE (nessuna sbagliata):
+- [ ] docs/LITERATURE_UPDATE_TILT_FLUX_20261202.md:39 — «+3,5 e +5,2 per decade a 100 kG» è nostra conversione della Tab. 1 (0,10/0,16/0,25); a 40 kG la pendenza cala; non monotono. :40 «fra i due regimi»: nessun esponente teorico confrontabile.
+- [ ] docs/LITERATURE_FULLTEXT_BL_SOURCE_20261202.md:882 — TQ riduce sempre il dipolo; LQ solo per λ_R piccoli, per λ_R grandi debole feedback positivo (Talafha 2022 §2.4); la soglia «λ_R < 10°» non è scritta (rapporto ≈ 1 a 10–11° in Fig. 4).
+- [ ] stesso file:822 — i T_n per ciclo di Iijima sono parametri liberi di fit, non tilt quenching.
+- [ ] stesso file:809 — λ_R = 13,6° è di Petrovay, Nagy & Yeates 2020 (Paper I), non della rassegna.
+- [ ] stesso file:1115 — Wang, Robbrecht & Sheeley 2009 (ApJ 707, 1372).
+- [ ] stesso file:1118 — aggiungere la riserva «beside internal empirical precursor methods based on the Waldmeier rule»; la seconda frase è della prima edizione.
+- [ ] stesso file:1153 — EnKF solo per Kitiashvili & Kosovichev 2008.
+- [ ] stesso file:1144 — incongruenza Labonville (2025,3 nel testo, 2027,2 nella Tab. 2); :30, :826, :1654 → Petrovay letto per intero.
+- [ ] docs/T3_LONG_CATALOGUE_FEASIBILITY_DRAFT.md:168 — «tilt e dispersione nella fase di declino contro il ciclo successivo (Gao & Xu 2024)».
+- [ ] docs/LITERATURE_FULLTEXT_QUENCHING_20261202.md:512 duplica la :505.
+- Talafha 2025: incoerenze interne, poco peso. Weber 2012: con la convezione il tilt non dipende dal flusso (Tab. 2).
+
+## Lettore I (Li & Ulrich 2012, Tlatov 2013, McClintock & Norton 2013, Illarionov 2015, Baranyi 2015, Wang Y.-M. 2014)
+SBAGLIATA:
+- [ ] docs/T3_LONG_CATALOGUE_FEASIBILITY_DRAFT.md:37–38 — McClintock & Norton 2013 RIPRODUCONO il quenching a sud (r = −0,83) e sul Sole intero (r = −0,75), non a nord, solo con tilt pesato per area e normalizzato per latitudine (la riga 146 è già corretta).
+IMPRECISE:
+- [ ] docs/LITERATURE_FULLTEXT_QUENCHING_20261202.md:390 «sud e Sole intero (p = 5 %), non il nord»; :68 togliere «primo lavoro con analisi per emisfero»; :287 Illarionov usa direttamente KPVT 1975–2003, MDI 1996–2011, HMI 2010–2013; :425 (e docs/LITERATURE_SYNTHESIS_20261202.md:30) Illarionov: tilt mediano su tutte le latitudini, non pendenza di Joy; :309 «30 623 misure giornaliere di 8 705 gruppi» (prima del 1985 magnetogrammi singoli); :1138 TQ anche sul Sole intero.
+- [ ] stesso conteggio in docs/MWO_TILT_CATALOGUE_README.md:42–43 (+ _DRAFT:20–21), docs/T3_MWO_REFERENCES.md:31–33, docs/PROTOCOL_T3_DPD_DRAFT.md:82, docs/LITERATURE_FULLTEXT_BL_SOURCE_20261202.md:515.
+- [ ] docs/LITERATURE_FULLTEXT_BL_SOURCE_20261202.md:724 — 5,29° è il tilt medio con segno dei soli bipolari del pilota MW 1961–67.
+- [ ] docs/T3_LONG_CATALOGUE_FEASIBILITY_DRAFT.md:163 — «Baranyi 2015» (autrice unica).
+- [ ] Riferimento di Wang Y.-M. et al. incoerente (ApJ 796, 1 2014 contro ApJ 798, 50 2015): verificare su ADS e uniformare (T3_MWO_REFERENCES.md:51, MWO_TILT_CATALOGUE_README.md:44 e _DRAFT:21, HANDOFF.md:610, LITERATURE_FULLTEXT_QUENCHING:129, T3_MWO_AUTONOMOUS_PREPARATION_20261120.md:88).
+- Confermati da bibliografie: MNRAS 432, 2975 (Tlatov 2013), ApJ 758, 115 (Li & Ulrich), Sol. Phys. 287, 215 (McClintock & Norton).
+
+## Lettore L (Stenflo & Kosovichev 2012, Tlatova 2018, Kuzanyan 2019, Kleeorin 2020, Javaraiah 2023)
+- [ ] docs/LITERATURE_FULLTEXT_QUENCHING_20261202.md:242 — Stenflo: maggio 1996–aprile 2011; 160 079 BMR rimasti su 245 733 dopo r/r☉ < 0,8.
+- [ ] docs/LITERATURE_SYNTHESIS_20261202.md:63–64 — «mancata rivelazione di una dipendenza» («consistent with independence»), non «assenza di effetto».
+- [ ] docs/LITERATURE_FULLTEXT_QUENCHING_20261202.md:146 — Tlatova: «gennaio 1917–ottobre 2016, 20 318 giorni»; :148 γ e φ in radianti (ampiezza ~11,5°), manca il termine (−0,00 ± 0,06), massimo a 25–30° solo al Nord; :151 correlazione −0,4 non verificabile (dalla Tab. 3: Spearman −0,12, Pearson −0,30).
+- [ ] docs/T3_LONG_CATALOGUE_FEASIBILITY_DRAFT.md:28 — dati fino a ottobre 2016, ciclo 24 incompleto.
+- [ ] docs/LITERATURE_FULLTEXT_QUENCHING_20261202.md:346 — Javaraiah: disco intero anticorrelazione debole e non significativa; asimmetria solo con tilt pesati per area; Kodaikanal non conferma; 7 cicli; :509 → letto integralmente.
+- [ ] docs/LITERATURE_UPDATE_TILT_FLUX_20261202.md:46 — «Javaraiah 2025»: se è questo, 2023; altrimenti riferimento completo.
+- [ ] «Kosovichev & Stenflo 2008: tilt da ~0 a 6°» (docs/ARTICOLO_RISULTATI_E_NOVITA_20261207.md:18, docs/LITERATURE_UPDATE_TILT_FLUX_20261202.md:31) non è in Stenflo & Kosovichev 2012: [verifica parziale].
+- Corretti: i dieci valori di A e τ = −0,409 di Tlatova.
