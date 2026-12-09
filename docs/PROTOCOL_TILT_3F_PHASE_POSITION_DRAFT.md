@@ -1,0 +1,58 @@
+# 3f — Il tilt cambia con la fase di evoluzione o con la posizione sul disco? (HMI, bozza)
+
+Stato: **bozza**, 9 dicembre 2026, Claude da solo (Codex con pochi token). Seguito del 3e (emendamento E1) e del 3a/3a-a.
+Nessun tilt letto per questa bozza. Da rivedere, calibrare e congelare con il via di Gianluca. Pilastro: quenching / tilt
+(il «quando» del tilt, `README.md` §3.6).
+
+**Non cieca (dichiarato):** sono noti il 3e (−5,32° [−11,91; +1,27], copertura 93,8 %; pesi di flusso +3,09°; 12 h −4,85°;
+epoca «dopo» in media 35° più a ovest), il giornaliero (+3,81° a ±40°, spostamento −2,17° a ±50°), il prima/dopo di
+pendenza (+17,20° [−19,47; +53,87]), il 3a (artefatti di disco: nessuno riproduce R1/R2) e il 3a-a/3a-b del 9/12
+(nessuna distorsione flusso × longitudine riproduce contrasto e calo insieme; pendenza entro regione decrescente con |LON|).
+
+## 1. Problema
+
+Nel 3e il contrasto «dopo meno prima del massimo di flusso» confonde il tempo con la posizione sul disco: dentro ogni regione
+la fase e la longitudine crescono insieme. Il confronto a coppie non le può separare. Qui si usano **tutte le epoche** di ogni
+regione e si separa un **salto di livello alla fase** (dopo il massimo) da un andamento **liscio con la longitudine**
+(LON, LON²), con la potenza e i falsi positivi misurati su simulazioni che contengono gli artefatti di disco del 3a.
+
+## 2. Campione e variabili
+
+- Campione W del 3a (±50°, stesse HARP di C, famiglie non riservate; 15.664 epoche, 2.217 regioni), stimatore e moduli
+  archiviati invariati; A = 1 dopo il massimo orario di USFLUX (definizione del 3e), A = 0 prima; epoche senza massimo
+  escluse. Sensibilità: C (±40°); censimento a 12 h dove disponibile (40 HARP appaiabili del 3e).
+- Diagnostica di identificabilità prima dei modelli (nessun tilt): correlazione entro regione fra A e LON, quota di regioni
+  con il massimo a est del meridiano, distribuzione della longitudine al massimo; fattore di inflazione della varianza del
+  termine di fase.
+
+## 3. Modelli (effetti fissi per regione; covarianza AR(1) per giorno entro regione come nel giornaliero)
+
+- **M0:** tilt = effetto di regione + β_w · s(ℓ − ℓ̄_h) + LON + LON².
+- **M1:** M0 + **δ · A** (salto di livello dopo il massimo, a 16° come δ · sin 16°).
+- **M2:** M1 + **γ · A · s(ℓ − ℓ̄_h)** (la pendenza flusso–tilt cambia dopo il massimo).
+- Grandezza principale: δ a 16°, con intervallo; secondaria γ. Confronto M1 contro M0 e M2 contro M1 con il rapporto di
+  verosimiglianza e il BIC, riportati entrambi.
+
+## 4. Calibrazione (prima di leggere il tilt; generatore del 3a, risposte sintetiche sul disegno reale)
+
+- **Nulli (δ = γ = 0):** N0 e gli scenari ancorati del 3a con artefatti di disco (FB, FN, TN, TO, TS, C1–C5) e le distorsioni
+  flusso × longitudine del 3a-a (FLw, FLa a ±½ a₁ e ±a₁): per ognuno, frequenza di «fase rilevata».
+- **Alternative:** δ = −3°, −5°, −8° a 16° (salto vero), con e senza C1; γ come nel prima/dopo.
+- 500 repliche per scenario, numeri casuali comuni, semi in una zona nuova da registrare.
+- **Soglia:** il valore del rapporto di verosimiglianza M1 contro M0 sopra il quale «fase rilevata» capita in al più il 5 % in
+  **ogni** scenario nullo (soglia calibrata sul caso peggiore, non quella nominale di 3,84). Se nessuna soglia ragionevole
+  tiene i nulli sotto il 5 %, la fase **non è separabile** dalla posizione con questo disegno: si dichiara e il fit osservato
+  non si fa.
+
+## 5. Lettura (da fissare prima del fit)
+
+- «Salto di fase rilevato» solo se LR(M1:M0) supera la soglia calibrata; si riportano δ, il suo intervallo, la potenza
+  misurata a −3/−5/−8° e i falsi positivi del caso peggiore.
+- Altrimenti «non separabile» o «non rilevato» con la potenza: un esito negativo non esclude salti più piccoli di quelli con
+  potenza ≥ 80 %.
+- Nessuna attribuzione fisica (evoluzione della regione contro geometria) oltre ciò che le simulazioni coprono.
+
+## 6. Da fare prima del congelamento
+
+Codice (riuso del 3a e del giornaliero, senza modifiche), selftest su sintetici, diagnostica di identificabilità, corsa di
+calibrazione (stima: pochi minuti con 4 processi, come il 3a), soglia, revisione, via di Gianluca, un solo fit.
