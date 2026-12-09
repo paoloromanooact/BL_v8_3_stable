@@ -40,6 +40,18 @@ REGISTER = ROOT / "docs/SFT_OBSERVED_CHOICE_REGISTER.md"
 RECEIPT = ROOT / "docs/SFT_OBSERVED_CHOICE_REGISTER_FREEZE.json"
 DEV_META = Path("/home/gianluca/BL_wt_sft/reviews/SFT_DEV_RUN_20261201/META.json")
 OUT = ROOT / "reviews/SFT_VERIFY_RUN_20261207"
+DIAG = ROOT / "reviews/SFT_VERIFY_4920_DIAGNOSI"              # where a failed 4920 record is kept apart (the 47 stay as they are)
+ALLOWED = {"ok", "not_evaluable", "balance_unavailable", "deposition_out_of_range"}   # the statuses BT accepts (bt_hmi_verify)
+
+
+def classify_4920(rec):
+    """Fixed before the run (amendment §5). 'eseguita': the record has the three field types, each with a status that BT
+    accepts (also not_evaluable etc., counted by BT exactly as for the other 47 pairs) -> 48/48 and BT. Otherwise
+    'tecnica' (a type missing or a status outside the allowed set) -> no 48/48, no BT, record kept apart. Only the
+    'kind' and 'status' fields are read."""
+    st = {r.get("kind"): r.get("status") for r in rec.get("main", [])}
+    ok = set(st) == set(O.KINDS) and set(st.values()) <= ALLOWED
+    return ("eseguita" if ok else "tecnica"), st
 
 
 def sha(p):
@@ -120,9 +132,21 @@ def run():
                  script_sha256=fz["script_sha256"], freeze_commit=fz["freeze_commit"])
     cfg, cfg_hash = O.config(O.P.TRANSPORTS, O.KINDS, ())
     row = frame[frame.HARPNUM == HARP].iloc[0]
-    S.pair_job(row.to_dict(), O.FITS, OUT, cfg_hash, O.P.TRANSPORTS, O.KINDS, (), dict(identity, amendment_4920=amend),
-               O.pair_inputs(row, O.FITS))
-    meta = O.assemble(OUT, frame, cfg, cfg_hash, dict(identity, amendment_4920=amend))
+    pair = OUT / "PAIRS" / f"{HARP}.json"
+    try:
+        S.pair_job(row.to_dict(), O.FITS, OUT, cfg_hash, O.P.TRANSPORTS, O.KINDS, (), dict(identity, amendment_4920=amend),
+                   O.pair_inputs(row, O.FITS))
+        cls, st = classify_4920(json.loads(pair.read_text())) if pair.exists() else ("tecnica", {"error": "no record saved"})
+    except Exception as exc:                                       # a crash is a technical failure, recorded
+        cls, st = "tecnica", {"error": f"{type(exc).__name__}: {exc}"}
+    if cls != "eseguita":
+        DIAG.mkdir(parents=True, exist_ok=True)
+        if pair.exists():
+            pair.rename(DIAG / pair.name)                          # the 47 and the verification META stay untouched
+        (DIAG / "ESITO_TECNICO.json").write_text(json.dumps(dict(classification=cls, statuses=st), indent=1) + "\n")
+        print(json.dumps({"amendment_4920": "tecnica", "statuses": st}))
+        return 4
+    meta = O.assemble(OUT, frame, cfg, cfg_hash, dict(identity, amendment_4920=dict(amend, classification=cls, statuses=st)))
     print(json.dumps({k: meta[k] for k in ("status", "pairs_done", "pairs_missing")}))
     return 0 if meta["status"] == "complete" else 3
 
@@ -143,6 +167,12 @@ def selftest():
     saved = {int(p.stem) for p in (OUT / "PAIRS").glob("*.json")}
     ok("frozen preflight passes; the only missing pair is 4920", sorted({int(r["HARPNUM"]) for r in rows} - saved) == [HARP], len(saved))
     ok("4920 would carry its own provenance (ident differs from the 47)", dict(identity, amendment_4920={}) != identity)
+    mk = lambda pairs: dict(main=[dict(kind=k, status=v) for k, v in pairs])
+    ok("classification: all types with allowed statuses -> eseguita (also not_evaluable)",
+       classify_4920(mk([("raw", "ok"), ("p1_source", "not_evaluable"), ("balanced", "balance_unavailable")]))[0] == "eseguita")
+    ok("classification: missing type or unknown status -> tecnica",
+       classify_4920(mk([("raw", "ok"), ("p1_source", "ok")]))[0] == "tecnica"
+       and classify_4920(mk([("raw", "grid_misaligned"), ("p1_source", "ok"), ("balanced", "ok")]))[0] == "tecnica")
     print(f"selftest: {sum(res)}/{len(res)}")
     return all(res)
 
