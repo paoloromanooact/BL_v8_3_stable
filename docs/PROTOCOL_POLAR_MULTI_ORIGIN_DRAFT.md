@@ -50,8 +50,9 @@ per la parte predittiva. Basi: `reviews/POLAR_MULTI_ORIGIN_INVENTORY_20261209/IN
   globale fra CR (`CYCLE_BOUNDARY_FITS.csv` assegna il ciclo per regione).
 - Ciclo 24 (sviluppo): origini 2097–2217 (h = 7, 41 origini) e 2097–2211 (h = 13, 39). Ciclo 25 (verifica): 2225–2309
   (h = 7, 29) e 2225–2303 (h = 13, 27).
-- Tempi: la mappa del CR o rappresenta il campo al suo T_OBS ed è disponibile dopo il suo T_STOP; la previsione parte dal
-  T_OBS(o) e arriva al T_OBS(o + h). Riempimento polare della mappa iniziale: profilo zonale della Mr non riempita più
+- Tempi: la mappa del CR o è completa solo al suo T_STOP, che negli header verificati cade 13,60–13,67 giorni dopo il T_OBS;
+  partire dal T_OBS farebbe entrare osservazioni successive all'origine dichiarata. **Origine = T_STOP(o)** (precisazione di
+  Codex); il bersaglio è la mappa del CR o + h, confrontata con il modello al suo T_OBS. Riempimento polare della mappa iniziale: profilo zonale della Mr non riempita più
   recente, ≤ o, con le righe di quell'emisfero interamente osservate (regola di B1, resa automatica), solo sui pixel mancanti.
 
 ## 5. Misure e incertezza
@@ -85,7 +86,8 @@ per la parte predittiva. Basi: `reviews/POLAR_MULTI_ORIGIN_INVENTORY_20261209/IN
 
 1. Il blocco del bootstrap (13 CR) e la regola di copertura del bersaglio (95 %).
 2. Se tenere un secondo riferimento semplice (per esempio la persistenza con tendenza lineare sulle ultime 4 rotazioni).
-3. Il tempo di partenza (T_OBS contro T_STOP dell'origine) e la sensibilità a quella scelta.
+3. Chiuso: origine al T_STOP (sopra). Resta da decidere se riportare una sensibilità con origine al T_OBS, dichiarata come
+   non ammissibile per la previsione principale.
 4. Se scaricare solo le 140 rotazioni minime o la serie continua (circa 212), utile anche per il riempimento e per la
    sensibilità a 9 CR.
 5. L'implementazione del flusso di Wang (modulo nuovo, selftest contro l'eq. 2) e la verifica del loro gradiente equatoriale

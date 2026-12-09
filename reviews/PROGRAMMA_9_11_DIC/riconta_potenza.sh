@@ -10,5 +10,8 @@ while systemctl --user is-active --quiet bl-b4-30-anticipo.service; do
   sleep 120
 done
 [ -f "$PW/REPS.jsonl" ] || { echo "$(date -Is) recount: no power replicates (power not started or not reached)" >> "$LOG"; exit 0; }
+[ -f "$PW/SUMMARY.json" ] || { echo "$(date -Is) recount: no final power summary - threshold not computed" >> "$LOG"; exit 0; }
 .venv/bin/python reviews/BQ_D_CV30_B4_TOOLS/verifica_potenza.py "$PW/REPS.jsonl" --base-seed 37110000 > "$PW/RICONTEGGIO.json" 2>> "$LOG"
-echo "$(date -Is) recount exit $? (0 = 800 replicates complete, threshold candidate in $PW/RICONTEGGIO.json; 1 = incomplete)" >> "$LOG"
+RC=$?
+echo "$(date -Is) recount exit $RC (0 = 800 replicates accounted for; see $PW/RICONTEGGIO.json)" >> "$LOG"
+exit "$RC"
