@@ -75,6 +75,6 @@ l'alternativa centrale (κ = −1). La soglia sul caso peggiore diventa T* = 98,
 al 3 % (100 % solo a −2). **Per la regola del §4 il cambio di velocità al massimo non è separabile, con questo disegno, da una
 distorsione flusso × longitudine dell'ampiezza provata: il fit osservato non si fa.**
 
-Solo come descrizione (non è la regola): togliendo i nulli del 3a-a la soglia sarebbe 9,06 (C4) e la potenza 100 % già a
-−0,5 gradi al giorno. Il 3g resterebbe utilizzabile solo con un argomento indipendente che limiti l'ampiezza della
+Solo come descrizione (non è la regola): togliendo i nulli del 3a-a la soglia sarebbe 9,06 (C4) e la potenza 66 % a −0,5 e
+100 % a −1 gradi al giorno (verificato sulle repliche). Il 3g resterebbe utilizzabile solo con un argomento indipendente che limiti l'ampiezza della
 distorsione flusso × longitudine (oggi a₁ è una scala di sensibilità, non una stima): da discutere, non da decidere qui.
