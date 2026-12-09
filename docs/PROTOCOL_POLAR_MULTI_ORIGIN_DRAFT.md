@@ -14,8 +14,8 @@ per la parte predittiva. Basi: `reviews/POLAR_MULTI_ORIGIN_INVENTORY_20261209/IN
 1. **Principale.** Partendo da una mappa iniziale con soli dati passati e **senza sorgenti future**, quanto bene il trasporto
    superficiale con parametri fissati prevede la media del campo radiale nella fascia 60–75° di ciascun emisfero 7 e 13
    rotazioni dopo, rispetto alla persistenza? Con quale errore, confrontato con la σ ≈ 0,185 G di Wang et al.?
-2. **Secondaria (diagnostica).** Quanto dell'errore viene dall'emersione non prevista? Stessa previsione con le sorgenti
-   osservate inserite fra origine e bersaglio.
+2. **Secondaria (diagnostica).** Effetto dell'inclusione delle sorgenti osservate fra origine e bersaglio sulla previsione
+   (la differenza fra le due corse dipende anche da come il modello trasporta quelle sorgenti; precisazione di Codex).
 3. **Confronto con Wang et al.** Il loro flusso meridiano (tarato sul campo polare HMI 2020–2025) contro i nostri parametri
    fissi, sul ciclo 24 (fuori dalla loro taratura) e sul ciclo 25 (dentro, dichiarato).
 
@@ -77,7 +77,9 @@ per la parte predittiva. Basi: `reviews/POLAR_MULTI_ORIGIN_INVENTORY_20261209/IN
   distinguibile». Quattro intervalli, nessuna correzione per molteplicità: si riportano tutti, letti insieme.
 - M_W: stessa lettura, separata per ciclo; sul ciclo 25 è dichiarata in campione per il flusso di Wang.
 - M_SRC: solo descrittivo (quota dell'errore principale che scompare con le sorgenti osservate).
-- Il MAE si confronta con 0,185 G (Wang) solo come scala, senza verdetto.
+- Il MAE si confronta con 0,185 G solo come scala, senza verdetto. Si tengono distinti i due numeri di Wang et al.: 0,185 G è la
+  scala d'incertezza (somma in quadratura del termine HMI e delle fluttuazioni attorno al campo smussato); ±0,21 G è
+  l'incertezza della previsione pubblicata per marzo 2026 (tabella 1).
 
 ## 8. Da decidere con Codex e Gianluca prima del congelamento
 
