@@ -26,7 +26,7 @@ appartiene al pilastro della sorgente BL. Tre filoni:
 
 | Filone | Domanda | Stato al 7 dicembre |
 |---|---|---|
-| **1. Tilt e quenching** | L'attività riduce il tilt delle regioni bipolari? Da che cosa dipende il tilt? | Quenching con l'attività non rilevato (anche in MQ); tilt–flusso entro meno fra regioni +3,81° [+1,30; +6,33] (calibrato); Joy 25 − 24 +1,78° [−1,27; +4,61], concordanza L2 +0,32° e +0,50°; 3e −5,32° [−11,91; +1,27] (indeciso). Test sul campo locale (proxy ispirata a Jha) congelato il 7/12, fit unico l'8/12 alle 9:10; confronto predittivo a 20 blocchi in collaudo (B4). |
+| **1. Tilt e quenching** | L'attività riduce il tilt delle regioni bipolari? Da che cosa dipende il tilt? | Quenching con l'attività non rilevato (anche in MQ); tilt–flusso entro meno fra regioni +3,81° [+1,30; +6,33] (calibrato); Joy 25 − 24 +1,78° [−1,27; +4,61], concordanza L2 +0,32° e +0,50°; 3e −5,32° [−11,91; +1,27] (indeciso). Campo locale (proxy ispirata a Jha, fit unico dell'8/12): quenching non rilevato, stima di segno opposto (+3,48° ± 1,39° a 16° fra 2 e 3,5 kG, descrittiva); confronto predittivo a 20 blocchi in collaudo (B4). |
 | **2. Sorgente BL e trasporto** (priorità dal 7/12) | Il bipolo rappresenta la mappa? Il trasporto superficiale (SFT) riproduce l'evoluzione osservata? | Mappa–bipolo chiuso (dipolo a 3 anni: mediana −0,7 %, per tipo di regione); sviluppo SFT chiuso, registro e BT congelati; verifica cieca sulle 48 coppie dal 7/12 sera (4–5 notti, avvio automatico ogni sera), BT automatico appena la verifica è completa, poi riepilogo SFT. |
 | **3. Dalla sorgente al campo polare (P)** | Le regioni misurate costruiscono il campo polare osservato? | B2: previsione di Wang verificata su un punto per emisfero; B1: bozza avanzata e codice pronto (selftest 22/22; coorte verificata sui metadati), congelamento dopo la verifica SFT e BT. |
 
@@ -66,7 +66,7 @@ segnale dipendente dalle scelte), **in corso**, **da fare**. Confronto con la le
 | 1 Tilt | **Tilt–flusso giornaliero** (entro contro fra regioni) | Il tilt cresce con il flusso dentro la stessa regione? | **+3,81° [+1,30; +6,33]** entro ±40° (calibrato); a ±50° +1,55° | ottenuto | §3.6 |
 | 1 Tilt | **Joy 24–25** (protocollo congelato) + **concordanza L2/MQ** | Il ciclo 25 ha una legge di Joy diversa? | +1,78° [−1,27; +4,61]; L2 +0,32° e +0,50° | ottenuto: compatibile con zero | §3.6 |
 | 1 Tilt | **3e** (emendamento E1) | Tilt dopo meno prima del massimo, a parità di flusso | −5,32° [−11,91; +1,27] (copertura misurata 93,8 %); con i pesi di flusso +3,09° | indeciso | §3.6 |
-| 1 Tilt | **Campo locale** (proxy ispirata a Jha) | La pendenza di Joy cala con il campo massimo? | Calibrazione: test lineare 62 % contro l'effetto di Jha, nullo 3,8 % | congelato il 7/12 (76aa0ee), fit unico l'8/12 | §3.6 |
+| 1 Tilt | **Campo locale** (proxy ispirata a Jha) | La pendenza di Joy cala con il campo massimo? | R3 e R4 non rilevati; stima di segno opposto: +3,48° ± 1,39° a 16° fra 2 e 3,5 kG, stesso segno in tutte le 5 sensibilità (direzione non pre-registrata: descrittiva) | ottenuto: quenching locale non rilevato | §3.6 |
 | 1 Tilt | **Previsione fuori campione** (D3 contro D1, 20 blocchi) | Il flusso migliora la previsione del tilt? | Potenza 65 %; collaudo B4 tappa 1 superata | in corso | §3.6 |
 | 2 Sorgente | **Ripetibilità C** | Quanto cambiano le misure in 1–2 ore? | ΔD/S_D 0,0088; tilt 3,13° grezzo | ottenuto | §4 |
 | 2 Sorgente | **Mappa contro bipolo** (72 HARP, A1–A3) | Il bipolo rappresenta la mappa nel dipolo futuro? | A tre anni mediana −0,7 % [−26; +13 %]; entro pochi % a flusso basso, ±30 % ad alto | ottenuto | §4 |
@@ -250,7 +250,10 @@ D6 (pavimento della dispersione). Congelamento 99b3eb8, fase 1 4d45cdb.
   equivalenti al LOS); calibrazione: test lineare 61,8 % contro l'effetto di Jha, nullo 3,8 %. **Congelato il 7/12** dopo tre giri di revisione
   mutua con Codex e le ultime due correzioni rivedute da Claude (testo `docs/PROTOCOL_BMAX_LOCAL_QUENCHING.md`, commit
   934207e; ricevuta 76aa0ee con le impronte di 21 moduli, catalogo P1, SILSO, tabelle del campo, vettore iniziale D3 e
-  disegno); selftest 13/13. Fit unico l'8/12 alle 9:10, a macchina libera (`reviews/BMAX_LOCAL_FIT_TOOLS/lancia_fit.sh`).
+  disegno); selftest 13/13. **Esito (fit unico dell'8/12):** R3 e R4 non rilevati; c = +8,42 ± 3,36, cambio di tilt a 16° fra 2 e 3,5 kG +3,48° ± 1,39°,
+  stesso segno in tutte le sensibilità; il segno positivo non era un'ipotesi pre-registrata ed è descrittivo; il calo di Jha et
+  al. 2020 non si ritrova con questa proxy (scala Br SHARP, non LOS), coerente con Qin et al. 2025
+  (`reviews/BMAX_LOCAL_FIT_20261207/LETTURA.md`).
 - **Previsione D3 − D1:** la potenza economica a 5 blocchi mostra che il confronto può dare un verdetto (65 % sopra 2 nat);
   il punteggio SMC di A3 non regge blocchi grandi → 20 blocchi; collaudo B4 tappa 1 superato 4/4.
 
