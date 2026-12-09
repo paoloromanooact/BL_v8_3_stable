@@ -24,12 +24,17 @@ Dai nomi dei file Br locali (`data/sharp/fits`, `fits_daily`, `fits_p3`; stessa 
 
 | Insieme | Numero |
 |---|---|
-| Coppie consecutive entro 2 h, fuori dal campione SFT | 802 in 761 HARP (Δt 1 h: 390; 2 h: 427) |
-| di cui con \|LON\| ≤ 10° / 20° / 30° | 540 / 597 / 648 |
+| Coppie consecutive entro 2 h, fuori dal campione SFT | 802 in 761 HARP (Δt 1 h: 380; 2 h: 422) |
+| di cui con \|LON\| del primo istante ≤ 10° / 20° / 30° | 540 / 597 / 648 (535 con entrambi gli istanti entro ±10°) |
 | Terne entro 2,5 h con passo ≥ 36 minuti | 2 |
 
 Le coppie vengono soprattutto dall'incrocio fra il record primario vicino al meridiano (`fits`) e il record giornaliero
-delle 12:00 (`fits_daily`): 517 coppie; 174 da `fits` con se stesso, 125 da `fits` e `fits_p3`.
+delle 12:00 (`fits_daily`): 503 coppie dopo l'esclusione delle 72 HARP (517 prima; gli altri incroci sono contati prima
+dell'esclusione: 174 da `fits` con se stesso, 125 da `fits` e `fits_p3`). Correzione di Codex.
+
+**Riconciliazione con l'inventario iniziale (Codex):** a parità di soglia ±10°, il passaggio è 124 → 535 → 540: 124 coppie
+nelle 299 nominali iniziali con entrambi gli istanti entro ±10° (l'esclusione delle 72 HARP non lo cambia); 535 con i
+file di oggi (l'aggiunta di `fits_daily` porta il bacino da 298 a 802 coppie); 540 usando il solo primo istante.
 
 **Perché il rapporto C del 27/11 aveva coppie lontane dal meridiano:** allora le coppie vicine al meridiano appartenevano
 al bacino osservativo SFT (1.020 HARP), escluso per intero per non contaminare il campione futuro; restavano 263 coppie,

@@ -36,14 +36,15 @@ Errori mediani pesati della persistenza sulla verifica (48 coppie, 1–4,5 giorn
 
 | Grandezza | Persistenza, verifica | Ripetibilità C | Rapporto indicativo |
 |---|---|---|---|
-| Flusso positivo | 7,2 · 10²¹ Mx | 5,7 · 10²⁰ Mx (non firmato, scarto) | circa 12 |
+| Flusso | 7,2 · 10²¹ Mx (positivo) | 5,7 · 10²⁰ Mx (non firmato, scarto) | circa 12, grandezze diverse |
 | Separazione | 0,85° | 0,12° (scarto) | circa 7 |
 | Tilt | 5,4° | 0,74° (mediana dei moduli); 3,13° (dispersione) | da circa 2 a circa 7 |
 
 Le statistiche non sono omogenee (mediane di errori assoluti contro scarti centrati e dispersioni), quindi i rapporti sono
-solo ordini di grandezza. **Lettura prudente:** per flussi e separazione gli scarti a 1–4,5 giorni sono molto più grandi della
-ripetibilità a 1–2 ore, che già include evoluzione: il rumore osservativo non sembra dominare questi errori. Per il tilt il
-margine è minore, perché la dispersione C ha code pesanti (con i soli pixel P1 scende a 1,26°).
+solo ordini di grandezza. **Lettura prudente:** per la separazione gli scarti a 1–4,5 giorni sono molto più grandi della
+ripetibilità a 1–2 ore, che già include evoluzione: lì il rumore osservativo non sembra dominare. Per il flusso il rapporto
+confronta flusso positivo e flusso non firmato, quindi da solo non sostiene la stessa conclusione (precisazione di Codex).
+Per il tilt il margine è minore, perché la dispersione C ha code pesanti (con i soli pixel P1 scende a 1,26°).
 
 ## 4. Come entra l'errore osservativo nei confronti
 
@@ -61,10 +62,11 @@ margine è minore, perché la dispersione C ha code pesanti (con i soli pixel P1
 
 ## 5. Che cosa servirebbe per una stima vera (da decidere; nessun protocollo scritto)
 
-1. **Coppie o terne vicine al meridiano:** dal bacino delle 299 coppie consecutive entro due ore (296 HARP, HARP del campione
-   escluse) selezionare quelle con |LON| piccolo, per avere la copertura del campione SFT; contarle prima dai metadati.
+1. **Coppie o terne vicine al meridiano:** le 299 coppie nominali del bacino iniziale precedono le esclusioni; nei file locali
+   di oggi, fuori dalle 72 HARP del campione SFT, ci sono 802 coppie entro due ore, 535 con entrambi gli istanti entro ±10°
+   (`reviews/FEASIBILITY_COUNTS_20261209/CONTEGGI.md`); selezionarle per avere la copertura del campione SFT.
 2. **Terne a 0, 1 e 2 ore:** la differenza seconda, x(t₀) − 2x(t₁) + x(t₂), toglie l'evoluzione lineare; con errori
-   indipendenti la sua varianza vale sei volte quella del rumore della singola mappa. Serve verificare quante terne
+   indipendenti, passi uguali e stessa varianza, la sua varianza vale sei volte quella del rumore della singola mappa. Serve verificare quante terne
    esistono e quanto pesa la correlazione fra record vicini.
 3. Un protocollo proprio, congelato prima della misura, con le stesse osservabili su C del protocollo SFT; il risultato
    entrerebbe solo come descrizione (BT è già calcolato e non si ricalcola).

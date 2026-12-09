@@ -41,8 +41,12 @@ sys.path[:0] = [str(ROOT / "python"), str(ROOT / "scripts")]
 import bq_d_a3 as A3  # noqa: E402
 import bq_d_cv20_b4 as B20  # noqa: E402
 import bq_d_cv30_b4 as B30  # noqa: E402  (design, configuration and models of the B4-30 collaudo, unchanged)
+# Dependencies of the observed reader, imported here (no data read) so that the receipt gate fingerprints them before any
+# tilt is read; the reader module itself stays lazy and is forced into the fingerprint list (OBSERVED_READER).
+from sharpbl import bq_design, p2d, p2f_pilot, provenance, run_p2  # noqa: E402,F401
 
 THIS = "scripts/bq_d_cv30_observed.py"
+OBSERVED_READER = "python/sharpbl/bq_observed.py"
 TEXT = ROOT / "docs/PROTOCOL_BQ_D_CV30.md"
 FREEZE = ROOT / "docs/PROTOCOL_BQ_D_CV30_FREEZE.json"
 SEED_JOBS = 37_130_000
@@ -71,7 +75,8 @@ def local_modules():
     out = {str(Path(m.__file__).resolve().relative_to(ROOT)) for m in list(sys.modules.values())
            if getattr(m, "__file__", None) and Path(m.__file__).resolve().is_relative_to(ROOT)
            and not Path(m.__file__).resolve().relative_to(ROOT).parts[0].startswith(".")}
-    return sorted(out | {THIS})
+    # The observed reader is imported only after the receipt check.
+    return sorted(out | {THIS, OBSERVED_READER})
 
 
 def gate_issues(receipt=FREEZE, text=TEXT, check_git=True):
@@ -84,7 +89,9 @@ def gate_issues(receipt=FREEZE, text=TEXT, check_git=True):
         return iss
     if fz["sha256"] != sha(text):
         iss.append("protocol text differs from the receipt")
-    if not set(local_modules()) <= set(fz["code_sha256"]) or any(sha(ROOT / c) != h for c, h in fz["code_sha256"].items()):
+    if not set(local_modules()) <= set(fz["code_sha256"]) or any(
+        not (ROOT / c).is_file() or sha(ROOT / c) != h for c, h in fz["code_sha256"].items()
+    ):
         iss.append("code differs from the receipt (or a loaded repository module is not fingerprinted)")
     if fz["seed_base"] != SEED_JOBS:
         iss.append("seed base differs from the receipt")
@@ -132,6 +139,9 @@ def run_job(block, model, out, response=None):
     if response is None:
         y, keys_sha = observed_response(d0)
         mode = "observed"
+        late = set(local_modules()) - set(json.loads(FREEZE.read_text())["code_sha256"])
+        if late:
+            raise SystemExit(f"refused after reading: modules loaded by the reader are not fingerprinted {sorted(late)} (nothing written)")
     else:
         y, keys_sha, mode = np.asarray(response, float), None, "synthetic_selftest"
     out = Path(out) / f"block{block:02d}_{model}"
@@ -199,6 +209,29 @@ def selftest():
         out.append(bool(cond))
         print(f"[{'OK' if cond else 'FALLITO'}] {name} {info}", flush=True)
 
+    with tempfile.TemporaryDirectory() as td:
+        rec = Path(td) / "receipt.json"
+        txt = Path(td) / "protocol.md"
+        txt.write_text("synthetic receipt test")
+        code = {c: sha(ROOT / c) for c in local_modules() if c != OBSERVED_READER}
+        receipt = dict(sha256=sha(txt), code_sha256=code, seed_base=SEED_JOBS,
+                       threshold_T=3.0, approval="synthetic test", freeze_commit="0" * 40)
+        rec.write_text(json.dumps(receipt))
+        ok("gate requires the observed reader before importing it",
+           "sharpbl.bq_observed" not in sys.modules
+           and any("code differs" in issue for issue in gate_issues(receipt=rec, text=txt, check_git=False)))
+        code[OBSERVED_READER] = "0" * 64
+        rec.write_text(json.dumps(receipt))
+        ok("gate refuses a wrong observed reader hash",
+           any("code differs" in issue for issue in gate_issues(receipt=rec, text=txt, check_git=False)))
+        code[OBSERVED_READER] = sha(ROOT / OBSERVED_READER)
+        rec.write_text(json.dumps(receipt))
+        ok("gate accepts the correct observed reader hash without importing the reader",
+           not gate_issues(receipt=rec, text=txt, check_git=False) and "sharpbl.bq_observed" not in sys.modules)
+
+    ok("reader dependencies loaded before the gate (fingerprinted with the code)",
+       {"python/sharpbl/bq_design.py", "python/sharpbl/p2f_pilot.py", "python/sharpbl/run_p2.py", "python/sharpbl/p2d.py",
+        "python/sharpbl/provenance.py"} <= set(local_modules()))
     import sharpbl.bq_observed as OBS
     real = OBS.observed_gamma
     OBS.observed_gamma = lambda *a, **k: (_ for _ in ()).throw(AssertionError("observed tilt read in selftest"))

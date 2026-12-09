@@ -222,6 +222,24 @@ successive.
 Rapporto C: `docs/SFT_HMI_REPEATABILITY_C_REPORT_20261127.md`. Bozza del pilota osservativo:
 `docs/PROTOCOL_SFT_OBSERVED_EVOLUTION_DRAFT.md`.
 
+### Ripetibilità vicino al meridiano — in programma per venerdì 11 dicembre 2026
+
+Dopo B1, in una finestra libera da corse concorrenti, riprendere le misure C già archiviate.
+Prima della lettura del sottocampione, fissare la finestra principale sulla base del solo censimento
+dei metadati. Proposta: entrambi gli istanti entro ±10° dal meridiano, con ±5° e ±15° come
+sensibilità. Sono disponibili rispettivamente 16, 10 e 20 coppie già misurate, in 14, 9 e 18
+componenti. Il conteggio nell'inventario iniziale è 124, 101 e 147 coppie.
+
+Usare le differenze a 1–2 ore già misurate su C_fin, con lo stesso peso per componente del rapporto C.
+Riportare numero di coppie e componenti, copertura e scale per dipolo, flusso, separazione e tilt.
+Il risultato descrive la ripetibilità vicino al meridiano. La stima dell'errore della singola mappa
+richiede un protocollo dedicato e dati aggiuntivi per trattare evoluzione e correlazione temporale.
+Nell'inventario esistente non risultano terne consecutive con passi nominali di un'ora. Il confronto BT
+completato resta quello del protocollo congelato.
+
+Fonti: [rapporto C](SFT_HMI_REPEATABILITY_C_REPORT_20261127.md) e
+[nota sull'errore osservativo](NOTA_ERRORE_OSSERVATIVO_SFT_BT_20261209.md).
+
 ## 4. BT — Confronto bayesiano del trasporto
 
 Obiettivo. Stabilire se SFT prevede l'evoluzione osservata meglio di riferimenti semplici, come persistenza e sola

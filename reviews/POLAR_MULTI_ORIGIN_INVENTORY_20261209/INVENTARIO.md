@@ -14,10 +14,11 @@ persistenza e sola rotazione, incertezza a blocchi ≥ 13 CR, sviluppo sul ciclo
 | Verifica, ciclo 25 (CR 2225–2316) | 7 CR | 29 | 2225–2309 | 2316 |
 | Verifica, ciclo 25 | 13 CR | 27 | 2225–2303 | 2316 |
 
-Il limite del ciclo 24/25 a CR 2224/2225 (minimo di dicembre 2019) è provvisorio: va fissato nel protocollo con la stessa
-definizione usata altrove nel progetto (`results/P1/CYCLE_BOUNDARY_FITS.csv`). Le finestre di origini successive si
+Il limite del ciclo 24/25 a CR 2224/2225 (minimo di dicembre 2019) è provvisorio e va fissato nel protocollo: il progetto
+non ha un confine globale fra CR (`results/P1/CYCLE_BOUNDARY_FITS.csv` assegna il ciclo alle singole regioni per
+latitudine; precisazione di Codex). Le finestre di origini successive si
 sovrappongono molto (3 CR di passo contro 7–13 di orizzonte): sulla verifica restano circa 91 CR, cioè circa 7 blocchi
-indipendenti da 13 CR. **L'incertezza della verifica sarà larga**; va detto nel protocollo prima di vedere i numeri.
+non sovrapposti da 13 CR, la cui indipendenza va giustificata. **L'incertezza della verifica sarà larga**; va detto nel protocollo prima di vedere i numeri.
 
 ## 2. Ingressi disponibili e mancanti
 
