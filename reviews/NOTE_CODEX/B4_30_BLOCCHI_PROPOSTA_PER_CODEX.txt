@@ -1,0 +1,23 @@
+B4 — proposta di disegno a 30 blocchi (Claude, 9/12; accordo di principio di Codex e Gianluca dello stesso giorno)
+
+Perché: a 20 blocchi il blocco 16 (211 record) non stabilisce il punteggio SMC (MCSE 0,50/0,23, ESS dei pesi 4/18).
+Quadruplicare le particelle costerebbe ~13 h per job e, scalando ESS ~ particelle e MCSE ~ 1/radice, lascerebbe D1 a
+ESS ~16 e MCSE ~0,25 (sotto soglia). A 20 blocchi sono passati tutti i blocchi fino a 199 record.
+
+Disegno a 30 blocchi (calcolato, nessun tilt letto): bq_cv.cv_blocks(n_t, 30); verifica da 3 a 145 record
+(i tre più grandi: blocco 23 = 145, 27 = 144, 7 = 140), training da 1.946 a 2.452 (minimo al blocco 25).
+Regole invariate, identiche per D1 e D3:
+- margine temporale di 11 CR per lato attorno al blocco di verifica (bq_cv.cv_masks, BUFFER = 11);
+- famiglie del blocco di verifica escluse dal suo training (bq_cv.cv_masks);
+- bq_d_a3.evaluate_block invariato, Config(keep = 3000), 500 particelle, checkpoint 240/320/400;
+- criteri invariati: R-hat <= 1,01, ESS bulk e tail >= 400, MCSE del punteggio <= 0,1, ESS dei pesi >= 100;
+- una coppia è completa se D1 e D3 sono entrambi "established".
+
+Sequenza (dopo la fine della verifica SFT, mai insieme):
+1. Pilota sui blocchi più grandi (23, 27, 7) e su quello col training minimo (25), D1 e D3, su risposte sintetiche L2 dal
+   fit osservato D3 (come B4): accuratezza del punteggio e tempi. Semi nuovi da registrare (zona proposta 36_900_000? NO:
+   occupata da A4; proposta 37_020_000 + 1000·(2·blocco + modello), risposta 37_019_000; da verificare nel registro).
+2. Collaudo completo 30/30 coppie (60 job, ~8–9 h con 12 processi; riprendibile, timeout dalla scadenza assoluta e non
+   dall'avvio del job: il difetto del lanciatore della tappa 2 va corretto).
+3. Potenza a 30 blocchi (bq_d_cv5_power.py --blocks 30) e soglia T; bozza del protocollo aggiornata da 20 a 30 blocchi.
+4. Solo poi il confronto osservato sui tilt HMI, con congelamento, revisione e via di Gianluca.
