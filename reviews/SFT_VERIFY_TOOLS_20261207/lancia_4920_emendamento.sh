@@ -5,7 +5,7 @@
 # launchers see "complete") and BT at once (lancia_bt.sh). The BT result is committed before the SFT summary.
 BL=/home/gianluca/BL_v8_3_stable; cd "$BL" || exit 1
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1
-NEED=${1:?usage: lancia_4920_emendamento.sh NEED_GIB}
+NEED=${1:?usage: lancia_4920_emendamento.sh NEED_GIB (8)}
 LOG=$BL/reviews/SFT_VERIFY_RUN_20261207.log
 grep -q '"status": "complete"' "$LOG" 2>/dev/null && { echo "=== $(date -Is) verification already complete (amendment launcher)" >> "$LOG"; exit 0; }
 while :; do
