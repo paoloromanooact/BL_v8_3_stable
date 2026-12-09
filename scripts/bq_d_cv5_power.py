@@ -12,6 +12,8 @@ L1 version: synthetic responses only, no observed tilt.
   loglik(train), exact Gaussian. Gain = sum over blocks of score(D3) - score(D1).
 - Seeds default_rng(base + 1000 k + r), base 36_830_000 with 5 blocks and 36_841_000 with 20 blocks
   (docs/SEED_REGISTRY_ADDENDUM_20261207_CV5.md). --blocks 20: same rule with 20 blocks (verification 7-218).
+  --blocks 30: same rule with 30 blocks (verification 3-145, the B4-30 design), base 37_110_000
+  (docs/SEED_REGISTRY_ADDENDUM_20261209_CV30.md).
 
     OMP_NUM_THREADS=1 .venv/bin/python scripts/bq_d_cv5_power.py --selftest
     OMP_NUM_THREADS=1 .venv/bin/python scripts/bq_d_cv5_power.py --run --reps 200 --workers 6 --out <dir>
@@ -36,7 +38,7 @@ import bq_d_appendix as APP  # noqa: E402
 from sharpbl import bq_core as B, bq_cv as CV  # noqa: E402
 
 TRUTH = ROOT / "reviews/BQ_D_HMI_OBSERVED_20261202/RESULT.json"
-SEEDS = {5: 36_830_000, 20: 36_841_000}                     # per number of blocks (seed addenda CV5)
+SEEDS = {5: 36_830_000, 20: 36_841_000, 30: 37_110_000}      # per number of blocks (seed addenda CV5, 20261209_CV30)
 KS = (0, 1, 2, 3)
 BUFFER = 11
 EXPECTED_VERIFY = {5: [580, 588, 94, 465, 758]}
