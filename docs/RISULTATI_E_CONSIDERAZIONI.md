@@ -209,6 +209,10 @@ Tutti i numeri qui sotto sono stati verificati sui file delle corse; le letture 
   negativa lo riproducono (100 % e 6,8 %) ma quasi mai il contrasto a ±40° (0 % e 0,6 %). Per fasce sui dati la pendenza
   entro regione è +7,15 / +3,53 / +2,04 (0–20°, 20–40°, 40–50°); il calo viene da C_w che scende (5,47 → 4,08) e da C_b che
   sale (1,65 → 2,43). Descrittivo; causa aperta.
+- **3f, fase contro posizione sul disco (9/12, protocollo congelato f9ca387, fit unico):** nessun salto brusco rilevato al
+  massimo di flusso: δ = −0,03°, intervallo calibrato [−2,05°; +1,77°], T10 0,002 contro la soglia 8,24 (potenza 94 % a −3°);
+  a ±40° −1,55° [−3,57; +0,25] descrittivo. Un salto della grandezza del 3e (−5,3°) non è compatibile; evoluzione graduale
+  aperta.
 - **Quenching con il campo locale, esito (fit unico dell'8/12):** R3 e R4 non rilevati; stima di segno opposto, +3,48° ±
   1,39° a 16° fra 2 e 3,5 kG, stesso segno in tutte le sensibilità; direzione non pre-registrata, quindi descrittiva.
 - **B4 a 20 blocchi (7/12): non superato**, 19/20 coppie (blocco 16: punteggio SMC instabile); proposta a 30 blocchi

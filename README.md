@@ -26,7 +26,7 @@ appartiene al pilastro della sorgente BL. Tre filoni:
 
 | Filone | Domanda | Stato al 7 dicembre |
 |---|---|---|
-| **1. Tilt e quenching** | L'attività riduce il tilt delle regioni bipolari? Da che cosa dipende il tilt? | Quenching con l'attività non rilevato (anche in MQ); tilt–flusso entro meno fra regioni +3,81° [+1,30; +6,33] (calibrato); Joy 25 − 24 +1,78° [−1,27; +4,61], concordanza L2 +0,32° e +0,50°; 3e −5,32° [−11,91; +1,27] (indeciso). Campo locale (proxy ispirata a Jha, fit unico dell'8/12): quenching non rilevato, stima di segno opposto (+3,48° ± 1,39° a 16° fra 2 e 3,5 kG, descrittiva); calo del contrasto a ±50°: nessuna distorsione flusso × longitudine provata riproduce insieme contrasto e calo (3a-a), pendenza entro regione decrescente verso il bordo (3a-b, descrittivo); confronto predittivo: B4 a 20 blocchi non superato (19/20), disegno a 30 blocchi in preparazione. |
+| **1. Tilt e quenching** | L'attività riduce il tilt delle regioni bipolari? Da che cosa dipende il tilt? | Quenching con l'attività non rilevato (anche in MQ); tilt–flusso entro meno fra regioni +3,81° [+1,30; +6,33] (calibrato); Joy 25 − 24 +1,78° [−1,27; +4,61], concordanza L2 +0,32° e +0,50°; 3e −5,32° [−11,91; +1,27] (indeciso); 3f, con tutte le epoche e la posizione sul disco separata: nessun salto brusco al massimo di flusso (δ = −0,03° [−2,05; +1,77]). Campo locale (proxy ispirata a Jha, fit unico dell'8/12): quenching non rilevato, stima di segno opposto (+3,48° ± 1,39° a 16° fra 2 e 3,5 kG, descrittiva); calo del contrasto a ±50°: nessuna distorsione flusso × longitudine provata riproduce insieme contrasto e calo (3a-a), pendenza entro regione decrescente verso il bordo (3a-b, descrittivo); confronto predittivo: B4 a 20 blocchi non superato (19/20), disegno a 30 blocchi in preparazione. |
 | **2. Sorgente BL e trasporto** (priorità dal 7/12) | Il bipolo rappresenta la mappa? Il trasporto superficiale (SFT) riproduce l'evoluzione osservata? | Mappa–bipolo chiuso (dipolo a 3 anni: mediana −0,7 %, per tipo di regione); sviluppo SFT chiuso, registro e BT congelati; verifica cieca sulle 48 coppie dal 7/12 sera (4–5 notti, avvio automatico ogni sera), BT automatico appena la verifica è completa, poi riepilogo SFT. |
 | **3. Dalla sorgente al campo polare (P)** | Le regioni misurate costruiscono il campo polare osservato? | B2: previsione di Wang verificata su un punto per emisfero; B1: bozza avanzata e codice pronto (selftest 22/22; coorte verificata sui metadati), congelamento dopo la verifica SFT e BT. |
 
@@ -273,7 +273,12 @@ I parametri di rumore del modello BQ (persistenza fra rotazioni, correlazione fr
 cambia con il flusso) servono a stimare bene l'incertezza; i controlli predittivi segnalano ancora persistenza e code nei
 residui.
 
-**Il «quando»: prima e dopo il massimo del flusso.** Il 3e è concluso (−5,32° [−11,91; +1,27], indeciso). Resta aperto se
+**Il «quando»: prima e dopo il massimo del flusso.** Il 3e è concluso (−5,32° [−11,91; +1,27], indeciso). **3f (9/12,
+protocollo congelato, fit unico):** usando tutte le epoche di 2.217 regioni (635 con epoche nelle due fasi) e separando un salto
+alla fase dall'andamento liscio con la longitudine, **nessun salto brusco rilevato al massimo di flusso**: δ = −0,03°,
+intervallo calibrato [−2,05°; +1,77°] (copertura ≥ 96,4 % su repliche distinte), soglia calibrata sul caso peggiore fra gli
+artefatti di disco, potenza 94 % a −3°. Un salto della grandezza del 3e non è compatibile con il modello; un'evoluzione
+graduale resta aperta (`results/TILT_3F_FIT/LETTURA.md`). Resta aperto se
 il tilt cambi davvero con la fase di evoluzione: dopo il massimo le regioni sono in media 35° più a ovest, quindi fase e
 posizione sul disco sono legate. Prossimi passi: controllo sintetico 3a-a sulla posizione; seguito osservativo con epoche a
 12 ore e coppie più simmetriche rispetto al meridiano; poi il confronto formale fra modelli sulle stesse coppie (flusso e
