@@ -56,3 +56,19 @@ regione e si separa un **salto di livello alla fase** (dopo il massimo) da un an
 
 Codice (riuso del 3a e del giornaliero, senza modifiche), selftest su sintetici, diagnostica di identificabilità, corsa di
 calibrazione (stima: pochi minuti con 4 processi, come il 3a), soglia, revisione, via di Gianluca, un solo fit.
+
+## 7. Codice, identificabilità e calibrazione (9 dicembre 2026, prima di ogni lettura del tilt)
+
+- Codice `scripts/tilt_3f_phase_position.py` (selftest 8/8: generatore uguale alla replica del 3a sotto la verità del 3a entro
+  10⁻¹⁰; salto di −5° ritrovato esattamente senza rumore); minimi quadrati con effetti fissi per regione; statistiche
+  T10 = n log(RSS0/RSS1) e T21 con distribuzione nulla calibrata (non assunta). Verità di base: contrasto osservato (T38).
+- Identificabilità (`reviews/TILT_3F_IDENT_20261209/`, nessun tilt): 635 regioni con epoche prima e dopo il massimo a ±50°;
+  correlazione entro regione fase–LON mediana 0,65; prima epoca dopo il massimo da −36° a +42° (66 % a est); fattore di
+  inflazione della fase 1,16.
+- Calibrazione (`results/TILT_3F_CALIBRATION/`, 22 scenari × 500 repliche, seme 37_090_000): **soglia T* = 8,24** (caso
+  peggiore: scenario C4 del 3a, artefatti combinati con distorsione fuori modello); con T* tutti i nulli stanno entro il 5 %
+  (N0 0,4 %, C4 5,0 %); gli artefatti spostano δ al più di +0,41° (C4) e −0,33° (C5); DS di δ 0,73–0,80°. **Potenza: 94 % a
+  −3°, 100 % a −5° e −8°** (anche con C1). **Separabile** secondo la regola del §4.
+- Lettura proposta da fissare (§5): «salto di fase rilevato» se T10 > 8,24, con δ e intervallo ±1,96 · DS calibrata
+  (0,73°, o quella dello scenario peggiore 0,80° come sensibilità); altrimenti «non rilevato», e con questa potenza un salto
+  di 3° o più sarebbe stato visto nel 94 % dei casi. M2 (cambio della pendenza col flusso) solo descrittivo.
