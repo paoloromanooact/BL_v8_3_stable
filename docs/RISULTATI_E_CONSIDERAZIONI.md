@@ -262,6 +262,9 @@ Tutti i numeri qui sotto sono stati verificati sui file delle corse; le letture 
   0,34–0,58. Errore osservativo non stimato (§7 del protocollo SFT). **Fase:** per la regola di selezione il secondo
   istante è sempre il massimo di USFLUX entro ±60° (nessuna coppia dopo il massimo; 42/48 iniziano prima del 90 % del
   picco): SFT e BT valgono per finestre che terminano al massimo di flusso, non per la fase di decadimento.
+  **Errore osservativo:** non stimato; confronto delle scale con la ripetibilità C e ruolo nei confronti in
+  `docs/NOTA_ERRORE_OSSERVATIVO_SFT_BT_20261209.md` (flussi e separazione: errori a 1–4,5 giorni circa 7–12 volte la
+  ripetibilità a 1–2 ore; tilt più vicino; l'errore a t₀ può favorire il trasporto in L²).
 - **B1 (codice pronto, 7/12):** `scripts/b1_polar_attribution.py`, selftest 26/26. Per linearità i contributi delle
   regioni alla fascia 60–75° N si ottengono con il calcolo aggiunto (trasposta esatta dei passi, stesso calendario con e
   senza W), verificato contro corse in avanti. Coorte sui soli metadati: W 303 record (286 di rango 0), 1.017 sorgenti
