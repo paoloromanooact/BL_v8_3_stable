@@ -251,7 +251,9 @@ Tutti i numeri qui sotto sono stati verificati sui file delle corse; le letture 
   Riepilogo SFT descrittivo (dopo il commit di BT, `reviews/SFT_VERIFY_SUMMARY_20261209/`, trasporto di riferimento, tutte le
   coppie, frazione pesata delle coppie migliorate rispetto a persistenza / rotazione, tipo raw): L² 1,00 / 1,00; flussi per
   polarità 0,00–0,04 (controllo a posteriori, `reviews/SFT_FLUX_LOSS_CHECK_20261209/`: le misure sono integrali senza soglia; il trasporto toglie in mediana il 44 % del flusso di ciascuna polarità su C conservando il netto entro l'1 %, segno di cancellazione fra polarità, già a 1,5 giorni e poco sensibile a η, mentre il flusso osservato cresce in tutte le coppie; meccanismo non verificato); separazione 0,24 / 0,36; posizioni e tilt
-  0,34–0,58. Errore osservativo non stimato (§7 del protocollo SFT).
+  0,34–0,58. Errore osservativo non stimato (§7 del protocollo SFT). **Fase:** per la regola di selezione il secondo
+  istante è sempre il massimo di USFLUX entro ±60° (nessuna coppia dopo il massimo; 42/48 iniziano prima del 90 % del
+  picco): SFT e BT valgono per finestre che terminano al massimo di flusso, non per la fase di decadimento.
 - **B1 (codice pronto, 7/12):** `scripts/b1_polar_attribution.py`, selftest 26/26. Per linearità i contributi delle
   regioni alla fascia 60–75° N si ottengono con il calcolo aggiunto (trasposta esatta dei passi, stesso calendario con e
   senza W), verificato contro corse in avanti. Coorte sui soli metadati: W 303 record (286 di rango 0), 1.017 sorgenti

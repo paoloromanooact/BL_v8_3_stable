@@ -28,3 +28,10 @@ si conserva entro l'1 %.
 (`reviews/NOTE_CODEX/SFT_FLUSSI_RISPOSTA_CODEX.txt`): con η = 0 la sola rotazione contro una traslazione esatta; con η > 0 la
 griglia di produzione contro griglie più fini a η e tempo fissati. Dirà quanto fidarsi della perdita simulata alla
 risoluzione di produzione; attribuire una quota del 44 %/42 % richiederebbe poi la convergenza su mappe reali.
+
+**Fase delle coppie (Codex, 9/12, `reviews/NOTE_CODEX/SFT_FASE_COPPIE_RISPOSTA_CODEX.txt`):** il secondo istante è sempre il
+massimo di USFLUX entro ±60°, per la regola di selezione del controllo. La crescita del flusso osservato su C in tutte le
+coppie è quindi in buona parte una conseguenza della selezione: tutte le finestre finiscono al massimo osservato (42/48
+iniziano prima del 90 % del picco, 6/48 dopo, 0/48 interamente dopo il massimo). Tutti i risultati SFT e BT valgono per
+finestre che terminano al massimo di flusso; la fase dopo il picco (quella di Gottschling et al. 2022) non è coperta e
+richiederebbe un campione nuovo con un protocollo congelato prima.
