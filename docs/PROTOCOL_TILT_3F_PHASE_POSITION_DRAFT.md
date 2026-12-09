@@ -28,9 +28,10 @@ regione e si separa un **salto di livello alla fase** (dopo il massimo) da un an
 ## 3. Modelli (effetti fissi per regione; covarianza AR(1) per giorno entro regione come nel giornaliero)
 
 - **M0:** tilt = effetto di regione + β_w · s(ℓ − ℓ̄_h) + LON + LON².
-- **M1:** M0 + **δ · A** (salto di livello dopo il massimo, a 16° come δ · sin 16°).
+- **M1:** M0 + **δ · A** (salto di livello dopo il massimo; **δ è già in gradi di tilt**, non scalato con la latitudine;
+  un salto proporzionale a sin λ si scriverebbe δ · A · s e si convertirebbe a 16°: non è il modello scelto).
 - **M2:** M1 + **γ · A · s(ℓ − ℓ̄_h)** (la pendenza flusso–tilt cambia dopo il massimo).
-- Grandezza principale: δ a 16°, con intervallo; secondaria γ. Confronto M1 contro M0 e M2 contro M1 con il rapporto di
+- Grandezza principale: δ in gradi, con intervallo; secondaria γ (a 16°, come C_w). Confronto M1 contro M0 e M2 contro M1 con il rapporto di
   verosimiglianza e il BIC, riportati entrambi.
 
 ## 4. Calibrazione (prima di leggere il tilt; generatore del 3a, risposte sintetiche sul disegno reale)
@@ -63,8 +64,9 @@ calibrazione (stima: pochi minuti con 4 processi, come il 3a), soglia, revisione
   10⁻¹⁰; salto di −5° ritrovato esattamente senza rumore); minimi quadrati con effetti fissi per regione; statistiche
   T10 = n log(RSS0/RSS1) e T21 con distribuzione nulla calibrata (non assunta). Verità di base: contrasto osservato (T38).
 - Identificabilità (`reviews/TILT_3F_IDENT_20261209/`, nessun tilt): 635 regioni con epoche prima e dopo il massimo a ±50°;
-  correlazione entro regione fase–LON mediana 0,65; prima epoca dopo il massimo da −36° a +42° (66 % a est); fattore di
-  inflazione della fase 1,16.
+  correlazione entro regione fase–LON mediana 0,65; longitudine della **prima epoca giornaliera dopo il massimo**: quantili
+  10–90 % da −36° a +42°, e per il 66 % delle regioni quella prima epoca è a est del meridiano; fattore di inflazione della
+  fase 1,16.
 - Calibrazione (`results/TILT_3F_CALIBRATION/`, 22 scenari × 500 repliche, seme 37_090_000): **soglia T* = 8,24** (caso
   peggiore: scenario C4 del 3a, artefatti combinati con distorsione fuori modello); con T* tutti i nulli stanno entro il 5 %
   (N0 0,4 %, C4 5,0 %); gli artefatti spostano δ al più di +0,41° (C4) e −0,33° (C5); DS di δ 0,73–0,80°. **Potenza: 94 % a
