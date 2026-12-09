@@ -64,3 +64,17 @@ approssimazione di E_h, dichiarata):
 
 Conseguenza: il 3g si riduce al **cambio di velocità al massimo di flusso** (Mh). Prossimo passo: codice (estensione del 3f)
 e calibrazione con i nulli del §4, compreso l'andamento lineare nel tempo puro.
+
+## 8. Calibrazione (9 dicembre 2026, solo tilt sintetici; `results/TILT_3G_CALIBRATION/`) — esito: non separabile
+
+27 scenari × 500 repliche (seme 37_100_000). I nulli nuovi chiesti dal §4 e da Codex non danno problemi: l'andamento lineare
+nel tempo puro è assorbito (κ medio +0,003 e +0,017 gradi al giorno, falsi positivi 0 %) e così le pendenze in longitudine
+diverse da regione a regione (κ medio −0,01; 0 %). **Le distorsioni flusso × longitudine del 3a-a invece imitano un cambio
+di velocità al massimo:** con l'ampiezza ancorata a₁, FLw sposta κ di ±1,08 gradi al giorno e FLa di ±0,39, quanto
+l'alternativa centrale (κ = −1). La soglia sul caso peggiore diventa T* = 98,0 (scenario FLw_p1) e la potenza a κ = −1 scende
+al 3 % (100 % solo a −2). **Per la regola del §4 il cambio di velocità al massimo non è separabile, con questo disegno, da una
+distorsione flusso × longitudine dell'ampiezza provata: il fit osservato non si fa.**
+
+Solo come descrizione (non è la regola): togliendo i nulli del 3a-a la soglia sarebbe 9,06 (C4) e la potenza 100 % già a
+−0,5 gradi al giorno. Il 3g resterebbe utilizzabile solo con un argomento indipendente che limiti l'ampiezza della
+distorsione flusso × longitudine (oggi a₁ è una scala di sensibilità, non una stima): da discutere, non da decidere qui.
