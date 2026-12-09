@@ -64,7 +64,7 @@ def main(crs, limit):
     new = not MANIFEST.exists()
     done = 0
     with MANIFEST.open("a", newline="") as fh:
-        w = csv.DictWriter(fh, fieldnames=FIELDS)
+        w = csv.DictWriter(fh, fieldnames=FIELDS, lineterminator="\n")
         if new:
             w.writeheader()
         for cr in crs:
