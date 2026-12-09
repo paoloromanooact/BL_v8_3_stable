@@ -54,3 +54,48 @@ adotta p = 2,33 con **η = 350 e D_u = 0,041**. Il nostro REFERENCE (466,8 / 0,0
 - [ ] reviews/NOTE_CODEX/SFT_FASE_COPPIE_RISPOSTA_CODEX.txt:5 — scrivere le differenze dalla definizione di Gottschling.
 - Corrette: B2 «previsione genuina dalla v1», +24 % e +54–96 %, tabella 1, numeri di Luo 2026 (54,1–96,1 % HMI con bipoli
   simmetrici, 1,6 % con mappe realistiche).
+
+## Lettore D (ARISE I e II, simulazione 2010–2024, spettri di potenza, Solar Orbiter, DSARD)
+Nota per il protocollo polare: Beihang usa λR = 7° per HMI (ottimizzato in campione sul dipolo degli stessi cicli); la
+simulazione 2010–2024 usa u0 = 13 m/s e η = 340 km²/s «after trials», senza dire su quali dati; Flow 2 di Solar Orbiter è
+tarato su HMI 2020–2026 (verifica indipendente solo su due istantanee SO/PHI).
+- [ ] docs/LITERATURE_FULLTEXT_BL_SOURCE_20261202.md:109 — SBAGLIATA: ARISE II non è ApJS → «ApJ 971, 110 (2024), doi 10.3847/1538-4357/ad5b5f».
+- [ ] stesso file:104 — «(§4.3, Tab. 2); il totale del database (§5) è 2849 regioni».
+- [ ] stesso file:105 — limiti: regioni non al massimo di emersione; ripetute fra rotazioni; numero dipendente dal raggruppamento.
+- [ ] stesso file:1523 — «r = 0,98, intervallo non specificato (legato al 2014–2015), nessun RMSE».
+- [ ] stesso file:1585 — «cDf = +1,63 G su scala MDI contro +2,54 G osservati sulle sinottiche HMI CR 2097–2225; non è detto se riscalato; intervalli diversi».
+- [ ] stesso file:1606 — l'inferenza «LQ > TQ» è di Luo et al. 2025 (§4, citando Talafha 2022), non di ARISE.
+- [ ] stesso file:372 e :1550 — «deviazione standard usata nel χ²»: plausibile ma non dichiarato.
+- [ ] stesso file:380 — Flow 2 «tarato su HMI 2020–2026; verificato indipendentemente solo su due istantanee SO/PHI».
+- [ ] docs/LITERATURE_SYNTHESIS_20261202.md:45–46 e docs/ARTICOLO_RISULTATI_E_NOVITA_20261207.md:24 — il fattore 1,36 vale per il catalogo ARISE (I e II), non per la simulazione 2010–2024.
+- [ ] docs/LITERATURE_BL_SOURCE_TO_POLAR_FIELD_20261125.md:48–50 — «parametri calibrati perché numero e area coincidano; flusso HMI × 1,36, area senza fattore».
+- [x] dubbio di docs/LITERATURE_STUDY_POLAR_SFT_SCALING_20261202.md:49 risolto: ARISE I applica 1,36 (§3, p. 7) — da annotare.
+
+## Lettore F (Jiang 2014, Upton & Hathaway 2014 e 2018, Cameron & Schüssler 2015, Jiang 2015, Ugarte-Urra 2015)
+Nota per il protocollo polare: Upton & Hathaway 2014 giudicano la previsione «fino a tre anni» solo a vista; Jiang 2014/2015
+usano parametri dalla letteratura (η 250) senza taratura; nessuno misura l'errore su più origini.
+Tutte IMPRECISE (nessuna sbagliata), in docs/LITERATURE_FULLTEXT_BL_SOURCE_20261202.md:
+- [ ] :773 — «4,3–6,8° nei bin con N ≥ 84 (2,62° nell'ultimo bin KOD, N = 30)».
+- [ ] :1175 — «Jiang, Cameron & Schüssler 2014, Fig. 6 destra (ripresa in 1408.3186, Fig. 9)».
+- [ ] :1598 — «0,78 G al minimo del ciclo 17 (28–30 %); 0,81 e 0,76 G nei cicli 14 e 19 (40 % e 34 %)».
+- [ ] :200 e :1588 — «con i tilt reali il cambiamento del dipolo dal 1996 è ~40 % più piccolo che con Joy; la differenza nasce entro ±10°».
+- [ ] :1006 — mappe a 15 min, assimilazione MDI ogni 96 min e HMI ogni ora; frase del PDF «coincides almost precisely» (Fig. 6), giudizio visivo.
+- [ ] :1551 — «~1 settimana all'equatore, fino a diversi mesi ai poli».
+- [ ] :1143 — «110» viene da Petrovay 2020; nell'originale «95–97 % del ciclo 24».
+- [ ] :1211 — r = 0,92 è nell'etichetta della Fig. 6 sinistra.
+- [ ] :915 — «Science 347, 1333–1335» non è nel PDF: «(da fonte esterna)».
+- Corretta: :1193 ApJ 815, 90.
+
+## Lettore E (Nagy 2017, Whitbread 2018, Jiang 2019, Wang Z.-F. 2021, Petrovay 2020, Nagy 2020)
+SBAGLIATE:
+- [ ] docs/LITERATURE_BL_SOURCE_TO_POLAR_FIELD_20261125.md:35 — autori: Petrovay, Nagy & Yeates (I) e Nagy, Petrovay, Lemerle & Charbonneau (II).
+- [ ] stesso file:30–32 — Wang Z.-F. 2021 non usa SHARP e non trova sovrastima sistematica: solo le regioni bipolari asimmetriche; complesse sbagliate a caso; errore fino al 56 % per regione.
+- [ ] stesso file:83–84 — il 24 % è solo di Yeates 2020.
+- [ ] docs/LITERATURE_FULLTEXT_BL_SOURCE_20261202.md:561 e :809 — exp(−λ²/252) (rapporto finale/iniziale, λ_R ≈ 11,2°), non exp(−λ²/25²); a :809 «Petrovay, Nagy & Yeates 2020».
+- [ ] stesso file:1607 — ±30 % è la soglia di successo di Nagy 2020; dispersione dell'errore relativo su ΔD 0,212 (tilt e separazione medi) e 0,101 (reali).
+IMPRECISE:
+- [ ] stesso file:1592 — prime 5 in dettaglio, flusso e latitudine per le altre; ±30 % nell'88 % dei cicli contro il 74 %.
+- [ ] docs/PROTOCOL_POLAR_MULTI_ORIGIN_DRAFT.md:37 — Whitbread 2018: v₀ = 9,2 m/s di picco con τ = 10,1 anni; D_u 0,025 km/s è la riscrittura di Yeates 2020.
+- [ ] docs/LITERATURE_BL_SOURCE_TO_POLAR_FIELD_20261125.md:40 — «dalla sola latitudine e da τ, a parametri SFT fissati»; :44 Nagy 2017: basta una sola regione, risultato di modello.
+- [ ] docs/LITERATURE_FULLTEXT_BL_SOURCE_20261202.md:637 (a 20° l'effetto è ~50 %), :743 e :818 (segno di AR 12673 rispetto al D iniziale della mappa; nessun bipolo simulato), :1413 (sovrastima solo per le asimmetriche), :622 (formula rms).
+- Incoerenza interna Petrovay 2020: A = 3,75 contro Fig. 2 (≈3,55) e Fig. 4.
