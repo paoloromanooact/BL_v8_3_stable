@@ -1,6 +1,6 @@
 """3f: does the tilt change with the evolution phase (after the flux maximum) or only smoothly with the disk position?
-Draft protocol docs/PROTOCOL_TILT_3F_PHASE_POSITION_DRAFT.md. --calibrate and --selftest use SYNTHETIC tilts only; --fit
-(after the freeze) reads the observed tilt once.
+Draft protocol docs/PROTOCOL_TILT_3F_PHASE_POSITION_DRAFT.md. --calibrate, --interval and --selftest use SYNTHETIC tilts only (the
+archived tilt column is dropped); --fit (after the freeze) reads the observed tilt once.
 
 Sample W of 3a (+-50 deg, non-held-out families; archived daily module and 3a script unchanged); epochs without a maximum
 dropped. Models with regional fixed effects (demeaning by HARP), x = s (ell - ellbar_h):
@@ -38,6 +38,9 @@ SEED = 37_090_000                  # zone 37_090_000-37_090_999 (to be registere
 N_REP = 500
 OUT_CAL = ROOT / "results/TILT_3F_CALIBRATION"
 OUT_INT = ROOT / "results/TILT_3F_INTERVAL"
+TEXT = ROOT / "docs/PROTOCOL_TILT_3F_PHASE_POSITION.md"
+FREEZE = ROOT / "docs/PROTOCOL_TILT_3F_PHASE_POSITION_FREEZE.json"
+OUT_FIT = ROOT / "results/TILT_3F_FIT"
 VERIFY_OFFSET = 500                # interval check on replicas 500-999 (distinct from the 0-499 that set it), same seed zone
 NULLS = {"N0": {}, **{k: A.SCENARIOS[k] for k in A.ANCHORED}, **{k: ("FL", F.SCENARIOS[k]) for k in F.NULL_ANCHORED}}
 ALTS = {"D3": dict(delta=-3.0), "D5": dict(delta=-5.0), "D8": dict(delta=-8.0), "D5_C1": dict(delta=-5.0, **A.SCENARIOS["C1"])}
@@ -138,6 +141,62 @@ def interval(workers, n_rep=N_REP):
     print(json.dumps(meta, indent=1))
 
 
+def _sha(p):
+    import hashlib
+    return hashlib.sha256(Path(p).read_bytes()).hexdigest()
+
+
+def gate_issues():
+    import subprocess
+    if not (TEXT.exists() and FREEZE.exists()):
+        return ["protocol not frozen (text or receipt missing)"]
+    fz = json.loads(FREEZE.read_text())
+    files = {"sha256": TEXT, "script_sha256": Path(__file__), "script_3a_sha256": Path(A.__file__), "script_3aa_sha256": Path(F.__file__),
+             "module_sha256": A.MODULE, "epochs_sha256": A.EPOCHS, "result_sha256": A.RESULT,
+             "calibration_meta_sha256": OUT_CAL / "META.json", "calibration_reps_sha256": OUT_CAL / "REPLICHE.csv.gz",
+             "interval_meta_sha256": OUT_INT / "META.json"}
+    iss = [f"{k} differs from the receipt" for k, p in files.items() if fz.get(k) != _sha(p)]
+    if not str(fz.get("approval", "")).strip():
+        iss.append("approval missing")
+    fc = str(fz.get("freeze_commit", ""))
+    run = lambda *a: subprocess.run(["git", *a], cwd=ROOT, capture_output=True)
+    blob = run("show", f"{fc}:{TEXT.relative_to(ROOT)}")
+    if not (len(fc) == 40 and run("merge-base", "--is-ancestor", fc, "HEAD").returncode == 0 and blob.returncode == 0
+            and __import__("hashlib").sha256(blob.stdout).hexdigest() == fz.get("sha256")):
+        iss.append("freeze commit missing, not a full SHA ancestor of HEAD, or without the text")
+    st = subprocess.run(["git", "status", "--porcelain", "--untracked-files=no"], cwd=ROOT, capture_output=True, text=True)
+    if st.returncode != 0 or st.stdout.strip():
+        iss.append("tracked tree not clean")
+    if OUT_FIT.exists():
+        iss.append("output directory exists (one fit only)")
+    return iss
+
+
+def observed_fit():
+    """The single observed fit (after the freeze): same fit() as the replicas, on W (main) and C (+-40, descriptive);
+    threshold T* and the calibrated interval read from the frozen calibration and interval products."""
+    iss = gate_issues()
+    if iss:
+        sys.exit("refused: " + "; ".join(iss))
+    _init()
+    t_star = json.loads((OUT_CAL / "META.json").read_text())["T_star"]
+    iv = json.loads((OUT_INT / "META.json").read_text())
+    d = _G["d"]
+    C, W, _, _ = A.samples(d)                                  # the observed tilt column y is used here, once
+    res = {}
+    for name, e in (("W_pm50_main", W), ("C_pm40_descriptive", C)):
+        f = fit(e)
+        f.update(interval=[f["delta"] - iv["q_hi"], f["delta"] - iv["q_lo"]])
+        res[name] = f
+    m = res["W_pm50_main"]
+    res["verdict"] = "salto di fase rilevato" if m["T10"] > t_star else "non rilevato"
+    res.update(T_star=t_star, interval_q=[iv["q_lo"], iv["q_hi"]], interval_min_coverage=iv["coverage_min"],
+               power_at_T_star=json.loads((OUT_CAL / "META.json").read_text())["power"])
+    OUT_FIT.mkdir(parents=True)
+    (OUT_FIT / "RESULT.json").write_text(json.dumps(res, indent=1) + "\n")
+    print(json.dumps(res, indent=1))
+
+
 def calibrate(workers, n_rep=N_REP):
     t0 = time.time()
     with Pool(workers, initializer=_init) as pool:
@@ -194,6 +253,7 @@ def selftest():
     ok("nested models: T10 and T21 non-negative on a noisy null replica", fn["T10"] >= -1e-9 and fn["T21"] >= -1e-9, (round(fn["T10"], 3), round(fn["T21"], 3)))
     fl = synth(W, NULLS["FLw_p1"], np.random.default_rng(3))
     ok("3a-a distortion path runs and is finite", np.isfinite(fit(fl)["T10"]))
+    ok("observed fit refused before the freeze", gate_issues() == ["protocol not frozen (text or receipt missing)"])
     t = time.time()
     rows = _job(0)
     per = time.time() - t
@@ -209,9 +269,13 @@ if __name__ == "__main__":
     g.add_argument("--selftest", action="store_true")
     g.add_argument("--calibrate", action="store_true")
     g.add_argument("--interval", action="store_true")
+    g.add_argument("--fit", action="store_true")
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--reps", type=int, default=N_REP)
     a = ap.parse_args()
     if a.selftest:
         sys.exit(0 if selftest() else 1)
-    interval(a.workers, a.reps) if a.interval else calibrate(a.workers, a.reps)
+    if a.fit:
+        observed_fit()
+    else:
+        interval(a.workers, a.reps) if a.interval else calibrate(a.workers, a.reps)
