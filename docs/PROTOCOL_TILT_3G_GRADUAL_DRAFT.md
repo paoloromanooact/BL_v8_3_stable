@@ -1,0 +1,52 @@
+# 3g — Il tilt evolve gradualmente nel tempo? (seguito del 3f, HMI, bozza)
+
+Stato: **bozza**, 9 dicembre 2026, Claude. Nessun tilt osservato usato. Da rivedere, calibrare e congelare con il via di
+Gianluca. Pilastro: quenching / tilt (il «quando»). **Non cieca:** noti il 3e, il 3f (nessun salto brusco al massimo di
+flusso: δ = −0,03° [−2,05; +1,77]), il 3a, il 3a-a/3a-b.
+
+## 1. Il limite di identificabilità (da dichiarare prima di tutto)
+
+Dentro una regione il tempo e la longitudine crescono insieme in modo quasi lineare: LON ≈ LON₀ + ω (t − t₀), con ω ≈ 13°
+al giorno (più la rotazione differenziale). Con gli effetti fissi per regione, quindi, **un cambiamento lineare del tilt nel
+tempo non si distingue da un andamento lineare con la longitudine** (una asimmetria est–ovest della misura). Il 3g non stima
+una «velocità» media di evoluzione del tilt: la dichiara non identificabile con questo disegno.
+
+Sono invece identificabili, attraverso la variazione **fra regioni** della longitudine a cui avvengono, le forme del tempo
+che non sono lineari:
+- un **cambio di velocità al massimo di flusso** (cerniera nel tempo): a regione fissata è una cerniera a una longitudine
+  diversa da regione a regione, quindi non assorbita da LON e LON² comuni (come il salto del 3f);
+- una **curvatura nel tempo dall'emersione** (τ², con τ = tempo dalla prima epoca osservata E_h): LON² contiene un termine
+  2·LON₀·ω·τ che cambia da regione a regione, quindi τ² resta separabile in parte.
+
+## 2. Modelli (stesso campione, stimatore ed effetti fissi del 3f; minimi quadrati, distribuzioni calibrate)
+
+- **M0** (come il 3f): y ~ x + LON + LON², con x = s (ℓ − ℓ̄_h).
+- **Mh:** M0 + κ · (t − t_max)₊ (giorni dopo il massimo; κ in gradi al giorno: cambio di velocità dopo il massimo).
+- **Mq:** M0 + q · τ² (τ in giorni dall'emersione; curvatura).
+- Sensibilità descrittiva: Mh e Mq insieme; finestra ±40°.
+
+## 3. Identificabilità prima della calibrazione (nessun tilt)
+
+Fattore di inflazione della varianza di (t − t_max)₊ e di τ² dopo effetti di regione, LON, LON² e pendenza col flusso;
+correlazione entro regione con LON e LON²; quota di regioni che contribuiscono (epoche su entrambi i lati del massimo per
+Mh; almeno tre epoche per Mq). **Se il fattore supera 10, quel termine si dichiara non separabile e non si calibra.**
+
+## 4. Calibrazione (macchina del 3f invariata)
+
+- Nulli: N0, artefatti di disco del 3a (scenari ancorati), distorsioni flusso × longitudine del 3a-a; **in più** un nullo
+  con un andamento lineare nel tempo puro (che il modello deve assorbire senza segnalare Mh o Mq), a 0,3 e 0,6 gradi al giorno.
+- Alternative: κ = −0,5, −1, −2 gradi al giorno dopo il massimo; curvatura q tale che il tilt cambi di 3° e 6° fra il primo e
+  il quinto giorno.
+- Soglia sul caso peggiore fra i nulli (come T* del 3f); intervalli dagli errori simulati con segno, caso peggiore, verificati
+  su repliche distinte; regola di separabilità: potenza ≥ 80 % all'alternativa intermedia.
+
+## 5. Lettura (da fissare prima del fit)
+
+«Cambio di velocità al massimo rilevato» o «curvatura rilevata» solo sopra la soglia calibrata, con stima e intervallo;
+altrimenti «non rilevato» con la potenza. In ogni caso: una velocità media di evoluzione **non** è misurabile con questo
+disegno (§1), e nessuna attribuzione fisica oltre ciò che le simulazioni coprono.
+
+## 6. Da fare
+
+Diagnostica di identificabilità (§3, minuti); codice (estensione del 3f, stessi controlli); calibrazione; revisione; via di
+Gianluca; un solo fit.
