@@ -28,7 +28,7 @@ longitudine? E un contrasto vero costante viene «attenuato» verso il bordo?
   per il solo rumore (vero 5,5): la decrescita osservata con la longitudine è descrittiva e da sola non isola una causa.
 
 ## In sintesi (prudente)
-Nessuna distorsione flusso × longitudine delle forme e ampiezze provate produce insieme il contrasto e il suo calo; un
-contrasto costante con distorsione negativa riproduce il calo solo perdendo il contrasto a ±40°. Sui dati la pendenza entro
+**Nessuna delle distorsioni provate riproduce insieme il contrasto a ±40° e il suo calo a ±50°.** Due scenari riproducono il
+calo, ma quasi mai il contrasto di partenza. Sui dati la pendenza entro
 regione diminuisce verso il bordo. Il risultato giornaliero calibrato (+3,81 a ±40°) non cambia; la causa del calo resta
 aperta.
