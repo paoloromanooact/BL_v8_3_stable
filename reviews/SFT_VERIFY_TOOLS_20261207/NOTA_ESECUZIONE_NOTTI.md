@@ -19,3 +19,12 @@ Scritta prima di qualunque misura delle 48 coppie, solo da vincoli di risorse; i
    stimata oltre il budget non parte (`skip_memory` nel log) e si rifà una notte con più memoria; il massimo dello sviluppo è
    12,4 GiB. MemoryMax 30 GiB e MemorySwapMax 0 invariati. Il lanciatore in attesa è stato fermato (non aveva avviato nulla)
    e riavviato con la nuova regola.
+5. **Coppia 4920, esecuzione isolata (9/12, prima di ogni misura di quella coppia; le altre 47 non sono state aperte).** La
+   stima del runner è 15.119 MB, oltre il tetto di 14 GiB per processo della voce 16 del registro: con le regole precedenti
+   non parte mai e la verifica non può completarsi (BT aspetta 48 coppie). Fabbisogno controllato sui soli log operativi
+   (picchi `rss` di `progress.log`) e sulle impronte del campione: per le coppie grandi il picco reale è 0,94–1,03 volte la
+   stima (10.569 MB contro 10.270 per la più grande fatta), quindi atteso 15,1–15,6 GB; durata attesa 3–3,5 ore (8.011 s per
+   0,91 milioni di celle contro 1,36). **Deviazione dichiarata, solo di risorse:** un processo, budget 16 GiB, partenza solo
+   con almeno 18 GiB disponibili (circa 2,5 GiB di margine), stessa scadenza alle 9:00, stessa configurazione, ricevuta,
+   campione e input (il runner rifiuta la ripresa altrimenti). Lanciatore `lancia_coppia_isolata_sft.sh`, timer
+   `bl-sft-verify-isolata` alle 18:00 al posto di quello notturno, finché la verifica non è completa; poi BT da solo.
