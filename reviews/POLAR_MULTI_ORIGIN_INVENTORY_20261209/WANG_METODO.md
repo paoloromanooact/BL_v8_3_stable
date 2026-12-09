@@ -7,11 +7,15 @@ delle pagine (testo, equazioni, figure 1–5, tabella 1). Pagine citate fra pare
 
 - Equazione SFT standard (eq. 1) con rotazione differenziale di Snodgrass 1983, flusso meridiano u(θ), diffusività η e
   sorgente S; codice spettrale degli stessi autori.
-- **Flusso 1** (eq. 2): u = u₀ erf⁸(2,25 sin θ) erf(3 cos θ), u₀ = 13 m/s, picco a 29°, gradiente equatoriale circa
-  0,9 m s⁻¹ grado⁻¹. **È stato ottenuto ottimizzando il campo polare simulato contro le medie HMI fra 60° e 75°**, sul
-  periodo 2020–2025. **Flusso 2** (eq. 3): van Ballegooijen et al. 1998, u₀ = 15 m/s.
+- **Flusso 1** (eq. 2): u = u₀ erf⁸(2,25 sin θ) erf(3 cos θ), u₀ = 13 m/s; il testo dice picco a 29° e gradiente equatoriale
+  circa 0,9 m s⁻¹ grado⁻¹. **Incoerenza (lettore del 9/12, v1 e v2):** la formula stampata dà picco a 31° e gradiente 0,76;
+  testo e fig. 1 corrispondono a erf(3,5 cos θ). **È stato ottenuto ottimizzando il campo polare simulato contro le medie
+  HMI fra 60° e 75°**; il periodo di taratura non è dichiarato (2020–2025 è una nostra deduzione dalla fig. 2), e gli autori
+  ammettono che include l'hindcast 2023–2024. **Flusso 2** (eq. 3): van Ballegooijen et al. 1998, u₀ = 15 m/s.
 - Diffusività scelta per dare lo stesso dipolo assiale globale con i due flussi: **η = 450 km²/s con il flusso 1**, 300 km²/s
-  con il flusso 2. Il nostro riferimento è η = 466,8 km²/s (Yeates 2020), con flusso meridiano non regolato sul campo polare.
+  con il flusso 2. Il nostro riferimento è η = 466,8 km²/s e D_u = 0,025 km/s: sono i valori di Whitbread et al. 2018 (cicli
+  21–23), riportati in Yeates 2020 §3.1, che **non li adotta** (con il ciclo 24 danno un campo polare troppo forte) e usa
+  η = 350, D_u = 0,041, p = 2,33. Nessuno dei due è regolato sul campo polare HMI.
 - Sorgente S dal database ARISE, usata **solo nella validazione**; **nelle previsioni S = 0** (p. 3).
 
 ## 2. Validazione (§3.1, p. 3–4)
@@ -60,7 +64,9 @@ rafforzamento graduale, +1,96 ± 0,21 G (tabella 1). Confronto fra cicli con WSO
 4. **Parametri fissati e non regolati sul campo polare** (η 466,8 e griglia 2 × 2). **Trasporto di confronto: il flusso 1 di
    Wang** (eq. 2, η 450), implementabile dalle formule. È stato tarato sul campo polare 2020–2025, quindi sul ciclo 25 è in
    campione; **sul ciclo 24 è fuori dal suo periodo di taratura**: lì il confronto fra i nostri parametri fissi e il loro
-   flusso tarato è equo. Va dichiarato prima.
+   flusso tarato è equo. Va dichiarato prima, con la riserva che il periodo di taratura non è dichiarato dagli autori.
+   Per la formula: si implementa l'eq. 2 stampata (coefficiente 3) e il coefficiente 3,5 come sensibilità, oppure si chiede
+   agli autori.
 5. **Bersaglio:** media della fascia 60–75° (e 60–90° come sensibilità, come loro) sulla Mr non riempita del CR di arrivo.
    Poiché il campo polare osservato fluttua di circa 0,175 G attorno alla sua media nel tempo, si fissano prima due
    bersagli: il valore del singolo CR (principale) e la media mobile centrata su 9 CR (sensibilità, come la loro fig. 3);

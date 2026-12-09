@@ -4,7 +4,7 @@ Bozza di Claude, 9 dicembre 2026, preparata in anticipo rispetto al programma (p
 Da rivedere con Codex e da congelare con il via di Gianluca. Pilastro: dalla sorgente al campo polare (filone 3); risponde
 alla domanda generale del progetto (quanta parte del campo polare si spiega con la sorgente misurata, e con quale errore)
 per la parte predittiva. Basi: `reviews/POLAR_MULTI_ORIGIN_INVENTORY_20261209/INVENTARIO.md` (ingressi) e `WANG_METODO.md`
-(metodo di Wang, Jiang & Luo 2025, letto pagina per pagina).
+(metodo di Wang, Jiang & Luo 2026, ApJ; arXiv dicembre 2025, letto pagina per pagina).
 
 **Non cieca:** l'andamento del campo polare HMI 2010–2026 è pubblico e noto a grandi linee; sono noti B2 (CR 2290–2312, Nord
 −0,65 G al CR 2308) e la previsione di Wang et al. Nessuna previsione a più origini è stata calcolata.
@@ -32,10 +32,14 @@ per la parte predittiva. Basi: `reviews/POLAR_MULTI_ORIGIN_INVENTORY_20261209/IN
 
 ## 3. Modelli
 
-- **M_SFT (principale):** solutore globale assisimmetrico `SFT1D` con i parametri di riferimento (η 466,8 km²/s, D_u 0,025
-  km/s, p 2,33; Yeates 2020), τ = ∞, **nessuna sorgente dopo l'origine**. Nessun parametro regolato sul campo polare.
+- **M_SFT (principale):** solutore globale assisimmetrico `SFT1D` con i parametri di riferimento del progetto (η 466,8 km²/s,
+  D_u 0,025 km/s, p 2,33), τ = ∞, **nessuna sorgente dopo l'origine**. Nessun parametro regolato sul campo polare.
+  **Da decidere prima del congelamento (lettura del 9/12):** η 466,8 e D_u 0,025 sono di Whitbread et al. 2018 (cicli 21–23);
+  Yeates 2020 li riporta ma con il ciclo 24 dà un campo polare troppo forte e adotta η 350, D_u 0,041 (nella nostra griglia
+  2 × 2). Scegliere quale coppia è principale, sapendo che la scelta non può dipendere dai risultati della verifica.
   Sensibilità: la griglia 2 × 2 già fissata (η 350/466,8 × D_u 0,025/0,041); τ = 10 e 5 anni.
-- **M_W (confronto):** flusso 1 di Wang et al. (eq. 2: u = 13 m/s · erf⁸(2,25 sin θ) erf(3 cos θ)) con η = 450 km²/s, stesso
+- **M_W (confronto):** flusso 1 di Wang et al. (eq. 2: u = 13 m/s · erf⁸(2,25 sin θ) erf(3 cos θ); il testo e la fig. 1 corrispondono invece a erf(3,5 cos θ): stampata
+  come principale, 3,5 come sensibilità, oppure chiarimento dagli autori) con η = 450 km²/s, stesso
   solutore e stessa mappa iniziale. Richiede un profilo di flusso generico: si implementa in un modulo nuovo, senza toccare
   `sft_core.py` (che entra nell'impronta di B1).
 - **M_SRC (domanda 2):** M_SFT con le sorgenti osservate inserite al loro T_REC fra origine e bersaglio.
