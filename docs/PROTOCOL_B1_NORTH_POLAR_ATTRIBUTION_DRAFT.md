@@ -23,11 +23,18 @@ nella fascia 60–75° N. Lo stesso per ogni classe della §4. Il residuo osserv
   con sensibilità separata (§5). Si riportano: distribuzione del ritardo T_REC − E_h (Codex: mediana 95 h, massimo 221 h sulla
   prima riga oraria), numero di HARP emerse sul lato nascosto, e il confronto fra la coorte per meridiano (303) e la coorte per
   emersione nella stessa finestra di date (i 7 record di bordo già noti: 11287, 11315 dal CR 2284; 12995, 12961, 13012, 13015,
-  13001 dal CR 2296).
+  13001 dal CR 2296). **Attuazione (Codex e Claude, 9/12):** E_h per tutti i primari Nord di rango 0 dei CR 2284–2296; coorte per
+  emersione = quelli con E_h fra la fine del CR 2284 (T_STOP della Mr) e la fine del CR 2295 (T_STOP della tabella B2); le due
+  coorti si confrontano sugli stessi primari Nord di rango 0 e si riportano le HARP entranti e uscenti. ΔB_emersione = somma
+  dei c_h dei soli membri iniettati (patch bipolari bilanciabili) dalla corsa principale, con i suoi tempi d'iniezione e il suo
+  calendario, controllata con una corsa in avanti delle sole sorgenti della coorte sullo stesso calendario (10⁻¹⁰). Tutto
+  descrittivo, senza verdetto. Conteggio sui soli metadati (9/12, nessun contributo calcolato): 290 contro 286; entrano 5
+  (12961, 12995, 12997, 13001, 13003, tutte del CR 2296 e già sorgenti comuni), esce 1 (11301).
 - **Sorgenti comuni (correzione di Codex del 7/12, `reviews/B1_CODEX_20261207/COPERTURA_B1_PER_CLAUDE.md`):** entrano identiche
   nelle due corse **tutte le iniezioni ammissibili di entrambi gli emisferi con t₀ < T_REC ≤ t₁** (t₀ = fine del CR 2283,
   2024-05-06 11:50:08 TAI; t₁ = T_OBS del CR 2308 di B2, 2026-03-05 17:24:37 TAI), escluse le HARP di W. Censimento sui soli
-  metadati: 1.380 primari Nord/Sud, mappe locali per tutti; la bozza precedente ne elencava 986 e ometteva i 51 del CR 2284
+  metadati: **1.380 primari Nord/Sud in totale, di cui 303 di W e 1.077 sorgenti comuni** (di rango 0: 286 e 1.017), mappe
+  locali per tutti; la bozza precedente ne elencava 986 e ometteva i 51 del CR 2284
   (25 N, 26 S) e i 343 primari Sud dal CR 2296 a t₁. Stessa regola sulle ricomparse per W e per le comuni; stesso
   calendario e partizionamento numerico nelle due corse. Per la linearità, il contributo di W si misura comunque con la
   sola coorte W; le sorgenti comuni completano il campo totale simulato e il residuo contro HMI. Prima di t₀ nessuna
@@ -36,12 +43,15 @@ nella fascia 60–75° N. Lo stesso per ogni classe della §4. Il residuo osserv
 ## 3. Mappa iniziale (fondo)
 
 - **t₀ precede le emersioni da attribuire.** Regola: la mappa iniziale è la sinottica dell'ultimo CR il cui intervallo
-  termina prima del minimo di E_h su W. Si attende il CR 2284 (fine verso il 2 giugno 2024); se qualche HARP di W ha E_h dentro
-  il CR 2284, la regola porta al CR 2283, e il CR 2284 resta una sensibilità con quelle HARP segnalate.
+  termina prima del minimo di E_h su W. Sui metadati la prima emersione di W cade dentro il CR 2284 (27 maggio 2024), quindi la
+  regola sceglie il **CR 2283** (t₀ = 2024-05-06 11:50:08 TAI); il CR 2284 resta una sensibilità con quelle HARP segnalate.
 - **Solo osservazioni disponibili fino a t₀** (decisione del 3/12 sulle mappe retrospettive). Primaria: sinottica HMI Mr **non
-  riempita** del CR scelto, con i pixel polari non osservati riempiti usando soltanto dati ≤ t₀. Proposta di regola di
-  riempimento (da decidere con Codex): profilo zonale della più recente sinottica Mr ≤ t₀ in cui quelle latitudini sono
-  osservate (per il Nord, il periodo di B₀ favorevole di settembre 2023), applicato ai soli pixel mancanti. Sensibilità:
+  riempita** del CR scelto, con i pixel polari non osservati riempiti usando soltanto dati ≤ t₀. Regola (decisa il 4/12, §9.1;
+  fissata il 9/12): profilo zonale della **Mr non riempita del CR 2275** (B₀ favorevole di settembre 2023, Nord interamente
+  osservato), riga per riga, applicato ai soli pixel mancanti. Nel CR 2283 mancano 12 righe Nord, tutte sopra 79,75° N
+  (35.249 pixel), e il CR 2275 le copre tutte. La copertura dei CR 2276–2282 **non è stata controllata** (non scaricati): il
+  CR 2275 è una scelta fissata, non il risultato della regola «più recente». Il riempimento entra in B_mod e R, non in ΔB_W
+  (linearità). Sensibilità:
   (i) pixel osservati su supporto comune; (ii) sinottica JSOC `Mr_polfil` dello stesso CR, dichiarando che il suo riempimento
   usa anche dati successivi a t₀.
 - **Disponibilità:** in locale ci sono le `Mr_polfil` dei CR 2282–2285 (`/storage/shared/gianluca/MWO_project/sunpy/data/`) e
@@ -104,7 +114,10 @@ e (C) con le ricomparse candidate `family_rank > 0`.
   fissato al congelamento. Griglia N e passo dal preflight di convergenza come nell'emendamento A1 del pilota.
 - **Linearità.** SFT1D è lineare a parametri fissi: ΔB_W coincide con la corsa delle sole sorgenti W da campo nullo, e la somma
   delle classi coincide con la corsa di tutta W. Verifica numerica obbligatoria prima dei risultati, su un caso, con stessa
-  griglia, stessi passi e stessi istanti di iniezione: max|ΔB_W − B_W-sole| ≤ 10⁻¹⁰ · max|B_W-sole| (soglia da confermare).
+  griglia, stessi passi e stessi istanti di iniezione. **Soglia bloccante 10⁻¹⁰ (§9.3), con scale fissate:** profilo
+  max|(B_tutte − B_senza W) − B_W-sole| / max|B_W-sole|; fascia |media della fascia di B_W-sole − Σ_W c_h| / Σ|c_h|; totale
+  |media della fascia di B_tutte − (B_fondo + Σ c_h)| / (|B_fondo| + Σ|c_h|). Si riporta anche lo scarto in gauss nella fascia
+  60–75° N. Se uno dei tre controlli fallisce, l'esito principale è non valido (la corsa esce con codice 3 e conserva i prodotti).
   Conseguenza da dichiarare: il fondo e il suo riempimento polare non cambiano il contributo attribuito, entrano solo nel totale
   B_mod e quindi in R.
 - Il solutore locale 2D (`sft_local.py`) usa minmod e non è lineare: non entra in B1; se in futuro servisse, la proprietà va
@@ -124,6 +137,9 @@ B_obs, R, e la frazione ΔB_W / (B_mod(t₁) − B_fondo(t₁)) come descrittiva
 Bootstrap sulle regioni dentro ogni classe (seme nuovo da registrare in `docs/SEED_REGISTRY.md` al congelamento); dispersione
 fra i quattro trasporti e i τ; M contro B; istante di iniezione; mappa iniziale e riempimento (per B_mod e R). Nessun livello di
 significatività senza calibrazione: le quantità sono descrittive, gli intervalli includono lo zero quando lo includono.
+Verifica SFT (48/48) e BT (9/12: sui baricentri a 1–4,5 giorni il trasporto di riferimento prevede peggio della sola rotazione
+e della persistenza) entrano qui **solo come descrizione** dell'errore del trasporto locale; non cambiano alcuna regola, soglia
+o parametro di B1 (trasporto globale fissato: REFERENCE, griglia 2 × 2, τ).
 
 ## 9. Decisioni concordate con Codex (4 dicembre 2026)
 
@@ -167,7 +183,16 @@ Mr_polfil locali (CR 2285–2289); B_obs solo dove B2 l'ha misurato (CR 2290–2
 solo alla serie descrittiva e non entrano nel risultato principale al CR 2308 né nel contributo attribuito a W. Il lettore
 registra nel manifest anche `keys.json` (geometria). Selftest 27/27.
 
-Restano da fare prima del congelamento: scaricamento delle Mr non riempite (CR 2283, 2284 e CR 2275 candidato al
-riempimento Nord, `reviews/B1_CODEX_20261207/MANIFEST_ACQUISIZIONE_PROPOSTO.csv`, circa 62 MB) con impronte; regola sull'errore accettabile mappa → bipolo (§5, proposta del 7/12) da concordare con Codex; esito della
-verifica SFT e di BT come descrizione dell'errore di trasporto locale; codice e selftest; revisione Codex; via dell'utente.
+**Stato al 9/12 (revisione reciproca, `reviews/B1_AUTOREVISIONE_20261209/ESITO_CONCORDATO.md`):** fatti lo scaricamento
+delle Mr non riempite dei CR 2275, 2283 e 2284 (7/12, `reviews/B1_CODEX_20261207/MANIFEST_ACQUISITO_20261207.csv`, SHA-256
+ricontrollate il 9/12), il codice e il selftest (29/29 con la coorte per emersione), la verifica SFT e BT; la regola mappa →
+bipolo è chiusa (0,03 G descrittivi, mappa primaria). Restano: addendum del seme 36_975_000 (libero), via dell'utente,
+ricevuta con SHA-256.
 (Pilota mappa–bipolo: chiuso il 6–7/12, riconteggio A3 24/24.)
+
+## 11. Non cecità dichiarata (9 dicembre 2026)
+
+B_obs al CR 2308 nella fascia 60–75° N è già noto dalla tabella di B2 (stessa misura), quindi B1 **non è cieco rispetto a
+B_obs**. R va calcolato con B_mod, che non è mai stato calcolato sui dati osservati. ΔB_W, i contributi per classe e
+ΔB_emersione non sono mai stati calcolati sulle regioni osservate. Sui dati reali sono stati letti solo metadati
+(coorti, date, copertura in flusso) e la copertura in pixel delle sinottiche.

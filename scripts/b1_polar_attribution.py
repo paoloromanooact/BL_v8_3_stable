@@ -13,7 +13,9 @@ Steps (protocol section in brackets)
 1. Cohort [§2]: primary records (role primary/both). W = North (lat_mean_deg > 0) with CR = floor(key_CAR_ROT) in 2285-2295;
    main injection family_rank = 0; sensitivities (B) family_rank = 0 and first_seen_on_disk = 1 (W only), (C) all family
    ranks (W and common sources). Common sources: every primary of both hemispheres with t0 < T_REC <= t1, HARPs of W excluded.
-   E_h = first hourly SHARP metadata row with finite LON_FWT.
+   E_h = first hourly SHARP metadata row with finite LON_FWT. Cohort by emergence (descriptive, Codex 9/12): North primaries
+   of rank 0 of CR 2284-2296 with E_h in (end of CR 2284, end of CR 2295]; entering and leaving HARPs against W (rank 0) and
+   Delta B = sum of the c_h of its injected members from the main run (same injection times and calendar), checked forward.
 2. Initial map [§3]: the last candidate CR (2284, 2283) whose T_STOP precedes min E_h over W; t0 = its T_STOP. Unfilled HMI Mr;
    missing North pixels filled with the zonal mean of the same row of the fill map (CR 2275, fully observed in the North);
    missing South pixels (none in CR 2283) with the zonal mean of the observed pixels of the row, 0 if the row is empty
@@ -251,6 +253,35 @@ def emergence(meta, harps):
     return first.t.rename("E_h"), first.LON_FWT.rename("lon_at_E_h")
 
 
+def emergence_cohort(cat, meta, window, main, c_main, ev_ref, srcs, n):
+    """Cohort by emergence (§2, descriptive): North primaries of rank 0 with CR in CR_W +- 1 and E_h in window = (lo, hi];
+    compared with W (rank 0) on the same records. Delta B = sum of c_h of the injected members, from the main run (same
+    injection times and calendar); a forward run of those sources alone on that calendar checks it (LIN_TOL)."""
+    p = cat[cat.role.isin(["primary", "both"])].copy()
+    p["CR"] = np.floor(p.key_CAR_ROT.astype(float)).astype(int)
+    nc = p[(p.lat_mean_deg > 0) & p.CR.between(CR_W[0] - 1, CR_W[1] + 1) & (p.family_rank == 0)]
+    e_n, _ = emergence(meta, nc.HARPNUM)
+    lo, hi = window
+    em = sorted(int(h) for h in e_n.index[(e_n > lo) & (e_n <= hi)])
+    mer = sorted(int(h) for h in main.HARPNUM[main.set == "W"])
+    in_main = set(main.HARPNUM.astype(int))
+    inj = [h for h in em if h in c_main.index]
+    d_em = float(c_main.reindex(inj).sum())
+    m, dt, times, used = ev_ref["model"], ev_ref["dt"], ev_ref["times"], ev_ref["used"]
+    idx = {t: i for i, t in enumerate(times)}
+    t_of = dict(zip(main.HARPNUM.astype(int), main.t_rec))
+    src = {}
+    for h in inj:
+        k = idx[t_of[h]]
+        src[k] = src.get(k, 0.0) + srcs[h][f"{used[h]}_{n}"]
+    fw = float(band_weights(n) @ forward(m, times, np.zeros(n), src, dt)) if src else 0.0
+    dev = abs(fw - d_em) / max(c_main.reindex(inj).abs().sum(), 1e-300) if inj else 0.0
+    return dict(window=[float(lo), float(hi)], n_emergence=len(em), n_meridian_W=len(mer),
+                entering=[h for h in em if h not in mer], leaving=[h for h in mer if h not in em],
+                not_in_main=[h for h in em if h not in in_main], n_injected=len(inj), delta_B=d_em, forward_delta_B=fw,
+                forward_rel_dev=float(dev), forward_passes=bool(dev <= LIN_TOL), descriptive=True)
+
+
 def read_metadata(months=META_MONTHS):
     fr = [pd.read_csv(METADATA / f"sharp_meta_{mo}.csv", usecols=["HARPNUM", "T_REC", "LON_FWT"]) for mo in months
           if (METADATA / f"sharp_meta_{mo}.csv").exists()]
@@ -395,6 +426,7 @@ def linearity(srcs, rows, times_of, t0, t1, b0, n):
     band_dev = float(abs(w @ wonly - cw) / max(ev["c"].abs().sum(), 1e-300))
     mod_dev = float(abs(w @ full - (ev["bg"] + ev["c"].sum())) / max(abs(ev["bg"]) + ev["c"].abs().sum(), 1e-300))
     return dict(profile_rel_dev=prof_dev, adjoint_vs_forward_W=band_dev, adjoint_vs_forward_total=mod_dev,
+                band_abs_dev_W_G=float(abs(w @ wonly - cw)), band_abs_dev_total_G=float(abs(w @ full - (ev["bg"] + ev["c"].sum()))),
                 passes=bool(prof_dev <= LIN_TOL and band_dev <= LIN_TOL and mod_dev <= LIN_TOL))
 
 
@@ -496,6 +528,10 @@ def analyse(cat, meta, read, maps, b2, n=N_CELLS, seed=SEED_BOOT, n_boot=N_BOOT,
     sub = sum(float(Gs[0] @ srcs[h][f"{u}_{n}"]) for h, u in used.items() if u is not None)
     sens.append(dict(variant=f"subtraction_from_CR{CR_SUB}", delta_B_W=sub, B_background=np.nan, B_mod=np.nan, B_obs=b2["B_obs"],
                      R=np.nan, fraction=np.nan, n_W_injected=int(sum(u is not None for u in used.values())), n_common_injected=0))
+    # cohort by emergence (§2, descriptive; Codex 9/12)
+    emc = emergence_cohort(cat, meta, maps["w_window"], main, c_main, ev[REF], srcs, n)
+    sens.append(dict(variant="cohort_by_emergence_descriptive", delta_B_W=emc["delta_B"], B_background=np.nan, B_mod=np.nan,
+                     B_obs=b2["B_obs"], R=np.nan, fraction=np.nan, n_W_injected=emc["n_injected"], n_common_injected=0))
     # convergence (declared criterion)
     conv = []
     fine = {"N2": evaluate(srcs, main, t_rec, t0, t1, prof_main, REF, 2 * n), "dt_half": evaluate(srcs, main, t_rec, t0, t1, prof_main, REF, n, half=True)}
@@ -562,7 +598,8 @@ def analyse(cat, meta, read, maps, b2, n=N_CELLS, seed=SEED_BOOT, n_boot=N_BOOT,
                 n_bipole_substitutes_W=int(len(subst)), bipole_substitutes_W_sum=float(subst.c_main.sum()),
                 hidden_side_W=int((W.lon_at_E_h <= -60).sum()), delay_h_median=float(np.nanmedian((W.t_rec - W.E_h) / 3600)),
                 delay_h_max=float(np.nanmax((W.t_rec - W.E_h) / 3600)), W_with_E_h_inside_later_candidate=
-                {str(cr): [int(h) for h in WA.HARPNUM[(WA.E_h > t0) & (WA.E_h <= maps["stops"][cr])]] for cr in other})
+                {str(cr): [int(h) for h in WA.HARPNUM[(WA.E_h > t0) & (WA.E_h <= maps["stops"][cr])]] for cr in other},
+                cohort_by_emergence=emc)
     return dict(sens=pd.DataFrame(sens), conv=pd.DataFrame(conv), series=pd.DataFrame(series), classes=pd.DataFrame(cls_rows), mvb=pd.DataFrame(mvb),
                 cover=pd.DataFrame(cover), regions=reg.drop(columns=[c for c in reg.columns if c in ("sintilt",)]), W=W, info=info)
 
@@ -644,6 +681,9 @@ def run(out):
     sub = b2t[b2t.CR == CR_SUB]
     if sub.empty:
         sys.exit(f"refused: CR {CR_SUB} missing from the B2 table (T_STOP needed)")
+    w_end = b2t[b2t.CR == CR_W[1]]
+    if w_end.empty:
+        sys.exit(f"refused: CR {CR_W[1]} missing from the B2 table (T_STOP needed for the cohort by emergence)")
     arrays, stops = {}, {}
     for cr in CANDIDATE_CR + (FILL_CR,):
         arrays[(cr, "Mr")], h = read_synoptic(syn_path(cr))
@@ -655,7 +695,8 @@ def run(out):
         if cr not in series_times:                                    # 2285-2289: not in the B2 table; T_OBS from Mr_polfil
             _, hh = read_synoptic(syn_path(cr, "polfil"))
             series_times[cr] = tai(hh["T_OBS"]) if "T_OBS" in hh else None
-    maps = dict(stops=stops, arrays=arrays, cr_sub_stop=tai(sub.T_STOP.iloc[0]), series_times={k: v for k, v in series_times.items() if v})
+    maps = dict(stops=stops, arrays=arrays, cr_sub_stop=tai(sub.T_STOP.iloc[0]), series_times={k: v for k, v in series_times.items() if v},
+                w_window=(stops[2284], tai(w_end.T_STOP.iloc[0])))
     reader = sharp_reader()
     res = analyse(cat, read_metadata(), reader, maps, dict(t1=tai(r.T_OBS), B_obs=float(r.B_N_60_75_G),
                                                            series_obs={int(c): float(b) for c, b in zip(b2t.CR, b2t.B_N_60_75_G)}))
@@ -710,6 +751,15 @@ def synthetic_world(rng, n_w=24, n_c=36):
     rows.append(dict(rows[-1], HARPNUM=1900, T_REC=tr_a, role="primary", lat_mean_deg=-12.0, key_CAR_ROT=2309.5, family_rank=0,
                      valid_bl=1, LAT_FWT=-12.0))
     meta += [dict(HARPNUM=1900, T_REC=tr_a, LON_FWT=-30.0)]
+    # cohort by emergence: 1950 North, CR 2296, emerges before the end of CR 2295 (entering); 1951 W, emerges inside CR 2284
+    # after the first W emergence (leaving; the initial-map rule is unchanged)
+    w_hi = stops[2284] + 11 * cr_len
+    for h, t, cr, e in ((1950, w_hi + 2 * C.DAY, 2296, w_hi - 3 * C.DAY), (1951, stops[2284] + 3 * C.DAY, 2285, stops[2284] - 2 * C.DAY)):
+        tr_h = datetime.fromtimestamp(round(t / 3600) * 3600, timezone.utc).strftime("%Y.%m.%d_%H:%M:%S_TAI")
+        et_h = datetime.fromtimestamp(round(e / 3600) * 3600, timezone.utc).strftime("%Y.%m.%d_%H:%M:%S_TAI")
+        rows.append(dict(rows[-1], HARPNUM=h, T_REC=tr_h, role="primary", lat_mean_deg=14.0, key_CAR_ROT=cr + 0.5, family_rank=0,
+                         first_seen_on_disk=1, valid_bl=1, cycle_state="DATE", LAT_FWT=14.0))
+        meta += [dict(HARPNUM=h, T_REC=et_h, LON_FWT=-40.0), dict(HARPNUM=h, T_REC=tr_h, LON_FWT=0.0)]
     rows.append(dict(rows[0], HARPNUM=9999, role="control"))
     cat = pd.DataFrame(rows)
 
@@ -740,7 +790,7 @@ def synthetic_world(rng, n_w=24, n_c=36):
         if cr != 2275:
             a[sc > 0.985, : nl // 2] = np.nan                     # unobserved North pole pixels
         arrays[(cr, "Mr")] = a
-    maps = dict(stops=stops, arrays=arrays, cr_sub_stop=t_sub,
+    maps = dict(stops=stops, arrays=arrays, cr_sub_stop=t_sub, w_window=(stops[2284], w_hi),
                 series_times={2285: stops[2283] + 5 * C.DAY, 2295: stops[2283] + 300 * C.DAY, 2308: t1, 2310: t1 + 40 * C.DAY})
     return cat, pd.DataFrame(meta), read, maps, dict(t1=t1, B_obs=-0.6, series_obs={2295: -0.4, 2308: -0.6})
 
@@ -832,6 +882,13 @@ def selftest():
     ok("empty rows and flux cuts recorded", "rows_empty_south_set_to_zero" in info["initial_maps"][f"main_CR2283_fill_CR{FILL_CR}"]
        and len(info["flux_class_cuts_usflux"]) == 2)
     ok("subtraction sensitivity computed", np.isfinite(s.loc[f"subtraction_from_CR{CR_SUB}", "delta_B_W"]))
+    emc = info["cohort_by_emergence"]
+    ok("cohort by emergence: 1950 enters (E_h before the end of CR 2295), 1951 leaves (E_h inside CR 2284)",
+       1950 in emc["entering"] and 1951 in emc["leaving"] and not emc["not_in_main"], (emc["entering"], emc["leaving"]))
+    cm = reg.c_main
+    ok("cohort by emergence: Delta B = Delta B_W - leaving + entering (main run), forward check passes",
+       abs(emc["delta_B"] - (s.loc["main", "delta_B_W"] - cm.reindex(emc["leaving"]).sum() + cm.reindex(emc["entering"]).sum()))
+       < 1e-12 * (1 + abs(emc["delta_B"])) and emc["forward_passes"], emc["forward_rel_dev"])
     ok("gate refuses without a receipt", gate_issues(receipt=ROOT / "none.json", check_git=False) == ["protocol not frozen (text or receipt missing)"])
     print(res["sens"][["variant", "delta_B_W", "B_background", "B_mod", "R"]].round(5).to_string(index=False))
     print(f"selftest: {sum(out)}/{len(out)}")
