@@ -420,6 +420,19 @@ def analyse(cat, meta, read, maps, b2, n=N_CELLS, seed=SEED_BOOT, n_boot=N_BOOT,
     rows_all = rows_all.merge(st, on="HARPNUM", how="left")
     main = rows_all[rows_all.family_rank == 0]
     t_rec = dict(zip(rows_all.HARPNUM.astype(int), rows_all.t_rec))
+    # series beyond t1 (§7, descriptive only; Codex 9/12): the common sources with t1 < T_REC <= last series T_OBS are read and
+    # injected ONLY in the series points after t1; the main result at t1 and the attributed W contribution do not use them
+    t_end = max([t1] + list(maps.get("series_times", {}).values()))
+    ext = cohort(cat, t1, t_end)
+    ext = ext[(ext.set == "common") & ~ext.HARPNUM.isin(rows_all.HARPNUM)].copy()
+    for r in ext.itertuples():
+        srcs[int(r.HARPNUM)] = source_profiles(r, read, grids)
+    if len(ext):
+        st_ext = pd.DataFrame([{k: v for k, v in srcs[int(h)].items() if not (k.startswith("M_") and k != "M_status")
+                                and not (k.startswith("B_") and k != "B_status")} for h in ext.HARPNUM])
+        ext = ext.merge(st_ext, on="HARPNUM", how="left")
+    series_rows = pd.concat([main, ext[ext.family_rank == 0]], ignore_index=True) if len(ext) else main
+    t_series = {**t_rec, **dict(zip(ext.HARPNUM.astype(int), ext.t_rec))}
     fill = maps["arrays"][(FILL_CR, "Mr")]
     prof_main, fill_info = zonal_profile(maps["arrays"][(cr0, "Mr")], "fill", fill)
     initial_info = {f"main_CR{cr0}_fill_CR{FILL_CR}": fill_info}
@@ -467,8 +480,8 @@ def analyse(cat, meta, read, maps, b2, n=N_CELLS, seed=SEED_BOOT, n_boot=N_BOOT,
     # descriptive series (§7): reference transport, main representation, sources injected up to each T_OBS
     series = []
     for cr, tk in sorted(maps.get("series_times", {}).items()):
-        rk = main[main.t_rec <= tk]
-        e = evaluate(srcs, rk, t_rec, t0, tk, prof_main, REF, n)
+        rk = series_rows[series_rows.t_rec <= tk]
+        e = evaluate(srcs, rk, t_series, t0, tk, prof_main, REF, n)
         isw_k = rk.set.set_axis(rk.HARPNUM.astype(int)).reindex(e["c"].index) == "W"
         bo = b2.get("series_obs", {}).get(cr, np.nan)
         mod = e["bg"] + float(e["c"].sum())
@@ -542,7 +555,8 @@ def analyse(cat, meta, read, maps, b2, n=N_CELLS, seed=SEED_BOOT, n_boot=N_BOOT,
             cover.append(dict(set=s_, subset=lab, n=int(len(y)), usflux=float(y.USFLUX.astype(float).sum()),
                               usflux_share=float(y.USFLUX.astype(float).sum() / x.USFLUX.astype(float).sum())))
     WA = rows_all[rows_all.set == "W"]                                  # all family ranks (the rule of §3 uses all of W)
-    info = dict(t0=t0, t1=t1, initial_CR=int(cr0), min_E_h_W=min_e, initial_maps=initial_info, n_cells=n, reference=REF, linearity=lin,
+    info = dict(t0=t0, t1=t1, initial_CR=int(cr0), series_extension_sources=int(len(ext)),
+                series_extension_sources_rank0=int((ext.family_rank == 0).sum()) if len(ext) else 0, min_E_h_W=min_e, initial_maps=initial_info, n_cells=n, reference=REF, linearity=lin,
                 main_valid=main_valid, main_valid_rule="linearity passes AND delta_B_W converges at N 2N and with the halved step",
                 flux_class_cuts_usflux=[float(x) for x in flux_cuts], mvb_tolerance_G_descriptive=MVB_TOL_G,
                 n_bipole_substitutes_W=int(len(subst)), bipole_substitutes_W_sum=float(subst.c_main.sum()),
@@ -690,6 +704,12 @@ def synthetic_world(rng, n_w=24, n_c=36):
         et = datetime.fromtimestamp(round(e / 3600) * 3600, timezone.utc).strftime("%Y.%m.%d_%H:%M:%S_TAI")
         meta += [dict(HARPNUM=h, T_REC=et, LON_FWT=np.nan), dict(HARPNUM=h, T_REC=et, LON_FWT=float(rng.uniform(-80, -20))),
                  dict(HARPNUM=h, T_REC=trec, LON_FWT=0.0)]
+    # one common source after t1 (only for the series beyond t1)
+    t_after = t1 + 20 * C.DAY
+    tr_a = datetime.fromtimestamp(round(t_after / 3600) * 3600, timezone.utc).strftime("%Y.%m.%d_%H:%M:%S_TAI")
+    rows.append(dict(rows[-1], HARPNUM=1900, T_REC=tr_a, role="primary", lat_mean_deg=-12.0, key_CAR_ROT=2309.5, family_rank=0,
+                     valid_bl=1, LAT_FWT=-12.0))
+    meta += [dict(HARPNUM=1900, T_REC=tr_a, LON_FWT=-30.0)]
     rows.append(dict(rows[0], HARPNUM=9999, role="control"))
     cat = pd.DataFrame(rows)
 
@@ -721,7 +741,7 @@ def synthetic_world(rng, n_w=24, n_c=36):
             a[sc > 0.985, : nl // 2] = np.nan                     # unobserved North pole pixels
         arrays[(cr, "Mr")] = a
     maps = dict(stops=stops, arrays=arrays, cr_sub_stop=t_sub,
-                series_times={2285: stops[2283] + 5 * C.DAY, 2295: stops[2283] + 300 * C.DAY, 2308: t1})
+                series_times={2285: stops[2283] + 5 * C.DAY, 2295: stops[2283] + 300 * C.DAY, 2308: t1, 2310: t1 + 40 * C.DAY})
     return cat, pd.DataFrame(meta), read, maps, dict(t1=t1, B_obs=-0.6, series_obs={2295: -0.4, 2308: -0.6})
 
 
@@ -804,6 +824,9 @@ def selftest():
     ser = res["series"].set_index("CR")
     ok("series: last point at t1 equals the main result", abs(ser.loc[2308, "delta_B_W"] - s.loc["main", "delta_B_W"]) < 1e-12
        and abs(ser.loc[2308, "B_mod"] - s.loc["main", "B_mod"]) < 1e-12, len(ser))
+    ok("series beyond t1: the later common source enters only there (main unchanged, series at t1 = main)",
+       info["series_extension_sources"] == 1 and ser.loc[2310, "n_common_injected"] == ser.loc[2308, "n_common_injected"] + 1
+       and ser.loc[2310, "delta_B_W"] != ser.loc[2308, "delta_B_W"] and 1900 not in res["regions"].index)
     ok("series: no W contribution before the first W injection; B_obs missing where not measured",
        ser.loc[2285, "n_W_injected"] == 0 and ser.loc[2285, "delta_B_W"] == 0.0 and np.isnan(ser.loc[2285, "B_obs"]))
     ok("empty rows and flux cuts recorded", "rows_empty_south_set_to_zero" in info["initial_maps"][f"main_CR2283_fill_CR{FILL_CR}"]

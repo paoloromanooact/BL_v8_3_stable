@@ -162,7 +162,10 @@ entro la coorte; (h) sensibilità con le patch reiniettate alla fine del CR 2296
 contributo). **Allineamenti:** il controllo di linearità è obbligatorio (esito principale non valido se fallisce; la corsa
 esce con codice 3 e conserva i prodotti); la serie descrittiva CR 2285–2312 si produce (`SERIES_CR2285_2312.csv`): modello
 a ogni T_OBS con le sorgenti iniettate fino a quell'istante; T_OBS dalla tabella B2 (CR 2290–2312) e dalle intestazioni delle
-Mr_polfil locali (CR 2285–2289); B_obs solo dove B2 l'ha misurato (CR 2290–2312). Selftest 26/26.
+Mr_polfil locali (CR 2285–2289); B_obs solo dove B2 l'ha misurato (CR 2290–2312). **Serie oltre il CR 2308 (Codex, 9/12):** per i punti dal CR 2309 al
+2312 entrano anche le sorgenti comuni con t₁ < T_REC ≤ T_OBS del punto (172 regioni, file SHARP già sul disco); servono
+solo alla serie descrittiva e non entrano nel risultato principale al CR 2308 né nel contributo attribuito a W. Il lettore
+registra nel manifest anche `keys.json` (geometria). Selftest 27/27.
 
 Restano da fare prima del congelamento: scaricamento delle Mr non riempite (CR 2283, 2284 e CR 2275 candidato al
 riempimento Nord, `reviews/B1_CODEX_20261207/MANIFEST_ACQUISIZIONE_PROPOSTO.csv`, circa 62 MB) con impronte; regola sull'errore accettabile mappa → bipolo (§5, proposta del 7/12) da concordare con Codex; esito della
