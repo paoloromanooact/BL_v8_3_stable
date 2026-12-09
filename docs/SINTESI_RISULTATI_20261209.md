@@ -46,14 +46,16 @@ massimo osservato di USFLUX (regola di selezione: nessuna coppia dopo il massimo
   persistenza, ΔS −66,8 [−109,1; −27,2], e contro la sola rotazione, −69,5 [−107,8; −36,3]; persistenza e rotazione non si
   distinguono. Il dipolo locale dà lo stesso ordinamento. È un verdetto predittivo con campione e orizzonte definiti.
 - **Riepilogo SFT descrittivo** (non un verdetto): il trasporto migliora quasi sempre l'errore L² della mappa intera e quasi
-  mai i flussi per polarità. **Cautela su L²:** l'errore quadratico premia le previsioni più lisce (una mappa diffusa paga
-  meno di una nitida ma spostata), quindi il miglioramento in L² può venire in parte dalla diffusione e non da capacità
-  predittiva; il contrasto con baricentri e flussi lo rende plausibile.
+  mai i flussi per polarità. **Cautela su L²:** lo smoothing può ridurre l'errore L² quando una struttura prevista è
+  disallineata rispetto a quella osservata, quindi il miglioramento in L² può venire in parte dalla diffusione e non da
+  capacità predittiva; il contrasto con baricentri e flussi lo rende plausibile.
 - **Flussi per polarità:** le misure sono integrali senza soglia sull'area C. Il flusso osservato cresce in tutte le coppie
   (mediana +106 %, in buona parte per la selezione), mentre il trasporto toglie in mediana il 44 % del positivo e il 42 % del
-  negativo, con il netto conservato entro l'1 %. **Prova di griglia** (un bipolo sintetico): la perdita del trasporto di
-  riferimento è la stessa a 0,06°, 0,03° e 0,02° (79,7 % in 1,5 giorni), quindi viene dalla diffusione esplicita del modello e
-  non dalla discretizzazione; senza diffusione la griglia di produzione toglie il 4,1 %. Attribuire una quota del 44 %
+  negativo, con il netto conservato entro l'1 %. **Prova di griglia** (un bipolo sintetico): la perdita del trasporto completo
+  su C è quasi invariata sulle tre griglie provate (79,7 % e 76,2 % in 1,5 giorni; da 0,06° a 0,02° cambia di 0,03 punti),
+  quindi è dominata dalla diffusione esplicita del modello e non dalla discretizzazione; sull'intero riquadro il trasporto
+  toglie circa il 75,7 % a entrambe le polarità conservando il netto, e il ritaglio su C contribuisce alla differenza fra
+  le due polarità. Senza diffusione la griglia di produzione toglie il 4,1 % (0,16 % a 0,02°, 0,03 % la rotazione esatta). Attribuire una quota del 44 %
   richiederebbe la convergenza su mappe reali.
 
 **Che cosa aggiungiamo.** Gottschling et al. 2022 hanno verificato lo SFT locale sui primi giorni delle regioni e trovano

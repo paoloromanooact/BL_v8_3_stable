@@ -37,6 +37,6 @@ finestre che terminano al massimo di flusso; la fase dopo il picco (quella di Go
 richiederebbe un campione nuovo con un protocollo congelato prima.
 
 **Esito della prova di griglia (9/12, `reviews/SFT_GRID_TEST_20261209/LETTURA.md`):** su un bipolo sintetico la perdita del
-trasporto di riferimento è la stessa a 0,06°, 0,03° e 0,02° (79,7 % in 1,5 giorni): viene dalla diffusione esplicita del
-modello, non dalla griglia. Senza diffusione la griglia di produzione toglie il 4,1 % (0,2 % a 0,02°). Un solo caso
+trasporto di riferimento è quasi invariata a 0,06°, 0,03° e 0,02° (79,7 % in 1,5 giorni): è dominata dalla diffusione
+esplicita del modello, non dalla griglia. Senza diffusione la griglia di produzione toglie il 4,1 % (0,2 % a 0,02°). Un solo caso
 sintetico: non attribuisce la quota osservata sulle 48 coppie.
