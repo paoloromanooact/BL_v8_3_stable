@@ -1,0 +1,24 @@
+# Flussi per polarità nella verifica SFT: controllo descrittivo a posteriori (Claude, 9 dicembre 2026)
+
+Controllo fatto **dopo** aver visto il riepilogo SFT e BT, dichiarato come tale; nessun verdetto, nessuna regola cambiata.
+Dati: `reviews/SFT_VERIFY_RUN_20261207/MAIN.csv` (48 coppie, gap mediano 3,1 giorni); numeri in `OUTPUT.txt`.
+
+**Correzione di una frase precedente.** Nel riepilogo di oggi avevo scritto che la diffusione porta flusso «sotto la soglia
+della patch». Le osservabili principali sono invece **integrali senza soglia** sull'area C (registro SFT §3; il taglio a
+100 G è solo una variante, `obs100_*`). Quella spiegazione non vale per il risultato principale ed è ritirata.
+
+**Cosa si vede (tipo raw; balanced uguale):**
+- Il flusso osservato su C **cresce in tutte le 48 coppie** fra t₀ e t₁ (mediana +106 %, q10–q90 da +21 % a +471 %):
+  persistenza e trasporto lo sottostimano sempre (emersione non modellata).
+- Il trasporto di riferimento **toglie in mediana il 44 % del flusso positivo e il 42 % di quello negativo** su C
+  (q10 −97 %, q90 −28 %); il flusso netto cambia di meno dell'1 % del flusso non firmato. La sola rotazione toglie il 5 %.
+- La perdita **non cresce con il gap** (Spearman −0,04 fra 1,5 e 4,5 giorni) e dipende poco da η (rapporto mediano delle
+  perdite η 350 / η 466,8 = 0,92, contro 0,75 se fosse proporzionale a η).
+
+**Lettura prudente:** le due polarità perdono quantità simili e il netto resta quasi invariato, quindi il segno è quello di una
+**cancellazione fra polarità opposte** dentro C, più che di un'uscita di flusso da C. La perdita è già quasi completa a 1,5
+giorni e poco sensibile a η: compatibile con la cancellazione rapida della struttura mista a piccola scala (fisica o
+numerica alla scala della griglia), non con una diffusione che cresce nel tempo. Il meccanismo non è verificato. Poiché il
+flusso vero cresce, ogni perdita peggiora l'errore: per questo il trasporto non migliora quasi mai i flussi per polarità
+rispetto alla persistenza. Non dice nulla sul flusso che arriva ai poli: lì conta il flusso netto a grande scala, che qui
+si conserva entro l'1 %.
