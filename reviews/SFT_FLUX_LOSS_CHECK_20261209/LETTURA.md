@@ -12,8 +12,9 @@ della patch». Le osservabili principali sono invece **integrali senza soglia** 
   persistenza e trasporto lo sottostimano sempre (emersione non modellata).
 - Il trasporto di riferimento **toglie in mediana il 44 % del flusso positivo e il 42 % di quello negativo** su C
   (q10 −97 %, q90 −28 %); il flusso netto cambia di meno dell'1 % del flusso non firmato. La sola rotazione toglie il 5 %.
-- La perdita **non cresce con il gap** (Spearman −0,04 fra 1,5 e 4,5 giorni) e dipende poco da η (rapporto mediano delle
-  perdite η 350 / η 466,8 = 0,92, contro 0,75 se fosse proporzionale a η).
+- La perdita **non cresce con il gap** (Spearman −0,04 fra 1,5 e 4,5 giorni) e cambia poco con η (rapporto mediano delle
+  perdite η 350 / η 466,8 = 0,92). Correzione di Codex: il rapporto 350/466,8 = 0,75 non è un riferimento quantitativo per
+  l'integrale di polarità a tempo finito; il dato motiva una prova, non misura il contributo numerico.
 
 **Lettura prudente:** le due polarità perdono quantità simili e il netto resta quasi invariato, quindi il segno è quello di una
 **cancellazione fra polarità opposte** dentro C, più che di un'uscita di flusso da C. La perdita è già quasi completa a 1,5
@@ -22,3 +23,8 @@ numerica alla scala della griglia), non con una diffusione che cresce nel tempo.
 flusso vero cresce, ogni perdita peggiora l'errore: per questo il trasporto non migliora quasi mai i flussi per polarità
 rispetto alla persistenza. Non dice nulla sul flusso che arriva ai poli: lì conta il flusso netto a grande scala, che qui
 si conserva entro l'1 %.
+
+**Seguito concordato con Codex (9/12):** dopo B4, prova sintetica di convergenza come diagnostica separata
+(`reviews/NOTE_CODEX/SFT_FLUSSI_RISPOSTA_CODEX.txt`): con η = 0 la sola rotazione contro una traslazione esatta; con η > 0 la
+griglia di produzione contro griglie più fini a η e tempo fissati. Dirà quanto fidarsi della perdita simulata alla
+risoluzione di produzione; attribuire una quota del 44 %/42 % richiederebbe poi la convergenza su mappe reali.
