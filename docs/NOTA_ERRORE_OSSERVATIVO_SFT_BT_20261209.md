@@ -72,6 +72,6 @@ margine è minore, perché la dispersione C ha code pesanti (con i soli pixel P1
 ## 6. Che cosa scrivere oggi
 
 L'errore osservativo della singola misura non è stimato. La ripetibilità a 1–2 ore, presa lontano dal meridiano, è molto
-più piccola degli errori a 1–4,5 giorni per flussi e separazione e più vicina per il tilt. L'errore a t₁ è comune a tutti i
+più piccola degli errori a 1–4,5 giorni per flussi e separazione e più vicina per il tilt. La misura a t₁ è comune a tutti i
 candidati di BT, ma il suo effetto sul confronto resta da quantificare; quello a t₀ può favorire il trasporto nelle
 grandezze sensibili alla piccola scala come L². I rapporti fra le scale sono ordini di grandezza (statistiche diverse).
