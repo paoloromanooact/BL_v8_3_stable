@@ -50,3 +50,17 @@ disegno (§1), e nessuna attribuzione fisica oltre ciò che le simulazioni copro
 
 Diagnostica di identificabilità (§3, minuti); codice (estensione del 3f, stessi controlli); calibrazione; revisione; via di
 Gianluca; un solo fit.
+
+## 7. Diagnostica di identificabilità (9 dicembre 2026, nessun tilt; `reviews/TILT_3G_IDENT_20261209/`)
+
+Dopo effetti di regione, LON, LON² e pendenza col flusso (τ dalla prima epoca della regione nel campione, come
+approssimazione di E_h, dichiarata):
+- **tempo lineare:** fattore di inflazione 100,5 a ±50° (94,6 a ±40°), correlazione entro regione con LON 0,995: **non
+  identificabile**, come previsto dal §1;
+- **cambio di velocità al massimo (cerniera):** fattore 4,4 a ±50° (4,2 a ±40°), resta il 23 % della sua variabilità;
+  635 regioni con epoche su entrambi i lati del massimo: **separabile**, si calibra;
+- **curvatura τ²:** fattore 12,0 a ±50° (9,95 a ±40°), oltre la soglia di 10 nel campione principale: **dichiarata non
+  separabile** per la regola del §3; non si calibra (a ±40° solo come nota descrittiva, al limite).
+
+Conseguenza: il 3g si riduce al **cambio di velocità al massimo di flusso** (Mh). Prossimo passo: codice (estensione del 3f)
+e calibrazione con i nulli del §4, compreso l'andamento lineare nel tempo puro.
