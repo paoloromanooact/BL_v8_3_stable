@@ -1,7 +1,7 @@
 # 3f — Il tilt cambia con la fase di evoluzione o con la posizione sul disco? (HMI, bozza)
 
 Stato: **bozza**, 9 dicembre 2026, Claude da solo (Codex con pochi token). Seguito del 3e (emendamento E1) e del 3a/3a-a.
-Nessun tilt letto per questa bozza. Da rivedere, calibrare e congelare con il via di Gianluca. Pilastro: quenching / tilt
+Nessun tilt osservato usato per questa bozza (vedi §7 per la precisazione sul caricamento). Da rivedere, calibrare e congelare con il via di Gianluca. Pilastro: quenching / tilt
 (il «quando» del tilt, `README.md` §3.6).
 
 **Non cieca (dichiarato):** sono noti il 3e (−5,32° [−11,91; +1,27], copertura 93,8 %; pesi di flusso +3,09°; 12 h −4,85°;
@@ -25,7 +25,8 @@ regione e si separa un **salto di livello alla fase** (dopo il massimo) da un an
   con il massimo a est del meridiano, distribuzione della longitudine al massimo; fattore di inflazione della varianza del
   termine di fase.
 
-## 3. Modelli (effetti fissi per regione; covarianza AR(1) per giorno entro regione come nel giornaliero)
+## 3. Modelli (effetti fissi per regione, minimi quadrati; la dipendenza AR(1) per giorno entro regione, le famiglie e gli
+   artefatti stanno nel generatore sintetico, e la distribuzione delle statistiche è calibrata su di esso, non assunta)
 
 - **M0:** tilt = effetto di regione + β_w · s(ℓ − ℓ̄_h) + LON + LON².
 - **M1:** M0 + **δ · A** (salto di livello dopo il massimo; **δ è già in gradi di tilt**, non scalato con la latitudine;
@@ -71,6 +72,15 @@ calibrazione (stima: pochi minuti con 4 processi, come il 3a), soglia, revisione
   peggiore: scenario C4 del 3a, artefatti combinati con distorsione fuori modello); con T* tutti i nulli stanno entro il 5 %
   (N0 0,4 %, C4 5,0 %); gli artefatti spostano δ al più di +0,41° (C4) e −0,33° (C5); DS di δ 0,73–0,80°. **Potenza: 94 % a
   −3°, 100 % a −5° e −8°** (anche con C1). **Separabile** secondo la regola del §4.
-- Lettura proposta da fissare (§5): «salto di fase rilevato» se T10 > 8,24, con δ e intervallo ±1,96 · DS calibrata
-  (0,73°, o quella dello scenario peggiore 0,80° come sensibilità); altrimenti «non rilevato», e con questa potenza un salto
-  di 3° o più sarebbe stato visto nel 94 % dei casi. M2 (cambio della pendenza col flusso) solo descrittivo.
+- **Precisazione sul tilt (Codex, 9/12):** il codice carica il campione del 3a con la colonna dei tilt archiviati (come il
+  3a) e la **elimina** prima di ogni calcolo: selftest, identificabilità e calibrazione usano solo risposte sintetiche; il
+  tilt osservato non entra in nessun numero di questa bozza.
+- **Intervallo calibrato (correzione di Codex, 9/12):** l'intervallo ±1,96 · DS copriva solo l'88,8 % nello scenario C4
+  (90,8 % con la DS più larga), perché gli artefatti spostano δ con un segno. Nuovo intervallo dagli errori simulati con il
+  loro segno, caso peggiore su tutti i 22 scenari (repliche 0–499): **[δ̂ − 2,02°; δ̂ + 1,79°]** (larghezza 3,82°; estremi da
+  C4 e C5). **Verificato su repliche distinte (500–999): copertura minima 96,4 % (C5)**, tutti gli scenari tra 96,4 % e
+  99,0 % (`results/TILT_3F_INTERVAL/`). Sulle stesse repliche distinte la soglia T* = 8,24 dà falsi positivi al più del
+  3,4 % (C4) e potenza 94 % a −3°, 100 % a −5° e −8°.
+- Lettura proposta da fissare (§5): «salto di fase rilevato» se T10 > 8,24, con δ̂ e l'intervallo calibrato sopra;
+  altrimenti «non rilevato», e con questa potenza un salto di 3° o più sarebbe stato visto nel 94 % dei casi. M2 (cambio
+  della pendenza col flusso) solo descrittivo.

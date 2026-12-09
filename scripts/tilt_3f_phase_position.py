@@ -37,6 +37,8 @@ import tilt_flux_lon_synth as F  # noqa: E402  (3a-a distortions and amplitudes,
 SEED = 37_090_000                  # zone 37_090_000-37_090_999 (to be registered before the calibration run)
 N_REP = 500
 OUT_CAL = ROOT / "results/TILT_3F_CALIBRATION"
+OUT_INT = ROOT / "results/TILT_3F_INTERVAL"
+VERIFY_OFFSET = 500                # interval check on replicas 500-999 (distinct from the 0-499 that set it), same seed zone
 NULLS = {"N0": {}, **{k: A.SCENARIOS[k] for k in A.ANCHORED}, **{k: ("FL", F.SCENARIOS[k]) for k in F.NULL_ANCHORED}}
 ALTS = {"D3": dict(delta=-3.0), "D5": dict(delta=-5.0), "D8": dict(delta=-8.0), "D5_C1": dict(delta=-5.0, **A.SCENARIOS["C1"])}
 
@@ -100,6 +102,40 @@ def _job(r):
         res = fit(synth(_G["W"], spec, np.random.default_rng(SEED + r)))
         rows.append(dict(scenario=name, kind="null" if name in NULLS else "alternative", rep=r, **res))
     return rows
+
+
+def truth_delta(name):
+    return ALTS[name]["delta"] if name in ALTS else 0.0
+
+
+def _job_v(r):
+    return _job(r + VERIFY_OFFSET)
+
+
+def interval(workers, n_rep=N_REP):
+    """Calibrated interval (Codex, 9/12): from the signed errors e = delta_hat - delta of the calibration replicas (0-499),
+    worst case over ALL scenarios: q_lo = min_s Q2.5(e_s), q_hi = max_s Q97.5(e_s); interval [delta_hat - q_hi,
+    delta_hat - q_lo]. Its coverage is then checked on distinct replicas (500-999) in every scenario."""
+    cal = pd.read_csv(OUT_CAL / "REPLICHE.csv.gz")
+    cal["err"] = cal.delta - cal.scenario.map(truth_delta)
+    q = cal.groupby("scenario").err.quantile([0.025, 0.975]).unstack()
+    q_lo, q_hi = float(q[0.025].min()), float(q[0.975].max())
+    t0 = time.time()
+    with Pool(workers, initializer=_init) as pool:
+        ver = pd.DataFrame([x for ch in pool.imap(_job_v, range(n_rep), chunksize=2) for x in ch])
+    ver["truth"] = ver.scenario.map(truth_delta)
+    ver["covered"] = (ver.delta - q_hi <= ver.truth) & (ver.truth <= ver.delta - q_lo)
+    cov = ver.groupby("scenario").covered.mean()
+    meta = dict(q_lo=q_lo, q_hi=q_hi, width=q_hi - q_lo, worst_lo=str(q[0.025].idxmin()), worst_hi=str(q[0.975].idxmax()),
+                coverage_min=float(cov.min()), coverage_min_scenario=str(cov.idxmin()), coverage=cov.round(4).to_dict(),
+                mc_se_at_95=float(np.sqrt(0.95 * 0.05 / n_rep)), verify_replicas=[VERIFY_OFFSET, VERIFY_OFFSET + n_rep - 1],
+                passes=bool(cov.min() >= 0.95 - 2 * np.sqrt(0.95 * 0.05 / n_rep)), seconds=time.time() - t0)
+    tmp = OUT_INT.parent / (OUT_INT.name + ".tmp")
+    tmp.mkdir(parents=True)
+    ver.to_csv(tmp / "REPLICHE_VERIFICA.csv.gz", index=False)
+    (tmp / "META.json").write_text(json.dumps(meta, indent=1) + "\n")
+    tmp.rename(OUT_INT)
+    print(json.dumps(meta, indent=1))
 
 
 def calibrate(workers, n_rep=N_REP):
@@ -172,9 +208,10 @@ if __name__ == "__main__":
     g = ap.add_mutually_exclusive_group(required=True)
     g.add_argument("--selftest", action="store_true")
     g.add_argument("--calibrate", action="store_true")
+    g.add_argument("--interval", action="store_true")
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--reps", type=int, default=N_REP)
     a = ap.parse_args()
     if a.selftest:
         sys.exit(0 if selftest() else 1)
-    calibrate(a.workers, a.reps)
+    interval(a.workers, a.reps) if a.interval else calibrate(a.workers, a.reps)
