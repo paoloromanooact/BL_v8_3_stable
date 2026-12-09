@@ -50,8 +50,9 @@ margine è minore, perché la dispersione C ha code pesanti (con i soli pixel P1
 - **BT (§4):** la densità di lavoro r = y(t₁) − T_m(y(t₀)) ~ t₄(0, s_m² Δt + Σ_num) assorbe l'errore osservativo nella scala
   s_m, stimata sullo sviluppo per ogni candidato; Σ_num contiene solo la discretizzazione. Non c'è un termine osservativo
   separato.
-- **L'errore a t₁ è comune a tutti i candidati** (lo stesso y(t₁) osservato): da solo non crea differenze sistematiche nei ΔS,
-  ma allarga tutte le scale e riduce la capacità di distinguere.
+- **La misura a t₁ è comune a tutti i candidati** (lo stesso y(t₁) osservato), ma il suo errore può comunque cambiare il ΔS
+  di una coppia: previsioni e scale predittive differiscono fra i modelli, quindi uno stesso spostamento dell'osservazione
+  cambia i loro punteggi in misura diversa. L'effetto sul confronto resta da quantificare (precisazione di Codex, 9/12).
 - **L'errore a t₀ entra in modo diverso:** la persistenza lo copia intero nella previsione, la sola rotazione lo sposta, il
   trasporto lo liscia con la diffusione. Questo può favorire il trasporto nelle grandezze sensibili al rumore a piccola scala
   (L² della mappa intera) e conta poco per baricentri e dipolo. È un motivo in più per la cautela su L² della sintesi
@@ -72,4 +73,5 @@ margine è minore, perché la dispersione C ha code pesanti (con i soli pixel P1
 
 L'errore osservativo della singola misura non è stimato. La ripetibilità a 1–2 ore, presa lontano dal meridiano, è molto
 più piccola degli errori a 1–4,5 giorni per flussi e separazione e più vicina per il tilt. L'errore a t₁ è comune a tutti i
-candidati di BT; quello a t₀ può favorire il trasporto nelle grandezze sensibili alla piccola scala come L².
+candidati di BT, ma il suo effetto sul confronto resta da quantificare; quello a t₀ può favorire il trasporto nelle
+grandezze sensibili alla piccola scala come L². I rapporti fra le scale sono ordini di grandezza (statistiche diverse).
