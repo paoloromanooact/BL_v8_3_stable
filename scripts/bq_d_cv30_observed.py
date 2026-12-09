@@ -47,6 +47,8 @@ from sharpbl import bq_design, p2d, p2f_pilot, provenance, run_p2  # noqa: E402,
 
 THIS = "scripts/bq_d_cv30_observed.py"
 OBSERVED_READER = "python/sharpbl/bq_observed.py"
+# data files that build the design and the response (Codex 9/12): P1 catalogue and hemispheric SILSO
+INPUTS = ("results/P1/P1_SBL_CATALOG_BY_HARP.csv", "ancillary/SILSO_HEMI/SN_m_hem_V2.0.csv")
 TEXT = ROOT / "docs/PROTOCOL_BQ_D_CV30.md"
 FREEZE = ROOT / "docs/PROTOCOL_BQ_D_CV30_FREEZE.json"
 SEED_JOBS = 37_130_000
@@ -83,7 +85,7 @@ def gate_issues(receipt=FREEZE, text=TEXT, check_git=True):
     if not (Path(receipt).exists() and Path(text).exists()):
         return ["protocol not frozen (text or receipt missing)"]
     fz = json.loads(Path(receipt).read_text())
-    need = ("sha256", "code_sha256", "seed_base", "threshold_T", "approval", "freeze_commit")
+    need = ("sha256", "code_sha256", "inputs_sha256", "seed_base", "threshold_T", "approval", "freeze_commit")
     iss = [f"receipt field missing: {k}" for k in need if k not in fz]
     if iss:
         return iss
@@ -93,6 +95,10 @@ def gate_issues(receipt=FREEZE, text=TEXT, check_git=True):
         not (ROOT / c).is_file() or sha(ROOT / c) != h for c, h in fz["code_sha256"].items()
     ):
         iss.append("code differs from the receipt (or a loaded repository module is not fingerprinted)")
+    if set(fz["inputs_sha256"]) != set(INPUTS) or any(
+        not (ROOT / f).is_file() or sha(ROOT / f) != h for f, h in fz["inputs_sha256"].items()
+    ):
+        iss.append("inputs differ from the receipt (P1 catalogue, SILSO)")
     if fz["seed_base"] != SEED_JOBS:
         iss.append("seed base differs from the receipt")
     if not (isinstance(fz["threshold_T"], (int, float)) and math.isfinite(fz["threshold_T"]) and fz["threshold_T"] > 0):
@@ -214,7 +220,7 @@ def selftest():
         txt = Path(td) / "protocol.md"
         txt.write_text("synthetic receipt test")
         code = {c: sha(ROOT / c) for c in local_modules() if c != OBSERVED_READER}
-        receipt = dict(sha256=sha(txt), code_sha256=code, seed_base=SEED_JOBS,
+        receipt = dict(sha256=sha(txt), code_sha256=code, inputs_sha256={f: sha(ROOT / f) for f in INPUTS}, seed_base=SEED_JOBS,
                        threshold_T=3.0, approval="synthetic test", freeze_commit="0" * 40)
         rec.write_text(json.dumps(receipt))
         ok("gate requires the observed reader before importing it",
@@ -228,6 +234,10 @@ def selftest():
         rec.write_text(json.dumps(receipt))
         ok("gate accepts the correct observed reader hash without importing the reader",
            not gate_issues(receipt=rec, text=txt, check_git=False) and "sharpbl.bq_observed" not in sys.modules)
+        receipt["inputs_sha256"] = {INPUTS[0]: "0" * 64, INPUTS[1]: sha(ROOT / INPUTS[1])}
+        rec.write_text(json.dumps(receipt))
+        ok("gate refuses a changed input file (P1 catalogue)",
+           any("inputs differ" in i for i in gate_issues(receipt=rec, text=txt, check_git=False)))
 
     ok("reader dependencies loaded before the gate (fingerprinted with the code)",
        {"python/sharpbl/bq_design.py", "python/sharpbl/p2f_pilot.py", "python/sharpbl/run_p2.py", "python/sharpbl/p2d.py",
@@ -243,7 +253,7 @@ def selftest():
             rec = Path(td) / "r.json"
             txt = Path(td) / "t.md"
             txt.write_text("x")
-            rec.write_text(json.dumps(dict(sha256=sha(txt), code_sha256={}, seed_base=SEED_JOBS, threshold_T=None, approval="",
+            rec.write_text(json.dumps(dict(sha256=sha(txt), code_sha256={}, inputs_sha256={}, seed_base=SEED_JOBS, threshold_T=None, approval="",
                                            freeze_commit="0" * 40)))
             iss = gate_issues(receipt=rec, text=txt, check_git=False)
             ok("gate refuses missing T, empty approval and unfingerprinted code",

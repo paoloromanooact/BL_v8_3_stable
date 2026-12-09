@@ -67,12 +67,14 @@ coppie complete.** Se non passa, si rivede il disegno con un nuovo collaudo, mai
 
 - Solo dopo: B4-30 passato (30/30), potenza del §3 completa e riconteggiata, soglia T inserita, revisione con Codex,
   protocollo congelato con ricevuta e via di Gianluca.
-- Script `scripts/bq_d_cv30_observed.py` (selftest 15/15, nessun tilt letto senza ricevuta; le cinque dipendenze del lettore,
+- Script `scripts/bq_d_cv30_observed.py` (selftest 16/16, nessun tilt letto senza ricevuta; le cinque dipendenze del lettore,
   `bq_design`, `p2d`, `p2f_pilot`, `provenance` e `run_p2`, si caricano prima del cancello e quindi sono nell'impronta; dopo la
   lettura un modulo non impronta ferma il job prima di creare la cartella dei risultati): 60 job (30 blocchi × 2 modelli)
   con la configurazione di B4-30; semi 37_130_000 + 1.000 · (2 · blocco + modello), zona 37_130_000–37_189_999 (flussi
   disgiunti da B4-20, B4-30 e dalle potenze, verificato da `--plan`; da registrare in un addendum al congelamento).
-- Ricevuta `docs/PROTOCOL_BQ_D_CV30_FREEZE.json`: SHA-256 del testo congelato (`docs/PROTOCOL_BQ_D_CV30.md`) e di ogni modulo
+- Ricevuta `docs/PROTOCOL_BQ_D_CV30_FREEZE.json`: SHA-256 del testo congelato (`docs/PROTOCOL_BQ_D_CV30.md`), dei file che
+  costruiscono disegno e risposta (catalogo P1 `results/P1/P1_SBL_CATALOG_BY_HARP.csv` e SILSO emisferico
+  `ancillary/SILSO_HEMI/SN_m_hem_V2.0.csv`; Codex 9/12) e di ogni modulo
   del repository caricato, compreso `python/sharpbl/bq_observed.py` che viene importato dopo il controllo, base dei
   semi, soglia T, approvazione, commit di congelamento completo antenato di HEAD che
   contiene il testo, albero tracciato pulito. Il tilt osservato si legge solo dentro `--job`, dopo i cancelli; i job

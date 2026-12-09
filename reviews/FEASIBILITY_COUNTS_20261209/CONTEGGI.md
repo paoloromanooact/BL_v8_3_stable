@@ -14,7 +14,8 @@ Per ogni HARP: massimo di USFLUX entro |LON_FWT| ≤ 60°, poi le righe orarie s
 | almeno 4,5 giorni | 2.734 | 132 / 1.017 / 1.585 |
 
 Su 7.850 HARP con almeno una riga entro ±60°; in 1.799 il picco cade oltre 40° di longitudine ovest. Un campione dopo il
-picco con gap di 1–4,5 giorni (come le 48 coppie) è quindi **fattibile in numero**, soprattutto per flussi medi e alti. Le
+picco è quindi **disponibile nel tempo**, soprattutto per flussi medi e alti; per un confronto con SFT resta da verificare il
+gap effettivo (1,5–4,5 giorni), oltre a qualità, area comune e indipendenza per famiglia (precisazione di Codex). Le
 mappe vanno scaricate (le coppie attuali sono state scelte al massimo di USFLUX). Prima di un protocollo vanno applicati gli
 stessi filtri del campione SFT (area di C, qualità, famiglie, indipendenza dalle 72 HARP già usate).
 
@@ -25,7 +26,8 @@ Dai nomi dei file Br locali (`data/sharp/fits`, `fits_daily`, `fits_p3`; stessa 
 | Insieme | Numero |
 |---|---|
 | Coppie consecutive entro 2 h, fuori dal campione SFT | 802 in 761 HARP (Δt 1 h: 380; 2 h: 422) |
-| di cui con \|LON\| del primo istante ≤ 10° / 20° / 30° | 540 / 597 / 648 (535 con entrambi gli istanti entro ±10°) |
+| di cui con \|LON\| del primo istante ≤ 10° / 20° / 30° | 540 / 597 / 648 |
+| di cui con **entrambi** gli istanti entro ±10° / ±20° / ±30° | 535 / 593 / 645 (Codex) |
 | Terne entro 2,5 h con passo ≥ 36 minuti | 2 |
 
 Le coppie vengono soprattutto dall'incrocio fra il record primario vicino al meridiano (`fits`) e il record giornaliero

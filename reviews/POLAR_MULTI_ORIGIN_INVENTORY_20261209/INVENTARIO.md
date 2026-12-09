@@ -26,7 +26,7 @@ non sovrapposti da 13 CR, la cui indipendenza va giustificata. **L'incertezza de
 |---|---|---|
 | Sorgenti: catalogo P1 (`results/P1/P1_SBL_CATALOG_BY_HARP.csv`) | 7.133 primari, CR 2096–2316 (2010-05-01 → 2026-09-27); solo il CR 2227 senza primari; ciclo 24: 3.540 (N 1.868, S 1.672; mediana 31 per CR); ciclo 25: 3.580 (N 1.737, S 1.843; mediana 45 per CR) | — |
 | Mappe SHARP delle sorgenti (`data/sharp/fits`) | 14.195 file Br, uno per record del catalogo | — |
-| Mappe iniziali e bersagli: **Mr non riempite** (`/storage/shared/gianluca/HMI_synoptic_Mr_unfilled/`) | 12 rotazioni: 2275, 2283, 2284, 2302–2310 | circa 212 rotazioni fra 2096 e 2316 (circa 20,7 MB ciascuna, **circa 4,4 GB**; spazio libero su /storage 2,7 TB) |
+| Mappe iniziali e bersagli: **Mr non riempite** (`/storage/shared/gianluca/HMI_synoptic_Mr_unfilled/`) | 12 rotazioni: 2275, 2283, 2284, 2302–2310 | **minimo per il calendario proposto: 140 rotazioni distinte di origine e bersaglio, 7 già locali e 133 da scaricare** (circa 2,8 GB), più quelle per il riempimento iniziale; per la copertura continua 2096–2316 circa 212 (circa 4,4 GB). Spazio libero su /storage 2,7 TB (ricalcolo di Codex, verificato) |
 | Mr_polfil (`/storage/shared/gianluca/MWO_project/sunpy/data/`) | 216 rotazioni HMI, 2097–2312, senza buchi | — (non usabili come mappe iniziali: il riempimento usa dati fino a circa un anno dopo, §6 di RISULTATI) |
 | Metadati SHARP orari (`data/sharp/metadata`) | 197 mesi, 2010-05 → 2026-09 | — |
 
@@ -52,7 +52,8 @@ stagione). Conseguenze, da confermare sulle rotazioni da scaricare:
 4. **Rappresentazione delle sorgenti:** mappa primaria e bipolo dove la mappa manca, come B1.
 5. **Errore e incertezza:** MAE in gauss per emisfero; differenze appaiate contro persistenza e sola rotazione; bootstrap a
    blocchi ≥ 13 CR; con circa 7 blocchi sulla verifica, intervalli larghi da dichiarare prima.
-6. **Scaricamento:** circa 212 Mr non riempite da JSOC con manifest e SHA-256, prima del congelamento (come B1).
+6. **Scaricamento:** almeno le 133 Mr non riempite mancanti per il calendario (più le mappe per il riempimento iniziale), o la
+   serie continua (circa 212), da JSOC con manifest e SHA-256, prima del congelamento (come B1).
 
 ## 5. Prossimi passi proposti
 
