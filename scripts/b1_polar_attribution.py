@@ -277,7 +277,8 @@ def sharp_reader(bases=SHARP_BASES):
             if (d / f"{stem}.Br.fits").is_file() and (d / f"{stem}.bitmap.fits").is_file():
                 br, h = geo.read_sharp(d / f"{stem}.Br.fits")
                 bm, _ = geo.read_sharp(d / f"{stem}.bitmap.fits")
-                used.extend([d / f"{stem}.Br.fits", d / f"{stem}.bitmap.fits"])
+                used.extend([d / f"{stem}.Br.fits", d / f"{stem}.bitmap.fits"]
+                            + [p for p in (d / f"{stem}.keys.json",) if p.is_file()])   # keys.json: geometry (Codex, 9/12)
                 return br, bm, h
         raise OSError(f"no local map for {harp} {t_rec}")
     read.used = used

@@ -14,7 +14,8 @@ posizione sul disco (LON, LON²) e la pendenza col flusso, con effetti fissi per
   fra le due finestre.
 
 ## Lettura (regola fissata)
-- **Nessun salto di fase rilevato.** L'intervallo non contiene salti più negativi di circa −2°: un salto della grandezza del
+- **Nessun salto brusco rilevato al massimo di flusso.** Il risultato restringe il salto compatibile con il modello;
+  un'evoluzione graduale del tilt resta aperta. L'intervallo non contiene salti più negativi di circa −2°: un salto della grandezza del
   contrasto del 3e (−5,3° dopo meno prima) non è compatibile con questo modello, che usa tutte le epoche e separa la fase
   dalla posizione sul disco (635 regioni con epoche nelle due fasi, contro 65 coppie del 3e).
 - Il 3e confrontava coppie in cui l'epoca «dopo» era sempre 35° più a ovest: il suo valore negativo non si ritrova come salto
