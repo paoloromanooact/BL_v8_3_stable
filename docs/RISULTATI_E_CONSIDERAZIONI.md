@@ -203,7 +203,16 @@ Tutti i numeri qui sotto sono stati verificati sui file delle corse; le letture 
   (`scripts/tilt_flux_lon_synth.py`, selftest 12/12: N0 uguale al 3a allo stesso seme; ampiezze tarate sulle famiglie
   riservate, a₁ = 60,2 e 37,6 gradi per dex; T38 pulito +3,810 a ±50° e +3,846 a ±40°) e descrittivo per fasce di |LON|
   (`scripts/tilt_contrast_lon_bands.py`, selftest 9/9 su tilt sintetici). Anche nel caso sintetico le stime per fascia
-  variano da 4,3 a 6,8 contro 5,5 veri: le fasce da sole non isolano una causa. Corsa dopo il 9/12, a testo congelato.
+  variano da 4,3 a 6,8 contro 5,5 veri: le fasce da sole non isolano una causa. **Esito (9/12, protocollo congelato
+  3a19f21):** nessuna delle distorsioni provate riproduce insieme il contrasto a ±40° e il suo calo a ±50° (P(entrambi) =
+  0/500 negli scenari ancorati); con contrasto costante, T38 da solo non dà il calo (0/500) e i due scenari con distorsione
+  negativa lo riproducono (100 % e 6,8 %) ma quasi mai il contrasto a ±40° (0 % e 0,6 %). Per fasce sui dati la pendenza
+  entro regione è +7,15 / +3,53 / +2,04 (0–20°, 20–40°, 40–50°); il calo viene da C_w che scende (5,47 → 4,08) e da C_b che
+  sale (1,65 → 2,43). Descrittivo; causa aperta.
+- **Quenching con il campo locale, esito (fit unico dell'8/12):** R3 e R4 non rilevati; stima di segno opposto, +3,48° ±
+  1,39° a 16° fra 2 e 3,5 kG, stesso segno in tutte le sensibilità; direzione non pre-registrata, quindi descrittiva.
+- **B4 a 20 blocchi (7/12): non superato**, 19/20 coppie (blocco 16: punteggio SMC instabile); proposta a 30 blocchi
+  (blocco di verifica massimo 145) concordata in linea di principio, codice e semi pronti, in attesa.
 
 ### 10.2 Filone 2 — sorgente e trasporto
 - **Mappa–bipolo (72 HARP, riconteggio 24/24):** per il bipolo puntiforme a 100 G, trasporto di riferimento, a tre anni

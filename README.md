@@ -26,7 +26,7 @@ appartiene al pilastro della sorgente BL. Tre filoni:
 
 | Filone | Domanda | Stato al 7 dicembre |
 |---|---|---|
-| **1. Tilt e quenching** | L'attività riduce il tilt delle regioni bipolari? Da che cosa dipende il tilt? | Quenching con l'attività non rilevato (anche in MQ); tilt–flusso entro meno fra regioni +3,81° [+1,30; +6,33] (calibrato); Joy 25 − 24 +1,78° [−1,27; +4,61], concordanza L2 +0,32° e +0,50°; 3e −5,32° [−11,91; +1,27] (indeciso). Campo locale (proxy ispirata a Jha, fit unico dell'8/12): quenching non rilevato, stima di segno opposto (+3,48° ± 1,39° a 16° fra 2 e 3,5 kG, descrittiva); confronto predittivo a 20 blocchi in collaudo (B4). |
+| **1. Tilt e quenching** | L'attività riduce il tilt delle regioni bipolari? Da che cosa dipende il tilt? | Quenching con l'attività non rilevato (anche in MQ); tilt–flusso entro meno fra regioni +3,81° [+1,30; +6,33] (calibrato); Joy 25 − 24 +1,78° [−1,27; +4,61], concordanza L2 +0,32° e +0,50°; 3e −5,32° [−11,91; +1,27] (indeciso). Campo locale (proxy ispirata a Jha, fit unico dell'8/12): quenching non rilevato, stima di segno opposto (+3,48° ± 1,39° a 16° fra 2 e 3,5 kG, descrittiva); calo del contrasto a ±50°: nessuna distorsione flusso × longitudine provata riproduce insieme contrasto e calo (3a-a), pendenza entro regione decrescente verso il bordo (3a-b, descrittivo); confronto predittivo: B4 a 20 blocchi non superato (19/20), disegno a 30 blocchi in preparazione. |
 | **2. Sorgente BL e trasporto** (priorità dal 7/12) | Il bipolo rappresenta la mappa? Il trasporto superficiale (SFT) riproduce l'evoluzione osservata? | Mappa–bipolo chiuso (dipolo a 3 anni: mediana −0,7 %, per tipo di regione); sviluppo SFT chiuso, registro e BT congelati; verifica cieca sulle 48 coppie dal 7/12 sera (4–5 notti, avvio automatico ogni sera), BT automatico appena la verifica è completa, poi riepilogo SFT. |
 | **3. Dalla sorgente al campo polare (P)** | Le regioni misurate costruiscono il campo polare osservato? | B2: previsione di Wang verificata su un punto per emisfero; B1: bozza avanzata e codice pronto (selftest 22/22; coorte verificata sui metadati), congelamento dopo la verifica SFT e BT. |
 
@@ -63,7 +63,7 @@ segnale dipendente dalle scelte), **in corso**, **da fare**. Confronto con la le
 | 1 Tilt | **Q1–Q3** | Joy fra cicli, latitudine, flusso | Q1 +3,27° (validazione non superata) | descrittivo | §3.3 |
 | 1 Tilt | **BQ-HMI** (bayesiano, L1/L2, HN20) e **MQ** | Quenching con l'attività emisferica | Contrasto a 16° −0,65° [−1,63; +0,34]; MQ β = −2,25 [−6,6; +2,1]; BIC: M0 favorito | non rilevato, con bassa sensibilità agli effetti moderati | §3.4, §3.6 |
 | 1 Tilt | **BQ-D** (R1–R5, appendice A, A3, R4) | Da che cosa dipende il tilt? | A 16° un flusso dieci volte maggiore va con **+2,18 ± 0,95°** a parità di attività (R2); selezione BIC indecisa (R4: 9/20 inconclusivi); A3 senza verdetto | associazione ottenuta; BIC indeciso | §3.5, §3.6 |
-| 1 Tilt | **Tilt–flusso giornaliero** (entro contro fra regioni) | Il tilt cresce con il flusso dentro la stessa regione? | **+3,81° [+1,30; +6,33]** entro ±40° (calibrato); a ±50° +1,55° | ottenuto | §3.6 |
+| 1 Tilt | **Tilt–flusso giornaliero** (entro contro fra regioni) | Il tilt cresce con il flusso dentro la stessa regione? | **+3,81° [+1,30; +6,33]** entro ±40° (calibrato); a ±50° +1,55°; il calo non è riprodotto dalle distorsioni flusso × longitudine provate (3a-a) | ottenuto (causa del calo aperta) | §3.6 |
 | 1 Tilt | **Joy 24–25** (protocollo congelato) + **concordanza L2/MQ** | Il ciclo 25 ha una legge di Joy diversa? | +1,78° [−1,27; +4,61]; L2 +0,32° e +0,50° | ottenuto: compatibile con zero | §3.6 |
 | 1 Tilt | **3e** (emendamento E1) | Tilt dopo meno prima del massimo, a parità di flusso | −5,32° [−11,91; +1,27] (copertura misurata 93,8 %); con i pesi di flusso +3,09° | indeciso | §3.6 |
 | 1 Tilt | **Campo locale** (proxy ispirata a Jha) | La pendenza di Joy cala con il campo massimo? | R3 e R4 non rilevati; stima di segno opposto: +3,48° ± 1,39° a 16° fra 2 e 3,5 kG, stesso segno in tutte le 5 sensibilità (direzione non pre-registrata: descrittiva) | ottenuto: quenching locale non rilevato | §3.6 |
@@ -237,8 +237,11 @@ D6 (pavimento della dispersione). Congelamento 99b3eb8, fase 1 4d45cdb.
 ### 3.6 Aggiornamento 4–7 dicembre
 - **Tilt–flusso sulle epoche giornaliere** (2217 HARP, ±40°): pendenza entro la regione +5,47° per decade a 16°, fra
   regioni +1,65° (descrittive); **contrasto entro − fra +3,81° [+1,30; +6,33]** (calibrato). A ±50° (2229 HARP) +1,55°
-  [−1,24; +4,34]; sulle stesse HARP aggiungere le epoche 40–50° sposta il contrasto di −2,17° [−4,01; −0,32]: causa aperta
-  (3a-a). Prima/dopo di pendenza sulle stesse 104 HARP: +17,20° [−19,47; +53,87].
+  [−1,24; +4,34]; sulle stesse HARP aggiungere le epoche 40–50° sposta il contrasto di −2,17° [−4,01; −0,32]. **3a-a e 3a-b (9/12, protocollo
+  congelato):** nessuna delle distorsioni flusso × longitudine provate riproduce insieme il contrasto a ±40° e il suo calo a
+  ±50° (0/500 repliche in tutti gli scenari ancorati); due scenari a contrasto costante riproducono il calo, ma quasi mai il
+  contrasto di partenza. Per fasce di |LON| la pendenza entro regione scende (+7,15, +3,53, +2,04 a 0–20°, 20–40°, 40–50°),
+  descrittivo. Causa del calo aperta (`results/TILT_FLUX_LON_SYNTH/LETTURA.md`). Prima/dopo di pendenza sulle stesse 104 HARP: +17,20° [−19,47; +53,87].
 - **Joy 24–25** (`docs/PROTOCOL_JOY_24_25.md`, nullo critico superato, D1 superata): 25 − 24 a 16° **+1,78° [−1,27; +4,61]**
   (97,5 %); T2 +1,75°; sensibilità: cali di 0,66° e 1,32° rilevati nel 2,2 % e 8,6 % contro l'1,1 % sotto il nullo.
   Concordanza L2 (4 catene, convergenza raggiunta): M0 **+0,32° [−1,66; +2,62]**, MQ **+0,50° [−1,48; +2,79]** con
