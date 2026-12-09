@@ -11,11 +11,18 @@ try:
     s = json.load(open(sys.argv[1]))
 except Exception as e:
     print(f"pilot summary unreadable ({e})"); sys.exit()
-ok = s.get("required") == 4 and s.get("n_complete") == 4 and s.get("passed") is True and sorted(s.get("blocks_run", [])) == [7, 23, 25, 27]
+expected = [7, 23, 25, 27]
+jobs = s.get("jobs", {})
+ok = (
+    s.get("required") == 4 and s.get("n_complete") == 4 and s.get("passed") is True
+    and sorted(s.get("complete_pairs", [])) == expected
+    and all(jobs.get(f"{block}_{model}", {}).get("status") == "established"
+            for block in expected for model in ("D1", "D3"))
+)
 print("" if ok else f"pilot not passed: n_complete {s.get('n_complete')}/{s.get('required')}, blocks {s.get('blocks_run')}")
 P
-)
+) || { echo "=== conditional full $(date -Is): pilot summary check failed - full collaudo NOT started" >> "$LOG"; exit 1; }
 [ -n "$WHY" ] && { echo "=== conditional full $(date -Is): $WHY - full collaudo NOT started" >> "$LOG"; exit 0; }
-cp "$OUT/SUMMARY.json" "$OUT/SUMMARY_PILOT.json"
+cp "$OUT/SUMMARY.json" "$OUT/SUMMARY_PILOT.json" || { echo "=== conditional full $(date -Is): pilot summary copy failed - full collaudo NOT started" >> "$LOG"; exit 1; }
 echo "=== conditional full $(date -Is): pilot 4/4 - full collaudo started" >> "$LOG"
 exec "$BL/reviews/BQ_D_CV30_B4_TOOLS/lancia_b4_30.sh" full "tomorrow 09:00"

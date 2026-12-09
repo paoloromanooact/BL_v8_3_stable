@@ -17,10 +17,17 @@ try:
     s = json.load(open(sys.argv[1]))
 except Exception as e:
     print(f"collaudo summary unreadable ({e})"); sys.exit()
-ok = s.get("required") == 30 and s.get("n_complete") == 30 and s.get("passed") is True
+expected = list(range(30))
+jobs = s.get("jobs", {})
+ok = (
+    s.get("required") == 30 and s.get("n_complete") == 30 and s.get("passed") is True
+    and sorted(s.get("complete_pairs", [])) == expected
+    and all(jobs.get(f"{block}_{model}", {}).get("status") == "established"
+            for block in expected for model in ("D1", "D3"))
+)
 print("" if ok else f"collaudo not passed: n_complete {s.get('n_complete')}/{s.get('required')}")
 P
-)
+) || { echo "=== $(date -Is): collaudo summary check failed - power NOT started" >> "$LOG"; exit 1; }
 [ -n "$WHY" ] && { echo "=== $(date -Is): $WHY - power NOT started" >> "$LOG"; exit 0; }
 L=$(( DL - $(date +%s) )); [ $L -lt 1800 ] && { echo "=== $(date -Is): less than 30 min to 09:00 - power NOT started" >> "$LOG"; exit 0; }
 echo "=== power start $(date -Is) HEAD $(git rev-parse HEAD), collaudo 30/30, time left ${L}s" >> "$LOG"

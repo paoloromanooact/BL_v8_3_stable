@@ -230,6 +230,14 @@ Tutti i numeri qui sotto sono stati verificati sui file delle corse; le letture 
   1,39° a 16° fra 2 e 3,5 kG, stesso segno in tutte le sensibilità; direzione non pre-registrata, quindi descrittiva.
 - **B4 a 20 blocchi (7/12): non superato**, 19/20 coppie (blocco 16: punteggio SMC instabile); proposta a 30 blocchi
   (blocco di verifica massimo 145) concordata in linea di principio, codice e semi pronti, in attesa.
+- **B4 a 30 blocchi, pilota (9/12, solo risposte sintetiche): 4/4 coppie established** (blocchi 7, 23, 25, 27; verifica
+  124–145 record; 46–51 minuti per job); MCSE del punteggio 0,056–0,079 (soglia 0,1), ESS dei pesi 107–144 (soglia 100,
+  margine sottile). Notte 9→10: collaudo completo (solo con il pilota 4/4) e poi la potenza a 30 blocchi
+  (`scripts/bq_d_cv5_power.py --blocks 30`, semi 37_110_000–37_120_999), solo dopo un collaudo 30/30; i due lanciatori
+  leggono il riepilogo e controllano ogni job (controlli più severi di Codex). Riconteggio indipendente della potenza e
+  soglia T candidata: `reviews/BQ_D_CV30_B4_TOOLS/verifica_potenza.py` (Codex; senza le 800 repliche la soglia resta
+  sospesa). Il confronto osservato D3–D1 viene solo dopo la soglia T, la revisione e il congelamento (obiettivo: notte
+  10→11).
 
 ### 10.2 Filone 2 — sorgente e trasporto
 - **Mappa–bipolo (72 HARP, riconteggio 24/24):** per il bipolo puntiforme a 100 G, trasporto di riferimento, a tre anni
