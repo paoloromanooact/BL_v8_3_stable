@@ -28,3 +28,8 @@ Scritta prima di qualunque misura delle 48 coppie, solo da vincoli di risorse; i
    con almeno 18 GiB disponibili (circa 2,5 GiB di margine), stessa scadenza alle 9:00, stessa configurazione, ricevuta,
    campione e input (il runner rifiuta la ripresa altrimenti). Lanciatore `lancia_coppia_isolata_sft.sh`, timer
    `bl-sft-verify-isolata` alle 18:00 al posto di quello notturno, finché la verifica non è completa; poi BT da solo.
+6. **Limite sull'unità (Codex, 9/12):** il budget del runner decide solo se la coppia parte; per isolarla davvero l'unità
+   `bl-sft-verify-isolata` ha **MemoryMax 17 GiB** (picco atteso circa 14,5 GiB) e MemorySwapMax 0: se la coppia supera il
+   limite viene fermata solo lei (nessun salvataggio, ripresa la sera dopo), senza toccare il resto della macchina. La memoria
+   disponibile si rimisura all'avvio (riportata nel log) dopo la chiusura delle applicazioni. Ordine invariato: verifica
+   completa → BT automatico → commit del risultato BT → riepilogo SFT.
