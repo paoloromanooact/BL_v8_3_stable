@@ -83,3 +83,9 @@ Le versioni pubblicate su rivista possono differire dal preprint.
 | 2611.22051 | 2026 | Ahaan S. Nalavadi, Manju Sudhakar | On Modelling the Far-Side Unsigned Magnetic Flux Evolution of Long-Lived NOAA Active Regions |  |  | d77dab1500f1 | LITERATURE_FULLTEXT_BL_SOURCE_20261202 |
 
 Escluso: 1907.07430 (fisica nucleare), identificativo errato già segnalato in `docs/LITERATURE_FULLTEXT_BL_SOURCE_20261202.md`.
+
+## Schede di lettura integrale (9–10 dicembre 2026)
+
+74 schede in `NOTE_LETTURA_20261209/` (indice per tema: `NOTE_LETTURA_20261209/INDICE.md`): tutti i 73 PDF di questa cartella
+più Gottschling et al. (arXiv:2111.01896, aggiunto il 9/12). Correzioni delle nostre citazioni:
+`NOTE_LETTURA_20261209/CORREZIONI_DA_APPLICARE.md` ed errata per i file congelati `../docs/ERRATA_LETTERATURA_20261210.md`.

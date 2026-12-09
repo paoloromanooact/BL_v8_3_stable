@@ -5,20 +5,21 @@ riferimenti bibliografici e prendi spunto per fare comparazione dei risultati, a
 Numeri con la loro posizione; «[lettura da figura]» = stima dalla figura; [NON VERIFICATO] = non letto sul testo completo.
 I numeri vanno riverificati alla fonte prima di citarli in un testo.
 
-## 1. Wang, Jiang & Luo 2026, ApJ, doi:10.3847/1538-4357/ae4d38 (arXiv:2512.17359v2)
+## 1. Wang, Jiang & Luo 2026, ApJ, doi:10.3847/1538-4357/ae4d38 [DOI non stampato nel PDF, da verificare] (arXiv:2512.17359v2)
 
 - **Modello:** SFT con rotazione differenziale di Snodgrass, η = 450 km²/s, flusso meridiano «Flow 1»
-  u = u0·erf⁸(2,25 sinθ)·erf(3 cosθ), u0 = 13 m/s (picco circa 12 m/s a 29° [lettura da figura]), ottimizzato sul campo HMI
+  u = u0·erf⁸(2,25 sinθ)·erf(3 cosθ), u0 = 13 m/s (picco circa 12 m/s a 29° nel testo e nella Fig. 1; con il coefficiente 3 stampato il picco sarebbe a 31°,
+  con 3,5 a 29°: incoerenza fra eq. 2 e testo, v1 e v2), ottimizzato sul campo HMI
   60–75°; **nessun termine di decadimento**. Confronto: Flow 2 (van Ballegooijen 1998, u0 = 15 m/s, η = 300) riproduce lo
-  stesso dipolo ma sbaglia il campo polare dal 2023 di circa ±3–4 G [lettura da figura]: **lo stesso dipolo può
+  stesso dipolo ma sbaglia il campo polare dal 2023, con scarti fino a circa 3 G [lettura da figura]: **lo stesso dipolo può
   corrispondere a campi polari diversi**.
 - **Validazione:** CR 2225–2303 con mappe sinottiche HMI con poli riempiti, regioni ARISE assimilate; hindcast 2023–2024 da
   CR 2266. Non cieca (parametri ottimizzati sullo stesso intervallo).
 - **Campo polare:** media pesata per cos λ su 60–75° e 60–90° (eq. 4). Incertezze σ_HMI ≈ 0,059 G (flusso netto su 3 CR),
   σ_smt ≈ 0,175 G (60–75°); totale 0,185 G (la Tab. 1 riporta ±0,21 G senza spiegare la differenza).
-- **Previsione (sorgente nulla):** Nord 60–75° da circa −1,7 G a **−0,72 ± 0,21 G a marzo 2026** [lettura da figura per
+- **Previsione (sorgente nulla):** Nord 60–75° da circa −1,4 G (osservato circa −1,6/−1,7 G) a **−0,72 ± 0,21 G a marzo 2026** [lettura da figura per
   l'andamento], per un «surge» positivo N1 vicino a 50°N da regioni emerse fra giugno 2024 e marzo 2025, «alcune con
-  polarità anomala»; Sud +1,96 ± 0,21 G a 6 anni dal minimo. **Nessun contributo per singola regione** e regioni anomale
+  polarità anomala»; Sud +1,96 ± 0,21 G a 6 anni dall'inizio del ciclo. **Nessun contributo per singola regione** e regioni anomale
   non identificate.
 - **Confronto fra cicli (Tab. 1, WSO ricalibrato):** campo a 6 anni dal minimo / al minimo, Nord e Sud, cicli 21–25.
 
@@ -34,7 +35,7 @@ I numeri vanno riverificati alla fonte prima di citarli in un testo.
   coppie di verifica riservate; stima del trasporto con incertezze e sensibilità a τ; separazione fra sorgente BL misurata e
   quenching del tilt (assimilando le mappe intere il quenching è implicito e non separabile); bilancio polare per regione.
 
-## 3. Nogueira, Erdélyi, Wang & Petrovay 2026, A&A 710, A188 (arXiv:2602.13677v2)
+## 3. Nogueira, Erdélyi, Wang & Petrovay 2026, A&A 710, A188 (volume non presente nel PDF) (arXiv:2602.13677v2)
 
 - **Leggi di scala (mediane in bin di 0,25 in log Φ):** area–flusso k = 0,836 ± 0,005; separazione–flusso
   ⟨d⟩ = m_d log(Φ/Φ0) con **m_d = 3,32 ± 0,11°**, Φ0 = 1,6×10²⁰ Mx; Joy senza intercetta **m_J = 28,62 ± 1,44°**; per classi di
@@ -48,14 +49,14 @@ I numeri vanno riverificati alla fonte prima di citarli in un testo.
   secondario del flusso (§3.3); nessuna scomposizione quantitativa.
 - **ARISE:** mappe sinottiche, un record per regione **al passaggio al meridiano centrale** (come il nostro record
   primario), Φ = (|Φ_N| + |Φ_S|)/2; i flussi HMI vanno moltiplicati per 1,36 (scala MDI) secondo il README; non chiaro se
-  l'articolo lo applichi [NON VERIFICATO]. Non-Hale 4,7 % nella v1.
+  l'articolo lo applichi [NON VERIFICATO]. Non-Hale ~5 % citando Muñoz-Jaramillo et al. 2021 (incluse e non distinte).
 
 ## 4. Proposte di analisi e controlli con i nostri dati e modelli (in ordine di priorità)
 
 ### Catena sorgente BL → trasporto → campo polare (priorità)
 
 1. **Attribuzione del campo polare Nord debole del 2025–26 (nuovo; dati già disponibili).** Wang 2026 attribuisce il calo a
-   regioni anomale emerse fra giugno 2024 e marzo 2025 ma non le quantifica. Noi abbiamo il catalogo P1 fino a settembre 2026
+   regioni emerse fra giugno 2024 e marzo 2025, fra cui alcune con polarità anomala, senza identificarle né quantificarle. Noi abbiamo il catalogo P1 fino a settembre 2026
    (303 record primari del Nord nei CR 2285–2295) con il contributo al dipolo assiale per HARP, e la serie HMI del flusso
    polare per emisfero fino a CR 2312 (repository MWO, sola lettura). Misura: la somma dei contributi al dipolo delle HARP
    del Nord di quel periodo, separando quelle con orientazione anomala (anti-Hale, anti-Joy), confrontata con la variazione
@@ -64,8 +65,8 @@ I numeri vanno riverificati alla fonte prima di citarli in un testo.
    atteso circa −0,72 ± 0,21 G a marzo 2026; confronto con la persistenza.
 3. **Mappa–bipolo con anche il campo polare 60–75°** (non solo il dipolo), perché Wang mostra che lo stesso dipolo può dare
    campi polari diversi: descrittivo aggiunto alla lettura del pilota, senza toccare la corsa congelata.
-4. **Ritenzione del flusso R(Δt) e abilità rispetto alla persistenza per fasce di latitudine** nelle coppie SFT (dalla
-   validazione di Chatterjee & Hazra): diagnostica prima della verifica sulle 48 coppie e base per BT.
+4. **Ritenzione del flusso R(Δt) e abilità rispetto alla persistenza per fasce di latitudine** nelle coppie SFT (proposta
+   nostra, ispirata ai confronti visivi di Chatterjee & Hazra): diagnostica prima della verifica sulle 48 coppie e base per BT.
 5. **Bilancio con sola sorgente HARP nel ciclo 24** (ΔD_BL/ΔD_osservato con τ = 5, 10, ∞ anni) e la sua sensibilità a una
    variazione di tilt pari all'intervallo del quenching (−0,65° [−1,63; +0,34]).
 

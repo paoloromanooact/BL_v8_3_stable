@@ -20,8 +20,8 @@ Quanto cambia il contributo medio di una regione al dipolo assiale iniziale pass
 - **Contrasto:** Δ = media sulle 4 celle ciclo × emisfero di (pendenza di attività × IQR dell'attività nella cella); si
   riportano anche i 4 contrasti di cella e gli intervalli di attività. Nel 24N la coda alta occupa 8 CR: contrasto di
   cella poco sostenuto (dichiarato).
-- **Interpretazione:** il dipolo iniziale non contiene il «latitude quenching» (Jiang 2020), che agisce dopo il trasporto
-  (B1, P). Il numero di regioni per rotazione non entra (contributo medio per regione).
+- **Interpretazione:** il dipolo iniziale contiene solo la parte geometrica del «latitude quenching», che in Jiang 2020
+  nasce da emersione e trasporto; la parte dovuta al trasporto agisce dopo (B1, P). Il numero di regioni per rotazione non entra (contributo medio per regione).
 
 ## 2. Campione e modello
 

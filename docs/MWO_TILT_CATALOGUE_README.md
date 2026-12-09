@@ -39,8 +39,8 @@ read: protocol `docs/PROTOCOL_T3_MWO.md` and amendments A1–A3. The tilts staye
 validation had been run, recounted and reviewed.
 
 **Prior work.** This is not the first MWO magnetic tilt catalogue.
-- Li & Ulrich (2012, ApJ 758, 115) measured tilt angles of about 30 600 sunspots on the MWO daily averaged
-  magnetograms 1974–2012 and on MDI 1996–2010.
+- Li & Ulrich (2012, ApJ 758, 115) measured tilt angles in 30 623 daily measurements of 8 705 sunspot groups
+  on MWO magnetograms 1974–2012 (daily averaged from 1985, single daily magnetograms before) and on MDI 1996–2010.
 - Wang et al. (2014, ApJ 796, 1) compared MWO magnetic and DPD white-light tilts in cycles 21–23.
 
 This catalogue differs in:

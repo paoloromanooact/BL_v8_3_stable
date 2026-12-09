@@ -314,8 +314,8 @@ Approvato dall'utente il 3 dicembre, solo dati HMI:
    dello stadio di emersione.
 2. **Joy ciclo 24 contro ciclo 25 validato:** rifare Q1 dentro il modello BQ (che tratta la persistenza temporale) e
    validarlo sulle simulazioni, compreso lo scenario AR(1) φ = 0,9 che aveva fatto fallire Q1.
-3. **P1 contro l'attività:** il contributo al dipolo per regione (tilt e separazione insieme), più vicino a ciò che
-   misura Jiao et al. 2021.
+3. **P1 contro l'attività:** il contributo al dipolo per regione (tilt e separazione insieme), cioè la grandezza che
+   conta per la sorgente BL; Jiao et al. 2021 misurano solo il coefficiente di tilt.
 
 Più avanti: **BQ-M** con MDI (ciclo 23) e cataloghi lunghi (dimensione necessaria da stimare con una proiezione che tratti CR, dipendenza e comparabilità strumentale; obiettivo
 β ≈ −2,5); fase 2 di BQ-HMI (validazione incrociata, L3); emendamenti R4 e A4; identificabilità; ripetizione del blocco
@@ -335,7 +335,7 @@ Più avanti: **BQ-M** con MDI (ciclo 23) e cataloghi lunghi (dimensione necessar
   0,1228°; flusso 5,72·10²⁰ Mx; dispersione del tilt 3,13° sulla mappa grezza e 1,26° sui pixel P1. Riferimento empirico
   descrittivo a 1–2 ore, che incorpora evoluzione e possibili errori correlati.
 - **Pilota mappa–bipolo** (protocollo rev. 4, 3637250; emendamenti A1–A3): quanto cambia il dipolo assiale futuro se, nello
-  stesso SFT, la mappa osservata è sostituita dal bipolo P1? 72 HARP, trasporto di Yeates 2020 e griglia 2×2. Dopo le
+  stesso SFT, la mappa osservata è sostituita dal bipolo P1? 72 HARP, trasporto dei cicli 21–23 (Whitbread et al. 2018, riportato in Yeates 2020) e griglia 2×2. Dopo le
   interruzioni per memoria del 3/12, la corsa A2 è riuscita e il riconteggio A3 ha superato 24/24 controlli. **Bipolo
   puntiforme, 100 G, trasporto di riferimento, tre anni: differenza mediana −0,71 %, quantili 10–90 % da −26,2 % a +13,4 %**
   (59 rapporti definiti). Per tipo di regione (`reviews/SFT_MAP_BIPOLE_LETTURA_PER_TIPO_20261207.md`): flusso basso

@@ -44,8 +44,8 @@ Fonte: [BQ_HMI_FIRST_RESULT_20261130.md](BQ_HMI_FIRST_RESULT_20261130.md).
   limite superiore all'effetto**. (Correzione: la sera del 3 dicembre Claude l'aveva presentato all'utente come limite;
   non va letto così.)
 - Potenza (studio L1, 80 repliche): rilevazioni 1/20 a β = 0, 2/20 a −1, 3/20 a −2,5, 13/20 a −5. Con i soli dati HMI
-  si rilevano bene solo effetti grandi; effetti dell'ordine di 1–2° a media latitudine, quelli che i modelli di dinamo
-  usano (Jiang 2020, da Karak & Miesch 2017), restano compatibili con i dati.
+  si rilevano bene solo effetti grandi; effetti dell'ordine di 1–2° (≈10–13 % del tilt di Joy), che nel modello di
+  Karak & Miesch 2017 bastano a limitare la crescita, restano compatibili con i dati.
 - Controllo predittivo P2: «modello non adeguato» per M0 e MQ (persistenza dei residui e code).
 
 **Considerazione.** Il risultato nullo è informativo solo insieme alla potenza dichiarata. Per vedere un effetto piccolo
@@ -71,7 +71,7 @@ Fonti: BQ-D fase 1 (4d45cdb), appendice A, analisi R1–R5 del 2 dicembre.
 - Il segno è **opposto** a quello previsto dal **quenching locale** (afflussi attorno alle regioni forti che riducono il
   tilt, Martin-Belda & Cameron 2017): nei nostri dati non risulta che le regioni forti abbiano tilt più piccolo.
 - Confronto con la letteratura ([LITERATURE_SYNTHESIS_20261202.md](LITERATURE_SYNTHESIS_20261202.md)): stesso segno
-  (non la stessa ampiezza, vedi A4) di Sreedevi et al. 2024 (+3,19 ± 0,75° ogni 10²² Mx) e Nogueira et al. 2026 (circa 1σ secondo gli autori); nessuna
+  (non la stessa ampiezza, vedi A4) di Sreedevi et al. 2024 (+3,19 ± 0,75° di ⟨γ⟩/⟨sin λ⟩ ogni 10²² Mx, ≈ 0,9° di tilt a 16°) e Nogueira et al. 2026 (circa 1σ secondo gli autori); nessuna
   dipendenza per Stenflo & Kosovichev 2012, Will et al. 2024 (SHARP), Schunker et al. 2020; calo oltre circa 2 kG del
   campo massimo per Jha et al. 2020, non ritrovato da Qin et al. 2025.
 - **Possibile ruolo del momento della misura.** Ipotesi da verificare (non un risultato): tilt e flusso
@@ -138,7 +138,7 @@ Fonte: `reviews/MAP_VERSIONS_20261203/`.
 
 ## 7. Decisioni dell'utente del 3 dicembre 2026 (sera)
 1. **Per ora solo dati HMI**; nuovi strumenti più avanti in BQ-M.
-2. **Confronto della legge di Joy fra cicli**: con i soli dati HMI è **24 contro 25** (come Will et al. 2024); il ciclo 23
+2. **Confronto della legge di Joy fra cicli**: con i soli dati HMI è **24 contro 25** (Will et al. 2024 confrontano 23, 24 e 25, con MDI per il 23); il ciclo 23
    richiede MDI. Il confronto 24/25 esiste già come Q1 descrittivo; l'utente chiede se si può migliorare e validare
    (proposta: dentro il modello BQ).
 3. **Usare P1** (contributo al dipolo per regione) contro l'attività, oltre al tilt: approvato.

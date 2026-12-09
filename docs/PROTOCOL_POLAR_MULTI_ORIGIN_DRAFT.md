@@ -16,7 +16,7 @@ per la parte predittiva. Basi: `reviews/POLAR_MULTI_ORIGIN_INVENTORY_20261209/IN
    rotazioni dopo, rispetto alla persistenza? Con quale errore, confrontato con la σ ≈ 0,185 G di Wang et al.?
 2. **Secondaria (diagnostica).** Effetto dell'inclusione delle sorgenti osservate fra origine e bersaglio sulla previsione
    (la differenza fra le due corse dipende anche da come il modello trasporta quelle sorgenti; precisazione di Codex).
-3. **Confronto con Wang et al.** Il loro flusso meridiano (tarato sul campo polare HMI 2020–2025) contro i nostri parametri
+3. **Confronto con Wang et al.** Il loro flusso meridiano (tarato sul campo polare HMI in un periodo non dichiarato; 2020–2025 è una nostra deduzione) contro i nostri parametri
    fissi, sul ciclo 24 (fuori dalla loro taratura) e sul ciclo 25 (dentro, dichiarato).
 
 ## 2. Dati
@@ -34,7 +34,8 @@ per la parte predittiva. Basi: `reviews/POLAR_MULTI_ORIGIN_INVENTORY_20261209/IN
 
 - **M_SFT (principale):** solutore globale assisimmetrico `SFT1D` con i parametri di riferimento del progetto (η 466,8 km²/s,
   D_u 0,025 km/s, p 2,33), τ = ∞, **nessuna sorgente dopo l'origine**. Nessun parametro regolato sul campo polare.
-  **Da decidere prima del congelamento (lettura del 9/12):** η 466,8 e D_u 0,025 sono di Whitbread et al. 2018 (cicli 21–23);
+  **Da decidere prima del congelamento (lettura del 9/12):** η 466,8 km²/s e v₀ 9,2 m/s di picco (D_u 0,025 km/s nella forma di Yeates 2020)
+  sono di Whitbread et al. 2018 (cicli 21–23, ottimizzati insieme a τ = 10,1 anni);
   Yeates 2020 li riporta ma con il ciclo 24 dà un campo polare troppo forte e adotta η 350, D_u 0,041 (nella nostra griglia
   2 × 2). Scegliere quale coppia è principale, sapendo che la scelta non può dipendere dai risultati della verifica.
   Sensibilità: la griglia 2 × 2 già fissata (η 350/466,8 × D_u 0,025/0,041); τ = 10 e 5 anni.

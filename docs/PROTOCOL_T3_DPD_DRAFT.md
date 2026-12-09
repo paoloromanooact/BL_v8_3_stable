@@ -80,7 +80,7 @@ entra nella stima di T3.
 ## 8. Alternativa magnetica: Mount Wilson
 
 I tilt **magnetici** dai magnetogrammi di Mount Wilson (e MDI) di Li & Ulrich 2012 (ApJ, ottobre 2012; magnetogrammi
-MWO 1974–2012 e MDI 1996–2010, circa 30 600 macchie) coprono più cicli con le polarità, cioè la grandezza di P1.
+MWO 1974–2012 e MDI 1996–2010, 30 623 misure giornaliere di 8 705 gruppi) coprono più cicli con le polarità, cioè la grandezza di P1.
 La pagina indicata nell'articolo (www2.ess.ucla.edu/~jingli/ApJ201210/) non risponde al 18 novembre (timeout):
 disponibilità da verificare, eventualmente scrivendo agli autori. Prima di congelare questo protocollo va verificato se quel catalogo è pubblico e con quale
 copertura: se lo è, conviene valutare la stessa analisi su di esso (stesso calcolo analitico della nota, poi protocollo

@@ -24,30 +24,32 @@ testo. Collegata a `docs/BL_WORK_PLAN.md` §4bis.
 
 **L'approssimazione bipolare** (rilevante anche per il nostro pilota mappa–bipolo).
 - Yeates (2020, Sol. Phys. 295, 119): database di regioni bipolari ricavato dalle patch HMI (2010–2020), con flusso
-  e dipolo assiale della regione conservati. L'approssimazione bipolare **sovrastima di circa il 24 % il campo polare
-  di fine ciclo**, perché trascura le strutture multipolari e asimmetriche. Database e codice sono pubblici.
+  e dipolo assiale della regione conservati. L'approssimazione bipolare **sovrastima di circa il 24 % la variazione
+  netta del dipolo assiale 2010–2020** (+3,11 contro +2,51 G), perché trascura le strutture multipolari e asimmetriche. Database e codice sono pubblici.
   → https://ar5iv.labs.arxiv.org/html/2008.03203
 - Wang, Jiang & Wang (2021): metodo algebrico generalizzato sulla distribuzione completa del campo della regione
-  (SHARP), con un nucleo a funzione d'errore che dipende dalla latitudine. Anche qui l'approssimazione bipolare
-  simmetrica sovrastima sistematicamente il dipolo al minimo. → https://arxiv.org/pdf/2104.04307v1
+  (84 regioni delle CR 2145–2159, non SHARP), con un nucleo a funzione d'errore che dipende dalla latitudine. Il metodo
+  bipolare algebrico sbaglia fino al 56 % sulle singole regioni, sovrastima sistematicamente solo le regioni bipolari
+  asimmetriche e sbaglia a caso le complesse; sulle regioni osservate nessuna sovrastima sistematica. → https://arxiv.org/pdf/2104.04307v1
 
 **Contributo delle singole regioni.**
-- Petrovay, Nagy & Talafha (2020), metodo algebrico I e II: contributo «ultimo» al dipolo di ogni regione senza
+- Petrovay, Nagy & Yeates (2020, metodo algebrico I) e Nagy, Petrovay, Lemerle & Charbonneau (2020, II): contributo «ultimo» al dipolo di ogni regione senza
   simulazioni SFT. → https://arxiv.org/pdf/2009.02299 ; https://arxiv.org/pdf/2009.02300
 - Whitbread, Yeates & Muñoz-Jaramillo (2018, ApJ):
   - il ~10 % delle regioni più importanti definisce i salti del dipolo, ma il contributo cumulato delle regioni deboli
     non è trascurabile;
   - nel ciclo 23 servono più regioni che nei cicli 21–22;
-  - noto il dipolo iniziale, il contributo finale si prevede dalla sola latitudine.
+  - noto il dipolo iniziale, il contributo finale si prevede dalla sola latitudine e da τ, a parametri SFT fissati.
 
   → https://arxiv.org/pdf/1807.01617
-- Nagy et al. (2017), regioni «rogue»: poche regioni anomale (anti-Joy o anti-Hale) vicino all'equatore possono
-  pesare molto, fino a fermare la dinamo nei casi estremi. → https://ar5iv.arxiv.org/html/1712.02185
+- Nagy et al. (2017), regioni «rogue»: in un modello dinamo 2×2D basta anche una sola regione anomala (anti-Joy o
+  anti-Hale) vicino all'equatore per pesare molto, fino a fermare la dinamo nei casi estremi (risultato di modello). → https://ar5iv.arxiv.org/html/1712.02185
 
 **Database di regioni su più cicli con MDI+HMI** (il lavoro più vicino a un bilancio multi-ciclo).
 - Wang, Jiang & Luo (2023, ApJS) e la parte II (2024): database «live» e omogeneo di regioni da magnetogrammi sinottici
-  MDI e HMI, dal 1996 (cicli 23–25). Flusso e area calibrati sui periodi comuni; parametri per la variabilità del
-  ciclo; contributo al dipolo assiale. Versione 2.0 su Zenodo. → https://arxiv.org/pdf/2308.06914 ;
+  MDI e HMI, dal 1996 (cicli 23–25). Parametri di rilevazione calibrati perché numero e area coincidano sul
+  periodo comune; flusso HMI × 1,36, area senza fattore; parametri per la variabilità del ciclo; contributo al dipolo
+  assiale. Versione 2.0 su Zenodo. → https://arxiv.org/pdf/2308.06914 ;
   https://arxiv.org/pdf/2405.06224
 
 **Quadro teorico e rassegne.**
@@ -80,8 +82,9 @@ Rischi già noti:
 
 ## 3. Conseguenze immediate sul lavoro in corso
 
-- **Pilota mappa–bipolo (punto 1 SFT):** Yeates (2020) e Wang, Jiang & Wang (2021) hanno già misurato su HMI/SHARP che
-  il bipolo sovrastima il dipolo finale (circa 24 %). Il nostro pilota va presentato come **replica ed estensione**:
+- **Pilota mappa–bipolo (punto 1 SFT):** Yeates (2020) ha già misurato su HMI/SHARP che il bipolo sovrastima la
+  variazione netta del dipolo assiale (circa 24 %); Wang, Jiang & Wang (2021) trovano errori fino al 56 % sulle singole
+  regioni, in eccesso sistematico solo per le asimmetriche. Il nostro pilota va presentato come **replica ed estensione**:
   - campione stratificato e pesato;
   - proxy P1;
   - sensibilità di forma e soglia;

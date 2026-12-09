@@ -28,7 +28,7 @@ integrata o dell'assenza di emersione, e un vincitore è relativo ai candidati.
 
 ## 2. Candidati (decisione 5)
 
-MP, MR e **MS = trasporto di riferimento** (η = 466,8 km²/s, D_u = 0,025 km/s; Yeates 2020). Gli altri tre membri della
+MP, MR e **MS = trasporto di riferimento** (η = 466,8 km²/s, D_u = 0,025 km/s: valori dei cicli 21–23 di Whitbread et al. 2018 riportati in Yeates 2020 §3.1). Gli altri tre membri della
 griglia 2 × 2 si riportano a parte con lo stesso punteggio, **senza scegliere il migliore e senza miscele**. Parametri
 fisici mai riadattati; inizializzazione dalla mappa a t₀ per tutti.
 

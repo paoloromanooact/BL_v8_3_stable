@@ -27,7 +27,7 @@ Supera la ricerca del 25 novembre, fatta sugli abstract. Lettura prudente: «non
     numerosità (Fig. 7), che gli autori dichiarano sensibile al binning;
   - Nogueira et al. 2026: database ARISE, tre classi di flusso 26,1 / 28,4 / 33,1°, significatività di circa 1σ
     secondo gli autori;
-  - Illarionov et al. 2015, qualitativo.
+  - Illarionov et al. 2015: tilt mediano su tutte le latitudini (non pendenza di Joy), qualitativo.
 - **Nessuna dipendenza:** Stenflo & Kosovichev 2012, Will et al. 2024 (SHARP), Schunker et al. 2020.
 - **Calo oltre circa 2 kG del campo massimo** (non del flusso): Jha et al. 2020, non ritrovato da Qin et al. 2025.
 
@@ -43,7 +43,8 @@ Supera la ricerca del 25 novembre, fatta sugli abstract. Lettura prudente: «non
   - Luo, Jiang & Wang 2026: +54–96 % con bipoli simmetrici, quindi il numero dipende dalla costruzione del bipolo.
   - Il nostro pilota è una replica ed estensione: ciclo 25 e più record per HARP.
 - **SFT con le regioni HMI osservate:** il gruppo di Beihang (database ARISE e simulazione 2010–2024) riproduce già il
-  dipolo, con r = 0,98. Attenzione: riscalano i flussi HMI di 1,36 alla scala MDI.
+  dipolo, con r = 0,98 (intervallo non specificato). Attenzione: il catalogo ARISE (I e II) riscala i flussi HMI di 1,36 alla
+  scala MDI; la simulazione 2010–2024 usa solo HMI e non menziona riscalature.
 - **Confronto con l'evoluzione osservata a 1–4,5 giorni con un errore dalla ripetibilità misurata:** non trovato nei
   lavori letti. La letteratura di assimilazione (ADAPT) non è stata letta. Su questa scala il test informa soprattutto
   su diffusione e rotazione.
@@ -60,7 +61,7 @@ Supera la ricerca del 25 novembre, fatta sugli abstract. Lettura prudente: «non
 2. **Pendenza di Joy contro flusso a parità di attività (BQ-D):** nei lavori letti è l'unica stima che separa flusso e
    attività, e la più precisa (+9,5 ± 3,3 gradi per decade di flusso, circa 2,9σ). Fra i lavori con lo stesso segno, Nogueira 2026
    riporta circa 1σ; in Sreedevi 2024 il rapporto delle medie per bin (Fig. 6) ha una pendenza a circa 4σ, ma il fit
-   di Joy per classi (Fig. 7) dipende dal binning, e le due misure non vanno confuse. Il segno concorda con Sreedevi 2024 e Nogueira 2026 e contrasta con l'assenza di effetto di Will 2024
+   di Joy per classi (Fig. 7) dipende dal binning, e le due misure non vanno confuse. Il segno concorda con Sreedevi 2024 e Nogueira 2026 e contrasta con la mancata rivelazione di una dipendenza in Will 2024
    e Stenflo & Kosovichev 2012. È **preliminare**: margine di 0,23 alla penalità più severa e verifiche dell'appendice A
    e del §5 ancora da fare.
 3. **Struttura del rumore dei tilt:** code concentrate nelle regioni a flusso medio e alto (descrittivo).

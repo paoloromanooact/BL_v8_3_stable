@@ -25,21 +25,23 @@ l'incertezza. Serve osservare **molte più rotazioni e più cicli**. MDI aggiung
 | Catalogo | Periodo | Grandezza | Note |
 |---|---|---|---|
 | Mount Wilson, luce bianca | 1917–1985 (cicli 15–21) | tilt di gruppi da fotografie | storico, usato da Dasi-Espuig et al. 2010 |
-| Mount Wilson, disegni | 1917–oggi (cicli 15–24) | tilt da disegni con polarità | Tlatova et al. 2018 |
+| Mount Wilson, disegni | 1917–2016 nel lavoro (cicli 15–24, il 24 incompleto) | tilt da disegni con polarità | Tlatova et al. 2018 |
 | Kodaikanal, luce bianca digitalizzata | 1906–1987 (e oltre nelle versioni digitali) | tilt di gruppi | usato anche per la dipendenza dal campo (area come proxy) |
 | Debrecen DPD | 1974–2018 (cicli 21–24) | posizioni, aree, tilt giornalieri per gruppo | pubblico dal sito di Debrecen; 2016–2018 da richiesta |
 | Debrecen SDD (MDI) / HMIDD | 1996–2010 / 2010– | come DPD, da immagini SOHO/SDO | sovrapposti a MDI/HMI |
-| Magnetogrammi MDI/HMI (AutoTAB) | 1996–2018 | tilt magnetico di BMR | Jha et al. |
+| Magnetogrammi MDI/HMI (AutoTAB) | 1996–2022 (MDI 1996–2011, HMI 2011–2022; fino a dicembre 2023 in Sreedevi et al. 2024) | tilt magnetico di BMR | Jha et al. 2024 |
 
 ## 3. Stato della letteratura (rapido)
 
 - **Dipendenza dalla forza del ciclo, fra cicli.** Dasi-Espuig et al. 2010: anticorrelazione fra tilt medio e forza del
-  ciclo (MW, KK); con il corrigendum r = −0,79 per MW (verificato per P2f). Ivanov 2012 e McClintock & Norton 2013 non
-  la riproducono; per McClintock & Norton la componente stocastica domina e la variazione può differire fra emisferi.
+  ciclo (MW, KK); con il corrigendum r = −0,79 per MW (verificato per P2f). Ivanov 2012 non la
+  riproduce; McClintock & Norton 2013 la riproducono a sud (r = −0,83) e sul Sole intero (r = −0,75), non a nord, solo con
+  tilt pesato per area e normalizzato per latitudine; per loro la componente stocastica domina.
   Jiao, Jiang & Wang 2021 (cicli 15–24, più cataloghi): T_lin = −0,00107·S_n + 0,61, r = −0,85 (verificato per P2f).
   Tlatova et al. 2018 (disegni MW, cicli 15–24): tilt maggiori non danno cicli più forti. Il quadro è **controverso**.
-- **Dipendenza dal campo della regione.** Jha et al. (MDI 1996–2011, HMI 2010–2018, AutoTAB): la pendenza di Joy cresce
-  con il campo massimo e poi decresce sopra circa 2–2,5 kG; comportamento simile su Kodaikanal con l'area come proxy.
+- **Dipendenza dal campo della regione.** Jha et al. 2020 (MDI 1996–2011, HMI 2010–2018, rivelazioni per magnetogramma):
+  la pendenza di Joy cresce con il campo massimo e poi decresce sopra circa 2 kG; Jha et al. 2024 (AutoTAB, una misura
+  per BMR): calo sopra circa 2,5 kG, molto preliminare. [Kodaikanal con l'area come proxy: fonte da verificare.]
   È una dipendenza dalla singola regione, non dall'attività globale.
 - **Dipendenza dall'attività dentro il ciclo (la domanda di T3).** Nella ricerca rapida non ho trovato un test diretto;
   va cercato con cura prima di dichiararne la novità.
@@ -160,12 +162,12 @@ sovrapposizione 2010–2016, prima di leggere i tilt.
 
 ## Fonti consultate
 
-- Baranyi et al., confronto fra tilt di Debrecen e di Mount Wilson/Kodaikanal e legge di Joy, MNRAS 447, 1857
+- Baranyi 2015, confronto fra tilt di Debrecen e di Mount Wilson/Kodaikanal e legge di Joy, MNRAS 447, 1857
   (https://academic.oup.com/mnras/article/447/2/1857/2593777)
 - Jiao, Jiang & Wang 2021, A&A 653, A27 (https://arxiv.org/pdf/2106.11615)
 - Tlatova et al. 2018, tilt dei bipoli nei cicli 15–24 (https://arxiv.org/abs/1807.07913)
 - McClintock & Norton 2013 (https://arxiv.org/abs/1305.3205)
-- Variazione dei tilt con la fase (https://arxiv.org/pdf/2410.21715)
+- Gao & Xu 2024, tilt e dispersione nella fase di declino contro il ciclo successivo (https://arxiv.org/pdf/2410.21715)
 - Jha et al. 2024, quenching dei tilt con AutoTAB (https://arxiv.org/abs/2401.04255v1)
 - Wang et al. 2015, tilt magnetici contro luce bianca (https://arxiv.org/html/1412.2329)
 - Strumenti in linea di Debrecen (https://arxiv.org/pdf/1606.00669)

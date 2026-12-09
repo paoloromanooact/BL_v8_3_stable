@@ -9,7 +9,7 @@ Data: 2 dicembre 2026. Questa rassegna si basa sui testi completi (PDF arXiv o P
   - sinusoidale, γ = γ0 sin λ (in gradi per unità di sin λ).
 - Nella fascia delle macchie si ha sin λ ≈ λ·π/180. Quindi γ0 [°/unità sin λ] ≈ 57,3 · m [°/°].
 - La nostra pendenza HMI/SHARP, circa 23° per unità di sin λ, corrisponde a m ≈ 0,40 °/°.
-- Nella letteratura la parola "quenching" ha due sensi diversi. Nella rassegna di Qin et al. (2025) si chiamano TQ1 e TQ2:
+- Nella letteratura la parola "quenching" ha due sensi diversi. Nell'introduzione di Qin et al. (2025) si chiamano TQ1 e TQ2:
   - **TQ1 (tra cicli).** La media del tilt di un ciclo, o il suo coefficiente normalizzato per la latitudine, è anticorrelata con l'ampiezza del ciclo. Si confronta un numero per ciclo con un numero per ciclo.
   - **TQ2 ("locale").** Il tilt dipende dalle proprietà magnetiche della singola regione (Bmax o flusso). Per esempio cresce e poi cala sopra circa 2 kG.
   - Il nostro risultato (a) non è né TQ1 né TQ2 in senso stretto. È una dipendenza **entro il ciclo** dall'attività emisferica, regione per regione. Il risultato (b) è un test di tipo TQ2 sul flusso, a parità di attività.
@@ -42,7 +42,7 @@ Data: 2 dicembre 2026. Questa rassegna si basa sui testi completi (PDF arXiv o P
 ### 1.2 Corrigendum: Dasi-Espuig et al. 2013, A&A 556, C3
 
 - La pagina A&A ha restituito 403, quindi il testo del corrigendum **non è stato letto direttamente [NON VERIFICATO]**.
-- Dal riassunto di Jiao et al. 2021 (Sez. 1 e Tab. 1), letto per intero: dopo la correzione il valore per MW scende a **r = −0,79 (p = 0,10)**, mentre KK resta a **r = −0,93 (p = 0,02)**.
+- Dal riassunto di Jiao et al. 2021 (Sez. 1 e Tab. 1), letto per intero: per «Dasi-Espuig 2010 (as well as their corrigendum)» Jiao riportano **r = −0,79 (p = 0,10)** per MW e **r = −0,93 (p = 0,02)** per KK, senza dire esplicitamente che siano i valori dopo la correzione.
 - Senza normalizzazione per la latitudine: r = −0,59 (p = 0,3) per MW e −0,77 (p = 0,04) per KK.
 - Da un estratto di ricerca, non verificato: l'errore riguardava la Fig. 4a, che univa tilt KK a latitudini MW.
 
@@ -65,7 +65,7 @@ Dal riassunto di Jiao et al. 2021 (Sez. 1, Tab. 1):
   - I tilt bassi del ciclo 19 sono dovuti all'emisfero sud.
   - "Il rumore di un processo stocastico domina e non permette di determinare la pendenza di Joy su scala di 11 anni."
   - Deviazione standard del tilt: 29–31° in tutti i cicli.
-- **Rilevanza per noi.** È il primo lavoro con un'analisi per emisfero. Il quenching tra cicli compare in un solo emisfero.
+- **Rilevanza per noi.** Analisi per emisfero e per ciclo. Il quenching tra cicli compare a sud e sul Sole intero, non a nord.
 
 ### 1.5 Cameron, Jiang, Schmitt & Schüssler 2010, ApJ 719, 264 (arXiv:1006.3061)
 
@@ -112,7 +112,7 @@ Nota: è ApJ 719, 264 e non ApJL 719 L1.
   - **MW + DPD combinati, cicli 15–24** (Sez. 3.4.2, Fig. 7, Eq. 11): **T_lin = −0,00107·S_n + 0,61, r = −0,85, p = 0,01**. Senza i cicli 15 e 19: r = −0,87, p = 0,01.
   - Il filtro Δs aumenta i tilt di circa il 18% rispetto a Dasi-Espuig 2010 e Jiang 2020.
   - Nei cicli forti la legge di Joy satura alle alte latitudini (radice quadrata). Nei cicli deboli è lineare (Sez. 3.1, χ² delle Tab. 5–6).
-- **Ordine di grandezza in unità nostre.** dT/dS_n = −0,00107 °/° per unità di SSN, cioè circa **−6,1° per unità di sin λ ogni 100 di SSN**. Dal ciclo 21 (S_n ≈ 233) al ciclo 24 (S_n ≈ 116) la variazione prevista è circa +0,125 °/°, cioè circa +7° per unità di sin λ (+25%).
+- **Ordine di grandezza in unità nostre.** dT/dS_n = −0,00107 °/° per unità di SSN, cioè circa **−6,1° per unità di sin λ ogni 100 di SSN**. Dal ciclo 21 (S_n ≈ 233) al ciclo 24 (S_n ≈ 116) la variazione prevista è circa +0,125 °/°, cioè circa +7° per unità di sin λ (da 0,36 a 0,49, +35%).
 - **Limiti.**
   - Pochi cicli: con 4 cicli DPD, p = 0,06.
   - Solo luce bianca.
@@ -143,12 +143,12 @@ Nota: è ApJ 719, 264 e non ApJL 719 L1.
 
 ### 1.10 Tlatova et al. 2018, Sol. Phys. 293, 118 (arXiv:1807.07913)
 
-- **Dati.** Disegni digitalizzati di MW con polarità, dal 1917 "to present" (cicli 15–24), organizzati in "coppie di bipoli".
+- **Dati.** Disegni digitalizzati di MW con polarità, gennaio 1917 – ottobre 2016 (20 318 giorni; cicli 15–24, il 24 incompleto), organizzati in "coppie di bipoli".
 - **Risultati** (abstract, Sez. 4, Tab. 3):
-  - γ = (0,20 ± 0,08) sin(2,80φ). Il tilt ha un massimo a 25–30° di latitudine.
+  - γ = (0,20 ± 0,08) sin(2,80φ) + (−0,00 ± 0,06), con γ e φ in radianti (ampiezza ≈ 11,5°). Gli autori riportano un massimo del tilt a 25–30° di latitudine (nella Tab. 1 visibile solo al Nord).
   - Pendenza A per ciclo, fit su ±10–25° (Tab. 3): 15: 0,50; 16: 0,53; 17: 0,44; 18: 0,49; **19: 0,36**; 20: 0,47; 21: 0,50; 22: 0,53; 23: 0,53; **24: 0,41 ± 0,04**. Il ciclo 24, debole, è tra i più bassi, cioè l'opposto di quanto ci si attende da TQ1.
   - Correlazione di rango tra A del ciclo n e il SSN del ciclo n+1: τ = −0,409 (p = 0,25).
-  - Jiao et al. ricavano dalla Tab. 3 una correlazione con l'intensità dello stesso ciclo di circa −0,4.
+  - Jiao et al. ricavano dalla Tab. 3 una correlazione con l'intensità dello stesso ciclo di circa −0,4 (non verificabile su Tlatova: con l'SSN della Tab. 3 si ottiene Spearman −0,12, Pearson −0,30).
 - **Conclusione.** "Larger tilts do not seem to result in stronger solar cycles."
 
 ### 1.11 Yeates, Bertello, Pevtsov & Pevtsov 2024, arXiv:2412.02312 ("Latitude quenching nonlinearity in the solar dynamo")
@@ -160,7 +160,7 @@ La rivista non è verificata.
 - **Risultati** (Fig. 7):
   - Latitudine contro ampiezza del ciclo: r = 0,88, p = 0,0002.
   - Tilt contro ampiezza: **r = −0,50, p = 0,1**, una "evidenza debole" di tilt quenching.
-  - Con pesi ∝ Φ^−1/2 la correlazione è ancora più debole.
+  - Con minimi quadrati pesati (incertezze ∝ Φ^−1/2, cioè pesi ∝ Φ) la correlazione è ancora più debole.
 - **Conclusione.** Il quenching in latitudine domina su quello del tilt.
 
 ### 1.12 Qin, Jiang & Wang 2025, arXiv:2502.11698 ("Mutual validation of datasets for analyzing tilt angles")
@@ -227,7 +227,7 @@ Volume ApJ non verificato.
   - **Nessuna differenza significativa tra emisferi o tra cicli.** Il fit passa per l'origine. Gli autori notano, citando Zeng 2024, che l'asimmetria emisferica emerge solo con un'intercetta.
   - **Pendenza di Joy contro flusso, tre bin (divisioni a 2 e 7 ×10²¹ Mx): 26,1 ± 3,0°, 28,4 ± 2,1° e 33,1 ± 2,2°.** La tendenza crescente è "strongly suggestive", ma l'ipotesi nulla "cannot be discarded with more than ~1σ confidence".
   - La legge m_J ∝ Φ^1/4 (Fan et al. 1994) è esclusa.
-  - Dispersione: σ_J = 25,57 + 3,75 log(Φ/10²¹ Mx), significativa a 6σ.
+  - Dispersione: σ_J = 25,57 − 3,75 log(Φ/10²¹ Mx), significativa a 6σ; stampato +3,75 nelle Eq. 8 e A.5, ma la Fig. 8 mostra un calo.
 
 ---
 
@@ -239,7 +239,7 @@ Dall'abstract: 715 BMR MDI (1996–2008). Joy è stabilita a metà dell'emersion
 
 ### 2.2 Stenflo & Kosovichev 2012, ApJ 745, 129 (arXiv:1112.5226)
 
-- **Dati.** 160 079 BMR da 73 838 magnetogrammi MDI (1995–2011). **Ogni rivelazione è contata come una regione distinta** (nessun tracciamento).
+- **Dati.** 160 079 BMR (su 245 733 identificati, dopo il taglio r/r☉ < 0,8) da 73 838 magnetogrammi MDI (maggio 1996 – aprile 2011). **Ogni rivelazione è contata come una regione distinta** (nessun tracciamento).
 - **Risultati** (Sez. 3, Eq. 1, Fig. 4):
   - γ = γ0 sin b con **γ0 = 32,1° ± 0,7°**.
   - In 6 bin logaritmici di flusso e di momento bipolare, il risultato è "consistent with the hypothesis that the tilt angle amplitude is independent of flux". Il punto del bin di flusso più alto devia di 2–2,5σ verso il **basso**: "cannot be taken as evidence for a significant slope".
@@ -249,14 +249,14 @@ Dall'abstract: 715 BMR MDI (1996–2008). Joy è stabilita a metà dell'emersion
 
 ### 2.3 Jha, Karak, Mandal & Banerjee 2020, ApJL 889, L19 (arXiv:1912.13223)
 
-- **Dati.** LOS MDI (1996–2011) e HMI (2010–2018), cadenza 6 h. Ogni BMR è contato più volte. Bmax di HMI è moltiplicato per 1,4. Longitudine |ℓ| < 50°.
+- **Dati.** LOS MDI (1996–2011) e HMI (2010–2018), cadenza 6 h. Il testo non dichiara un tracciamento (conteggi ripetuti probabili, non dichiarati; li dichiara Jha 2024). Bmax di HMI è moltiplicato per 1,4. Entro 0,9 R⊙, longitudine |ℓ| < 50°, lisciatura FWHM 3 px.
 - **Risultati** (Sez. 3, Fig. 3–4, Eq. 1):
   - Bmax è bimodale, con picchi a circa 600 G (regioni senza macchie) e circa 2100 G (con macchie).
   - γ0 (forma γ0 sin λ, 10–30°): BMR_WS 28,14 ± 0,71° (MDI) e 30,77 ± 0,88° (HMI) (Fig. 3).
   - **γ0 cresce lentamente con Bmax e poi cala di circa 15° sopra circa 2 kG** (Fig. 4a).
   - Fit di quenching f ∝ 1/[1 + (Bmax/B0)^n]: n = 5,8 ± 0,8, B0 = 2,9 ± 0,1 kG, χ²_rid = 30,9.
-  - **Contro il flusso** (Fig. 4b): "the variation with the BMR flux is monotonous for MDI data but not for HMI". **La direzione della dipendenza dal flusso non è dichiarata nel testo [NON VERIFICATO: si legge solo dalla figura]**.
-- **Limiti.** Conteggi ripetuti. Risultato sensibile al numero di dati. Bmax è soggetto a saturazione.
+  - **Contro il flusso** (Fig. 4b): "the variation with the BMR flux is monotonous for MDI data but not for HMI". Dalla Fig. 4b: MDI decrescente (≈38,5° → 26,7° fra 2,5×10²⁰ e 3×10²² Mx), HMI non monotono.
+- **Limiti.** Conteggi ripetuti probabili, non dichiarati. Risultato sensibile al numero di dati. Dichiarati: intervallo di Bmax limitato a circa 3 kG, cicli deboli, fattore 1,4 forse non valido su tutto l'intervallo (la saturazione di Bmax è in Sreedevi et al. 2024, non qui).
 
 ### 2.4 Jha, Sreedevi, Karak & Banerjee 2024, IAU Symp. 365 (arXiv:2401.04255)
 
@@ -284,7 +284,7 @@ Rivista non verificata.
 
 Volume da memoria, non riverificato.
 
-- **Dati.** MDI (con riferimenti a KPVT e HMI da Tlatov 2013). Bipoli isolati.
+- **Dati.** KPVT 1975–2003, MDI 1996–2011 e HMI 2010–2013, usati direttamente (stesso campione di Tlatov 2013); le analisi tilt–area/flusso sono su MDI. Bipoli isolati.
 - **Risultati** (Sez. 3.3, Fig. 6 e 9; conclusioni):
   - Sotto circa 300 MSH (circa 2×10²¹ Mx) prevale il tilt negativo, con segno opposto alla legge di Joy (regioni effimere).
   - **"For the large bipoles (S > 300 MSH), the tilt becomes larger for larger bipoles"**, sia in funzione del flusso sia del momento bipolare. Il risultato è qualitativo e senza coefficienti.
@@ -306,7 +306,7 @@ ApJ 818, 7 secondo la memoria, **[NON VERIFICATO]**.
 
 ### 2.9 Li & Ulrich 2012, ApJ 758, 115 (arXiv:1209.1642)
 
-- **Dati.** Circa 30 600 macchie: magnetogrammi giornalieri MW 1974–2012 e MDI 1996–2010.
+- **Dati.** 30 623 misure giornaliere di 8 705 gruppi: magnetogrammi MW 1974–2012 (medie giornaliere dal 1985, magnetogrammi singoli prima) e MDI 1996–2010.
 - **Risultati** (Eq. 5–6, Sez. 4.4, Sommario):
   - γ̄ = (0,5 ± 0,2)B − (0,9 ± 0,3)°, sulle mediane.
   - La deriva temporale −0,9°/anno nel ciclo riflette la migrazione verso l'equatore (−1,7°/anno).
@@ -343,7 +343,7 @@ KPVT, MDI 1996–2011 (circa 6,8×10⁴ bipoli) e HMI 2010–2012. Per i grandi 
 ### 2.13 Altri lavori recenti consultati
 
 - **Dey, Sreedevi & Karak 2025**, arXiv:2509.17146 (letto l'abstract e la Sez. 2). Usano l'area, la latitudine e il tilt medio dei cicli 15–22 contro il proxy del campo polare A(t). Concludono che la riduzione del tilt nel ciclo 19 è la causa principale del debole ciclo 20, e che il tilt pesa più della latitudine. È un test tra cicli, costruito su un solo punto anomalo (19–20), come ammettono gli autori.
-- **Javaraiah 2023**, Sol. Phys. 298, 106 (arXiv:2309.03650, letto solo l'abstract). MW e KK, cicli 15–21. Solo la pendenza del sud di MW è anticorrelata con l'ampiezza del ciclo. L'asimmetria N–S della pendenza è correlata con l'ampiezza.
+- **Javaraiah 2023**, Sol. Phys. 298, 106 (arXiv:2309.03650, letto integralmente il 10/12). MW e KK, cicli 15–21 (7 cicli). Solo la pendenza del sud di MW è anticorrelata con l'ampiezza del ciclo; sul disco intero l'anticorrelazione è debole e non significativa. L'asimmetria N–S della pendenza è correlata con l'ampiezza solo con i tilt pesati per area. Kodaikanal non conferma.
 - **Sreedevi et al. 2025**, arXiv:2509.17157 (lette le Sez. 3–4). Le BMR "scartate" (senza crescita di flusso) non seguono la legge di Joy e ne attenuano la pendenza. Si raccomanda di escluderle. Non tratta il quenching.
 - **Wang, Jiang & Luo 2023/2024**, arXiv:2308.06914 e 2405.06224. Costruiscono il database (2849 regioni nel paper I; parametri dipolari nel paper II). **Non contengono un'analisi di quenching del tilt** (verificato per parole chiave nel testo). L'uso per il quenching è in Qin et al. 2025 e Nogueira et al. 2026.
 
@@ -387,7 +387,7 @@ Le forme sinusoidali danno di solito valori più alti: Sreedevi 29,6°, Nogueira
 **Lavori che riportano TQ1 tra cicli.** Non contraddicono il nostro risultato, ma riguardano un'altra scala:
 
 - Dasi-Espuig 2010/2013, con r per MW ridotto a −0,79 (p = 0,1) dopo il corrigendum.
-- McClintock & Norton 2013: solo l'emisfero sud.
+- McClintock & Norton 2013: sud e Sole intero (p = 5 %), non il nord; solo con tilt pesato per area e normalizzato per latitudine.
 - Jiao et al. 2021: r = −0,85, p = 0,01, cicli 15–24.
 - Jiang 2020: r = −0,7, p = 0,06.
 - Qin et al. 2025: ciclo 24 > ciclo 23, al livello di 1σ.
@@ -405,7 +405,7 @@ Le forme sinusoidali danno di solito valori più alti: Sreedevi 29,6°, Nogueira
 
 - La relazione di Jiao (Eq. 11) corrisponde a circa −6° per unità di sin λ ogni 100 di SSN, tra cicli.
 - Se un effetto di questa entità valesse anche entro il ciclo, la variazione attesa su un'escursione di attività emisferica dell'ordine di 50–100 SSN emisferici sarebbe dell'ordine di −3/−6° per unità di sin λ.
-- Il modello di Karak & Miesch 2017 richiede solo 1–2° di riduzione del tilt. A latitudini di circa 15° questo corrisponde a circa 4–8° di riduzione di γ0 in saturazione.
+- Nel modello di Karak & Miesch 2017 (Run B9, regime diffusivo) una riduzione del tilt di 1–2°, raggiunta fra circa 20° e 30° di latitudine (Fig. 10), basta a limitare la crescita. In termini relativi è circa il 12–13% del tilt di Joy, cioè circa 3° di riduzione di γ0 con γ0 ≈ 24° (conversione nostra).
 - **Il nostro intervallo [−5,88; +1,06] non esclude effetti di questo ordine**, ma esclude effetti molto più grandi. La conversione dipende dalla nostra normalizzazione dell'attività, che va applicata esplicitamente prima di qualunque confronto numerico. Quindi la formulazione prudente è "non rilevato" e non "assente".
 
 **Cosa c'è di nuovo, con prudenza.** Tra i lavori letti, il nostro sembra l'unico che:
@@ -422,7 +422,7 @@ Il risultato non conferma né smentisce TQ1 tra cicli. Con 1,5 cicli, TQ1 non è
 
 - **Sreedevi et al. 2024** (AutoTAB, MDI+HMI 1996–2023, regioni tracciate e contate una volta). La crescita di γ0 = ⟨γ⟩/⟨sin λ⟩ con il flusso fino a 7×10²² Mx è (3,19 ± 0,75)° per 10²² Mx. Nei bin di uguale numerosità, 22,3 ± 3,0° (Bin II) contro 35,4 ± 4,1° (Bin III), cioè circa +18 ± 7° per decade secondo la nostra conversione. Gli autori stessi scrivono che il risultato dipende dal binning.
 - **Nogueira et al. 2026** (ARISE, MDI+HMI 1996–2024). Pendenza per tre bin di flusso: 26,1 ± 3,0, 28,4 ± 2,1 e 33,1 ± 2,2°. La tendenza è crescente, ma secondo gli autori la significatività è di circa 1σ. È il confronto più omogeneo con le nostre unità. La crescita, circa +7° tra il bin sotto 2×10²¹ e quello sopra 7×10²¹ Mx, è dello stesso ordine del nostro +9,5 per decade.
-- **Illarionov et al. 2015** (MDI). Per i bipoli grandi il tilt cresce con il flusso. Il risultato è qualitativo.
+- **Illarionov et al. 2015** (MDI). Per i bipoli grandi il tilt mediano su tutte le latitudini (non la pendenza di Joy) cresce con il flusso. Il risultato è qualitativo.
 - Tian et al. 2003 [non verificato]: crescita e poi calo con il flusso.
 
 **Lavori che non trovano dipendenza:**
@@ -435,7 +435,7 @@ Il risultato non conferma né smentisce TQ1 tra cicli. Con 1,5 cicli, TQ1 non è
 
 **Lavori in disaccordo apparente ("local quenching"):**
 
-- Jha et al. 2020: calo di circa 15° di γ0 sopra Bmax ≈ 2 kG, con conteggi ripetuti.
+- Jha et al. 2020: calo di circa 15° di γ0 sopra Bmax ≈ 2 kG (conteggi ripetuti probabili, non dichiarati).
 - Jha et al. 2024: calo sopra 2,5 kG.
 - Sreedevi et al. 2024: lieve calo oltre 1,75 kG e sopra 7×10²² Mx, con pochi punti.
 - Wang & Sheeley 1989 e Li 2018 [non verificati]: debole anticorrelazione con il flusso.
@@ -466,7 +466,7 @@ Va notato che il quenching di Jha et al. è definito su **Bmax**, non sul flusso
 - Storicamente, McClintock & Norton 2013 (MW in luce bianca) danno una pendenza Sud (0,13) minore di quella Nord (0,26). Baranyi (ciclo 21) dà S 0,21 contro N 0,43.
 - **Avvertenza metodologica** (Zeng; Nogueira, Sez. 3.3): l'asimmetria della pendenza dipende molto dal fatto che il fit abbia un'intercetta e dalle regioni a bassa latitudine. Il nostro confronto N–S va quindi riportato insieme alla forma del modello (intercetta sì/no).
 
-**Cosa c'è di nuovo.** La copertura del ciclo 25 fino al 2026 con SHARP è più lunga di quella di Will (2023), Zeng (2023), Sreedevi (2023) e Nogueira (ottobre 2024). Per il resto, il risultato (c) è descrittivo e in linea con la variabilità già riportata. Non va presentato come una scoperta.
+**Cosa c'è di nuovo.** La copertura del ciclo 25 fino al 2026 con SHARP è più lunga di quella di Will et al. (2024), Zeng (2023), Sreedevi et al. (2024) e Nogueira (ottobre 2024). Per il resto, il risultato (c) è descrittivo e in linea con la variabilità già riportata. Non va presentato come una scoperta.
 
 ### Sintesi prudente
 
@@ -506,7 +506,7 @@ PDF arXiv scaricati e letti in testo completo (estrazione con pdftotext):
 - https://arxiv.org/pdf/1706.08933 — Karak & Miesch 2017
 - https://arxiv.org/pdf/2509.17146 — Dey, Sreedevi & Karak 2025 (parziale)
 - https://arxiv.org/pdf/2509.17157 — Sreedevi et al. 2025 (parziale)
-- https://arxiv.org/pdf/2309.03650 — Javaraiah 2023 (solo abstract)
+- https://arxiv.org/pdf/2309.03650 — Javaraiah 2023 (letto integralmente il 10/12)
 - https://arxiv.org/pdf/2308.06914 e https://arxiv.org/pdf/2405.06224 — Wang, Jiang & Luo 2023/2024 (ricerca per parole chiave)
 - https://arxiv.org/pdf/1412.5094 — McClintock, Norton & Li 2014 (solo abstract)
 - https://arxiv.org/pdf/2509.19217, https://arxiv.org/pdf/2511.03611, https://arxiv.org/pdf/2410.21715, https://arxiv.org/pdf/2502.17990 — scaricati e scorsi; non usati nell'analisi

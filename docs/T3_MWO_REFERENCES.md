@@ -29,7 +29,8 @@ Ogni voce dice per che cosa serve e che cosa è stato controllato sulla fonte (a
 ## Lavori sulla stessa grandezza: priorità e confronto (importante per il rilascio e un eventuale articolo)
 
 - **Li, J., Ulrich, R. K. (2012), ApJ 758, 115**, «Long-Term Measurements of Sunspot Magnetic Tilt Angles». Abstract letto:
-  tilt di circa 30 600 macchie dai magnetogrammi medi giornalieri MWO 1974–2012 e da MDI 1996–2010; tilt mediamente
+  tilt da 30 623 misure giornaliere di 8 705 gruppi sui magnetogrammi MWO 1974–2012 (medie giornaliere dal 1985, magnetogrammi
+  singoli prima) e su MDI 1996–2010; tilt mediamente
   maggiori nel sud che nel nord, con una differenza che cresce con la latitudine.
   - **Il nostro catalogo non è il primo catalogo di tilt magnetici MWO.** Le differenze da dichiarare sono:
     - posizioni dai gruppi DPD;

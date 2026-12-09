@@ -27,7 +27,7 @@
 | Dash et al. 2024 | Du = 0.085 km/s → 30.7 m/s; r = 0.97 |
 | Yeates et al. 2023 | "24%" |
 
-**Testi letti integralmente.** 32, più Petrovay (2020) per sezioni e Alhosani et al. (2026) solo abstract, introduzione e conclusioni.
+**Testi letti integralmente.** 32, più Petrovay (2020) e Alhosani et al. (2026), letti integralmente nella lettura del 9–10/12.
 
 **Convenzioni.**
 - "*non verificato*" indica che un dato bibliografico (rivista, volume) non compare nel PDF letto: viene dal compito o dalla bibliografia di un altro articolo.
@@ -59,7 +59,7 @@
 - **Limiti dichiarati**: flusso a piccola scala mancante (bassa cadenza delle sinottiche, lato nascosto, RA nei complessi di attività); campi polari simulati più concentrati e "surge" più forti dell'osservato. Frase importante per noi (§4): "axial dipole strength and visual agreement with butterfly diagrams alone may not be sufficient to independently constrain the source or the transport parameters", con richiesta di "quantitative comparisons of surface magnetic fields or magnetic power spectra".
 - **Rilevanza**: (d) riferimento diretto per HMI 2010–2024 con RA reali; (b)/(c) gli autori stessi indicano che manca un confronto quantitativo del campo superficiale.
 
-### I.2 Luo Y., Jiang J. & Wang R. (2026) — "Effects of Various Bipolar Approximations of Active Regions on Solar Surface Magnetic Field"
+### I.2 Luo Y., Jiang J. & Wang R. (2026) — "Effects of Various Bipolar Approximations of Active Regions on Solar Surface Magnetic Field Simulations"
 - **Riferimento**: arXiv:2604.04034v1 (5 aprile 2026), bozza AASTeX7.0.1; rivista *non verificata*.
 - **Dati e modello**: RA ARISE v4.0 da CR 1911 a CR 2297 (luglio 1996–aprile 2025), MDI e HMI simulati separatamente; codice armoniche sferiche (Luo et al. 2025), lmax = 60, griglia 360×180, Δt = 1 giorno; flusso meridiano tipo Lemerle et al. (2015) modificato, v(θ) = −v0 erf⁸(2.25 sinθ) erf(3.5 cosθ), Δv ≈ 1 m s⁻¹ deg⁻¹. Parametri: **MDI η = 450 km²/s, v0 = 15 m/s (λR = 6.02°); HMI η = 450 km²/s, v0 = 13 m/s (λR = 6.46°)** (§3.1). RA inserite l'ultimo giorno di ogni CR, sommate (non sostituite) alla mappa simulata; bilancio di flusso alla Yeates et al. (2015).
 - **Risultati chiave** (§3.1, Tab. 1, Fig. 3–6):
@@ -79,7 +79,7 @@
 - **SFT** (1D mediato in longitudine, sufficiente per b₁,₀): profilo meridiano di Whitbread et al. (2018) con p = 2.33, ma **D = 350 km²/s** e **Du = 0.041 km/s (picco 15 m/s)**; nessun decadimento esponenziale (§3.1). Mappe osservate di confronto: `hmi.synoptic_mr_polfil_720s` (Sun 2018).
 - **Risultati chiave** (§3.2–3.3):
   - Variazione netta di b₁,₀ sull'intera simulazione: **+2.51 G con le SHARP, +3.11 G con i BMR → sovrastima del 24%**. Se si accelera il flusso per far tornare i BMR, l'inversione del dipolo ritarda di alcuni mesi e il 2012–2017 peggiora (Fig. 5d).
-  - Rapporto di amplificazione per i BMR: b_f/b_i = 6.41 exp[−λ0²/(2·9.56²)] circa (fit in Fig. 8a; la forma esatta dell'esponente è stampata in figura e non è leggibile con certezza nel testo estratto). Per le SHARP stesso andamento ma con forte dispersione; outlier fino a −343.8 e 75.3.
+  - Rapporto di amplificazione per i BMR: b_f/b_i = 6.41 exp[−λ0²/9.56²] (etichetta del fit in Fig. 8a, senza fattore 2). Per le SHARP stesso andamento ma con forte dispersione; outlier fino a −343.8 e 75.3.
   - **53 su 1090 regioni** hanno dipolo finale di segno opposto tra SHARP e BMR (§3.3).
   - La discrepanza correla con la complessità (numero di sottoregioni con |B| > 100 G) più che con l'asimmetria (Fig. 10, Spearman, p trascurabili).
   - Riducendo tutti i tilt di g = 0.82 si ottiene il dipolo finale corretto ma l'evoluzione intermedia peggiora (§4).
@@ -101,12 +101,12 @@
 - **Dati**: mappe sinottiche radiali MDI (CR 1909–2096) e HMI (CR 2097–2265), 1440×3600 pixel; rilevazione entro ±60°.
 - **Metodo**: 5 moduli morfologici (soglia adattiva K1 = 501 px + C = 10 G; apertura K3 = 11 px MDI / 9 px HMI; region growing 50 G MDI / **30 G HMI**; area minima 351 px ≈ 412 Mm², flusso minimo retained 2.42×10²⁰ Mx; sbilanciamento Fi ≤ 0.5) (§2.2).
 - **Calibrazione MDI–HMI** (§3): sovrapposizione CR 2097–2107, 67 RA MDI, 64 HMI, 56 in comune; **flusso HMI × 1.36** per allinearsi a MDI (Liu et al. 2012: 1.31 sopra 600 G, 1.44 sotto).
-- **Risultati**: 2579 RA (cicli 23–24); 1266 forti (>10²² Mx), 640 medie, 673 deboli. Rapporto ciclo 24/23 del numero totale 82%; le RA forti calano di più di metà in area/flusso, le deboli quasi invariate (§5).
-- **Limiti**: sinottiche = un'istantanea al meridiano centrale, niente lato nascosto; RA nei complessi di attività difficili.
+- **Risultati**: 2579 RA (cicli 23–24); 1266 forti (>10²² Mx), 640 medie, 673 deboli. Rapporto ciclo 24/23 del numero totale 82%; le RA forti calano di più di metà in area/flusso, le deboli quasi invariate (§4.3, Tab. 2); il totale del database (§5) è 2849 RA.
+- **Limiti**: sinottiche = un'istantanea al meridiano centrale, niente lato nascosto; RA non al massimo di emersione; RA ripetute fra rotazioni; numero dipendente dal raggruppamento delle RA affollate (§4.1, §6).
 - **Rilevanza**: base dati multi-ciclo concorrente al nostro catalogo SHARP; diversa per costruzione (sinottiche, non patch a cadenza alta).
 
 ### I.6 Wang R., Jiang J. & Luo Y. (2024) — ARISE II: "… II. parameters for solar cycle variability"
-- **Riferimento**: arXiv:2405.06224v1 (ApJS secondo il compito; volume *non verificato*).
+- **Riferimento**: arXiv:2405.06224v1; ApJ 971, 110 (2024), doi 10.3847/1538-4357/ad5b5f.
 - **Metodo**: modulo di rimozione ripetizioni (soglia Tfr = 0.7; 2579 → 2495 RA; ciclo 23 1481 → 1436, ciclo 24 1098 → 1059; solo 39 ripetizioni nel ciclo 24 contro 143 di Yeates 2020) (§2). Di da eq. (3) (coefficiente Y10); Df con il metodo AR di Wang et al. (2021), A0 = 0.21; BMR con eq. (5)–(6), polo ∝ sin⁷λ.
 - **Ottimizzazione di λR**: somma dei Df di ciclo (cDf) confrontata con la variazione del dipolo osservato da sinottiche con poli corretti; **ottimo λR = 5° (MDI) e 7° (HMI), 5° complessivo** (§3.2, Fig. 3); gli autori ammettono che la deviazione residua "is still significant".
 - **Risultati chiave** (§4):
@@ -127,7 +127,7 @@
   - σα originale ≈ 23° (DPD 23.48°, WJL 23.78°) → **≈16° dopo la validazione** (DPD 15.76°, WJL 16.87°).
   - ᾱ validato: WJL **7.17° ± 0.50°**, DPD 6.99° ± 0.47° (cicli 23+24); m ≈ 0.43–0.45 ± 0.03.
   - Ciclo 24 > ciclo 23 per ᾱ e m nei dati validati (WJL: 6.81° → 7.59°; m 0.43 → 0.48), interpretato come supporto al tilt quenching; relazione di Jiao et al. (2021) m = −0.00107 Sn + 0.61 dà 0.42 e 0.48.
-  - σα dipende debolmente dal flusso; nessuna dipendenza del tilt da Bmax nei dati validati.
+  - σα cala con area e flusso (validati: −1.62 log A + 19.49; −4.38 log F + 114.05; r fra −0.66 e −0.83 col flusso); nessuna dipendenza del tilt da Bmax nei dati validati.
 - **Incertezze**: errori standard di ᾱ e m; la validazione rimuove outlier ma non produce un errore di misura per regione.
 - **Limiti**: campioni piccoli; esclusione di RA complesse (es. 12673: 44.94° DPD vs −1.5° WJL).
 - **Rilevanza**: (b)/(c) è l'unico lavoro trovato che quantifica la componente di misura della dispersione dei tilt confrontando due misure indipendenti dello stesso oggetto; non usa coppie ripetute dello stesso strumento a 1–2 h.
@@ -142,7 +142,7 @@
 - **Limiti**: sorgente media, ciclo fisso di 11 anni; non usa RA individuali.
 - **Rilevanza**: (d) quadro per interpretare "con/senza quenching" in funzione di λR.
 
-### II.2 Yeates A. R. & Bertello L. (2025) — "Latitude Quenching Nonlinearity in the Solar Dynamo"
+### II.2 Yeates A. R., Bertello L., Pevtsov A. A. & Pevtsov A. A. (arXiv 2024) — "Latitude Quenching Nonlinearity in the Solar Dynamo"
 - **Riferimento**: arXiv:2412.02312v1 (3 dicembre 2024); rivista *non verificata nel PDF*.
 - **Dati**: 6910 plage Ca II K MWO (CR 937–1763, 1923–1985), polarità da misure di macchie MWO; calibrazione su NSO/KP CR 1626–1763 (soglia 1.266 ≙ 50 G); 77% pixel con polarità corretta; ensemble di 20 realizzazioni con flussi e inversioni di polarità casuali (§2).
 - **SFT**: 1D, nessun decadimento; esplorazione con 10,000 run (Latin hypercube) su η0 ∈ [200, 1000] km²/s, v0 ∈ [5, 30] m/s, p0 ∈ [1, 10], B0 ∈ [−15, 0] G; funzione obiettivo = RMS dell'errore del flusso polare (>|70°|) rispetto alle faculae di Muñoz-Jaramillo et al. (2012) (§4).
@@ -151,8 +151,8 @@
 - **Rilevanza**: (c)/(d) esempio più vicino a un'inferenza sui parametri con incertezze della sorgente propagate tramite ensemble; dati storici, non HMI.
 
 ### II.3 Alhosani M., Talafha M. H. & Al-Wardat M. A. (2026) — "Narrowing the solar surface flux transport parameter space through nonlinear feedbacks"
-- **Riferimento**: A&A (manoscritto aa58877-26), arXiv:2606.00441v1. **Letto solo abstract, introduzione e conclusioni**: non conta tra i testi letti integralmente.
-- **Contenuto**: griglia u0, η, τ con TQ e LQ analitici; LQ restringe di più il dominio ammissibile; con τ ≈ 8–10 anni il dominio si restringe ulteriormente.
+- **Riferimento**: A&A (manoscritto aa58877-26), arXiv:2606.00441v1. **Letto integralmente il 10/12.**
+- **Contenuto**: griglia u0, η con τ = 8 anni e τ = ∞, con TQ e LQ analitici; LQ restringe di più il dominio ammissibile; τ ≈ 8–10 anni è la preferenza degli autori (la griglia mostrata ha solo τ = 8 e ∞); testo e Tab. 1 discordano sui domini.
 - **Rilevanza**: (d) solo indiretta (sorgente parametrica, non RA osservate).
 
 ## Parte III — SFT guidate da regioni osservate e campo polare (schede dell'agente A, lettura integrale)
@@ -197,7 +197,7 @@ Rivista/volume/pagina non presenti nel preprint (sono quelli indicati dal commit
 - (a) mappa-vs-bipolo: modello solo a bipoli (SOON + tilt magnetici); utile come riferimento del caso "bipolo con tilt misurato" e del fattore 0.7.
 - (b) patch evolute vs HMI a 1–4.5 giorni: nessun confronto di questo tipo; solo un esempio qualitativo a una rotazione (AR 10696→10708).
 - (c) confronto bayesiano con modello d'errore: offre un modello d'errore esplicito sui tilt (σ(A), eq. 3) e un ensemble di 20 realizzazioni; nessun confronto bayesiano.
-- (d) bilancio fonte→campo polare: centrale; contributo per regione ∝ A^{3/2} sin α exp(−λ²/110); −40% del dipolo da regioni |λ|<10°; nessun quenching modellato esplicitamente (solo fattore fisso 0.7).
+- (d) bilancio fonte→campo polare: centrale; contributo per regione ∝ A^{3/2} sin α exp(−λ²/110); con i tilt reali il cambiamento del dipolo dal 1996 è ~40% più piccolo che con Joy, e la differenza nasce entro ±10°; nessun quenching modellato esplicitamente (solo fattore fisso 0.7).
 
 ---
 
@@ -369,7 +369,7 @@ Rivista/volume/pagina non presenti nel preprint (sono quelli indicati dal commit
 - HMI non discrimina i tre profili: tutte le simulazioni entro la deviazione standard osservativa; grande dispersione sopra ~75° (sud) e ~60° (nord), nessuna misura HMI sopra ~75° nord.
 - Test con altri u0/η per Flow 1 e 3: non migliorano i campi polari e peggiorano il dipolo ⇒ la latitudine del massimo del flusso è "the primary factor".
 
-**(5) Incertezze.** Incertezza osservativa definita come deviazione standard temporale della media longitudinale di Br sui magnetogrammi del periodo di osservazione (HMI: Fig. 4; SO/PHI-HRT: Fig. 5), usata nel χ² ridotto. È un modello d'errore esplicito ma semplice (gaussiano implicito; non è un confronto bayesiano; nessuna incertezza sul modello/sorgente propagata). Nessun confronto con singole regioni a pochi giorni.
+**(5) Incertezze.** Incertezza osservativa definita come deviazione standard temporale della media longitudinale di Br sui magnetogrammi del periodo di osservazione (HMI: Fig. 4; SO/PHI-HRT: Fig. 5); che sia l'errore usato nel χ² ridotto è plausibile ma non dichiarato. È un modello d'errore esplicito ma semplice (gaussiano implicito; non è un confronto bayesiano; nessuna incertezza sul modello/sorgente propagata). Nessun confronto con singole regioni a pochi giorni.
 
 **(6) Limiti dichiarati.** La risoluzione SFT non risolve il flusso misto di piccola scala visto da SO/PHI-HRT (si confronta solo il campo medio netto); u0 e η regolati per profilo ⇒ le differenze non sono attribuibili solo alla latitudine del picco; il successo di Flow 2 "may depend to some extent on the adopted active-region source" (confronto con S. Yang et al. 2024); ARISE non contiene tutte le piccole AR; discrepanze residue 60°–70° nord legate a surge transitori.
 
@@ -377,7 +377,7 @@ Rivista/volume/pagina non presenti nel preprint (sono quelli indicati dal commit
 - (a) mappa-vs-bipolo: indiretta; segnala che il risultato dipende dalla sorgente AR (ARISE vs altre), ma non confronta mappe e bipoli.
 - (b) patch evolute vs HMI 1–4.5 d: no; però l'idea di usare la deviazione standard temporale delle osservazioni come errore nel χ² è vicina allo schema "errore = ripetibilità misurata".
 - (c) bayesiano: parzialmente — χ² ridotto con errore osservativo esplicito su tre modelli di trasporto alternativi; nessuna probabilità a posteriori né marginalizzazione su η, u0.
-- (d) bilancio fonte→polo: profilo di flusso meridiano (Flow 2, u0 = 13 m/s, η = 450 km²/s) validato su HMI ciclo 25 e SO/PHI-HRT: candidato per il trasporto nel bilancio; nessun quenching.
+- (d) bilancio fonte→polo: profilo di flusso meridiano (Flow 2, u0 = 13 m/s, η = 450 km²/s) tarato su HMI 2020–2026; verificato indipendentemente solo su due istantanee SO/PHI-HRT: candidato per il trasporto nel bilancio; nessun quenching.
 
 ---
 
@@ -512,7 +512,7 @@ Avvertenza sugli autori: il file 2009.02299 è di **Petrovay, Nagy & Yeates** (n
 - In previsione posizioni e flussi non sono noti.
 - I dati osservativi sono incompleti per le regioni piccole; il momento di inserimento è arbitrario; la rappresentazione a singolo bipolo è dubbia per regioni complesse.
 - Il test è solo su cicli simulati del 2×2D con BMR bipolari.
-- Elenca i cataloghi osservativi disponibili: Wang & Sheeley 1989; Yeates et al. 2007; Whitbread et al. 2018; Jiang et al. 2019; Li & Ulrich 2012 (30 600 AR, MWO+MDI); Virtanen et al. 2019b (KP/SOLIS+HMI, cicli 21–24).
+- Elenca i cataloghi osservativi disponibili: Wang & Sheeley 1989; Yeates et al. 2007; Whitbread et al. 2018; Jiang et al. 2019; Li & Ulrich 2012 (8 705 gruppi, 30 623 misure giornaliere, MWO+MDI); Virtanen et al. 2019b (KP/SOLIS+HMI, cicli 21–24).
 
 **(7) Rilevanza.**
 - (a) Mappa vs bipolo: suggerisce di limitare il confronto mappa/bipolo alle poche regioni a ARDoR alto, dove la rappresentazione conta di più.
@@ -558,7 +558,7 @@ Avvertenza sugli autori: il file 2009.02299 è di **Petrovay, Nagy & Yeates** (n
   - "when 60% of the strongest regions are incorporated (i.e. regions with flux above about 2 × 10^21 Mx), the three cycles reach 80% of the final Dtot";
   - con il 90% delle regioni (soglia "approximately 5 × 10^20 Mx") tutti e tre i cicli arrivano vicino a Dtot(tend).
 - Dipendenza dalla latitudine (Sez. 4.1, Fig. 5): i contributori più significativi emergono sotto ±20°, i più grandi sotto ±10°. Pochi contributori grandi superano 1.5 × 10^22 Mx (C21); nel C23 i maggiori sono sotto 2 × 10^22 Mx; nel C22 alcuni superano 3 × 10^22 Mx. "there were no significant contributors with fluxes less than 1 × 10^21 Mx" (Sez. 5).
-- Rapporto D_rel finale/iniziale in bin di 5° (Fig. 6): "down to ±20° the relationship between initial and final Drel is practically identical across the three cycles"; nel bin 0–5° del C23 la pendenza è molto più ripida, ma il bin ha pochi punti. Fit gaussiano: contributo ∝ exp(−λ²/25²). [nota: nel testo estratto la formula è spezzata come "exp − λ² / 252"; la lettura 25² è la più plausibile, ma 252 non si può escludere senza il PDF.]
+- Rapporto D_rel finale/iniziale in bin di 5° (Fig. 6): "down to ±20° the relationship between initial and final Drel is practically identical across the three cycles"; nel bin 0–5° del C23 la pendenza è molto più ripida, ma il bin ha pochi punti. Fit gaussiano del rapporto D_rel finale/iniziale: ∝ exp(−λ²/252) (λ in gradi; λR ≈ 11.2°; Fig. 6).
 - Conclusione chiave: "once the initial dipole moment of a given region has been measured, we can predict the long-term dipole moment contribution using emergence latitude alone" (abstract); in Sez. 5 aggiungono "and the flux decay parameter τ".
 - Senza decadimento (App. A): "Wang & Sheeley (1991) found that about 54% of the axial dipole moment came from about 10.7% of regions, and here we find a similar result" per C21 e C22, non per C23. Nel C23 il campo polare si inverte appena con 250 regioni.
 - Interpretazione: il dipolo debole a fine C23 può essere dovuto a pochi contributori negativi a bassa latitudine, tra cui un cluster transequatoriale intorno al 2002.
@@ -619,7 +619,7 @@ Avvertenza sugli autori: il file 2009.02299 è di **Petrovay, Nagy & Yeates** (n
 - Flusso, tilt e separazione agiscono tramite la sola combinazione δDBMR (Fig. 11, buon accordo delle curve).
 
 **(5) Incertezze.**
-- Misura rms∆ = √((Xref − Xtest)/Xref)² mediata sulle simulazioni (Sez. 5.5).
+- Misura rms∆ = √⟨((Xref − Xtest)/Xref)²⟩, media sulle simulazioni (Sez. 5.5).
 - Ensemble di 5 realizzazioni (intervallo min/max).
 - Nessun modello d'errore osservativo né trattazione bayesiana.
 
@@ -634,7 +634,7 @@ Avvertenza sugli autori: il file 2009.02299 è di **Petrovay, Nagy & Yeates** (n
 - (a) Mappa vs bipolo: indiretta, perché usa solo BMR bipolari; l'eq. 11 è la formula del δD iniziale bipolare da confrontare con il δD della mappa.
 - (b) Confronto con HMI a 1–4.5 giorni: non pertinente.
 - (c) Confronto bayesiano: non pertinente come metodo; utile la richiesta di conservazione del flusso a 10⁻⁵ come requisito numerico per qualunque likelihood sul dipolo.
-- (d) Bilancio con/senza quenching: unico testo del gruppo con una forma esplicita di tilt quenching (eq. 6, dipendente da Bφ interno). Mostra che singole regioni grandi a bassa latitudine (fino a 20°) possono dominare il bilancio, quindi l'effetto della quenching va separato dal rumore delle rogue.
+- (d) Bilancio con/senza quenching: unico testo del gruppo con una forma esplicita di tilt quenching (eq. 6, dipendente da Bφ interno). Mostra che singole regioni grandi possono cambiare molto il ciclo successivo (effetto massimo all'equatore, ancora ~50% a 20° di latitudine), quindi l'effetto della quenching va separato dal rumore delle rogue.
 
 ---
 
@@ -721,7 +721,7 @@ Avvertenza sugli autori: il file 2009.02299 è di **Petrovay, Nagy & Yeates** (n
 - Indici delle due regioni: DI 27.34 (12673) e 33.47 (12674); FI 2978.8 e 36.6.
 - Statistica sulle 567 AR:
   - 42% semplici, 58% complesse; area media 1116 e 1453 µHem;
-  - |tilt| medio circa 10.5° (contro 5.29° di Baranyi 2015); σα medio 10.9° (semplici) e 12.2° (complesse);
+  - |tilt| medio circa 10.5° (contro 5.29° di Baranyi 2015, che è il tilt medio con segno dei soli gruppi bipolari del pilota MW 1961–67); σα medio 10.9° (semplici) e 12.2° (complesse);
   - DI > 10 nel 42.7% delle semplici e nel 49.7% delle complesse;
   - FI > 100 nell'81.1% delle complesse; FI < 200 nell'85.0% delle semplici;
   - correlazione FI–area r = 0.44 (complesse) e 0.30 (semplici), con fit FI = 10^−2.31 A^1.53 e 10^−2.74 A^1.48; nessuna correlazione DI–area nel campione;
@@ -740,7 +740,7 @@ Avvertenza sugli autori: il file 2009.02299 è di **Petrovay, Nagy & Yeates** (n
 - Il confronto con HMI è qualitativo ("remnants of other ARs make the observed structures not that clear").
 
 **(7) Rilevanza.**
-- (a) Mappa vs bipolo: rilevantissimo. Su HMI la mappa reale di una regione δ produce un D finale di segno opposto al D0 e a quello che darebbe un bipolo con il tilt medio; è un caso-test diretto per il pilota (stesse AR, stessa era HMI).
+- (a) Mappa vs bipolo: rilevantissimo. Su HMI la mappa reale di una regione δ produce un D finale di segno opposto al D0; secondo gli autori un bipolo costruito dal tilt non riprodurrebbe l'inversione (argomento, non simulato); è un caso-test diretto per il pilota (stesse AR, stessa era HMI).
 - (b) Confronto con HMI a 1–4.5 giorni: rilevante la scelta di assimilare alla seconda traversata del meridiano centrale, perché la configurazione cambia molto durante l'emergenza; il loro confronto con HMI però è solo qualitativo e su anni.
 - (c) Confronto bayesiano: non pertinente; i ritocchi ad hoc (+35.6% sui pixel positivi, fattore 1.3 HMI→MDI) sono fonti d'errore da modellare esplicitamente.
 - (d) Bilancio con/senza quenching: utili gli ordini di grandezza (contributo di una grande AR circa 0.04 G contro circa 6.6 G per ciclo) e il fatto che regioni complesse possano dare contributi di segno anomalo indipendentemente dal tilt medio. La quenching non è trattata.
@@ -770,7 +770,7 @@ Avvertenza sugli autori: il file 2009.02299 è di **Petrovay, Nagy & Yeates** (n
 - BMR singolo a latitudini 0–40° (Fig. 6): AU = 1000 µH, flusso 6 × 10^21 Mx, tilt 80°.
 
 **(4) Risultati quantitativi chiave.**
-- Scatter osservato del tilt (Tabella 1): σα da circa 30° (AU < 6.3 µH) a circa 7–15° (AU > 251 µH), cioè "σα = −11 ∗ log(AU) + 35" (eq. 1, Fig. 2). Nessuna dipendenza significativa dalla latitudine (Tabella 2: 29.1–31.1° per KOD, 29.6–30.9° per MWO). Media del tilt circa 4.6–6.8°.
+- Scatter osservato del tilt (Tabella 1): σα da circa 30° (AU < 6.3 µH) a circa 7–15° (AU > 251 µH), cioè "σα = −11 ∗ log(AU) + 35" (eq. 1, Fig. 2). Nessuna dipendenza significativa dalla latitudine (Tabella 2: 29.1–31.1° per KOD, 29.6–30.9° per MWO). Tilt medio 4.3–6.8° nei bin con N ≥ 84 (2.62° nell'ultimo bin KOD, N = 30).
 - Ciclo 17 (Tabella 3):
   - |D| massimo 2.68 G senza scatter, "2.73 ± 0.78" con scatter;
   - |BNP| 9.46 contro 8.82 ± 3.05 G; |BSP| 10.82 contro 12.02 ± 3.18 G;
@@ -806,7 +806,7 @@ Avvertenza sugli autori: il file 2009.02299 è di **Petrovay, Nagy & Yeates** (n
 
 #### Sintesi trasversale (solo dal testo dei 7 articoli)
 
-- **Gaussiana in latitudine del contributo finale.** Jiang 2014: exp(−λ²/110), HWHM 8.8°. Whitbread 2018: exp(−λ²/25²) (lettura incerta, vedi Scheda 3). Petrovay 2020: λR = 13.6° per i parametri L2017; dipende solo da η/Δu (più σ0).
+- **Gaussiana in latitudine del contributo finale.** Jiang 2014: exp(−λ²/110), HWHM 8.8°. Whitbread 2018: rapporto finale/iniziale ∝ exp(−λ²/252), λR ≈ 11.2° (Fig. 6). Petrovay, Nagy & Yeates 2020 (Paper I): λR = 13.6° per i parametri L2017; dipende solo da η/Δu (più σ0).
 - **Parametri SFT dichiarati:**
   - Jiang 2014: η = 250 km²/s, υ0 = 11 m/s, λ0 = 75°, nessun τ;
   - Iijima 2019: η = 250 km²/s, flusso vB98 (u0 non dato), nessun τ;
@@ -815,15 +815,15 @@ Avvertenza sugli autori: il file 2009.02299 è di **Petrovay, Nagy & Yeates** (n
   - Nagy 2017: ηR circa 10^12–10^13 cm²/s;
   - Jiang 2019: non dati.
 - **Mappa vs bipolo:**
-  - Whitbread 2018 e Jiang 2019 inseriscono mappe reali (KP/SOLIS; HMI CR 2195), ma solo Jiang 2019 mostra un caso (AR 12673) in cui la mappa ribalta il segno rispetto all'attesa bipolare;
+  - Whitbread 2018 e Jiang 2019 inseriscono mappe reali (KP/SOLIS; HMI CR 2195), ma solo Jiang 2019 mostra un caso (AR 12673) in cui il dipolo finale ha segno opposto al D iniziale della stessa mappa (nessun bipolo simulato);
   - Iijima 2019 quantifica l'effetto della morfologia nei bipoli (rms −30/40%);
   - nessuno dei sette fa un confronto sistematico mappa contro bipolo nello stesso SFT (citato come Yeates 2020 nel Paper I, non incluso qui).
 - **Modelli d'errore:** solo Jiang 2014 ha un modello di rumore esplicito, sulla sorgente (σα), propagato con Monte Carlo. Nessuno dei sette fa inferenza bayesiana, né confronta l'SFT con osservazioni a 1–4.5 giorni.
-- **Tilt quenching:** in forma esplicita solo in Nagy 2017 (eq. 6, nel dinamo); in forma empirica di Tn per ciclo in Jiang 2014 e Iijima 2019.
+- **Tilt quenching:** in forma esplicita solo in Nagy 2017 (eq. 6, nel dinamo); in forma empirica di Tn per ciclo in Jiang 2014; in Iijima 2019 Tn per ciclo è un parametro libero di fit, non una legge di quenching.
 
 ## Parte V — Rassegne e assimilazione (schede dell'agente C)
 
-Fonti: testi completi estratti da arXiv in `scratchpad/papers/`. Yeates et al. 2023, Cameron & Schüssler 2015, Jiang et al. 2014 e Dash et al. 2024 sono stati letti per intero (bibliografie escluse). Di Petrovay 2020 sono state lette per intero le sezioni 1.3.2, 1.4, 2 (intro), 2.3 (tutta), 2.5 (tutta), 3.1–3.6, 5 e 6, con le Tabelle 1 e 2. Le sezioni 1.1–1.2, 2.1–2.2, 2.4 e 4 sono state saltate perché fuori tema. I numeri sono quelli del testo. Dove aggiungo un conto mio lo segnalo con **[calcolo mio]**. "Non trovato nel testo" significa che l'informazione non c'è nelle parti lette.
+Fonti: testi completi estratti da arXiv in `scratchpad/papers/`. Yeates et al. 2023, Cameron & Schüssler 2015, Jiang et al. 2014 e Dash et al. 2024 sono stati letti per intero (bibliografie escluse). Di Petrovay 2020 sono state lette per intero le sezioni 1.3.2, 1.4, 2 (intro), 2.3 (tutta), 2.5 (tutta), 3.1–3.6, 5 e 6, con le Tabelle 1 e 2. Le sezioni 1.1–1.2, 2.1–2.2, 2.4 e 4 sono state saltate perché fuori tema (Petrovay è stato poi letto per intero il 9–10/12). I numeri sono quelli del testo. Dove aggiungo un conto mio lo segnalo con **[calcolo mio]**. "Non trovato nel testo" significa che l'informazione non c'è nelle parti lette.
 
 ---
 
@@ -879,7 +879,7 @@ A. R. Yeates, M. C. M. Cheung, J. Jiang, K. Petrovay, Y.-M. Wang, "Surface Flux 
 | Inflow verso le regioni attive | Riducono il dipolo "by about 30% in a moderate cycle (Martin-Belda and Cameron, 2017), with about a 9% variation between cycles"; c0 = 9.2 m s⁻¹ G⁻¹ (eq. 60) | §6.2 |
 | Flusso meridiano fluttuante (AFT, ciclo 23) | "increased the axial dipole strength by 20%" | §6.2 |
 | Variazione ciclica del flusso meridiano (Hathaway & Rightmire 2010) | P2¹ da 11.5–13 m s⁻¹ al minimo a 8.5 m s⁻¹ al massimo | §6.2 |
-| Tilt e latitude quenching (Talafha et al. 2022) | Entrambi riducono il dipolo nei cicli forti. "for small λR, latitude quenching reduces the end-of-cycle dipole more than tilt quenching, and vice versa for large λR". Ampiezze % non riportate | §4.3 |
+| Tilt e latitude quenching (Talafha et al. 2022) | TQ riduce sempre il dipolo nei cicli forti; LQ solo per λR piccoli, mentre per λR grandi è un debole feedback positivo (Talafha 2022 §2.4); la soglia «λR < 10°» non è scritta (rapporto ≈ 1 a 10–11° in Fig. 4). "for small λR, latitude quenching reduces the end-of-cycle dipole more than tilt quenching, and vice versa for large λR". Ampiezze % non riportate | §4.3 |
 | Regioni rogue | Possono avere "a significant effect" sul campo polare finale (Jiang 2015; Nagy 2017). Il loro peso relativo dipende da Rm0 | §4.3 |
 | Frazione di varianza spiegata | Non trovato nel testo | — |
 | Scatter del dipolo tra cicli | Non trovato come numero; si parla solo di variazione ciclo per ciclo dei parametri ottimali (Whitbread 2017) | §3.3 |
@@ -912,7 +912,7 @@ A. R. Yeates, M. C. M. Cheung, J. Jiang, K. Petrovay, Y.-M. Wang, "Surface Flux 
 ### Scheda 2. Cameron & Schüssler 2015: "The crucial role of surface magnetic fields for the solar dynamo"
 
 #### (1) Riferimento
-R. Cameron, M. Schüssler, "The crucial role of surface magnetic fields for the solar dynamo", *Science* 347, 1333–1335 (2015); arXiv:1503.08469v1.
+R. Cameron, M. Schüssler, "The crucial role of surface magnetic fields for the solar dynamo", *Science* 347, 1333–1335 (2015) (da fonte esterna, non nel PDF); arXiv:1503.08469v1.
 
 #### (2) Dati, modello e parametri
 - **Dati**: mappe sinottiche Kitt Peak (KPVT/SOLIS) dal 1975 a oggi; l'integrazione parte da flusso zero nel febbraio 1975. La risoluzione delle sinottiche è "on average about 12 × 12 Mm²".
@@ -1003,7 +1003,7 @@ J. Jiang, D. H. Hathaway, R. H. Cameron, S. K. Solanki, L. Gizon, L. Upton, "Mag
 - **Evoluzione di un singolo BMR** (§6.2, Fig. 9–10): BMR di 1000 µHem e 6×10²¹ Mx, testato a varie latitudini e parametri di trasporto.
 - **Assimilazione** (§6.3.3):
   - Schrijver & De Rosa 2003: MDI entro 60° dal centro disco, risoluzione 6 h, 5.5 yr;
-  - Upton & Hathaway 2014: MDI e HMI 1996–2013 a cadenza di 15 min, "excellent agreement" con mappe da sorgenti BMR;
+  - Upton & Hathaway 2014: mappe a 15 min 1996–2013 (assimilazione MDI ogni 96 min, HMI ogni ora); nel PDF il dipolo con le sorgenti "coincides almost precisely" con la baseline (Fig. 6), giudizio visivo;
   - le previsioni di inversione e campo polare sono possibili "years in advance".
 
 #### (4) Risultati quantitativi chiave
@@ -1112,10 +1112,10 @@ K. Petrovay, "Solar cycle prediction", *Living Reviews in Solar Physics* 17:2 (2
   - "An allowed domain is found to exist for τ values in the 5–10 yr range";
   - "Generally higher values of η (500–800) are preferred though some solutions with lower η are still allowed" (unità implicite km² s⁻¹).
 - **Diffusività nei modelli dinamo** (§3.4.1): Boulder "less than 20 km²/s"; Bangalore/Surya 240 km²/s.
-- **Flusso meridiano**: nessun valore u0 specifico per SFT. Wang & Sheeley 2009: un flusso verso il polo più rapido dà campi polari più deboli. 2D FTD e SFT concordano una volta corretta la sorgente (Muñoz-Jaramillo 2010).
+- **Flusso meridiano**: nessun valore u0 specifico per SFT. Wang, Robbrecht & Sheeley 2009 (ApJ 707, 1372): un flusso verso il polo più rapido dà campi polari più deboli. 2D FTD e SFT concordano una volta corretta la sorgente (Muñoz-Jaramillo 2010).
 
 #### (3) Contenuto rilevante
-- **Il precursore polare** (§2.3) è "currently the most reliable way to forecast"; "has consistently proven its skill in all cycles".
+- **Il precursore polare** (§2.3) è, "beside internal empirical precursor methods based on the Waldmeier rule", "currently the most reliable way to forecast"; la prima edizione concludeva che "has consistently proven its skill in all cycles".
 - **Dati WSO**: calotta polare "down to ∼55° latitude on average". Profilo B = B0 cosⁿθ con n = 8 ± 1 (Svalgaard 1978); B0 ≈ 10 G nei cicli 21–23, circa la metà nel 24.
 - **Dipolo**: coefficiente assiale D (eq. 12) e contributo della calotta (eq. 13). "the polar field amplitude follows the variations of the dipole coefficient with a phase lag of about a year".
 - **Proxy** (§2.3.2): facole polari MWO calibrate (Muñoz-Jaramillo 2012, flusso a nord di 70°, 1906–2014), Mitaka, indice di rete Kodaikanal. "Major disagreements between these data sets"; i flussi MWO prima del periodo di calibrazione 1996–2006 sono "systematically higher than the measured WSO fluxes".
@@ -1135,13 +1135,13 @@ K. Petrovay, "Solar cycle prediction", *Living Reviews in Solar Physics* 17:2 (2
 | Regioni rogue | "The magnetic flux of the largest ARs in a solar cycle is comparable to the flux in the polar caps". Jiang 2015: la deviazione del ciclo 23/24 è dovuta a "a low number of large low-latitude rogue AR with non-Hale or non-Joy orientations" | §3.1.4–3.1.5 |
 | Quante regioni servono (Whitbread 2018) | Il dipolo finale "cannot be reproduced without accounting for the net contribution from hundreds of active regions" | §3.1.5 |
 | Prevedibilità del dipolo (Upton & Hathaway 2014b) | "well predicted over ∼ 3 years" (periodo 2003–2006 non coperto) | §3.1.5 |
-| Tilt quenching | Esiste un'anticorrelazione tra ampiezza del ciclo e tilt medio (Dasi-Espuig 2010), ma "the evidence is still controversial, especially for TQ"; in MWO dipende dal ciclo 19, ed è solo nel Sud secondo McClintock & Norton 2013. "TQ currently has stronger support from models than from observations". Ampiezza %: non trovata nel testo | §2.5.2, §3.1.2 |
+| Tilt quenching | Esiste un'anticorrelazione tra ampiezza del ciclo e tilt medio (Dasi-Espuig 2010), ma "the evidence is still controversial, especially for TQ"; in MWO dipende dal ciclo 19, ed è solo nel Sud secondo McClintock & Norton 2013 [nel lavoro primario anche sul Sole intero, r = −0.75]. "TQ currently has stronger support from models than from observations". Ampiezza %: non trovata nel testo | §2.5.2, §3.1.2 |
 | Anti-Hale | "The occurrence rate of anti-Hale regions was found to be 8.5%" (McClintock 2014) | §2.5.2 |
 | Latitude quenching | Concetto e segno (feedback negativo, Jiang 2011a); nessuna ampiezza % | §2.5.2–2.5.3 |
 | Inflow | Martin-Belda & Cameron 2017a: riducono "significantly" il dipolo; "might then even completely substitute TQ" (nessuna % in questo testo) | §2.5.3 |
 | Cameron & Schüssler 2007 (flusso transequatoriale) | r ∼ 0.8–0.9 con sorgente idealizzata; "the predictive skill of the model is completely lost" con la distribuzione latitudinale reale | §3.4.1 |
-| Previsioni del ciclo 25 da SFT (Tabella 2) | SFT 124 ± 31 (Jiang 2018); AFT 110 (Upton & Hathaway 2018); Jiang 2018 dà 93–159. Nota: "Errors resulting from a natural scatter in the polar field–cycle amplitude relation are therefore not included in the error range given." | §3.1.6, Tab. 2 |
-| 2×2D con assimilazione (Labonville 2019) | 89 (+29/−14), massimo nel 2025.3 (+0.89/−1.05); il Nord picca 6 mesi dopo e "at a 20 % higher level" | §3.4.2 |
+| Previsioni del ciclo 25 da SFT (Tabella 2) | SFT 124 ± 31 (Jiang 2018); AFT 110 (Upton & Hathaway 2018, valore da Petrovay 2020; nell'originale «95–97 %» del ciclo 24); Jiang 2018 dà 93–159. Nota: "Errors resulting from a natural scatter in the polar field–cycle amplitude relation are therefore not included in the error range given." | §3.1.6, Tab. 2 |
+| 2×2D con assimilazione (Labonville 2019) | 89 (+29/−14), massimo nel 2025.3 (+0.89/−1.05; la Tab. 2 riporta 2027.2 ± 1.0: incongruenza interna della rassegna); il Nord picca 6 mesi dopo e "at a 20 % higher level" | §3.4.2 |
 | Consenso sul ciclo 25 | "within ±20% of Cycle 24" | §6 |
 | Memoria lunga | Esponente di Hurst H = 0.85–0.88; random walk lognormale con passo 0.39 | §1.3.2 |
 | Frazione di varianza spiegata | Non trovata come tale; solo r = 0.69 (facole MWO) e r ≈ 0.8–0.9 (CS2007 idealizzato) | §2.3.2, §3.4.1 |
@@ -1150,7 +1150,7 @@ K. Petrovay, "Solar cycle prediction", *Living Reviews in Solar Physics* 17:2 (2
 - **Previsioni**: lo scatter nominale (Tabella 1) è calcolato su soli 4 punti. Gli errori SFT nella Tabella 2 escludono lo scatter della relazione tra campo polare e ampiezza del ciclo. Le previsioni d'ensemble (Cameron 2016 con 50 realizzazioni; Labonville 2019) danno errori attribuibili alla stocasticità dell'emersione.
 - **Dinamo**: Bushby & Tobias 2007 mostrano che una minima variazione stocastica dei parametri porta a grandi variazioni imprevedibili. La validazione richiede test di "postdiction".
 - **Dati**: proxy polari tra loro incompatibili; la calibrazione MWO è problematica fuori dal 1996–2006.
-- **Confronto statistico o bayesiano tra l'evoluzione SFT di singole regioni e osservazioni successive: non trovato nel testo.** L'EnKF è citato solo per i modelli dinamo (Kitiashvili & Kosovichev 2008; Dikpati) e per il 2×2D di Labonville.
+- **Confronto statistico o bayesiano tra l'evoluzione SFT di singole regioni e osservazioni successive: non trovato nel testo.** L'EnKF è nominato solo per Kitiashvili & Kosovichev 2008; Labonville 2019 usa l'assimilazione di dati nel 2×2D (metodo non specificato nella rassegna).
 
 #### (6) Limiti e problemi aperti
 - TQ è controverso sul piano osservativo; latitude quenching e inflow sono alternative non risolte.
@@ -1172,7 +1172,7 @@ K. Petrovay, "Solar cycle prediction", *Living Reviews in Solar Physics* 17:2 (2
   - η: 250 (Cameron 2010; Jiang 2014 rif.), 425 (Yeates 2023, Fig. 1), 450 (Dash 2024), 500–800 (Petrovay & Talafha, 1D); osservativi 100–600; plage 110 contro quiet 250 km² s⁻¹;
   - picco del flusso meridiano: 11–31 m s⁻¹ nei profili, ~15 m s⁻¹ a ~30° dall'eliosismologia, 30.7 m s⁻¹ in Dash; Δu eliosismico 0.6–1.2×10⁻⁷ s⁻¹;
   - τ: 5–10 yr (Petrovay & Talafha; Baumann η0 = 50–100), ~10 yr (Schrijver 2002), 2.7 yr (Whitbread), 7–32 yr (Lemerle), oppure nessuno.
-- **Dipolo finale di una regione**: gaussiana in latitudine. f∞ = A exp(−λ²/2λR²), con λR = Rm0^−1/2 (Yeates, eq. 25–26), oppure HWHM 8.8° (Jiang 2014, Fig. 9: exp(−λ²/110)).
+- **Dipolo finale di una regione**: gaussiana in latitudine. f∞ = A exp(−λ²/2λR²), con λR = Rm0^−1/2 (Yeates, eq. 25–26), oppure HWHM 8.8° (Jiang, Cameron & Schüssler 2014, Fig. 6 destra: exp(−λ²/110); ripresa in 1408.3186, Fig. 9).
 - **Bipolo contro forma reale**: +24% sul dipolo finale del ciclo 24 con BMR (Yeates 2020, citato in Yeates 2023). Una singola regione può invertire il segno.
 - **Quenching**: le ampiezze % non sono riportate in queste fonti. Inflow ~30% in un ciclo moderato con ~9% tra cicli; flusso meridiano fluttuante +20% (AFT); TQ contro LQ dipende da λR (Talafha 2022).
 - **Modelli d'errore**: solo Dash et al. 2024 formulano una verosimiglianza gaussiana esplicita (EnKF). È un OSSE a gemelli identici, in 1D, con un solo parametro (v0), una sola osservazione (60°N) e una varianza relativa arbitraria (10⁻⁶–10⁻²).
@@ -1207,7 +1207,7 @@ Nota generale: i testi sono estratti da PDF; alcune tabelle (Whitbread Tab. 1, N
   - Fig. 4: assimilazione **fermata al picco 304 Å**, poi evoluzione puramente modellata per una o più rotazioni.
   - Per tre AR con picco sul lato nascosto (11272, 11484, 11726) un bipolo è inserito a mano. Flusso dal proxy 304 Å, separazione dalla deviazione standard pesata della distribuzione 304 Å sopra 170 DN/s, tarata su 19 AR al meridiano centrale (Fig. 5). Tilt dalla legge di Joy γ(L) = 0.51|L| − 0.8°.
 - Scale temporali: da giorni a più rotazioni. La verifica è fatta nei momenti in cui |φ_304| scende a 0,8, 0,6, 0,4 e 0,2 del picco (Fig. 6).
-- Metrica: flusso totale non segnato. Fig. 6 mostra la correlazione di Pearson r (valore **non riportato nel testo**) e il rapporto dei flussi in funzione del tempo dal picco.
+- Metrica: flusso totale non segnato. Fig. 6 mostra la correlazione di Pearson r (r = 0.92, solo nell'etichetta della Fig. 6 sinistra, non nel testo) e il rapporto dei flussi in funzione del tempo dal picco.
 - Funzione obiettivo e fit dei parametri SFT: **nessuno**; il confronto è solo diagnostico.
 - Modello d'errore esplicito o approccio bayesiano: **non trovato nel testo**. L'unica scala di bontà è "entro un fattore 2".
 
@@ -1384,7 +1384,7 @@ Tab. 1, ricostruita per colonne; tra parentesi gli intervalli accettabili; "fiss
 - Scansione in λR (Sez. 3.3.2, Fig. 6): "reaching a peak of 60.5% at λR = 6.25°", minimo 36.5% a 4° e 9°. Nell'intervallo 5.75°–6.75° f resta sopra il 90% del picco.
   - Con v1 = 13 m/s: η ≈ 220–300 km²/s.
   - Con η = 500: v0 = 21.6–29.6 m/s, cioè Δv = [0.905, 1.24] m/(s·deg).
-- Confronto con la letteratura citata: Yeates et al. 2025 danno l'ottimo "λR = 5.94°" e l'intervallo "6.58 ± 0.99°"; R. Wang et al. 2024 danno λR = 5°.
+- Confronto con la letteratura citata: Yeates, Bertello, Pevtsov & Pevtsov (arXiv 2024) danno l'ottimo "λR = 5.94°" e l'intervallo "6.58 ± 0.99°"; R. Wang et al. 2024 danno λR = 5°.
 - Separazione dei processi (Sez. 3.3.1): per 20 ≲ l ≲ 60 la potenza è fissata dalle sorgenti AR; per l ≲ 20 dai parametri di trasporto. Al minimo, a λR fisso, i modi dispari (l = 1, 3, 5) cambiano poco, mentre i pari (l = 2, 4) calano al crescere di v0 e η.
 - Profili (Sez. 3.3.3):
   - Profilo 2: potenza l = 5 "nearly three times stronger than observed".
@@ -1410,7 +1410,7 @@ Tab. 1, ricostruita per colonne; tra parentesi gli intervalli accettabili; "fiss
 - L'effetto dell'approssimazione BMR è rimandato all'articolo II.
 
 #### 7. Rilevanza
-- **(a)** Gli autori adottano AR reali (mappe) e annunciano il confronto con BMR nell'articolo II. Riportano la letteratura secondo cui la BMR "tends to overestimate the axial dipole strength" (Yeates 2020; Wang Z.-F. 2021; Wang R. 2024) e il caso di Jiang 2019 sulle AR complesse. È il quadro su cui inserire il pilota (a).
+- **(a)** Gli autori adottano AR reali (mappe) e annunciano il confronto con BMR nell'articolo II. Riportano la letteratura secondo cui la BMR "tends to overestimate the axial dipole strength" (Yeates 2020; Wang Z.-F. 2021, solo per le regioni asimmetriche; Wang R. 2024) e il caso di Jiang 2019 sulle AR complesse. È il quadro su cui inserire il pilota (a).
 - **(b)** Con η = 280 km²/s, T_60 = 5,5 giorni: nell'arco di 1–4,5 giorni la diffusione cancella le strutture con l > 60 (sotto circa 73 Mm), che invece nelle osservazioni persistono nel network.
   - Un confronto pixel a pixel a 1–4,5 giorni con un SFT diffusivo deve aspettarsi un deficit sistematico a piccola scala.
   - Conviene quindi un confronto su scale lisciate o una metrica a bande di l, e il modello d'errore deve includere questo termine di discrepanza, oltre alla ripetibilità di misura.
@@ -1520,11 +1520,11 @@ Il giudizio si limita ai 32 testi letti integralmente. La letteratura sull'assim
 ### Quadro generale: che cosa è già stabilito
 
 - **Una SFT guidata da regioni osservate riproduce il dipolo assiale HMI senza decadimento radiale e senza variare il flusso meridiano.**
-  - Wang R. et al. 2025: r = 0.98.
+  - Wang R. et al. 2025: r = 0.98, intervallo non specificato (legato al 2014–2015), nessun RMSE.
   - Luo et al. 2026: per HMI r = 0.98, RMSE 0.195 G, errore 1.6% sul ΔD del ciclo 24.
   - Yeates 2020: SHARP, ΔD = +2.51 G.
   - Wang R. et al. 2026: con i dati SO/PHI il χ² ridotto vale 1.08 per un solo profilo di flusso tra tre.
-  - Per il periodo storico, Yeates & Bertello 2025.
+  - Per il periodo storico, Yeates, Bertello, Pevtsov & Pevtsov (arXiv 2024).
 - **La parte "sorgente → dipolo" è quindi in gran parte già dimostrata, a livello di dipolo globale e su HMI.** Il gruppo Beihang ha prodotto quasi tutti questi risultati: Jiang, Wang R., Luo, Wang Z.-F. Il loro database ARISE (MDI+HMI, 1996–2025, 2892–3005 RA con Di e Df) è il concorrente diretto del nostro catalogo SHARP.
 - **Gli stessi autori dichiarano che dipolo e diagramma a farfalla non bastano a vincolare separatamente sorgente e trasporto.** Wang R. et al. 2025, §4: "axial dipole strength and visual agreement with butterfly diagrams alone may not be sufficient to independently constrain the source or the transport parameters". Yeates et al. 2023 conferma la degenerazione η–u0. È qui che il nostro lavoro può aggiungere qualcosa.
 
@@ -1547,8 +1547,8 @@ Il giudizio si limita ai 32 testi letti integralmente. La letteratura sull'assim
 ### (b) Confronto con l'evoluzione osservata a 1–4.5 giorni, con errore dalla ripetibilità
 
 **Nei testi letti non ho trovato un confronto quantitativo, regione per regione, tra patch evolute con SFT e magnetogrammi HMI osservati 1–4.5 giorni dopo, con un'incertezza ricavata da coppie ripetute a 1–2 h.** Gli elementi più vicini:
-- Wang R. et al. 2026: χ² ridotto con errore uguale alla deviazione standard temporale delle osservazioni; idea simile, ma sui profili polari.
-- Chatterjee & Hazra 2026 e Upton & Hathaway 2014: assimilazione con rilassamento in ~6 h o pesi che decadono in ~1 settimana; nessuna metrica di previsione.
+- Wang R. et al. 2026: χ² ridotto con errore plausibilmente uguale alla deviazione standard temporale delle osservazioni (non dichiarato); idea simile, ma sui profili polari.
+- Chatterjee & Hazra 2026 e Upton & Hathaway 2014: assimilazione con rilassamento in ~6 h o pesi che decadono in ~1 settimana all'equatore, fino a diversi mesi ai poli; nessuna metrica di previsione.
 - Qin et al. 2025: errore di misura dei tilt ottenuto confrontando due dataset indipendenti, non coppie ripetute dello stesso strumento.
 - Jiang et al. 2015: σ dei tilt 11.5° da una seconda misura Kitt Peak e σ(A) = 18° − 0.02A, propagati con 20 realizzazioni.
 - Ugarte-Urra et al. 2015: AFT su 10 regioni isolate. L'assimilazione viene fermata al picco e il flusso non segnato modellato è confrontato con un proxy EUV 304 Å su una o più rotazioni. Risultato: "within a factor of 2", senza modello d'errore e solo sul flusso totale. È il precedente più vicino, ma con orizzonte di settimane e osservabile diverso.
@@ -1560,13 +1560,13 @@ Il giudizio si limita ai 32 testi letti integralmente. La letteratura sull'assim
 1. Su 1–4.5 giorni l'evoluzione di una patch è dominata da emersione residua, cancellazione e moti di supergranulazione e granulazione. L'approssimazione diffusiva della SFT non è pensata per questa scala; Wang R. et al. 2025 la indica come possibile causa di surge troppo forti. Un disaccordo misurerebbe quindi soprattutto il limite dell'approssimazione diffusiva, non un errore nel trasporto che costruisce il polo.
 2. [stima mia] In 4.5 giorni un flusso meridiano di 13 m/s sposta il flusso di ≈5 Mm (≈0.4°). La lunghezza diffusiva √(2ηt) con η = 340 km²/s è ≈16 Mm (≈1.3°). La rotazione differenziale domina in longitudine. Le coppie a 1–4.5 giorni sono quindi poco informative su u0 e informative soprattutto su η e sulla rotazione differenziale. Lo strumento non può dire molto sul parametro che più conta per il polo (λR ∝ √(η/Δu)).
 3. Luo et al. 2025 (§3.2) danno il tempo di diffusione T_l = R⊙²/(η l(l+1)), con T60 = 5.5 giorni per η = 280 km²/s. Una SFT diffusiva cancella dunque in pochi giorni le strutture sotto ~73 Mm (l ≳ 60), mentre nelle osservazioni il network persiste. Un confronto pixel a pixel a 1–4.5 giorni avrà quindi un deficit sistematico a piccola scala. Serve un termine di discrepanza del modello separato dalla ripetibilità di misura, oppure un confronto su scale lisciate o per bande di l.
-4. Con 24 + 48 coppie la potenza statistica è limitata. Se i pixel o i campioni vicini sono correlati (Nalavadi & Sudhakar 2026), il numero effettivo di dati indipendenti è minore del numero nominale.
+4. Con 24 + 48 coppie la potenza statistica è limitata. Se i campioni vicini nel tempo sono correlati (Nalavadi & Sudhakar 2026 lo mostrano per campioni a 36 min; il rumore dei pixel lo assumono non correlato), il numero effettivo di dati indipendenti è minore del numero nominale.
 
 ### (c) Confronto bayesiano del trasporto con modello d'errore esplicito
 
 **Già fatto, in forme diverse:**
 - Dash et al. 2024 (ApJ 975, 288): filtro di Kalman d'ensemble (EAKF/DART) su SFT 1D. È però un esperimento a gemelli identici con dati **sintetici**: osserva solo Br a 60°N e stima solo v0, con η fisso. A cadenza di 1 giorno l'ensemble collassa.
-- Yeates & Bertello 2025: 10,000 run, obiettivo RMS sul flusso polare, ensemble di 20 realizzazioni della sorgente come incertezza; ne ricava λR = 5.94° con dispersione.
+- Yeates, Bertello, Pevtsov & Pevtsov (arXiv 2024): 10,000 run, obiettivo RMS sul flusso polare, ensemble di 20 realizzazioni della sorgente come incertezza; ne ricava λR = 5.94° con dispersione.
 - Whitbread et al. 2017 (A&A 607, A76): algoritmo genetico con χ² e **modello d'errore osservativo esplicito** σ_obs = (0.1|B_obs| + ε)/sinθ, con σ_model = 0 e punti assunti indipendenti. Gli "intervalli accettabili" (fitness ≥ 95% del massimo) non sono intervalli di confidenza. Gli autori dichiarano che i risultati dipendono dalla metrica scelta; le degenerazioni v0–p e v0–τ hanno r = 0.86 e 0.81.
 - Whitbread et al. 2018: η = 466.8 km²/s [325.7–747.3], v0 = 9.2 m/s [5.6–11.9], τ = 10.1 anni [3.6–31.9].
 - Lemerle et al. 2015: algoritmo genetico. *Non letto*, citato da altri.
@@ -1582,20 +1582,20 @@ Il giudizio si limita ai 32 testi letti integralmente. La letteratura sull'assim
 
 **Già fatto:**
 - Bilancio per regione e per ciclo:
-  - Wang R. et al. 2024: cDf = +1.63 G (λR = 5°) contro il dipolo osservato +2.54 G per il ciclo 24, scala MDI.
+  - Wang R. et al. 2024: cDf = +1.63 G (λR = 5°) su scala MDI contro +2.54 G osservati sulle sinottiche HMI CR 2097–2225 per il ciclo 24; non è detto se riscalato; intervalli diversi.
   - Yeates 2020: Di netto +3.32 G; ΔD SHARP +2.51 G.
   - Luo et al. 2026: ΔD simulato +2.56 G contro +2.519 G osservato, HMI.
-  - Jiang et al. 2015: ciclo 23 con tilt reali; −40% del dipolo da |λ| < 10°.
+  - Jiang et al. 2015: ciclo 23 con tilt reali; il cambiamento del dipolo dal 1996 è ~40% più piccolo che con Joy, e la differenza nasce entro ±10°.
 - Quante regioni servono:
   - Whitbread et al. 2018: 500–750 regioni.
   - Wang R. et al. 2024: ~500 regioni.
-  - Nagy et al. 2020: le prime 5 per ARDoR.
+  - Nagy et al. 2020 (modello 2×2D): le prime 5 per ARDoR in dettaglio, flusso e latitudine per le altre; ±30% nell'88% dei cicli contro il 74%.
 - Quenching:
   - Cameron et al. 2010: TQ ciclo-dipendente come alternativa al decadimento.
   - Talafha et al. 2022: LQ/TQ ∝ C1 + C2/λR²; TQ "never negligible".
-  - Yeates & Bertello 2025: λR = 5.94° < 10°, LQ dominante; TQ debole, r = −0.50, p = 0.1.
+  - Yeates, Bertello, Pevtsov & Pevtsov (arXiv 2024): λR = 5.94° < 10°, LQ dominante; TQ debole, r = −0.50, p = 0.1.
   - Qin et al. 2025: tilt del ciclo 24 > ciclo 23 nei dati validati, a favore del TQ.
-- Rumore di sorgente: Jiang et al. 2014 stimano ±0.78 G per ciclo dallo scatter dei tilt (≈30%).
+- Rumore di sorgente: Jiang et al. 2014 stimano dallo scatter dei tilt ±0.78 G al minimo del ciclo 17 (28–30%); 0.81 e 0.76 G nei cicli 14 e 19 (40% e 34%).
 
 **Che cosa sarebbe il nostro bilancio:** un bilancio sorgente → polo con SHARP sui cicli 24–25 è in larga parte una **replica** di Yeates (2020), Wang R. et al. (2024/2025) e Luo et al. (2026).
 
@@ -1603,8 +1603,8 @@ Il giudizio si limita ai 32 testi letti integralmente. La letteratura sull'assim
 - **Propagare a ogni regione e al totale un errore costruito dai passi (a)–(c)**: ripetibilità del dipolo per regione, errore mappa−bipolo, posteriori del trasporto. Nessun lavoro letto dà una barra d'errore per regione su Di/Df basata su misure ripetute.
 - Riportare il bilancio "con e senza quenching" come **controfattuale condizionato al modello**. Con quali avvertenze:
   - nei dati HMI i cicli sono 2 e il 25 non è concluso, quindi il campo polare al minimo 25/26 non è ancora osservato;
-  - TQ e LQ si confondono, e con λR ≈ 5–7° (ARISE, Yeates & Bertello) la letteratura suggerisce che LQ pesi più di TQ. Un bilancio "con/senza tilt quenching" che ignori LQ rischia di attribuire al TQ effetti di latitudine;
-  - lo scatter atteso (~0.8 G per ciclo, Jiang et al. 2014; ±30% in Nagy et al. 2020) fissa la soglia sotto cui una differenza con/senza quenching non è rilevabile con un solo ciclo.
+  - TQ e LQ si confondono, e con λR ≈ 5–7° (ARISE II; Yeates, Bertello, Pevtsov & Pevtsov, arXiv 2024) Luo et al. 2025 (§4), citando Talafha et al. 2022, sostengono che LQ pesi più di TQ. Un bilancio "con/senza tilt quenching" che ignori LQ rischia di attribuire al TQ effetti di latitudine;
+  - lo scatter atteso (~0.8 G per ciclo, Jiang et al. 2014; in Nagy et al. 2020 ±30% è la soglia di successo, e la dispersione dell'errore relativo su ΔD è 0.212 con tilt e separazione medi e 0.101 con quelli reali) fissa la soglia sotto cui una differenza con/senza quenching non è rilevabile con un solo ciclo.
 
 **Nota di scala.** ARISE moltiplica flussi e dipoli HMI per 1.36 per portarli sulla scala MDI (Wang R. et al. 2023/2024). Qin et al. 2025 usa la stessa calibrazione; Jiang et al. 2019 un fattore 1.3. I confronti numerici con i nostri valori su scala HMI devono tenerne conto.
 
@@ -1631,8 +1631,8 @@ Il giudizio si limita ai 32 testi letti integralmente. La letteratura sull'assim
 | https://arxiv.org/pdf/2405.06224 | Wang R., Jiang & Luo 2024 (ARISE II) | integrale (io) |
 | https://arxiv.org/pdf/2502.11698 | Qin, Jiang & Wang R. 2025 | integrale (io) |
 | https://arxiv.org/pdf/2112.14465 | Talafha et al. 2022 | integrale (io) |
-| https://arxiv.org/pdf/2412.02312 | Yeates & Bertello 2025 | integrale (io) |
-| https://arxiv.org/pdf/2606.00441 | Alhosani, Talafha & Al-Wardat 2026 | abstract, introduzione, conclusioni |
+| https://arxiv.org/pdf/2412.02312 | Yeates, Bertello, Pevtsov & Pevtsov (arXiv 2024) | integrale (io) |
+| https://arxiv.org/pdf/2606.00441 | Alhosani, Talafha & Al-Wardat 2026 | integrale (10/12) |
 | https://arxiv.org/pdf/1507.01764 | Jiang, Cameron & Schüssler 2015 | integrale (agente A) |
 | https://arxiv.org/pdf/1006.3061 | Cameron et al. 2010 | integrale (agente A) |
 | https://arxiv.org/pdf/1311.0844 | Upton & Hathaway 2014 | integrale (agente A) |
@@ -1651,7 +1651,7 @@ Il giudizio si limita ai 32 testi letti integralmente. La letteratura sull'assim
 | https://arxiv.org/pdf/1503.08469 | Cameron & Schüssler 2015 (Science) | integrale (agente C) |
 | https://arxiv.org/pdf/1408.3186 | Jiang et al. 2014 (review) | integrale (agente C) |
 | https://arxiv.org/pdf/2409.15233 | Dash et al. 2024 (EnKF/OSSE) | integrale (agente C) |
-| https://arxiv.org/pdf/1907.02107 | Petrovay 2020 (Living Rev.) | sezioni pertinenti (agente C) |
+| https://arxiv.org/pdf/1907.02107 | Petrovay 2020 (Living Rev.) | sezioni pertinenti (agente C); integrale il 9–10/12 |
 | https://arxiv.org/pdf/1511.04030 | Ugarte-Urra et al. 2015 | integrale (agente D) |
 | https://arxiv.org/pdf/1708.01098 | Whitbread et al. 2017 | integrale (agente D) |
 | https://arxiv.org/pdf/2509.05989 | Luo, Jiang & Wang R. 2025 (spettri di potenza) | integrale (agente D) |

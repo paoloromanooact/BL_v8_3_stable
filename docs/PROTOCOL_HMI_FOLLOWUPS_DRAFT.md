@@ -33,7 +33,7 @@ due emisferi, ½[(k₂₅N − k₂₄N) + (k₂₅S − k₂₄S)]; contrasti p
 
 **Scala di lettura (non una soglia).** Forza dei cicli = massimo smussato della serie SILSO totale, letto e registrato al
 congelamento; con la relazione di Jiao et al. la riduzione relativa attesa del coefficiente è dell'ordine del 10 %
-(circa −2,4° su 24°). È un riferimento esterno, ottenuto fra cicli in altri cataloghi e con un'altra definizione del tilt.
+(circa −2,3° su 24°). È un riferimento esterno, ottenuto fra cicli in altri cataloghi e con un'altra definizione del tilt.
 
 **Esito.** `supportato` se l'estremo superiore dell'intervallo è < 0 (ciclo 25 più basso); `opposto` se l'estremo
 inferiore è > 0; altrimenti `non deciso`. Si riporta sempre l'intervallo come limite («una riduzione oltre X° è
@@ -79,8 +79,8 @@ la potenza: β₄ = +1° e +2° per unità di attività. Le scale sono ipotesi d
 ## 3. Q3 — Quenching «locale»: le regioni più forti hanno un coefficiente di Joy minore? (descrittivo)
 
 **Domanda diversa da quella di Paolo** (dipende dalla singola regione, non dall'attività globale), ma collegata al
-meccanismo: Jha et al. (MDI/HMI, AutoTAB) trovano una pendenza di Joy che cresce con il campo massimo e poi decresce sopra
-circa 2–2,5 kG.
+meccanismo: Jha et al. 2020 (MDI/HMI) trovano una pendenza di Joy che cresce con il campo massimo e poi decresce sopra
+circa 2 kG; Jha et al. 2024 (AutoTAB) un calo sopra circa 2,5 kG, molto preliminare.
 
 **Modello.** γ_i = Σ_{c,h} k_{c,h}·sin|λ_i| + b·(log₁₀Φ_i − m)·sin|λ_i| + β₃·(A_i − 1)·sin|λ_i|, con m la media pesata di
 log₁₀Φ nel campione; il termine di attività è incluso per separare l'effetto locale da quello globale. Prodotti: b con

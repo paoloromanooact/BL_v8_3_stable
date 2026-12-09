@@ -90,8 +90,9 @@ b) **Karak & Miesch 2017** (ApJ 847, 69; abstract, eq. 10), riportato da Jiang 2
    pubblicato è che una soppressione del tilt di 1–2° basta a limitare la crescita della loro dinamo.
    - Nel modello il quenching dipende dal campo toroidale progenitore, non dalla nostra Â mensile, e la
      legge di tilt ha δ0 = 35°.
-   - Conversione illustrativa: con il riferimento P2 (24°·sin 15° = 6,21°), 1–2° sono il 16,1–32,2 %;
-     distribuiti su ΔÂ = 2,35 danno e ≈ −0,069 … −0,137.
+   - Conversione illustrativa: la legge del modello è moltiplicativa e la riduzione relativa (≤ ~12–13 %
+     nella Fig. 10, dove 1–2° si raggiungono fra 20° e 30°) è la stessa a tutte le latitudini; distribuita
+     su ΔÂ = 2,35 dà e ≈ −0,05.
    - La scelta di ΔÂ, della latitudine e del tilt di riferimento **non** è prescritta dal lavoro. Il
      risultato motiva l'interesse per effetti piccoli, ma non fissa una soglia.
 

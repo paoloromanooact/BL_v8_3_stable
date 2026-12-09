@@ -10,8 +10,8 @@ R1: +8,3 ± 3,3 di γ0 per decade di flusso a parità di attività (bootstrap p 
 rispetto al massimo di flusso osservato; quenching con l'attività dentro il ciclo non rilevato (−0,64° [−1,55; +0,28] a 16°).
 
 ## 1. Nuovi lavori 2024–2026 su tilt e flusso
-- **Pan, Liu, Su, Jiang 2026** (arXiv:2607.08053): 2616 regioni MDI+HMI, frazione di regioni conformi a Joy (67,5 %) senza
-  dipendenza chiara dal flusso; misurano una frazione, non la pendenza, e non controllano l'attività. Non confrontabile.
+- **Pan, Liu, Su, Jiang 2026** (arXiv:2607.08053): 2616 regioni MDI+HMI rilevate (156 unipolari escluse, ~2415 nei test),
+  frazione conforme insieme a Hale e Joy 67,5 % (a Joy 69,8 %) senza dipendenza chiara dal flusso; misurano una frazione, non la pendenza, e non controllano l'attività. Non confrontabile.
 - **Jha et al. 2024** (IAU S365): γ0 cresce lentamente con Bmax e cala sopra circa 2,5 kG ("very preliminary"); variabile
   diversa (campo massimo), parzialmente confrontabile.
 - **Chen et al. 2025** (arXiv:2502.17990) e **Tlatov 2025** (arXiv:2509.19217): qualitativi o medie di ciclo. Non confrontabili.
@@ -24,8 +24,9 @@ rispetto al massimo di flusso osservato; quenching con l'attività dentro il cic
   cambio di pendenza. Al meridiano centrale contro al massimo di flusso: differenze 0,82° (N) e 3,83° (S), non significative.
 - **Sreedevi et al. 2025** (arXiv:2511.03558, nuovo per noi): su 1876 regioni ricondotte all'emersione, nessuna crescita
   significativa di γ0 con la fase; cala solo la dispersione.
-- **Sreedevi et al. 2025** (arXiv:2509.17157): il 27 % delle regioni «in emersione» non lo è (frammenti, decadimento,
-  effimere), con flusso **più basso** e γ0 vicino a zero o negativo. **Avvertenza per noi: una contaminazione di regioni a
+- **Sreedevi et al. 2025** (arXiv:2509.17157): il 27 % delle 3080 BMR retro-tracciate non sono vere emersioni (frammenti,
+  decadimento, effimere), con flusso **più basso** a T0 e nella fase matura (ma più alto all'inizio, Fig. 3c) e γ0 =
+  −30 ± 21° a T_e, −0,6 ± 19° a T_m (nessuna legge di Joy). **Avvertenza per noi: una contaminazione di regioni a
   basso flusso senza tilt di Joy produce da sola una dipendenza positiva della pendenza dal flusso.**
 - **Schunker et al. 2020**: all'emersione tilt 1,8 ± 2,2°, legge di Joy dopo circa 2 giorni; nessuna dipendenza dal flusso
   separando alla mediana. **Kosovichev & Stenflo 2008** [verifica parziale]: tilt circa 0 → 6° durante l'emersione, nessuna
@@ -36,14 +37,16 @@ rispetto al massimo di flusso osservato; quenching con l'attività dentro il cic
 - **Tubo di flusso sottile** (Fan et al. 1994, formula verificata solo tramite citazioni [NON VERIFICATO]): γ ∝ Φ^{1/4} a B0
   fisso → circa +16,5 di γ0 per decade. Il nostro +8,3 ± 3,3 equivale a un esponente efficace 0,13 ± 0,05, **in tensione di
   circa 2,5σ con 1/4** (anche Nogueira giudica 1/4 incompatibile).
-- **Weber, Fan & Miesch 2013** (tubi in convezione ASH): senza convezione +3,5 e +5,2 per decade a 100 kG; con convezione
-  nessuna dipendenza significativa. Il nostro valore sta fra i due regimi.
+- **Weber, Fan & Miesch 2013** (tubi in convezione ASH): senza convezione, a 100 kG la pendenza cresce con il flusso
+  (0,10, 0,16, 0,25 °/°, Tab. 1: circa +3,5 e +5,2 per decade secondo una nostra conversione); a 40 kG cala, e l'andamento
+  non è monotono; con convezione nessuna dipendenza significativa. Il nostro valore è compreso fra i due casi, ma il lavoro
+  non dà un esponente teorico confrontabile.
 - **Roland-Batty et al. 2025**: un solo flusso, nessuna previsione sulla dipendenza dal flusso.
 
 ## 4. Quenching per singola regione dentro il ciclo
 Nessun lavoro trovato che regredisca il tilt di ogni regione sull'attività emisferica del momento: il nostro test resta,
 per quanto trovato, **nuovo**. Vicini ma non confrontabili: Pan 2026 (frazione conforme in calo nel ciclo, confusa con la
-latitudine), Jha 2024 (campo della regione), Javaraiah 2025 (fra cicli, solo riassunto).
+latitudine), Jha 2024 (campo della regione), Javaraiah 2023 (fra cicli e per emisfero, cicli 15–21, MWO e Kodaikanal).
 
 ## Implicazioni per le nostre analisi
 1. **Contaminazione a basso flusso** (Sreedevi 2025b): verificare se la dipendenza positiva regge alzando la soglia di

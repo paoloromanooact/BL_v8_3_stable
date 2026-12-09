@@ -1,7 +1,8 @@
 # Come Wang, Jiang & Luo prevedono il campo polare, e che cosa ne segue per il nostro protocollo (Claude, 9/12)
 
 Fonte: arXiv 2512.17359v1 (19 dicembre 2025), `literature/pdf/2512.17359v1.pdf`, letto pagina per pagina sulle immagini
-delle pagine (testo, equazioni, figure 1–5, tabella 1). Pagine citate fra parentesi.
+delle pagine (testo, equazioni, figure 1–5, tabella 1). Pagine citate fra parentesi. La v2 (28 marzo 2026) ha numeri
+identici alla v1.
 
 ## 1. Modello (§2, p. 2–3)
 

@@ -225,7 +225,7 @@ non riattiva questa voce. Non leggere «alla fine del piano» come avvio automat
 
 - Impostazione 1D approvata, bozza non ancora congelabile: [revisione e decisioni sui nove punti](SFT_MAP_BIPOLE_DRAFT_REVIEW_fa3f08d.md).
 - Tre correzioni provate sui sintetici: formula S_BL→D (fattore e segno), deposito conservativo del dipolo iniziale, gaussiane sovrapposte (flussi/centroidi non conservati automaticamente).
-- Proposti bipolo puntiforme principale, gaussiane come sensibilita; trasporto Yeates 2020 esplicito con scenari fissati; nessuna soglia di adeguatezza al 20 %.
+- Proposti bipolo puntiforme principale, gaussiane come sensibilita; trasporto Yeates 2020 esplicito (eq. 12–13; valori di riferimento di Whitbread et al. 2018 riportati in Yeates 2020) con scenari fissati; nessuna soglia di adeguatezza al 20 %.
 - Claude recepisce le scelte prima del congelamento. Nessun pixel osservato o simulazione SFT eseguita nella revisione. Punto 3 in revisione separata, con scelte comuni da raccordare.
 
 ## SFT evoluzione osservata: revisione Codex di e0bba64 (25 novembre)

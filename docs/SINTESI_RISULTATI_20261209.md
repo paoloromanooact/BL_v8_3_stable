@@ -62,7 +62,8 @@ massimo osservato di USFLUX (regola di selezione: nessuna coppia dopo il massimo
 applicabilità dopo il 90 % del picco di flusso; il nostro campione copre invece la fase di crescita. Il contributo specifico è
 il confronto preregistrato con due riferimenti semplici sulle stesse coppie, che mostra perché il giudizio cambia passando dalla
 mappa ai baricentri, al dipolo e ai flussi. Mappa contro bipolo: Yeates 2020 misura un effetto aggregato sul dipolo di fine
-ciclo; noi aggiungiamo la dispersione per regione e per tipo: a tre anni il bipolo riproduce il dipolo della mappa entro
+ciclo e mostra già la dispersione per regione (53 su 1090 di segno opposto); noi aggiungiamo quantili per classe di flusso
+e per tipo a tre anni: il bipolo riproduce il dipolo della mappa entro
 −0,9/+4,4 % (q10/q90) a flusso basso, −6,6/+12,3 % a flusso medio e −27/+36 % a flusso alto, con le discrepanze maggiori
 nelle regioni intense e complesse. Sono statistiche diverse.
 
