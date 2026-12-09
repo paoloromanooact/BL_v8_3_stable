@@ -271,6 +271,14 @@ Tutti i numeri qui sotto sono stati verificati sui file delle corse; le letture 
 - **Pilota LOS per le patch a polarità singola:** 6 magnetogrammi HMI a disco intero scaricati (manifest con SHA-256);
   controllo descrittivo degli anelli attorno al riquadro SHARP in `reviews/B1_LOS_PILOT_20261207/`.
 
+### 10.2b Figure di sintesi (9 dicembre 2026)
+
+`figures/RESULTS_20261209/` (script `scripts/figures_results_20261209.py`; i valori disegnati in `data/*.csv`, nessun calcolo
+nuovo): `bt_verdicts.png` (ΔS di BT con gli intervalli al 95 %, posizioni e dipolo locale), `sft_improved_fraction.png`
+(frazione delle coppie migliorate dal trasporto, per grandezza, contro persistenza e sola rotazione; descrittivo),
+`tilt_intervals.png` (3f, 3e, Joy 25 − 24 principale e L2, campo locale, attività emisferica, con il tipo di intervallo per
+riga).
+
 ### 10.3 BQ-M (fra cicli, ripreso)
 - Prima terna MWO–MDI–HMI (NOAA 11068, 8/5/2010): MDI − HMI −1,40°, MWO − HMI −9,25°; MWO vede il 14 % del flusso HMI con
   polarità sbilanciate (0,39). Altre 18 terne candidate (tre esposizioni entro un'ora) da acquisire; regole da fissare prima.

@@ -37,6 +37,8 @@ dicembre dove non indicato diversamente; la sezione «In una pagina» riassume t
 
 **Programma automatico (9/12 sera).** Verifica SFT e BT chiuse il 9/12. Alle 18:00 il collaudo B4-30 completo (solo con il pilota 4/4), alle 18:05 lo studio di potenza a 30 blocchi (solo dopo un collaudo 30/30, mai insieme, scadenza 10/12 09:00). Il 10/12: soglia T, revisione e congelamento del confronto D3–D1; congelamento e corsa di B1 con il via dell'utente; prova sintetica di griglia sulla perdita di flusso SFT.
 
+**Figure di sintesi (9/12):** `figures/RESULTS_20261209/` — verdetti BT, riepilogo SFT per grandezza, intervalli del tilt (dati in `data/*.csv`).
+
 **Fase attuale: HMI, con il ponte fra strumenti riaperto.** Il 7/12 sono state misurate 13 terne MWO–MDI–HMI del 2010 (MDI − HMI entro circa 1°); BQ-M completo (MWO 1974–2012 + MDI + HMI) dopo la verifica SFT.
 
 **Metodo di lavoro.** Le analisi con protocollo o ricevuta sono pre-registrate: protocollo scritto e congelato (SHA-256 e
