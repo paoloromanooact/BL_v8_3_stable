@@ -78,3 +78,6 @@ distorsione flusso × longitudine dell'ampiezza provata: il fit osservato non si
 Solo come descrizione (non è la regola): togliendo i nulli del 3a-a la soglia sarebbe 9,06 (C4) e la potenza 66 % a −0,5 e
 100 % a −1 gradi al giorno (verificato sulle repliche). Il 3g resterebbe utilizzabile solo con un argomento indipendente che limiti l'ampiezza della
 distorsione flusso × longitudine (oggi a₁ è una scala di sensibilità, non una stima): da discutere, non da decidere qui.
+
+**Chiusura (9 dicembre 2026, via di Gianluca):** il 3g si archivia come non separabile con questo disegno; nessun fit osservato,
+nessuna revisione del disegno dopo la calibrazione. Voce in `docs/RISULTATI_E_CONSIDERAZIONI.md` §10.1.

@@ -213,6 +213,19 @@ Tutti i numeri qui sotto sono stati verificati sui file delle corse; le letture 
   massimo di flusso: δ = −0,03°, intervallo calibrato [−2,05°; +1,77°], T10 0,002 contro la soglia 8,24 (potenza 94 % a −3°);
   a ±40° −1,55° [−3,57; +0,25] descrittivo. Un salto della grandezza del 3e (−5,3°) non è compatibile; evoluzione graduale
   aperta.
+- **3g, evoluzione graduale del tilt (9/12, bozza non congelata, solo tilt sintetici): chiuso come non separabile, nessun
+  fit osservato.** Identificabilità: l'andamento lineare nel tempo dentro la regione non è identificabile (collineare con la
+  longitudine, VIF 100,5); la curvatura τ² è oltre la soglia (VIF 12,0 > 10); resta il cambio di velocità al massimo di flusso
+  (VIF 4,4, 635 regioni). Calibrazione (27 scenari × 500 repliche, seme 37_100_000): i nulli di tempo lineare puro e di
+  pendenze in longitudine diverse per regione sono innocui (falsi positivi 0 %), ma le distorsioni flusso × longitudine del
+  3a-a all'ampiezza ancorata spostano κ di ±1,08 gradi al giorno (FLw), quanto l'alternativa centrale: soglia sul caso
+  peggiore T* = 98,0, potenza 3 % a κ = −1 (100 % solo a −2). Per la regola fissata prima il cambio di velocità al massimo non
+  si separa, con questo disegno, da una distorsione flusso × longitudine di quell'ampiezza; il fit osservato non si fa e il
+  disegno non viene rivisto dopo aver visto la calibrazione. Senza i nulli del 3a-a la potenza sarebbe 66 % a −0,5 e 100 % a
+  −1 (solo descrittivo, non è la regola). Lettura: con l'HMI giornaliero l'evoluzione graduale del tilt dentro la regione
+  resta non identificabile; il salto brusco al massimo resta escluso dal 3f. Riaprirlo richiederebbe un vincolo indipendente
+  sull'ampiezza della distorsione flusso × longitudine (oggi a₁ è una scala di sensibilità, non una stima).
+  Documenti: `docs/PROTOCOL_TILT_3G_GRADUAL_DRAFT.md` §7–8, `reviews/TILT_3G_CALIBRATION_20261209.log`.
 - **Quenching con il campo locale, esito (fit unico dell'8/12):** R3 e R4 non rilevati; stima di segno opposto, +3,48° ±
   1,39° a 16° fra 2 e 3,5 kG, stesso segno in tutte le sensibilità; direzione non pre-registrata, quindi descrittiva.
 - **B4 a 20 blocchi (7/12): non superato**, 19/20 coppie (blocco 16: punteggio SMC instabile); proposta a 30 blocchi
@@ -226,6 +239,19 @@ Tutti i numeri qui sotto sono stati verificati sui file delle corse; le letture 
   memoria effettiva 16 GiB perché i 30 GiB del registro non sono raggiungibili su questa macchina, nota scritta prima di ogni
   risultato). Appena la verifica è completa parte da solo il calcolo BT; il riepilogo SFT si apre solo dopo il commit del
   risultato BT.
+- **Verifica SFT completa e BT (9/12):** la coppia 4920 è stata calcolata con l'emendamento congelato (variante seriale,
+  2 h 18 min, picco 4,2 GB con il desktop aperto): verifica 48/48. **BT (calcolo unico, protocollo congelato 11c857a), posizioni
+  dei baricentri** (44 coppie con punteggio; 4 non definite, tutte perse da MS): ΔS(MS − MP) = −66,8 [−109,1; −27,2] → **MP
+  preferito**; ΔS(MS − MR) = −69,5 [−107,8; −36,3] → **MR preferito**; ΔS(MR − MP) = +2,7 [−19,2; +25,9], non distinguibili.
+  Dipolo locale D (secondario, 48 coppie): stessi verdetti (−12,0; −8,0; MR − MP −4,0 [−9,6; +1,3]). Invariato con varianza
+  ∝ Δt⁰ e ∝ Δt²; anche gli altri tre trasporti della griglia 2 × 2 sono battuti da MP. Lettura: a 1–4,5 giorni, sui
+  baricentri delle regioni, il trasporto di riferimento prevede peggio della sola rotazione e della persistenza, come atteso
+  dalle scale viste sullo sviluppo e dichiarate prima del congelamento (MS 0,47°, MR 0,32°, MP 0,36° per √giorno). Vale per la
+  previsione locale a breve su questa popolazione selezionata; non dice nulla sul trasporto globale fino ai poli.
+  Riepilogo SFT descrittivo (dopo il commit di BT, `reviews/SFT_VERIFY_SUMMARY_20261209/`, trasporto di riferimento, tutte le
+  coppie, frazione pesata delle coppie migliorate rispetto a persistenza / rotazione, tipo raw): L² 1,00 / 1,00; flussi per
+  polarità 0,00–0,04 (spiegazione probabile, non verificata: la diffusione porta flusso sotto la soglia della patch); separazione 0,24 / 0,36; posizioni e tilt
+  0,34–0,58. Errore osservativo non stimato (§7 del protocollo SFT).
 - **B1 (codice pronto, 7/12):** `scripts/b1_polar_attribution.py`, selftest 26/26. Per linearità i contributi delle
   regioni alla fascia 60–75° N si ottengono con il calcolo aggiunto (trasposta esatta dei passi, stesso calendario con e
   senza W), verificato contro corse in avanti. Coorte sui soli metadati: W 303 record (286 di rango 0), 1.017 sorgenti

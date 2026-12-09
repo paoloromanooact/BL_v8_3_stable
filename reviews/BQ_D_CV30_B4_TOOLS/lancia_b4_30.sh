@@ -7,6 +7,8 @@ BL=/home/gianluca/BL_v8_3_stable; cd "$BL" || exit 1
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1
 MODE=${1:?pilot|full}; DL=$(date -d "${2:?deadline}" +%s); OUT=reviews/BQ_D_CV30_B4_20261209; LOG=$BL/reviews/BQ_D_CV30_B4_RUN.log
 [ -n "$(git status --porcelain --untracked-files=no)" ] && { echo "refused: tracked tree not clean $(date -Is)" >> "$LOG"; exit 1; }
+OTHER=$(systemctl --user list-units --state=active --plain --no-legend 'bl-*' | awk '{print $1}' | grep '\.service$' | grep -v '^bl-b4-30')
+[ -n "$OTHER" ] && { echo "refused: other bl-* job active ($(echo $OTHER)) $(date -Is)" >> "$LOG"; exit 1; }
 echo "=== $MODE start $(date -Is) HEAD $(git rev-parse HEAD) deadline $(date -d @$DL -Is)" >> "$LOG"
 .venv/bin/python - "$MODE" > reviews/BQ_D_CV30_B4_TOOLS/JOBS_$MODE.txt <<'P'
 import sys; sys.path[:0] = ['scripts', 'python']
