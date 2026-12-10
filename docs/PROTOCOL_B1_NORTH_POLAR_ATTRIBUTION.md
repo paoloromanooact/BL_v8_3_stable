@@ -1,4 +1,6 @@
-# B1 — Attribuzione del campo polare Nord debole 2025–26 alle regioni HMI (BOZZA, non congelata)
+# B1 — Attribuzione del campo polare Nord debole 2025–26 alle regioni HMI (congelato il 10 dicembre 2026)
+
+Stato: congelato il 10 dicembre 2026 con autorizzazione anticipata di Gianluca del 9 dicembre.
 
 Bozza di Claude, 4 dicembre 2026, aggiornata il 7 dicembre (pilota mappa–bipolo chiuso, errore accettabile), con il via dell'utente alla stesura. Riparte dalla bozza consolidata del 3 dicembre
 (`reviews/BL_REVISIONE_RECIPROCA_20261203/03_consegna_claude.md`, §§1–8) e dalla consegna di Codex (`03_consegna_codex.md`),
