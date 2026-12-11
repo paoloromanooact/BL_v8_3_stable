@@ -36,6 +36,8 @@ L'intersezione dei supporti delle tre finestre conserva 282 celle su 163 rotazio
 
 L'esito dell'equazione (8) rimane indeciso. I controlli chiariscono la differenza fra un segno negativo che ricorre nelle stime e la capacità del termine dinamico di migliorare la previsione su episodi distinti. Una verifica su input magnetici maggiormente indipendenti dalla sorgente SHARP richiede un protocollo proprio.
 
+Il [pilota a settori complementari](EQ8_HMI_SPLIT_RESULTS.md) ha verificato la fattibilità di misurare il proxy su longitudini separate.
+
 ## Riproduzione
 
 Dopo aver prodotto gli output del confronto principale, eseguire il codice seguente in una copia con accesso alle mappe. L'output contiene gli errori per ciascun blocco, gli intervalli di ampiezza comuni, le distanze interquartili delle velocità, le quote delle regioni e le impronte delle singole FITS. Due esecuzioni hanno prodotto JSON identici e la somma degli errori per blocco ha ricostruito gli RMSE del primo confronto.
