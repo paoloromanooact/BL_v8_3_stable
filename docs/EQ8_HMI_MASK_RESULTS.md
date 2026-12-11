@@ -21,6 +21,8 @@ Restano disponibili 292/312 celle (93,6%) per tutti i controlli. La quota median
 
 Le finestre a 7 CR del Sud intorno alle CR 2284–2285 attraversano mappe che restano sotto la soglia d'area. Per esempio, a CR 2286 rimane il 76,2% della fascia e a CR 2287 il 73,5%. Il tasso mascherato manca da CR 2283 a 2288, dove il test iniziale aveva alcune delle celle più influenti. Il confronto futuro del modello di ampiezza con quello dinamico dovrà usare esattamente lo stesso campione comune per la sinottica integrale, la maschera reale e le maschere spostate. Il nuovo controllo può verificare un risultato sulle celle rimanenti. Non chiarisce direttamente l'episodio escluso e non rende il predittore statisticamente indipendente dal campione usato per la risposta.
 
+Il [confronto fra le efficienze della nota](EQ8_HMI_SOURCES_RESULTS.md) usa ora il campione comune per la sinottica integrale e tutte le maschere.
+
 ## Riproduzione
 
 Le due correzioni tecniche [A1](PROTOCOL_EQ8_HMI_MASK_A1.md) e [A2](PROTOCOL_EQ8_HMI_MASK_A2.md) riguardano il controllo del nome della colonna e il salvataggio dei valori mancanti nel JSON. Il resoconto è stato ricalcolato dal CSV completo dell'estrazione. Un secondo conteggio ha riprodotto le aree, il numero di celle e l'accordo di segno. Per ripetere l'estrazione e ottenere insieme il JSON, con accesso alle mappe e alle bitmap:
