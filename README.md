@@ -1,6 +1,6 @@
 # SHARP BL — sorgente Babcock–Leighton e quenching del tilt con HMI
 
-**Ultimo aggiornamento:** 7 dicembre 2026 (Claude; revisione mutua con Codex). Branch `v8.4-python-gianluca` (porting Python di Gianluca Santagati della
+**Ultimo aggiornamento:** 11 dicembre 2026. Branch `v8.4-python-gianluca` (porting Python di Gianluca Santagati della
 pipeline SHARP BL v8.3 di Paolo Romano). Questo README spiega **che cosa abbiamo fatto, che cosa abbiamo ottenuto, come
 si confronta con la letteratura e che cosa si può migliorare**. La parte tecnica (installazione, avvio della pipeline,
 parametri) è in [docs/README_TECNICO.md](docs/README_TECNICO.md). Considerazioni e decisioni recenti dell'utente:
@@ -24,18 +24,15 @@ suo eventuale quenching, e con quale errore?
 Nel piano i pilastri sono due (sorgente BL; quenching); qui il filone 3 (B1, B2, sintesi P) è separato per chiarezza ma
 appartiene al pilastro della sorgente BL. Tre filoni:
 
-| Filone | Domanda | Stato al 7 dicembre |
+| Filone | Domanda | Stato all’11 dicembre |
 |---|---|---|
-| **1. Tilt e quenching** | L'attività riduce il tilt delle regioni bipolari? Da che cosa dipende il tilt? | Quenching con l'attività non rilevato (anche in MQ); tilt–flusso entro meno fra regioni +3,81° [+1,30; +6,33] (calibrato); Joy 25 − 24 +1,78° [−1,27; +4,61], concordanza L2 +0,32° e +0,50°; 3e −5,32° [−11,91; +1,27] (indeciso); 3f, con tutte le epoche e la posizione sul disco separata: nessun salto brusco al massimo di flusso (δ = −0,03° [−2,05; +1,77]). Campo locale (proxy ispirata a Jha, fit unico dell'8/12): quenching non rilevato, stima di segno opposto (+3,48° ± 1,39° a 16° fra 2 e 3,5 kG, descrittiva); calo del contrasto a ±50°: nessuna distorsione flusso × longitudine provata riproduce insieme contrasto e calo (3a-a), pendenza entro regione decrescente verso il bordo (3a-b, descrittivo); 3g (evoluzione graduale): non separabile con questo disegno, nessun fit osservato; confronto predittivo: B4 a 20 blocchi non superato (19/20), B4-30 pilota 4/4, collaudo e potenza nella notte 9→10. |
-| **2. Sorgente BL e trasporto** (priorità dal 7/12) | Il bipolo rappresenta la mappa? Il trasporto superficiale (SFT) riproduce l'evoluzione osservata? | Mappa–bipolo chiuso (dipolo a 3 anni: mediana −0,7 %, per tipo di regione); sviluppo SFT chiuso, registro e BT congelati; verifica cieca sulle 48 coppie dal 7/12 sera (4–5 notti, avvio automatico ogni sera), BT automatico appena la verifica è completa, poi riepilogo SFT. |
-| **3. Dalla sorgente al campo polare (P)** | Le regioni misurate costruiscono il campo polare osservato? | B2: previsione di Wang verificata su un punto per emisfero; B1: bozza avanzata e codice pronto (selftest 22/22; coorte verificata sui metadati), congelamento dopo la verifica SFT e BT. |
+| **1. Tilt e quenching** | L'attività riduce il tilt delle regioni bipolari? Da che cosa dipende il tilt? | Quenching con l'attività non rilevato (anche in MQ); tilt–flusso entro meno fra regioni +3,81° [+1,30; +6,33] (calibrato); Joy 25 − 24 +1,78° [−1,27; +4,61], concordanza L2 +0,32° e +0,50°; 3e −5,32° [−11,91; +1,27] (indeciso); 3f, con tutte le epoche e la posizione sul disco separata: nessun salto brusco al massimo di flusso (δ = −0,03° [−2,05; +1,77]). Campo locale (proxy ispirata a Jha, fit unico dell'8/12): quenching non rilevato, stima di segno opposto (+3,48° ± 1,39° a 16° fra 2 e 3,5 kG, descrittiva); calo del contrasto a ±50°: nessuna distorsione flusso × longitudine provata riproduce insieme contrasto e calo (3a-a), pendenza entro regione decrescente verso il bordo (3a-b, descrittivo); 3g (evoluzione graduale): non separabile con questo disegno, nessun fit osservato; confronto predittivo: B4 a 30 blocchi chiuso a 29/30, con il blocco 24 ancora fuori dai limiti; nessun confronto osservato D3–D1. |
+| **2. Sorgente BL e trasporto** (priorità dal 7/12) | Il bipolo rappresenta la mappa? Il trasporto superficiale (SFT) riproduce l'evoluzione osservata? | Mappa–bipolo chiuso (dipolo a 3 anni: mediana −0,7 %, per tipo di regione); verifica SFT completata su 48/48 coppie. Per i baricentri e il dipolo locale, BT favorisce persistenza e sola rotazione rispetto al trasporto di riferimento, su orizzonti di 1–4,5 giorni. |
+| **3. Dalla sorgente al campo polare (P)** | Le regioni misurate costruiscono il campo polare osservato? | B2: confronto con Wang su un punto per emisfero. B1: contributo di −0,105 G al riferimento, con segno sensibile al trasporto. Disegno a più origini congelato, verifica da eseguire. |
 
-**Aggiornamento del 7 dicembre:** risultati, confronto con la letteratura e novità in
-[docs/ARTICOLO_RISULTATI_E_NOVITA_20261207.md](docs/ARTICOLO_RISULTATI_E_NOVITA_20261207.md); dettagli in
-[docs/RISULTATI_E_CONSIDERAZIONI.md](docs/RISULTATI_E_CONSIDERAZIONI.md) §10. Le sezioni 3–6 qui sotto sono ferme al 3–6
-dicembre dove non indicato diversamente; la sezione «In una pagina» riassume tutto il progetto e le §3.6, §4, §5.3 e §6.3 sono aggiornate al 7 dicembre (sera).
-
-**Programma automatico (9/12 sera).** Verifica SFT e BT chiuse il 9/12. Alle 18:00 il collaudo B4-30 completo (solo con il pilota 4/4), alle 18:05 lo studio di potenza a 30 blocchi (solo dopo un collaudo 30/30, mai insieme, scadenza 10/12 09:00). Il 10/12: soglia T, revisione e congelamento del confronto D3–D1; congelamento e corsa di B1 con il via dell'utente; prova sintetica di griglia sulla perdita di flusso SFT.
+Il [confronto con la letteratura](docs/LETTURA_LETTERATURA_QUADRO_20261210.md)
+riassume i tre filoni. La [nota dell’11 dicembre](reviews/NOTE_CODEX/ESITI_E_RIPRESA_PER_CLAUDE_20261211.md)
+riporta le prove sintetiche B4 e i prossimi passaggi della verifica polare.
 
 **Figure di sintesi (9/12):** `figures/RESULTS_20261209/` — verdetti BT, riepilogo SFT per grandezza, intervalli del tilt (dati in `data/*.csv`).
 
@@ -67,14 +64,15 @@ segnale dipendente dalle scelte), **in corso**, **da fare**. Confronto con la le
 | 1 Tilt | **Joy 24–25** (protocollo congelato) + **concordanza L2/MQ** | Il ciclo 25 ha una legge di Joy diversa? | +1,78° [−1,27; +4,61]; L2 +0,32° e +0,50° | ottenuto: compatibile con zero | §3.6 |
 | 1 Tilt | **3e** (emendamento E1) | Tilt dopo meno prima del massimo, a parità di flusso | −5,32° [−11,91; +1,27] (copertura misurata 93,8 %); con i pesi di flusso +3,09° | indeciso | §3.6 |
 | 1 Tilt | **Campo locale** (proxy ispirata a Jha) | La pendenza di Joy cala con il campo massimo? | R3 e R4 non rilevati; stima di segno opposto: +3,48° ± 1,39° a 16° fra 2 e 3,5 kG, stesso segno in tutte le 5 sensibilità (direzione non pre-registrata: descrittiva) | ottenuto: quenching locale non rilevato | §3.6 |
-| 1 Tilt | **Previsione fuori campione** (D3 contro D1, 30 blocchi) | Il flusso migliora la previsione del tilt? | B4 a 20 blocchi non superato (19/20); B4-30: pilota 4/4 (9/12), collaudo 30/30 e potenza a 30 blocchi nella notte 9→10; confronto osservato dopo la soglia T e il congelamento | in corso | §3.6 |
+| 1 Tilt | **Previsione fuori campione** (D3 contro D1, 30 blocchi) | Il flusso migliora la previsione del tilt? | B4 ufficiale a 29/30. Nel blocco 24 sintetico, il nuovo stimatore a 1.024 particelle dà MCSE preliminare 0,557 nat per D1 e 0,093 per D3 | collaudo da completare; potenza e D3–D1 osservato in attesa | §3.6 |
 | 2 Sorgente | **Ripetibilità C** | Quanto cambiano le misure in 1–2 ore? | ΔD/S_D 0,0088; tilt 3,13° grezzo | ottenuto | §4 |
 | 2 Sorgente | **Mappa contro bipolo** (72 HARP, A1–A3) | Il bipolo rappresenta la mappa nel dipolo futuro? | A tre anni mediana −0,7 % [−26; +13 %]; entro pochi % a flusso basso, ±30 % ad alto | ottenuto | §4 |
 | 2 Trasporto | **SFT sull'evoluzione osservata** (24 sviluppo + 48 verifica) | Il trasporto riproduce le mappe HMI 1–4,5 giorni dopo? | Verifica 48/48 (9/12). Riepilogo descrittivo: L² migliorata quasi sempre, flussi per polarità quasi mai (il trasporto toglie ~44 % per polarità conservando il netto; il flusso osservato cresce perché ogni coppia finisce al massimo di USFLUX) | ottenuto (finestre che finiscono al massimo di flusso) | §4 |
 | 2 Trasporto | **BT** (confronto bayesiano MP/MR/MS) | Quale modello predice meglio? | Posizioni: MP e MR preferiti a MS (ΔS −66,8 [−109,1; −27,2] e −69,5 [−107,8; −36,3]), MR e MP non distinguibili; dipolo locale uguale | ottenuto (calcolo unico, 9/12) | §4 |
 | 3 Polare | **B2**, verifica della previsione di Wang et al. 2026 | La previsione per marzo 2026 è giusta? | Nord −0,65 G contro −0,72 ± 0,21 previsti | ottenuto (un punto per emisfero) | §5.1 |
 | 3 Polare | **Versioni delle mappe sinottiche** | Le polfil archiviate usano dati futuri? | Sì: rigenerate per circa un anno → mappe non riempite per le previsioni | ottenuto | §5.2 |
-| 3 Polare | **B1**, attribuzione del campo polare Nord 2025–26 | Quanto campo polare spiegano le regioni HMI? | Bozza rivista con Codex (9/12), coorte per emersione aggiunta, selftest 29/29; non cieco rispetto a B_obs (noto da B2) | da congelare (10/12, con il via) | §5 |
+| 3 Polare | **B1**, attribuzione del campo polare Nord 2025–26 | Quanto campo polare spiegano le regioni HMI? | ΔB_W = −0,105 G nel trasporto di riferimento alla CR 2308, con intervallo descrittivo [−1,69; +1,12] G. Le sensibilità cambiano il segno | calcolo valido; attribuzione aperta | §5.3 |
+| 3 Polare | **Verifica a più origini** | Il trasporto prevede meglio della persistenza? | Orizzonti di 7 e 13 rotazioni, 140 mappe verificate | disegno congelato; esecuzione da preparare | §5.3 |
 | Strumenti | **MDI** (piloti, Q4) | MDI è confrontabile con HMI? | MDI − HMI d_γ −0,21° (20 casi) | descrittivo | §6.1 |
 | Strumenti | **MWO 1974–2012** (catalogo, T3) | Quenching su quattro cicli? | β₃ = −4,93 [−10,21; +0,34] | descrittivo | §6.2 |
 | Strumenti | **Terne MWO–MDI–HMI** (BQ-M) | I tre strumenti misurano lo stesso tilt? | MDI − HMI \|d_ax\| 0,92°; MWO − HMI 7,83° (regioni deboli 2010) | descrittivo | §6.3 |
@@ -257,15 +255,18 @@ D6 (pavimento della dispersione). Congelamento 99b3eb8, fase 1 4d45cdb.
   stesso segno in tutte le sensibilità; il segno positivo non era un'ipotesi pre-registrata ed è descrittivo; il calo di Jha et
   al. 2020 non si ritrova con questa proxy (scala Br SHARP, non LOS), coerente con Qin et al. 2025
   (`reviews/BMAX_LOCAL_FIT_20261207/LETTURA.md`).
-- **Previsione D3 − D1:** la potenza economica a 5 blocchi mostra che il confronto può dare un verdetto (65 % sopra 2 nat);
-  il punteggio SMC di A3 non regge blocchi grandi → 20 blocchi; collaudo B4 tappa 1 superato 4/4.
+- **Previsione D3 − D1:** i collaudi sintetici B4 hanno chiuso a 19/20 e 29/30. Sul blocco 24,
+  4.000 estrazioni per modello non hanno raggiunto la precisione richiesta. Il nuovo SMC temperato è promettente sul
+  blocco 25 con risposta nuova, mentre D1 resta impreciso sul blocco 24. I controlli usano quattro repliche per
+  configurazione. Il collaudo a 30/30 precede lo studio di potenza e il confronto osservato.
+  [Diagnostica sintetica](reviews/NOTE_CODEX/ESITI_E_RIPRESA_PER_CLAUDE_20261211.md#tilt-d3d1)
 
 **Modelli di quenching confrontati e loro parametri (riepilogo).**
 
 | Modello | Parametri | Confronto | Esito |
 |---|---|---|---|
 | Attività emisferica dentro il ciclo | pendenze di Joy per ciclo × emisfero; MQ aggiunge β (pendenza contro attività); M0: β = 0 | BIC L1 e fit bayesiani L2 | M0 favorito (ΔBIC MQ − M0 da +4,05 a +6,47); L2 β = −2,44 [−5,88; +1,06]; a 16° −0,65° [−1,63; +0,34]; concordanza Joy MQ β = −2,25 [−6,6; +2,1] |
-| Flusso della regione a parità di attività | D1 (attività) contro D3 (+ log-flusso); D6/D7 con dispersione dipendente dal flusso | BIC (fase 1), R1–R5, R4, A3 | Associazione positiva (R2: +2,18 ± 0,95° a 16° per decade); BIC: D3 favorito di poco ma calibrazione non superata; A3 senza verdetto; previsione a 20 blocchi in preparazione |
+| Flusso della regione a parità di attività | D1 (attività) contro D3 (+ log-flusso); D6/D7 con dispersione dipendente dal flusso | BIC (fase 1), R1–R5, R4, A3 | Associazione positiva (R2: +2,18 ± 0,95° a 16° per decade); BIC: D3 favorito di poco ma calibrazione non superata; A3 senza verdetto; confronto osservato in attesa del collaudo a 30 blocchi |
 | Campo locale della regione | a flusso comparabile: nessun effetto; pendenza lineare c; cambio di pendenza h oltre il nodo (2 kG; 2,5 kG in sensibilità) | rapporto di verosimiglianza calibrato | Fit da fare; potenza 62 % per un effetto come quello di Jha; la sola flessione 7 %. I 2,9 kG e l'esponente 5,8 di Jha servono solo a simulare l'effetto: il fit non li stima |
 | Forza del ciclo | calo della pendenza media di Joy al crescere della forza del ciclo | con HMI solo 25 contro 24 | +1,78° [−1,27; +4,61] e concordanza L2; la legge contro la forza del ciclo richiede BQ-M |
 
@@ -346,30 +347,20 @@ Più avanti: **BQ-M** con MDI (ciclo 23) e cataloghi lunghi (dimensione necessar
   di sviluppo, 48 di verifica). **Sviluppo 24/24** e rapporto tecnico (`reviews/SFT_DEV_TECHNICAL_REPORT_20261207/`, letti
   solo i controlli d'implementazione): bordo 72/72; convergenza 39/72 (falliscono solo tilt, separazione e baricentri;
   dipolo, flussi e L² convergono sempre); 63 ore-CPU, picco 12,4 GiB. **Registro delle scelte congelato** (5967f98, 17
-  voci). **Verifica cieca sulle 48 coppie dal 7/12 sera** (4–5 notti; controllo mattutino senza aprire i risultati).
+  voci). **Verifica cieca completata su 48/48 coppie il 9 dicembre.**
 - **BT** (confronto bayesiano persistenza / sola rotazione / trasporto, `docs/PROTOCOL_BT_HMI.md`): **congelato** il 7/12
   (testo 11c857a, ricevuta cc2475b) dopo quattro giri con Codex, prima di aprire la verifica. Primario: posizioni dei
   baricentri; secondario: D_C; t₄ calibrata sullo sviluppo. Prove sintetiche: il modello vero non perde mai. Visto sullo
   sviluppo e dichiarato: il trasporto sbaglia di più le posizioni (0,47° contro 0,32° della sola rotazione per √giorno),
-  per la diffusione. Gira dopo la verifica e **prima** del riepilogo SFT.
+  per la diffusione. Nel calcolo del 9 dicembre, la persistenza e la sola rotazione hanno superato il trasporto di
+  riferimento sui baricentri e sul dipolo locale. Fra persistenza e sola rotazione, la differenza non è distinguibile.
 - **Efficienza della sorgente:** vedi T5 (§3.2), descrittivo.
 
-**La verifica evolutiva SFT sulle 48 coppie riservate è ancora da eseguire** (C e P1 sono già misure di questo filone). Letteratura (`docs/LITERATURE_FULLTEXT_BL_SOURCE_20261202.md`, 32
-articoli): Yeates 2020: +24 % di sovrastima del dipolo assiale a fine ciclo fra rappresentazioni; Luo, Jiang & Wang 2026: 54,1–96,1 %
-di sovrastima della variazione del dipolo con bipoli simmetrici e, con mappe realistiche, r = 0,98, RMSE 0,195 G ed
-errore 1,6 % sulla variazione del dipolo; per l'evoluzione a pochi giorni c'è il precedente di Baumgartner et al. Il
-contributo proposto è il confronto sul nostro disegno SHARP, con ripetibilità misurata e **propagazione dell'errore
-regione per regione**.
-
-**Da fare:** completare la verifica sulle 48 coppie; BT sulla verifica; riepilogo SFT (solo con
-`reviews/SFT_VERIFY_TOOLS_20261207/lancia_riepilogo_sft.sh`, dopo BT).
-
-**Esecuzione automatica (dal 7/12 sera).** Il timer `bl-sft-verify-nightly` avvia la verifica ogni sera alle 18:00 finché
-non è completa (riprendibile, scadenza 9:00). Il lanciatore aspetta fino alle 21:00 albero pulito, nessun'altra corsa e
-almeno 16 GiB disponibili: la soglia di 30 GiB del registro non si può raggiungere su questa macchina da 31 GiB (nota
-`reviews/SFT_VERIFY_TOOLS_20261207/NOTA_ESECUZIONE_NOTTI.md`, scritta prima di ogni risultato). Appena la verifica è
-completa parte da solo il calcolo BT (`lancia_bt.sh`, con log separato); il risultato BT si committa prima di lanciare il
-riepilogo SFT. Il controllo mattutino (`controllo_mattutino.sh`) legge solo log e nomi dei file.
+Il riepilogo descrittivo delle 48 coppie indica che il trasporto riduce quasi sempre l'errore L² sulla mappa intera,
+ma raramente migliora il flusso per polarità. Sui flussi, tutte le coppie terminano al massimo di USFLUX e mostrano
+crescita osservata. La prova su un bipolo sintetico indica una perdita dovuta principalmente alla diffusione esplicita
+per quel caso. L'attribuzione quantitativa sulle mappe reali resta aperta.
+[Sintesi SFT e BT](docs/SINTESI_RISULTATI_20261209.md)
 
 ---
 
@@ -407,19 +398,15 @@ mappe Mr non riempite + riempimento polare con soli dati disponibili all'origine
 comune (sensibilità), manifest per origine; verificare prima la provenienza delle Mr.
 
 ### 5.3 B1 e sintesi P
-- **B1** (`docs/PROTOCOL_B1_NORTH_POLAR_ATTRIBUTION_DRAFT.md`, bozza avanzata con Codex il 7/12): attribuire il campo polare
-  Nord debole 2025–26 alle regioni Nord CR 2285–2295. Fondo dalla sinottica CR 2283 non riempita (scaricata con CR 2284 e
-  CR 2275 per il riempimento); nelle due corse tutte le 1.380 sorgenti ammissibili fra t₀ e marzo 2026, solo la coorte W
-  cambia; mappa primaria, bipolo solo dove la mappa manca, confronto nella fascia 60–75° N con tolleranza 0,03 G; regioni
-  a polarità singola non iniettate (3,00 % del flusso di W, 1,25 % delle comuni). **Codice pronto il 7/12**
-  (`scripts/b1_polar_attribution.py`, selftest sintetico 22/22): per linearità ogni contributo si ottiene con il calcolo
-  aggiunto della media della fascia (trasposta esatta dei passi, stesso calendario con e senza W), verificato contro corse
-  in avanti. Coorte controllata sui soli metadati: W 303 record (286 di rango 0), 1.017 sorgenti comuni di rango 0; prima
-  emersione di W dentro il CR 2284, quindi mappa iniziale CR 2283. Otto scelte d'implementazione dichiarate nella bozza §10
-  e in `reviews/B1_AUTOREVISIONE_CLAUDE_20261207.md`. Congelamento e corsa dopo la verifica SFT e BT, con il via dell'utente.
-- **P** (voce futura, `docs/BL_WORK_PLAN.md` §4bis): quanto campo polare HMI spiegano P1 e il trasporto; la serie polare
-  del progetto MWO separato entra solo come dato esterno. Limiti dichiarati: misura vicino al meridiano centrale,
-  ampiezza non calibrata, circa un ciclo e mezzo di dati.
+- **B1, Nord debole:** corsa conclusa il 10 dicembre, con verifiche di linearità e convergenza superate. Alla CR 2308,
+  nella fascia 60–75° N, le regioni della finestra contribuiscono **−0,105 G** nel trasporto di riferimento,
+  con intervallo bootstrap descrittivo [−1,69; +1,12] G. Il campo modellato è **−3,27 G**, contro **−0,65 G** osservati.
+  Il segno del contributo cambia con il trasporto. B1 era dichiarato non cieco rispetto a B_obs.
+  [Protocollo B1](docs/PROTOCOL_B1_NORTH_POLAR_ATTRIBUTION.md) · [Lettura e sensibilità](reviews/NOTE_CODEX/B1_ESITO_PER_CLAUDE_20261210.md)
+- **Verifica polare a più origini:** disegno congelato l’11 dicembre. Confronta trasporto e persistenza a **7 e 13
+  rotazioni** partendo da sinottiche non riempite e usando solo dati disponibili all’origine. Sono state verificate tutte
+  le 140 mappe principali. Restano l’implementazione, il collaudo sul ciclo 24 e la ricevuta di esecuzione prima della
+  verifica sul ciclo 25. [Protocollo polare](docs/PROTOCOL_POLAR_MULTI_ORIGIN.md)
 
 ---
 
