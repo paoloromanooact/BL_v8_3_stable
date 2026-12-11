@@ -1,0 +1,3 @@
+# A1 — nome della colonna nel controllo del proxy HMI mascherato
+
+La prima esecuzione dell'estrazione è terminata nel confronto di controllo fra la serie integrale rigenerata e il CSV di riferimento. Il merge lascia `rate_g_per_day` senza suffisso perché nel CSV di riferimento la derivata si chiama `activity_rate_g_per_day`. Si corregge il riferimento alla colonna e si ripete l'estrazione. La prima esecuzione non ha prodotto né mostrato statistiche del pilota. Campione, proiezione, maschere, predittori e criteri restano quelli del [protocollo congelato](PROTOCOL_EQ8_HMI_MASK.md). La ricevuta originale documenta il primo avvio. La ricevuta A1 identifica il codice con la correzione.

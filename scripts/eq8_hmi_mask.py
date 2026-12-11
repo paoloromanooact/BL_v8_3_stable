@@ -23,7 +23,8 @@ sys.path.insert(0, str(ROOT / "python"))
 from sharpbl import geometry
 
 PROTOCOL = ROOT / "docs/PROTOCOL_EQ8_HMI_MASK.md"
-RECEIPT = ROOT / "docs/PROTOCOL_EQ8_HMI_MASK_FREEZE.json"
+AMENDMENT = ROOT / "docs/PROTOCOL_EQ8_HMI_MASK_A1.md"
+RECEIPT = ROOT / "docs/PROTOCOL_EQ8_HMI_MASK_A1_FREEZE.json"
 SHARP_DIR = ROOT / "data/sharp/fits"
 SHIFTS = (60, 120, 180, 240, 300)
 WINDOW = 7
@@ -33,7 +34,7 @@ SAMPLE_COLUMNS = "HARPNUM T_REC CR role phi_mx cycle cycle_state valid_bl npos n
 
 
 def source_hashes():
-    paths = [Path(__file__).resolve(), PROTOCOL, CATALOG, ACTIVITY,
+    paths = [Path(__file__).resolve(), PROTOCOL, AMENDMENT, CATALOG, ACTIVITY,
              ROOT / "python/sharpbl/geometry.py", ROOT / "scripts/eq8_hmi_activity.py",
              ROOT / "scripts/eq8_hmi_compare.py"]
     return {str(p.relative_to(ROOT)): hashlib.sha256(p.read_bytes()).hexdigest() for p in paths}
@@ -152,7 +153,7 @@ def audit(frame, sample):
     checks = [
         np.allclose(direct.raw_activity_g, direct.activity_g_y, equal_nan=True, atol=1e-12),
         np.allclose(direct.activity_g_x, direct.activity_smoothed_g, equal_nan=True, atol=1e-12),
-        np.allclose(direct.rate_g_per_day_x, direct.activity_rate_g_per_day, equal_nan=True, atol=1e-12),
+        np.allclose(direct.rate_g_per_day, direct.activity_rate_g_per_day, equal_nan=True, atol=1e-12),
     ]
     if not all(checks):
         raise ValueError("The unmasked proxy does not reproduce the original")
