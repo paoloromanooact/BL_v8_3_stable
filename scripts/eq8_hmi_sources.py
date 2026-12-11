@@ -19,7 +19,8 @@ sys.path.insert(0, str(ROOT / "python"))
 from sharpbl import geometry
 
 PROTOCOL = ROOT / "docs/PROTOCOL_EQ8_HMI_SOURCES.md"
-RECEIPT = ROOT / "docs/PROTOCOL_EQ8_HMI_SOURCES_FREEZE.json"
+AMENDMENT = ROOT / "docs/PROTOCOL_EQ8_HMI_SOURCES_A1.md"
+RECEIPT = ROOT / "docs/PROTOCOL_EQ8_HMI_SOURCES_A1_FREEZE.json"
 SHARP = ROOT / "data/sharp/fits"
 REFERENCE = ROOT / "results/EQ8_HMI/ANALYSIS/EFFICIENCY_BY_CR.csv"
 CALIBRATION = ROOT / "results/EQ8_HMI/ANALYSIS/CALIBRATION.json"
@@ -31,7 +32,7 @@ RESPONSES = ("epsilon_flux_mm", "epsilon_area_mm", "epsilon_minimal",
 
 
 def source_hashes():
-    paths = [Path(__file__).resolve(), PROTOCOL, CATALOG, ACTIVITY, REFERENCE, CALIBRATION, MASKED,
+    paths = [Path(__file__).resolve(), PROTOCOL, AMENDMENT, CATALOG, ACTIVITY, REFERENCE, CALIBRATION, MASKED,
              ROOT / "python/sharpbl/geometry.py", ROOT / "scripts/eq8_hmi_compare.py"]
     return {str(p.relative_to(ROOT)): hashlib.sha256(p.read_bytes()).hexdigest() for p in paths}
 
@@ -41,11 +42,12 @@ def pixel_area(row, root):
     path = root / stamp[:4] / f"hmi.sharp_cea_720s.{row.HARPNUM}.{stamp}.Br.fits"
     with fits.open(path) as hdus:
         h = hdus[-1].header.copy()
-    if any(key not in h for key in ["CDELT1", "CDELT2", "RSUN_REF"]):
+    relevant = ("CTYPE1", "CTYPE2", "CDELT1", "CDELT2", "RSUN_REF")
+    if any(key not in h for key in relevant):
         sidecar = path.with_name(path.name.rsplit(".", 2)[0] + ".keys.json")
         if sidecar.exists():
             keys = json.loads(sidecar.read_text())
-            for key in ("CDELT1", "CDELT2", "RSUN_REF"):
+            for key in relevant:
                 if key not in h and keys.get(key) is not None:
                     h[key] = keys[key]
     if h.get("CTYPE1") != "CRLN-CEA" or h.get("CTYPE2") != "CRLT-CEA":
