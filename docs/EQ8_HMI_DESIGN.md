@@ -1,6 +1,6 @@
 # Equazione (8) della nota di aprile 2026 con immagini HMI
 
-La [nota scientifica](sharp_bl_diagnostics.pdf) chiede se l'efficienza Babcock–Leighton sia descritta dalla sola ampiezza toroidale o anche dalla sua variazione nel tempo. La scelta del progetto è stimare le grandezze dalle immagini magnetiche HMI. Il confronto usa un proxy magnetico di superficie e l'efficienza costruita con il catalogo SHARP P1. Stato del lavoro: proxy estratto, specifica del confronto in preparazione, nessun fit osservativo dell'efficienza.
+La [nota scientifica](sharp_bl_diagnostics.pdf) chiede se l'efficienza Babcock–Leighton sia descritta dalla sola ampiezza toroidale o anche dalla sua variazione nel tempo. La scelta del progetto è stimare le grandezze dalle immagini magnetiche HMI. Il confronto usa un proxy magnetico di superficie e l'efficienza costruita con il catalogo SHARP P1. Il [protocollo congelato](PROTOCOL_EQ8_HMI.md) e il [resoconto osservativo](EQ8_HMI_RESULTS.md) documentano il confronto successivo.
 
 ## Proxy magnetico per emisfero
 

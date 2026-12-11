@@ -27,11 +27,10 @@ di attività, misurato dalle mappe sinottiche per emisfero. Il termine quadratic
 predice una soppressione con la grandezza del tasso, sia in crescita sia in declino a pari ampiezza.
 [Nota scientifica di aprile 2026](docs/sharp_bl_diagnostics.pdf) · [Disegno e serie magnetica HMI](docs/EQ8_HMI_DESIGN.md)
 
-**Stato del test centrale.** Il catalogo P1 misura gli ingredienti della sorgente. T3 e BQ studiano il tilt e T5
-fornisce un precedente descrittivo sull'efficienza. Il confronto dell'equazione 8 richiede una specifica propria
-che definisca la serie di efficienza, la derivata del proxy di attività, le fasi confrontabili e la verifica su
-finestre temporali riservate. La soglia temporale τ del modello fisico non si ricava dai soli coefficienti
-della regressione libera senza fissare una scala o imporre la forma funzionale.
+**Primo test osservativo dell'equazione (8), esito indeciso.** Su 312 celle di 172 rotazioni HMI, il contrasto tra
+tasso di variazione alto e basso è −0,380 Mm [−1,294; +0,533] a parità di ampiezza. Aggiungere il tasso riduce
+l'errore quadratico medio sui blocchi riservati dello 0,10% nel confronto principale. La verifica sintetica è
+superata. [Protocollo congelato](docs/PROTOCOL_EQ8_HMI.md) · [Risultati e riproduzione](docs/EQ8_HMI_RESULTS.md)
 
 **Domanda generale** (obiettivi approvati il 25 novembre 2026 da utente, Paolo Romano e Alessandro Bonanno): quanta
 parte del campo polare osservato si spiega con la sorgente Babcock–Leighton (BL) misurata nelle regioni attive, con il
