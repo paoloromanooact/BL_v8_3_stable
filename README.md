@@ -17,6 +17,22 @@ file e il commit; i numeri sono quelli delle fonti (virgola decimale come nei do
 
 ## 1. Domanda scientifica e organizzazione
 
+**Domanda centrale sul quenching (equazione 8).** A parità di ampiezza dell'attività, l'efficienza della sorgente
+Babcock–Leighton diminuisce quando l'attività cambia rapidamente? Il confronto è tra un modello dipendente dalla
+sola ampiezza, ε_BL = f(T), e un modello che usa anche il tasso di variazione, ε_BL = f(T, τ·dT/dt).
+L'osservabile proposto è l'efficienza mensile ε_BL = S_BL / ΣΦ, calcolata dalle regioni SHARP con le convenzioni
+di segno della sorgente e separatamente per emisfero. Per il confronto del progetto l'ampiezza di T e la sua
+derivata si stimano dalle immagini magnetiche HMI. Il primo proxy è il campo radiale non segnato nella fascia
+di attività, misurato dalle mappe sinottiche per emisfero. Il termine quadratico in τ·dT/dt dell'equazione 2
+predice una soppressione con la grandezza del tasso, sia in crescita sia in declino a pari ampiezza.
+[Nota scientifica di aprile 2026](docs/sharp_bl_diagnostics.pdf) · [Disegno e serie magnetica HMI](docs/EQ8_HMI_DESIGN.md)
+
+**Stato del test centrale.** Il catalogo P1 misura gli ingredienti della sorgente. T3 e BQ studiano il tilt e T5
+fornisce un precedente descrittivo sull'efficienza. Il confronto dell'equazione 8 richiede una specifica propria
+che definisca la serie di efficienza, la derivata del proxy di attività, le fasi confrontabili e la verifica su
+finestre temporali riservate. La soglia temporale τ del modello fisico non si ricava dai soli coefficienti
+della regressione libera senza fissare una scala o imporre la forma funzionale.
+
 **Domanda generale** (obiettivi approvati il 25 novembre 2026 da utente, Paolo Romano e Alessandro Bonanno): quanta
 parte del campo polare osservato si spiega con la sorgente Babcock–Leighton (BL) misurata nelle regioni attive, con il
 suo eventuale quenching, e con quale errore?
