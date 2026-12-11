@@ -14,6 +14,8 @@
   le impronte delle regioni sorgente. L'efficienza resta definita dalle equazioni (9) e (13) della nota.
   Il [confronto delle misure della nota](EQ8_HMI_SOURCES_RESULTS.md) aggiunge le due efficienze in area,
   Joy, fase, asimmetria, resa polare e il fit fisico descrittivo. L'esito dell'equazione (8) resta aperto.
+  La [ricerca bibliografica](EQ8_BL_LITERATURE_AND_NEXT_TEST.md) confronta quenching algebrico, derivata
+  e ritardo, e propone il pilota sul campo azimutale HMI. Il controllo dei predittori non legge le efficienze.
 - **Campo polare:** B1 numericamente valido. L'attribuzione della debolezza del Nord
   cambia con il trasporto. [Disegno polare a più origini congelato](PROTOCOL_POLAR_MULTI_ORIGIN.md).
   Restano runner, collaudo sul ciclo 24 e ricevuta di esecuzione per il ciclo 25.

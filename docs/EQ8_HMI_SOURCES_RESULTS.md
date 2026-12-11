@@ -28,6 +28,8 @@ Nel fit descrittivo delle forme (1) e (2), per ε in flusso e in area il coeffic
 
 Per la resa polare (23) si usa il ramo `ΔD_polar / ΣΦ`. Fra la resa a 7 o 13 CR e |dT/dt| le correlazioni di rango sono fra −0,006 e +0,078 (137–161 celle per combinazione). Il confronto è marginale; mostra il valore osservato della resa, senza isolare il trasporto o condizionare il risultato polare all'ampiezza. Il ramo che normalizza con il numero di macchie non è stato usato.
 
+La [ricerca bibliografica e verifica proposta](EQ8_BL_LITERATURE_AND_NEXT_TEST.md) tratta anche il ritardo come ipotesi concorrente al quenching pari nella derivata.
+
 ## Output locali e riproduzione
 
 L'[amendamento A1](PROTOCOL_EQ8_HMI_SOURCES_A1.md) allinea la lettura delle keyword CEA al catalogo P1; l'[A2](PROTOCOL_EQ8_HMI_SOURCES_A2.md) esplicita il confronto firmato delle (18)–(19) e il conteggio rigoroso dell'asimmetria. Le stime sopra provengono dall'esecuzione finale. I prodotti numerici sono conservati localmente.
