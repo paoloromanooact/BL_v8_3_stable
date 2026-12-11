@@ -1,0 +1,7 @@
+# Controllo Bp SHARP e sinottico sulle stesse regioni
+
+11 dicembre 2026. Segue il [controllo del fondo e dell'orientazione](PROTOCOL_EQ8_HMI_VECTOR_ORIENTATION.md). Si conoscono le statistiche aggregate delle sinottiche. Prima di leggere il campo azimutale dei ritagli si congelano le regioni scegliendole senza usare i valori Bp o ε. L'obiettivo è capire quanto la discrepanza dell'orientazione possa dipendere dalla media sinottica a bassa risoluzione e dai tempi diversi lungo le longitudini.
+
+Per ciascuna delle otto finestre bersaglio si usano le due regioni P1 del relativo ciclo ed emisfero con maggiore flusso, fra quelle che soddisfano i criteri del ponte già fissati e un passaggio a |longitudine Stonyhurst|≤5°. A parità si ordina per HARPNUM crescente. Si verifica se il FITS Bp CEA per quel record esiste già accanto ai dati P1 e in caso contrario si usa JSOC con HARPNUM e T_REC esatti.
+
+Si misurano le stesse undici coordinate fra il 20% e l'80% della distanza longitudinale dalla polarità positiva a quella negativa. Si interpola nella WCS CEA del ritaglio SHARP e separatamente nella WCS sinottica; si richiedono almeno nove valori finiti. Si confrontano la mediana Bp, il segno con il verso positivo→negativo e l'accordo fra le due mappe. Il ritaglio è alla data primaria e la sinottica combina più tempi e ha una griglia più grossolana. Un eventuale miglior accordo nel ritaglio non isola fra questi effetti e non certifica il segno medio dell'intero emisfero. Nessuna misura di efficienza viene letta.
