@@ -1,0 +1,27 @@
+# Test HMI dell’equazione (8) — confronto ampiezza e quenching dinamico
+
+11 dicembre 2026. La [nota scientifica](sharp_bl_diagnostics.pdf) formula il confronto. Il [disegno preliminare](EQ8_HMI_DESIGN.md) documenta la scelta di stimare attività e derivata dalle immagini magnetiche HMI. Il campione e il protocollo sono fissati prima di costruire o analizzare l'efficienza osservata di queste celle. Il protocollo è non cieco rispetto ai risultati pubblicati su tilt e attività, ai precedenti descrittivi T5 e al controllo di fattibilità basato sui predittori. L'autorizzazione dell'utente per questo test è «si procedi».
+
+## Efficienza e predittori
+
+L'unità è la rotazione di Carrington × emisfero. Si riusa il campione P1/P2 S con un record primario per HARP, `valid_bl = 1`, almeno 20 pixel per polarità, flusso ≥ 10²¹ Mx, cicli 24 e 25 e assegnazione del ciclo diversa da AMBIGUOUS. Si richiedono almeno tre HARP, ciclo concorde all'interno della cella e predittori HMI disponibili. Una risposta non finita arresta il calcolo. Le regioni anti-Hale rimangono nel campione. Il numeratore è Σ[sign(latitudine) × s_bl], con il segno Hale già incorporato in `s_bl` e la convenzione di P2. Il rapporto con ΣΦ è in lunghezza, riportata in Mm. Il catalogo è misurato vicino al meridiano centrale, quindi l'efficienza si riferisce ai bipoli selezionati a quell'epoca.
+
+I predittori sono l'ampiezza magnetica smussata e il quadrato della derivata della stessa serie HMI, costruita senza numero di macchie. Il metodo usa 7 rotazioni e lascia vuota ogni finestra incompleta. Si scala ciascun predittore sottraendo il suo primo quartile e dividendo per la propria distanza interquartile nel disegno completo. Questa trasformazione dipende solo dai predittori. Il coefficiente dinamico è quindi il contrasto fra 75º e 25º percentile del tasso al quadrato, ad ampiezza e gruppo fissi. La scelta della scala di τ non entra nel confronto, poiché una scala globale costante verrebbe assorbita nella normalizzazione.
+
+## Confronto primario
+
+- **Ampiezza.** Quattro intercette ciclo × emisfero e polinomio quadratico comune dell'ampiezza.
+- **Dinamico.** La stessa struttura, più un termine lineare nel quadrato del tasso. Il quenching dinamico predice un coefficiente negativo.
+- **Stima.** Minimi quadrati con uguale peso per cella. Incertezza HAC Bartlett fino a 12 CR sulle somme per CR dei contributi allo score del coefficiente. Nord e Sud entrano nello stesso contributo temporale. Le CR mancanti non vengono compattate. L'intervallo usa il valore critico calibrato sotto.
+- **Predizione.** Blocchi consecutivi di 12 rotazioni, a partire dalla prima CR utilizzabile. Per ciascun blocco si riservano entrambi gli emisferi e si escludono anche le tre rotazioni adiacenti da ciascun lato dal training. Il punteggio è l'errore quadratico medio sulle medesime celle tenute fuori. Si riportano la radice dell'errore quadratico medio (RMSE) e la variazione relativa di MSE. È una verifica retrospettiva su intervalli riservati, con predittori magnetici osservati, poiché il filtro è centrato e il training può usare blocchi successivi.
+- **Esito.** La seconda ipotesi è sostenuta per questo disegno se il limite superiore dell'intervallo del contrasto è sotto zero e MSE dinamico < MSE ampiezza. Si riportano sempre entrambi i criteri e le stime. Se i criteri non sono entrambi soddisfatti, l'esito è indeciso. Non è stato fissato un margine fisico indipendente per un test di equivalenza, quindi questo protocollo non proclama sufficiente l'ampiezza in base al solo esito indeciso. Le sensitività descrittive usano un polinomio cubico, blocchi di 18 CR e il solo capostipite delle famiglie candidate P1e.
+
+## Calibrazione e gate
+
+Si congela la SHA-256 di questo protocollo, del codice, del catalogo P1 e della tabella di attività HMI. La calibrazione e la verifica leggono dal catalogo i soli campi del disegno. Si simulano risposte direttamente nelle celle congelate mantenendo la struttura reale dei predittori e delle lacune.
+
+- Sette scenari nulli con media quadratica. Rumore bianco, AR(1) condiviso e individuale, AR(1) persistente con innovazioni t₄, salti di livello ogni 20 CR con origine casuale e componenti comuni e distinte per emisfero, curvatura cubica aggiuntiva con segno casuale, rumore dipendente dall'ampiezza, deriva lineare casuale per emisfero. I parametri sono definiti in codice e scala unitaria. I salti motivano un controllo specifico alla luce della diagnosi T5.
+- 1000 repliche per scenario calibrano il massimo fra i quantili empirici al 95% di |contrasto/SE|. Altre 1000 per scenario, con semi distinti, verificano il criterio. Si richiedono al massimo 75 intervalli che escludono zero e al massimo 45 falsi esiti favorevoli al dinamico per scenario. Queste tolleranze sono criteri Monte Carlo sui generatori specificati.
+- Potenza iniettando contrasti pari a −0,25, −0,50 e −1 nella scala unitaria dei generatori AR, AR t₄ e salti. Si riporta la frequenza con cui sono soddisfatti insieme il criterio direzionale e quello predittivo. Queste iniezioni caratterizzano il disegno sotto i generatori, senza stabilire una soglia fisica.
+- Semi di questo test: `37_130_000 + 10_000 × fase + 1000 × scenario + replica`, con fase 0 per calibrazione, 1 per verifica, 2–4 per le tre iniezioni. Riserva `37_130_000–37_172_999`.
+- Solo dopo il passaggio della verifica si calcola una volta l'efficienza osservata con il codice e la ricevuta verificati. Le prove su residui di tilt e resa polare richiedono risposte e modelli propri.
