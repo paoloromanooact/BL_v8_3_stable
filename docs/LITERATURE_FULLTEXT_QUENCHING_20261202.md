@@ -126,7 +126,7 @@ Nota: è ApJ 719, 264 e non ApJL 719 L1.
   - ⟨α⟩/⟨λ⟩ contro l'intensità: **r = −0,57, p = 0,23 (S > 3°)** e r = −0,75, p = 0,08 (S > 2,5°).
 - **Conclusione.** "Our results do not indicate a clear anti-correlation." Il risultato dipende dal criterio di selezione.
 
-### 1.9 Wang, Colaninno, Baranyi & Li 2015, ApJ 798, 50 (arXiv:1412.2329)
+### 1.9 Wang, Colaninno, Baranyi & Li 2015, ApJ 798(1), art. 50 ([DOI](https://doi.org/10.1088/0004-637X/798/1/50), arXiv:1412.2329)
 
 - **Dati.**
   - Magnetogrammi MW (Li & Ulrich), cicli 21–23.
@@ -233,9 +233,11 @@ Volume ApJ non verificato.
 
 ## 2. Tilt contro flusso, dimensione e campo della regione (TQ2)
 
-### 2.1 Kosovichev & Stenflo 2008, ApJ 688, L115 — **[NON VERIFICATO: solo abstract via pagina NJIT; nessun preprint arXiv trovato]**
+### 2.1 Kosovichev & Stenflo 2008, ApJ 688, L115–L118
 
-Dall'abstract: 715 BMR MDI (1996–2008). Joy è stabilita a metà dell'emersione. **Nessuna dipendenza del tilt dalla quantità di flusso.**
+Su 715 bipoli MDI il tilt medio è vicino a 0° all'inizio dell'emersione, circa +5,8° a metà
+e +5,6° alla fine (Fig. 2). La dipendenza dalla latitudine emerge già a metà.
+A fine emersione non trovano una correlazione significativa tra tilt e flusso totale (Fig. 3). [Articolo](https://doi.org/10.1086/595619)
 
 ### 2.2 Stenflo & Kosovichev 2012, ApJ 745, 129 (arXiv:1112.5226)
 
@@ -349,7 +351,7 @@ KPVT, MDI 1996–2011 (circa 6,8×10⁴ bipoli) e HMI 2010–2012. Per i grandi 
 
 ### Lavori richiesti e non letti
 
-**[NON VERIFICATI]**: Ivanov 2012; Kosovichev & Stenflo 2008; il corrigendum Dasi-Espuig 2013 (letto solo tramite il riassunto di Jiao 2021); Tian et al. 2003 e Li 2018 (citati da Qin 2025 come "tilt crescente e poi calante con il flusso" e "debolmente anticorrelato con il flusso"); Nagovitsyn et al.; Mahajan et al.; Tlatov et al. (altri anni); Işık et al. 2018b (modelli stellari, A&A 620, A177).
+**[NON VERIFICATI]**: Ivanov 2012; il corrigendum Dasi-Espuig 2013 (letto solo tramite il riassunto di Jiao 2021); Tian et al. 2003 e Li 2018 (citati da Qin 2025 come "tilt crescente e poi calante con il flusso" e "debolmente anticorrelato con il flusso"); Nagovitsyn et al.; Mahajan et al.; Tlatov et al. (altri anni); Işık et al. 2018b (modelli stellari, A&A 620, A177).
 
 ---
 
@@ -428,7 +430,7 @@ Il risultato non conferma né smentisce TQ1 tra cicli. Con 1,5 cicli, TQ1 non è
 **Lavori che non trovano dipendenza:**
 
 - Stenflo & Kosovichev 2012 (MDI, conteggi ripetuti; c'è un accenno a un bin alto più basso, a 2–2,5σ).
-- Kosovichev & Stenflo 2008 [non verificato].
+- Kosovichev & Stenflo 2008 (nessuna correlazione significativa con il flusso totale a fine emersione, Fig. 3).
 - Schunker et al. 2020 (fase di emersione, 153 regioni).
 - **Will et al. 2024** (SHARP/SMARP β, una misura per regione, tre classi di flusso): "no statistically significant trend". È il campione più simile al nostro, ma più piccolo e senza covariata di attività.
 - Qin et al. 2025: andamento non monotono e incerto, nessuna dipendenza da Bmax dopo la validazione.
@@ -509,7 +511,8 @@ PDF arXiv scaricati e letti in testo completo (estrazione con pdftotext):
 - https://arxiv.org/pdf/2309.03650 — Javaraiah 2023 (letto integralmente il 10/12)
 - https://arxiv.org/pdf/2308.06914 e https://arxiv.org/pdf/2405.06224 — Wang, Jiang & Luo 2023/2024 (ricerca per parole chiave)
 - https://arxiv.org/pdf/1412.5094 — McClintock, Norton & Li 2014 (solo abstract)
-- https://arxiv.org/pdf/2509.19217, https://arxiv.org/pdf/2511.03611, https://arxiv.org/pdf/2410.21715, https://arxiv.org/pdf/2502.17990 — scaricati e scorsi; non usati nell'analisi
+- https://arxiv.org/pdf/2509.19217, https://arxiv.org/pdf/2511.03611, https://arxiv.org/pdf/2502.17990 — scaricati e scorsi; non usati nell'analisi
+- https://arxiv.org/pdf/2410.21715 — Gao & Xu 2024 (letto integralmente)
 - Altri PDF arXiv scaricati e non usati: https://arxiv.org/pdf/1406.5564, https://arxiv.org/pdf/2001.01932, https://arxiv.org/pdf/1810.05200
 
 PDF dell'editore:

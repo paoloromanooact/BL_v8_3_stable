@@ -52,7 +52,7 @@ Correzione comune: i valori η = 466,8 km²/s e D_u = 0,025 km/s stanno in Yeate
 Whitbread, Yeates & Muñoz-Jaramillo 2018 tarati sui cicli 21–23; Yeates 2020 li cita e **non li adotta** (con gli ingressi
 del ciclo 24 danno un campo polare troppo forte) e usa η = 350 km²/s, D_u = 0,041 km/s, con p = 2,33. Fonte: scheda
 `2008.03203.md` (Yeates 2020), §9; Yeates 2020 §3.1, p. 11. Motivo: attribuzione imprecisa della provenienza dei valori.
-Resta aperta, da decidere con Codex e Gianluca prima del congelamento di B1, la scelta della coppia principale.
+B1 ha congelato la coppia principale con η = 466,8 km²/s e D_u = 0,025 km/s.
 
 ### python/sharpbl/sft_core.py (codice; entra nell'impronta di B1 e di più ricevute)
 
@@ -68,9 +68,9 @@ Resta aperta, da decidere con Codex e Gianluca prima del congelamento di B1, la 
 - **Testo corretto:** «(η = 466,8 km²/s, D_u = 0,025 km/s: valori dei cicli 21–23 di Whitbread et al. 2018 riportati in
   Yeates 2020 §3.1)». La stessa correzione è stata applicata a `docs/PROTOCOL_BT_HMI_REV2_DRAFT.md:31`.
 
-### docs/PROTOCOL_B1_NORTH_POLAR_ATTRIBUTION_DRAFT.md (in attesa di congelamento)
+### docs/PROTOCOL_B1_NORTH_POLAR_ATTRIBUTION.md (protocollo definitivo)
 
-- **Riga:** 112.
+- **Riga:** 114.
 - **Testo attuale:** «parametri di riferimento `REFERENCE` (η 466,8 km²/s, Yeates 2020)»
 - **Testo corretto:** «parametri di riferimento `REFERENCE` (η 466,8 km²/s, D_u 0,025 km/s: valori dei cicli 21–23 di
   Whitbread et al. 2018 riportati in Yeates 2020 §3.1, che non li adotta e usa η 350, D_u 0,041)»

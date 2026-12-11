@@ -607,7 +607,7 @@ Stato al 25 novembre: punto 1 chiuso da Codex (8b2efcd, `docs/BL_SFT_HMI_INVENTO
   - figure finali: `scripts/t3_mwo_final_figures.py`, provato solo su dati sintetici;
   - riferimenti verificati: `docs/T3_MWO_REFERENCES.md`. **Li & Ulrich (2012, ApJ 758, 115) hanno già misurato i
     tilt magnetici MWO 1974–2012**: il nostro catalogo va presentato come nuovo per metodo, controlli e rilascio
-    riproducibile, non come il primo. Anche Wang et al. (2014, ApJ 796, 1) confrontano i tilt MWO con quelli DPD in
+    riproducibile, non come il primo. Anche Wang et al. (2015, ApJ 798, art. 50) confrontano i tilt MWO con quelli DPD in
     luce bianca, cioè l'analogo del nostro S1.
 - **Push:** il remote di questo repository usa ora un token nuovo, fornito dall'utente il 20 novembre; il vecchio era
   scaduto. `git push` funziona.

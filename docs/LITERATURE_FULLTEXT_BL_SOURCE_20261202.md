@@ -1470,7 +1470,10 @@ Tab. 1, ricostruita per colonne; tra parentesi gli intervalli accettabili; "fiss
   - Grandezze totali invece che per pixel: scatter 0.095 dex contro 0.104, pendenza 1.18 contro 1.39.
 - Dipendenza da µ: "−0.011 dex per unit µ", pari a circa 0.003 dex sull'intervallo di µ usato. Il centro-lembo stimato con u = 0.46 è invece un "loose upper bound".
 - Lato nascosto (Tab. 4): mismatch ai bordi da −21.8% a +28.0%; S_L e S_R differiscono fino al 43%; normalizzazione assoluta "33–64%". Solo FS2 mostra un calo significativo, da circa 3.2×10¹⁷ a 1.9×10¹⁷ Mx pix⁻¹ in circa 10 giorni, con 9 campioni. FS1 (23 campioni) e FS3 (15 campioni) restano dentro l'involucro d'errore.
-- Citazione utile per (d): "on the order of 10^22 Mx of flux (25–30% of total emerging flux) originated on the far side" nel ciclo 24 (Upton et al. 2024).
+- **Verifica della fonte primaria.** Upton et al. 2024 stimano (4–6) × 10²² Mx di flusso non segnato
+  mancante nelle simulazioni AFT basate sul solo lato visibile, attorno al massimo del ciclo 24 (2011–2015,
+  §VI.2 e Fig. 9). Il valore è la differenza di flusso totale tra simulazioni con e senza apporti dal lato nascosto.
+  L'incremento relativo massimo rispetto alla simulazione di riferimento è circa 10%. [Upton et al.](https://arxiv.org/html/2404.04280v1#S6.SS2)
 
 #### 5. Incertezze dichiarate
 - Errori dei coefficienti da block bootstrap.
@@ -1495,7 +1498,10 @@ Tab. 1, ricostruita per colonne; tra parentesi gli intervalli accettabili; "fiss
 - **(c)** Mette in evidenza in modo quantitativo un punto chiave per un confronto bayesiano: campioni consecutivi a decine di minuti sono fortemente correlati, con N_eff ≈ 58 su 605 e incertezze formali sottostimate di 3–4 volte.
   - Una likelihood con campioni HMI ravvicinati (a 1–2 h, o le nostre 48 coppie di verifica) deve modellare la correlazione o usare blocchi.
   - Distingue inoltre lo scatter intrinseco tra passaggi, che porta parte della relazione, dal rumore di misura: un'analogia per separare discrepanza di modello e ripetibilità.
-- **(d)** Solo indiretta: la stima citata da Upton et al. 2024, cioè 25–30% del flusso emergente del ciclo 24 nato sul lato nascosto, circa 10²² Mx. Un bilancio fonte basato solo su SHARP HMI vede le AR emerse sul lato nascosto solo dopo che sono già evolute, ed è un termine da dichiarare.
+- **(d)** Un bilancio fonte basato solo su SHARP HMI intercetta le regioni emerse sul lato nascosto
+  dopo che sono già evolute. L'ordine di grandezza di Upton et al. riguarda il divario tra simulazioni AFT.
+  Il 25–30% del flusso emergente totale riportato da Nalavadi non è verificato su Upton et al.; la voce
+  bibliografica ApJ 960, 123 indicata da Nalavadi corrisponde a un articolo su WASP-69 b. [ApJ 960, 123](https://doi.org/10.3847/1538-4357/ad11d0)
 
 ---
 

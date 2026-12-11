@@ -49,7 +49,7 @@ Ogni voce dice per che cosa serve e che cosa è stato controllato sulla fonte (a
     - **Nessun catalogo pubblico trovato.** Un confronto record per record richiederebbe di contattare gli autori;
       nessun contatto senza istruzione esplicita dell'utente.
   - Va citato come precedente e, se possibile, confrontato.
-- **Wang, Y.-M., Colaninno, R. C., Baranyi, T., Li, J. (2014), ApJ 796, 1**, «Active-Region Tilt Angles: Magnetic Versus
+- **Wang, Y.-M., Colaninno, R. C., Baranyi, T., Li, J. (2015), ApJ 798(1), art. 50**, «Active-Region Tilt Angles: Magnetic Versus
   White-Light Determinations of Joy's Law» (arXiv:1412.2329). Abstract letto: confronto fra tilt in luce bianca DPD e tilt
   magnetici MWO nei cicli 21–23.
   - I tilt in luce bianca sono più piccoli e crescono meno con la latitudine.
@@ -100,7 +100,7 @@ Ogni voce dice per che cosa serve e che cosa è stato controllato sulla fonte (a
 ## Fonti consultate il 20 novembre
 
 - [Li & Ulrich 2012, arXiv:1209.1642](https://arxiv.org/pdf/1209.1642)
-- [Wang et al. 2014, arXiv:1412.2329](https://arxiv.org/abs/1412.2329)
+- [Wang et al. 2015, ApJ 798(1), art. 50](https://doi.org/10.1088/0004-637X/798/1/50)
 - [Dasi-Espuig et al. 2010, A&A](https://www.aanda.org/articles/aa/full_html/2010/10/aa14301-10/aa14301-10.html)
 - [McClintock & Norton 2013, Springer](https://link.springer.com/chapter/10.1007/978-1-4899-8005-2_14)
 - [Jiao et al. 2021, arXiv:2106.11615](https://arxiv.org/abs/2106.11615)

@@ -29,8 +29,8 @@ rispetto al massimo di flusso osservato; quenching con l'attività dentro il cic
   −30 ± 21° a T_e, −0,6 ± 19° a T_m (nessuna legge di Joy). **Avvertenza per noi: una contaminazione di regioni a
   basso flusso senza tilt di Joy produce da sola una dipendenza positiva della pendenza dal flusso.**
 - **Schunker et al. 2020**: all'emersione tilt 1,8 ± 2,2°, legge di Joy dopo circa 2 giorni; nessuna dipendenza dal flusso
-  separando alla mediana. **Kosovichev & Stenflo 2008** [verifica parziale]: tilt circa 0 → 6° durante l'emersione, nessuna
-  correlazione con il flusso a fine emersione. **Švanda et al. 2025**: nessun andamento del tilt durante la crescita (36 regioni).
+  separando alla mediana. **Kosovichev & Stenflo 2008**: tilt medio circa 0° all'inizio e +5,8° a metà
+  emersione (Fig. 2), senza correlazione significativa con il flusso totale alla fine (Fig. 3). [Articolo](https://doi.org/10.1086/595619) **Švanda et al. 2025**: nessun andamento del tilt durante la crescita (36 regioni).
 - **Schunker & K V 2025** (rassegna): "regions with a higher magnetic flux have a larger tilt… subtle and within the noise".
 
 ## 3. Attese teoriche
@@ -46,7 +46,7 @@ rispetto al massimo di flusso osservato; quenching con l'attività dentro il cic
 ## 4. Quenching per singola regione dentro il ciclo
 Nessun lavoro trovato che regredisca il tilt di ogni regione sull'attività emisferica del momento: il nostro test resta,
 per quanto trovato, **nuovo**. Vicini ma non confrontabili: Pan 2026 (frazione conforme in calo nel ciclo, confusa con la
-latitudine), Jha 2024 (campo della regione), Javaraiah 2023 (fra cicli e per emisfero, cicli 15–21, MWO e Kodaikanal).
+latitudine), Jha 2024 (campo della regione), Javaraiah 2023 (fra cicli e per emisfero, cicli 15–21, MWO e Kodaikanal). [Articolo](https://doi.org/10.1007/s11207-023-02201-x)
 
 ## Implicazioni per le nostre analisi
 1. **Contaminazione a basso flusso** (Sreedevi 2025b): verificare se la dipendenza positiva regge alzando la soglia di

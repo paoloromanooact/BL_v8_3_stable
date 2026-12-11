@@ -41,7 +41,7 @@ validation had been run, recounted and reviewed.
 **Prior work.** This is not the first MWO magnetic tilt catalogue.
 - Li & Ulrich (2012, ApJ 758, 115) measured tilt angles in 30 623 daily measurements of 8 705 sunspot groups
   on MWO magnetograms 1974–2012 (daily averaged from 1985, single daily magnetograms before) and on MDI 1996–2010.
-- Wang et al. (2014, ApJ 796, 1) compared MWO magnetic and DPD white-light tilts in cycles 21–23.
+- Wang et al. (2015, ApJ 798, art. 50) compared MWO magnetic and DPD white-light tilts in cycles 21–23.
 
 This catalogue differs in:
 - positions from the DPD groups, with one record per group under a frozen rule;
@@ -172,7 +172,7 @@ See `COLUMNS.csv`. Groups of columns:
 - Against activity: the slope of the MWO − white-light difference is −3.18, nominal 97.5 % interval [−8.77, +2.40].
   - The interval is not contained in the equivalence margin ±0.53, and it includes zero: the check could not show
     stability against activity, and it does not show a dependence on activity either.
-  - Magnetic and white-light tilts differ for physical and observational reasons (Wang et al. 2014).
+  - Magnetic and white-light tilts differ for physical and observational reasons (Wang et al. 2015).
 - DPD sources by epoch: `COMPARISONS/S1_DPD_SOURCES.csv`.
 
 **Hale agreement** (`COMPARISONS/S3_HALE.csv`): 0.79–0.90 in epoch–hemisphere cells with at least 45 records.

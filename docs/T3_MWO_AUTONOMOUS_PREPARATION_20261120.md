@@ -85,7 +85,7 @@ L'handoff operativo resta gestito da Claude; questa nota raccoglie il lavoro e i
 ## Precedenti bibliografici
 
 Controllati direttamente anche gli abstract primari di [Li & Ulrich 2012](https://arxiv.org/abs/1209.1642)
-e [Wang et al. 2014](https://arxiv.org/abs/1412.2329). Confermano il precedente di tilt magnetici MWO/MDI e il
+e [Wang et al. 2015](https://doi.org/10.1088/0004-637X/798/1/50). Confermano il precedente di tilt magnetici MWO/MDI e il
 confronto MWO–DPD. Il catalogo qui preparato non va presentato come il primo. Il conteggio pubblicato di circa
 30 600 sunspots non è confrontabile automaticamente con i nostri gruppi DPD a una misura per gruppo: vanno
 verificate unità e deduplicazione prima di confrontare dimensioni e resa.
