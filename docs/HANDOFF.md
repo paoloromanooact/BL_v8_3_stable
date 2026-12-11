@@ -7,6 +7,8 @@
   Le sensitività e i controlli di leva sono nel [resoconto](EQ8_HMI_RESULTS.md), con il
   [protocollo congelato](PROTOCOL_EQ8_HMI.md). La serie, i JSON e il riconteggio riguardano il
   proxy magnetico HMI senza conteggi di macchie. Il test di resa polare resta distinto.
+  La [robustezza](EQ8_HMI_ROBUSTNESS.md) mostra un segno negativo in tutti i fit con un blocco omesso,
+  ma il guadagno predittivo complessivo dipende da CR 2280–2291.
 - **Campo polare:** B1 numericamente valido. L'attribuzione della debolezza del Nord
   cambia con il trasporto. [Disegno polare a più origini congelato](PROTOCOL_POLAR_MULTI_ORIGIN.md).
   Restano runner, collaudo sul ciclo 24 e ricevuta di esecuzione per il ciclo 25.

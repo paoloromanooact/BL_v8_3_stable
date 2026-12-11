@@ -19,6 +19,8 @@ Un riconteggio indipendente ha riprodotto le 312 efficienze, il coefficiente col
 
 I sette scenari nulli hanno superato la verifica con 1000 repliche indipendenti per scenario. Il valore critico calibrato è 3,814. Sui nulli di verifica gli intervalli hanno escluso zero da 15 a 47 volte per 1000 e il criterio congiunto ha favorito erroneamente il dinamico da 5 a 15 volte per 1000. Nello scenario con salti di livello, i conteggi sono 33 e 12 per 1000. Le iniezioni più piccole (−0,25 nella scala unitaria dei generatori) sono state rilevate nel 90,0–99,3% delle repliche con effetto lineare nel tasso al quadrato in tutto l'intervallo. Questa potenza è condizionata alla forma iniettata, al rumore simulato e alla leva dei tassi più alti. Il protocollo non fissa un margine fisico di equivalenza, per cui l'esito lascia aperta anche la sufficienza della sola ampiezza.
 
+Le [verifiche di robustezza successive](EQ8_HMI_ROBUSTNESS.md) documentano dipendenza del piccolo guadagno predittivo da un blocco e sensibilità alla fase e alle code.
+
 ## Riproduzione
 
 Produrre prima la [serie magnetica HMI](EQ8_HMI_DESIGN.md#verifica-di-fattibilità-11-dicembre-2026). Il codice verifica le SHA-256 degli ingressi e della ricevuta prima di leggere le risposte osservate. Eseguire in una cartella di uscita nuova, così da preservare gli output precedenti.
