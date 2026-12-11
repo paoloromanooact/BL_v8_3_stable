@@ -1,0 +1,3 @@
+# A2 — coppia con segno delle equazioni (18) e (19)
+
+Il codice distingue la specifica simmetrica usata nel confronto iniziale, con ampiezza positiva e quadrato della derivata, dalla coppia più ampia della nota. Nella seconda usa T e dT/dt con il segno del ciclo per entrambi i modelli, confrontando le basi [T, T²] e [T, T², dT/dt, (dT/dt)², T dT/dt], con le stesse intercette e finestre riservate. A τ fissato e non nullo, la scala di χ = τ dT/dt è assorbita nei coefficienti liberi. Nell'asimmetria emisferica una parità di efficienza non conta come efficienza inferiore. Le risposte, il confronto simmetrico e i controlli fisici del [protocollo](PROTOCOL_EQ8_HMI_SOURCES.md) sono invariati. Questa precisazione è anteriore alla lettura dei nuovi confronti.

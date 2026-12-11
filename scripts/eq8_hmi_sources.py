@@ -20,7 +20,8 @@ from sharpbl import geometry
 
 PROTOCOL = ROOT / "docs/PROTOCOL_EQ8_HMI_SOURCES.md"
 AMENDMENT = ROOT / "docs/PROTOCOL_EQ8_HMI_SOURCES_A1.md"
-RECEIPT = ROOT / "docs/PROTOCOL_EQ8_HMI_SOURCES_A1_FREEZE.json"
+SIGNED_AMENDMENT = ROOT / "docs/PROTOCOL_EQ8_HMI_SOURCES_A2.md"
+RECEIPT = ROOT / "docs/PROTOCOL_EQ8_HMI_SOURCES_A2_FREEZE.json"
 SHARP = ROOT / "data/sharp/fits"
 REFERENCE = ROOT / "results/EQ8_HMI/ANALYSIS/EFFICIENCY_BY_CR.csv"
 CALIBRATION = ROOT / "results/EQ8_HMI/ANALYSIS/CALIBRATION.json"
@@ -32,7 +33,7 @@ RESPONSES = ("epsilon_flux_mm", "epsilon_area_mm", "epsilon_minimal",
 
 
 def source_hashes():
-    paths = [Path(__file__).resolve(), PROTOCOL, AMENDMENT, CATALOG, ACTIVITY, REFERENCE, CALIBRATION, MASKED,
+    paths = [Path(__file__).resolve(), PROTOCOL, AMENDMENT, SIGNED_AMENDMENT, CATALOG, ACTIVITY, REFERENCE, CALIBRATION, MASKED,
              ROOT / "python/sharpbl/geometry.py", ROOT / "scripts/eq8_hmi_compare.py"]
     return {str(p.relative_to(ROOT)): hashlib.sha256(p.read_bytes()).hexdigest() for p in paths}
 
@@ -151,21 +152,23 @@ def compare(cells, activity, bound):
                          "joy_residual_flux_deg": "deg"}.get(response, "Mm")
         stats["rho_with_flux_efficiency"] = float(spearmanr(y, y_flux).statistic)
         stats["max_disparity_if_flux"] = disparity
-        # The broader Eq. (19) adds signed rate and T × rate to the quadratic-rate model.
+        # Compare Equations (18) and (19) on the same signed T and the same folds.
         signed = np.where(use.cycle == 24, 1.0, -1.0)
         t = use.activity_smoothed_g.to_numpy() * signed
         v = use.activity_rate_g_per_day.to_numpy() * signed
-        x = np.column_stack((models.dynamic, v, t * v))
-        cv_predictions = np.empty(len(y))
+        equation18 = np.column_stack((models.base[:, :4], t, t**2))
+        equation19 = np.column_stack((equation18, v, v**2, t*v))
         blocks = models.time // 12
-        for b in np.unique(blocks):
-            train = (models.time < b*12 - 3) | (models.time > b*12 + 14)
-            test = blocks == b
-            beta, _, rank, _ = np.linalg.lstsq(x[train], y[train], rcond=None)
-            if rank != x.shape[1]:
-                raise ValueError("Eq. (19) is rank deficient")
-            cv_predictions[test] = x[test] @ beta
-        stats["full_eq19_rmse"] = float(np.sqrt(np.mean((y-cv_predictions)**2)))
+        for name, x in (("eq18",equation18),("eq19",equation19)):
+            cv_predictions = np.empty(len(y))
+            for b in np.unique(blocks):
+                test = blocks == b
+                train = (models.time < b*12 - 3) | (models.time > b*12 + 14)
+                beta, _, rank, _ = np.linalg.lstsq(x[train], y[train], rcond=None)
+                if rank != x.shape[1]:
+                    raise ValueError(f"{name} is rank deficient")
+                cv_predictions[test] = x[test] @ beta
+            stats[name + "_rmse"] = float(np.sqrt(np.mean((y-cv_predictions)**2)))
         results[response] = stats
     return results
 
@@ -178,8 +181,8 @@ def hemispheres(cells, activity):
     north_steeper = abs(joined.activity_rate_g_per_day_N) > abs(joined.activity_rate_g_per_day_S)
     answered = abs(joined.activity_rate_g_per_day_N) != abs(joined.activity_rate_g_per_day_S)
     return {response: {"n": int(answered.sum()),
-                       "steeper_is_less_efficient": int(((joined[response+"_N"] < joined[response+"_S"]) ==
-                                                         north_steeper)[answered].sum())}
+                       "steeper_is_less_efficient": int((((joined[response+"_N"] < joined[response+"_S"]) & north_steeper) |
+                             ((joined[response+"_S"] < joined[response+"_N"]) & ~north_steeper))[answered].sum())}
             for response in RESPONSES[:3]}
 
 
