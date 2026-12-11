@@ -27,6 +27,8 @@ La richiesta pubblica di metadati JSOC per `hmi.b_synoptic_small[2097-2316]` ha 
 
 La verifica successiva è un pilota sulle sole immagini in finestre continue che coprano crescita e declino nei due emisferi, includendo episodi distinti dal blocco 2280–2291. Si fisseranno segno, proiezione, copertura e controlli di campo debole prima di misurare la derivata Bφ. Si confronterà poi questa serie con i due proxy radiali, prima di riutilizzare le efficienze. I criteri e i meccanismi concorrenti sono nella [rassegna bibliografica pubblicata](EQ8_BL_LITERATURE_AND_NEXT_TEST.md).
 
+Il [pilota vettoriale successivo](EQ8_HMI_VECTOR_RESULTS.md) documenta la misura delle derivate Bφ e il limite trovato nel ciclo 24.
+
 ## Riproduzione
 
 ```bash
