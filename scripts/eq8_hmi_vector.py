@@ -24,7 +24,8 @@ INVENTORY = DATA / "VECTOR/JSOC_INVENTORY.json"
 REFERENCE = DATA / "ANALYSIS/EFFICIENCY_BY_CR.csv"
 MASKED = DATA / "MASK/MASKED_ACTIVITY.csv"
 PROTOCOL = ROOT / "docs/PROTOCOL_EQ8_HMI_VECTOR.md"
-RECEIPT = ROOT / "docs/PROTOCOL_EQ8_HMI_VECTOR_FREEZE.json"
+AMENDMENT = ROOT / "docs/PROTOCOL_EQ8_HMI_VECTOR_A1.md"
+RECEIPT = ROOT / "docs/PROTOCOL_EQ8_HMI_VECTOR_A1_FREEZE.json"
 JSOC = "http://jsoc.stanford.edu"
 SERIES = "hmi.b_synoptic_small"
 KEYWORDS = "CAR_ROT,T_OBS,QUALITY,BUNIT,CTYPE1,CTYPE2,CRPIX1,CRPIX2,CRVAL1,CRVAL2,CDELT1,CDELT2,CUNIT1,CUNIT2"
@@ -43,7 +44,7 @@ def sha(path):
 
 
 def sources():
-    files = (Path(__file__).resolve(), PROTOCOL, REFERENCE, ACTIVITY, MASKED, INVENTORY,
+    files = (Path(__file__).resolve(), PROTOCOL, AMENDMENT, REFERENCE, ACTIVITY, MASKED, INVENTORY,
              ROOT / "scripts/eq8_hmi_activity.py", ROOT / "scripts/eq8_hmi_compare.py")
     return {str(p.relative_to(ROOT)): sha(p) for p in files}
 
@@ -136,7 +137,7 @@ def metadata(data, plan):
     if not basis <= records.keys():
         raise ValueError("Selected WCS record missing")
     for cr in basis:
-        if paths[cr] != prior_paths[cr] or not re.fullmatch(r"/SUM\d+/D\d+/S\d+/Bp\.fits",paths[cr]):
+        if paths[cr] != prior_paths[cr] or not re.fullmatch(r"/SUM\d+(?:/D\d+)+/S\d+/Bp\.fits",paths[cr]):
             raise ValueError(f"Unexpected or changed JSOC segment path for CR {cr}")
     return {cr: records[cr] | {"path":paths[cr]} for cr in sorted(basis)}
 
