@@ -24,7 +24,8 @@ from sharpbl import geometry
 
 PROTOCOL = ROOT / "docs/PROTOCOL_EQ8_HMI_MASK.md"
 AMENDMENT = ROOT / "docs/PROTOCOL_EQ8_HMI_MASK_A1.md"
-RECEIPT = ROOT / "docs/PROTOCOL_EQ8_HMI_MASK_A1_FREEZE.json"
+EXPORT_AMENDMENT = ROOT / "docs/PROTOCOL_EQ8_HMI_MASK_A2.md"
+RECEIPT = ROOT / "docs/PROTOCOL_EQ8_HMI_MASK_A2_FREEZE.json"
 SHARP_DIR = ROOT / "data/sharp/fits"
 SHIFTS = (60, 120, 180, 240, 300)
 WINDOW = 7
@@ -34,7 +35,7 @@ SAMPLE_COLUMNS = "HARPNUM T_REC CR role phi_mx cycle cycle_state valid_bl npos n
 
 
 def source_hashes():
-    paths = [Path(__file__).resolve(), PROTOCOL, AMENDMENT, CATALOG, ACTIVITY,
+    paths = [Path(__file__).resolve(), PROTOCOL, AMENDMENT, EXPORT_AMENDMENT, CATALOG, ACTIVITY,
              ROOT / "python/sharpbl/geometry.py", ROOT / "scripts/eq8_hmi_activity.py",
              ROOT / "scripts/eq8_hmi_compare.py"]
     return {str(p.relative_to(ROOT)): hashlib.sha256(p.read_bytes()).hexdigest() for p in paths}
@@ -185,7 +186,7 @@ def audit(frame, sample):
     return dict(n_before=len(all_cells), n_common=len(common), strata=checks,
                 retained_area_quantiles=dict(zip(["min", "p10", "median", "p90"],
                                                  relevant.area_retained.quantile([0, .1, .5, .9]).tolist())),
-                episode=episode.to_dict(orient="records"),
+                episode=episode.astype(object).where(episode.notna(), None).to_dict(orient="records"),
                 gate=dict(sample=check_counts, magnetic_agreement=check_agreement,
                           passed=check_counts and check_agreement))
 
@@ -202,8 +203,9 @@ def selftest():
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("stage", choices=("selftest", "freeze", "run"))
+    parser.add_argument("stage", choices=("selftest", "freeze", "run", "summarize"))
     parser.add_argument("--out", type=Path)
+    parser.add_argument("--series", type=Path)
     parser.add_argument("--maps", type=Path, default=MAP_DIR)
     parser.add_argument("--sharp", type=Path, default=SHARP_DIR)
     args = parser.parse_args()
@@ -217,13 +219,24 @@ def main():
         parser.error("--out is required")
     if json.loads(RECEIPT.read_text())["inputs"] != source_hashes():
         raise ValueError("Frozen sources do not match")
-    args.out.mkdir(exist_ok=False)
     sample = source_metadata()
-    frame = extract(sample, args.maps, args.sharp)
+    if args.stage == "run":
+        args.out.mkdir(exist_ok=False)
+        series = args.out / "MASKED_ACTIVITY.csv"
+        extract(sample, args.maps, args.sharp).to_csv(series, index=False, mode="x")
+        destination = args.out / "MASK_FEASIBILITY.json"
+    else:
+        if args.series is None:
+            parser.error("--series is required for summarize")
+        series, destination = args.series, args.out
+    frame = pd.read_csv(series)
+    expected = (LAST_CR - FIRST_CR + 1) * 2 * (2 + len(SHIFTS))
+    if len(frame) != expected or frame.duplicated(["cr", "hemisphere", "method"]).any():
+        raise ValueError("Incomplete magnetic extraction")
     results = audit(frame, sample)
     results["receipt_sha256"] = hashlib.sha256(RECEIPT.read_bytes()).hexdigest()
-    frame.to_csv(args.out / "MASKED_ACTIVITY.csv", index=False, mode="x")
-    write_json(args.out / "MASK_FEASIBILITY.json", results)
+    results["csv_sha256"] = hashlib.sha256(series.read_bytes()).hexdigest()
+    write_json(destination, results)
 
 
 if __name__ == "__main__":

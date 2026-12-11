@@ -1,0 +1,3 @@
+# A2 — salvataggio dei valori mancanti nel resoconto del pilota
+
+L'esecuzione A1 ha completato l'estrazione delle mappe, salvato `MASKED_ACTIVITY.csv` e calcolato il controllo. La serializzazione del JSON si è interrotta per valori mancanti nella tabella descrittiva della fase sud: il formato JSON richiede `null` al posto di NaN. Si aggiunge il comando `summarize`, che ricontrolla la struttura, rilegge l'estrazione completa e applica lo stesso audit. Il JSON registra la SHA-256 del CSV. Si convertono in `null` i soli valori mancanti nella tabella descrittiva. Impronte, maschere, dati, esclusioni, statistiche e criteri restano quelli del [protocollo](PROTOCOL_EQ8_HMI_MASK.md). La [correzione A1](PROTOCOL_EQ8_HMI_MASK_A1.md) resta documentata.
