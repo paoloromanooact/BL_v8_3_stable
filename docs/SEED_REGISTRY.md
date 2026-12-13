@@ -78,6 +78,10 @@ dentro questa zona di selftest e senza sovrapposizioni con 36_461_000–36_461_0
 | 36_498_950 | BQ-D R5, bootstrap del dato osservato | default_rng | usato il 2 dicembre |
 | 36_499_000–36_499_999 | BQ-D R5, calibrazione (`scripts/bq_d_r5.py`) | default_rng(36_499_000 + 200·generatore + replica), repliche 0–199; bootstrap default_rng((seme, 1)) | usata il 2 dicembre |
 | 36_700_000–36_749_999 | Joy 24–25, validazione (`scripts/joy_24_25.py`, `docs/PROTOCOL_JOY_24_25.md`) | default_rng(36_700_000 + 10 000·indice scenario + replica esterna), repliche 0–999 (collaudo 5000–5011 del 4/12, disgiunto); bootstrap SeedSequence((seme, 1)); tentativi default_rng(seme·7 + 3 + …) | registrata il 4 dicembre |
+| 37_130_000–37_172_999 | Equazione (8) C1 (`scripts/eq8_hmi_compare.py`, `docs/PROTOCOL_EQ8_HMI.md`) | 37_130_000 + 10_000·fase + 1000·scenario + replica | registrata il 13 dicembre (in uso dall'11) |
+| 20261212 | Equazione (8) potenza (`scripts/eq8_hmi_power.py`, `docs/PROTOCOL_EQ8_HMI_POWER.md`) | seme base con flussi derivati per proxy e replica | registrata il 13 dicembre (in uso dal 12) |
+| 37_250_000–37_250_003 | Campo polare a più origini (`scripts/polar_multi_origin.py`, `docs/PROTOCOL_POLAR_MULTI_ORIGIN.md`) | 37_250_000 + i, i = 0–3 | registrata il 13 dicembre |
+| 37_300_000–37_399_999 | Equazione (8) R1 (37_300_000–37_349_999) e C2 (37_350_000–37_399_999), bozza `docs/PROTOCOL_EQ8_HMI_R1_C2_DRAFT.md` | schema interno da fissare con il runner | riservata il 13 dicembre, verificata libera |
 
 **Zone disponibili in questo intervallo:** 36_497_420–36_497_499, 36_498_800–36_498_899, 36_498_902–36_498_949,
 36_498_951–36_498_999. La base 36_473_000 è

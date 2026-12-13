@@ -49,7 +49,8 @@ protocollo il test 2 (fasi), il test 4 (asimmetria emisferica), il test 5 (resa 
   - A livello di regione si esclude la famiglia (`family_id`) della regione; a livello di cella tutte le regioni
     della cella.
   - Condivide il catalogo con la risposta.
-  - Prima del congelamento, l'inventario dei T_REC separa i giorni senza dati dai giorni senza HARP.
+  - Regola per i giorni dall'inventario dei T_REC: si usa il record più vicino alle 12:00 entro ±6 ore. Un giorno
+    senza alcun record SHARP è mancante; un emisfero senza HARP in un giorno con record vale 0.
 - **Scale fisse, senza centratura:** T/10 G e tasso/(0,05 G/giorno), come nel confronto fisico. Così D ha il
   minimo a T = 0 e a tasso zero, e τ è in giorni. Lo zero di T è quello misurato: il proxy integrale ha un
   pavimento di circa 0,09 volte la mediana. La sensitività usa T − T_min.
@@ -68,9 +69,14 @@ Tutti i confronti di SSE, i profili di τ e i margini usano **un solo campione**
 - T(t − ℓ) per ℓ = 0…6;
 - età disponibile.
 
-I campioni dei singoli w restano sensitività. Conteggi sui soli predittori, con il mascherato a w = 7:
-2243 regioni, 353 celle (292 con almeno tre HARP) e 197 CR. Il campione comune è più piccolo e va contato
-prima del congelamento, insieme alla perdita per proxy.
+I campioni dei singoli w restano sensitività. Per confronto, con i valori per CR (senza interpolazione) il
+mascherato a w = 7 ha 2243 regioni, 353 celle (292 con almeno tre HARP) e 197 CR.
+
+Il campione comune, contato con l'interpolazione ai T_REC, ha:
+- con il mascherato, **1938 regioni, 303 celle (255 con almeno tre HARP), 179 CR (2106–2309)**;
+- con l'integrale, 2304 regioni, 343 celle (295 con almeno tre HARP) e le stesse CR.
+
+I [controlli preliminari](#controlli-preliminari-13-dicembre-solo-predittori) riportano gli altri numeri.
 
 M5 richiede più storia: usa il proprio campione e si confronta con M1 sullo stesso campione.
 
@@ -237,8 +243,12 @@ Le simulazioni non usano le risposte né i residui osservati, per R1 come per C2
 - **Errore nelle variabili.**
   - La verità si genera da un T* latente, l'osservato smussato con SG a 11 CR. Il fit usa T_oss = T* + η, con η
     bianco o AR(1).
-  - La varianza di η viene dalle differenze fra mascherato e integrale e fra i settori del pilota SPLIT, a due
-    livelli (basso e alto). È un'ipotesi: le due stime condividono le regioni.
+  - La varianza di η ha due livelli, ricavati dai controlli preliminari:
+    - basso: σ_η = 0,5 G per CR con AR(1) 0,25, il residuo fra mascherato e integrale dopo una calibrazione lineare;
+    - alto: σ_η = 1,6 G con AR(1) 0,5, metà della deviazione standard della differenza fra i settori SPLIT.
+
+    I settori differiscono anche per la struttura reale delle longitudini attive, quindi il livello alto è un
+    limite superiore. Le due stime condividono le regioni: entrambe sono ipotesi, non misure dell'errore.
   - Si riporta l'attenuazione di a, b, τ e δ.
 - **Generatore centrale.**
   - γ_i = J_c·sin|λ_i| + ε_i, con ε_i gaussiano e σ_γ dipendente dal flusso.
@@ -273,6 +283,34 @@ Le simulazioni non usano le risposte né i residui osservati, per R1 come per C2
 - **Uso.** Si dichiara scenario per scenario se τ è identificabile (≥ 80% delle repliche). Se non lo è in nessuno
   scenario dinamico, lo si scrive nella tappa B e il fit riporta solo limiti.
 
+## Controlli preliminari (13 dicembre, solo predittori)
+
+Lo script `scripts/eq8_hmi_r1_prechecks.py` legge solo chiavi, latitudine, flusso, separazione e T_REC; i
+risultati sono in `results/EQ8_HMI/R1_PRECHECKS/`. Riproduce esattamente livello e tasso SG a 7 CR delle serie
+congelate (differenza massima ≈ 10⁻¹⁵). Per 10 regioni la CR frazionaria del T_REC cade al confine della CR del
+catalogo.
+
+Risultati sul campione comune mascherato:
+- **Pesi.** Il numero di Kish con peso Φ è 747 su 1938. Il 10% delle regioni più grandi porta il 41% del peso.
+- **Leva del tasso² a w = 7**, dopo composizione, T e T², per blocco di 12 CR dall'origine 2100:
+  - il blocco dominante è **CR 2112–2123**, la salita del ciclo 24, con il 41% della leva pesata (46% a peso
+    uguale) e 4,3 blocchi equivalenti;
+  - il blocco 2280–2291, dominante in C1 con l'integrale, porta solo l'1,4%: la maschera ne toglie il tasso al Sud;
+  - per w = 3–15 la quota massima va dal 19% al 41%.
+
+  Il criterio con omissione di ciascun blocco tiene conto di questa concentrazione.
+- **Collinearità.** La correlazione pesata fra T² e tasso² entro ciclo × emisfero vale 0,22, 0,16, 0,13, −0,01
+  e −0,17 per w = 3, 5, 7, 11 e 15. Dopo la composizione il numero di condizionamento di (T², tasso²) resta
+  ≤ 1,23. Con l'integrale e a peso uguale il revisore ha misurato 0,37–0,47.
+- **Composizione.** La correlazione parziale con |λ| vale 0,13–0,21 per il tasso, il tasso² e il segno del tasso
+  a w ≥ 7. Con log Φ e con l'età resta sotto 0,1. La latitudine va quindi tenuta nel modello.
+- **Riferimenti per δ.** Sulla serie CR × emisfero del campione comune T mediano è 4,96 G e |Ṫ| a w = 7 vale
+  0,0034 G/giorno al 1° quartile e 0,0153 G/giorno al 3°.
+- **Minimo 24/25** dalla serie mascherata N + S: CR 2223.
+- **Età della regione al T_REC:** quantili 10/50/90% pari a 3,8, 6,9 e 7,9 giorni.
+- **Inventario SHARP:** 5996 giorni, 5649 con almeno un record, 5533 con un record alle 12:00 e 116 con record ma
+  senza le 12:00.
+
 ## Pilota P0 — predittori giornalieri
 
 Eseguito il 13 dicembre sui soli predittori, con `scripts/eq8_hmi_daily_sharp_T.py`. Somma giornaliera di USFLUX
@@ -304,13 +342,7 @@ Sud). La regola va fissata con l'inventario dei T_REC prima di usare T_sharp.
 ## Ordine
 
 1. Revisione dell'utente della rev. 2.
-2. Controlli preliminari sui soli predittori:
-   - campione comune;
-   - leva per blocco con i pesi;
-   - collinearità per w;
-   - inventario T_REC;
-   - stima di η;
-   - registro dei semi.
+2. Controlli preliminari sui soli predittori: fatti il 13 dicembre, e semi registrati.
 3. Runner, con selftest sintetico che recupera τ e δ noti.
 4. Tappa A del congelamento, poi studio di potenza di notte, fra le 18:00 e le 09:00.
 5. Tappa B, poi un solo fit per R1 e uno per C2, con riconteggio indipendente.
