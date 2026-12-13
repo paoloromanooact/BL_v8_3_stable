@@ -1,174 +1,316 @@
 # Equazione (8) — regioni (R1) e celle rifatte (C2): più modelli, margini e τ
 
-**Bozza del 13 dicembre 2026, non congelata.** Nessuna risposta (tilt, segno Hale, efficienza) è stata letta
-per scriverla. Il [pilota P0](#pilota-p0-predittori-giornalieri) usa solo i predittori.
-Il protocollo **non è cieco**: sono noti il primo test sulle celle ([C1](PROTOCOL_EQ8_HMI.md), esito indeciso),
-il [confronto fisico](EQ8_HMI_PHYSICAL_LAG_RESULTS.md) (a = b = 0) e lo [studio di potenza](EQ8_HMI_POWER_RESULTS.md)
-(sotto l'80% anche al 30% di soppressione). Sono note anche le statistiche descrittive per HARP già pubblicate
-nel [confronto delle sorgenti](EQ8_HMI_SOURCES_RESULTS.md). [Nota di aprile](sharp_bl_diagnostics.pdf).
+**Bozza rev. 2 del 13 dicembre 2026, non congelata.** La rev. 1 è stata rivista da Claude e da un revisore
+indipendente in sola lettura, al posto di Codex che non è disponibile. I 25 rilievi e le risposte sono nella
+[revisione](../reviews/EQ8_R1_C2_REVISIONE_20261213.md). Nessuna risposta (tilt, segno Hale, efficienza) è stata
+letta: i conteggi e i controlli citati usano solo chiavi e predittori.
 
-Decisioni dell'utente del 13 dicembre: T e dT/dt solo da HMI, senza numero di macchie; passaggio al livello delle singole
-regioni; margini a più percentuali; più modelli; τ va identificato, non basta un contrasto; il test a celle si
-rifà con un nuovo protocollo; MDI per ora escluso; la premessa SINDy della nota non entra nei testi di questo filone.
+Il protocollo **non è cieco**. Sono noti:
+- il primo test sulle celle ([C1](PROTOCOL_EQ8_HMI.md)), con esito indeciso;
+- il [confronto fisico](EQ8_HMI_PHYSICAL_LAG_RESULTS.md), con a = b = 0;
+- lo [studio di potenza](EQ8_HMI_POWER_RESULTS.md), sotto l'80% anche al 30% di soppressione;
+- le statistiche descrittive per HARP del [confronto delle sorgenti](EQ8_HMI_SOURCES_RESULTS.md).
 
-## Domanda
+[Nota di aprile](sharp_bl_diagnostics.pdf).
 
-A parità di ampiezza HMI T e di composizione (latitudine, flusso, ciclo, emisfero), il contributo al dipolo per unità
-di flusso di una regione è minore quando T cambia rapidamente (previsioni 2 e 3 della nota, test 1 e 3)? Se sì, con
-quale scala temporale τ? Se no, quale soppressione minima resta esclusa?
+Decisioni dell'utente del 13 dicembre:
+- T e dT/dt solo da HMI, senza numero di macchie;
+- livello delle singole regioni;
+- margini a più percentuali e più modelli;
+- τ va identificato, non basta un contrasto;
+- il test a celle si rifà con un nuovo protocollo;
+- MDI per ora escluso;
+- la premessa SINDy della nota non entra nei testi di questo filone.
+
+## Domanda e stimando
+
+A parità di ampiezza HMI T, il contributo al dipolo per unità di flusso di una regione è minore quando T cambia
+rapidamente? Sono la previsione 3 e il test 1 della nota, a livello di regione.
+
+- **Stimando primario: effetto diretto.** È l'effetto a parità di latitudine, flusso ed età della regione.
+- **Effetto totale.** Si riporta come variante senza i termini di latitudine. Se il quenching agisce anche sulla
+  latitudine di emersione (Jiang 2020; Talafha et al. 2022), condizionare su |λ| ne toglie una parte.
+
+Se l'effetto c'è, si stima τ. Se non c'è, si dice quale soppressione resta esclusa.
+
+Il test 3 (residui di Joy) entra come analisi secondaria con una regola propria, più sotto. Sono fuori da questo
+protocollo il test 2 (fasi), il test 4 (asimmetria emisferica), il test 5 (resa polare) e la previsione 1
+(«più forte con χ che con T»).
 
 ## Parte comune
 
-### Predittori HMI
+### Predittori HMI e scale
 
-- **T_syn (primario).** Il proxy sinottico mascherato già congelato per C1 e per il confronto fisico. La sensitività è
-  il proxy integrale (|Br| ≥ 50 G, 0–40°, emisfero). Valori per CR × emisfero.
-- **T_sharp (secondo proxy HMI, sensitività).** È la somma giornaliera di USFLUX delle HARP dell'emisfero, con
-  |LON_FWT| ≤ 60° e |LAT_FWT| ≤ 40°, al record delle 12:00 TAI. Per ogni regione si esclude la regione stessa dalla
-  somma. Non è indipendente dalla risposta: usa lo stesso catalogo, quindi non può sostituire T_syn come primario.
-- **Istante di ciascuna regione.** `T_REC` del record primario P1. A livello di regione, T e il tasso si interpolano
-  linearmente fra i centri delle CR adiacenti, che richiedono finestre complete. A livello di cella si usano i
-  valori della CR.
-- **Tasso su finestra w.** Derivata Savitzky–Golay quadratica su w = 3, 5, 7, 11, 15, 21 CR (82–573 giorni), solo
-  con finestre complete; w = 7 è la scelta di C1. Le finestre sotto la rotazione sono escluse (P0).
-- **Scala.** Come in C1, ogni predittore si centra sul primo quartile e si divide per la distanza interquartile del
-  proprio disegno. Si usano solo i predittori.
+- **T_syn mascherato (primario).** Proxy sinottico |Br| ≥ 50 G, 0–40° per emisfero, con le impronte delle 2485 regioni
+  del campione mascherate ([MASK](EQ8_HMI_MASK_RESULTS.md)). Il **proxy integrale**, quello usato da C1, è la
+  sensitività. Il mascherato perde il tasso alle CR 2283–2288 Sud, cioè l'episodio che domina la leva in C1.
+- **T_sharp (sensitività).** Somma giornaliera di USFLUX SHARP delle HARP dell'emisfero alle 12:00 TAI, con
+  |LON_FWT| ≤ 60° e |LAT_FWT| ≤ 40°, mediata per CR.
+  - A livello di regione si esclude la famiglia (`family_id`) della regione; a livello di cella tutte le regioni
+    della cella.
+  - Condivide il catalogo con la risposta.
+  - Prima del congelamento, l'inventario dei T_REC separa i giorni senza dati dai giorni senza HARP.
+- **Scale fisse, senza centratura:** T/10 G e tasso/(0,05 G/giorno), come nel confronto fisico. Così D ha il
+  minimo a T = 0 e a tasso zero, e τ è in giorni. Lo zero di T è quello misurato: il proxy integrale ha un
+  pavimento di circa 0,09 volte la mediana. La sensitività usa T − T_min.
+- **Tasso.** È la derivata Savitzky–Golay quadratica su w CR, con finestre complete. Il valore primario è
+  **w = 7 CR**, fissato prima del fit (la scelta di C1, 191 giorni). Le sensitività sono w = 3, 5, 11 e 15.
+  Le finestre sotto la rotazione sono escluse.
+- **Istante.** A livello di regione si interpolano linearmente T e tasso al T_REC del record primario fra i
+  centri di due CR adiacenti valide. A livello di cella si usano i valori della CR.
+- **Età della regione.** Giorni dal primo record della HARP nei metadati SHARP al T_REC primario. È una
+  covariata, perché d e α dipendono dallo stadio evolutivo.
+
+### Campione comune
+
+Tutti i confronti di SSE, i profili di τ e i margini usano **un solo campione**, cioè le regioni con:
+- T e tasso validi per tutti i w ∈ {3, 5, 7, 11, 15};
+- T(t − ℓ) per ℓ = 0…6;
+- età disponibile.
+
+I campioni dei singoli w restano sensitività. Conteggi sui soli predittori, con il mascherato a w = 7:
+2243 regioni, 353 celle (292 con almeno tre HARP) e 197 CR. Il campione comune è più piccolo e va contato
+prima del congelamento, insieme alla perdita per proxy.
+
+M5 richiede più storia: usa il proprio campione e si confronta con M1 sullo stesso campione.
 
 ### Risposte
 
-- **Primaria, per regione:** e_i = sign(λ_i) · s_bl,i / Φ_i = d_i cos λ_i sin α_i H_i · sign(λ_i), in Mm. Le
-  regioni anti-Hale restano con il loro segno. Il peso è Φ_i, così che la media pesata di cella coincide con
-  l'efficienza (13) di C1.
-- **Riscontri:** e_i senza pesi; sin γ_i · H_i, analogo per regione del proxy minimo (12); residuo di Joy Δα_i (21)
-  come controllo del meccanismo, senza imporre una media positiva da quenching.
-- **Celle (C2):** le efficienze (13), (14) e (12)/(14) di C1, ricostruite con lo stesso codice dalle regioni.
+- **Primaria, per regione:** e_i = d_i cos λ_i sin γ_i H_i, in Mm.
+  - γ_i = sign(λ_i)·asin(sin α_i) è il tilt nella convenzione di Joy di P2, con α_i il tilt geometrico P2.
+  - Equivale a sign(λ_i)·s_bl,i/Φ_i di C1. Le regioni anti-Hale restano con il loro segno.
+- **Riscontri:**
+  - e_i senza pesi;
+  - cos λ_i sin γ_i H_i, analogo per regione della (12);
+  - per il test 3, il residuo di Joy Δα_i (21).
+- **Celle (C2):** l'efficienza (13) di C1, ricostruita dalle regioni con lo stesso codice. La (14) e la
+  (12)/(14) sono riscontri.
+
+### Pesi
+
+- **R1:** peso Φ_i, quindi lo stimando è per unità di flusso.
+  - Sui soli predittori la numerosità efficace di Kish è circa 776 su 2428. Il 10% delle regioni più grandi
+    porta il 43% del peso.
+  - Le varianti senza pesi e con peso Φ_i^½ sono riscontri prespecificati.
+  - Prima del congelamento si misura la quota di leva per blocco con i pesi.
+- **C2:** uguale peso per cella, come in C1.
 
 ### Composizione
 
-La latitudine segue la fase del ciclo (diagramma a farfalla) e cambia e_i tramite la legge di Joy, quindi un effetto del
-tasso va separato dalla migrazione. Ogni modello include per ciclo × emisfero un livello E_{c,h} e una pendenza
-di Joy J_c in (|λ_i| − 15°), più un termine in log Φ_i. A livello di cella entrano la |λ| media pesata per flusso e
-il log del flusso medio. Prima del fit si riporta, solo sui predittori, la correlazione parziale del tasso² con |λ|
-e con log Φ.
+Per ciclo × emisfero entrano:
+- un livello E_{c,h};
+- una pendenza di Joy J_c in (|λ_i| − 15°);
+- log Φ_i e l'età.
 
-### Modelli (stessa legge di ampiezza nei modelli annidati)
+A livello di cella entrano la |λ| media pesata per flusso e il log del flusso medio. È l'effetto diretto;
+l'effetto totale toglie i termini in |λ|.
 
-La risposta attesa è g_i / D(t_i), dove g_i contiene la composizione e D ≥ 1 è il denominatore di quenching.
+Prima del congelamento, solo sui predittori, si riportano per ogni w:
+- corr(T², Ṫ²) entro ciclo × emisfero (0,37–0,47 a w = 3–11 con l'integrale), cioè la collinearità che porta a al bordo;
+- il condizionamento di (a, b);
+- le correlazioni parziali del tasso, del tasso² e del suo segno con |λ|, log Φ ed età.
+
+### Modelli
+
+La risposta attesa è g_i / D(t_i). g_i contiene la composizione, D ≥ 1 è il denominatore di quenching e i
+parametri lineari di g sono profilati.
 
 | Modello | D | Parametri di tempo |
 |---|---|---|
 | M0 piatto | 1 | — |
-| M1 ampiezza, forma (1) | 1 + a T² | — |
-| M2 dinamico pari, forma (2) | 1 + a T² + b Ṫ_w² | w (finestra) |
+| M1 forma (1) | 1 + a T² | — |
+| M2 forma (2) | 1 + a (T² + τ² Ṫ²) | τ in giorni, w = 7 |
+| M2′ solo tasso | 1 + a T² + b Ṫ² | — (riscontro, non identifica τ) |
 | M3 ritardo | 1 + a T(t − ℓ)² | ℓ = 0…6 CR |
-| M4 asimmetrico | 1 + a T² + b₊ (Ṫ_w)₊² + b₋ (Ṫ_w)₋² | w |
-| M5 memoria | 1 + a T̃_m², con T̃_m media causale esponenziale di T con costante m | m = 1, 2, 3, 5, 8, 12 CR |
+| M4 crescita/declino | 1 + a T² + b₊ Ṫ₊² + b₋ Ṫ₋² | — |
+| M5 memoria | 1 + a T̃_κ², con T̃_κ media causale esponenziale | κ = 1, 2, 3, 5, 8 CR |
 
-Qui (Ṫ)₊ indica crescita di |T| e (Ṫ)₋ declino. I vincoli sono a, b, b₊, b₋ ≥ 0, sulle scale numeriche e con i bordi
-del confronto fisico. Si profilano i parametri lineari di g. La stima usa minimi quadrati pesati, con errori HAC
-Bartlett fino a 12 CR sulle somme per CR dei contributi allo score. Nord e Sud entrano nello stesso contributo
-temporale, come in C1. A livello di regione si riporta come sensitività un modello misto con effetto casuale di cella.
+Note ai modelli:
+- Ṫ₊ e Ṫ₋ sono le parti positive (crescita) e negative (declino) del tasso.
+- In M5 il nucleo è troncato a 3κ e rinormalizzato sulle CR valide. Se manca più di un terzo del peso, la regione
+  esce dal campione di M5.
+- Vincoli: a, b, b₊, b₋ ≥ 0 e τ ≥ 0, con i bordi numerici del confronto fisico.
+- M2 coincide con M2′ con b = aτ². Se a è al bordo zero, τ non è definito: è la situazione osservata il 12 dicembre.
+- **Segno dell'effetto.** I vincoli impongono δ ≥ 0, quindi il segno si riporta con un contrasto non vincolato:
+  il coefficiente lineare di Ṫ² aggiunto a g, come in C1.
 
-### Scala temporale τ
+### Stima di τ
 
-τ si stima in due modi, e il loro accordo è una verifica della forma (2).
+τ è il coefficiente della nota: χ = τṪ, cioè τ = √(b/a) in giorni con le scale fisse.
 
-- **τ_a = √(b/a)** in M2, la definizione della nota. È calcolabile solo se a supera il bordo numerico. Con a al
-  bordo, τ_a è «non definito», non grande.
-- **τ_w,** la finestra del tasso che minimizza la SSE profilata di M2 sulla griglia di w. È la scala su cui il
-  tasso «si misura» (nota, § 1), indipendente da a. Si stima anche **τ_m** di M5.
-- **Intervallo.** Dal profilo di ΔSSE, con soglia calibrata per simulazione sul disegno (non χ² nominale, a causa
-  dei bordi e della dipendenza). Un τ è **identificato** solo se l'intervallo è chiuso da entrambi i lati
-  all'interno della griglia. Altrimenti si riportano i limiti che esistono e la dicitura «non identificato».
-- La forma (2) è sostenuta solo se b > 0 è rilevato, τ_w è identificato e τ_a, se definito, cade nell'intervallo
-  di τ_w.
+- **Stima.** Si profila τ su una griglia (0, 25, 50, 75, 100, 150, 200, 300, 400, 600, 800, 1200 giorni). A ogni τ si
+  stima a ≥ 0 con g.
+- **Intervallo.** È l'insieme dei τ la cui ΔSSE/SSE profilata dal minimo resta sotto la soglia calibrata al 95%.
+  Le repliche simulate rieseguono l'intera procedura.
+- **Identificazione.** τ è **identificato** se l'intervallo è chiuso da entrambi i lati dentro (0, 1200) giorni.
+  - Se a non è distinguibile da zero, l'intervallo resta aperto in alto e si riporta come tale.
+  - Se l'intervallo contiene 0, il termine dinamico non è richiesto.
+- **Sensitività alla finestra** (nota § 9, punto 7). Si ripete il profilo con w = 3, 5, 11, 15. La finestra non è
+  una stima di τ: i tassi a w = 3, 7 e 11 correlano con quello a w = 21 solo 0,28, 0,53 e 0,72.
+- **Memoria.** κ di M5 è una scala di memoria distinta, riportata con il suo profilo. Non si identifica con τ.
 
 ### Effetto e margini
 
-L'effetto δ è la riduzione relativa dell'efficienza attesa passando dal 1° al 3° quartile di |Ṫ_w|, a T mediano e
-composizione mediana, con w = τ_w (w = 7 se τ_w non è identificato). Con intervallo calibrato [δ_inf, δ_sup] e
-per ciascun margine m = 5%, 10%, 20%, 30%:
+- **Definizione.** δ = 1 − D(T_med, Ṫ_Q1)/D(T_med, Ṫ_Q3) in M2 a w = 7. È la riduzione relativa
+  dell'efficienza attesa passando dal 1° al 3° quartile di |Ṫ| a T mediano. Quartili e mediana vengono dalla
+  serie CR × emisfero del campione comune, gli stessi per R1 e C2. Con la forma moltiplicativa la composizione
+  non entra in δ.
+- **Esclusione di un margine.** Per ogni margine m = 5%, 10%, 20%, 30% si inverte il test:
+  - la statistica è la ΔSSE/SSE fra il fit vincolato a δ = m e il fit libero;
+  - la soglia è il 95° quantile sotto verità con δ = m, cioè unilaterale al 5%;
+  - «soppressione ≥ m esclusa» se la statistica osservata supera la soglia e la stima libera è sotto m.
+- **Margine dichiarabile.** m lo è se, nel generatore centrale e nelle sue varianti:
+  - P(esclusione falsa | δ = m) ≤ 5%, sul limite superiore Wilson;
+  - P(esclusione | δ = 0) ≥ 80%.
 
-- **soppressione rilevata** se δ_inf > 0 e il guadagno fuori blocco di M2 su M1 e su M3 supera la soglia calibrata,
-  anche omettendo a turno ogni blocco (criterio dello studio di potenza);
-- **soppressione ≥ m esclusa** se δ_sup < m;
-- **insensibile a m** negli altri casi.
+  I margini non dichiarabili si riportano «insensibile a m».
+- **Esclusione su tutte le finestre.** Come riscontro, l'esclusione vale «per tutte le finestre» solo se vale
+  per ciascun w della griglia: è un'intersezione, senza penalità di molteplicità.
+- **Rilevazione.** C'è **dinamica rilevata** se M2 o M4 battono M1, M3 e M5 fuori blocco oltre la soglia
+  calibrata, anche omettendo a turno ogni blocco (criterio del 12 dicembre).
+- **Forma (2) sostenuta.** Richiede inoltre:
+  - M2 batte M4;
+  - il limite inferiore di δ è positivo;
+  - τ è identificato.
+- **Portata.** Un esito «esclusa» vale per i modelli provati, questo disegno e questi proxy, non per un effetto
+  nullo in generale.
 
-Si riporta l'esito per ogni m. Un esito «esclusa» vale per i modelli provati, questo disegno e questi proxy, e non
-per un effetto nullo in generale. Si riporta anche il segno opposto (δ < 0, aumento dell'efficienza).
+### Verifica fuori blocco e inferenza
 
-### Confronto fra modelli e verifica
+- **Blocchi.**
+  - 12 CR con origine fissa a CR 2100, uguale per tutti i w e i modelli.
+  - Entrambi gli emisferi tenuti fuori insieme, con fascia di esclusione di max(3, (w − 1)/2) CR.
+  - ℓ, κ e τ si scelgono sul solo training.
+  - Si riportano la SSE fuori blocco per modello, i guadagni su M1, il guadagno con ciascun blocco omesso e il
+    blocco CR 2280–2291 a parte. Un vantaggio che vive solo lì è «confinato a un episodio».
+- **Statistiche adimensionali.**
+  - Guadagni come frazioni di SSE.
+  - Errori HAC Bartlett sulle somme per CR dei contributi allo score, con lag max(12, w − 1).
+  - Nord e Sud nello stesso contributo temporale.
+- **Pareggi.** Una differenza relativa sotto 10⁻⁸ è un pareggio, e vince il modello più semplice o il parametro
+  più piccolo. Nel test del 12 dicembre la soglia era scesa a 10⁻¹² e la tolleranza era stata imposta dopo.
+- **BIC nominale, descrittivo.**
+  - Formula: n_CR · ln(SSE_w/n_CR) + k · ln n_CR, con n_CR il numero di CR del campione comune e SSE_w la somma
+    pesata dei quadrati.
+  - k conta i parametri liberi più uno per ogni parametro di griglia scelto (ℓ, κ, τ).
+- **Adeguatezza, verificata dopo il fit.** Se la deviazione standard dei residui per cella o la loro AR(1)
+  fra CR cadono fuori dall'intervallo dei generatori, l'esito si marca come **non calibrato**.
+- **Modello misto.** Il modello con effetto casuale di cella è una sensitività di R1.
 
-1. Si stimano M0–M5 sul campione intero e si riporta il BIC nominale, con il numero di CR come n efficace,
-   sulla stessa risposta e sugli stessi pesi: è una graduatoria descrittiva.
-2. La validazione usa blocchi di 12 CR con origine e fascia di esclusione di 3 CR come in C1. Entrambi gli emisferi
-   sono tenuti fuori insieme. ℓ, w e m si scelgono sul solo training. Si riportano la SSE fuori blocco per modello,
-   il guadagno di ciascun modello su M1 e il guadagno con ciascun blocco omesso.
-3. Il blocco che domina la leva in C1 (CR 2280–2291) si riporta a parte. Un vantaggio che vive solo lì è «confinato
-   a un episodio».
+### Test 3 (secondario)
 
-## R1 — livello di regione
+Si confrontano, per Δα_i fuori blocco:
+- composizione + T;
+- composizione + χ_s, con χ_s il tasso con segno a w = 7;
+- composizione + T + χ_s.
+
+La regola: «χ più informativo di T» se il secondo modello batte il primo e il terzo batte il primo, entrambi oltre
+la soglia calibrata. Il confronto si ripete nelle due fasi, crescita e declino. Nessun segno è imposto.
+
+## R1 — livello di regione (primario)
 
 - **Campione.** Campione P1/P2 S di C1 (record primario, `valid_bl = 1`, ≥ 20 pixel per polarità, Φ ≥ 10²¹ Mx,
-  cicli 24–25, ciclo non AMBIGUOUS) senza il minimo di tre HARP per cella. Conteggio solo sui predittori:
-  **2428 regioni** con T_syn e tasso a w = 7, in 373 celle e 197 CR; 87 di esse stanno in 61 celle con una o due
-  regioni. Il conteggio va rifatto per ogni w.
-- **Guadagno atteso.** Rispetto a C1, T e il tasso variano anche entro la cella perché ogni regione ha il proprio
-  istante. Le regioni della stessa cella condividono però gran parte di T, quindi il numero efficace resta vicino
-  a quello delle celle. Lo studio di potenza misura quanto si guadagna, senza presumerlo.
+  cicli 24–25, non AMBIGUOUS), senza il minimo di tre HARP per cella. Si riporta quante regioni hanno ciclo
+  assegnato per data, latitudine o finestra.
+- **Minimo del ciclo.** Al minimo T emisferico mescola i due cicli: la sensitività esclude ±6 CR attorno al
+  minimo 24/25.
+- **Guadagno atteso.** Le regioni di una stessa cella condividono gran parte di T e del tasso, quindi il guadagno
+  su C2 va misurato, non presunto.
 
-## C2 — celle rifatte
+## C2 — celle rifatte (replica)
 
-Stesse celle di C1 (≥ 3 HARP, 312 celle) e stessa risposta (13), con i modelli, la composizione, τ, i margini e la
-verifica della parte comune. Le differenze da C1 sono il proxy mascherato primario, la composizione nel modello,
-M3–M5, τ e i margini. Come sensitività si usano tutte le celle con almeno una regione (373). C2 è dichiarato
-non cieco: rianalizza le celle di cui conosciamo l'esito.
+- **Celle.** Celle con almeno tre HARP nel campione comune (con il mascherato, al più 292). Le celle di C1 con
+  l'integrale (312) sono la sensitività.
+- **Disegno.** Risposta (13) con uguale peso per cella, gli stessi modelli, τ, margini e verifica.
+- **Rispetto a C1** cambiano: proxy mascherato primario, composizione nel modello, M3–M5, τ e margini.
+- **Lettura.** C2 è non cieco. Un disaccordo con R1 si riporta come «non robusto al livello di aggregazione».
 
-## Studio di potenza (prima del congelamento del fit)
+## Studio di potenza
 
-Le simulazioni non usano le risposte osservate. Per R1, a differenza del 12 dicembre, nemmeno i residui.
+Si congela in due tappe:
+- **tappa A:** questo protocollo, il generatore, la griglia, le regole e il codice, prima delle simulazioni;
+- **tappa B:** l'elenco dei margini dichiarabili, prima del fit.
 
-- **Covariate reali:** istanti, emisferi, latitudini, Φ_i, d_i e predittori HMI delle regioni del campione.
-- **Generatore della risposta:** γ_i = Joy(λ_i; J_c) + ε_i, con dispersione σ_γ ∈ {15°, 20°, 25°} e code t₄ come
-  variante. La frazione anti-Hale vale 4% o 8% ed è indipendente dalla fase. Si aggiunge un effetto di cella
-  AR(1) fra CR (φ ∈ {0; 0,5}), con scala pari a 0,1 o 0,2 volte la media di e_i generata (non osservata). I valori di J_c, σ_γ e della
-  frazione anti-Hale vengono dalla letteratura e vanno citati nel protocollo congelato. Non si stimano dal campione.
-- **Verità:** M0, M1, M3 (ℓ = 3) e M2 con w_vero ∈ {5, 11, 21} CR, con δ ∈ {5%, 10%, 20%, 30%} e τ_a = √(b/a)
-  fra 6 e 27 CR, l'intervallo emerso il 12 dicembre.
-- **Misure:** potenza e falsi positivi del criterio di rilevazione; frequenza con cui ciascun margine viene escluso
-  quando δ = 0; frequenza di τ_w identificato e copertura del suo intervallo; distribuzione di τ_a quando definito.
-  Repliche: 199 di calibrazione per verità nulla, 200 di verifica per scenario, intervalli Wilson.
-- **Uso:** il risultato decide quali margini sono dichiarabili e se R1 ha senso rispetto a C2. Non cambia le
-  regole del fit dopo averne letto le risposte. Se nessuno scenario identifica τ_w nel 50% delle repliche,
-  il protocollo congelato lo dice prima del fit e il fit riporta solo i limiti.
+Le simulazioni non usano le risposte né i residui osservati, per R1 come per C2.
+
+- **Covariate reali:** istanti, emisferi, latitudini, Φ_i, d_i, età e predittori HMI del campione comune.
+- **Errore nelle variabili.**
+  - La verità si genera da un T* latente, l'osservato smussato con SG a 11 CR. Il fit usa T_oss = T* + η, con η
+    bianco o AR(1).
+  - La varianza di η viene dalle differenze fra mascherato e integrale e fra i settori del pilota SPLIT, a due
+    livelli (basso e alto). È un'ipotesi: le due stime condividono le regioni.
+  - Si riporta l'attenuazione di a, b, τ e δ.
+- **Generatore centrale.**
+  - γ_i = J_c·sin|λ_i| + ε_i, con ε_i gaussiano e σ_γ dipendente dal flusso.
+  - Frazione anti-Hale dipendente da Φ e |λ|.
+  - Effetto di cella AR(1) fra CR, con φ = 0,5 e scala 0,15 volte la media generata di e_i.
+  - J_c, σ_γ(Φ) e la frazione anti-Hale vengono dalla letteratura (da citare nel testo congelato) e non dal
+    campione.
+- **Variazioni, una alla volta:**
+  - code t₄;
+  - φ = 0;
+  - scala dell'effetto di cella 0,3;
+  - Joy saturante;
+  - pendenza di Joy variabile con la fase;
+  - anti-Hale costante;
+  - errore η alto.
+- **Verità nulle** (soppressione dinamica assente):
+  - M0, M1;
+  - M3 con ℓ = 3;
+  - M5 con κ = 3 e 8;
+  - M4 con b₋ = 0.
+- **Verità dinamiche.** M2 con a dalla regola del 12 dicembre (10% di riduzione a T mediano) e
+  δ ∈ {5%, 10%, 20%, 30%}. τ ne segue: non si impone. I τ veri risultanti si riportano, e vanno tenuti dentro la
+  griglia. Si aggiunge una verità con a = 0 e b > 0, cioè dinamica senza quenching di ampiezza.
+- **Misure, scenario per scenario:**
+  - falsi positivi e potenza di «dinamica rilevata» e di «forma (2) sostenuta»;
+  - frequenza di τ identificato e copertura del suo intervallo;
+  - P(esclusione falsa | δ = m) e P(esclusione | δ = 0).
+- **Repliche.**
+  - 199 di calibrazione per verità nulla e 200 di verifica per scenario, con intervalli Wilson.
+  - Disegno ridotto: generatore centrale con tutte le verità, varianti solo con M1 e con M2 al 20%.
+  - Il preventivo dei tempi si misura sul codice prima della notte.
+- **Uso.** Si dichiara scenario per scenario se τ è identificabile (≥ 80% delle repliche). Se non lo è in nessuno
+  scenario dinamico, lo si scrive nella tappa B e il fit riporta solo limiti.
 
 ## Pilota P0 — predittori giornalieri
 
-Eseguito il 13 dicembre, solo sui predittori (script in `scripts/eq8_hmi_daily_sharp_T.py`, da aggiungere al
-congelamento). Somma giornaliera di USFLUX SHARP alle 12:00 TAI, |LON_FWT| ≤ 60°, |LAT_FWT| ≤ 40°: 5995 giorni,
-5368 con almeno un record. Su 188 CR per emisfero, in confronto alla serie sinottica:
+Eseguito il 13 dicembre sui soli predittori, con `scripts/eq8_hmi_daily_sharp_T.py`. Somma giornaliera di USFLUX
+SHARP alle 12:00 TAI, |LON_FWT| ≤ 60°, |LAT_FWT| ≤ 40°: 5995 giorni, 5368 con almeno un record.
 
-| Emisfero | r livelli | r livelli smussati (SG 7) | r tassi (SG 7) | Spearman tassi | autocorr. 13 d | autocorr. 27 d |
-|---|---:|---:|---:|---:|---:|---:|
-| N | 0,956 | 0,961 | 0,940 | 0,906 | −0,29 | +0,23 |
-| S | 0,966 | 0,972 | 0,962 | 0,956 | −0,26 | +0,30 |
+| Emisfero | CR (livelli / tassi) | r livelli | r livelli smussati (SG 7) | r tassi (SG 7) | Spearman tassi | autocorr. 13 d | autocorr. 27 d |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| N | 188 / 164 | 0,956 | 0,961 | 0,940 | 0,906 | −0,29 | +0,23 |
+| S | 188 / 164 | 0,966 | 0,972 | 0,962 | 0,956 | −0,26 | +0,30 |
 
-Le autocorrelazioni sono quelle delle anomalie giornaliere attorno a una media mobile di 81 giorni. Sotto la
-rotazione domina la modulazione di visibilità e di longitudine attiva, quindi i tassi su finestre < 1 CR non sono
-usabili. Alla cadenza della rotazione i due proxy HMI concordano. I giorni senza record non distinguono ancora
-la lacuna di dati dall'assenza di HARP: va risolto prima del congelamento con l'inventario dei T_REC.
+Le autocorrelazioni si riferiscono alle anomalie giornaliere attorno a una media mobile di 81 giorni e sono
+compatibili con una modulazione rotazionale. Per questo il disegno non usa finestre sotto la rotazione.
+
+L'accordo alla cadenza della rotazione riguarda due proxy che condividono le regioni: non è una stima
+dell'errore di T.
+
+Nello script i giorni senza record valgono NaN e i giorni con un emisfero vuoto valgono 0 (365 al Nord, 691 al
+Sud). La regola va fissata con l'inventario dei T_REC prima di usare T_sharp.
 
 ## Semi
 
-Riserva proposta: R1 `37_200_000–37_249_999`, C2 `37_250_000–37_299_999`; lo schema interno si fissa con il codice.
-Va registrata in `SEED_REGISTRY.md`, che non riporta ancora i semi di C1 (37_130_000–37_172_999) né il seme
-20261212 dello studio di potenza.
+- **Riserva per R1 e C2:** R1 `37_300_000–37_349_999`, C2 `37_350_000–37_399_999`. La zona va verificata libera
+  con una ricerca su tutto il repository prima del congelamento; lo schema interno si fissa con il codice.
+- **Da registrare in `SEED_REGISTRY.md` prima dello studio di potenza:**
+  - C1, 37_130_000–37_172_999;
+  - il seme 20261212 dello studio di potenza;
+  - la zona 37_250_000 + i di `polar_multi_origin.py`, con cui la rev. 1 collideva.
 
 ## Ordine
 
-1. Revisione della bozza (utente; Codex quando torna disponibile).
-2. Codice del runner con selftest sintetico che recupera w_vero e δ noti.
-3. Studio di potenza (notte, 18:00–09:00).
-4. Testo finale del protocollo con i margini dichiarabili; congelamento con SHA-256 di protocollo, codice,
-   catalogo e predittori.
-5. Un solo fit osservativo per R1 e uno per C2, con riconteggio indipendente.
+1. Revisione dell'utente della rev. 2.
+2. Controlli preliminari sui soli predittori:
+   - campione comune;
+   - leva per blocco con i pesi;
+   - collinearità per w;
+   - inventario T_REC;
+   - stima di η;
+   - registro dei semi.
+3. Runner, con selftest sintetico che recupera τ e δ noti.
+4. Tappa A del congelamento, poi studio di potenza di notte, fra le 18:00 e le 09:00.
+5. Tappa B, poi un solo fit per R1 e uno per C2, con riconteggio indipendente.
