@@ -21,6 +21,8 @@ Nel controllo del Sud a CR 2283–2287 il tasso azimutale è positivo alle tre s
 
 Come controllo descrittivo dopo il risultato, nella sola variante che tiene i pixel |Bp|≥50 G, **9 dei 20 centri del ciclo 24** mantengono il segno atteso in tutti i sette punti, contro zero con il campo integrale e zero con la soglia 25 G. Il risultato dipende dalla definizione del campo debole e non cambia l'esito del criterio congelato. Conviene verificare l'orientazione e il fondo magnetico nel ciclo 24, usando controlli indipendenti di segno e campioni vettoriali, prima di estendere il confronto delle forme fisiche all'efficienza.
 
+La [diagnosi successiva del ciclo 24](EQ8_HMI_VECTOR_ORIENTATION_RESULTS.md) confronta il fondo debole e il campo attivo e verifica il segno con misure SHARP a piena risoluzione.
+
 ## Riproduzione
 
 Un calcolo indipendente ha riprodotto le 90 derivate magnetiche dai campi medi per ciascuna delle nove varianti di misura. I FITS restano locali in `results/EQ8_HMI/VECTOR/PILOT/MAPS`, con i metadati JSOC. Per ripetere il pilota in una copia con accesso ai dati:

@@ -43,3 +43,6 @@ Per l'inventario: interfaccia `jsoc_info`, operazione `rs_list`, serie `hmi.b_sy
 | inventario JSOC | `41f879040f46c37eb5eaccc110c03f14405921d1c8231f158b3816c861c52bc6` |
 | FITS vettoriale Bp CR 2284 | `4d2d23d7a035c55f1b8fae9c68c170e2bac618d6a754f74da4bd0a2d4fab2ec8` |
 | metadati CEA JSOC CR 2284 | `fa4f49dcc74bbed970e81bcf555481e4b2efeb19153eb160ec0d0d601f94860a` |
+
+La [calibrazione di potenza successiva](EQ8_HMI_POWER_RESULTS.md) misura quanto il disegno
+può distinguere la forma (2) dalla forma (1) e dal ritardo.
