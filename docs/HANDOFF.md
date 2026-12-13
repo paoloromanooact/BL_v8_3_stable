@@ -26,6 +26,8 @@
   La [calibrazione di potenza della forma dinamica](EQ8_HMI_POWER_RESULTS.md) del 12 dicembre
   verifica il termine quadratico e il ritardo sul disegno HMI abbinato. La forma (2) resta
   un'ipotesi da testare e il fit osservativo non identifica τ.
+  Il 13 dicembre: [bozza R1/C2](PROTOCOL_EQ8_HMI_R1_C2_DRAFT.md) a livello di regione e di cella, con sei modelli,
+  margini 5–30% e stima di τ; pilota P0 sui soli predittori (T giornaliera SHARP). Non congelata, nessuna risposta letta.
 - **Campo polare:** B1 numericamente valido. L'attribuzione della debolezza del Nord
   cambia con il trasporto. [Disegno polare a più origini congelato](PROTOCOL_POLAR_MULTI_ORIGIN.md).
   Restano runner, collaudo sul ciclo 24 e ricevuta di esecuzione per il ciclo 25.
