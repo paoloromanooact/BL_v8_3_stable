@@ -78,7 +78,8 @@ Il campione comune, contato con l'interpolazione ai T_REC, ha:
 
 I [controlli preliminari](#controlli-preliminari-13-dicembre-solo-predittori) riportano gli altri numeri.
 
-M5 richiede più storia: usa il proprio campione e si confronta con M1 sullo stesso campione.
+M5 entra nello stesso campione. La regola del nucleo (≥ 2/3 del peso su CR valide) non toglie regioni, perché il
+campione comune parte da CR 2106, dieci rotazioni dopo l'inizio di HMI.
 
 ### Risposte
 
@@ -133,8 +134,8 @@ parametri lineari di g sono profilati.
 
 Note ai modelli:
 - Ṫ₊ e Ṫ₋ sono le parti positive (crescita) e negative (declino) del tasso.
-- In M5 il nucleo è troncato a 3κ e rinormalizzato sulle CR valide. Se manca più di un terzo del peso, la regione
-  esce dal campione di M5.
+- In M5 il nucleo usa il T grezzo per CR, è causale, è troncato a 3κ e viene rinormalizzato sulle CR valide.
+  Se manca più di un terzo del peso, la regione esce dal campione.
 - Vincoli: a, b, b₊, b₋ ≥ 0 e τ ≥ 0, con i bordi numerici del confronto fisico.
 - M2 coincide con M2′ con b = aτ². Se a è al bordo zero, τ non è definito: è la situazione osservata il 12 dicembre.
 - **Segno dell'effetto.** I vincoli impongono δ ≥ 0, quindi il segno si riporta con un contrasto non vincolato:
@@ -250,36 +251,54 @@ Le simulazioni non usano le risposte né i residui osservati, per R1 come per C2
     I settori differiscono anche per la struttura reale delle longitudini attive, quindi il livello alto è un
     limite superiore. Le due stime condividono le regioni: entrambe sono ipotesi, non misure dell'errore.
   - Si riporta l'attenuazione di a, b, τ e δ.
-- **Generatore centrale.**
-  - γ_i = J_c·sin|λ_i| + ε_i, con ε_i gaussiano e σ_γ dipendente dal flusso.
-  - Frazione anti-Hale dipendente da Φ e |λ|.
-  - Effetto di cella AR(1) fra CR, con φ = 0,5 e scala 0,15 volte la media generata di e_i.
-  - J_c, σ_γ(Φ) e la frazione anti-Hale vengono dalla letteratura (da citare nel testo congelato) e non dal
-    campione.
+- **Generatore centrale.** Il quenching agisce sul tilt medio.
+  - γ_i = 30°·sin|λ_i| / D_vero,i + σ(Φ_i)·ε_i, con ε_i gaussiano. Fonti: 32,1° (Stenflo & Kosovichev 2012),
+    30,8° (Jha et al. 2020, HMI) e 28,6° (Nogueira et al. 2026).
+  - σ(Φ) = 25,57° − 3,75°·log₁₀(Φ/10²¹ Mx), con minimo 10° (Nogueira et al. 2026, Fig. 8).
+  - Frazione anti-Hale costante 8,5% (McClintock 2014, citato nella rassegna di Jiang et al.; intervallo 4–10%).
+  - e_i = d_i cos λ_i sin γ_i H_i, più un effetto di cella AR(1) fra CR per emisfero, con φ = 0,5 e deviazione
+    standard 0,15 volte la media generata di e_i.
+
+  I valori sono quelli verificati in `docs/LITERATURE_FULLTEXT_QUENCHING_20261202.md` e `…_BL_SOURCE_20261202.md`.
+  Nessuno è stimato dal campione.
 - **Variazioni, una alla volta:**
   - code t₄;
   - φ = 0;
   - scala dell'effetto di cella 0,3;
-  - Joy saturante;
-  - pendenza di Joy variabile con la fase;
-  - anti-Hale costante;
+  - Joy saturante, √|λ|, con lo stesso tilt a 15°;
+  - pendenza di Joy che scende da 34° a 26° nel corso del ciclo. Gli inizi sono CR 2078 per il ciclo 24
+    (dicembre 2008, fuori da HMI) e CR 2223 per il ciclo 25, il minimo della serie mascherata.
+  - anti-Hale dipendente dal flusso, dal 12% a 10²¹ Mx al 4% a 10²² Mx. È un'ipotesi dichiarata: la
+    dipendenza non è verificata su una fonte primaria.
   - errore η alto.
 - **Verità nulle** (soppressione dinamica assente):
   - M0, M1;
   - M3 con ℓ = 3;
   - M5 con κ = 3 e 8;
   - M4 con b₋ = 0.
-- **Verità dinamiche.** M2 con a dalla regola del 12 dicembre (10% di riduzione a T mediano) e
-  δ ∈ {5%, 10%, 20%, 30%}. τ ne segue: non si impone. I τ veri risultanti si riportano, e vanno tenuti dentro la
-  griglia. Si aggiunge una verità con a = 0 e b > 0, cioè dinamica senza quenching di ampiezza.
+- **Verità dinamiche.** M2 con a dalla regola del 12 dicembre (10% di riduzione a T mediano, tasso zero) e
+  δ ∈ {5%, 10%, 20%, 30%}. τ ne segue senza essere imposto: τ vero = 242, 352, 530 e 698 giorni, dentro la griglia.
+  Si aggiungono due verità al 20%:
+  - dinamica senza quenching di ampiezza (a = 0, b > 0);
+  - M4 con la sola crescita (b₋ = 0).
 - **Misure, scenario per scenario:**
   - falsi positivi e potenza di «dinamica rilevata» e di «forma (2) sostenuta»;
   - frequenza di τ identificato e copertura del suo intervallo;
   - P(esclusione falsa | δ = m) e P(esclusione | δ = 0).
+- **Soglie, dalle repliche di calibrazione (quantile 95%, metodo higher):**
+  - rilevazione, forma (2) e s₀ = (SSE_M1 − SSE_M2)/SSE_M2 sotto le cinque verità nulle, con minimo 10⁻⁸;
+  - c_m sotto δ = m;
+  - c_τ, cioè la ΔSSE/SSE profilata al τ vero, sotto le quattro verità dinamiche.
+
+  δ_inf > 0 equivale a s₀ > c_s₀.
 - **Repliche.**
-  - 199 di calibrazione per verità nulla e 200 di verifica per scenario, con intervalli Wilson.
+  - 199 di calibrazione per verità nulla e per δ = m, e 200 di verifica per scenario, con intervalli Wilson.
   - Disegno ridotto: generatore centrale con tutte le verità, varianti solo con M1 e con M2 al 20%.
-  - Il preventivo dei tempi si misura sul codice prima della notte.
+  - Le repliche di calibrazione per δ = m non usano la verifica fuori blocco, che lì non serve.
+  - In tutto 6791 repliche per livello. I tempi misurati sono 4,6 s per replica in R1 e 1,8 s in C2, quindi circa
+    45 e 20 minuti con 12 processi.
+  - Runner: `scripts/eq8_hmi_r1.py` (`selftest`, `timing`, `power`, `summary`). La modalità `observed` rifiuta di
+    partire senza la ricevuta della tappa B.
 - **Uso.** Si dichiara scenario per scenario se τ è identificabile (≥ 80% delle repliche). Se non lo è in nessuno
   scenario dinamico, lo si scrive nella tappa B e il fit riporta solo limiti.
 
@@ -332,8 +351,9 @@ Sud). La regola va fissata con l'inventario dei T_REC prima di usare T_sharp.
 
 ## Semi
 
-- **Riserva per R1 e C2:** R1 `37_300_000–37_349_999`, C2 `37_350_000–37_399_999`. La zona va verificata libera
-  con una ricerca su tutto il repository prima del congelamento; lo schema interno si fissa con il codice.
+- **Riserva per R1 e C2:** R1 `37_300_000–37_349_999`, C2 `37_350_000–37_399_999`, verificata libera.
+  - Schema: base + 1000·scenario + replica; la calibrazione usa le repliche 0–198, la verifica 200–399.
+  - Il generatore usa `numpy.random.default_rng(seme)`.
 - **Da registrare in `SEED_REGISTRY.md` prima dello studio di potenza:**
   - C1, 37_130_000–37_172_999;
   - il seme 20261212 dello studio di potenza;
@@ -343,6 +363,8 @@ Sud). La regola va fissata con l'inventario dei T_REC prima di usare T_sharp.
 
 1. Revisione dell'utente della rev. 2.
 2. Controlli preliminari sui soli predittori: fatti il 13 dicembre, e semi registrati.
-3. Runner, con selftest sintetico che recupera τ e δ noti.
+3. Runner, con selftest sintetico che recupera τ e δ noti: scritto e superato il 13 dicembre, con prove brevi
+   R1 e C2 da capo a fondo. Analisi per il fit osservativo ancora da scrivere prima della tappa B: test 3,
+   T_sharp, proxy integrale, modello misto, contrasto non vincolato, controllo di adeguatezza.
 4. Tappa A del congelamento, poi studio di potenza di notte, fra le 18:00 e le 09:00.
 5. Tappa B, poi un solo fit per R1 e uno per C2, con riconteggio indipendente.
