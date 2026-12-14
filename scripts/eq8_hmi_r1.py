@@ -301,12 +301,12 @@ def denominator(name, params, extra, P):
 
 
 def signed_columns(lv, P):
-    """Note Eq. 15-17 with HMI only: T_s = s (T - T_min,h), rate_s = s dT/dt, s = +1 cycle 24, -1 cycle 25 (Hale cycle of
-    the row); T_min,h = minimum of the level over the rows of the hemisphere (predictors only). Fixed scales."""
+    """Note Eq. 15-17 with HMI only: T_s = s T, rate_s = s dT/dt, s = +1 cycle 24, -1 cycle 25 (Hale cycle of the row;
+    no minimum subtracted, Codex 14/12). The rate is the derivative of the unsigned hemispheric series, so its sign is fixed
+    within a cycle; during the overlap rows of the two cycles in the same CR carry opposite signs. Fixed scales."""
     T0 = P["T0"].to_numpy()
-    tmin = pd.Series(T0).groupby(lv.hemisphere).transform("min").to_numpy()
     s = np.where(lv.cycle == 24, 1.0, -1.0)
-    Ts = s * (T0 - tmin) / T_SCALE
+    Ts = s * T0 / T_SCALE
     Rs = s * P[f"R{W}"].to_numpy() / RATE_SCALE
     return Ts, Rs
 
@@ -404,6 +404,24 @@ def margin_stats(y, lv, P, fits, ref):
     return out
 
 
+def adequacy_stats(y, lv, P, fits, name):
+    """Residual statistics used by the adequacy rule: SD of the flux-weighted cell-mean residuals and their lag-1
+    autocorrelation between consecutive CRs (mean of the two hemispheres)."""
+    s, params, beta, extra = fits[name]
+    r = y - (lv.C @ beta) / denominator(name, params, extra, P)
+    df = pd.DataFrame({"cr": lv.cr, "h": lv.hemisphere, "rw": r * lv.w, "w": lv.w})
+    cell = df.groupby(["h", "cr"]).sum()
+    cm = (cell.rw / cell.w).rename("m").reset_index()
+    ar = []
+    for h, g in cm.groupby("h"):
+        g = g.sort_values("cr")
+        consec = np.diff(g.cr.to_numpy()) == 1
+        a, b = g.m.to_numpy()[:-1][consec], g.m.to_numpy()[1:][consec]
+        if len(a) > 2:
+            ar.append(float(np.corrcoef(a, b)[0, 1]))
+    return dict(sd_cell=float(cm.m.std(ddof=1)), ar1_cell=float(np.mean(ar)) if ar else None)
+
+
 def procedure(y, lv, P, ref, with_cv=True, tau_true=None):
     """Full procedure on one response vector: fits, tau profile, delta, margins, out-of-block scores."""
     mask = np.ones(len(y), bool)
@@ -417,12 +435,13 @@ def procedure(y, lv, P, ref, with_cv=True, tau_true=None):
                delta=float(delta_of(a2, tau, ref)),
                s0=(fits["M1"][0] - s2) / s2,
                margins=margin_stats(y, lv, P, fits, ref),
-               lag=fits["M3"][3]["lag"], kappa=fits["M5"][3]["kappa"])
+               lag=fits["M3"][3]["lag"], kappa=fits["M5"][3]["kappa"],
+               adequacy={k: adequacy_stats(y, lv, P, fits, k) for k in ("M1", "M2")})
     if tau_true is not None:
         t2, rate = u_columns(P)
         st = fit_denominator(tau_u(t2[0], rate, tau_true)[:, None], y, lv, mask)[0]
         res["tau_true"] = tau_true
-        res["tau_true_profile"] = (st - min(prof.min(), st)) / min(prof.min(), st)
+        res["tau_true_profile"] = (st - prof.min()) / prof.min()  # same grid minimum as the reported set (Codex)
     if with_cv:
         oob = heldout(y, lv, P)
         res["detect"] = detection_score(oob)
@@ -627,6 +646,42 @@ def _run(t):
 STAGE_A = OUT / "FREEZE_STAGE_A.json"
 
 
+def stage_a_files():
+    """Everything stage A fingerprints: runner, protocol, the note, data inputs and every repository module loaded."""
+    files = {__file__, PROTOCOL, "docs/sharp_bl_diagnostics.pdf", CATALOG, COMMON, MASKED}
+    for m in list(sys.modules.values()):
+        f = getattr(m, "__file__", None)
+        if f and os.path.isfile(f) and os.path.abspath(f).startswith(os.getcwd()) and "/.venv/" not in f:
+            files.add(os.path.relpath(f))
+    return sorted({os.path.relpath(str(f)) for f in files})
+
+
+def verify_stage_a():
+    if not STAGE_A.is_file():
+        raise SystemExit("refused: no stage-A freeze receipt")
+    rec = json.loads(STAGE_A.read_text())
+    bad = [f for f, h in rec["sha256"].items() if not os.path.isfile(f) or sha(f) != h]
+    unlisted = [f for f in stage_a_files() if f not in rec["sha256"]]
+    if bad or unlisted:
+        raise SystemExit(f"refused: stage-A fingerprints differ {bad} or files not fingerprinted {unlisted}")
+    return rec
+
+
+def write_stage_a(approval, freeze_commit):
+    """Stage-A receipt, written after the freeze commit of protocol, generator and code (with the user's go)."""
+    if STAGE_A.is_file():
+        raise SystemExit("refused: stage-A receipt already exists")
+    if not (len(freeze_commit) == 40 and approval.strip()):
+        raise SystemExit("refused: full freeze commit SHA and approval required")
+    setup()
+    rec = dict(stage="A", protocol=PROTOCOL, freeze_commit=freeze_commit, approval=approval,
+               sha256={f: sha(f) for f in stage_a_files()},
+               seeds=dict(R1=SEED_R1, C2=SEED_C2), replicates_per_level=sum(expected_counts().values()))
+    STAGE_A.parent.mkdir(parents=True, exist_ok=True)
+    STAGE_A.write_text(json.dumps(rec, indent=1, ensure_ascii=False) + "\n")
+    print("stage-A receipt written:", STAGE_A)
+
+
 def run_meta():
     """What a power output is tied to: runner, protocol and stage-A receipt fingerprints, scale."""
     return dict(scale=SCALE, runner_sha256=sha(__file__), protocol_sha256=sha(PROTOCOL),
@@ -638,8 +693,10 @@ def power(level, procs, out, limit=None):
     path = out / f"REPLICATES_{level}_{SCALE}.jsonl"
     meta_path = out / f"META_{level}_{SCALE}.json"
     meta = run_meta()
-    if limit is None and meta["stage_a_sha256"] is None:
-        raise SystemExit("full power run refused: no stage-A freeze receipt")
+    if limit is None:
+        if meta["stage_a_sha256"] is None:
+            raise SystemExit("full power run refused: no stage-A freeze receipt")
+        verify_stage_a()
     if meta_path.is_file() and json.loads(meta_path.read_text()) != meta:
         raise SystemExit(f"resume refused: runner, protocol, receipt or scale differ from {meta_path}")
     meta_path.write_text(json.dumps(meta, indent=1))
@@ -685,9 +742,18 @@ def summarize(level, out, allow_incomplete=False):
     by = {}
     for r in rows:
         by.setdefault((r["slot"], r["phase"]), []).append(r)
-    short = {k: (len(by.get(k, [])), n) for k, n in expected_counts().items() if len(by.get(k, [])) != n}
-    if short and not allow_incomplete:
-        raise SystemExit(f"summary refused: incomplete or duplicated scenarios {short}")
+    expected = {(t["slot"], t["phase"], t["seed"]) for t in tasks(level)}
+    got = [(r["slot"], r["phase"], r["seed"]) for r in rows]
+    exact = len(got) == len(set(got)) and set(got) == expected
+    if not exact and not allow_incomplete:
+        missing, extra = len(expected - set(got)), len(set(got) - expected)
+        raise SystemExit(f"summary refused: seed set differs (missing {missing}, unexpected {extra}, "
+                         f"duplicates {len(got) - len(set(got))})")
+    if not allow_incomplete:
+        verify_stage_a()
+        meta_path = out / f"META_{level}_{SCALE}.json"
+        if not meta_path.is_file() or json.loads(meta_path.read_text()) != run_meta():
+            raise SystemExit("summary refused: output not tied to the current runner, protocol, stage-A receipt and scale")
     # rev. 3 (Codex): each decision is calibrated at 5 % in EVERY null scenario (max of the per-scenario 95 % quantiles);
     # the pooled quantile is reported beside it for reference only
     stats = ("detect", "form2", "s0", "pred1", "eq19")
@@ -706,7 +772,8 @@ def summarize(level, out, allow_incomplete=False):
         identified = bool(r["tau_defined"] and not inside[0] and not inside[-1])
         v = dict(detect=r["detect"] > thr["detect"], identified=identified,
                  pred1=r["pred1"] > thr["pred1"], eq19=r["eq19"] > thr["eq19"],
-                 form2=bool(r["form2"] > thr["form2"] and r["s0"] > thr["s0"] and identified))
+                 form2=bool(r["detect"] > thr["detect"] and r["form2"] > thr["form2"] and r["s0"] > thr["s0"]
+                            and identified))
         if "tau_true_profile" in r:
             v["covered"] = r["tau_true_profile"] <= thr["tau"]
         for m in MARGINS:
@@ -743,8 +810,14 @@ def summarize(level, out, allow_incomplete=False):
             checks[name] = dict(false_exclusion=dyn[f"excl_{m}"], exclusion_at_zero=m1[f"excl_{m}"],
                                 ok=bool(dyn[f"excl_{m}"][2] <= 0.05 and m1[f"excl_{m}"][0] >= 0.80))
         declarable[str(m)] = dict(checks=checks, declarable=bool(all(c and c["ok"] for c in checks.values())))
+    # specificity of form (2) against the asymmetric alternative M4 (rise only), Codex 14/12: form (2) may be claimed only
+    # if the Wilson upper bound of P(form 2 | M4 rise-only, delta 20 %) is <= 10 %; otherwise a detection is reported as
+    # "dinamica rilevata, forma non distinta"
+    m4 = tab.get(10)
+    spec = dict(form2_under_M4_rise=m4["form2"] if m4 else None,
+                form2_claimable=bool(m4 and m4["form2"][2] <= 0.10))
     summary = dict(level=level, thresholds=thr, scenarios=table, margins_declarable=declarable,
-                   n_replicates=len(rows))
+                   form2_specificity=spec, n_replicates=len(rows))
     (out / f"POWER_{level}_{SCALE}.json").write_text(json.dumps(summary, indent=1, default=float))
     return summary
 
@@ -830,7 +903,9 @@ def observed():
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("mode", choices=["selftest", "timing", "power", "summary", "observed"])
+    p.add_argument("mode", choices=["selftest", "timing", "power", "summary", "observed", "freeze-a"])
+    p.add_argument("--approval", default="")
+    p.add_argument("--freeze-commit", default="")
     p.add_argument("--level", default="R1")
     p.add_argument("-n", type=int, default=3)
     p.add_argument("--procs", type=int, default=12)
@@ -849,6 +924,8 @@ def main():
     elif a.mode == "summary":
         setup()
         print(json.dumps(summarize(a.level, Path(a.out), a.allow_incomplete), indent=1, default=float)[:4000])
+    elif a.mode == "freeze-a":
+        write_stage_a(a.approval, a.freeze_commit)
     else:
         observed()
 

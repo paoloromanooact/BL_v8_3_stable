@@ -39,8 +39,9 @@ rapidamente? Sono la previsione 3 e il test 1 della nota, a livello di regione.
 
 Se l'effetto c'è, si stima τ. Se non c'è, si dice quale soppressione resta esclusa.
 
-Il test 3 (residui di Joy) entra come analisi secondaria con una regola propria, più sotto. Sono fuori da questo
-protocollo il test 2 (fasi), il test 4 (asimmetria emisferica), il test 5 (resa polare) e la previsione 1
+Il test 3 (residui di Joy) entra come analisi secondaria con una regola propria, più sotto. Dalla rev. 3 entrano anche il
+test 1 della nota nella sua forma (eq. 18–19), la previsione 1 e i test 2 e 4 come analisi descrittive. Restano fuori da
+questo protocollo il test 5 (resa polare) e, nella formulazione originaria, la previsione 1
 («più forte con χ che con T»).
 
 ## Parte comune
@@ -167,6 +168,8 @@ Note ai modelli:
 - **Intervallo.** È l'insieme dei τ la cui ΔSSE/SSE profilata dal minimo resta sotto la soglia calibrata al 95%.
   Le repliche simulate rieseguono l'intera procedura.
 - **Identificazione.** τ è **identificato** se l'intervallo è chiuso da entrambi i lati dentro (0, 3000) giorni.
+  Copertura e insieme riportato usano lo stesso profilo e lo stesso minimo (quello della griglia), anche quando il τ vero
+  cade fra due nodi (Codex 14/12).
   - Se a non è distinguibile da zero, l'intervallo resta aperto in alto e si riporta come tale.
   - Se l'intervallo contiene 0, il termine dinamico non è richiesto.
 - **Sensitività alla finestra** (nota § 9, punto 7). Si ripete il profilo con w = 3, 5, 11, 15. La finestra non è
@@ -192,7 +195,9 @@ Note ai modelli:
   per ciascun w della griglia: è un'intersezione, senza penalità di molteplicità.
 - **Rilevazione.** C'è **dinamica rilevata** se M2 o M4 battono M1, M3 e M5 fuori blocco oltre la soglia
   calibrata, anche omettendo a turno ogni blocco (criterio del 12 dicembre).
-- **Forma (2) sostenuta.** Richiede inoltre:
+- **Forma (2) sostenuta.** Richiede la dinamica rilevata (sopra) e inoltre (rev. 3: anche la rilevazione; e la forma (2)
+  si dichiara solo se nello scenario M4 con la sola crescita al 20% il limite superiore Wilson di P(forma 2) è ≤ 10%;
+  altrimenti un esito positivo si riporta come «dinamica rilevata, forma non distinta»):
   - M2 batte M4;
   - il limite inferiore di δ è positivo;
   - τ è identificato.
@@ -219,22 +224,27 @@ Note ai modelli:
     pesata dei quadrati.
   - k conta i parametri liberi più uno per ogni parametro di griglia scelto (ℓ, κ, τ).
 - **Adeguatezza, verificata dopo il fit.** Se la deviazione standard dei residui per cella o la loro AR(1)
-  fra CR cadono fuori dall'intervallo dei generatori, l'esito si marca come **non calibrato**.
+  fra CR cadono fuori dall'intervallo dei generatori, l'esito si marca come **non calibrato**. Le due statistiche (per M1
+  e M2) si salvano in ogni replica dello studio di potenza, così l'intervallo dei generatori è definito prima del fit.
 - **Modello misto.** Il modello con effetto casuale di cella è una sensitività di R1.
 
 ### Confronti fedeli alla nota (rev. 3, secondari)
 
 - **Test 1 della nota (eq. 18–19).** Due modelli lineari annidati con la stessa composizione: eq. 18 = composizione + T_s +
-  T_s²; eq. 19 = eq. 18 + χ + χ² + T_s χ. T_s = s·(T − T_min,emisfero) e χ ∝ s·Ṫ, con s = +1 per le righe del ciclo 24 e
-  −1 per il ciclo 25 (ciclo di Hale della riga; T_min sul campione, solo predittori; la nota fissa il segno per
-  convenzione, eq. 15). τ moltiplica soltanto i coefficienti lineari, quindi si usano le colonne del tasso. Statistica:
+  T_s²; eq. 19 = eq. 18 + χ + χ² + T_s χ. **T_s = s·T** (senza sottrarre un minimo; Codex 14/12) e χ ∝ s·Ṫ, con s = +1 per
+  le righe del ciclo 24 e −1 per il ciclo 25 (ciclo di Hale della riga; la nota fissa il segno per convenzione, eq. 15).
+  Il tasso è la derivata della serie emisferica non firmata, quindi a segno fisso entro il ciclo; nella sovrapposizione
+  dei cicli le righe della stessa CR dei due cicli hanno segno opposto. τ moltiplica soltanto i coefficienti lineari, quindi si usano le colonne del tasso. Statistica:
   guadagno fuori blocco di 19 su 18, minimo sulle omissioni di un blocco; soglia al 95% sotto le cinque verità nulle.
 - **Previsione 1 della nota** («ε_BL dipende più da χ che da T»). Modello Mχ = 1 + b Ṫ² (solo tasso) contro M1 = 1 + a T²
   (solo ampiezza), stesso guadagno fuori blocco e stessa calibrazione. Esito «χ più di T» solo sopra soglia.
-- **Test 2 della nota (fasi), descrittivo.** Media pesata di e per quartile di |Ṫ| a parità di quartile di T, per
-  emisfero; si riporta se l'efficienza è minima dove |χ| è massima (eq. 20). Nessun verdetto.
-- **Test 4 della nota (asimmetria emisferica), descrittivo.** M1 e M2 adattati separatamente al Nord e al Sud; si riporta se
-  l'emisfero con tasso locale più alto ha efficienza più bassa. Nessun verdetto.
+- **Test 2 della nota (fasi), descrittivo.** Quattro fasi per emisfero con criteri HMI fissati ora: salita (Ṫ > 0 e T sotto
+  il proprio 75º percentile del ciclo), massimo (T sopra il 75º percentile), discesa (Ṫ < 0 e T sotto il 75º percentile),
+  minimo (T sotto il 25º percentile); efficienza media pesata per fase; inoltre media di e per quartile di |Ṫ| a parità
+  di quartile di T (eq. 20). Nessun verdetto.
+- **Test 4 della nota (asimmetria emisferica), descrittivo.** Coppie Nord–Sud nella stessa CR (celle C2 con entrambi gli
+  emisferi): si conta in quante l'emisfero con |Ṫ| maggiore ha efficienza minore (concordanze su coppie); M1 e M2 anche
+  separati per emisfero. Nessun verdetto.
 - **Lisciatura (nota § 9, punto 5).** La nota chiede di lisciare T «lightly» prima di derivare; w = 7 CR resta il valore
   primario (comparabilità con C1 e i controlli preliminari: nessuna finestra sotto la rotazione) e w = 3 e 5 sono le
   sensibilità più leggere. Da confermare con l'utente prima della tappa A.
@@ -349,8 +359,11 @@ Le simulazioni non usano le risposte né i residui osservati, per R1 come per C2
   - In tutto 10 991 repliche per livello. Tempi misurati il 14/12 con il runner rev. 3: 5,2 s per replica in R1 e 2,4 s in
     C2, quindi circa 80 e 37 minuti con 12 processi; prima la variante A (T = √T_syn), poi la B (T_syn diretto).
   - **Ripresa e completezza (rev. 3, Codex):** ogni uscita è legata a runner, protocollo, ricevuta della tappa A e scala
-    (`META_<livello>_<scala>.json`); la ripresa rifiuta se uno di questi cambia; lo studio completo rifiuta senza la
-    ricevuta A; il riepilogo rifiuta se manca o è duplicata anche una sola replica prevista.
+    (`META_<livello>_<scala>.json`); la ricevuta A (`results/EQ8_HMI/R1/FREEZE_STAGE_A.json`, scritta con
+    `eq8_hmi_r1.py freeze-a --approval … --freeze-commit …` dopo il commit di congelamento) contiene le SHA-256 di runner,
+    protocollo, nota, dati d'ingresso e di ogni modulo del repository caricato, e si **verifica** alla partenza, alla
+    ripresa e nel riepilogo; il riepilogo rifiuta se l'insieme dei semi non coincide esattamente con quello previsto
+    (mancanti, inattesi o duplicati).
   - Runner: `scripts/eq8_hmi_r1.py` (`selftest`, `timing`, `power`, `summary`). La modalità `observed` rifiuta di
     partire senza la ricevuta della tappa B.
 - **Uso.** Si dichiara scenario per scenario se τ è identificabile (≥ 80% delle repliche). Se non lo è in nessuno
