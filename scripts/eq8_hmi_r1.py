@@ -580,6 +580,7 @@ OTHER = [{"kind": "M2_rate_only", "delta": 0.2}, {"kind": "M4_rise", "delta": 0.
 VARIANTS = [{"tails": "t4"}, {"cell_phi": 0.0}, {"cell_scale": 0.3}, {"joy": "sqrt"}, {"joy": "phase"},
             {"antihale": "flux"}, {"eta": "high"}]
 N_CAL, N_VER, VER_OFFSET = 199, 200, 200
+VAR_SLOT0 = 11  # variant k: slot 11 + 5k (M1), 12 + 5k ... 15 + 5k (M2 at the four margins); max slot 45 < 50 (seed zone)
 
 
 def scenarios():
@@ -591,10 +592,15 @@ def scenarios():
         out += [(5 + j, t, {}, "cal", False), (5 + j, t, {}, "ver", True)]
     for j, t in enumerate(OTHER):
         out.append((9 + j, t, {}, "ver", True))
-    for k, v in enumerate(VARIANTS):
-        out.append((11 + 2 * k, {"kind": "M1"}, v, "ver", True))
-        out.append((12 + 2 * k, {"kind": "M2", "delta": 0.2}, v, "ver", True))
+    for k, v in enumerate(VARIANTS):  # rev. 3 (Codex): every margin also in every variant
+        out.append((VAR_SLOT0 + 5 * k, {"kind": "M1"}, v, "ver", True))
+        for j, d in enumerate(MARGINS):
+            out.append((VAR_SLOT0 + 5 * k + 1 + j, {"kind": "M2", "delta": d}, v, "ver", True))
     return out
+
+
+def expected_counts():
+    return {(slot, phase): (N_CAL if phase == "cal" else N_VER) for slot, _, _, phase, _ in scenarios()}
 
 
 def tasks(level):
@@ -618,9 +624,25 @@ def _run(t):
     return r
 
 
+STAGE_A = OUT / "FREEZE_STAGE_A.json"
+
+
+def run_meta():
+    """What a power output is tied to: runner, protocol and stage-A receipt fingerprints, scale."""
+    return dict(scale=SCALE, runner_sha256=sha(__file__), protocol_sha256=sha(PROTOCOL),
+                stage_a_sha256=sha(STAGE_A) if STAGE_A.is_file() else None)
+
+
 def power(level, procs, out, limit=None):
     out.mkdir(parents=True, exist_ok=True)
     path = out / f"REPLICATES_{level}_{SCALE}.jsonl"
+    meta_path = out / f"META_{level}_{SCALE}.json"
+    meta = run_meta()
+    if limit is None and meta["stage_a_sha256"] is None:
+        raise SystemExit("full power run refused: no stage-A freeze receipt")
+    if meta_path.is_file() and json.loads(meta_path.read_text()) != meta:
+        raise SystemExit(f"resume refused: runner, protocol, receipt or scale differ from {meta_path}")
+    meta_path.write_text(json.dumps(meta, indent=1))
     done = set()
     if path.is_file():
         for line in path.read_text().splitlines():
@@ -658,17 +680,22 @@ def q95(v):
     return float(np.quantile(np.asarray(v, float), 0.95, method="higher"))
 
 
-def summarize(level, out):
+def summarize(level, out, allow_incomplete=False):
     rows = [json.loads(l) for l in (out / f"REPLICATES_{level}_{SCALE}.jsonl").read_text().splitlines()]
     by = {}
     for r in rows:
         by.setdefault((r["slot"], r["phase"]), []).append(r)
+    short = {k: (len(by.get(k, [])), n) for k, n in expected_counts().items() if len(by.get(k, [])) != n}
+    if short and not allow_incomplete:
+        raise SystemExit(f"summary refused: incomplete or duplicated scenarios {short}")
+    # rev. 3 (Codex): each decision is calibrated at 5 % in EVERY null scenario (max of the per-scenario 95 % quantiles);
+    # the pooled quantile is reported beside it for reference only
+    stats = ("detect", "form2", "s0", "pred1", "eq19")
+    per_null = {s: [q95([r[s] for r in by.get((i, "cal"), [])]) for i in range(len(NULLS)) if by.get((i, "cal"))]
+                for s in stats}
     cal_null = [r for i in range(len(NULLS)) for r in by.get((i, "cal"), [])]
-    thr = dict(detect=max(TIE, q95([r["detect"] for r in cal_null])),
-               form2=max(TIE, q95([r["form2"] for r in cal_null])),
-               s0=max(TIE, q95([r["s0"] for r in cal_null])),
-               pred1=max(TIE, q95([r["pred1"] for r in cal_null])),
-               eq19=max(TIE, q95([r["eq19"] for r in cal_null])))
+    thr = {s: max(TIE, max(per_null[s])) for s in stats}
+    thr["pooled_reference"] = {s: max(TIE, q95([r[s] for r in cal_null])) for s in stats}
     thr["margin"] = {str(m): q95([r["margins"][str(m)] for r in by.get((5 + j, "cal"), [])])
                      for j, m in enumerate(MARGINS)}
     thr["tau"] = q95([r["tau_true_profile"] for j in range(len(MARGINS)) for r in by.get((5 + j, "cal"), [])])
@@ -702,13 +729,20 @@ def summarize(level, out):
             row["tau_hat_q10_50_90"] = np.quantile(taus, [.1, .5, .9]).tolist() if taus else None
         table.append(row)
     declarable = {}
-    m1 = next(t for t in table if t["slot"] == 1)
+    tab = {t["slot"]: t for t in table}
+    # rule (rev. 3): Wilson two-sided 95 % upper bound of the false exclusion <= 5 % (with 200 replicates at most 3 false
+    # exclusions; 4 already give 5.72 %) AND exclusion at delta = 0 in >= 80 %, in the central generator and every variant
+    pairs = [("central", 1, 5)] + [(json.dumps(v), VAR_SLOT0 + 5 * k, VAR_SLOT0 + 5 * k + 1) for k, v in enumerate(VARIANTS)]
     for j, m in enumerate(MARGINS):
-        dyn = next((t for t in table if t["slot"] == 5 + j), None)
-        if dyn is None:
-            continue
-        declarable[str(m)] = dict(false_exclusion=dyn[f"excl_{m}"], exclusion_at_zero=m1[f"excl_{m}"],
-                                  declarable=bool(dyn[f"excl_{m}"][2] <= 0.05 and m1[f"excl_{m}"][0] >= 0.80))
+        checks = {}
+        for name, s_m1, s_dyn0 in pairs:
+            dyn, m1 = tab.get(s_dyn0 + j), tab.get(s_m1)
+            if dyn is None or m1 is None:
+                checks[name] = None
+                continue
+            checks[name] = dict(false_exclusion=dyn[f"excl_{m}"], exclusion_at_zero=m1[f"excl_{m}"],
+                                ok=bool(dyn[f"excl_{m}"][2] <= 0.05 and m1[f"excl_{m}"][0] >= 0.80))
+        declarable[str(m)] = dict(checks=checks, declarable=bool(all(c and c["ok"] for c in checks.values())))
     summary = dict(level=level, thresholds=thr, scenarios=table, margins_declarable=declarable,
                    n_replicates=len(rows))
     (out / f"POWER_{level}_{SCALE}.json").write_text(json.dumps(summary, indent=1, default=float))
@@ -741,6 +775,10 @@ def selftest():
     a_back = a_for_delta(d, tau_true, ref)
     assert abs(a_back - a_true) < 1e-9
     assert abs(tau_for(d, a_true, ref) - tau_true) < 1e-6
+    # near the upper end of the extended tau grid (rev. 3, Codex): a true tau on a node is recovered exactly
+    yb = g / (1 + 0.02 * tau_u(t2[0], rate, 2400))
+    rb = procedure(yb, lv, P, ref, with_cv=False)
+    assert rb["tau"] == 2400 and abs(rb["a"] - 0.02) < 1e-4, (rb["tau"], rb["a"])
     y1 = g / (1 + a_true * t2[0])
     r1 = procedure(y1, lv, P, ref, with_cv=False)
     assert r1["tau"] == 0 and r1["sse"]["M1"] < 1e-12 * r1["sse"]["M0"], r1
@@ -799,6 +837,7 @@ def main():
     p.add_argument("--out", default=str(OUT / "POWER"))
     p.add_argument("--limit", type=int, default=None)
     p.add_argument("--scale", choices=sorted(SCALES), default="sqrt")
+    p.add_argument("--allow-incomplete", action="store_true", help="summary of a smoke run (no declaration)")
     a = p.parse_args()
     set_scale(a.scale)
     if a.mode == "selftest":
@@ -809,7 +848,7 @@ def main():
         power(a.level, a.procs, Path(a.out), a.limit)
     elif a.mode == "summary":
         setup()
-        print(json.dumps(summarize(a.level, Path(a.out)), indent=1, default=float)[:4000])
+        print(json.dumps(summarize(a.level, Path(a.out), a.allow_incomplete), indent=1, default=float)[:4000])
     else:
         observed()
 

@@ -123,7 +123,8 @@ Per ciclo × emisfero entrano:
 - una pendenza di Joy J_c in (|λ_i| − 15°);
 - log Φ_i e l'età.
 
-A livello di cella entrano la |λ| media pesata per flusso e il log del flusso medio. È l'effetto diretto;
+A livello di cella entrano la |λ| media pesata per flusso, il log del flusso medio e l'età media (come nel runner;
+allineato nella rev. 3 su rilievo di Codex). È l'effetto diretto;
 l'effetto totale toglie i termini in |λ|.
 
 Prima del congelamento, solo sui predittori, si riportano per ogni w:
@@ -211,7 +212,8 @@ Note ai modelli:
   - Errori HAC Bartlett sulle somme per CR dei contributi allo score, con lag max(12, w − 1).
   - Nord e Sud nello stesso contributo temporale.
 - **Pareggi.** Una differenza relativa sotto 10⁻⁸ è un pareggio, e vince il modello più semplice o il parametro
-  più piccolo. Nel test del 12 dicembre la soglia era scesa a 10⁻¹² e la tolleranza era stata imposta dopo.
+  più piccolo. Questa regola vale per il profilo di τ; per ritardo ℓ e memoria κ si prende il minimo numerico, a parità
+  il valore più piccolo (scelta dichiarata nella rev. 3 su rilievo di Codex). Nel test del 12 dicembre la soglia era scesa a 10⁻¹² e la tolleranza era stata imposta dopo.
 - **BIC nominale, descrittivo.**
   - Formula: n_CR · ln(SSE_w/n_CR) + k · ln n_CR, con n_CR il numero di CR del campione comune e SSE_w la somma
     pesata dei quadrati.
@@ -308,10 +310,14 @@ Le simulazioni non usano le risposte né i residui osservati, per R1 come per C2
 - **Verità nulle** (soppressione dinamica assente):
   - M0, M1;
   - M3 con ℓ = 3;
-  - M5 con κ = 3 e 8;
-  - M4 con b₋ = 0.
+  - M5 con κ = 3 e 8.
+
+  (Rev. 3, Codex: M4 con la sola crescita non è una verità nulla. È un'alternativa per il test generale dell'eq. (8) e una
+  prova di specificità per la forma simmetrica (2); sta fra le verità dinamiche qui sotto.)
 - **Verità dinamiche.** M2 con a dalla regola del 12 dicembre (10% di riduzione a T mediano, tasso zero) e
-  δ ∈ {5%, 10%, 20%, 30%}. τ ne segue senza essere imposto: τ vero = 242, 352, 530 e 698 giorni, dentro la griglia.
+  δ ∈ {5%, 10%, 20%, 30%}. τ ne segue senza essere imposto: con T = √T_syn τ vero = 491, 715, 1077 e 1419 giorni (con
+  T_syn diretto 242, 352, 530 e 698), dentro la griglia estesa. Ogni margine è rappresentabile dai fit vincolati
+  (a ≤ 100) su un tratto della griglia, verificato il 14/12 su entrambe le scale.
   Si aggiungono due verità al 20%:
   - dinamica senza quenching di ampiezza (a = 0, b > 0);
   - M4 con la sola crescita (b₋ = 0).
@@ -320,17 +326,31 @@ Le simulazioni non usano le risposte né i residui osservati, per R1 come per C2
   - frequenza di τ identificato e copertura del suo intervallo;
   - P(esclusione falsa | δ = m) e P(esclusione | δ = 0).
 - **Soglie, dalle repliche di calibrazione (quantile 95%, metodo higher):**
-  - rilevazione, forma (2) e s₀ = (SSE_M1 − SSE_M2)/SSE_M2 sotto le cinque verità nulle, con minimo 10⁻⁸;
+  - rilevazione, forma (2), s₀ = (SSE_M1 − SSE_M2)/SSE_M2, test 1 della nota e previsione 1: **il massimo dei quantili al
+    95% calcolati separatamente in ciascuna delle cinque verità nulle** (controllo al 5% in ogni scenario nullo; rev. 3,
+    Codex), con minimo 10⁻⁸; il quantile della miscela si riporta solo come riferimento; i falsi positivi si riportano
+    scenario per scenario;
   - c_m sotto δ = m;
-  - c_τ, cioè la ΔSSE/SSE profilata al τ vero, sotto le quattro verità dinamiche.
+  - c_τ, cioè la ΔSSE/SSE profilata al τ vero, sotto le quattro verità dinamiche. Convenzione: il profilo al τ vero si
+    calcola con la stessa formula anche quando τ vero cade fra due nodi; copertura e frequenza di identificazione si
+    riportano per ogni scenario. Se l'insieme dei τ sotto soglia è disgiunto se ne riportano tutti i tratti, e τ è
+    identificato solo se ogni tratto è chiuso dentro (0, 3000) giorni.
+  - Le soglie valgono per w = 7, la sola finestra simulata; le altre finestre restano descrittive.
 
   δ_inf > 0 equivale a s₀ > c_s₀.
 - **Repliche.**
   - 199 di calibrazione per verità nulla e per δ = m, e 200 di verifica per scenario, con intervalli Wilson.
-  - Disegno ridotto: generatore centrale con tutte le verità, varianti solo con M1 e con M2 al 20%.
+  - Rev. 3 (Codex): generatore centrale con tutte le verità, **e ogni variante con M1 e con M2 a tutti e quattro i margini**,
+    così la regola dei margini si verifica anche nelle varianti.
+  - **Margine dichiarabile:** limite superiore Wilson bilaterale al 95% della falsa esclusione ≤ 5% (con 200 repliche al
+    massimo 3 false esclusioni; con 4 il limite è già 5,72%) **e** esclusione a δ = 0 in almeno l'80% delle repliche, nel
+    generatore centrale e in ogni variante.
   - Le repliche di calibrazione per δ = m non usano la verifica fuori blocco, che lì non serve.
-  - In tutto 6791 repliche per livello. I tempi misurati sono 4,6 s per replica in R1 e 1,8 s in C2, quindi circa
-    45 e 20 minuti con 12 processi.
+  - In tutto 10 991 repliche per livello. Tempi misurati il 14/12 con il runner rev. 3: 5,2 s per replica in R1 e 2,4 s in
+    C2, quindi circa 80 e 37 minuti con 12 processi; prima la variante A (T = √T_syn), poi la B (T_syn diretto).
+  - **Ripresa e completezza (rev. 3, Codex):** ogni uscita è legata a runner, protocollo, ricevuta della tappa A e scala
+    (`META_<livello>_<scala>.json`); la ripresa rifiuta se uno di questi cambia; lo studio completo rifiuta senza la
+    ricevuta A; il riepilogo rifiuta se manca o è duplicata anche una sola replica prevista.
   - Runner: `scripts/eq8_hmi_r1.py` (`selftest`, `timing`, `power`, `summary`). La modalità `observed` rifiuta di
     partire senza la ricevuta della tappa B.
 - **Uso.** Si dichiara scenario per scenario se τ è identificabile (≥ 80% delle repliche). Se non lo è in nessuno
