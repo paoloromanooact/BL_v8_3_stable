@@ -247,7 +247,9 @@ Note ai modelli:
   separati per emisfero. Nessun verdetto.
 - **Lisciatura (nota § 9, punto 5).** La nota chiede di lisciare T «lightly» prima di derivare; w = 7 CR resta il valore
   primario (comparabilità con C1 e i controlli preliminari: nessuna finestra sotto la rotazione) e w = 3 e 5 sono le
-  sensibilità più leggere. Da confermare con l'utente prima della tappa A.
+  sensibilità più leggere, riportate accanto al risultato principale come descrittive (concordato con Codex il 14/12; sui
+  soli predittori della variante A la correlazione del tasso² a 7 CR è 0,855 con la finestra a 5 e 0,475 con quella a 3,
+  quindi la finestra incide sul test e le soglie simulate valgono solo per 7 CR).
 - **Fuori da questo protocollo:** test 5 della nota (resa del campo polare, eq. 23), da scrivere dopo.
 
 ### Test 3 (secondario)
