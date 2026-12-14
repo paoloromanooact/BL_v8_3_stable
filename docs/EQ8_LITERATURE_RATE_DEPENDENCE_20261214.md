@@ -87,8 +87,8 @@ Per l'effetto Waldmeier come precursore (r = −0,82 fra tempo di salita e massi
 
 ### 1.4 Conclusione del punto 1
 
-Non abbiamo trovato una misura osservativa che risponda alla domanda della nota. Il nostro test R1 sarebbe, per quanto
-trovato, il primo a usare Ṫ come covariata dell'efficienza a parità di T. Per la stessa ragione non c'è un valore di
+Non abbiamo trovato una misura osservativa che risponda alla domanda della nota: nessun precedente trovato nella ricerca
+mirata di un test che usi Ṫ come covariata dell'efficienza a parità di T. Per la stessa ragione non c'è un valore di
 letteratura con cui confrontare un eventuale risultato.
 
 ## 2. Lavori successivi a Bonanno & Arlt 2025
@@ -115,6 +115,12 @@ coefficienti di x₀x₁² e di x₀³. Il rapporto non dipende dalla scala di T
 Riserve:
 - x₀³ = −0,001 è al limite della precisione stampata. L'intervallo è quindi largo.
 - Nell'eq. 6 compare anche x₀²x₁ (Van der Pol), che la forma (2) non contiene.
+- L'eq. 17 di Bonanno & Arlt contiene già un contributo cubico λ b³. Il rapporto dei coefficienti dà un τ della forma della
+  nota solo assumendo che i due termini cubici vengano interamente dallo stesso quenching (Codex, 14/12). Il conto è
+  corretto (√(0,016/0,001) = 4 unità di tempo, 1461 giorni se l'unità è l'anno; 3,21–5,74 anni per il solo
+  arrotondamento), ma l'interpretazione è condizionata.
+- La vicinanza ai 1419 giorni del generatore R1 a δ = 30% è un confronto d'ordine di grandezza, condizionato ai proxy,
+  alla lisciatura e all'ampiezza fissata nel generatore.
 - Il termine lineare in x₀ mescola ω² e l'α lineare, quindi l'ampiezza a non si ricava.
 - Il τ dipende dallo stimatore della derivata: SG di 4 anni su √SSN mensile contro w = 7 CR su √T_syn nel nostro R1.
 - Nel progetto MWO dell'utente il termine x₀x₁² risulta sempre negativo, ma la sua dominanza non è identificabile con questi
@@ -220,7 +226,7 @@ generatore del [protocollo R1](PROTOCOL_EQ8_HMI_R1_C2.md), fra 28,6° e 32,1° d
   letta come compatibile con modelli dispari o con ritardo, non come sostegno alla forma (2).
 - I confronti per fase della letteratura non controllano la latitudine. Dove la latitudine è controllata (Li & Ulrich 2012;
   Stenflo & Kosovichev 2012) non si vede variazione con la fase, senza un limite numerico. Il nostro test controlla
-  latitudine, flusso ed età: per quanto trovato, è il primo con questa struttura.
+  latitudine, flusso ed età: nessun precedente trovato nella ricerca mirata.
 - Vicino al minimo la frazione anti-Hale può raddoppiare (≈ 2,5% → 5%; Zhukova et al. 2022), con un effetto su Σ H di circa
   5% a pesi uguali. È piccolo rispetto alla nostra soglia, ma va ricordato nelle celle con T basso.
 - Una conversione da gradi di tilt a efficienza va sempre fatta per latitudine (tabella 3.1). Un risultato espresso in gradi
@@ -261,3 +267,8 @@ Il PDF di Bonanno & Arlt (open access) è stato letto dalla copia locale dell'ut
 - [Talafha, Petrovay & Opitz 2025, Sol. Phys.](https://doi.org/10.1007/s11207-025-02466-4)
 - [Zharkova & Zharkov 2008, Adv. Space Res. 41, 881](https://doi.org/10.1016/j.asr.2007.02.082)
 - [Indice citazioni Semantic Scholar per Bonanno & Arlt 2025](https://api.semanticscholar.org/graph/v1/paper/DOI:10.1007/s11207-025-02531-y?fields=citations.title)
+
+**Revisione di Codex (14/12).** Conto di τ confermato, interpretazione condizionata (sopra). Conversione tilt–efficienza
+confermata: 1 − sin(α − Δα)/sin α vale circa 17% e 34% per cali di 1° e 2° da un tilt di 6°, circa 7% e 13% da 15°.
+Lettura di Rüdiger, Schultz & Bonanno 2026 confermata (risposta asimmetrica, tempo di correlazione in unità del tempo di
+diffusione).

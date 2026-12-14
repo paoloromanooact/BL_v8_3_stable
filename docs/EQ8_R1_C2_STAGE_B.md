@@ -40,8 +40,9 @@ completi e senza duplicati (verifica del runner e conta indipendente di Codex pe
 - **Falsi positivi** di «dinamica rilevata» nei cinque nulli: 2,5–5%.
 - **Potenza** nel generatore centrale: 5,5% a δ = 5%, 3,5% a 10%, 4,5% a 20%, 8,5% a 30%: potenza bassa, con intervalli
   Wilson sovrapposti a quelli dei falsi positivi dei cinque scenari nulli.
-- **τ:** identificato al massimo nel 5,5% delle repliche M2 centrali e nel 6,0% con `cell_phi = 0`, δ = 30%. La soglia
-  dell'80% resta lontana: il fit riporta solo limiti. Copertura 88,5–93%.
+- **τ:** identificato al massimo nel 5,5% delle repliche negli scenari dinamici centrali (δ = 5%); fra tutte le varianti il
+  massimo è 6,0% (δ = 30%, senza autocorrelazione dell'effetto di cella, `cell_phi = 0`). La soglia dell'80% resta
+  lontana: il fit riporta solo limiti. Copertura 88,5–93% negli scenari centrali.
 - **Margini:** nessuno dichiarabile. A δ = 0 l'esclusione riesce nello 0,5% (5% e 10%), nel 7% (20%) e nell'11,5% (30%).
 - **Forma (2):** sostenuta in 0–1% delle repliche dinamiche centrali. Sotto M4 di sola crescita la falsa attribuzione è
   1/200 (Wilson superiore 2,8%): criterio di specificità superato. Il verdetto osservativo richiede anche τ identificato.
