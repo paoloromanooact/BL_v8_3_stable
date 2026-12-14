@@ -1,4 +1,4 @@
-"""Equation 8, R1 (regions) and C2 (cells): runner for docs/PROTOCOL_EQ8_HMI_R1_C2_DRAFT.md (rev. 2).
+"""Equation 8, R1 (regions) and C2 (cells): runner for docs/PROTOCOL_EQ8_HMI_R1_C2.md (rev. 2).
 
 Modes:
   selftest   synthetic checks only (no catalogue response is read)
@@ -24,7 +24,7 @@ from scipy.optimize import minimize, minimize_scalar
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from eq8_hmi_r1_prechecks import CATALOG, CR_EPOCH_JD, CR_SYNODIC, MASKED, series, sg  # noqa: E402
 
-PROTOCOL = "docs/PROTOCOL_EQ8_HMI_R1_C2_DRAFT.md"
+PROTOCOL = "docs/PROTOCOL_EQ8_HMI_R1_C2.md"
 COMMON = "results/EQ8_HMI/R1_PRECHECKS/COMMON_SAMPLE.csv"
 OUT = Path("results/EQ8_HMI/R1")
 KEY_COLUMNS = ["HARPNUM", "T_REC", "phi_mx", "d_cm", "lat_mean_deg", "cycle", "cr", "hemisphere", "family_id"]

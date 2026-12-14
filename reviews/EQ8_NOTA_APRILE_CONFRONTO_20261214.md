@@ -1,7 +1,7 @@
 # Nota di aprile 2026 (5 pagine) contro la bozza R1/C2 rev. 2 (Claude, 14 dicembre 2026)
 
 Lettura integrale di `docs/sharp_bl_diagnostics.pdf` (pagine viste come immagini) e confronto con
-`docs/PROTOCOL_EQ8_HMI_R1_C2_DRAFT.md`. Nessuna risposta (tilt, Hale, efficienza) letta. SSN non è usato (decisione dell'utente).
+`docs/PROTOCOL_EQ8_HMI_R1_C2.md`. Nessuna risposta (tilt, Hale, efficienza) letta. SSN non è usato (decisione dell'utente).
 
 ## 1. Punto sostanziale: la scala di T
 

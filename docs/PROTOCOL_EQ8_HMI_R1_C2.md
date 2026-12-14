@@ -1,6 +1,10 @@
 # Equazione (8) — regioni (R1) e celle rifatte (C2): più modelli, margini e τ
 
-**Bozza rev. 3 del 14 dicembre 2026, non congelata.** La rev. 3 rende il protocollo fedele alla
+**Rev. 3 congelata (tappa A) il 14 dicembre 2026 con il via di Gianluca** («via», chat del 14/12) e il via tecnico di
+Codex dopo la revisione reciproca (`reviews/REVISIONE_MUTUA_EQ8_20261214/`, `reviews/NOTE_CODEX/RISPOSTA_CODEX_EQ8_REV3_PER_CLAUDE_20261214.md`).
+Congelati protocollo, generatore e codice (ricevuta `results/EQ8_HMI/R1/FREEZE_STAGE_A.json`). Finestra primaria w = 7 CR;
+prima la variante A (T = √T_syn), poi la variante B (T_syn diretto, descrittiva). La tappa B (margini dichiarabili) segue
+lo studio di potenza e precede l'unico fit osservato. La rev. 3 rende il protocollo fedele alla
 [nota di aprile](sharp_bl_diagnostics.pdf), su richiesta dell'utente del 14/12: scala di T come nella nota, test 1 della
 nota (eq. 18–19), previsione 1 (χ contro T), test 2 e 4 descrittivi, griglia di τ estesa. Confronto riga per riga in
 [EQ8_NOTA_APRILE_CONFRONTO_20261214](../reviews/EQ8_NOTA_APRILE_CONFRONTO_20261214.md). **SSN non è usato in nessun
