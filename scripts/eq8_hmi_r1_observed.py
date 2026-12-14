@@ -145,6 +145,24 @@ def subset(lv, mask):
     return s
 
 
+def clean(o):
+    """JSON-safe copy: NaN and infinities become null (written with allow_nan=False; Codex, round 3)."""
+    if isinstance(o, dict):
+        return {(k if isinstance(k, str) else str(float(k)) if isinstance(k, float) else str(k)): clean(v)
+                for k, v in o.items()}
+    if isinstance(o, (list, tuple)):
+        return [clean(v) for v in o]
+    if isinstance(o, (bool, np.bool_)):
+        return bool(o)
+    if isinstance(o, (int, np.integer)):
+        return int(o)
+    if isinstance(o, (float, np.floating)):
+        return float(o) if np.isfinite(o) else None
+    if isinstance(o, np.ndarray):
+        return clean(o.tolist())
+    return o
+
+
 def finite(x):
     try:
         return x is not None and bool(np.all(np.isfinite(np.asarray(x, float))))
@@ -212,7 +230,8 @@ def verdicts(r, summ, adequacy):
     form2 = bool(detect and r["form2"] > thr["form2"] and r["s0"] > thr["s0"] and closed and identifiable)
     claimable = bool(summ["form2_specificity"]["form2_claimable"])
     out = dict(status="calibrato", detect=detect, delta=r["delta"],
-               tau=(dict(identified=closed, set_days=set_days, estimate_days=r["tau"]) if identifiable else
+               tau=(dict(identified=closed, set_days=set_days, estimate_days=r["tau"] if r["tau_defined"] else None)
+                    if identifiable else
                     dict(identified=None, limits_days=set_days,
                          note="τ non identificabile nello studio di potenza: si riportano solo limiti")),
                reading=("forma (2) sostenuta" if form2 and claimable else
@@ -530,10 +549,12 @@ def shifted_raw(raw):
 
 def hide_tau(fit, r, summ):
     """If the power study finds tau unidentifiable, no point estimate is published: only the limits (Codex, round 2)."""
+    limits = [[E.TAU_GRID[i], E.TAU_GRID[j]] for i, j in tau_segments(r["tau_profile"], summ["thresholds"]["tau"])]
     if not tau_identifiable(summ):
         fit.update(tau=None, tau_defined=None, tau_note="τ non identificabile nello studio di potenza: solo limiti",
-                   tau_limits_days=[[E.TAU_GRID[i], E.TAU_GRID[j]]
-                                    for i, j in tau_segments(r["tau_profile"], summ["thresholds"]["tau"])])
+                   tau_limits_days=limits)
+    elif not r["tau_defined"]:  # a at the zero border: tau undefined (protocol), profile and limits kept (Codex, round 3)
+        fit.update(tau=None, tau_note="a al bordo zero: τ non definito", tau_limits_days=limits)
     return fit
 
 
@@ -660,7 +681,7 @@ def observed(out):
     res["A_integral"] = run_variant("sqrt", "integral", read_response)[0]
     res["B_direct"] = run_variant("direct", "masked", read_response)[0]  # descriptive: no verdict
     res["receipt_stage_b_sha256"] = E.sha(STAGE_B)
-    (out / "OBSERVED.json").write_text(json.dumps(res, indent=1, default=float, ensure_ascii=False) + "\n")
+    (out / "OBSERVED.json").write_text(json.dumps(clean(res), indent=1, allow_nan=False, ensure_ascii=False) + "\n")
     print("observed fit written:", out / "OBSERVED.json")
 
 
@@ -718,7 +739,11 @@ def selftest():
         assert v2["tau"]["identified"] is None and "limits_days" in v2["tau"] and v2["reading"] != "forma (2) sostenuta"
         f2 = hide_tau({k: x for k, x in r.items() if k != "tau_profile"}, r, fake2)
         assert f2["tau"] is None and f2["tau_defined"] is None and "tau_limits_days" in f2
-        assert hide_tau(dict(tau=400), r, fake)["tau"] == 400
+        assert hide_tau(dict(tau=400), dict(r, tau_defined=True), fake)["tau"] == 400
+        assert hide_tau(dict(tau=400), dict(r, tau_defined=False), fake)["tau"] is None
+        assert verdicts(dict(r, tau_defined=False), fake, dict(calibrated=True))["tau"]["estimate_days"] is None
+        js = json.dumps(clean({0.1: float("nan"), "x": [np.float64("inf"), np.int64(3), np.bool_(True)]}), allow_nan=False)
+        assert js == '{"0.1": null, "x": [null, 3, true]}', js
         assert res["aggregation"]["reading"] in ("concordi", "non robusto al livello di aggregazione")
         assert set(R["profiles"]["kappa_sse"]) == {str(k) for k in E.KAPPAS} and min(R["profiles"]["lag_sse"].values()) == 0
         assert "margins_vs_w7_thresholds" in R["windows"]["5"]

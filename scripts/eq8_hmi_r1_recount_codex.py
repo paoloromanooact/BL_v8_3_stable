@@ -213,21 +213,27 @@ def compare(recounts, observed):
         for key in ("tau", "a", "delta", "s0", "detect", "form2", "eq19", "pred1"):
             if key in independent and fit.get(key) is not None:
                 differences[key] = abs(independent[key] - fit[key])
-        for key in ("sse", "margins", "oob_total"):
+        for key in ("sse", "oob_total"):
             if key in independent:
                 differences[key] = {
                     subkey: abs(value - fit[key][subkey])
                     for subkey, value in independent[key].items() if subkey in fit[key]
                 }
+        differences["margins"] = {
+            str(m): abs(independent["margins"][str(m)] - fit["margins"][str(m)])
+            for m in MARGINS
+        }
         profile = published["tau_profile"]
         if tuple(profile["grid_days"]) != TAUS:
             raise ValueError(f"{level}: the published tau grid differs from the frozen grid")
         values = np.asarray(profile["values"], dtype=float)
         if values.shape != (len(TAUS),) or not np.isfinite(values).all():
             raise ValueError(f"{level}: invalid published tau profile")
-        differences["max_tau_profile"] = float(np.max(np.abs(
-            np.asarray(independent["tau_profile"]) - values
-        )))
+        recounted_values = np.asarray(independent["tau_profile"], dtype=float)
+        if recounted_values.shape != values.shape or not np.isfinite(recounted_values).all():
+            raise ValueError(f"{level}: invalid recounted tau profile")
+        # A null published tau leaves the full profile available for comparison.
+        differences["max_tau_profile"] = float(np.max(np.abs(recounted_values - values)))
         results[level] = differences
     return results
 
