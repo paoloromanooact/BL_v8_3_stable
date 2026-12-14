@@ -27,9 +27,10 @@ Gianluca e Codex, 14/12): B è descrittiva e si completa a parte.
   differiscono in stato, lettura o margini, l'esito si riporta come «non robusto al livello di aggregazione».
 - «Non calibrato», senza verdetti, se il controllo di adeguatezza fallisce o una statistica della decisione manca o non è
   finita. Gli intervalli di adeguatezza sono quelli delle tabelle (minimo–massimo delle repliche di verifica centrali).
-- τ: identificato solo se lo studio di potenza lo identifica in almeno l'80% delle repliche in almeno uno scenario
-  dinamico centrale; altrimenti τ = null e si riportano solo i tratti della griglia sotto soglia. Con a al bordo zero
-  τ = null anche quando sarebbe identificabile.
+- τ: identificato solo se valgono entrambe le condizioni: (i) lo studio di potenza lo identifica in almeno l'80% delle
+  repliche in almeno uno scenario dinamico centrale; (ii) nel fit osservato l'insieme sotto soglia è chiuso all'interno
+  della griglia (ogni tratto in (0, 3000) giorni) e a è sopra il bordo numerico. Se manca (i), τ = null e si riportano solo
+  i tratti della griglia sotto soglia; se manca (ii), τ non è identificato e, con a al bordo zero, τ = null.
 - Margini: «soppressione ≥ m esclusa» solo per i margini dichiarabili; gli altri si riportano «insensibile a m».
 - Forma (2): «sostenuta» solo con rilevazione, M2 sopra M4 oltre soglia, s₀ sopra soglia, τ identificato e specificità
   contro M4 di sola crescita (Wilson superiore ≤ 10%). Altrimenti «dinamica rilevata, forma non distinta» o «dinamica non
