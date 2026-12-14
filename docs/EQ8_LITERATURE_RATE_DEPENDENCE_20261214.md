@@ -272,3 +272,22 @@ Il PDF di Bonanno & Arlt (open access) è stato letto dalla copia locale dell'ut
 confermata: 1 − sin(α − Δα)/sin α vale circa 17% e 34% per cali di 1° e 2° da un tilt di 6°, circa 7% e 13% da 15°.
 Lettura di Rüdiger, Schultz & Bonanno 2026 confermata (risposta asimmetrica, tempo di correlazione in unità del tempo di
 diffusione).
+
+## Ricerca aggiuntiva di Codex (14/12), indipendente da Bonanno & Arlt
+
+Fonti indicate e verificate da Codex; qui riportate come sua lettura.
+- **Gao 2023, figure 2–3.** È il precedente osservativo più vicino trovato: usa il gradiente del numero annuo di gruppi di
+  macchie per definire salita, massimo e declino nei cicli 21–23, poi confronta le distribuzioni del tilt e trova
+  comportamenti diversi fra i cicli. Il gradiente serve a definire le fasi. Resta aperto se, alla stessa ampiezza, un tasso
+  diverso cambi l'efficienza Babcock–Leighton.
+- **Li & Ulrich 2012, § 4.4.** Il tilt medio cala nel corso del ciclo, ma entro fasce di latitudine resta sostanzialmente
+  stabile: la migrazione verso l'equatore può dominare un confronto per fase.
+- **Kosovichev & Stenflo 2008, § 2.** Su 715 bipoli seguiti nei primi giorni la legge di Joy si stabilisce durante la
+  crescita del flusso. È la velocità del singolo bipolo, non il Ṫ emisferico; motiva il controllo dell'età nel fit.
+- **Hubbard & Brandenburg 2009; Jouve, Proctor & Lesur 2010.** Memoria del trasporto turbolento e ritardo di risalita nella
+  sorgente BL: motivazioni teoriche indipendenti per verificare se la storia del campo conta. Nessuno dei due misura il τ
+  della legge di soppressione sui dati solari.
+
+**Novità del test HMI, formulazione precisa.** Esistono confronti del tilt per fase, anche con fasi definite tramite il
+tasso (Gao 2023). Nelle due ricerche mirate non è stato trovato un lavoro che stimi l'effetto di Ṫ sull'efficienza per
+unità di flusso a T fissato: è questo il confronto specifico del test HMI.
