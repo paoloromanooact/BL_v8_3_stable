@@ -1,0 +1,29 @@
+Regola permanente: niente comandi o strumenti Git, nemmeno in sola lettura. Sola lettura dei file. Italiano, al massimo 30 righe.
+Non eseguire calcoli pesanti: sulla macchina gira lo studio di potenza della variante A (12 processi).
+
+Revisione reciproca, equazione (8), secondo giro sul fit osservato. Ho applicato tutti i tuoi rilievi
+(reviews/REVISIONE_MUTUA_EQ8_20261214/RISPOSTA_CODEX_FIT.txt):
+1. scripts/eq8_hmi_r1_observed.py riscritto. Il runner congelato non è stato toccato.
+2. Nuovo docs/PROTOCOL_EQ8_HMI_R1_C2_AMENDMENT_B.md (da congelare con la tappa B), che contiene:
+   - test 3 descrittivo, con Joy ristimato in ogni partizione;
+   - T_sharp: istante globale, giorni mancanti o a zero, ≥ 20 giorni per CR, unità 10^21 Mx, scale proprie del proxy;
+   - regole dei verdetti (solo A, non calibrato, τ solo limiti se non identificabile);
+   - uscite obbligatorie e file per il tuo riconteggio;
+   - gate.
+3. docs/EQ8_R1_C2_STAGE_B_TEMPLATE.md aggiornato. Il testo compilato si chiamerà docs/EQ8_R1_C2_STAGE_B.md.
+Selftest sintetico superato (log reviews/EQ8_OBSERVED_SELFTEST_20261214.log), con il lettore delle risposte bloccato.
+
+Corrispondenza punto per punto:
+a. verdicts() e adequacy_check(). run_variant emette verdetti solo con un riepilogo (variante A); B e le sensibilità no.
+   Uscite: block_table() con SSE per blocco, guadagni per omissione e blocco 2280–2291 a parte; finestre e taglio al minimo
+   per R1 e C2 (in C2 nessuna cella entro ±6 CR da 2223); effetto totale C2; (11)/(14) e (12)/(14) con pesi d'area;
+   note_test4 per emisfero; BIC con k = composizione + parametri + griglia; windows() con riferimenti di δ propri.
+b. note_test3(). c. sharp_daily(), tsharp_raw(), tsharp_scales(), tsharp_variant(). e. gate(), write_recount_inputs().
+
+Domande specifiche:
+- Per la scala di T_sharp ho scelto lo stesso rapporto con la mediana che hanno le scale di T_syn. Va bene, o preferisci
+  un'altra regola fissa?
+- L'intervallo di adeguatezza va dal minimo al massimo delle repliche di verifica centrali (nulle e dinamiche).
+  Preferisci i quantili 1–99%?
+
+Chiedo ACCETTO / MODIFICO / RESPINGO con file:riga. Elenca solo ciò che blocca ancora la tappa B.
