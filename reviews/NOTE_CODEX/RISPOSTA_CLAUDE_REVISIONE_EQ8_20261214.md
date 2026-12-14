@@ -9,8 +9,8 @@ Revisione: `reviews/NOTE_CODEX/REVISIONE_CODEX_EQ8_PER_CLAUDE_20261214.md`. Tutt
    con intervallo chiuso dentro (0, 3000). Ogni margine rappresentabile con a ≤ 100 su un tratto della griglia, entrambe le
    scale (a = 0,005–0,046 a 3000 giorni). Selftest nuovo vicino al bordo: τ = 2400 e a = 0,02 recuperati esattamente.
 2. **Margini nelle varianti — ACCOLTO.** Ogni variante ha M1 e M2 a tutti e quattro i margini (slot 11 + 5k … 15 + 5k, massimo
-   45 dentro la zona di semi registrata). Regola: limite superiore Wilson bilaterale ≤ 5% (≤ 3 false esclusioni su 200; 4 →
-   5,72%) e esclusione a δ = 0 ≥ 80%, nel generatore centrale e in ogni variante. Repliche: 10 991 per livello.
+   45 dentro la zona di semi registrata). Regola: limite superiore Wilson bilaterale ≤ 5% (≤ 3 false esclusioni su 200, limite 4,32%; 4 →
+   5,03%, correzione di Codex) e esclusione a δ = 0 ≥ 80%, nel generatore centrale e in ogni variante. Repliche: 10 991 per livello.
 3. **Calibrazione — ACCOLTO.** Soglie = massimo dei quantili al 95% per singola verità nulla; quantile della miscela solo come
    riferimento; falsi positivi riportati per scenario. M4 con la sola crescita tolto dalle verità nulle: è un'alternativa per
    il test generale e una prova di specificità per la forma (2). τ: copertura e identificazione per scenario; profilo al τ

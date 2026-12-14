@@ -191,8 +191,9 @@ Note ai modelli:
   - P(esclusione | δ = 0) ≥ 80%.
 
   I margini non dichiarabili si riportano «insensibile a m».
-- **Esclusione su tutte le finestre.** Come riscontro, l'esclusione vale «per tutte le finestre» solo se vale
-  per ciascun w della griglia: è un'intersezione, senza penalità di molteplicità.
+- **Esclusione su tutte le finestre (descrittiva).** Solo w = 7 è calibrata dallo studio di potenza. Per le altre finestre
+  la statistica di esclusione si riporta con la soglia di w = 7 come riscontro descrittivo, senza dichiarare margini;
+  «per tutte le finestre» indica solo che il riscontro va nella stessa direzione per ciascun w (Codex 14/12).
 - **Rilevazione.** C'è **dinamica rilevata** se M2 o M4 battono M1, M3 e M5 fuori blocco oltre la soglia
   calibrata, anche omettendo a turno ogni blocco (criterio del 12 dicembre).
 - **Forma (2) sostenuta.** Richiede la dinamica rilevata (sopra) e inoltre (rev. 3: anche la rilevazione; e la forma (2)
@@ -355,7 +356,7 @@ Le simulazioni non usano le risposte né i residui osservati, per R1 come per C2
   - Rev. 3 (Codex): generatore centrale con tutte le verità, **e ogni variante con M1 e con M2 a tutti e quattro i margini**,
     così la regola dei margini si verifica anche nelle varianti.
   - **Margine dichiarabile:** limite superiore Wilson bilaterale al 95% della falsa esclusione ≤ 5% (con 200 repliche al
-    massimo 3 false esclusioni; con 4 il limite è già 5,72%) **e** esclusione a δ = 0 in almeno l'80% delle repliche, nel
+    massimo 3 false esclusioni, limite 4,32%; con 4 è già 5,03%) **e** esclusione a δ = 0 in almeno l'80% delle repliche, nel
     generatore centrale e in ogni variante.
   - Le repliche di calibrazione per δ = m non usano la verifica fuori blocco, che lì non serve.
   - In tutto 10 991 repliche per livello. Tempi misurati il 14/12 con il runner rev. 3: 5,2 s per replica in R1 e 2,4 s in
