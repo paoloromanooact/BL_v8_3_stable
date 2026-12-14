@@ -34,9 +34,27 @@ W = 7
 WINDOWS = (3, 5, 7, 11, 15)
 LAGS = tuple(range(7))
 KAPPAS = (1, 2, 3, 5, 8)
-TAU_GRID = (0, 25, 50, 75, 100, 150, 200, 300, 400, 600, 800, 1200)
+TAU_GRID = (0, 25, 50, 75, 100, 150, 200, 300, 400, 600, 800, 1000, 1200, 1600, 2000, 2400, 3000)  # rev. 3: sqrt scale doubles tau
 MARGINS = (0.05, 0.10, 0.20, 0.30)
-T_SCALE, RATE_SCALE = 10.0, 0.05
+# Scale of T (rev. 3, faithful to the April note): the note's T = +-sqrt(SSN) is proportional to B_phi, and SSN measures
+# emerged flux (~ B_phi^2). The HMI counterpart of that flux measure is T_syn (mean |Br| >= 50 G in 0-40 deg), so the
+# note's T is sqrt(T_syn) (primary, "sqrt"); T_syn itself is a declared descriptive sensitivity ("direct"). SSN is not used.
+# The transform is applied when the predictors are built, so simulated errors are added on the physical scale (G) first.
+SCALES = {"sqrt": (float(np.sqrt(10.0)), 0.01), "direct": (10.0, 0.05)}  # fixed (T_SCALE, RATE_SCALE), no centring
+SCALE = os.environ.get("EQ8_SCALE", "sqrt")
+T_SCALE, RATE_SCALE = SCALES[SCALE]
+
+
+def set_scale(name):
+    global SCALE, T_SCALE, RATE_SCALE
+    SCALE = name
+    T_SCALE, RATE_SCALE = SCALES[name]
+    os.environ["EQ8_SCALE"] = name
+
+
+def transform(s):
+    """Physical T_syn series (G) -> analysis scale; sqrt of the non-negative part (NaN kept)."""
+    return np.sqrt(s.clip(lower=0)) if SCALE == "sqrt" else s
 A_MAX, BORDER, TIE = 100.0, 1e-8, 1e-8
 BLOCK_ORIGIN, BLOCK = 2100, 12
 CYCLE_START_CR = {24: 2078, 25: 2223}  # 24: Dec 2008 (outside HMI); 25: minimum of the masked HMI series
@@ -89,7 +107,7 @@ def predictor_table(raw_by_h, hemisphere, x):
     cols = {}
     n = len(x)
     for h in ("N", "S"):
-        raw = raw_by_h[h]
+        raw = transform(raw_by_h[h])
         m = hemisphere == h
         T7 = sg(raw, W, 0)
         for lag in LAGS:
@@ -161,6 +179,7 @@ class Level:
         self.Ctotal = np.column_stack([groups, logphi, age])
         self.cr = r.cr.to_numpy()
         self.hemisphere = r.hemisphere.to_numpy()
+        self.cycle = r.cycle.to_numpy()
         self.block = (self.cr - BLOCK_ORIGIN) // BLOCK
         self.sw = np.sqrt(self.w)
 
@@ -247,6 +266,7 @@ def fit_models(y, lv, P, mask, C=None):
     m["M2"] = (best[1], best[2], best[3], {"tau": best[0], "profile": [(p[0], p[1], float(p[2][0])) for p in prof]})
     rs = (rate / RATE_SCALE) ** 2
     m["M2b"] = (*fit_denominator(np.column_stack([t2[0], rs]), y, lv, mask, C), {})
+    m["Mchi"] = (*fit_denominator(rs[:, None], y, lv, mask, C), {})  # note prediction 1: rate only
     lag_fits = [(lag, *fit_denominator(t2[lag][:, None], y, lv, mask, C)) for lag in LAGS]
     lb = min(lag_fits, key=lambda p: (p[1], p[0]))
     m["M3"] = (lb[1], lb[2], lb[3], {"lag": lb[0]})
@@ -263,6 +283,8 @@ def denominator(name, params, extra, P):
     rs = (rate / RATE_SCALE) ** 2
     if name == "M0":
         return np.ones(len(rate))
+    if name == "Mchi":
+        return 1 + params[0] * rs
     if name == "M1":
         return 1 + params[0] * t2[0]
     if name == "M2":
@@ -278,12 +300,35 @@ def denominator(name, params, extra, P):
     raise KeyError(name)
 
 
+def signed_columns(lv, P):
+    """Note Eq. 15-17 with HMI only: T_s = s (T - T_min,h), rate_s = s dT/dt, s = +1 cycle 24, -1 cycle 25 (Hale cycle of
+    the row); T_min,h = minimum of the level over the rows of the hemisphere (predictors only). Fixed scales."""
+    T0 = P["T0"].to_numpy()
+    tmin = pd.Series(T0).groupby(lv.hemisphere).transform("min").to_numpy()
+    s = np.where(lv.cycle == 24, 1.0, -1.0)
+    Ts = s * (T0 - tmin) / T_SCALE
+    Rs = s * P[f"R{W}"].to_numpy() / RATE_SCALE
+    return Ts, Rs
+
+
+def eq_design(lv, P, C=None):
+    """Note test 1: Eq. 18 = composition + T + T^2; Eq. 19 = Eq. 18 + chi + chi^2 + T chi (chi = tau dT/dt; tau only
+    rescales the linear coefficients, so the rate columns are used directly)."""
+    C = lv.C if C is None else C
+    Ts, Rs = signed_columns(lv, P)
+    e18 = np.column_stack([C, Ts, Ts ** 2])
+    e19 = np.column_stack([e18, Rs, Rs ** 2, Ts * Rs])
+    return {"E18": e18, "E19": e19}
+
+
 def heldout(y, lv, P, C=None):
     """Out-of-block SSE per block and model (both hemispheres held out, guard max(3, (W-1)/2))."""
     C = lv.C if C is None else C
     guard = max(3, (W - 1) // 2)
-    names = ("M0", "M1", "M2", "M2b", "M3", "M4", "M5")
+    names = ("M0", "M1", "M2", "M2b", "M3", "M4", "M5", "Mchi")
     out = {n: {} for n in names}
+    lin = eq_design(lv, P, C)
+    out.update({k: {} for k in lin})
     for b in np.unique(lv.block):
         test = lv.block == b
         lo, hi = BLOCK_ORIGIN + BLOCK * b, BLOCK_ORIGIN + BLOCK * b + BLOCK - 1
@@ -293,6 +338,9 @@ def heldout(y, lv, P, C=None):
             s, params, beta, extra = fits[n]
             pred = (C[test] @ beta) / denominator(n, params, extra, P)[test]
             out[n][int(b)] = float(np.sum(lv.w[test] * (y[test] - pred) ** 2))
+        for k, X in lin.items():
+            beta = sse_for(np.ones(len(y)), y, lv, train, X)[1]
+            out[k][int(b)] = float(np.sum(lv.w[test] * (y[test] - X[test] @ beta) ** 2))
     return out
 
 
@@ -306,6 +354,18 @@ def detection_score(oob):
     """max over {M2, M4} of min over competitors {M1, M3, M5} and over single-block omissions."""
     blocks = [None] + list(oob["M1"].keys())
     return max(min(gain(oob, x, c, o) for c in ("M1", "M3", "M5") for o in blocks) for x in ("M2", "M4"))
+
+
+def pred1_score(oob):
+    """Note prediction 1: rate-only (Mchi) against amplitude-only (M1), robust to single-block omission."""
+    blocks = [None] + list(oob["M1"].keys())
+    return min(gain(oob, "Mchi", "M1", o) for o in blocks)
+
+
+def eq19_score(oob):
+    """Note test 1: Eq. 19 against Eq. 18 out of block, robust to single-block omission."""
+    blocks = [None] + list(oob["E18"].keys())
+    return min(gain(oob, "E19", "E18", o) for o in blocks)
 
 
 def form2_score(oob):
@@ -367,6 +427,8 @@ def procedure(y, lv, P, ref, with_cv=True, tau_true=None):
         oob = heldout(y, lv, P)
         res["detect"] = detection_score(oob)
         res["form2"] = form2_score(oob)
+        res["pred1"] = pred1_score(oob)
+        res["eq19"] = eq19_score(oob)
         res["oob_total"] = {k: sum(v.values()) for k, v in oob.items()}
     return res
 
@@ -546,6 +608,7 @@ def tasks(level):
 
 def _init():
     os.environ.setdefault("OMP_NUM_THREADS", "1")
+    set_scale(os.environ.get("EQ8_SCALE", "sqrt"))
     setup()
 
 
@@ -557,7 +620,7 @@ def _run(t):
 
 def power(level, procs, out, limit=None):
     out.mkdir(parents=True, exist_ok=True)
-    path = out / f"REPLICATES_{level}.jsonl"
+    path = out / f"REPLICATES_{level}_{SCALE}.jsonl"
     done = set()
     if path.is_file():
         for line in path.read_text().splitlines():
@@ -596,14 +659,16 @@ def q95(v):
 
 
 def summarize(level, out):
-    rows = [json.loads(l) for l in (out / f"REPLICATES_{level}.jsonl").read_text().splitlines()]
+    rows = [json.loads(l) for l in (out / f"REPLICATES_{level}_{SCALE}.jsonl").read_text().splitlines()]
     by = {}
     for r in rows:
         by.setdefault((r["slot"], r["phase"]), []).append(r)
     cal_null = [r for i in range(len(NULLS)) for r in by.get((i, "cal"), [])]
     thr = dict(detect=max(TIE, q95([r["detect"] for r in cal_null])),
                form2=max(TIE, q95([r["form2"] for r in cal_null])),
-               s0=max(TIE, q95([r["s0"] for r in cal_null])))
+               s0=max(TIE, q95([r["s0"] for r in cal_null])),
+               pred1=max(TIE, q95([r["pred1"] for r in cal_null])),
+               eq19=max(TIE, q95([r["eq19"] for r in cal_null])))
     thr["margin"] = {str(m): q95([r["margins"][str(m)] for r in by.get((5 + j, "cal"), [])])
                      for j, m in enumerate(MARGINS)}
     thr["tau"] = q95([r["tau_true_profile"] for j in range(len(MARGINS)) for r in by.get((5 + j, "cal"), [])])
@@ -613,6 +678,7 @@ def summarize(level, out):
         inside = prof <= thr["tau"]
         identified = bool(r["tau_defined"] and not inside[0] and not inside[-1])
         v = dict(detect=r["detect"] > thr["detect"], identified=identified,
+                 pred1=r["pred1"] > thr["pred1"], eq19=r["eq19"] > thr["eq19"],
                  form2=bool(r["form2"] > thr["form2"] and r["s0"] > thr["s0"] and identified))
         if "tau_true_profile" in r:
             v["covered"] = r["tau_true_profile"] <= thr["tau"]
@@ -645,7 +711,7 @@ def summarize(level, out):
                                   declarable=bool(dyn[f"excl_{m}"][2] <= 0.05 and m1[f"excl_{m}"][0] >= 0.80))
     summary = dict(level=level, thresholds=thr, scenarios=table, margins_declarable=declarable,
                    n_replicates=len(rows))
-    (out / f"POWER_{level}.json").write_text(json.dumps(summary, indent=1, default=float))
+    (out / f"POWER_{level}_{SCALE}.json").write_text(json.dumps(summary, indent=1, default=float))
     return summary
 
 
@@ -686,6 +752,20 @@ def selftest():
     oob = heldout(y, lv, P)
     assert set(oob["M1"]) == set(np.unique(lv.block).tolist())
     assert sum(oob["M2"].values()) < 1e-6 * sum(oob["M1"].values())
+    # note prediction 1: a rate-only truth is fitted exactly by Mchi and beats M1 out of block
+    rs = (rate / RATE_SCALE) ** 2
+    yc = g / (1 + 0.3 * rs)
+    rc = procedure(yc, lv, P, ref, with_cv=True)
+    assert rc["sse"]["Mchi"] < 1e-12 * rc["sse"]["M0"] and rc["pred1"] > 0, rc["pred1"]
+    assert procedure(y1, lv, P, ref, with_cv=True)["pred1"] < 0
+    # note test 1 (Eq. 18-19): signed columns flip with the cycle; a linear rate term is detected, none is not
+    Ts, Rs = signed_columns(lv, P)
+    assert np.all(np.sign(Ts[lv.cycle == 25]) <= 0) and np.all(np.sign(Ts[lv.cycle == 24]) >= 0)
+    noise = 0.002 * rng.standard_normal(len(g))
+    y18 = g + 0.05 * Ts + 0.02 * Ts ** 2 + noise
+    y19 = y18 + 0.05 * Rs
+    e19, e18 = (procedure(v, lv, P, ref, with_cv=True)["eq19"] for v in (y19, y18))
+    assert e19 > 0.5 and e18 < 0.05 and e19 > e18, (e19, e18)
     print("selftest passed")
 
 
@@ -718,7 +798,9 @@ def main():
     p.add_argument("--procs", type=int, default=12)
     p.add_argument("--out", default=str(OUT / "POWER"))
     p.add_argument("--limit", type=int, default=None)
+    p.add_argument("--scale", choices=sorted(SCALES), default="sqrt")
     a = p.parse_args()
+    set_scale(a.scale)
     if a.mode == "selftest":
         selftest()
     elif a.mode == "timing":

@@ -1,6 +1,12 @@
 # Equazione (8) — regioni (R1) e celle rifatte (C2): più modelli, margini e τ
 
-**Bozza rev. 2 del 13 dicembre 2026, non congelata.** La rev. 1 è stata rivista da Claude e da un revisore
+**Bozza rev. 3 del 14 dicembre 2026, non congelata.** La rev. 3 rende il protocollo fedele alla
+[nota di aprile](sharp_bl_diagnostics.pdf), su richiesta dell'utente del 14/12: scala di T come nella nota, test 1 della
+nota (eq. 18–19), previsione 1 (χ contro T), test 2 e 4 descrittivi, griglia di τ estesa. Confronto riga per riga in
+[EQ8_NOTA_APRILE_CONFRONTO_20261214](../reviews/EQ8_NOTA_APRILE_CONFRONTO_20261214.md). **SSN non è usato in nessun
+modo**, nemmeno come verifica (decisione dell'utente).
+
+**Rev. 2 del 13 dicembre 2026.** La rev. 1 è stata rivista da Claude e da un revisore
 indipendente in sola lettura, al posto di Codex che non è disponibile. I 25 rilievi e le risposte sono nella
 [revisione](../reviews/EQ8_R1_C2_REVISIONE_20261213.md). Nessuna risposta (tilt, segno Hale, efficienza) è stata
 letta: i conteggi e i controlli citati usano solo chiavi e predittori.
@@ -41,6 +47,13 @@ protocollo il test 2 (fasi), il test 4 (asimmetria emisferica), il test 5 (resa 
 
 ### Predittori HMI e scale
 
+- **Scala di T (rev. 3, fedele alla nota).** La nota (eq. 5 e 15) usa T = ±√SSN, proporzionale al campo toroidale B_φ;
+  SSN misura il flusso che emerge, cioè ∝ B_φ². Il corrispondente HMI di quella misura è il proxy sinottico T_syn
+  (sotto). Quindi **T = √T_syn** (radice della parte non negativa, in √G) è la grandezza principale, e le forme (1) e (2)
+  si applicano a questa T come nella nota. **T_syn diretto** (∝ B_φ²) è una **sensibilità dichiarata, solo descrittiva**:
+  stesso codice (`--scale direct`), nessun verdetto. La trasformazione si applica quando si costruiscono livello, tassi e
+  medie di memoria; nello studio di potenza l'errore η si aggiunge sulla scala fisica (G) e poi si propaga nella radice.
+
 - **T_syn mascherato (primario).** Proxy sinottico |Br| ≥ 50 G, 0–40° per emisfero, con le impronte delle 2485 regioni
   del campione mascherate ([MASK](EQ8_HMI_MASK_RESULTS.md)). Il **proxy integrale**, quello usato da C1, è la
   sensitività. Il mascherato perde il tasso alle CR 2283–2288 Sud, cioè l'episodio che domina la leva in C1.
@@ -51,7 +64,8 @@ protocollo il test 2 (fasi), il test 4 (asimmetria emisferica), il test 5 (resa 
   - Condivide il catalogo con la risposta.
   - Regola per i giorni dall'inventario dei T_REC: si usa il record più vicino alle 12:00 entro ±6 ore. Un giorno
     senza alcun record SHARP è mancante; un emisfero senza HARP in un giorno con record vale 0.
-- **Scale fisse, senza centratura:** T/10 G e tasso/(0,05 G/giorno), come nel confronto fisico. Così D ha il
+- **Scale fisse, senza centratura:** con T = √T_syn, T/√10 √G e tasso/(0,01 √G/giorno); con T_syn diretto (sensibilità)
+  T/10 G e tasso/(0,05 G/giorno), come nel confronto fisico. Così D ha il
   minimo a T = 0 e a tasso zero, e τ è in giorni. Lo zero di T è quello misurato: il proxy integrale ha un
   pavimento di circa 0,09 volte la mediana. La sensitività usa T − T_min.
 - **Tasso.** È la derivata Savitzky–Golay quadratica su w CR, con finestre complete. Il valore primario è
@@ -145,11 +159,13 @@ Note ai modelli:
 
 τ è il coefficiente della nota: χ = τṪ, cioè τ = √(b/a) in giorni con le scale fisse.
 
-- **Stima.** Si profila τ su una griglia (0, 25, 50, 75, 100, 150, 200, 300, 400, 600, 800, 1200 giorni). A ogni τ si
+- **Stima.** Si profila τ su una griglia (0, 25, 50, 75, 100, 150, 200, 300, 400, 600, 800, 1000, 1200, 1600, 2000, 2400, 3000 giorni; estesa nella
+  rev. 3 perché con T = √T_syn i tassi relativi si dimezzano e i τ veri dello studio di potenza diventano 491, 715, 1077 e
+  1419 giorni per δ = 5, 10, 20 e 30%). A ogni τ si
   stima a ≥ 0 con g.
 - **Intervallo.** È l'insieme dei τ la cui ΔSSE/SSE profilata dal minimo resta sotto la soglia calibrata al 95%.
   Le repliche simulate rieseguono l'intera procedura.
-- **Identificazione.** τ è **identificato** se l'intervallo è chiuso da entrambi i lati dentro (0, 1200) giorni.
+- **Identificazione.** τ è **identificato** se l'intervallo è chiuso da entrambi i lati dentro (0, 3000) giorni.
   - Se a non è distinguibile da zero, l'intervallo resta aperto in alto e si riporta come tale.
   - Se l'intervallo contiene 0, il termine dinamico non è richiesto.
 - **Sensitività alla finestra** (nota § 9, punto 7). Si ripete il profilo con w = 3, 5, 11, 15. La finestra non è
@@ -203,6 +219,24 @@ Note ai modelli:
 - **Adeguatezza, verificata dopo il fit.** Se la deviazione standard dei residui per cella o la loro AR(1)
   fra CR cadono fuori dall'intervallo dei generatori, l'esito si marca come **non calibrato**.
 - **Modello misto.** Il modello con effetto casuale di cella è una sensitività di R1.
+
+### Confronti fedeli alla nota (rev. 3, secondari)
+
+- **Test 1 della nota (eq. 18–19).** Due modelli lineari annidati con la stessa composizione: eq. 18 = composizione + T_s +
+  T_s²; eq. 19 = eq. 18 + χ + χ² + T_s χ. T_s = s·(T − T_min,emisfero) e χ ∝ s·Ṫ, con s = +1 per le righe del ciclo 24 e
+  −1 per il ciclo 25 (ciclo di Hale della riga; T_min sul campione, solo predittori; la nota fissa il segno per
+  convenzione, eq. 15). τ moltiplica soltanto i coefficienti lineari, quindi si usano le colonne del tasso. Statistica:
+  guadagno fuori blocco di 19 su 18, minimo sulle omissioni di un blocco; soglia al 95% sotto le cinque verità nulle.
+- **Previsione 1 della nota** («ε_BL dipende più da χ che da T»). Modello Mχ = 1 + b Ṫ² (solo tasso) contro M1 = 1 + a T²
+  (solo ampiezza), stesso guadagno fuori blocco e stessa calibrazione. Esito «χ più di T» solo sopra soglia.
+- **Test 2 della nota (fasi), descrittivo.** Media pesata di e per quartile di |Ṫ| a parità di quartile di T, per
+  emisfero; si riporta se l'efficienza è minima dove |χ| è massima (eq. 20). Nessun verdetto.
+- **Test 4 della nota (asimmetria emisferica), descrittivo.** M1 e M2 adattati separatamente al Nord e al Sud; si riporta se
+  l'emisfero con tasso locale più alto ha efficienza più bassa. Nessun verdetto.
+- **Lisciatura (nota § 9, punto 5).** La nota chiede di lisciare T «lightly» prima di derivare; w = 7 CR resta il valore
+  primario (comparabilità con C1 e i controlli preliminari: nessuna finestra sotto la rotazione) e w = 3 e 5 sono le
+  sensibilità più leggere. Da confermare con l'utente prima della tappa A.
+- **Fuori da questo protocollo:** test 5 della nota (resa del campo polare, eq. 23), da scrivere dopo.
 
 ### Test 3 (secondario)
 
@@ -361,7 +395,9 @@ Sud). La regola va fissata con l'inventario dei T_REC prima di usare T_sharp.
 
 ## Ordine
 
-1. Revisione dell'utente della rev. 2.
+1. Revisione dell'utente della rev. 2; rev. 3 del 14/12 (fedeltà alla nota). Runner aggiornato: scala `--scale sqrt|direct`,
+   test 1 della nota e previsione 1 nelle repliche (soglie calibrate sulle verità nulle), griglia di τ estesa; selftest
+   superato con entrambe le scale; prova breve R1/C2 completa; tempi 5,2 s (R1) e 2,4 s (C2) per replica.
 2. Controlli preliminari sui soli predittori: fatti il 13 dicembre, e semi registrati.
 3. Runner, con selftest sintetico che recupera τ e δ noti: scritto e superato il 13 dicembre, con prove brevi
    R1 e C2 da capo a fondo. Analisi per il fit osservativo ancora da scrivere prima della tappa B: test 3,
