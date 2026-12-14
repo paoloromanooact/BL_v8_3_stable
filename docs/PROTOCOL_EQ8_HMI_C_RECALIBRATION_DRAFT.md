@@ -62,6 +62,9 @@ fit osservato.
   - la serie (u_N(t), u_S(t)) si ricampiona a blocchi di 6 CR consecutive (N e S insieme);
   - ogni cella riceve il valore ricampionato della propria CR ed emisfero; le celle senza valore nella CR sorgente lo
     ricevono da quella successiva del blocco;
+  - la componente ricampionata si ricentra sulla media attesa del ricampionamento a blocchi, calcolata per emisfero
+    tenendo conto dei bordi e delle lacune (Codex, 14/12); nel selvaggio dipendente u_c resta senza centratura, perché
+    E[W] = 0 dà già media nulla a residui fissati;
   - εᵢ come sopra.
 - **Banda** L = 3 e L = 12 CR.
 - **Errore del proxy** (punto 3 di Codex): oltre alla risposta ricampionata, il predittore T_syn osservato riceve
@@ -78,11 +81,15 @@ fit osservato.
 | 10 | M4 di sola crescita, δ = 20% (specificità della forma (2)) | verifica 200 |
 | 11–30 | per ciascuna delle 4 varianti: M1 + M2 ai 4 margini | verifica 200 |
 
+I nulli sono i cinque della tappa A: il controllo dei falsi positivi vale per questi scenari simulati, e la conclusione
+si circoscrive a questi valori di ℓ e κ (Codex, 14/12).
+
 Soglie e decisioni come nel runner:
 - soglie al massimo dei quantili 95% dei cinque nulli; soglie dei margini sotto δ = m; soglia di τ dalle verità
   dinamiche;
 - margini dichiarabili con Wilson superiore ≤ 5% ed esclusione a δ = 0 ≥ 80%, al centro e in ogni variante;
-- forma (2) dichiarabile solo con specificità ≤ 10% sotto M4;
+- forma (2) dichiarabile solo se il limite superiore Wilson bilaterale al 95% della probabilità di dichiarare la forma (2)
+  sotto M4 di sola crescita è ≤ 10%, come nella tappa B;
 - τ identificabile con ≥ 80% in almeno uno scenario dinamico centrale.
 
 Ogni replica calcola R1 e C2 sulla stessa risposta: 7991 repliche in tutto, circa 7,6 s ciascuna. Con 12 processi
@@ -99,7 +106,10 @@ al congelamento:
 
 - **Riproduzione del rumore.** Nelle repliche di verifica centrali della nulla M1, la deviazione standard e l'AR(1) dei
   residui medi di cella (M1 e M2, R1 e C2) devono contenere i valori osservati fra il 2,5° e il 97,5° percentile.
-  Altrimenti il protocollo C è a sua volta «non calibrato» a quel livello e non emette verdetti.
+  Il 2,5–97,5% è un intervallo diagnostico marginale per ciascuna statistica. Se almeno un controllo fallisce, il
+  protocollo C è a sua volta «non calibrato» a quel livello e non emette verdetti. Quantili su 200 repliche con
+  `numpy.quantile(method="lower")` per il 2,5° e `method="higher"` per il 97,5° (l'intervallo più largo fra quelli
+  ammessi dalle repliche).
 - **Adeguatezza del fit osservato.** Si usa la stessa regola della tappa B, con l'intervallo minimo–massimo delle
   repliche di verifica centrali del generatore empirico.
 - **Riepiloghi.** Semi esatti, nessun duplicato, impronte di codice e protocollo nei META, come nella tappa A.
