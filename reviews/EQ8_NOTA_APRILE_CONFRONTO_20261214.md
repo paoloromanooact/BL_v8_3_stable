@@ -1,8 +1,7 @@
 # Nota di aprile 2026 (5 pagine) contro la bozza R1/C2 rev. 2 (Claude, 14 dicembre 2026)
 
 Lettura integrale di `docs/sharp_bl_diagnostics.pdf` (pagine viste come immagini) e confronto con
-`docs/PROTOCOL_EQ8_HMI_R1_C2_DRAFT.md`. Nessuna risposta (tilt, Hale, efficienza) letta; il controllo del §1 usa solo i
-predittori (attività HMI per CR e SILSO emisferico).
+`docs/PROTOCOL_EQ8_HMI_R1_C2_DRAFT.md`. Nessuna risposta (tilt, Hale, efficienza) letta. SSN non è usato (decisione dell'utente).
 
 ## 1. Punto sostanziale: la scala di T
 
@@ -10,11 +9,11 @@ predittori (attività HMI per CR e SILSO emisferico).
   (1) e (2) sono 1 + B_φ² e 1 + B_φ² + τ²(∂_t B_φ)².
 - La bozza usa **T_syn** (|Br| medio ≥ 50 G nella fascia 0–40°, per emisfero) **direttamente** al posto di B_φ:
   M1 = 1 + a T², M2 = 1 + a (T² + τ² Ṫ²).
-- Controllo di oggi sui soli predittori (`results/EQ8_HMI/HMI_MAGNETIC_ACTIVITY_BY_CR.csv` contro
-  `ancillary/SILSO_HEMI/SN_m_hem_V2.0.csv`, interpolato alle CR): pendenza di log T_syn contro log SSN_emisferico
-  **0,96 (Nord, 184 CR)** e **0,86 (Sud, 178 CR)**; r(T_syn, SSN) = 0,92/0,95 contro r(T_syn, √SSN) = 0,92/0,92.
-  **T_syn cresce come SSN, non come √SSN**: T_syn ∝ B_φ² circa, cioè T_syn ≈ T_nota².
-- Conseguenza: con T_syn al posto di B_φ, M1 diventa di fatto 1 + a B_φ⁴ e M2 non è la forma (2) della nota. Con la scala
+- **Argomento solo HMI (nessun uso di SSN, decisione dell'utente del 13–14/12):** nella nota T² = SSN è una misura della
+  quantità di flusso che emerge, cioè ∝ B_φ². Il corrispondente HMI di quella misura è proprio T_syn, flusso non segnato
+  per unità di area nella fascia attiva. Quindi l'analogo HMI di T = √SSN è **√T_syn**, non T_syn. (Un controllo rapido
+  contro SSN fatto il 14/12 è stato ritirato su richiesta dell'utente: SSN non si usa nemmeno come verifica.)
+- Conseguenza: se T_syn ∝ B_φ², con T_syn al posto di B_φ M1 diventa di fatto 1 + a B_φ⁴ e M2 non è la forma (2) della nota. Con la scala
   della nota, B_φ ∝ √T_syn, quindi B_φ² ∝ T_syn e (∂_t B_φ)² ∝ Ṫ_syn² / (4 T_syn): la forma (2) diventa
   1 + k (T_syn + τ² Ṫ_syn² / (4 T_syn)). Cambiano le forme confrontate e il significato di τ.
 - Proposta prima della tappa A: definire **T_eq8 = √(T_syn)** (con la stessa regola per il pavimento; sensibilità con
