@@ -24,9 +24,14 @@ Codex. Codice: `scripts/eq8_hmi_r1_observed.py`, modulo separato che importa il 
   centrale: verità nulle M0, M1, M3, M5 e dinamiche M2 a tutti i margini.
   - Se il generatore non ha una statistica finita, il controllo fallisce.
   - Se manca la statistica osservata, il controllo fallisce.
+  - Il testo B compilato riporta, per livello, modello e statistica, gli estremi e il numero di repliche con valore finito
+    (Codex, secondo giro).
 - **τ.** Si chiama «identificato» solo se lo studio di potenza lo identifica in almeno l'80% delle repliche in almeno uno
   scenario dinamico centrale (protocollo, «Uso»). Altrimenti il fit riporta solo i limiti, cioè i tratti della griglia
-  sotto soglia, e la forma (2) non si dichiara.
+  sotto soglia, e la forma (2) non si dichiara. In quel caso il fit primario non pubblica una stima puntuale di τ: τ e
+  `tau_defined` valgono null e si riportano il profilo e i tratti sotto soglia.
+- **R1 contro C2.** Il JSON confronta stato, lettura e margini dei due livelli. Se differiscono riporta «non robusto al
+  livello di aggregazione», altrimenti «concordi».
 
 ## 2. Test 3 della nota: descrittivo
 
@@ -46,6 +51,7 @@ Procedura:
   - Si riportano gli SSE fuori blocco e i guadagni di χ_s e di T + χ_s su T.
   - Il calcolo si fa su tutte le righe e nelle fasi di salita (Ṫ > 0) e declino (Ṫ < 0). Nelle fasi, stima e valutazione
     usano le righe della fase; la legge di Joy usa tutte le righe di addestramento.
+  - Se l'SSE di riferimento (composizione + T) è nullo, il guadagno si riporta mancante, con il numero di righe valutate.
 
 ## 3. T_sharp (sensibilità descrittiva)
 
@@ -67,10 +73,18 @@ Procedura:
     di R1.
 - **Righe.** Si escludono le righe senza predittori T_sharp completi e se ne riporta il numero.
 
-## 4. Altre finestre (descrittive)
+## 4. Altre sensibilità prespecificate (descrittive)
 
-Il livello resta SG 7. Con w = 3, 5, 11 e 15 cambiano la colonna del tasso, la guardia max(3, (w − 1)/2) e i riferimenti di
-δ, ricalcolati con i quartili di |Ṫ| della finestra. Si fa per R1 e C2.
+- **Finestre.** Il livello resta SG 7. Con w = 3, 5, 11 e 15 cambiano la colonna del tasso, la guardia max(3, (w − 1)/2) e
+  i riferimenti di δ, ricalcolati con i quartili di |Ṫ| della finestra. Si fa per R1 e C2. Nella variante A le statistiche
+  dei margini si confrontano con le soglie di w = 7, come riscontro descrittivo (protocollo, «Esclusione su tutte le
+  finestre»).
+- **Proxy integrale, T − T_min.** Per emisfero si sottrae il minimo della serie per CR trasformata (√T_syn integrale),
+  prima della lisciatura. Riferimenti di δ ricalcolati, scale invariate.
+- **Profili di ℓ e κ.** Per M3 e M5 si riporta la ΔSSE/SSE relativa al minimo per ogni ritardo ℓ e ogni scala di
+  memoria κ.
+- **Test 4.** Le concordanze contano le due disuguaglianze strette (|Ṫ| maggiore ed efficienza minore, o viceversa). Le
+  discordanze si contano allo stesso modo, i pareggi a parte.
 
 ## 5. Uscite obbligatorie
 
@@ -94,22 +108,40 @@ Uscite specifiche:
   (condizionato ai denominatori del fit a effetti fissi); il test 3 descrittivo.
 - **C2:** i riscontri (11)/(14) e (12)/(14), con pesi d'area per regione dentro la cella.
 
-**Per il riconteggio indipendente di Codex** si scrivono `ROWS_R1_A.csv` e `ROWS_C2_A.csv`. Contengono:
-- chiavi di regione (HARPNUM, T_REC, family_id) o di cella (CR, emisfero, numero di HARP, flusso);
-- composizione, peso, blocco e risposta;
-- T0 e i tassi a 3, 5, 7, 11 e 15 CR.
+**Per il riconteggio indipendente di Codex** si scrivono tre file:
+- `ROWS_R1_sqrt_masked.csv`, una riga per regione:
+  - chiavi (HARPNUM, T_REC, family_id) e posizione x;
+  - gli ingredienti di eᵢ (Φ, d, λ, tilt, H), area, α di Joy, sin|λ| ed età;
+  - la cella C2 di appartenenza (−1 se assente) e la risposta eᵢ;
+  - composizione, peso, blocco e tutti i predittori del runner (T0–T6, tassi a 3, 5, 7, 11 e 15 CR, memorie M1–M8).
+- `ROWS_C2_sqrt_masked.csv`, solo chiavi di cella (CR, emisfero) e predittori. Il verificatore ricostruisce risposta e
+  composizione dalle regioni.
+- `CELLS_DETAIL_C2_sqrt_masked.csv`, con numero di HARP, flusso, ingredienti della composizione e la (13).
+
+Il verificatore è `scripts/eq8_hmi_r1_recount_codex.py`, scritto da Codex e copiato senza modifiche. È nella ricevuta B e
+controlla la propria impronta prima di leggere le esportazioni. Nel selftest sintetico ricalcola dalle esportazioni gli
+SSE e τ del modulo.
 
 ## 6. Gate prima della lettura delle risposte
 
 Il fit legge le risposte solo dopo questi controlli:
 - le impronte della ricevuta A sono invariate;
-- la ricevuta B esiste, porta un'approvazione e l'impronta della ricevuta A;
+- la ricevuta B esiste, porta un'approvazione scritta (stringa non vuota) e l'impronta della ricevuta A;
 - la ricevuta B elenca e verifica:
   - il testo della tappa B (`docs/EQ8_R1_C2_STAGE_B.md`);
   - questo emendamento;
-  - il modulo;
-  - i 197 file dell'inventario SHARP;
+  - il modulo e il verificatore indipendente di Codex;
+  - i 197 file dell'inventario SHARP, che devono essere tutti e soli quelli presenti;
   - riepiloghi, repliche e META di potenza per R1 e C2 in entrambe le scale;
-- ogni META è legato alla ricevuta A e alla scala;
+- ogni META coincide con quello atteso: impronte del runner, del protocollo e della ricevuta A, e scala;
 - l'insieme dei semi delle repliche coincide esattamente con quello atteso, senza duplicati;
-- ogni riepilogo è calcolato su tutte le repliche.
+- ogni riepilogo coincide con quello ricalcolato dalle repliche con il runner congelato;
+- il testo B cita lo SHA-256 di ciascuno dei quattro riepiloghi.
+
+Ordine del congelamento:
+1. i quattro riepiloghi completi;
+2. il testo B compilato;
+3. la revisione reciproca;
+4. il via di Gianluca;
+5. la ricevuta B;
+6. solo dopo, la lettura delle risposte.

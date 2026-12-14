@@ -8,6 +8,15 @@ l'impronta insieme a quelle dell'[emendamento B](PROTOCOL_EQ8_HMI_R1_C2_AMENDMEN
 dei META di potenza delle due scale, di `scripts/eq8_hmi_r1_observed.py` e dell'inventario SHARP. Senza di essa il fit
 osservato non parte (gate: emendamento § 6).
 
+## 0. Riepiloghi di potenza (impronte, richieste dal gate)
+
+| File | SHA-256 |
+|---|---|
+| `results/EQ8_HMI/R1/POWER/POWER_R1_sqrt.json` | |
+| `results/EQ8_HMI/R1/POWER/POWER_C2_sqrt.json` | |
+| `results/EQ8_HMI/R1/POWER/POWER_R1_direct.json` | |
+| `results/EQ8_HMI/R1/POWER/POWER_C2_direct.json` | |
+
 ## 1. Variante A (T = √T_syn, primaria) — R1 e C2
 
 | Voce | R1 | C2 |
@@ -18,7 +27,7 @@ osservato non parte (gate: emendamento § 6).
 | Frequenza di τ identificato e copertura, per scenario | | |
 | Margini dichiarabili (centrale e ogni variante: Wilson ≤ 5% e esclusione a δ = 0 ≥ 80%) | | |
 | Specificità della forma (2) contro M4 di sola crescita (Wilson ≤ 10%) | | |
-| Intervallo dei generatori per l'adeguatezza (deviazione standard e AR(1) dei residui di cella, M1 e M2; emendamento § 1) | | |
+| Intervallo dei generatori per l'adeguatezza (deviazione standard e AR(1) dei residui di cella, M1 e M2; estremi e numero di repliche finite; emendamento § 1) | | |
 | τ identificabile (≥ 80% in almeno uno scenario dinamico centrale) o solo limiti | | |
 
 ## 2. Variante B (T_syn diretto, descrittiva)

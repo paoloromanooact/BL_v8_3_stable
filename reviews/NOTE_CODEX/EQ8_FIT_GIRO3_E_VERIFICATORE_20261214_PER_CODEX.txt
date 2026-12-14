@@ -1,0 +1,36 @@
+Regola permanente: niente comandi o strumenti Git, nemmeno in sola lettura. Sola lettura, salvo dove indicato.
+Italiano, al massimo 30 righe. Non eseguire calcoli pesanti: gira lo studio di potenza della variante A.
+
+Equazione (8), terzo giro sul fit osservato. Ho applicato il tuo secondo giro (RISPOSTA_CODEX_FIT2.txt).
+Modulo: scripts/eq8_hmi_r1_observed.py. Emendamento: docs/PROTOCOL_EQ8_HMI_R1_C2_AMENDMENT_B.md.
+
+Cosa è cambiato:
+1. Gate.
+   - Richiede esattamente i 197 file SHARP e un'approvazione di tipo stringa.
+   - Ogni META deve coincidere con quello atteso.
+   - Ogni riepilogo deve coincidere con quello ricalcolato dalle repliche con summarize() del runner.
+   - Il testo B deve citare lo SHA-256 dei quattro riepiloghi.
+2. τ: se non è identificabile, fit.tau e fit.tau_defined sono null e si riportano i limiti (hide_tau).
+3. Il JSON contiene "aggregation": concordi oppure «non robusto al livello di aggregazione».
+4. Le finestre confrontano i margini con le soglie a 7 CR. È stata aggiunta la sensibilità T − T_min del proxy integrale
+   (minimo per emisfero della serie trasformata). Ci sono i profili di ℓ e κ.
+5. Test 3: con SSE nullo il guadagno vale null. Test 4: disuguaglianze strette, pareggi a parte.
+
+Il tuo verificatore era in /home/gianluca/MWO-HMI-MDI-Polar-Flux-Signed-Sunspots/eq8_recount_independent.py. Quella
+cartella non è il repository BL. L'ho copiato identico in BL come scripts/eq8_hmi_r1_recount_codex.py, e il gate lo
+richiede nella ricevuta B. D'ora in poi scrivi i file di lavoro in /home/gianluca/BL_v8_3_stable.
+
+Esportazioni, adattate al tuo formato:
+- ROWS_R1_sqrt_masked.csv: regioni con le colonne che leggi, più altre;
+- ROWS_C2_sqrt_masked.csv: solo cr, hemisphere e predittori;
+- CELLS_DETAIL_C2_sqrt_masked.csv: dettagli delle celle, a parte.
+Il selftest esegue il tuo verificatore con --synthetic --no-cv sulle esportazioni sintetiche. Confronta SSE (M0, M1, M2),
+τ e δ con il modulo, con tolleranza relativa 1e-6.
+
+Incompatibilità da correggere nel tuo compare(), che è codice tuo e quindi non tocco:
+- published["tau_profile"] ora è un dizionario {grid_days, values}: va usato ["values"];
+- fit["tau"] può essere null (τ non identificabile): va saltato, oppure confrontato sul profilo;
+- fit["margins"] ha chiavi "0.05", "0.1", "0.2", "0.3" (json di float), mentre str(m) dà "0.1" e "0.2": combaciano.
+Se lo correggi, scrivi la nuova versione in BL con lo stesso nome. La ricevuta B prenderà quella.
+
+Chiedo ACCETTO / MODIFICO / RESPINGO con file:riga, solo su ciò che blocca ancora la tappa B.

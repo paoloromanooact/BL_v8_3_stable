@@ -36,6 +36,7 @@ import eq8_hmi_r1 as E  # noqa: E402  (frozen runner, stage A)
 STAGE_B = E.OUT / "FREEZE_STAGE_B.json"
 STAGE_B_TEXT = "docs/EQ8_R1_C2_STAGE_B.md"
 AMENDMENT = "docs/PROTOCOL_EQ8_HMI_R1_C2_AMENDMENT_B.md"
+RECOUNT = "scripts/eq8_hmi_r1_recount_codex.py"  # Codex's independent verifier (verbatim copy), fingerprinted in stage B
 POWER = E.OUT / "POWER"
 META = "/storage/shared/gianluca/SHARP_BL/metadata/sharp_meta_*.csv"
 CYCLE_MIN_CR, MIN_GUARD = 2223, 6
@@ -45,17 +46,33 @@ SHARP_UNIT = 1e21     # Mx: T_sharp in 1e21 Mx before the square root (amendment
 SHARP_MIN_DAYS = 20   # valid days per CR for a T_sharp value (as pilot P0)
 SHARP_HOURS = 6       # instant nearest 12:00 TAI within +-6 h
 JOY_MIN = 10          # training regions for a Joy slope (as eq8_hmi_sources.joy_residuals)
+SHARP_FILES = 197     # monthly SHARP metadata files of the inventory (2010-05 ... 2026-11)
 
 
 # ----------------------------------------------------------------------------- gate
 
 def required_files():
-    files = [STAGE_B_TEXT, AMENDMENT, os.path.relpath(__file__)] + sorted(glob.glob(META))
+    files = [STAGE_B_TEXT, AMENDMENT, RECOUNT, os.path.relpath(__file__)] + sorted(glob.glob(META))
     for scale in ("sqrt", "direct"):
         for level in ("R1", "C2"):
             files += [str(POWER / f"{k}_{level}_{scale}.{x}") for k, x in (("POWER", "json"), ("REPLICATES", "jsonl"),
                                                                             ("META", "json"))]
     return files
+
+
+def recompute_summary(level, scale):
+    """The frozen runner's summary recomputed from the stored replicates (in a temporary directory)."""
+    import shutil
+    import tempfile
+    old = E.SCALE
+    with tempfile.TemporaryDirectory() as d:
+        shutil.copy(POWER / f"REPLICATES_{level}_{scale}.jsonl", d)
+        try:
+            E.set_scale(scale)
+            s = E.summarize(level, Path(d), allow_incomplete=True)  # seed set already checked exactly by gate()
+        finally:
+            E.set_scale(old)
+    return json.loads(json.dumps(s, default=float))
 
 
 def gate():
@@ -67,23 +84,36 @@ def gate():
     if not STAGE_B.is_file():
         raise SystemExit("observed fit refused: no stage-B freeze receipt")
     rec = json.loads(STAGE_B.read_text())
-    missing = [f for f in required_files() if f not in rec.get("sha256", {})]
-    bad = [f for f, h in rec.get("sha256", {}).items() if not os.path.isfile(f) or E.sha(f) != h]
-    if missing or bad or rec.get("stage_a_sha256") != E.sha(E.STAGE_A) or not str(rec.get("approval", "")).strip():
-        raise SystemExit(f"observed fit refused: stage-B receipt incomplete {missing[:5]} or changed {bad[:5]}")
+    inv = sorted(glob.glob(META))
+    if len(inv) != SHARP_FILES:
+        raise SystemExit(f"observed fit refused: SHARP inventory has {len(inv)} files, {SHARP_FILES} expected")
+    approval = rec.get("approval")
+    if not (isinstance(approval, str) and approval.strip()):
+        raise SystemExit("observed fit refused: stage-B receipt without a written approval")
+    listed = rec.get("sha256", {})
+    missing = [f for f in required_files() if f not in listed]
+    bad = [f for f, h in listed.items() if not os.path.isfile(f) or E.sha(f) != h]
+    extra_sharp = [f for f in listed if f.startswith(os.path.dirname(META)) and f not in inv]
+    if missing or bad or extra_sharp or rec.get("stage_a_sha256") != E.sha(E.STAGE_A):
+        raise SystemExit(f"observed fit refused: stage-B receipt incomplete {missing[:5]} or changed {bad[:5]} {extra_sharp[:5]}")
+    text_b = Path(STAGE_B_TEXT).read_text()
     for scale in ("sqrt", "direct"):
+        expected_meta = dict(scale=scale, runner_sha256=E.sha(E.__file__), protocol_sha256=E.sha(E.PROTOCOL),
+                             stage_a_sha256=E.sha(E.STAGE_A))
         for level in ("R1", "C2"):
-            meta = json.loads((POWER / f"META_{level}_{scale}.json").read_text())
-            if meta.get("stage_a_sha256") != E.sha(E.STAGE_A) or meta.get("scale") != scale:
-                raise SystemExit(f"observed fit refused: power output {level}/{scale} not tied to stage A")
+            if json.loads((POWER / f"META_{level}_{scale}.json").read_text()) != expected_meta:
+                raise SystemExit(f"observed fit refused: META {level}/{scale} not tied to the frozen runner, protocol, "
+                                 "stage-A receipt and scale")
             rows = [json.loads(l) for l in (POWER / f"REPLICATES_{level}_{scale}.jsonl").read_text().splitlines()]
             got = [(r["slot"], r["phase"], r["seed"]) for r in rows]
             exp = {(t["slot"], t["phase"], t["seed"]) for t in E.tasks(level)}
             if set(got) != exp or len(got) != len(set(got)):
                 raise SystemExit(f"observed fit refused: power replicates {level}/{scale} incomplete or duplicated")
-            summ = json.loads((POWER / f"POWER_{level}_{scale}.json").read_text())
-            if summ.get("n_replicates") != len(rows):
-                raise SystemExit(f"observed fit refused: summary {level}/{scale} not from the complete replicates")
+            path = POWER / f"POWER_{level}_{scale}.json"
+            if json.loads(path.read_text()) != recompute_summary(level, scale):
+                raise SystemExit(f"observed fit refused: summary {level}/{scale} differs from its replicates")
+            if E.sha(path) not in text_b:
+                raise SystemExit(f"observed fit refused: the stage-B text does not cite the SHA-256 of {path}")
     return rec
 
 
@@ -101,7 +131,7 @@ def read_response(regions):
     if not (np.isfinite(e).all() and np.isfinite(m.area_cm2).all() and np.isfinite(m.alpha_joy_deg).all()):
         raise SystemExit("observed fit stopped: non-finite response, area or Joy input")
     return dict(e=e, e_shape=shape, area=m.area_cm2.to_numpy(), alpha=m.alpha_joy_deg.to_numpy(),
-                xjoy=m.latitude_joy.to_numpy(), hale=m.hale_sign.to_numpy())
+                xjoy=m.latitude_joy.to_numpy(), hale=m.hale_sign.to_numpy(), tilt=m.tilt_deg.to_numpy())
 
 
 # ----------------------------------------------------------------------------- helpers
@@ -285,14 +315,17 @@ def note_test4(y, lv, P, ref):
     df = pd.DataFrame(dict(yw=y * lv.w, w=lv.w, r=rate, h=lv.hemisphere, cr=lv.cr))
     g = df.groupby(["cr", "h"]).agg(yw=("yw", "sum"), w=("w", "sum"), r=("r", "mean"))
     cell = pd.DataFrame({"e": g.yw / g.w, "r": g.r}).unstack("h").dropna()
-    conc = int(((cell[("r", "N")] > cell[("r", "S")]) == (cell[("e", "N")] < cell[("e", "S")])).sum())
+    rN, rS, eN, eS = cell[("r", "N")], cell[("r", "S")], cell[("e", "N")], cell[("e", "S")]
+    conc = int((((rN > rS) & (eN < eS)) | ((rN < rS) & (eN > eS))).sum())
+    disc = int((((rN > rS) & (eN > eS)) | ((rN < rS) & (eN < eS))).sum())
     per_h = {}
     for h in ("N", "S"):
         m = lv.hemisphere == h
         r = E.procedure(y[m], subset(lv, m), P[m].reset_index(drop=True), ref, with_cv=False)
         per_h[h] = dict(n=int(m.sum()), sse_M1=r["sse"]["M1"], sse_M2=r["sse"]["M2"], a=r["a"], tau=r["tau"],
                         delta=r["delta"], s0=r["s0"])
-    return dict(pairs=int(len(cell)), concordant=conc, per_hemisphere=per_h)
+    return dict(pairs=int(len(cell)), concordant=conc, discordant=disc, ties=int(len(cell)) - conc - disc,
+                per_hemisphere=per_h)
 
 
 def note_test3(resp, lv, P, regions):
@@ -335,8 +368,9 @@ def note_test3(resp, lv, P, regions):
             for k, X in designs.items():
                 beta = E.sse_for(np.ones(len(res)), np.nan_to_num(res), lv, fit, X)[1]
                 sse[k] += float(np.sum(lv.w[ev] * (res[ev] - X[ev] @ beta) ** 2))
-        return dict(n_scored=n_test, sse=sse, gain_chi_over_T=1 - sse["chi"] / sse["T"],
-                    gain_Tchi_over_T=1 - sse["T_chi"] / sse["T"])
+        ok = sse["T"] > 0
+        return dict(n_scored=n_test, sse=sse, gain_chi_over_T=(1 - sse["chi"] / sse["T"]) if ok else None,
+                    gain_Tchi_over_T=(1 - sse["T_chi"] / sse["T"]) if ok else None)
 
     ones = np.ones(len(lv.cr), bool)
     return dict(status="descrittivo (emendamento B)", all=run(ones), rise=run(rate > 0), decline=run(rate < 0))
@@ -438,9 +472,10 @@ def tsharp_variant(S, resp):
 
 # ----------------------------------------------------------------------------- full analysis of one response
 
-def windows(y, lv, S):
+def windows(y, lv, S, thr=None):
     """Other rate windows (descriptive): level kept at SG 7 (predictors built at w = 7), rate column, guard and delta
-    reference quartiles of window w; thresholds are calibrated only for w = 7."""
+    reference quartiles of window w; thresholds are calibrated only for w = 7. With the variant-A summary, the margin
+    statistics are compared with the w = 7 thresholds as a descriptive check (protocol, "Esclusione su tutte le finestre")."""
     P = lv.predictors(S["raw"])
     PR = S["lv"]["R1"].predictors(S["raw"])
     out = {}
@@ -451,6 +486,11 @@ def windows(y, lv, S):
             ref_w = E.reference(S["lv"]["R1"], PR)
             r = E.procedure(y, lv, P, ref_w, with_cv=True)
             out[str(w)] = dict(ref=ref_w, fit=r)
+            if thr is not None:
+                out[str(w)]["margins_vs_w7_thresholds"] = {
+                    str(m): dict(statistic=r["margins"][m], threshold_w7=thr["margin"][str(m)], delta=r["delta"],
+                                 same_direction_as_exclusion=bool(r["margins"][m] > thr["margin"][str(m)] and r["delta"] < m))
+                    for m in E.MARGINS}
     finally:
         E.W = w7
     return out
@@ -468,15 +508,45 @@ def responses_for(level, lv, resp):
     return "eps_13", out
 
 
+def grid_profiles(y, lv, P):
+    """Profiles of the M3 lag and of the M5 memory scale kappa (protocol: kappa reported with its profile)."""
+    mask = np.ones(len(y), bool)
+    lag = {l: E.fit_denominator(((P[f"T{l}"].to_numpy() / E.T_SCALE) ** 2)[:, None], y, lv, mask)[0] for l in E.LAGS}
+    kap = {k: E.fit_denominator(((P[f"M{k}"].to_numpy() / E.T_SCALE) ** 2)[:, None], y, lv, mask)[0] for k in E.KAPPAS}
+    rel = lambda d: {str(k): (v - min(d.values())) / min(d.values()) for k, v in d.items()}  # noqa: E731
+    return dict(lag_sse=rel(lag), kappa_sse=rel(kap))
+
+
+def shifted_raw(raw):
+    """Integral-proxy sensitivity T - T_min: per hemisphere, the minimum of the transformed CR series is subtracted
+    before smoothing (amendment B); returned on the physical scale so that the runner's transform gives T - T_min."""
+    out = {}
+    for h, s in raw.items():
+        t = E.transform(s)
+        t = t - t.min()
+        out[h] = t ** 2 if E.SCALE == "sqrt" else t
+    return out
+
+
+def hide_tau(fit, r, summ):
+    """If the power study finds tau unidentifiable, no point estimate is published: only the limits (Codex, round 2)."""
+    if not tau_identifiable(summ):
+        fit.update(tau=None, tau_defined=None, tau_note="τ non identificabile nello studio di potenza: solo limiti",
+                   tau_limits_days=[[E.TAU_GRID[i], E.TAU_GRID[j]]
+                                    for i, j in tau_segments(r["tau_profile"], summ["thresholds"]["tau"])])
+    return fit
+
+
 def analyse_level(level, ys, main, lv, P, S, summ, reps, verdict, resp):
     y, ref = ys[main], S["ref"]
     r = E.procedure(y, lv, P, ref, with_cv=True)
     out = dict(response=main, n=int(len(y)), fit={k: v for k, v in r.items() if k != "tau_profile"},
                tau_profile=dict(grid_days=list(E.TAU_GRID), values=r["tau_profile"]),
-               blocks=block_table(y, lv, P), bic=bic_table(y, lv, P))
+               profiles=grid_profiles(y, lv, P), blocks=block_table(y, lv, P), bic=bic_table(y, lv, P))
     if verdict:
         out["adequacy"] = adequacy_check(r, reps)
         out["verdicts"] = verdicts(r, summ, out["adequacy"])
+        hide_tau(out["fit"], r, summ)
     out["checks"] = {k: E.procedure(v, lv, P, ref, with_cv=False) for k, v in ys.items() if k != main}
     out["hac_contrast"] = hac_contrast(y, lv, P, max(12, E.W - 1))
     out["note_test2"] = note_test2(y, lv, P)
@@ -490,7 +560,7 @@ def analyse_level(level, ys, main, lv, P, S, summ, reps, verdict, resp):
         out["total_effect"] = E.procedure(y, lv, P, ref, with_cv=False)
     finally:
         lv.C = C0
-    out["windows"] = windows(y, lv, S)
+    out["windows"] = windows(y, lv, S, summ["thresholds"] if verdict else None)
     if level == "R1":
         out["mixed_model"] = mixed_model(y, lv, P)
         out["note_test3"] = note_test3(resp, lv, P, S["regions"])
@@ -501,14 +571,26 @@ def analyse_level(level, ys, main, lv, P, S, summ, reps, verdict, resp):
                 out[f"weights_{lab}"] = E.procedure(y, lv, P, ref, with_cv=False)
         finally:
             lv.w, lv.sw = w0, sw0
+    if S["proxy"] == "integral":
+        raw0 = shifted_raw(S["raw"])
+        ref0 = E.reference(S["lv"]["R1"], S["lv"]["R1"].predictors(raw0))
+        out["T_minus_Tmin"] = dict(ref=ref0, fit=E.procedure(y, lv, lv.predictors(raw0), ref0, with_cv=True))
     return out
+
+
+def aggregation(R, C):
+    """R1 (primary) against C2 (non-blind replica): any disagreement is "non robusto al livello di aggregazione"."""
+    vr, vc = R.get("verdicts", {}), C.get("verdicts", {})
+    keys = ("status", "reading", "margins")
+    diff = [k for k in keys if vr.get(k) != vc.get(k)]
+    return dict(differences=diff, reading="concordi" if not diff else "non robusto al livello di aggregazione")
 
 
 def run_variant(scale, proxy, resp_reader, summ=None, reps=None):
     """Every analysis on one scale and proxy; verdicts only when a power summary is passed (variant A, masked)."""
     E.set_scale(scale)
     E.SETUP.clear()
-    S = dict(E.setup(proxy))
+    S = dict(E.setup(proxy), proxy=proxy)
     resp = resp_reader(S["regions"])
     out = dict(scale=scale, proxy=proxy, ref=S["ref"], verdicts_emitted=summ is not None)
     for level in ("R1", "C2"):
@@ -516,6 +598,8 @@ def run_variant(scale, proxy, resp_reader, summ=None, reps=None):
         main, ys = responses_for(level, lv, resp)
         out[level] = analyse_level(level, ys, main, lv, lv.predictors(S["raw"]), S, summ and summ[level],
                                    reps and reps[level], summ is not None, resp)
+    if summ is not None:
+        out["aggregation"] = aggregation(out["R1"], out["C2"])
     return out, S, resp
 
 
@@ -530,18 +614,38 @@ def load_power(scale):
 
 
 def write_recount_inputs(out_dir, S, resp):
-    """Row-level inputs for Codex's independent recount: keys, cell, response, weight, predictors, composition."""
-    for level in ("R1", "C2"):
-        lv = S["lv"][level]
+    """Inputs for Codex's independent recount (amendment B, section 5): every region with the ingredients of e_i, its C2
+    cell, composition, weight, block and all predictors (levels, lags, rates, memory); every C2 cell with keys,
+    composition, predictors and (13). Column names are those of the runner."""
+    lvR, lvC = S["lv"]["R1"], S["lv"]["C2"]
+    regs = S["regions"]
+    cell_of = np.full(len(regs), -1)
+    cell_of[lvC.reg_index] = lvC.member
+    for level, lv in (("R1", lvR), ("C2", lvC)):
         P = lv.predictors(S["raw"])
-        df = pd.DataFrame(lv.C, columns=[f"C{j}" for j in range(lv.C.shape[1])])
-        keys = (S["regions"][["HARPNUM", "T_REC", "family_id"]] if level == "R1" else lv.rows[["n", "phi"]])
-        df = pd.concat([keys.reset_index(drop=True), df], axis=1)
+        if level == "R1":
+            df = regs[["HARPNUM", "T_REC", "family_id", "x", "phi_mx", "d_cm", "lat_mean_deg", "age_days"]].copy()
+            for k, c in (("tilt", "tilt_deg"), ("hale", "hale_sign"), ("area", "area_cm2"), ("alpha", "alpha_joy_deg"),
+                         ("xjoy", "latitude_joy")):
+                df[c] = resp[k]
+            df["c2_cell"] = cell_of
+            df["response_e_mm"] = resp["e"]
+        else:
+            # Codex's verifier merges this file on (cr, hemisphere) and rebuilds response and composition from R1:
+            # keys and predictors only; the cell details go to a separate file
+            keys = pd.DataFrame({"cr": lv.cr, "hemisphere": lv.hemisphere})
+            pd.concat([keys, P.reset_index(drop=True)], axis=1).to_csv(
+                Path(out_dir) / f"ROWS_{level}_{E.SCALE}_{S['proxy']}.csv", index=False)
+            df = lv.rows[["n", "phi", "wl", "mphi", "age"]].copy()
+            df["c2_cell"] = np.arange(len(lv.rows))
+            df["response_eps13_mm"] = lv.aggregate(resp["e"])
         df["cr"], df["hemisphere"], df["cycle"], df["block"], df["weight"] = lv.cr, lv.hemisphere, lv.cycle, lv.block, lv.w
-        df["response"] = resp["e"] if level == "R1" else lv.aggregate(resp["e"])
-        for c in ["T0", "R3", "R5", "R7", "R11", "R15"]:
+        for j in range(lv.C.shape[1]):
+            df[f"C{j}"] = lv.C[:, j]
+        for c in P.columns:
             df[c] = P[c].to_numpy()
-        df.to_csv(Path(out_dir) / f"ROWS_{level}_A.csv", index=False)
+        name = "ROWS" if level == "R1" else "CELLS_DETAIL"
+        df.to_csv(Path(out_dir) / f"{name}_{level}_{E.SCALE}_{S['proxy']}.csv", index=False)
 
 
 def observed(out):
@@ -572,9 +676,13 @@ def selftest():
         e, _ = E.simulate(rng, regions, E.SETUP["raw"], E.SETUP["Pstar"], {"kind": "M2", "delta": 0.3}, {}, E.SETUP["ref"])
         n = len(e)
         lat = regions.lat_mean_deg.to_numpy()
-        return dict(e=e, e_shape=e / (regions.d_cm.to_numpy() / 1e8), area=10 ** rng.uniform(18, 19.5, n),
+        d = regions.d_cm.to_numpy() / 1e8
+        hale = np.where(rng.random(n) < 0.9, 1, -1)
+        # tilt consistent with e = d cos(lat) sign(lat) sin(tilt) H, so that exports can be recounted
+        tilt = np.degrees(np.arcsin(np.clip(e / (d * np.cos(np.radians(lat)) * np.sign(lat) * hale), -1, 1)))
+        return dict(e=e, e_shape=e / d, area=10 ** rng.uniform(18, 19.5, n),
                     alpha=30 * np.sin(np.radians(np.abs(lat))) + rng.standard_normal(n) * 20,
-                    xjoy=np.sin(np.radians(np.abs(lat))), hale=np.where(rng.random(n) < 0.9, 1, -1))
+                    xjoy=np.sin(np.radians(np.abs(lat))), hale=hale, tilt=tilt)
 
     global read_response
     real, read_response = read_response, trap
@@ -608,6 +716,39 @@ def selftest():
         fake2["scenarios"][0]["identified"] = [0.5, 0.4, 0.6]
         v2 = verdicts(r, fake2, dict(calibrated=True))
         assert v2["tau"]["identified"] is None and "limits_days" in v2["tau"] and v2["reading"] != "forma (2) sostenuta"
+        f2 = hide_tau({k: x for k, x in r.items() if k != "tau_profile"}, r, fake2)
+        assert f2["tau"] is None and f2["tau_defined"] is None and "tau_limits_days" in f2
+        assert hide_tau(dict(tau=400), r, fake)["tau"] == 400
+        assert res["aggregation"]["reading"] in ("concordi", "non robusto al livello di aggregazione")
+        assert set(R["profiles"]["kappa_sse"]) == {str(k) for k in E.KAPPAS} and min(R["profiles"]["lag_sse"].values()) == 0
+        assert "margins_vs_w7_thresholds" in R["windows"]["5"]
+        t4 = R["note_test4"]
+        assert t4["concordant"] + t4["discordant"] + t4["ties"] == t4["pairs"]
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            write_recount_inputs(d, S, resp)
+            rows = pd.read_csv(Path(d) / "ROWS_R1_sqrt_masked.csv")
+            cells = pd.read_csv(Path(d) / "CELLS_DETAIL_C2_sqrt_masked.csv")
+            keys = pd.read_csv(Path(d) / "ROWS_C2_sqrt_masked.csv")
+            assert list(keys.columns[:2]) == ["cr", "hemisphere"] and "weight" not in keys and len(keys) == len(cells)
+            assert {"T6", "M8", "R15", "tilt_deg", "c2_cell"} <= set(rows.columns) and len(cells) == len(S["lv"]["C2"].cr)
+            # (13) recomputed from the region file
+            g = rows[rows.c2_cell >= 0].assign(pe=lambda t: t.phi_mx * t.response_e_mm).groupby("c2_cell")
+            assert np.allclose((g.pe.sum() / g.phi_mx.sum()).to_numpy(), cells.response_eps13_mm.to_numpy())
+            # Codex's independent verifier on the synthetic exports (no receipt, no out-of-block part)
+            import subprocess
+            cp = subprocess.run([sys.executable, RECOUNT, str(Path(d) / "ROWS_R1_sqrt_masked.csv"),
+                                 str(Path(d) / "ROWS_C2_sqrt_masked.csv"), "--synthetic", "--no-cv"],
+                                capture_output=True, text=True, check=True)
+            rc = json.loads(cp.stdout)
+            for level, mine in (("R1", R["fit"]), ("C2", C["fit"])):
+                for k in ("M0", "M1", "M2", "E18", "E19"):
+                    if k in rc[level]["sse"] and k in mine["sse"]:
+                        assert abs(rc[level]["sse"][k] / mine["sse"][k] - 1) < 1e-6, (level, k, rc[level]["sse"][k], mine["sse"][k])
+                assert rc[level]["tau"] == mine["tau"] and abs(rc[level]["delta"] - mine["delta"]) < 1e-6, (level, rc[level], mine)
+        if (POWER / "REPLICATES_R1_sqrt.jsonl").is_file():
+            rs = recompute_summary("R1", "sqrt")
+            assert "thresholds" in rs and E.SCALE == "sqrt"
         bad_reps = [dict(adequacy={k: dict(sd_cell=1.0, ar1_cell=None) for k in ("M1", "M2")})]
         assert adequacy_check(r, bad_reps)["calibrated"] is False
         assert adequacy_check(dict(r, adequacy=None), reps_ok)["calibrated"] is False
@@ -620,6 +761,11 @@ def selftest():
         assert 5533 <= ts["days_valid"] <= 5649, ts["days_valid"]
         assert ts["R1"]["n"] > 0.8 * ts["R1"]["n_all"] and ts["C2"]["n"] > 0.8 * ts["C2"]["n_all"], ts
         assert E.T_SCALE == E.SCALES["sqrt"][0] and E.RATE_SCALE == E.SCALES["sqrt"][1]
+        # integral proxy: T - T_min sensitivity
+        resI = run_variant("sqrt", "integral", synthetic)[0]
+        assert "T_minus_Tmin" in resI["R1"] and "T_minus_Tmin" not in R
+        sh = shifted_raw(S["raw"])
+        assert all(abs(float(np.nanmin(E.transform(sh[h])))) < 1e-12 for h in sh)
         # variant B: descriptive, no verdicts
         resB = run_variant("direct", "masked", synthetic)[0]
         assert "verdicts" not in resB["R1"] and resB["verdicts_emitted"] is False
