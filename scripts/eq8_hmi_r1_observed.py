@@ -119,6 +119,29 @@ def gate():
     return rec
 
 
+def write_stage_b(approval, freeze_commit):
+    """Stage-B receipt, written after the freeze commit (stage-B text, amendment, module, verifier) with Gianluca's go.
+    The gate is run at once on the new receipt (no response is read); if it fails, the receipt is removed."""
+    if STAGE_B.is_file():
+        raise SystemExit("refused: stage-B receipt already exists")
+    if not (len(freeze_commit) == 40 and isinstance(approval, str) and approval.strip()):
+        raise SystemExit("refused: full freeze commit SHA and a written approval are required")
+    files = required_files()
+    absent = [f for f in files if not os.path.isfile(f)]
+    if absent:
+        raise SystemExit(f"refused: files missing {absent[:5]}")
+    rec = dict(stage="B", protocol=E.PROTOCOL, amendment=AMENDMENT, stage_b_text=STAGE_B_TEXT, power_scales=list(POWER_SCALES),
+               freeze_commit=freeze_commit, approval=approval, stage_a_sha256=E.sha(E.STAGE_A),
+               sha256={f: E.sha(f) for f in files})
+    STAGE_B.write_text(json.dumps(rec, indent=1, ensure_ascii=False) + "\n")
+    try:
+        gate()
+    except SystemExit:
+        STAGE_B.unlink()
+        raise
+    print("stage-B receipt written and verified:", STAGE_B)
+
+
 # ----------------------------------------------------------------------------- response (read only after the gate)
 
 def read_response(regions):
@@ -813,11 +836,15 @@ def selftest():
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("mode", choices=["selftest", "observed"])
+    p.add_argument("mode", choices=["selftest", "observed", "freeze-b"])
     p.add_argument("--out", default=str(E.OUT / "OBSERVED"))
+    p.add_argument("--approval", default="")
+    p.add_argument("--freeze-commit", default="")
     a = p.parse_args()
     if a.mode == "selftest":
         selftest()
+    elif a.mode == "freeze-b":
+        write_stage_b(a.approval, a.freeze_commit)
     else:
         observed(a.out)
 
