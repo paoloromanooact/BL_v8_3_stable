@@ -38,12 +38,13 @@ completi e senza duplicati (verifica del runner e conta indipendente di Codex pe
 ## 2. Che cosa può dichiarare il fit — C2 (replica non cieca)
 
 - **Falsi positivi** di «dinamica rilevata» nei cinque nulli: 2,5–5%.
-- **Potenza** nel generatore centrale: 5,5% a δ = 5%, 3,5% a 10%, 4,5% a 20%, 8,5% a 30%: indistinguibile dai falsi
-  positivi.
-- **τ:** identificato in al più il 5,5% delle repliche: non identificabile, solo limiti. Copertura 88,5–93%.
+- **Potenza** nel generatore centrale: 5,5% a δ = 5%, 3,5% a 10%, 4,5% a 20%, 8,5% a 30%: potenza bassa, con intervalli
+  Wilson sovrapposti a quelli dei falsi positivi dei cinque scenari nulli.
+- **τ:** identificato al massimo nel 5,5% delle repliche M2 centrali e nel 6,0% con `cell_phi = 0`, δ = 30%. La soglia
+  dell'80% resta lontana: il fit riporta solo limiti. Copertura 88,5–93%.
 - **Margini:** nessuno dichiarabile. A δ = 0 l'esclusione riesce nello 0,5% (5% e 10%), nel 7% (20%) e nell'11,5% (30%).
-- **Forma (2):** sostenuta in 0–1% delle repliche dinamiche centrali; specificità contro M4 di sola crescita 0,5%, Wilson
-  superiore 2,8% (≤ 10%).
+- **Forma (2):** sostenuta in 0–1% delle repliche dinamiche centrali. Sotto M4 di sola crescita la falsa attribuzione è
+  1/200 (Wilson superiore 2,8%): criterio di specificità superato. Il verdetto osservativo richiede anche τ identificato.
 - **Esiti possibili del fit C2:** gli stessi di R1. Un disaccordo con R1 si riporta come «non robusto al livello di
   aggregazione».
 - **Adeguatezza (1800 repliche, tutte finite):** M1 sd 15,25–21,98, AR(1) −0,239/+0,248; M2 sd 15,25–21,98, AR(1)
@@ -172,7 +173,7 @@ SHA-256 `results/EQ8_HMI/R1/POWER/POWER_R1_sqrt.json`: `77e75a8241f7e3296356d687
 | 20% | no | central: 2.5% [1.1; 5.7] / 10.0% [6.6; 14.9]; {"tails": "t4"}: 0.5% [0.1; 2.8] / 10.5% [7.0; 15.5]; {"cell_phi": 0.0}: 1.5% [0.5; 4.3] / 10.0% [6.6; 14.9]; {"cell_scale": 0.3}: 0.0% [0.0; 1.9] / 5.0% [2.7; 9.0]; {"joy": "sqrt"}: 1.0% [0.3; 3.6] / 3.0% [1.4; 6.4]; {"joy": "phase"}: 0.5% [0.1; 2.8] / 8.5% [5.4; 13.2]; {"antihale": "flux"}: 3.0% [1.4; 6.4] / 13.5% [9.4; 18.9]; {"eta": "high"}: 23.5% [18.2; 29.8] / 33.5% [27.3; 40.3] |
 | 30% | no | central: 2.5% [1.1; 5.7] / 21.0% [15.9; 27.2]; {"tails": "t4"}: 1.5% [0.5; 4.3] / 23.0% [17.7; 29.3]; {"cell_phi": 0.0}: 0.5% [0.1; 2.8] / 16.0% [11.6; 21.7]; {"cell_scale": 0.3}: 2.0% [0.8; 5.0] / 15.0% [10.7; 20.6]; {"joy": "sqrt"}: 1.0% [0.3; 3.6] / 12.5% [8.6; 17.8]; {"joy": "phase"}: 1.5% [0.5; 4.3] / 20.5% [15.5; 26.6]; {"antihale": "flux"}: 1.0% [0.3; 3.6] / 27.5% [21.8; 34.1]; {"eta": "high"}: 16.5% [12.0; 22.3] / 49.0% [42.2; 55.9] |
 
-Forma (2) sotto M4 di sola crescita (δ = 20%): 0.0% [0.0; 1.9]; dichiarabile: sì.
+Forma (2) sotto M4 di sola crescita (δ = 20%): 0.0% [0.0; 1.9]; criterio di specificità superato.
 
 τ identificabile (≥ 80% in almeno uno scenario dinamico centrale): no, solo limiti.
 
@@ -263,7 +264,7 @@ SHA-256 `results/EQ8_HMI/R1/POWER/POWER_C2_sqrt.json`: `b8d4d25461a163d0adecdf4d
 | 20% | no | central: 3.5% [1.7; 7.0] / 7.0% [4.2; 11.4]; {"tails": "t4"}: 1.0% [0.3; 3.6] / 11.0% [7.4; 16.1]; {"cell_phi": 0.0}: 1.0% [0.3; 3.6] / 7.5% [4.6; 12.0]; {"cell_scale": 0.3}: 1.0% [0.3; 3.6] / 5.5% [3.1; 9.6]; {"joy": "sqrt"}: 1.5% [0.5; 4.3] / 3.0% [1.4; 6.4]; {"joy": "phase"}: 1.0% [0.3; 3.6] / 10.0% [6.6; 14.9]; {"antihale": "flux"}: 1.0% [0.3; 3.6] / 6.5% [3.8; 10.8]; {"eta": "high"}: 22.5% [17.3; 28.8] / 35.5% [29.2; 42.3] |
 | 30% | no | central: 1.0% [0.3; 3.6] / 11.5% [7.8; 16.7]; {"tails": "t4"}: 0.0% [0.0; 1.9] / 18.5% [13.7; 24.5]; {"cell_phi": 0.0}: 2.5% [1.1; 5.7] / 12.0% [8.2; 17.2]; {"cell_scale": 0.3}: 1.5% [0.5; 4.3] / 16.5% [12.0; 22.3]; {"joy": "sqrt"}: 2.5% [1.1; 5.7] / 10.5% [7.0; 15.5]; {"joy": "phase"}: 2.5% [1.1; 5.7] / 20.0% [15.0; 26.1]; {"antihale": "flux"}: 0.5% [0.1; 2.8] / 13.5% [9.4; 18.9]; {"eta": "high"}: 22.5% [17.3; 28.8] / 47.0% [40.2; 53.9] |
 
-Forma (2) sotto M4 di sola crescita (δ = 20%): 0.5% [0.1; 2.8]; dichiarabile: sì.
+Forma (2) sotto M4 di sola crescita (δ = 20%): 0.5% [0.1; 2.8]; criterio di specificità superato.
 
 τ identificabile (≥ 80% in almeno uno scenario dinamico centrale): no, solo limiti.
 

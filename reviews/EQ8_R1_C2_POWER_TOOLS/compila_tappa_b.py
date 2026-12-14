@@ -58,7 +58,7 @@ for level in ("R1", "C2"):
         out.append(f"| {float(m):.0%} | {'sì' if d['declarable'] else 'no'} | {'; '.join(bad) if bad else '—'} |")
     f2 = s["form2_specificity"]
     out.append(f"\nForma (2) sotto M4 di sola crescita (δ = 20%): {pct(f2['form2_under_M4_rise'])}; "
-               f"dichiarabile: {'sì' if f2['form2_claimable'] else 'no'}.\n")
+               f"{'criterio di specificità superato' if f2['form2_claimable'] else 'criterio di specificità non superato'}.\n")
     ident = any(r["identified"][0] >= 0.80 for r in s["scenarios"] if r["truth"]["kind"] == "M2" and not r["variant"])
     out.append(f"τ identificabile (≥ 80% in almeno uno scenario dinamico centrale): {'sì' if ident else 'no, solo limiti'}.\n")
     rows = [json.loads(l) for l in (POWER / f"REPLICATES_{level}_{SCALE}.jsonl").read_text().splitlines()]
