@@ -132,14 +132,16 @@ Il fit legge le risposte solo dopo questi controlli:
   - questo emendamento;
   - il modulo e il verificatore indipendente di Codex;
   - i 197 file dell'inventario SHARP, che devono essere tutti e soli quelli presenti;
-  - riepiloghi, repliche e META di potenza per R1 e C2 in entrambe le scale;
+  - riepiloghi, repliche e META di potenza della variante A (T = √T_syn) per R1 e C2. La potenza della variante B non è
+    un prerequisito: B non emette verdetti e il fit non usa la sua potenza (decisione di Gianluca e Codex, 14/12). Si
+    completa a parte e si riporta come descrittiva;
 - ogni META coincide con quello atteso: impronte del runner, del protocollo e della ricevuta A, e scala;
 - l'insieme dei semi delle repliche coincide esattamente con quello atteso, senza duplicati;
 - ogni riepilogo coincide con quello ricalcolato dalle repliche con il runner congelato;
-- il testo B cita lo SHA-256 di ciascuno dei quattro riepiloghi.
+- il testo B cita lo SHA-256 dei due riepiloghi della variante A (R1 e C2).
 
 Ordine del congelamento:
-1. i quattro riepiloghi completi;
+1. i due riepiloghi completi della variante A (R1 e C2);
 2. il testo B compilato;
 3. la revisione reciproca;
 4. il via di Gianluca;

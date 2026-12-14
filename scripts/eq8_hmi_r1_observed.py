@@ -4,7 +4,8 @@ docs/PROTOCOL_EQ8_HMI_R1_C2_AMENDMENT_B.md, frozen with stage B).
 Separate module: it imports the frozen runner `eq8_hmi_r1.py` without changing it and is fingerprinted by the stage-B
 receipt (`results/EQ8_HMI/R1/FREEZE_STAGE_B.json`). Observed responses are read ONLY inside `observed()`, after `gate()`
 has verified the stage-A fingerprints and a complete stage-B receipt: approved stage-B text, amendment, power summaries,
-replicates and META files of both scales (exact seed sets, tied to the stage-A receipt), this module, the SHARP inventory.
+replicates and META files of variant A (exact seed sets, tied to the stage-A receipt; the variant-B power is not a
+prerequisite, since variant B emits no verdict), this module, Codex's verifier, the SHARP inventory.
 
 Verdicts (Codex review of 14 Dec 2026):
   - only variant A at w = 7, from the variant-A power summary; variant B and every sensitivity are descriptive;
@@ -47,13 +48,14 @@ SHARP_MIN_DAYS = 20   # valid days per CR for a T_sharp value (as pilot P0)
 SHARP_HOURS = 6       # instant nearest 12:00 TAI within +-6 h
 JOY_MIN = 10          # training regions for a Joy slope (as eq8_hmi_sources.joy_residuals)
 SHARP_FILES = 197     # monthly SHARP metadata files of the inventory (2010-05 ... 2026-11)
+POWER_SCALES = ("sqrt",)  # stage B needs only the variant-A power (Gianluca and Codex, 14 Dec); variant B is descriptive
 
 
 # ----------------------------------------------------------------------------- gate
 
 def required_files():
     files = [STAGE_B_TEXT, AMENDMENT, RECOUNT, os.path.relpath(__file__)] + sorted(glob.glob(META))
-    for scale in ("sqrt", "direct"):
+    for scale in POWER_SCALES:
         for level in ("R1", "C2"):
             files += [str(POWER / f"{k}_{level}_{scale}.{x}") for k, x in (("POWER", "json"), ("REPLICATES", "jsonl"),
                                                                             ("META", "json"))]
@@ -97,7 +99,7 @@ def gate():
     if missing or bad or extra_sharp or rec.get("stage_a_sha256") != E.sha(E.STAGE_A):
         raise SystemExit(f"observed fit refused: stage-B receipt incomplete {missing[:5]} or changed {bad[:5]} {extra_sharp[:5]}")
     text_b = Path(STAGE_B_TEXT).read_text()
-    for scale in ("sqrt", "direct"):
+    for scale in POWER_SCALES:
         expected_meta = dict(scale=scale, runner_sha256=E.sha(E.__file__), protocol_sha256=E.sha(E.PROTOCOL),
                              stage_a_sha256=E.sha(E.STAGE_A))
         for level in ("R1", "C2"):

@@ -8,14 +8,14 @@ l'impronta insieme a quelle dell'[emendamento B](PROTOCOL_EQ8_HMI_R1_C2_AMENDMEN
 dei META di potenza delle due scale, di `scripts/eq8_hmi_r1_observed.py` e dell'inventario SHARP. Senza di essa il fit
 osservato non parte (gate: emendamento § 6).
 
-## 0. Riepiloghi di potenza (impronte, richieste dal gate)
+## 0. Riepiloghi di potenza della variante A (impronte, richieste dal gate)
+
+La potenza della variante B non è un prerequisito della tappa B: B è descrittiva e si completa a parte.
 
 | File | SHA-256 |
 |---|---|
 | `results/EQ8_HMI/R1/POWER/POWER_R1_sqrt.json` | |
 | `results/EQ8_HMI/R1/POWER/POWER_C2_sqrt.json` | |
-| `results/EQ8_HMI/R1/POWER/POWER_R1_direct.json` | |
-| `results/EQ8_HMI/R1/POWER/POWER_C2_direct.json` | |
 
 ## 1. Variante A (T = √T_syn, primaria) — R1 e C2
 
@@ -32,7 +32,7 @@ osservato non parte (gate: emendamento § 6).
 
 ## 2. Variante B (T_syn diretto, descrittiva)
 
-Stesse voci, riportate senza verdetti.
+Nessun verdetto. Il suo studio di potenza si completa dopo il congelamento e si riporta a parte, come descrittivo.
 
 ## 3. Test 3 della nota (residui di Joy)
 
