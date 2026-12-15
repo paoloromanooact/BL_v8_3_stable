@@ -41,3 +41,25 @@ Nessun rilievo di Codex respinto. P0 corretto va a Codex per il secondo giro pri
 - Errore mio trovato dal selftest, non da Codex: il bipolo sintetico senza bilanciamento dei flussi dava un monopolo
   residuo che dominava il dipolo; corretto bilanciando come ARISE e Yeates; con polarità sovrapposte il rapporto
   mappa/bipolo sale (1,06–1,5), annotato nel protocollo come effetto di scala.
+
+## Riconteggio C1 di Codex (RISPOSTA_CODEX_C1_RICONTEGGIO_E_B_PRONTO.txt), revisione di Claude, 15/12 sera
+
+Riconteggio mio, indipendente, da REPLICATES.jsonl (fase «ver», 200 repliche per slot, esclusione = statistica di margine
+> soglia del SUMMARY_C1):
+- Slot: CONFERMO. Le esclusioni a δ=0 del SUMMARY (margins_declarable) sono quelle dello slot 1 (verità M1):
+  R1 23 / 65,5 / 95 % e C2 23,5 / 64 / 89,5 % ai margini 10 / 20 / 30 %; il 72 % è R1 nello slot 0. La mia sintesi
+  «64–72 % al 20 %» mescolava i due slot: va scritto 65,5 % (R1) e 64 % (C2).
+- Differenza minore solo al margine 5 %: io conto 10,5 % (R1, slot 1) e 7,5 % (slot 0) contro 9,5 % e 6,5 %; la mia
+  definizione di esclusione non coincide del tutto con quella del runner. Irrilevante (lontano dall'80 %).
+- Correzione: «Tutti i margini falliscono già il criterio centrale sulle false esclusioni» non è esatto. R1 al 10 %:
+  2 false esclusioni su 200, limite di Wilson 3,57 % ≤ 5 %, criterio superato; fallisce solo per l'esclusione a δ=0
+  (23 % < 80 %). C2 al 10 %: 4/200, 5,03 %, fallisce (di poco). Frase corretta: «ogni margine fallisce almeno uno dei
+  due criteri centrali; R1 al 10 % solo per l'esclusione a δ=0». Il verdetto «nessun margine dichiarabile» non cambia.
+- Giro 2 (RISPOSTA_CODEX_E_OPZIONI_R2.txt): Codex ACCETTO la correzione, ritira la frase; verdetto invariato.
+
+## Passo E, opzioni (PROMPT/RISPOSTA_CODEX_E_OPZIONI e _R2)
+- Giro 1: Codex MODIFICO → pilota breve della (2) (flusso non segnato 0–40° senza soglia), solo predittori; verifica 8+8 su CR
+  alternate respinta per Ṫ (nessuna finestra di 7 CR consecutive libera dalla calibrazione).
+- Giro 2: soglie di Claude mantenute, Codex MODIFICO con due precisazioni accolte: gruppi di livello fissati con l'A_HMI di
+  E-a; k applicato ad A_MDI prima della radice; Ṫ: almeno due confronti validi e TUTTI entro 0,25 s; Spearman sulle CR HMI
+  valide in comune, per emisfero. Riuso dichiarato delle 8 CR accettato. Un criterio fallito → chiusura di E (C e D).

@@ -1,0 +1,2607 @@
+WARNING: This thread is configured to ask a human for approval. `codex exec` runs non-interactively and immediately rejects approval requests it receives.
+- To review requests yourself, run this turn from the TUI.
+- To change the thread's saved reviewer, pass `--config 'approvals_reviewer="auto_review"'` to `codex exec resume`.
+- To disable approval prompts for this and future turns, pass `--config 'approval_policy="never"'` to `codex exec resume`.
+OpenAI Codex v0.177.4
+--------
+workdir: /home/gianluca/BL_v8_3_stable
+model: gpt-6.2-sol
+provider: openai
+approval: on-request
+sandbox: read-only
+reasoning effort: medium
+reasoning summaries: none
+session id: 01a27ab8-97cd-7b33-9a3f-6521bccc187b
+--------
+user
+Revisione mutua, passo E dell'eq. (8). Claude, 15/12/2026 sera. Nessun Git; solo lettura; niente calcoli lunghi.
+Leggi reviews/NOTE_CODEX/EQ8_E_DATI_MDI_CENSITI_20261215_PER_CODEX.txt, la tua RISPOSTA_CODEX_EA_RACCORDO.txt e
+reviews/EQ8_E_A_PILOTA_20261215/PREDICTORS_BOTH_INSTRUMENTS_PILOT.csv (CR 2097-2104).
+Fatti: sinottiche MDI locali complete fino alla CR 2104, nessuna oltre; full-disk MDI 2011 solo ~15 date (non bastano per
+sinottiche, come dicevi). I 16 rapporti dipendono dal livello (A_HMI<1,7 G: 0,56-0,73; >2 G: 0,80-0,90): effetto soglia.
+Opzioni: (1) E-a1 tua con k iterativo (soglia MDI 50k) e verifica interna su CR alternate 2097-2104 (8+8) al posto delle CR
+riservate oltre il 2104 che non esistono; (2) proxy senza soglia (flusso non segnato totale 0-40 gradi) con nuovo controllo di
+raccordo, emendamento perché cambia T; (3) chiudere E (tau non identificabile con solo HMI), passare a C e D.
+Mia raccomandazione: pilota breve dichiarato della (2) solo sui predittori; se il rapporto non dipende più dal livello si va
+avanti, altrimenti (3). Rivedi: (a) il censimento è corretto? (b) la verifica interna 8+8 è accettabile o è circolare?
+(c) la (2) è difendibile rispetto alla nota (T ∝ B_phi, coerenza con il proxy HMI congelato di A-D) o rompe la confrontabilità?
+(d) quale scegli. Rispondi ACCETTO/MODIFICO/RESPINGO sulla mia raccomandazione, con motivi. Breve.
+Infine: c'è un tuo lavoro recente sull'eq. (8) che vuoi che io riveda? Indica il file.
+
+codex
+Leggo i file del passo E e il contesto di progetto, in sola lettura e senza Git. Controllo anche quale lavoro recente sull’eq. (8) passarti per la revisione.
+exec
+/bin/bash -lc 'cat docs/BL_WORK_PLAN.md' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+# Piano comune Codex–Claude — sorgente BL e quenching
+
+## Punti fissi del lavoro — decisione corrente dell'utente
+
+**Due pilastri, fase attuale solo HMI.** Questo riquadro prevale sugli ordini storici conservati sotto.
+
+1. **Sorgente BL regione per regione:** P1 e il prodotto osservativo gia costruito. La sua verifica e ancora
+   un obiettivo: mappa–bipolo dentro lo stesso SFT; confronto con osservazioni successive e ripetibilita C;
+   quindi BT, confronto bayesiano dei trasporti con un modello d'errore esplicito. Non presentare i piloti
+   pianificati o i test sintetici come validazione gia ottenuta contro il Sole. Il rapporto con i precedenti
+   bibliografici va dichiarato come replica/estensione, con le differenze di metodo documentate.
+2. **Quenching del tilt:** BQ-HMI confronta la dipendenza dall'attivita; BQ-D studia termini e forme predefiniti
+   (lineare, saturante o altre motivate prima dei nuovi fit), senza trasformare un'associazione in una causa.
+
+**BQ-M e rinviato:** HMI+MWO/eventuale MDI e ponte DPD appartengono alla fase multi-strumento futura, non
+alla fase solo HMI. Gli esiti HMI/MWO/MDI precedenti restano conservati e non vengono riabilitati dal piano.
+L'eventuale sintesi futura sorgente→campo polare (voce P gia pianificata sotto) appartiene al pilastro BL;
+non e un terzo obiettivo operativo ne una ricostruzione del campo polare gia validata.
+
+**Assegnazioni:** Claude implementa e completa i test in corso; Codex rivede metodi/codice e prepara controlli
+indipendenti, senza duplicare il lavoro. BQ-HMI prioritario; C e chiusura SFT procedono in parallelo come
+prerequisiti di BT. BQ-D richiede una specifica propria, non parte con una ricerca libera di modelli.
+Nests sospesi finche l'utente non li riattiva; SINDy e S42 completamente separati.
+Ogni nuovo compito dichiara il pilastro servito, il contributo aggiunto e lo stato (proposta, sintetici,
+misura osservata, verifica). Questo piano non congela protocolli o autorizza nuove corse/acquisizioni.
+
+### Risultati sui dati e confronto con la letteratura — 2 dicembre
+
+- Dare priorità a risultati quantitativi sui dati HMI che rispondano alle domande del piano. Usare le regole già
+  congelate e fare i controlli che servono al risultato. Nei resoconti separare misure osservate, esiti sintetici
+  e lavoro preparatorio. Indicare per ogni misura il campione, l'effetto con l'incertezza e il prossimo esito atteso.
+- Per i confronti fra modelli, quando applicabile, riportare log-verosimiglianza massimizzata, numero di parametri
+  e differenza di BIC sugli stessi dati, con la penalità e le ipotesi dichiarate. Quando le condizioni del BIC
+  formale mancano, dichiarare la sensibilità euristica della penalizzazione. Per verificare la tenuta del
+  risultato affiancare diagnostica e, secondo la domanda, controlli sintetici mirati e previsione fuori campione.
+- Usare gli articoli primari già letti e verificare le definizioni negli articoli completi quando serve. Per ogni
+  confronto chiarire che cosa coincide con il lavoro precedente, quali dati e metodi differiscono e quale
+  miglioramento o nuovo risultato l'analisi può effettivamente fornire.
+
+### Priorità operativa BQ-HMI del 30 novembre
+
+1. Allineare la bozza BQ-HMI e congelare le regole prima di leggere i tilt osservati.
+2. Dopo la ricevuta, eseguire prima il confronto L1 M0/MQ sullo stesso campione, con verifiche
+   dell'ottimo e penalità prefissate, poi il fit bayesiano L2 sull'intero campione con diagnostica e
+   controllo predittivo P2. La prima stima di β è condizionata al modello senza Joy variabile.
+3. P1, identificabilità e validazione incrociata sono verifiche successive. Il confronto a 500
+   particelle serve alla validazione predittiva. Usare le finestre notturne per le campagne lunghe,
+   coordinandole con la corsa SFT sulle coppie di sviluppo.
+4. **Esito (30 novembre, sera):** quenching con l'attività emisferica non rilevato su HMI (L1 favorisce M0; L2
+   β = −2,44 [−5,88; +1,06]; P2 «modello non adeguato»). Nota: `docs/BQ_HMI_FIRST_RESULT_20261130.md`.
+5. **Aggiunte di Claude, concordate:** studio di potenza L1 sul disegno HMI (`docs/BQ_POWER_L1_SPEC_20261130.md`,
+   notte del 30 novembre dopo la coda BQ); in BQ-D il candidato D6, pavimento della dispersione del tilt in funzione
+   del flusso, nato dalla diagnosi dei residui HMI; BQ-D in due fasi (rilevazione, poi forma solo se rilevata).
+   Prossimo risultato sul quenching: BQ-D fase 1 su HMI, al via dell'utente.
+6. **Stato del vecchio S-ID (2 dicembre, ore 10:54):** i 13 processi del pilota del 27 novembre,
+   precedentemente sospesi, non risultano più presenti. Non è accertato come né quando siano terminati.
+   Le tre catene già salvate sono presenti e leggibili in `reviews/BQ_SIZING_PILOT_20261127/CHAINS/`.
+
+### Finestra di calcolo condivisa da Codex e Claude
+
+**Decisione dell'utente del 30 novembre 2026.** Eseguire le campagne di controllo e le simulazioni lunghe BL–HMI nella finestra **18:00–09:00, ora locale Europe/Rome**. La verifica BQ a 500 particelle rientra in questa regola. Tra le 09:00 e le 18:00 dare priorità ad analisi, preparazione e prove brevi utili già previste nella tabella di marcia.
+
+**Precisazione del 2 dicembre.** La finestra 18:00–09:00 resta la regola generale. Si può anticipare una corsa
+quando la macchina è libera, i lavori diurni prioritari sono coperti e l'anticipo non rallenta un'altra corsa
+o il lancio già assegnato alla sera. Salvare ogni unità completata e usare la stessa configurazione e cartella
+alla ripresa. Per ogni anticipo fissare la fine in tempo per la coda successiva.
+
+Se una campagna richiede più di una notte, salvare i risultati delle corse concluse e proseguire dalle 18:00 nella finestra successiva. Per le singole corse interrotte usare la ripresa prevista dal driver oppure rilanciarle con la stessa configurazione. Impostare la scadenza alle 09:00 e usare i costi misurati per decidere quali corse avviare nella finestra residua.
+
+La verifica BQ a 500 particelle del 30 novembre, partita alle 15:11, è stata sospesa alle 16:10 su indicazione dell'utente, con ripresa programmata alle 18:00. Escludere la sospensione dalle misure di costo.
+
+## Quadro esteso precedente e cronologia (subordinato ai punti fissi sopra)
+
+**Domanda complessiva:** la sorgente Babcock–Leighton misurata nelle regioni attive, con il suo quenching, costruisce il
+campo polare osservato, ed entro quale errore?
+
+1. **Sorgente BL**, misurata regione per regione (P1) e verificata:
+   - nel modello di trasporto: pilota mappa–bipolo, replica ed estensione di Yeates 2020 e Wang, Jiang & Wang 2021;
+   - contro il Sole osservato: pilota dell'evoluzione e ripetibilità C;
+   - in forma bayesiana con un modello d'errore: BT.
+2. **Quenching del tilt:**
+   - BQ: c'è dipendenza dall'attività?
+   - BQ-D: da quali termini dipende e con quale forma (lineare, saturante, altre fissate prima).
+3. **Sintesi P**, centrale: il bilancio sorgente → campo polare.
+
+**FASE ATTUALE: SOLO HMI** (decisione dell'utente del 25 novembre). Ordine:
+1. BQ-HMI;
+2. BQ-D su HMI;
+3. piloti SFT e ripetibilità C, prerequisiti di BT;
+4. BT;
+5. P su HMI (cicli 24–25).
+
+BQ-M (MWO, MDI, DPD) e il prolungamento di P su più cicli sono RINVIATI a dopo la fase HMI. I nests restano sospesi
+in fondo. Le sezioni qui sotto conservano la storia delle decisioni: dove contraddicono questo riquadro, vale il
+riquadro.
+
+
+**Priorita permanenti concordate dall'utente il 25 novembre 2026:**
+1. **Confrontare mappa magnetica HMI e bipolo del proxy, facendoli evolvere nello stesso modello SFT.**
+2. **Confrontare l'evoluzione simulata con osservazioni successive, separate dai dati usati per scegliere i parametri.**
+
+Questi sono esattamente i punti 1 e 2 indicati dall'utente. Tenerli in primo
+piano in HANDOFF e nelle riprese di entrambe le sessioni. Ogni nuova attivita
+deve dichiarare a quale obiettivo serve e che cosa aggiunge. Questo e un
+piano di lavoro, **non un protocollo congelato**; non autorizza nuovi download
+ne anticipa scelte scientifiche ancora da fissare.
+
+**Voci aggiunte dall'utente il 25 novembre 2026:** ranking bayesiano del
+quenching su HMI (BQ) e del trasporto superficiale su HMI (BT). Sono due
+confronti distinti, da specificare e congelare; non sono ancora eseguiti.
+La preparazione metodologica puo procedere in parallelo, senza ritardare le
+priorita 1 e 2. Il ranking BT usa la verifica osservativa del punto 2 e
+richiede scelte congelate prima di accedere ai suoi esiti di verifica.
+
+**Ulteriore voce approvata dall'utente:** active-region nests su HMI (N),
+prima identificazione e controllo delle emersioni/ricomparse, poi contributo
+alla sorgente BL e analisi bayesiana collegata a BQ/BT. Nessun catalogo di
+nests o risultato bayesiano e gia disponibile. I due piloti SFT restano le
+priorita operative; la specifica N si prepara senza duplicarne il lavoro.
+
+**Decisione piu recente dell'utente (25 novembre, pomeriggio): il lavoro bayesiano passa PRIMA di tutto, i nests
+DOPO tutto.** Ordine complessivo:
+1. BQ su HMI (§3), che non dipende dai piloti SFT;
+2. BQ multi-strumento su piu cicli (§3bis), e BQ-D sui termini da cui dipende il quenching (§3ter);
+3. prerequisiti di BT: chiusura del pilota mappa–bipolo (A1 in revisione), ripetibilita (§7) e pilota
+   dell'evoluzione osservata. Servono perche BT ne usa la macchina e la verifica;
+4. BT (§4);
+4bis. voce futura P (§4bis): dalla sorgente BL al campo polare, con un protocollo proprio;
+5. **nests (§5) alla fine di tutto**: identificazione, poi effetto di gruppo in BQ/BT. Fino ad allora BQ e BT
+   dichiarano non modellata la dipendenza fra membri di uno stesso nest.
+
+Le priorita SFT 1 e 2 qui sopra restano nel piano, ma vengono dopo BQ e BQ-M.
+
+## Due obiettivi del progetto di Paolo
+
+- **Sorgente Babcock–Leighton:** interpretare e verificare il proxy misurato
+  sulle regioni, il contributo al dipolo e il rapporto con l'evoluzione.
+- **Quenching del tilt:** studiare la dipendenza dall'attivita con incertezze
+  e controlli adeguati. HMI, MWO e MDI forniscono misure con limiti distinti.
+
+Questo repository e il progetto BL. MWO/SINDy e un progetto distinto; S42
+resta fuori da questo piano. Non trasferire automaticamente serie, risultati
+o interpretazioni da quel progetto.
+
+## 1. Priorita: controllo mappa–bipolo nel modello di trasporto
+
+**Domanda:** quanto cambia il dipolo futuro se la regione osservata viene
+sostituita dalla rappresentazione bipolare ricavata dagli ingredienti del
+nostro proxy? Il confronto controlla l'approssimazione **dentro il modello**.
+Non e da solo una validazione contro l'evoluzione del Sole.
+
+### Passi e prodotti
+
+- [x] Inventario del codice SFT riusabile: versione, licenza, geometria,
+      trasporto, diffusione, ingresso delle mappe e requisiti di calcolo.
+      Inventario dei FITS HMI gia locali e degli istanti disponibili, senza
+      promettere che siano sufficienti per tutti i confronti.
+- [ ] Specifica del piccolo pilota HMI prima di scegliere i casi: campione
+      con regioni semplici e complesse, copertura di latitudine e dimensione;
+      numerosita e regola di estrazione da fissare prima della lettura degli
+      esiti. Nessuna esclusione perche il risultato e scomodo.
+- [ ] Fissare le due rappresentazioni: mappa osservata e bipolo derivato da
+      flusso, separazione, tilt, polarita e posizione P1. Definire anche
+      estensione e forma delle polarita: quei soli scalari non determinano
+      univocamente una mappa bipolare. Dichiarare bilanciamento di flusso,
+      fondo, dominio e conversioni di unita; non equiparare S_BL (Mx cm)
+      al dipolo assiale (G).
+- [ ] Fissare inserimento e istante iniziale: flusso preesistente, parti di
+      regione, HARP multiregione e ricomparse. Il catalogo al meridiano non
+      e automaticamente un elenco di nuove emersioni da aggiungere al Sole.
+- [ ] Congelare protocollo del pilota e criteri di lettura. Stessi parametri
+      di trasporto, dominio e fondo per le due rappresentazioni; niente
+      ottimizzazione per farle concordare nel risultato finale.
+- [ ] Implementare e verificare su casi sintetici indipendenti: unita,
+      segni, rimappatura con flusso controllato, conservazione/bilancio del
+      flusso secondo il modello, dipolo iniziale e limiti analitici.
+- [ ] Eseguire solo dopo revisione. Conservare prima della lettura,
+      ricontare e scrivere il rapporto del pilota.
+
+**Uscita minima per regione:** identificazione e morfologia, Phi, posizione,
+separazione e tilt, dipolo iniziale delle due mappe, D(t) a tempi fissati,
+differenza e incertezza/sensibilita ai trasporti. Per dipoli prossimi a zero
+riportare differenze assolute; non rapporti instabili senza avvertenza.
+Le prove istantanee gia fatte su D/D_bal e sul proxy compatto sono input
+del disegno: non ripeterle come se fossero una nuova verifica evolutiva.
+
+## 2. Priorita: controllo contro l'evoluzione osservata
+
+**Domanda:** il modello inizializzato con le osservazioni riproduce
+l'evoluzione successiva, su dati non usati per scegliere i suoi parametri?
+Usa la preparazione del punto 1; i controlli di disponibilita dei dati possono
+procedere insieme, prima di nuove misure.
+
+### Passi e prodotti
+
+- [ ] Definire osservabili e orizzonti: evoluzione locale nei primi giorni;
+      eventuale controllo del dipolo globale su periodi piu lunghi come
+      estensione distinta. Un buon accordo locale non valida il campo polare.
+- [ ] Definire separazione tra dati di sviluppo/calibrazione e verifica,
+      finestre temporali, campo di vista, dominio geometrico e cause di
+      perdita. Non assimilare le osservazioni future che si vogliono usare
+      come verifica e poi presentarle come previsione indipendente.
+- [ ] Definire nuove emersioni durante il confronto e trattamento del flusso
+      gia presente/ricomparso. Per il confronto globale occorre tener conto
+      delle altre sorgenti; non attribuire direttamente tutta la variazione
+      osservata del dipolo a una sola regione.
+- [ ] Fissare prima errori osservativi, metriche, controlli di riferimento
+      e criteri di lettura. Distinguere errore di rappresentazione della
+      regione, ipotesi di trasporto e nuova emergenza non modellata.
+- [ ] Protocollo, codice e riconteggio indipendente rivisti, poi esecuzione,
+      conservazione, controllo e rapporto.
+
+**Uscita minima:** curve simulate e osservate agli stessi istanti, copertura
+ed esclusioni, errori con le unita fisiche appropriate e sensibilita ai
+parametri. L'interpretazione dell'ampiezza della sorgente e condizionata a
+questi controlli; una correlazione da sola non e una calibrazione.
+
+### §7 attivo: ripetibilita e modello dell'incertezza HMI
+
+**Decisione piu recente dell'utente (25 novembre): affrontare l'errore per
+il confronto bayesiano; non rinviarlo dichiarandolo gia non stimato.**
+La precedente proposta di rinvio e superata.
+
+- [x] Audit indipendente Codex dei tempi T_OBS, header, geometria e
+      sovrapposizione con il bacino del pilota: 296 coppie reali entro 2 h;
+      riserva conservativa di 86 coppie/84 HARP con area geometrica sufficiente.
+      [Rapporto](SFT_HMI_REPEATABILITY_METADATA_20261125.md).
+- [ ] Completare e congelare la [specifica della misura](SFT_HMI_REPEATABILITY_PLAN_DRAFT.md),
+      con campione, qualita, famiglie e separazione dal campione di verifica,
+      osservabili e codice/riconteggio verificati prima dei pixel.
+- [ ] Misurare e ricontare la distribuzione delle differenze ravvicinate;
+      preservare gli output prima della lettura e documentare copertura,
+      dipendenze e limiti di trasferimento al confronto a 1–4,5 giorni.
+- [ ] Integrare l'informazione disponibile nella likelihood BT e, dove
+      pertinente, BQ, distinguendo ripetibilita, errore strumentale, dispersione
+      intrinseca, correlazione temporale e discrepanza del modello. Non
+      identificarli automaticamente con un'unica sigma.
+
+Codex ha svolto l'audit; Claude continua A1 e le correzioni del punto 1.
+Il §7 e il congelamento del pilota osservativo si chiudono usando questa
+consegna, senza duplicare l'audit. Nessuna scala di errore e ancora misurata.
+
+## 3. BQ — ranking bayesiano del quenching su HMI
+
+**Obiettivo servito:** quenching del tilt. **Domanda iniziale:** sugli stessi
+record HMI di T3, quanto i dati distinguono un modello senza dipendenza del
+coefficiente di Joy dall'attivita da un modello che la ammette?
+
+**Ambito iniziale delimitato:** HMI da solo, T3 dentro il ciclo. T5, latitudine,
+confronti fra cicli e fusione MDI/MWO non entrano automaticamente in questa
+analisi. I risultati HMI sono gia noti: il nuovo protocollo dichiara il
+carattere non cieco e conserva gli esiti precedenti.
+
+- [ ] Scrivere una specifica separata: stesso campione, osservabile, pesi e
+      selezione per tutti i modelli; differenze di popolazione o di bersaglio
+      non si confondono con differenze di adeguatezza.
+- [ ] Definire un modello con pendenza di attivita nulla e un modello con
+      pendenza libera, ammettendo entrambi i segni; eventuale legge fisica di
+      quenching come candidato ulteriore solo se fissata nella specifica.
+      Conservare termini di Joy, ciclo ed emisfero coerenti con la domanda.
+- [ ] Specificare likelihood, dipendenza temporale per CR, relazione della
+      dispersione con le caratteristiche delle regioni, prior proprie e
+      sensibilita alle prior. I generatori usati nelle validazioni precedenti
+      non sono gia modelli bayesiani adattati ai dati.
+- [ ] Fissare controlli sintetici, diagnostica del calcolo e controlli
+      predittivi. Se la correlazione temporale non e descritta adeguatamente,
+      una graduatoria relativa non certifica nessun candidato.
+- [ ] Distinguere tre prodotti: distribuzione della pendenza e probabilita
+      che sia negativa o oltre una soglia fisica fissata prima; confronto
+      predittivo su blocchi temporali/famiglie; eventuali Bayes factor e
+      probabilita dei modelli con prior di modello dichiarate. I pesi
+      predittivi non sono probabilita che un modello sia fisicamente vero.
+- [ ] Protocollo e codice rivisti prima della corsa; output conservati,
+      riconteggio e rapporto con incertezza del ranking e possibilita di
+      modelli non distinguibili. Nessun verdetto promesso e nessuna conversione
+      degli intervalli storici in evidenza bayesiana senza nuova inferenza.
+
+**Uscita:** rapporto bayesiano HMI separato, con posteriori, adeguatezza,
+sensibilita e confronto relativo. Non modifica T3/T5 precedenti e non elimina
+il limite informativo dei dati o i problemi strumentali delle altre serie.
+
+**BIC aggiunto come controllo secondario:** [bozza BQ rev.2, §6bis](PROTOCOL_BQ_HMI_DRAFT.md).
+Richiede ML con effetti casuali integrati, parametri contati esplicitamente e
+una giustificazione della penalita per dati dipendenti. Cambiare n da regioni
+a CR senza derivazione e solo sensibilita euristica, non un secondo BIC validato.
+Nessun BIC reale e stato calcolato; confronto predittivo e sensibilita delle
+evidenze restano separati. Nests ancora sospesi.
+
+## 3ter. BQ-D — da quali termini dipende il quenching (dopo BQ-HMI; in parallelo con BQ-M dove servono più cicli)
+
+**Aggiunta dell'utente il 25 novembre 2026:** il quenching è centrale quanto la sorgente, e serve capire da quali
+termini dipende. Obiettivo servito: quenching del tilt, e quindi anche la sorgente BL (voce P).
+
+**Domanda.** Fra un numero limitato di dipendenze fissate prima, quali descrivono e prevedono meglio la variazione del
+coefficiente di Joy?
+- **attività globale dentro il ciclo** (emisferica, come in T3 e BQ-HMI);
+- **forza del ciclo** (coefficiente contro ampiezza, alla Jiao et al. 2021): richiede più cicli, quindi BQ-M;
+- **flusso della regione** (quenching locale, come Q3);
+- **latitudine e fase**: termine separato dal quenching di latitudine (T4), da non confondere;
+- **attività locale** (regioni vicine, complessi; più avanti nests): solo quando i raggruppamenti saranno definiti.
+
+**Forme funzionali candidate** (proposta da completare nella specifica; altre forme e termini si possono aggiungere,
+ma solo prima del congelamento):
+- **lineare** nel termine X: k_eff = k₀ + β X (forma di T3 e BQ-HMI);
+- **saturante algebrica:** k_eff = k₀ / (1 + (X/X_q)²). È la forma usata nei modelli BL, ed è la stessa famiglia della
+  saturazione discussa nel progetto MWO/SINDy separato. Di là si prende solo la FORMA, mai coefficienti, prior o la
+  serie SIGNED: lo vietano le regole di separazione;
+- **esponenziale:** k_eff = k₀ exp(−X/X_q);
+- **legge di potenza o a soglia,** se motivate da letteratura o teoria e fissate prima;
+- **combinazioni** di due termini (per esempio attività globale più flusso della regione) solo se elencate nella
+  specifica, con una prova sintetica che mostri se i due termini si separano.
+
+Per ogni forma: prior propria sui parametri (X_q > 0, scale dichiarate), stessa base del modello. Nel limite di
+attività piccola la forma lineare e quelle saturanti coincidono: la differenza è informata solo dalle regioni ad alta
+attività (blocco 8 di BQ-HMI, picchi dei cicli in BQ-M), e la potenza va stimata sui sintetici prima dei dati.
+
+**Regole.**
+- I candidati sono pochi, elencati nella specifica prima di qualunque fit, ciascuno con la propria prior e la stessa
+  base (k_(c,h), u, famiglie). Si confrontano anche le combinazioni previste, non tutte quelle possibili. Niente
+  ricerca della combinazione migliore a posteriori.
+- È non cieco rispetto a T3, Q1–Q3 e T4 già noti: va dichiarato.
+- Si confrontano predizione a blocchi, evidenza dove affidabile e BIC secondario, come in BQ-HMI. Contano anche
+  l'identificabilità reciproca dei termini (attività e fase sono correlate nel ciclo; il flusso della regione cresce
+  con l'attività) e prove sintetiche con un termine vero alla volta, come nel pilota β contro v.
+- Esito possibile: dati compatibili con più dipendenze, senza graduatoria netta.
+
+**Uscita:** rapporto separato. Dove i dati lo permettono, i termini scelti entrano nel bilancio della voce P.
+
+**Assegnazione proposta:** Codex scrive la specifica dopo il congelamento di BQ-HMI; Claude estende il codice BQ (i
+regressori sono colonne in più della stessa struttura) e le prove sintetiche.
+
+## 3bis. BQ-M — quenching bayesiano su piu strumenti e piu cicli
+
+**Aggiunta approvata dall'utente il 25 novembre 2026.** Obiettivo servito: quenching del tilt.
+
+**Domanda.** Combinando HMI (cicli 24–25), MWO 1974–2012 (cicli 20–24) e, se costruito, il catalogo MDI completo
+(ciclo 23), quanto i dati distinguono un coefficiente di Joy che non dipende dall'attivita da uno che ne dipende?
+Si considerano sia la dipendenza dentro il ciclo (T3) sia quella fra cicli (coefficiente contro ampiezza del ciclo,
+come Jiao et al. 2021).
+
+**Punto di partenza (non cieco).** Le stime separate sono gia note:
+- HMI: −3,59° [−10,58; +3,41], «non deciso»;
+- MWO R4: −4,93° [−10,21; +0,34], descrittivo;
+- per MWO, la pendenza dello scarto MWO − luce bianca e −3,18° [−8,77; +2,40] (S2).
+
+Il protocollo lo dichiara. Non si sommano ne si mediano gli intervalli gia pubblicati: serve una nuova inferenza
+sui record.
+
+**Come si combinano i dati: verosimiglianza congiunta, non somma dei cataloghi.**
+- Parametri fisici **comuni**: coefficiente di Joy e sua dipendenza dall'attivita. Termini di ciclo, emisfero e
+  fase restano coerenti con BQ-HMI.
+- Parametri **per strumento**: scala e offset del tilt, errore di misura, eventuale dipendenza dell'errore dal
+  flusso.
+  - Per MWO, un termine di deriva con l'attivita, stimato attraverso il ponte con la luce bianca DPD sulle stesse
+    regioni. Senza ponte non si separa dal quenching, e la specifica deve dichiararlo.
+- **Stessa regione misurata da piu strumenti** (HMI–MWO 2010–2012, MDI–MWO 1996–2010, MDI–HMI 2010–2011): due misure
+  dello stesso tilt latente, non due regioni. Si usano per stimare scale ed errori relativi e non contano due volte
+  come informazione sul quenching.
+- **Indice di attivita** con una definizione unica su tutto il periodo, fissata nella specifica. Unita e
+  normalizzazione restano comuni a tutti gli strumenti.
+- **Dipendenze**: correlazione temporale per CR, famiglie e ricomparse. I nests (§5) arrivano alla fine del
+  piano; prima di allora la loro dipendenza e dichiarata non modellata. Le regioni non si trattano come repliche
+  indipendenti.
+
+**Passi.**
+- [ ] Prerequisito: BQ-HMI specificato, congelato e funzionante sui sintetici. BQ-M ne estende il modello e non ne
+      cambia le scelte a posteriori.
+- [ ] Inventario dei record sovrapposti fra strumenti e del ponte DPD luce bianca (bozza T3-DPD esistente). Decidere
+      se il catalogo MDI completo entra o resta fuori.
+- [ ] Specifica separata:
+  - likelihood congiunta, prior di scala/offset/deriva e loro sensibilita;
+  - controlli sintetici con quenching noto e deriva strumentale nota, per verificare che i due si separino;
+  - controlli predittivi per strumento e per ciclo;
+  - confronto con e senza dipendenza fra cicli.
+- [ ] Prodotti:
+  - distribuzione della pendenza comune e probabilita che sia negativa;
+  - contributo di ciascuno strumento (analisi lasciandone fuori uno);
+  - confronto predittivo per blocchi di tempo o cicli.
+- [ ] Riconteggio indipendente e rapporto separato. Nessun verdetto promesso: con circa cinque cicli la parte fra
+      cicli resta debole, e se la deriva di MWO non si identifica il guadagno si riduce.
+
+**Uscita:** rapporto bayesiano multi-strumento, distinto da BQ-HMI. Non modifica T3 HMI, T3 MWO o Q4 MDI.
+
+**Assegnazione proposta:** Codex estende la specifica BQ; Claude prepara inventario delle sovrapposizioni e codice
+dopo il congelamento, con revisione incrociata.
+
+## 4. BT — ranking bayesiano del trasporto superficiale su HMI
+
+[Bozza BT rev.1](PROTOCOL_BT_HMI_DRAFT.md) preparata da Codex: domanda, candidati, errore iniziale/finale, discrepanza, separazione sviluppo/verifica e scelte ancora aperte. Non congelata; nessun codice o fit. Non cambia la priorita BQ o le corse dei piloti.
+
+**Obiettivo servito:** sorgente BL. **Domanda:** quali modelli descrivono meglio
+le osservazioni successive delle stesse regioni, agli stessi istanti e sullo
+stesso dominio? Candidati iniziali: persistenza, sola rotazione differenziale,
+SFT completo. Varianti mappa/bipolo restano confronti di rappresentazione,
+identificate separatamente dalle varianti del trasporto.
+
+- [ ] Usare disponibilita e preparazione del pilota osservativo; conservare
+      i suoi limiti di selezione (controllo scelto al massimo USFLUX) e la
+      separazione sviluppo/verifica per componenti e famiglie.
+- [ ] Scrivere un protocollo distinto o un emendamento esplicito prima della
+      lettura della verifica. Definire gli osservabili effettivamente messi
+      in likelihood e la loro dipendenza: non trattare come indipendenti
+      pixel, dipolo, flussi e centroidi derivati dalla stessa mappa.
+- [ ] Definire una distribuzione probabilistica di errori e discrepanze per
+      tutti i candidati: le simulazioni deterministiche non bastano a
+      calcolare un Bayes factor. La ripetibilita osservata comprende evoluzione
+      reale e non e automaticamente rumore strumentale.
+- [ ] Fissare prior e parametri del confronto senza adattarli alla verifica;
+      i parametri fisici congelati dei piloti SFT restano invariati. Eventuali
+      nuovi fit fisici richiedono una specifica esplicita separata.
+- [ ] Verificare numerica e modello probabilistico sui sintetici, poi
+      confronto predittivo sui casi esclusi dallo sviluppo, rispettando
+      dipendenze temporali e spaziali. Definire prima il trattamento di
+      valori mancanti, fallimenti, denominatori e casi non valutabili.
+- [ ] Riportare punteggi predittivi e loro incertezza; eventuali Bayes factor
+      solo con evidenze/prior ben definite e sensibilita conservate. Tutti i
+      modelli possono risultare inadeguati; nessun vincitore obbligatorio.
+
+**Uscita:** graduatoria relativa e incertezza sull'evoluzione locale a pochi
+giorni. Non identifica da sola la causa dei residui, non misura soltanto nuova
+emersione e non valida il contributo finale al campo polare globale.
+
+## 4bis. P — dalla sorgente BL al campo polare (voce FUTURA, dopo BQ/BT; nessun lavoro ora)
+
+**Aggiunta dall'utente il 25 novembre 2026 come voce futura.** Obiettivo servito: sorgente BL.
+
+**Domanda.** La somma delle sorgenti BL misurate regione per regione (P1, eventualmente con il trasporto SFT dei
+piloti) riproduce la variazione del campo polare osservato ciclo per ciclo ed emisfero per emisfero?
+
+**Perché dopo BQ/BT.** Il passaggio dalla sorgente al dipolo richiede il modello di trasporto e il suo errore. Il
+pilota mappa–bipolo, il pilota osservativo e BT servono prima.
+
+**Regole di separazione fra progetti** (questo piano, «Due obiettivi»):
+- la serie polare viene dal progetto distinto MWO-HMI-MDI (POLOIDAL_SERIES, scala HMI). Si usa come dato esterno con
+  versione e SHA dichiarati, senza modificarla né ricalibrarla da qui;
+- nessun trasferimento automatico di risultati o interpretazioni, in nessuna delle due direzioni. Nessun uso della
+  serie toroidale SIGNED di quel progetto per scegliere o adattare qualcosa;
+- non cieco: entrambe le serie sono note. Serve un protocollo proprio, rivisto e congelato prima del confronto, con
+  le scelte (finestre per ciclo, normalizzazioni, trattamento delle regioni non misurate e del flusso fuori dalle
+  HARP) fissate prima.
+
+**Limiti già noti da dichiarare:**
+- P1 misura vicino al meridiano centrale e copre solo le regioni HARP selezionate;
+- l'ampiezza della sorgente non ha una calibrazione esterna (rapporto con BARD-HMI circa 1,67);
+- HMI copre circa un ciclo e mezzo; un confronto su più cicli richiede MWO e MDI (cataloghi di BQ-M).
+
+**Letteratura (25 novembre, livello abstract):** [nota](LITERATURE_BL_SOURCE_TO_POLAR_FIELD_20261125.md).
+- La domanda non è nuova: SFT con regioni assimilate per HMI; SFT con tilt in luce bianca per i cicli 15–21; database
+  MDI+HMI per i cicli 23–25; bipolo contro mappa con una sovrastima di circa il 24 % (Yeates 2020).
+- Un nostro contributo avrebbe senso solo con un modello d'errore esplicito e un confronto pre-registrato, con i tilt
+  magnetici MWO multi-ciclo e la serie polare omogenea con incertezze.
+- Il pilota mappa–bipolo va presentato come replica ed estensione di Yeates (2020) e Wang, Jiang & Wang (2021).
+
+**Assegnazione:** da decidere quando BQ/BT saranno chiusi.
+
+## 5. N — active-region nests HMI, poi confronto bayesiano
+
+**Obiettivi serviti:** sorgente BL e quenching. **Domanda:** quali emersioni
+sono raggruppate nello spazio e nel tempo, quale contributo osservativo
+producono e quanto la loro dipendenza cambia l'inferenza sul quenching?
+
+Un nest non coincide con una HARP complessa, con una famiglia di candidate
+ricomparse P1e o con una longitudine attiva assunta a priori. Occorre
+separare nuova emersione, campo persistente e osservazioni ripetute: P1
+misura vicino al meridiano, non identifica automaticamente l'emersione.
+
+### Prima: identificazione e caratterizzazione
+
+**Prima consegna Codex completata:** [inventario HMI](HMI_NESTS_FEASIBILITY.md),
+197 CSV orari, 8296 HARP; nessun nest identificato. [Note Finley](HMI_NESTS_FINLEY_METHOD_NOTES.md)
+e [bozza metodologica N/bayesiana](PROTOCOL_HMI_NESTS_BAYES_DRAFT.md) pronte
+per la revisione incrociata. AIA e Solar Orbiter/EUI/PHI sono annotati come
+estensione per morfologia e continuita, soprattutto sul lato nascosto;
+non sono dati gia acquisiti o un prerequisito assoluto per candidati HMI.
+
+
+- [x] Inventario mirato dei metadati HMI/NOAA e dei tempi locali: 1300060
+      record canonici, 8296 HARP, nessuna keyword di emersione nei CSV.
+      Sono una base per candidati, non una certificazione di nuove emersioni.
+      Primo avvistamento e passaggio al meridiano non diventano date di
+      emersione per convenzione implicita; selftest 7/7, input con SHA.
+- [ ] Specifica autonoma, dichiarando risultati P1/P1e e morfologia gia noti:
+      coordinate nel sistema rotante, intervalli spaziali e temporali,
+      eventuale deriva longitudinale, gestione di famiglie, associazioni
+      ambigue e buchi osservativi. Soglie fissate prima delle nuove letture;
+      non sceglierle massimizzando quenching o contributo BL.
+- [ ] Prove su sequenze sintetiche con nests noti e senza nesting; controllo
+      delle associazioni casuali rispettando andamento del ciclo, latitudini
+      e disponibilita. La sola vicinanza non certifica identita o causalita.
+- [ ] Catalogo verificato dei nests candidati, appartenenza dei record e
+      incertezza/ambiguita dell'associazione, durata e copertura. Distinguere
+      eventi nuovi da record ripetuti e documentare le perdite.
+- [ ] Quantificare tilt, flusso e proxy BL dei membri e del gruppo con
+      popolazione esplicita. Non sommare come nuove sorgenti misure ripetute
+      di flusso persistente; se le nuove emersioni non sono ricostruibili,
+      limitarsi ai contributi osservativi definiti, senza bilancio cumulato
+      di emersione o campo polare finale.
+
+- [ ] Inventariare separatamente AIA 304 Å e Solar Orbiter/EUI/PHI per
+      epoche di interesse, prima di una eventuale acquisizione. La vista
+      terrestre AIA da sola non ricostruisce il lato nascosto; i candidati
+      HMI restano utilizzabili con limiti osservativi dichiarati.
+
+### Poi: analisi bayesiana delle dipendenze e dei contributi
+
+- [ ] Integrare in BQ, con protocollo proprio, modelli senza/con dipendenza
+      fra membri del nest: effetti gerarchici o correlazioni da definire,
+      controllando contemporaneamente ciclo, emisfero, attivita e tempo.
+      Verificare identificabilita e incertezza delle appartenenze, senza
+      assumere ogni regione come replica indipendente.
+- [ ] Confrontare modelli sugli stessi dati e sullo stesso bersaglio:
+      adeguatezza, sensibilita alle prior, distribuzione della pendenza e
+      prestazioni predittive; eventuali Bayes factor con prior proprie.
+      Riportare anche modelli non distinguibili, senza promettere un verdetto.
+- [ ] Per BT e per la calibrazione della ripetibilita, evitare membri dello
+      stesso nest fra sviluppo/calibrazione e verifica, quando le etichette
+      siano disponibili e affidabili. Definire il raggruppamento prima di
+      leggere la verifica; nuove regole richiedono un nuovo protocollo o
+      emendamento, mai una modifica silenziosa ai piloti congelati.
+- [ ] Valutare il contributo dei nests nel trasporto solo con tempi e flussi
+      nuovi definiti. Nel modello lineare a coefficienti assialsimmetrici
+      il solo raggruppamento in longitudine non cambia il dipolo assiale:
+      non attribuire al nesting un effetto fisico che il modello non contiene.
+
+**Uscite:** catalogo di associazioni e rapporto descrittivo prima, rapporto
+bayesiano poi. Le famiglie P1e e i controlli morfologici gia eseguiti sono
+input, non un'analisi di nesting gia conclusa. L'audit §7 (riserva di 86
+coppie) verifica famiglie note e sovrapposizioni, non l'indipendenza da nests
+ancora da identificare; resta una disponibilita preliminare.
+
+**Assegnazione:** Codex prepara inventario mirato e specifica metodologica N
+insieme a BQ/BT; Claude continua A1 e i piloti SFT, poi revisione incrociata.
+Nessuna acquisizione aggiuntiva o nuova misura avviata da questo piano.
+
+## Divisione del lavoro senza duplicazioni
+
+| Passo | Claude | Codex | Stato |
+|---|---|---|---|
+| Inventario SFT e dati HMI | Usa la consegna per preparare le specifiche; non duplicare l'inventario | Inventario assunto su richiesta dell'utente e completato: codice, versioni, licenze, dati e limiti | completato da Codex, 25 novembre; [consegna](BL_SFT_HMI_INVENTORY.md) |
+| Specifica del pilota mappa–bipolo | Prepara emendamento numerico e corregge runner/riconteggio | Rivede chiusura dei rilievi aaf3d6f | protocollo congelato; corsa osservata bloccata, SFT_Q4_EVENING_REVIEW_20261125.md |
+| Specifica osservativa | Usa audit Codex per recepire §7 e completare la specifica, senza duplicare il controllo | Audit T_OBS/header completato; specifica della misura e revisione del codice | §7 attivo su richiesta utente; nessun errore ancora stimato, nessun pilota avviato |
+| Implementazione | Corregge moduli e prepara runner/rilettori | Riferimenti matematici indipendenti pronti, 20/20, generazione riproducibile | sviluppo sintetico, niente piloti |
+| Risultati | Corsa autorizzata, conservazione, riconteggio e prima bozza del rapporto | Revisione di ricevute, risultati e formulazioni | dopo protocolli e codice |
+| BQ e BT: specifiche bayesiane | Completa i due piloti SFT; non avvia fit bayesiani senza specifica condivisa | Prepara le proposte metodologiche BQ/BT e le prove indipendenti; consegna per revisione incrociata | aggiunti al piano, nessun calcolo bayesiano avviato |
+| N: nests HMI e integrazione bayesiana | Prosegue A1/piloti; rivede la bozza N e le prove prima delle misure | Inventario concluso, note Finley e bozza N/bayesiana consegnate | solo metadati; nessun nest identificato e nessun ranking avviato |
+
+Ogni passaggio riporta commit, prodotto concreto e prossimo passo. Claude
+non deve riscrivere gli oracoli di Codex; Codex non deve implementare un
+secondo runner al posto di quello assegnato a Claude. I risultati condivisi
+sono nei file del repository, non soltanto nei messaggi di chat.
+
+## Linee distinte da mantenere visibili
+
+| Linea | Stato verificato il 25 novembre | Prossimo passo |
+|---|---|---|
+| MDI Q4: precisione prospettica T3 | Corsa dab5a33, ricevuta 8924285 21/21, audit 9/9; rapporto rivisto in aaf3d6f | Decisione sul catalogo MDI successiva e distinta; nessun rilancio Q4 |
+| Catalogo MDI completo / nuovo T3 | Non avviato | Decisione successiva a Q4 e protocollo proprio; nessun verdetto anticipato |
+| T5 su HMI | Descrittivo; sviluppo metodologico distinto | Eventuale progetto delimitato per incertezza temporale, solo con specifica e validazione nuove; non e automaticamente risolto dai punti 1–2 |
+| T3 MWO | Analisi prevista conclusa come descrittiva | Nessuna sottrazione automatica di S2; eventuali controlli magnetici con MDI sotto specifica separata |
+| Serie BL MDI/MWO/HMI | Nessuna unione diretta approvata | Confrontabilita di misura e flussi, popolazione e definizioni prima di qualunque raccordo |
+
+Q4 e conclusa e il rapporto descrittivo e stato rivisto in aaf3d6f.
+Le note storiche in HANDOFF che dicono «corsa non avviata» o «risultati non
+letti» descrivono stati precedenti. Questo piano non modifica Q4, i suoi
+output o le regole congelate.
+
+## Ripresa di ogni sessione
+
+1. Leggere questo piano e la sezione corrente di HANDOFF, poi verificare Git.
+2. Dichiarare quale voce viene affrontata e controllare cosa sta facendo
+   l'altro agente prima di modificare file condivisi.
+3. Aggiornare stati e prossimo passo conservando il richiamo alle priorita
+   1 e 2 sopra la cronologia. Non archiviarle sotto una nuova nota Q4/MDI.
+
+**Inventario completato da Codex:** [consegna e fotografia dei dati](BL_SFT_HMI_INVENTORY.md).
+**Prossimo lavoro:** Claude chiude i rilievi del punto 1 e il prerequisito
+residuo del punto 2; Codex rivede le chiusure e prepara le specifiche BQ/BT e N.
+Il ranking BT si definisce prima di leggere la verifica osservativa; BQ e
+un'analisi separata, non cieca sui risultati HMI precedenti. Nessuna nuova
+corsa o acquisizione e stata lanciata per aggiornare questa lista.
+
+## Fonti di metodo gia consultate
+
+- Yeates, *How good is the bipolar approximation of active regions for surface flux transport?*: https://arxiv.org/abs/2008.03203
+- Gottschling e colleghi, *Testing solar surface flux transport models in the first days after active region emergence*: https://arxiv.org/abs/2111.01896
+- Yeates e colleghi, *Surface Flux Transport on the Sun*: https://arxiv.org/abs/2303.01209
+
+exec
+/bin/bash -lc 'cat reviews/NOTE_CODEX/EQ8_E_DATI_MDI_CENSITI_20261215_PER_CODEX.txt reviews/EQ8_E_A_PILOTA_20261215/PREDICTORS_BOTH_INSTRUMENTS_PILOT.csv' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+EQ8 — passo E, censimento dati MDI (Claude, 15/12 sera; solo lettura, nessun calcolo nuovo)
+
+Gianluca: «i dati MDI ci sono già, nel vecchio progetto avevamo scaricato tutto». Censimento su /storage e /home:
+- Sinottiche MDI mdi.synoptic_mr_polfil_96m: 193 mappe CR 1909–2104 (mancano 1938–1940), tutte già usate dal pilota E-a.
+  Nessuna sinottica MDI oltre la 2104 in nessuna cartella.
+- Full-disk MDI dopo la CR 2104: solo ~15 date fra il 15/2 e il 26/3/2011 (una ogni ~3 giorni, coppie polari MDI/HMI del
+  vecchio progetto, fasi U23/U24B): non bastano per sinottiche comparabili (stessa conclusione della tua risposta E-a1).
+- Raccordo del vecchio progetto: MDI→HMI 0,8168 per il flusso polare (calotta 60°), non per il proxy integrale 0–40° con soglia;
+  B10/dipolo e confronti di regione (Q4) non danno un fattore per T.
+- I 16 rapporti seguono il livello: A_HMI < 1,7 G → 0,56–0,73; A_HMI > 2 G → 0,80–0,90. Effetto soglia (68 vs 50 G) più che scala.
+Opzioni senza scaricare nulla: (a) E-a1 con k iterativo e verifica interna su CR alternate della sovrapposizione 2097–2104
+(8+8 rapporti, entrambi i livelli); (b) proxy senza soglia (flusso non segnato totale 0–40°) da ritestare; (c) chiudere E.
+In attesa della scelta di Gianluca. Nessuna azione richiesta ora.
+cr,hemisphere,instrument,status,coverage,A_native_g,A_hmi_g
+1909,N,MDI,low_coverage,0.7366666666666667,,
+1909,S,MDI,low_coverage,0.7366666666666667,,
+1910,N,MDI,low_coverage,0.23804535637149027,,
+1910,S,MDI,low_coverage,0.23804295656347493,,
+1911,N,MDI,ok,1.0,0.8921304895608352,0.6559783011476729
+1911,S,MDI,ok,1.0,0.8786744660427166,0.6460841662078798
+1912,N,MDI,ok,1.0,0.7092537796976243,0.521510132130606
+1912,S,MDI,ok,1.0,2.1533488120950324,1.5833447147757589
+1913,N,MDI,ok,1.0,0.37871964242860573,0.27847032531515126
+1913,S,MDI,ok,1.0,1.9594647828173746,1.4407829285421871
+1914,N,MDI,ok,1.0,0.2464569834413247,0.1812183701774446
+1914,S,MDI,ok,1.0,1.029677945764339,0.7571161365914257
+1915,N,MDI,ok,1.0,0.2968506719462443,0.2182725529016502
+1915,S,MDI,ok,1.0,0.7548280537556995,0.5550206277615437
+1916,N,MDI,ok,1.0,0.7258501919846412,0.533713376459295
+1916,S,MDI,ok,1.0,3.0122781977441804,2.2149104395177797
+1917,N,MDI,ok,1.0,1.0479822414206863,0.7705751775152104
+1917,S,MDI,ok,1.0,1.6880194984401244,1.241190807676562
+1918,N,MDI,ok,1.0,0.6810586753059755,0.500778437724982
+1918,S,MDI,ok,1.0,1.3040766738660907,0.9588799072544784
+1919,N,MDI,ok,1.0,0.6686174706023519,0.4916304930899646
+1919,S,MDI,ok,1.0,0.8548260739140869,0.628548583760358
+1920,N,MDI,ok,1.0,1.5876163906887446,1.1673649931534886
+1920,S,MDI,ok,1.0,0.47202333813294944,0.34707598392128636
+1921,N,MDI,ok,1.0,0.9148663306935445,0.672695831392312
+1921,S,MDI,ok,1.0,1.8120217782577392,1.3323689546012787
+1922,N,MDI,ok,1.0,1.9729862011039119,1.4507251478705234
+1922,S,MDI,ok,1.0,0.8419383249340053,0.6190722977455921
+1923,N,MDI,ok,1.0,1.7646657067434608,1.2975483137819563
+1923,S,MDI,ok,1.0,1.5636152507799375,1.1497170961617187
+1924,N,MDI,ok,1.0,0.6860632949364052,0.5044583051002979
+1924,S,MDI,ok,1.0,0.5890473362131029,0.43312304133316387
+1925,N,MDI,ok,1.0,1.6447493400527957,1.2093745147447026
+1925,S,MDI,ok,1.0,1.0552621190304776,0.7759280286988806
+1926,N,MDI,ok,1.0,5.24266858651308,3.854903372436088
+1926,S,MDI,ok,1.0,1.008558735301176,0.7415873053685117
+1927,N,MDI,ok,1.0,4.303056515478762,3.1640121437343836
+1927,S,MDI,ok,1.0,5.350607331413487,3.934270096627564
+1928,N,MDI,ok,1.0,4.126882229421646,3.0344722275159164
+1928,S,MDI,ok,1.0,2.134699784017279,1.5696321941303522
+1929,N,MDI,ok,1.0,4.407813354931606,3.241039231567357
+1929,S,MDI,ok,1.0,3.038725941924646,2.2343573102387104
+1930,N,MDI,ok,1.0,6.881054895608352,5.059599187947317
+1930,S,MDI,ok,1.0,2.859565274778018,2.1026215255720717
+1931,N,MDI,ok,1.0,4.307688324934006,3.1674178859808864
+1931,S,MDI,ok,1.0,4.118897948164147,3.028601432473637
+1932,N,MDI,ok,1.0,3.397313654907607,2.498024746255593
+1932,S,MDI,ok,1.0,4.708132349412047,3.4618620216265046
+1933,N,MDI,ok,1.0,2.2405224382049442,1.6474429692683412
+1933,S,MDI,ok,1.0,5.9298980081593475,4.360219123646579
+1934,N,MDI,ok,1.0,2.5783622510199184,1.8958545963381752
+1934,S,MDI,ok,1.0,12.123890268778496,8.914625197631246
+1935,N,MDI,ok,1.0,4.117054355651549,3.0272458497437857
+1935,S,MDI,ok,1.0,6.582480741540677,4.840059368779909
+1936,N,MDI,ok,1.0,4.584247000239982,3.3707698531176336
+1936,S,MDI,ok,1.0,7.100485361171106,5.220945118508166
+1937,N,MDI,low_coverage,0.6761111111111111,,
+1937,S,MDI,low_coverage,0.6761105111591073,,
+1938,N,MDI,missing_map,,,
+1938,S,MDI,missing_map,,,
+1939,N,MDI,missing_map,,,
+1939,S,MDI,missing_map,,,
+1940,N,MDI,missing_map,,,
+1940,S,MDI,missing_map,,,
+1941,N,MDI,low_coverage,0.07111111111111111,,
+1941,S,MDI,low_coverage,0.07111051115910727,,
+1942,N,MDI,ok,0.9583333333333334,7.9835552008013275,5.870261177059799
+1942,S,MDI,ok,0.9583333333333334,8.103675587692114,5.958584990950084
+1943,N,MDI,ok,0.9580555555555555,11.696051004235116,8.600037503114056
+1943,S,MDI,ok,0.9580555555555555,11.59746888790503,8.527550652871346
+1944,N,MDI,low_coverage,0.2705543556515479,,
+1944,S,MDI,low_coverage,0.2705549556035517,,
+1945,N,MDI,low_coverage,0.2627771778257739,,
+1945,S,MDI,low_coverage,0.2627777777777778,,
+1946,N,MDI,low_coverage,0.9452771778257739,,
+1946,S,MDI,low_coverage,0.9452777777777778,,
+1947,N,MDI,ok,1.0,10.038596292296617,7.3813208031592765
+1947,S,MDI,ok,1.0,5.456531917446605,4.012155821651915
+1948,N,MDI,ok,1.0,9.073758699304056,6.6718813965471
+1948,S,MDI,ok,1.0,6.012818034557236,4.421189731292086
+1949,N,MDI,ok,1.0,14.544773938084953,10.694686719180112
+1949,S,MDI,ok,1.0,7.752413126949843,5.700303769816061
+1950,N,MDI,ok,1.0,16.8092491600672,12.359742029461176
+1950,S,MDI,ok,1.0,9.389129829613632,6.903771933539435
+1951,N,MDI,ok,1.0,17.85480777537797,13.12853512895439
+1951,S,MDI,ok,1.0,12.218486021118313,8.984180897881112
+1952,N,MDI,ok,1.0,15.313958483321336,11.260263590677452
+1952,S,MDI,ok,1.0,13.101795296376292,9.63367301204139
+1953,N,MDI,ok,1.0,13.51613258939285,9.938332786318272
+1953,S,MDI,ok,1.0,15.653482061435087,11.509913280466975
+1954,N,MDI,ok,1.0,11.237006419486441,8.262504720210618
+1954,S,MDI,ok,1.0,9.649964422846171,7.095562075622184
+1955,N,MDI,ok,1.0,15.90087341012719,11.69181868391705
+1955,S,MDI,ok,1.0,11.885408447324217,8.739270917150158
+1956,N,MDI,ok,0.9919444444444444,16.312041747385496,11.994148343665806
+1956,S,MDI,ok,0.9919444444444444,15.677774827579745,11.527775608514517
+1957,N,MDI,ok,1.0,18.30205435565155,13.457392908567314
+1957,S,MDI,ok,1.0,13.424549256059516,9.870992100043761
+1958,N,MDI,ok,1.0,12.815801175905927,9.423383217577886
+1958,S,MDI,ok,1.0,14.632086993040556,10.75888749488276
+1959,N,MDI,ok,1.0,10.970373410127191,8.066451036858227
+1959,S,MDI,ok,1.0,12.662535517158629,9.310687880263696
+1960,N,MDI,ok,1.0,15.564794276457885,11.44470167386609
+1960,S,MDI,ok,1.0,22.20528275737941,16.327413792190743
+1961,N,MDI,ok,1.0,18.467758399328055,13.57923411715298
+1961,S,MDI,ok,1.0,20.504305495560356,15.07669521732379
+1962,N,MDI,ok,1.0,16.65598542116631,12.247048103798756
+1962,S,MDI,ok,1.0,13.351223602111832,9.817076178023404
+1963,N,MDI,ok,1.0,18.186552735781138,13.372465246897894
+1963,S,MDI,ok,1.0,16.893394288456925,12.421613447394797
+1964,N,MDI,ok,1.0,18.826530237580993,13.843036939397788
+1964,S,MDI,ok,1.0,14.070471142308616,10.345934663462216
+1965,N,MDI,ok,1.0,21.645037017038636,15.915468394881348
+1965,S,MDI,ok,1.0,17.30518106551476,12.724397842290264
+1966,N,MDI,ok,1.0,15.573382889368853,11.451016830418274
+1966,S,MDI,ok,1.0,14.48737616990641,10.65248247787236
+1967,N,MDI,ok,1.0,19.32061735061195,14.206336287214668
+1967,S,MDI,ok,1.0,13.162997420206384,9.678674573681164
+1968,N,MDI,ok,1.0,12.296728401727858,9.041712060094012
+1968,S,MDI,ok,1.0,17.210832433405326,12.655023848092151
+1969,N,MDI,ok,1.0,15.10011093112551,11.10302274347464
+1969,S,MDI,ok,1.0,14.95527993760499,10.99652936588602
+1970,N,MDI,ok,1.0,16.67293538516919,12.259511312624403
+1970,S,MDI,ok,1.0,10.608980381569477,7.800720868801085
+1971,N,MDI,ok,1.0,21.11088252939765,15.522707742204153
+1971,S,MDI,ok,1.0,11.861158687305016,8.721440211253688
+1972,N,MDI,ok,1.0,15.703183585313177,11.54645851861263
+1972,S,MDI,ok,1.0,12.119683165346771,8.911531739225566
+1973,N,MDI,ok,1.0,11.857539896808255,8.718779335888422
+1973,S,MDI,ok,1.0,8.369571334293257,6.1540965693332765
+1974,N,MDI,ok,1.0,18.728648908087354,13.771065373593641
+1974,S,MDI,ok,1.0,14.76308417326614,10.855208950930985
+1975,N,MDI,ok,1.0,18.454578593712505,13.569543083612135
+1975,S,MDI,ok,1.0,10.276442404607634,7.556207650446789
+1976,N,MDI,ok,1.0,14.708196364290858,10.814850267860924
+1976,S,MDI,ok,1.0,8.026970482361413,5.902184178206921
+1977,N,MDI,ok,1.0,22.729463462922972,16.712840781561006
+1977,S,MDI,ok,1.0,10.63006671466283,7.816225525487374
+1978,N,MDI,ok,1.0,12.678635709143274,9.322526256722995
+1978,S,MDI,ok,1.0,10.295952363810894,7.570553208684481
+1979,N,MDI,ok,1.0,12.660379409647227,9.309102507093549
+1979,S,MDI,ok,1.0,10.500536597072236,7.720982791964879
+1980,N,MDI,ok,1.0,11.487701343892489,8.44683922345036
+1980,S,MDI,ok,1.0,25.43323524118071,18.70090826557405
+1981,N,MDI,ok,1.0,15.402575053995681,11.325422833820353
+1981,S,MDI,ok,1.0,25.275630369570447,18.585022330566503
+1982,N,MDI,ok,1.0,21.903596412287015,16.10558559726986
+1982,S,MDI,ok,1.0,23.639099292056642,17.381690655924
+1983,N,MDI,ok,1.0,16.681991720662346,12.26617038283996
+1983,S,MDI,ok,1.0,21.599179025677948,15.881749283586725
+1984,N,MDI,ok,1.0,19.122258579313655,14.060484249495333
+1984,S,MDI,ok,1.0,22.97060421166307,16.890150155634608
+1985,N,MDI,ok,1.0,19.230977141828653,14.140424368991656
+1985,S,MDI,ok,1.0,23.84374700023998,17.53216691194116
+1986,N,MDI,low_coverage,0.7186111111111111,,
+1986,S,MDI,low_coverage,0.7186111111111111,,
+1987,N,MDI,ok,1.0,11.16495944324454,8.20952900238569
+1987,S,MDI,ok,1.0,18.93345638348932,13.921659105506853
+1988,N,MDI,ok,1.0,19.284694744420445,14.179922606191504
+1988,S,MDI,ok,1.0,16.87819144468443,12.410434885797374
+1989,N,MDI,ok,1.0,14.104492620590351,10.370950456316434
+1989,S,MDI,ok,1.0,17.337042836573076,12.74782561512726
+1990,N,MDI,ok,1.0,13.980783297336213,10.279987718629569
+1990,S,MDI,ok,1.0,15.773380789536837,11.598074109953556
+1991,N,MDI,ok,1.0,12.038283777297817,8.8516792480131
+1991,S,MDI,ok,1.0,14.366292776577872,10.56345057101314
+1992,N,MDI,ok,1.0,11.165223842092631,8.209723413303404
+1992,S,MDI,ok,1.0,19.128347792176626,14.064961611894578
+1993,N,MDI,ok,1.0,13.381569534437245,9.839389363556798
+1993,S,MDI,ok,1.0,24.087240220782345,17.7112060446929
+1994,N,MDI,ok,1.0,12.238185865130792,8.998666077302053
+1994,S,MDI,ok,1.0,19.3371403887689,14.218485579977132
+1995,N,MDI,ok,1.0,17.230357751379888,12.669380699544034
+1995,S,MDI,ok,1.0,12.991872930165588,9.552847742768813
+1996,N,MDI,ok,1.0,12.153073734101273,8.936083628015641
+1996,S,MDI,ok,1.0,17.516769978401726,12.879977925295385
+1997,N,MDI,ok,1.0,13.909642008639308,10.227677947528901
+1997,S,MDI,ok,1.0,16.342145848332134,12.01628371200892
+1998,N,MDI,ok,1.0,8.562620890328773,6.296044772300568
+1998,S,MDI,ok,1.0,15.219935805135592,11.191129268482051
+1999,N,MDI,ok,1.0,5.7627956563474925,4.237349747314332
+1999,S,MDI,ok,1.0,11.609619030477562,8.5364845812335
+2000,N,MDI,ok,1.0,10.702403047756182,7.869414005703074
+2000,S,MDI,ok,1.0,9.457231821454284,6.953846927539915
+2001,N,MDI,ok,1.0,9.545363210943126,7.018649419811122
+2001,S,MDI,ok,1.0,6.45277351811855,4.744686410381287
+2002,N,MDI,ok,1.0,8.24556689464843,6.0629168343003155
+2002,S,MDI,ok,1.0,9.536420926325896,7.012074210533746
+2003,N,MDI,ok,1.0,8.463606491480682,6.223240067265207
+2003,S,MDI,ok,1.0,8.347241840652748,6.137677824009373
+2004,N,MDI,low_coverage,0.9427759779217663,,
+2004,S,MDI,low_coverage,0.942777177825774,,
+2005,N,MDI,low_coverage,0.8963888888888889,,
+2005,S,MDI,low_coverage,0.8963870890328773,,
+2006,N,MDI,ok,1.0,7.049556515478764,5.183497437852032
+2006,S,MDI,ok,1.0,12.120225701943847,8.911930663194005
+2007,N,MDI,ok,1.0,4.7112767578593715,3.4641740866613024
+2007,S,MDI,ok,1.0,7.640045056395488,5.617680188526093
+2008,N,MDI,ok,1.0,5.591260679145669,4.111221087607109
+2008,S,MDI,ok,1.0,9.702991180705544,7.134552338754076
+2009,N,MDI,ok,1.0,10.09400293976482,7.422060985121191
+2009,S,MDI,ok,1.0,13.214932445404369,9.716862092209094
+2010,N,MDI,ok,1.0,6.0971971442284625,4.483233194285634
+2010,S,MDI,ok,1.0,12.94062335013199,9.515164228038227
+2011,N,MDI,low_coverage,0.7672222222222222,,
+2011,S,MDI,low_coverage,0.7672222222222222,,
+2012,N,MDI,ok,1.0,6.107834173266139,4.491054539166278
+2012,S,MDI,ok,1.0,8.574376049916008,6.3046882719970645
+2013,N,MDI,ok,1.0,4.973962143028558,3.657325105168057
+2013,S,MDI,ok,1.0,6.796373650107991,4.997333566255875
+2014,N,MDI,ok,1.0,5.389663426925847,3.962987813916064
+2014,S,MDI,ok,1.0,9.82767956563475,7.226234974731433
+2015,N,MDI,low_coverage,0.9302771778257739,,
+2015,S,MDI,low_coverage,0.9302771778257739,,
+2016,N,MDI,ok,1.0,2.879584233261339,2.1173413479862786
+2016,S,MDI,ok,1.0,8.225309935205184,6.048022011180282
+2017,N,MDI,ok,1.0,2.6330584953203746,1.936072423029687
+2017,S,MDI,ok,1.0,8.801059695224383,6.471367422959105
+2018,N,MDI,ok,1.0,2.305110271178306,1.694934022925225
+2018,S,MDI,ok,1.0,7.836639548836094,5.76223496237948
+2019,N,MDI,ok,1.0,7.239411507079435,5.3230966963819375
+2019,S,MDI,ok,1.0,8.495305315574756,6.2465480261579085
+2020,N,MDI,ok,1.0,5.750995320374369,4.228673029687036
+2020,S,MDI,ok,1.0,6.6751215502759775,4.908177610497042
+2021,N,MDI,ok,1.0,4.213665526757859,3.0982834755572495
+2021,S,MDI,ok,1.0,5.07811237101032,3.733906155154647
+2022,N,MDI,ok,1.0,8.069036897048237,5.933115365476644
+2022,S,MDI,ok,1.0,7.962633909287257,5.854877874475924
+2023,N,MDI,ok,1.0,4.653998080153587,3.4220574118776375
+2023,S,MDI,ok,1.0,5.413547936165107,3.980549953062578
+2024,N,MDI,ok,1.0,2.717697804175666,1.9983072089526954
+2024,S,MDI,ok,1.0,4.396988420926326,3.233079721269357
+2025,N,MDI,ok,1.0,6.642141408687306,4.8839275063877245
+2025,S,MDI,ok,1.0,5.090135889128869,3.742746977300639
+2026,N,MDI,ok,1.0,3.0909676025917925,2.272770296023377
+2026,S,MDI,ok,1.0,6.026020218382531,4.430897219398919
+2027,N,MDI,ok,1.0,2.4791767458603315,1.822924077838479
+2027,S,MDI,ok,1.0,5.099207643388529,3.7494173848445063
+2028,N,MDI,ok,1.0,3.022571034317255,2.2224787017038636
+2028,S,MDI,ok,1.0,3.1900595752339815,2.3456320406132214
+2029,N,MDI,ok,1.0,2.8659069474442047,2.107284520179562
+2029,S,MDI,ok,1.0,8.012796076313895,5.89176182081904
+2030,N,MDI,ok,1.0,3.099397708183345,2.278968903075989
+2030,S,MDI,ok,1.0,6.847929085673146,5.035241974759666
+2031,N,MDI,ok,1.0,4.199715982721383,3.0880264578833696
+2031,S,MDI,ok,1.0,6.257350731941444,4.6009931852510615
+2032,N,MDI,ok,1.0,3.4371413486921054,2.527309815214783
+2032,S,MDI,ok,1.0,3.507317914566835,2.5789102312991434
+2033,N,MDI,ok,1.0,3.077102891768659,2.262575655712249
+2033,S,MDI,ok,1.0,3.331444504439645,2.449591547382092
+2034,N,MDI,ok,1.0,2.5556404487640987,1.8791473887971313
+2034,S,MDI,ok,1.0,5.417305255579554,3.983312687926142
+2035,N,MDI,ok,1.0,1.0042051235901128,0.7383861202868476
+2035,S,MDI,ok,1.0,3.3184707223422127,2.440052001722215
+2036,N,MDI,ok,1.0,0.6051309695224383,0.4449492422959105
+2036,S,MDI,ok,1.0,4.501924466042717,3.310238577972586
+2037,N,MDI,ok,1.0,1.8945272378209743,1.3930347336918927
+2037,S,MDI,ok,1.0,5.3545224982001445,3.9371488957354
+2038,N,MDI,ok,1.0,2.8160338372930167,2.07061311565663
+2038,S,MDI,ok,1.0,2.6087446604271656,1.9181946032552686
+2039,N,MDI,ok,1.0,1.5153916486681065,1.114258565197137
+2039,S,MDI,ok,1.0,2.3907071034317253,1.757872870170386
+2040,N,MDI,ok,1.0,1.2508078353731702,0.9197116436567427
+2040,S,MDI,ok,1.0,1.8618502519798419,1.3690075382204718
+2041,N,MDI,ok,1.0,0.5008077153827694,0.36824096719321275
+2041,S,MDI,ok,1.0,4.0934665226781854,3.00990185491043
+2042,N,MDI,ok,1.0,0.8490080993520518,0.6242706612882734
+2042,S,MDI,ok,1.0,5.302867950563954,3.899167610708789
+2043,N,MDI,ok,1.0,0.6879453443724503,0.5058421649797428
+2043,S,MDI,ok,1.0,3.730443844492441,2.742973415067971
+2044,N,MDI,ok,1.0,1.157066714662827,0.8507843490167846
+2044,S,MDI,ok,1.0,3.30501865850732,2.4301607783142054
+2045,N,MDI,ok,1.0,1.0743940484761219,0.7899956238795013
+2045,S,MDI,ok,1.0,3.2618519918406528,2.398420582235774
+2046,N,MDI,ok,1.0,0.5399134869210463,0.3969952109713576
+2046,S,MDI,ok,1.0,3.6604440844732427,2.691503003289149
+2047,N,MDI,ok,1.0,0.47092650587952967,0.3462694896173012
+2047,S,MDI,ok,1.0,4.191600971922246,3.0820595381781217
+2048,N,MDI,ok,1.0,0.49208261339092874,0.3618254510227417
+2048,S,MDI,ok,1.0,2.508324694024478,1.8443563926650572
+2049,N,MDI,ok,1.0,0.44837694984401244,0.3296889337088327
+2049,S,MDI,ok,1.0,4.242840772738181,3.119735862307486
+2050,N,MDI,ok,1.0,1.1544940004799618,0.8488926474117365
+2050,S,MDI,ok,1.0,4.624291396688265,3.400214262270783
+2051,N,MDI,ok,1.0,0.6279911207103431,0.46175817699289934
+2051,S,MDI,ok,1.0,3.1095492560595153,2.2864332765143494
+2052,N,MDI,low_coverage,0.8747222222222222,,
+2052,S,MDI,low_coverage,0.8747216222702184,,
+2053,N,MDI,ok,1.0,0.4085167986561075,0.30037999901184376
+2053,S,MDI,ok,1.0,1.518121250299976,1.1162656252205705
+2054,N,MDI,ok,1.0,0.3727952963762899,0.27411418851197783
+2054,S,MDI,ok,1.0,0.9561526277897769,0.7030534027866007
+2055,N,MDI,ok,1.0,0.5964664626829854,0.4385782813845481
+2055,S,MDI,ok,1.0,0.5701313894888409,0.41921425697708886
+2056,N,MDI,ok,1.0,1.0580690544756421,0.7779919518203251
+2056,S,MDI,ok,1.0,2.881337353011759,2.1186304066262935
+2057,N,MDI,ok,1.0,0.35301217902567794,0.2595677786953514
+2057,S,MDI,ok,1.0,3.123095812335014,2.2963939796580983
+2058,N,MDI,ok,1.0,0.26740478761699066,0.19662116736543428
+2058,S,MDI,ok,1.0,2.7996233501319896,2.058546580979404
+2059,N,MDI,ok,1.0,0.314780777537797,0.23145645407190954
+2059,S,MDI,ok,1.0,1.4303828893688508,1.0517521245359196
+2060,N,MDI,ok,1.0,0.2826789656827454,0.2078521806490775
+2060,S,MDI,ok,1.0,1.1241802855771539,0.8266031511596719
+2061,N,MDI,ok,1.0,0.4344155267578594,0.31942318143960247
+2061,S,MDI,ok,1.0,0.7841613270938326,0.5765892110984062
+2062,N,MDI,ok,1.0,0.30427987760979125,0.2237352041248465
+2062,S,MDI,ok,1.0,0.5920770938324934,0.43535080428859807
+2063,N,MDI,ok,1.0,0.4223563714902808,0.3105561555075594
+2063,S,MDI,ok,1.0,0.45539272858171354,0.3348475945453776
+2064,N,MDI,ok,1.0,0.24077519798416125,0.17704058675305973
+2064,S,MDI,ok,1.0,1.9997997360211184,1.4704409823684692
+2065,N,MDI,ok,1.0,0.25895710343172545,0.1904096348762687
+2065,S,MDI,ok,1.0,1.4005631149508038,1.0298258198167674
+2066,N,MDI,ok,1.0,0.27573728101751865,0.20274800074817548
+2066,S,MDI,ok,1.0,0.9457184425245981,0.6953812077386751
+2067,N,MDI,ok,1.0,0.24532511399088075,0.18038611322858877
+2067,S,MDI,ok,1.0,0.5524705423566115,0.4062283399680967
+2068,N,MDI,ok,1.0,0.21286183105351575,0.15651605224523216
+2068,S,MDI,ok,1.0,2.3258557115430762,1.7101880231934383
+2069,N,MDI,ok,1.0,0.5131660067194626,0.37732794611725184
+2069,S,MDI,ok,1.0,0.6357624190064796,0.46747236691652905
+2070,N,MDI,ok,1.0,0.4905296376289897,0.3606835570801395
+2070,S,MDI,ok,1.0,0.6139437844972403,0.4514292533067943
+2071,N,MDI,ok,1.0,0.13695740340772736,0.10070397309391717
+2071,S,MDI,ok,1.0,0.4393420926325894,0.32304565634749216
+2072,N,MDI,ok,1.0,0.17126955843532515,0.12593349884950378
+2072,S,MDI,ok,1.0,0.31698356131509475,0.23307614802580495
+2073,N,MDI,ok,1.0,0.2851624070074394,0.2096782404466466
+2073,S,MDI,ok,1.0,0.30536681065514765,0.22453441959937326
+2074,N,MDI,ok,1.0,0.22214194864410847,0.16333966812066797
+2074,S,MDI,ok,1.0,0.26104541636669065,0.19194515909315488
+2075,N,MDI,ok,1.0,0.5652097432205424,0.4155953994268694
+2075,S,MDI,ok,1.0,0.32316576673866093,0.2376218873078389
+2076,N,MDI,ok,1.0,0.7342774178065754,0.5399098660342466
+2076,S,MDI,ok,1.0,0.3409245860331174,0.25067984267140986
+2077,N,MDI,ok,1.0,0.40251835853131757,0.2959693812730276
+2077,S,MDI,ok,1.0,0.2896523878089753,0.21297969691836416
+2078,N,MDI,ok,1.0,0.5308636309095273,0.3903409050805347
+2078,S,MDI,ok,1.0,0.3231822654187665,0.23763401869026946
+2079,N,MDI,ok,1.0,0.36782475401967846,0.2704593779556459
+2079,S,MDI,ok,1.0,0.3255613750899928,0.2393833640367594
+2080,N,MDI,ok,1.0,0.3594631029517639,0.2643111051115911
+2080,S,MDI,ok,1.0,0.4047781977441805,0.2976310277530739
+2081,N,MDI,ok,1.0,0.5109096472282217,0.37566885825604535
+2081,S,MDI,ok,1.0,0.35518622510199194,0.26116634198675875
+2082,N,MDI,ok,1.0,0.34863294936405087,0.2563477568853315
+2082,S,MDI,ok,1.0,0.31596466282697394,0.23232695796101024
+2083,N,MDI,ok,1.0,0.9287942164626831,0.6829369238696199
+2083,S,MDI,ok,1.0,0.40652873770098397,0.2989181894860176
+2084,N,MDI,ok,1.0,0.8302098632109433,0.6104484288315759
+2084,S,MDI,ok,1.0,0.37398632109431246,0.2749899419811121
+2085,N,MDI,ok,1.0,0.27978155747540195,0.20572173343779554
+2085,S,MDI,ok,1.0,0.7020127189824814,0.5161858227812363
+2086,N,MDI,low_coverage,0.31833333333333336,,
+2086,S,MDI,low_coverage,0.31833333333333336,,
+2087,N,MDI,ok,1.0,0.3217589392848572,0.23658745535651265
+2087,S,MDI,ok,1.0,0.36287706983441326,0.26682137487824503
+2088,N,MDI,ok,1.0,0.5390517758579314,0.39636159989553776
+2088,S,MDI,ok,1.0,0.8710931725461963,0.6405096856957325
+2089,N,MDI,ok,1.0,0.7804013078953684,0.5738244910995356
+2089,S,MDI,ok,1.0,0.5772399808015359,0.42444116235407053
+2090,N,MDI,ok,1.0,1.5064727021838253,1.1077005163116362
+2090,S,MDI,ok,1.0,0.3942253419726422,0.289871574979884
+2091,N,MDI,ok,1.0,1.6991592872570196,1.2493818288654555
+2091,S,MDI,ok,1.0,0.9530885529157668,0.7008004065557109
+2092,N,MDI,ok,1.0,2.851304475641949,2.0965474085602565
+2092,S,MDI,ok,1.0,1.6024622630189584,1.1782810757492341
+2093,N,MDI,ok,1.0,4.434663246940245,3.260781799220768
+2093,S,MDI,ok,1.0,1.1709157067434603,0.8609674314290149
+2094,N,MDI,ok,1.0,4.106943724502039,3.019811562133852
+2094,S,MDI,ok,1.0,1.0162098032157427,0.7472130905998108
+2095,N,MDI,ok,1.0,2.8829700623950085,2.119830928231624
+2095,S,MDI,ok,1.0,1.1333566114710825,0.83335044961109
+2096,N,MDI,ok,1.0,2.234434545236381,1.642966577379692
+2096,S,MDI,ok,1.0,1.0306100911927047,0.7578015376416947
+2097,N,MDI,ok,1.0,1.2629319054475645,0.9286264010643857
+2097,S,MDI,ok,1.0,1.02681869450444,0.7550137459591469
+2098,N,MDI,ok,1.0,1.418621250299976,1.043103860514688
+2098,S,MDI,ok,1.0,0.8445203383729302,0.6209708370389192
+2099,N,MDI,ok,1.0,3.334546136309095,2.4518721590508052
+2099,S,MDI,ok,1.0,2.455273758099352,1.8053483515436413
+2100,N,MDI,ok,1.0,3.5261976841852656,2.5927924148421067
+2100,S,MDI,ok,1.0,1.3023495320374372,0.9576099500275272
+2101,N,MDI,ok,1.0,3.405287556995441,2.503887909555471
+2101,S,MDI,ok,1.0,3.736658927285817,2.7475433288866298
+2102,N,MDI,ok,1.0,3.0029970002399806,2.208086029588221
+2102,S,MDI,ok,1.0,2.3382748380129588,1.7193197338330577
+2103,N,MDI,ok,1.0,2.5868071154307652,1.9020640554637978
+2103,S,MDI,ok,1.0,2.532180345572354,1.8618973129208485
+2104,N,MDI,ok,1.0,3.9279316654667626,2.8881850481373252
+2104,S,MDI,ok,1.0,1.2448452723782097,0.9153274061604483
+2096,N,HMI,low_coverage,0.8997216222702183,,
+2096,S,HMI,low_coverage,0.8997222222222222,,
+2097,N,HMI,ok,1.0,1.4984596020007608,1.4984596020007608
+2097,S,HMI,ok,1.0,1.249361536297433,1.249361536297433
+2098,N,HMI,ok,1.0,1.6653401107138113,1.6653401107138113
+2098,S,HMI,ok,1.0,1.1091447871464288,1.1091447871464288
+2099,N,HMI,ok,1.0,2.8785807497689615,2.8785807497689615
+2099,S,HMI,ok,1.0,2.168721550217572,2.168721550217572
+2100,N,HMI,ok,1.0,2.8815267047236683,2.8815267047236683
+2100,S,HMI,ok,1.0,1.3123601476826312,1.3123601476826312
+2101,N,HMI,ok,1.0,2.7830950059082857,2.7830950059082857
+2101,S,HMI,ok,1.0,3.062994875899888,3.062994875899888
+2102,N,HMI,ok,1.0,2.6205290182277055,2.6205290182277055
+2102,S,HMI,ok,1.0,2.0986351317526313,2.0986351317526313
+2103,N,HMI,ok,1.0,2.3580211924911545,2.3580211924911545
+2103,S,HMI,ok,1.0,2.261518525683625,2.261518525683625
+2104,N,HMI,ok,1.0,3.3718726519975326,3.3718726519975326
+2104,S,HMI,ok,1.0,1.2661516194175353,1.2661516194175353
+2105,N,HMI,ok,1.0,2.323294392227125,2.323294392227125
+2105,S,HMI,ok,1.0,1.5194639585960503,1.5194639585960503
+2106,N,HMI,ok,1.0,2.8093750434016793,2.8093750434016793
+2106,S,HMI,ok,1.0,2.619285910775514,2.619285910775514
+2107,N,HMI,ok,1.0,7.105188255287172,7.105188255287172
+2107,S,HMI,ok,1.0,1.594071233061426,1.594071233061426
+2108,N,HMI,ok,1.0,6.36720387152353,6.36720387152353
+2108,S,HMI,ok,1.0,3.3728341426602193,3.3728341426602193
+2109,N,HMI,ok,1.0,6.747206552341627,6.747206552341627
+2109,S,HMI,ok,1.0,3.503025214788237,3.503025214788237
+2110,N,HMI,ok,1.0,4.4508634878240505,4.4508634878240505
+2110,S,HMI,ok,1.0,3.769021420905651,3.769021420905651
+2111,N,HMI,ok,1.0,4.463091108412773,4.463091108412773
+2111,S,HMI,ok,1.0,2.5529168831944493,2.5529168831944493
+2112,N,HMI,ok,1.0,4.514475070677817,4.514475070677817
+2112,S,HMI,ok,1.0,3.0977461905578987,3.0977461905578987
+2113,N,HMI,ok,1.0,6.403996423129015,6.403996423129015
+2113,S,HMI,ok,1.0,2.6952780428498033,2.6952780428498033
+2114,N,HMI,ok,1.0,8.145815361190936,8.145815361190936
+2114,S,HMI,ok,1.0,3.6175785513544416,3.6175785513544416
+2115,N,HMI,ok,1.0,10.752201160110957,10.752201160110957
+2115,S,HMI,ok,1.0,4.43921558546053,4.43921558546053
+2116,N,HMI,ok,1.0,12.878753682505693,12.878753682505693
+2116,S,HMI,ok,1.0,4.176019445485224,4.176019445485224
+2117,N,HMI,ok,1.0,10.907916386862697,10.907916386862697
+2117,S,HMI,ok,1.0,5.436249106489328,5.436249106489328
+2118,N,HMI,ok,1.0,8.298760057016331,8.298760057016331
+2118,S,HMI,ok,1.0,6.370922969463835,6.370922969463835
+2119,N,HMI,ok,1.0,9.161046601032965,9.161046601032965
+2119,S,HMI,ok,1.0,3.300500794406815,3.300500794406815
+2120,N,HMI,ok,1.0,6.257369740204414,6.257369740204414
+2120,S,HMI,ok,1.0,2.8719193995837147,2.8719193995837147
+2121,N,HMI,ok,1.0,6.844738462229326,6.844738462229326
+2121,S,HMI,ok,1.0,3.9811085079189454,3.9811085079189454
+2122,N,HMI,ok,1.0,5.401626232624168,5.401626232624168
+2122,S,HMI,ok,1.0,4.933287495658185,4.933287495658185
+2123,N,HMI,ok,1.0,7.4327124313499136,7.4327124313499136
+2123,S,HMI,ok,1.0,5.294199867477399,5.294199867477399
+2124,N,HMI,ok,1.0,5.595887788930956,5.595887788930956
+2124,S,HMI,ok,1.0,8.1570914366699,8.1570914366699
+2125,N,HMI,ok,1.0,4.114159294176021,4.114159294176021
+2125,S,HMI,ok,1.0,9.8627520442255,9.8627520442255
+2126,N,HMI,ok,1.0,4.087959620697996,4.087959620697996
+2126,S,HMI,ok,1.0,9.70567464600772,9.70567464600772
+2127,N,HMI,ok,1.0,4.530637292250873,4.530637292250873
+2127,S,HMI,ok,1.0,6.740773944305464,6.740773944305464
+2128,N,HMI,ok,1.0,4.228543125076605,4.228543125076605
+2128,S,HMI,ok,1.0,7.385540518846505,7.385540518846505
+2129,N,HMI,ok,1.0,5.575327106875884,5.575327106875884
+2129,S,HMI,ok,1.0,6.112333435445831,6.112333435445831
+2130,N,HMI,ok,1.0,6.579835578510164,6.579835578510164
+2130,S,HMI,ok,1.0,5.416877627575286,5.416877627575286
+2131,N,HMI,ok,1.0,5.1745936222799624,5.1745936222799624
+2131,S,HMI,ok,1.0,3.738090024911044,3.738090024911044
+2132,N,HMI,ok,1.0,8.43593763680775,8.43593763680775
+2132,S,HMI,ok,1.0,4.84230263884416,4.84230263884416
+2133,N,HMI,ok,1.0,6.298644696884027,6.298644696884027
+2133,S,HMI,ok,1.0,2.8690296656890313,2.8690296656890313
+2134,N,HMI,ok,1.0,5.901455044694905,5.901455044694905
+2134,S,HMI,ok,1.0,3.9333012280465316,3.9333012280465316
+2135,N,HMI,ok,1.0,5.693946191001802,5.693946191001802
+2135,S,HMI,ok,1.0,5.780530078447148,5.780530078447148
+2136,N,HMI,ok,1.0,6.79517293382841,6.79517293382841
+2136,S,HMI,ok,1.0,5.762036558253776,5.762036558253776
+2137,N,HMI,ok,1.0,7.279385168207387,7.279385168207387
+2137,S,HMI,ok,1.0,5.967933289633399,5.967933289633399
+2138,N,HMI,ok,1.0,4.142869296036151,4.142869296036151
+2138,S,HMI,ok,1.0,8.300658870797264,8.300658870797264
+2139,N,HMI,ok,1.0,4.12110051373655,4.12110051373655
+2139,S,HMI,ok,1.0,7.581978166311057,7.581978166311057
+2140,N,HMI,ok,1.0,4.208099077385851,4.208099077385851
+2140,S,HMI,ok,1.0,7.728406951793069,7.728406951793069
+2141,N,HMI,ok,1.0,4.680445517118183,4.680445517118183
+2141,S,HMI,ok,1.0,4.452091580441967,4.452091580441967
+2142,N,HMI,ok,1.0,5.75010455203165,5.75010455203165
+2142,S,HMI,ok,1.0,7.461002402750743,7.461002402750743
+2143,N,HMI,ok,1.0,5.7377016009030255,5.7377016009030255
+2143,S,HMI,ok,1.0,11.673247160253577,11.673247160253577
+2144,N,HMI,ok,1.0,4.474809784457814,4.474809784457814
+2144,S,HMI,ok,1.0,11.421259968970244,11.421259968970244
+2145,N,HMI,ok,1.0,3.7884730832365623,3.7884730832365623
+2145,S,HMI,ok,1.0,12.471865094509633,12.471865094509633
+2146,N,HMI,ok,1.0,3.98393538263109,3.98393538263109
+2146,S,HMI,ok,1.0,12.38198719908758,12.38198719908758
+2147,N,HMI,ok,1.0,4.382190773897329,4.382190773897329
+2147,S,HMI,ok,1.0,12.74731607450179,12.74731607450179
+2148,N,HMI,ok,1.0,5.85168311230765,5.85168311230765
+2148,S,HMI,ok,1.0,11.17764053759885,11.17764053759885
+2149,N,HMI,ok,1.0,4.6669184830585255,4.6669184830585255
+2149,S,HMI,ok,1.0,10.50386741265136,10.50386741265136
+2150,N,HMI,ok,1.0,5.065642671466074,5.065642671466074
+2150,S,HMI,ok,1.0,8.256293450905488,8.256293450905488
+2151,N,HMI,ok,1.0,3.820808908223591,3.820808908223591
+2151,S,HMI,ok,1.0,8.022848270554494,8.022848270554494
+2152,N,HMI,ok,1.0,5.701519189264267,5.701519189264267
+2152,S,HMI,ok,1.0,10.18011274224481,10.18011274224481
+2153,N,HMI,ok,1.0,6.024173640422121,6.024173640422121
+2153,S,HMI,ok,1.0,7.871444815859281,7.871444815859281
+2154,N,HMI,ok,1.0,5.899043912221581,5.899043912221581
+2154,S,HMI,ok,1.0,9.728144212971781,9.728144212971781
+2155,N,HMI,ok,1.0,5.721671301702358,5.721671301702358
+2155,S,HMI,ok,1.0,9.904007804699873,9.904007804699873
+2156,N,HMI,ok,1.0,5.706623412391566,5.706623412391566
+2156,S,HMI,ok,1.0,13.079744850895175,13.079744850895175
+2157,N,HMI,ok,1.0,4.719805528209569,4.719805528209569
+2157,S,HMI,ok,1.0,14.381802943350744,14.381802943350744
+2158,N,HMI,ok,1.0,5.1268044961920625,5.1268044961920625
+2158,S,HMI,ok,1.0,14.446420560239,14.446420560239
+2159,N,HMI,ok,1.0,4.569452950017813,4.569452950017813
+2159,S,HMI,ok,1.0,11.115616246070799,11.115616246070799
+2160,N,HMI,ok,1.0,6.470775664322434,6.470775664322434
+2160,S,HMI,ok,1.0,7.337392588160665,7.337392588160665
+2161,N,HMI,ok,1.0,4.26807758376385,4.26807758376385
+2161,S,HMI,ok,1.0,7.584689365256053,7.584689365256053
+2162,N,HMI,ok,1.0,7.697815794945908,7.697815794945908
+2162,S,HMI,ok,1.0,6.566137620929565,6.566137620929565
+2163,N,HMI,ok,1.0,7.631168260773452,7.631168260773452
+2163,S,HMI,ok,1.0,6.201702740476776,6.201702740476776
+2164,N,HMI,ok,1.0,6.693600023076034,6.693600023076034
+2164,S,HMI,ok,1.0,5.496034076659549,5.496034076659549
+2165,N,HMI,ok,1.0,7.865161759216551,7.865161759216551
+2165,S,HMI,ok,1.0,5.109637299671086,5.109637299671086
+2166,N,HMI,ok,1.0,5.839852240699528,5.839852240699528
+2166,S,HMI,ok,1.0,5.148799096449176,5.148799096449176
+2167,N,HMI,ok,1.0,3.651567774377397,3.651567774377397
+2167,S,HMI,ok,1.0,5.8378974800233445,5.8378974800233445
+2168,N,HMI,ok,1.0,4.341760258591086,4.341760258591086
+2168,S,HMI,ok,1.0,5.858312725859464,5.858312725859464
+2169,N,HMI,ok,1.0,3.532684020680262,3.532684020680262
+2169,S,HMI,ok,1.0,5.9411310409544065,5.9411310409544065
+2170,N,HMI,ok,1.0,6.205526871201744,6.205526871201744
+2170,S,HMI,ok,1.0,4.0742072347408005,4.0742072347408005
+2171,N,HMI,ok,1.0,5.486088792710731,5.486088792710731
+2171,S,HMI,ok,1.0,3.885540307660397,3.885540307660397
+2172,N,HMI,ok,1.0,5.17501749087902,5.17501749087902
+2172,S,HMI,ok,1.0,4.036929772912326,4.036929772912326
+2173,N,HMI,ok,1.0,6.333964531216257,6.333964531216257
+2173,S,HMI,ok,1.0,3.5444936283767037,3.5444936283767037
+2174,N,HMI,ok,1.0,4.766988923725305,4.766988923725305
+2174,S,HMI,ok,1.0,2.6461193732995625,2.6461193732995625
+2175,N,HMI,ok,1.0,3.2796311361543102,3.2796311361543102
+2175,S,HMI,ok,1.0,1.9284673089731619,1.9284673089731619
+2176,N,HMI,ok,1.0,5.6204849524185585,5.6204849524185585
+2176,S,HMI,ok,1.0,1.5273304173721522,1.5273304173721522
+2177,N,HMI,ok,1.0,3.914380746017064,3.914380746017064
+2177,S,HMI,ok,1.0,2.974881944759361,2.974881944759361
+2178,N,HMI,ok,1.0,3.006443246526057,3.006443246526057
+2178,S,HMI,ok,1.0,1.9537931152359314,1.9537931152359314
+2179,N,HMI,ok,1.0,4.48584766596663,4.48584766596663
+2179,S,HMI,ok,1.0,1.6810705247347608,1.6810705247347608
+2180,N,HMI,ok,1.0,3.4810337169433,3.4810337169433
+2180,S,HMI,ok,1.0,1.7018398480659085,1.7018398480659085
+2181,N,HMI,ok,1.0,4.52447229137059,4.52447229137059
+2181,S,HMI,ok,1.0,1.8349165329087516,1.8349165329087516
+2182,N,HMI,ok,1.0,3.217241182656834,3.217241182656834
+2182,S,HMI,ok,1.0,2.5861766248908524,2.5861766248908524
+2183,N,HMI,ok,1.0,1.9373493178742722,1.9373493178742722
+2183,S,HMI,ok,1.0,1.4725717059273442,1.4725717059273442
+2184,N,HMI,ok,1.0,2.1842084738514194,2.1842084738514194
+2184,S,HMI,ok,1.0,1.6908517328280182,1.6908517328280182
+2185,N,HMI,ok,1.0,1.408414021636875,1.408414021636875
+2185,S,HMI,ok,1.0,1.0832439135498126,1.0832439135498126
+2186,N,HMI,ok,1.0,2.668948794665427,2.668948794665427
+2186,S,HMI,ok,1.0,0.8757777924328248,0.8757777924328248
+2187,N,HMI,ok,1.0,2.607566275822049,2.607566275822049
+2187,S,HMI,ok,1.0,0.8492668343551559,0.8492668343551559
+2188,N,HMI,ok,1.0,1.8416687356684744,1.8416687356684744
+2188,S,HMI,ok,1.0,1.7758669671263945,1.7758669671263945
+2189,N,HMI,ok,1.0,2.248983168523032,2.248983168523032
+2189,S,HMI,ok,1.0,1.342048790906298,1.342048790906298
+2190,N,HMI,ok,1.0,1.837151591253132,1.837151591253132
+2190,S,HMI,ok,1.0,0.8919185493671553,0.8919185493671553
+2191,N,HMI,ok,1.0,2.4875933681897244,2.4875933681897244
+2191,S,HMI,ok,1.0,0.7673815391468206,0.7673815391468206
+2192,N,HMI,ok,1.0,1.8032197940438264,1.8032197940438264
+2192,S,HMI,ok,1.0,2.0208598120972954,2.0208598120972954
+2193,N,HMI,ok,1.0,1.4351049606102617,1.4351049606102617
+2193,S,HMI,ok,1.0,1.2189074235114659,1.2189074235114659
+2194,N,HMI,ok,1.0,4.892781495821398,4.892781495821398
+2194,S,HMI,ok,1.0,1.550280714614059,1.550280714614059
+2195,N,HMI,ok,1.0,2.389083537366541,2.389083537366541
+2195,S,HMI,ok,1.0,2.0874921922704313,2.0874921922704313
+2196,N,HMI,ok,1.0,1.553016690910363,1.553016690910363
+2196,S,HMI,ok,1.0,1.2192434198037594,1.2192434198037594
+2197,N,HMI,ok,1.0,1.1667819021370076,1.1667819021370076
+2197,S,HMI,ok,1.0,1.247625840454614,1.247625840454614
+2198,N,HMI,ok,1.0,1.3706814342944607,1.3706814342944607
+2198,S,HMI,ok,1.0,0.8555866526161305,0.8555866526161305
+2199,N,HMI,ok,1.0,0.8025912487944568,0.8025912487944568
+2199,S,HMI,ok,1.0,0.9278667939558914,0.9278667939558914
+2200,N,HMI,ok,1.0,0.6361227592187217,0.6361227592187217
+2200,S,HMI,ok,1.0,1.3157743484372568,1.3157743484372568
+2201,N,HMI,ok,1.0,0.5529022963235268,0.5529022963235268
+2201,S,HMI,ok,1.0,0.6465835156679898,0.6465835156679898
+2202,N,HMI,ok,1.0,0.6233805307851068,0.6233805307851068
+2202,S,HMI,ok,1.0,0.6168725119765383,0.6168725119765383
+2203,N,HMI,ok,1.0,1.3815191981853672,1.3815191981853672
+2203,S,HMI,ok,1.0,0.5909567977085026,0.5909567977085026
+2204,N,HMI,missing_map,,,
+2204,S,HMI,missing_map,,,
+2205,N,HMI,ok,1.0,1.8445505174138377,1.8445505174138377
+2205,S,HMI,ok,1.0,0.5120783667956893,0.5120783667956893
+2206,N,HMI,ok,1.0,1.351416162024421,1.351416162024421
+2206,S,HMI,ok,1.0,0.6622153784017469,0.6622153784017469
+2207,N,HMI,ok,1.0,0.8678301890107519,0.8678301890107519
+2207,S,HMI,ok,1.0,0.7581587135611548,0.7581587135611548
+2208,N,HMI,ok,1.0,0.8212736836170904,0.8212736836170904
+2208,S,HMI,ok,1.0,0.5926616223447181,0.5926616223447181
+2209,N,HMI,ok,1.0,0.6299654659768332,0.6299654659768332
+2209,S,HMI,ok,1.0,0.8026311730457376,0.8026311730457376
+2210,N,HMI,ok,1.0,0.6131034115758593,0.6131034115758593
+2210,S,HMI,ok,1.0,0.5045356122921604,0.5045356122921604
+2211,N,HMI,ok,1.0,0.6994825568220899,0.6994825568220899
+2211,S,HMI,ok,1.0,0.5019520525821313,0.5019520525821313
+2212,N,HMI,ok,1.0,0.5461449782007857,0.5461449782007857
+2212,S,HMI,ok,1.0,0.5372864959644476,0.5372864959644476
+2213,N,HMI,ok,1.0,0.8788285962643313,0.8788285962643313
+2213,S,HMI,ok,1.0,0.49861276580356484,0.49861276580356484
+2214,N,HMI,ok,1.0,0.9141133590759578,0.9141133590759578
+2214,S,HMI,ok,1.0,0.5140607116535353,0.5140607116535353
+2215,N,HMI,ok,1.0,0.9670138518725021,0.9670138518725021
+2215,S,HMI,ok,1.0,0.44713948343193216,0.44713948343193216
+2216,N,HMI,ok,1.0,1.5425704710278145,1.5425704710278145
+2216,S,HMI,ok,1.0,0.49052143542749976,0.49052143542749976
+2217,N,HMI,ok,1.0,1.5973106697705943,1.5973106697705943
+2217,S,HMI,ok,1.0,0.47803364582304364,0.47803364582304364
+2218,N,HMI,ok,1.0,0.9393677301912648,0.9393677301912648
+2218,S,HMI,ok,1.0,0.4837282643731275,0.4837282643731275
+2219,N,HMI,ok,1.0,0.7032556070273289,0.7032556070273289
+2219,S,HMI,ok,1.0,0.6202649337026122,0.6202649337026122
+2220,N,HMI,ok,1.0,0.6105147650512482,0.6105147650512482
+2220,S,HMI,ok,1.0,0.5241686728980749,0.5241686728980749
+2221,N,HMI,ok,1.0,0.5699987881378731,0.5699987881378731
+2221,S,HMI,ok,1.0,0.4979534087079247,0.4979534087079247
+2222,N,HMI,ok,1.0,0.4828276610345843,0.4828276610345843
+2222,S,HMI,ok,1.0,0.5457836904427346,0.5457836904427346
+2223,N,HMI,ok,1.0,0.46780952641281376,0.46780952641281376
+2223,S,HMI,ok,1.0,0.5429741419171269,0.5429741419171269
+2224,N,HMI,ok,1.0,0.45977771510716275,0.45977771510716275
+2224,S,HMI,ok,1.0,0.6075497889604562,0.6075497889604562
+2225,N,HMI,ok,1.0,0.5024576764030081,0.5024576764030081
+2225,S,HMI,ok,1.0,0.575696626513989,0.575696626513989
+2226,N,HMI,ok,1.0,0.6819631899762045,0.6819631899762045
+2226,S,HMI,ok,1.0,0.727034253588906,0.727034253588906
+2227,N,HMI,ok,1.0,0.4582053069368037,0.4582053069368037
+2227,S,HMI,ok,1.0,0.4805319148618196,0.4805319148618196
+2228,N,HMI,ok,1.0,0.4658364225835688,0.4658364225835688
+2228,S,HMI,ok,1.0,0.5933861009983642,0.5933861009983642
+2229,N,HMI,ok,1.0,0.5856273878979574,0.5856273878979574
+2229,S,HMI,ok,1.0,0.47082584407651684,0.47082584407651684
+2230,N,HMI,ok,1.0,0.48959642674157966,0.48959642674157966
+2230,S,HMI,ok,1.0,0.6000473885482411,0.6000473885482411
+2231,N,HMI,ok,1.0,0.8423395921058554,0.8423395921058554
+2231,S,HMI,ok,1.0,0.9997062784995511,0.9997062784995511
+2232,N,HMI,ok,1.0,0.5869750213691706,0.5869750213691706
+2232,S,HMI,ok,1.0,0.6093926912970986,0.6093926912970986
+2233,N,HMI,ok,1.0,1.236985293366167,1.236985293366167
+2233,S,HMI,ok,1.0,0.8252293133398083,0.8252293133398083
+2234,N,HMI,ok,1.0,0.7653811719384959,0.7653811719384959
+2234,S,HMI,ok,1.0,0.7040130339728461,0.7040130339728461
+2235,N,HMI,ok,1.0,0.8631109928106386,0.8631109928106386
+2235,S,HMI,ok,1.0,0.6687406908364384,0.6687406908364384
+2236,N,HMI,ok,1.0,0.7643421654670336,0.7643421654670336
+2236,S,HMI,ok,1.0,1.3269501734203304,1.3269501734203304
+2237,N,HMI,ok,1.0,0.8283245478758916,0.8283245478758916
+2237,S,HMI,ok,1.0,3.196137093227488,3.196137093227488
+2238,N,HMI,ok,1.0,0.7928297062391625,0.7928297062391625
+2238,S,HMI,ok,1.0,4.921460706723632,4.921460706723632
+2239,N,HMI,ok,1.0,0.6285272727940676,0.6285272727940676
+2239,S,HMI,ok,1.0,2.5541484724373906,2.5541484724373906
+2240,N,HMI,ok,1.0,0.7129262368055965,0.7129262368055965
+2240,S,HMI,ok,1.0,1.4345103351418167,1.4345103351418167
+2241,N,HMI,ok,1.0,0.9985287415349057,0.9985287415349057
+2241,S,HMI,ok,1.0,1.3556483544770093,1.3556483544770093
+2242,N,HMI,ok,1.0,1.2467774160502767,1.2467774160502767
+2242,S,HMI,ok,1.0,1.0744186927158255,1.0744186927158255
+2243,N,HMI,ok,1.0,0.66417098491633,0.66417098491633
+2243,S,HMI,ok,1.0,1.6192530609178464,1.6192530609178464
+2244,N,HMI,ok,1.0,2.1836698529953176,2.1836698529953176
+2244,S,HMI,ok,1.0,1.4504939327532935,1.4504939327532935
+2245,N,HMI,ok,1.0,2.497571679148023,2.497571679148023
+2245,S,HMI,ok,1.0,2.8418246908510563,2.8418246908510563
+2246,N,HMI,ok,1.0,2.135369208578243,2.135369208578243
+2246,S,HMI,ok,1.0,1.868362587296422,1.868362587296422
+2247,N,HMI,ok,1.0,1.8631583667299232,1.8631583667299232
+2247,S,HMI,ok,1.0,1.9550180105685844,1.9550180105685844
+2248,N,HMI,ok,1.0,2.2274879084098016,2.2274879084098016
+2248,S,HMI,ok,1.0,3.79258454733625,3.79258454733625
+2249,N,HMI,ok,1.0,2.50748089919881,2.50748089919881
+2249,S,HMI,ok,1.0,2.6955674314716322,2.6955674314716322
+2250,N,HMI,ok,1.0,2.492818845133716,2.492818845133716
+2250,S,HMI,ok,1.0,4.069463103140805,4.069463103140805
+2251,N,HMI,ok,1.0,1.4962998876281,1.4962998876281
+2251,S,HMI,ok,1.0,2.251562978892353,2.251562978892353
+2252,N,HMI,ok,1.0,2.3887041186050513,2.3887041186050513
+2252,S,HMI,ok,1.0,6.944352461194889,6.944352461194889
+2253,N,HMI,ok,1.0,5.550725961895277,5.550725961895277
+2253,S,HMI,ok,1.0,4.442594413329349,4.442594413329349
+2254,N,HMI,ok,1.0,4.509807546010028,4.509807546010028
+2254,S,HMI,ok,1.0,3.5637210194693214,3.5637210194693214
+2255,N,HMI,ok,1.0,6.650741653632339,6.650741653632339
+2255,S,HMI,ok,1.0,5.1076521732929026,5.1076521732929026
+2256,N,HMI,ok,1.0,8.047283047311506,8.047283047311506
+2256,S,HMI,ok,1.0,4.177450400916169,4.177450400916169
+2257,N,HMI,ok,1.0,7.364756993231283,7.364756993231283
+2257,S,HMI,ok,1.0,8.03310722953443,8.03310722953443
+2258,N,HMI,ok,1.0,5.507087613120192,5.507087613120192
+2258,S,HMI,ok,1.0,6.04097263845403,6.04097263845403
+2259,N,HMI,ok,1.0,6.395148545840332,6.395148545840332
+2259,S,HMI,ok,1.0,7.89306253125635,7.89306253125635
+2260,N,HMI,ok,1.0,4.113815711641415,4.113815711641415
+2260,S,HMI,ok,1.0,6.007224028701544,6.007224028701544
+2261,N,HMI,ok,1.0,4.335679194036365,4.335679194036365
+2261,S,HMI,ok,1.0,6.553892076786171,6.553892076786171
+2262,N,HMI,ok,1.0,7.156873845317136,7.156873845317136
+2262,S,HMI,ok,1.0,9.525730431094168,9.525730431094168
+2263,N,HMI,ok,1.0,5.357095166596115,5.357095166596115
+2263,S,HMI,ok,1.0,5.577069773144192,5.577069773144192
+2264,N,HMI,ok,1.0,6.470335870495168,6.470335870495168
+2264,S,HMI,ok,1.0,4.657652056220054,4.657652056220054
+2265,N,HMI,ok,1.0,8.872419033309153,8.872419033309153
+2265,S,HMI,ok,1.0,7.286219407837541,7.286219407837541
+2266,N,HMI,ok,1.0,11.010137153162725,11.010137153162725
+2266,S,HMI,ok,1.0,11.456878362218053,11.456878362218053
+2267,N,HMI,ok,1.0,9.992446147576779,9.992446147576779
+2267,S,HMI,ok,1.0,8.637401354537754,8.637401354537754
+2268,N,HMI,ok,1.0,9.39304312663425,9.39304312663425
+2268,S,HMI,ok,1.0,8.276706502192136,8.276706502192136
+2269,N,HMI,ok,1.0,8.064813865092209,8.064813865092209
+2269,S,HMI,ok,1.0,9.696577426447181,9.696577426447181
+2270,N,HMI,ok,1.0,9.9152537893488,9.9152537893488
+2270,S,HMI,ok,1.0,6.950660423428028,6.950660423428028
+2271,N,HMI,ok,1.0,8.695958337474847,8.695958337474847
+2271,S,HMI,ok,1.0,11.03255050060015,11.03255050060015
+2272,N,HMI,ok,1.0,9.099028809613566,9.099028809613566
+2272,S,HMI,ok,1.0,10.398799750126893,10.398799750126893
+2273,N,HMI,ok,1.0,12.297890496866177,12.297890496866177
+2273,S,HMI,ok,1.0,10.003112758527077,10.003112758527077
+2274,N,HMI,ok,1.0,9.37886228288825,9.37886228288825
+2274,S,HMI,ok,1.0,8.314720248667948,8.314720248667948
+2275,N,HMI,ok,1.0,10.428244358449065,10.428244358449065
+2275,S,HMI,ok,1.0,7.703913105657297,7.703913105657297
+2276,N,HMI,ok,1.0,10.142290344178777,10.142290344178777
+2276,S,HMI,ok,1.0,6.963648651943294,6.963648651943294
+2277,N,HMI,ok,1.0,6.978345187610364,6.978345187610364
+2277,S,HMI,ok,1.0,7.818429083873363,7.818429083873363
+2278,N,HMI,ok,1.0,10.03592326329714,10.03592326329714
+2278,S,HMI,ok,1.0,7.927883411555774,7.927883411555774
+2279,N,HMI,ok,1.0,9.747350830907068,9.747350830907068
+2279,S,HMI,ok,1.0,9.330474133657443,9.330474133657443
+2280,N,HMI,ok,1.0,9.89055921577223,9.89055921577223
+2280,S,HMI,ok,1.0,9.718160483555053,9.718160483555053
+2281,N,HMI,ok,1.0,9.371623059467987,9.371623059467987
+2281,S,HMI,ok,1.0,7.505711351060055,7.505711351060055
+2282,N,HMI,ok,1.0,7.853324159679866,7.853324159679866
+2282,S,HMI,ok,1.0,7.643449456787293,7.643449456787293
+2283,N,HMI,ok,1.0,11.477860084810159,11.477860084810159
+2283,S,HMI,ok,1.0,10.116052320462954,10.116052320462954
+2284,N,HMI,ok,1.0,10.429312215925894,10.429312215925894
+2284,S,HMI,ok,1.0,13.50037578471536,13.50037578471536
+2285,N,HMI,ok,1.0,7.3102975864698765,7.3102975864698765
+2285,S,HMI,ok,1.0,16.481993630887338,16.481993630887338
+2286,N,HMI,ok,1.0,7.025566201616255,7.025566201616255
+2286,S,HMI,ok,1.0,18.650779616621605,18.650779616621605
+2287,N,HMI,ok,1.0,10.581861542552273,10.581861542552273
+2287,S,HMI,ok,1.0,24.07405755917975,24.07405755917975
+2288,N,HMI,ok,1.0,7.179656100214772,7.179656100214772
+2288,S,HMI,ok,1.0,21.760850001875948,21.760850001875948
+2289,N,HMI,ok,1.0,7.476353137611571,7.476353137611571
+2289,S,HMI,ok,1.0,20.474161805756406,20.474161805756406
+2290,N,HMI,ok,1.0,7.659993848207903,7.659993848207903
+2290,S,HMI,ok,1.0,20.650298999656382,20.650298999656382
+2291,N,HMI,ok,1.0,5.74590488683528,5.74590488683528
+2291,S,HMI,ok,1.0,15.913897327231307,15.913897327231307
+2292,N,HMI,ok,1.0,7.565999802197373,7.565999802197373
+2292,S,HMI,ok,1.0,16.17097995192077,16.17097995192077
+2293,N,HMI,ok,1.0,10.340553658066364,10.340553658066364
+2293,S,HMI,ok,1.0,11.383971070089814,11.383971070089814
+2294,N,HMI,ok,1.0,12.638600245547403,12.638600245547403
+2294,S,HMI,ok,1.0,10.306062037152353,10.306062037152353
+2295,N,HMI,ok,1.0,9.842878229739942,9.842878229739942
+2295,S,HMI,ok,1.0,9.372783215689608,9.372783215689608
+2296,N,HMI,ok,1.0,9.449157490941984,9.449157490941984
+2296,S,HMI,ok,1.0,9.625591946424041,9.625591946424041
+2297,N,HMI,ok,1.0,9.93422727951707,9.93422727951707
+2297,S,HMI,ok,1.0,6.553448466096589,6.553448466096589
+2298,N,HMI,ok,1.0,9.571238761992943,9.571238761992943
+2298,S,HMI,ok,1.0,7.180492301221829,7.180492301221829
+2299,N,HMI,ok,1.0,7.374887544653929,7.374887544653929
+2299,S,HMI,ok,1.0,6.416828957041133,6.416828957041133
+2300,N,HMI,ok,1.0,8.700500125809485,8.700500125809485
+2300,S,HMI,ok,1.0,8.783301690458421,8.783301690458421
+2301,N,HMI,ok,1.0,9.685250310815436,9.685250310815436
+2301,S,HMI,ok,1.0,11.25689221100639,11.25689221100639
+2302,N,HMI,ok,1.0,9.37487772630335,9.37487772630335
+2302,S,HMI,ok,1.0,9.968705661506826,9.968705661506826
+2303,N,HMI,ok,1.0,6.74013458545585,6.74013458545585
+2303,S,HMI,ok,1.0,7.728811668041716,7.728811668041716
+2304,N,HMI,ok,1.0,7.859734626737521,7.859734626737521
+2304,S,HMI,ok,1.0,8.342387745140668,8.342387745140668
+2305,N,HMI,ok,1.0,6.882506584561583,6.882506584561583
+2305,S,HMI,ok,1.0,10.317885549928405,10.317885549928405
+2306,N,HMI,ok,1.0,6.02937035776884,6.02937035776884
+2306,S,HMI,ok,1.0,11.916428685876028,11.916428685876028
+2307,N,HMI,ok,1.0,7.748750908061815,7.748750908061815
+2307,S,HMI,ok,1.0,8.063225322878559,8.063225322878559
+2308,N,HMI,ok,1.0,6.757988035194245,6.757988035194245
+2308,S,HMI,ok,1.0,5.762820036228767,5.762820036228767
+2309,N,HMI,ok,1.0,7.777366734011041,7.777366734011041
+2309,S,HMI,ok,1.0,4.923203498521296,4.923203498521296
+2310,N,HMI,ok,1.0,7.4965101125139055,7.4965101125139055
+2310,S,HMI,ok,1.0,5.236265825594762,5.236265825594762
+2311,N,HMI,ok,1.0,8.409113169343517,8.409113169343517
+2311,S,HMI,ok,1.0,6.425752616971123,6.425752616971123
+2312,N,HMI,ok,1.0,6.142569104669075,6.142569104669075
+2312,S,HMI,ok,1.0,9.877673811098926,9.877673811098926
+2313,N,HMI,ok,1.0,6.505514792757467,6.505514792757467
+2313,S,HMI,ok,1.0,7.999196838031492,7.999196838031492
+2314,N,HMI,ok,1.0,6.74664227191796,6.74664227191796
+2314,S,HMI,ok,1.0,5.227741544310184,5.227741544310184
+2315,N,HMI,ok,1.0,5.702646911786791,5.702646911786791
+2315,S,HMI,ok,1.0,4.66392112189527,4.66392112189527
+2316,N,HMI,ok,1.0,6.019546151704745,6.019546151704745
+2316,S,HMI,ok,1.0,5.042706809033586,5.042706809033586
+
+exec
+/bin/bash -lc "rg -n -i 'eq.? ?\\(?8|passo e|codex.*raccordo' docs/HANDOFF.md README.md docs/PROJECT_STATUS.md docs/BL_WORK_PLAN.md" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+README.md:20:**Priorità dal 14 dicembre 2026: solo l'equazione (8) della [nota di aprile](docs/sharp_bl_diagnostics.pdf) (5 pagine).** Gli altri filoni (D3–D1, campo polare a più origini, seguiti di B1) sono in pausa. Si lavora con solo HMI, **senza SSN** (nemmeno come verifica). **Variante A, fedele alla nota:** T = √(proxy magnetico HMI), proporzionale a B_φ come T = √SSN nella nota; τ ha il significato della nota. **Variante B:** proxy HMI diretto (∝ B_φ²). **Tutti i test dell'equazione (8) fatti fino al 13/12 (primo test a celle, forme fisiche, potenza) usano la variante B**; la variante A si prepara con il protocollo R1/C2 rev. 3 ([bozza](docs/PROTOCOL_EQ8_HMI_R1_C2.md), [confronto con la nota](reviews/EQ8_NOTA_APRILE_CONFRONTO_20261214.md)), prima A e poi B, con revisione reciproca Claude–Codex.
+README.md:30:[Nota scientifica di aprile 2026](docs/sharp_bl_diagnostics.pdf) · [Disegno e serie magnetica HMI](docs/EQ8_HMI_DESIGN.md)
+README.md:35:superata. [Protocollo congelato](docs/PROTOCOL_EQ8_HMI.md) · [Risultati e riproduzione](docs/EQ8_HMI_RESULTS.md) · [Verifiche di robustezza](docs/EQ8_HMI_ROBUSTNESS.md) · [Pilota a settori complementari](docs/EQ8_HMI_SPLIT_RESULTS.md) · [Pilota con impronte SHARP mascherate](docs/EQ8_HMI_MASK_RESULTS.md) · [Efficienze e altre diagnostiche della nota](docs/EQ8_HMI_SOURCES_RESULTS.md) · [Letteratura e verifica proposta](docs/EQ8_BL_LITERATURE_AND_NEXT_TEST.md) · [Fit delle formule (1) e (2) e verifica JSOC](docs/EQ8_HMI_PHYSICAL_LAG_RESULTS.md) · [Pilota vettoriale Bφ](docs/EQ8_HMI_VECTOR_RESULTS.md)
+docs/HANDOFF.md:7:  Le sensitività e i controlli di leva sono nel [resoconto](EQ8_HMI_RESULTS.md), con il
+docs/HANDOFF.md:8:  [protocollo congelato](PROTOCOL_EQ8_HMI.md). La serie, i JSON e il riconteggio riguardano il
+docs/HANDOFF.md:10:  La [robustezza](EQ8_HMI_ROBUSTNESS.md) mostra un segno negativo in tutti i fit con un blocco omesso,
+docs/HANDOFF.md:12:  Il [pilota A/B](EQ8_HMI_SPLIT_RESULTS.md) ha conservato 44 celle con derivate scarsamente concordi. Il fit di τ con questa separazione è fermo.
+docs/HANDOFF.md:13:  Il [pilota con maschere SHARP](EQ8_HMI_MASK_RESULTS.md) misura quanto proxy magnetico resta escludendo
+docs/HANDOFF.md:15:  Il [confronto delle misure della nota](EQ8_HMI_SOURCES_RESULTS.md) aggiunge le due efficienze in area,
+docs/HANDOFF.md:17:  La [ricerca bibliografica](EQ8_BL_LITERATURE_AND_NEXT_TEST.md) confronta quenching algebrico, derivata
+docs/HANDOFF.md:19:  Il [confronto fisico successivo](EQ8_HMI_PHYSICAL_LAG_RESULTS.md) mette a confronto le formule (1), (2) e
+docs/HANDOFF.md:21:  Il [pilota Bφ](EQ8_HMI_VECTOR_RESULTS.md) ha letto 99 mappe. Le derivate sono stabili nel ciclo 25;
+docs/HANDOFF.md:23:  Il [controllo locale SHARP–sinottica](EQ8_HMI_VECTOR_ORIENTATION_RESULTS.md), concluso il 12 dicembre,
+docs/HANDOFF.md:26:  La [calibrazione di potenza della forma dinamica](EQ8_HMI_POWER_RESULTS.md) del 12 dicembre
+docs/HANDOFF.md:29:  Il 13 dicembre: [bozza R1/C2](PROTOCOL_EQ8_HMI_R1_C2_DRAFT.md) a livello di regione e di cella, con sei modelli,
+docs/HANDOFF.md:31:  Rev. 2 dopo autorevisione e revisore indipendente (25 rilievi, [revisione](../reviews/EQ8_R1_C2_REVISIONE_20261213.md)):
+
+exec
+/bin/bash -lc "rg --files --hidden -g '"'!.git'"' reviews docs | rg 'RISPOSTA_CODEX_EA_RACCORDO|EQ8_E_DATI_MDI|PREDICTORS_BOTH|2026121[456].*(CODEX|EQ8)|(CODEX|EQ8).*2026121[456]'" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+docs/PROGRAMMA_EQ8_NOTA_20261215.md
+docs/EQ8_LITERATURE_RATE_DEPENDENCE_20261214.md
+reviews/EQ8_R1_C2_POWER_TOOLS/lancia_claude_eq8_20261214.sh
+reviews/EQ8_CLAUDE_20261214.log
+reviews/EQ8_E_A_PILOTA_20261215/PILOT_CHECKS.txt
+reviews/EQ8_E_A_PILOTA_20261215/PREDICTORS_BOTH_INSTRUMENTS_PILOT.csv
+reviews/REVISIONE_MUTUA_EQ8_20261214/codex_exec.log
+reviews/REVISIONE_MUTUA_EQ8_20261214/codex_exec_fit.log
+reviews/REVISIONE_MUTUA_EQ8_20261214/PROMPT_CODEX_FIT2.txt
+reviews/REVISIONE_MUTUA_EQ8_20261214/PROMPT_CODEX.txt
+reviews/REVISIONE_MUTUA_EQ8_20261214/REVISIONE_CLAUDE_DI_CODEX.md
+reviews/REVISIONE_MUTUA_EQ8_20261214/RISPOSTA_CODEX_FIT3.txt
+reviews/REVISIONE_MUTUA_EQ8_20261214/RISPOSTA_CODEX_PROTOCOLLO_C.txt
+reviews/REVISIONE_MUTUA_EQ8_20261214/codex_exec_fit3.log
+reviews/REVISIONE_MUTUA_EQ8_20261214/RICONTEGGIO_CODEX_FIT_A.json
+reviews/REVISIONE_MUTUA_EQ8_20261214/RISPOSTA_CODEX_STAGE_B.txt
+reviews/REVISIONE_MUTUA_EQ8_20261214/PROMPT_CODEX_FIT.txt
+reviews/REVISIONE_MUTUA_EQ8_20261214/codex_exec_fitA.log
+reviews/REVISIONE_MUTUA_EQ8_20261214/codex_exec_fit2.log
+reviews/REVISIONE_MUTUA_EQ8_20261214/RISPOSTA_CODEX_FIT2.txt
+reviews/REVISIONE_MUTUA_EQ8_20261214/codex_exec_protC.log
+reviews/REVISIONE_MUTUA_EQ8_20261214/RISPOSTA_CODEX_POTENZA_A_R1.txt
+reviews/REVISIONE_MUTUA_EQ8_20261214/codex_exec_stageB.log
+reviews/REVISIONE_MUTUA_EQ8_20261214/RISPOSTA_CODEX.txt
+reviews/REVISIONE_MUTUA_EQ8_20261214/RISPOSTA_CODEX_FIT_A.txt
+reviews/REVISIONE_MUTUA_EQ8_20261214/REVISIONE_CLAUDE_PROTOCOLLO_C_20261214.md
+reviews/REVISIONE_MUTUA_EQ8_20261214/RISPOSTA_CODEX_FIT.txt
+reviews/REVISIONE_MUTUA_EQ8_20261214/codex_exec_potA.log
+reviews/EQ8_NOTA_APRILE_CONFRONTO_20261214.md
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_r3_e.log
+reviews/REVISIONE_MUTUA_EQ8_20261215/RISPOSTA_CODEX_E1.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/PROMPT_CODEX_C1_RICONTEGGIO_E_B_PRONTO.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_e1_r4.log
+reviews/REVISIONE_MUTUA_EQ8_20261215/RISPOSTA_CODEX_E1_R3.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/RISPOSTA_CODEX_EA_CODE_R2.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/PROMPT_CODEX_E_R6.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/RISPOSTA_CODEX_E_R7.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_programma_r3_e_r4.log
+reviews/REVISIONE_MUTUA_EQ8_20261215/PROMPT_CODEX_B.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_r6_e_r3.log
+reviews/REVISIONE_MUTUA_EQ8_20261215/PROMPT_CODEX_C1_R2_P0.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/PROMPT_CODEX_B_R3_E.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/PROMPT_CODEX_P0_ESITO.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/PROMPT_CODEX_C1.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/RISPOSTA_CODEX_E1_R4.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/PROMPT_CODEX_E_R6B.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_eb_r3.log
+reviews/REVISIONE_MUTUA_EQ8_20261215/PROMPT_CODEX_EB_R3.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/PROMPT_CODEX_E_OPZIONI.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_e1_r3.log
+reviews/REVISIONE_MUTUA_EQ8_20261215/RISPOSTA_CODEX_B.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_p0_esito.log
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_p0_r3.log
+reviews/REVISIONE_MUTUA_EQ8_20261215/RISPOSTA_CODEX_EB_R2.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/RISPOSTA_CODEX_B_R2.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_ea_code_r2.log
+reviews/REVISIONE_MUTUA_EQ8_20261215/PROMPT_CODEX_C1_R3.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/PROMPT_CODEX_P0_R3.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_e1.log
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_r5_e_r2.log
+reviews/REVISIONE_MUTUA_EQ8_20261215/RISPOSTA_CODEX_EA_CODE.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/REVISIONE_CLAUDE_DI_CODEX_20261215.md
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_ea_raccordo.log
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_r4.log
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_c1_r3.log
+reviews/REVISIONE_MUTUA_EQ8_20261215/PROMPT_CODEX_EA_RACCORDO.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/RISPOSTA_CODEX_E_R6.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/PROMPT_CODEX_E_R5.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/RISPOSTA_CODEX_B_R3_E.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_e_opzioni.log
+reviews/REVISIONE_MUTUA_EQ8_20261215/RISPOSTA_CODEX_E1_R5.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_e1_r5.log
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_programma.log
+reviews/REVISIONE_MUTUA_EQ8_20261215/PROMPT_CODEX_B_R5_E_R2.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/RISPOSTA_CODEX_C1_R3.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/RISPOSTA_CODEX_B_R6_E_R3.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_c1.log
+reviews/REVISIONE_MUTUA_EQ8_20261215/PROMPT_CODEX_P0_R2.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/RISPOSTA_CODEX_PROGRAMMA.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/pilota_generatore_c1.py
+reviews/REVISIONE_MUTUA_EQ8_20261215/RISPOSTA_CODEX_E_R5.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/RISPOSTA_CODEX_EB_COSTO.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/PROMPT_CODEX_B_R6_E_R3.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b.log
+reviews/REVISIONE_MUTUA_EQ8_20261215/RISPOSTA_CODEX_B_RICONTEGGIO.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/RISPOSTA_CODEX_EA_CODE_R3.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/PROMPT_CODEX_E1_ESITO.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/PROMPT_CODEX_EA_CODE_R2.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/PROMPT_CODEX_E1_R6.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_c1_riconteggio.log
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_eb_r2.log
+reviews/REVISIONE_MUTUA_EQ8_20261215/PROMPT_CODEX_E1_R5.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_programma_r2.log
+reviews/REVISIONE_MUTUA_EQ8_20261215/RISPOSTA_CODEX_B_R4.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/RISPOSTA_CODEX_PROGRAMMA_R2.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/RISPOSTA_CODEX_E_OPZIONI.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/PROMPT_CODEX_PROGRAMMA_R2.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_e1_esito.log
+reviews/REVISIONE_MUTUA_EQ8_20261215/PROMPT_CODEX_EB_COSTO.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/RISPOSTA_CODEX_E1_R2.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/RISPOSTA_CODEX_E_R8.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_e_r6.log
+reviews/REVISIONE_MUTUA_EQ8_20261215/PROMPT_CODEX_PROGRAMMA_R3_E_R4.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_e_r5.log
+reviews/REVISIONE_MUTUA_EQ8_20261215/PROMPT_CODEX_PROGRAMMA.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/RISPOSTA_CODEX_P0_ESITO.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/PROMPT_CODEX_B_R4.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/RISPOSTA_CODEX_B_R5_E_R2.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_eb_costo.log
+reviews/REVISIONE_MUTUA_EQ8_20261215/PROMPT_CODEX_B_R2.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/RISPOSTA_CODEX_E1_R6.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_e_r8.log
+reviews/REVISIONE_MUTUA_EQ8_20261215/PROMPT_CODEX_E1_R4.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_c1_r2_p0.log
+reviews/REVISIONE_MUTUA_EQ8_20261215/PROMPT_CODEX_E_R7.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_r2.log
+reviews/REVISIONE_MUTUA_EQ8_20261215/RISPOSTA_CODEX_C1_RICONTEGGIO_E_B_PRONTO.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/PROMPT_CODEX_P0_R4.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_p0_r4.log
+reviews/REVISIONE_MUTUA_EQ8_20261215/PROMPT_CODEX_EA_CODE_R3.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/RISPOSTA_CODEX_P0_R4.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/RISPOSTA_CODEX_P0_R3.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_ea_code_r3.log
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_ea_code.log
+reviews/REVISIONE_MUTUA_EQ8_20261215/RISPOSTA_CODEX_E1_ESITO.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_e_r7.log
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_riconteggio.log
+reviews/REVISIONE_MUTUA_EQ8_20261215/PROMPT_CODEX_E1.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_e_r6b.log
+reviews/REVISIONE_MUTUA_EQ8_20261215/RISPOSTA_CODEX_C1_R2_P0.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/RISPOSTA_CODEX_C1.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_e1_r2.log
+reviews/REVISIONE_MUTUA_EQ8_20261215/PROMPT_CODEX_E1_R3.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_e1_r6.log
+reviews/EQ8_OBSERVED_SELFTEST_20261214.log
+reviews/REVISIONE_MUTUA_EQ8_20261215/RISPOSTA_CODEX_EB_R3.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/RISPOSTA_CODEX_E_R6B.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/PROMPT_CODEX_EB_R2.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/PROMPT_CODEX_B_RICONTEGGIO.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/PROMPT_CODEX_EA_CODE.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/RISPOSTA_CODEX_PROGRAMMA_R3_E_R4.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/RISPOSTA_CODEX_P0_R2.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/RISPOSTA_CODEX_EA_RACCORDO.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/PROMPT_CODEX_E1_R2.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/PROMPT_CODEX_E_R8.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_p0_r2.log
+reviews/EQ8_STAGE_B_BOZZA_PARTE_FISSA_20261214.md
+reviews/NOTE_CODEX/EQ8_E1_PRONTO_20261215_PER_CODEX.txt
+reviews/NOTE_CODEX/EQ8_E_DATI_MDI_CENSITI_20261215_PER_CODEX.txt
+reviews/NOTE_CODEX/REVISIONE_CODEX_EQ8_PER_CLAUDE_20261214.md
+reviews/NOTE_CODEX/CONSEGNA_CODEX_A_CLAUDE_20261214.md
+reviews/NOTE_CODEX/EQ8_E1_ESITO_20261215_PER_CODEX.txt
+reviews/NOTE_CODEX/EQ8_FIT_GIRO3_E_VERIFICATORE_20261214_PER_CODEX.txt
+reviews/NOTE_CODEX/EQ8_LETTERATURA_TASSO_20261214_PER_CODEX.txt
+reviews/NOTE_CODEX/EQ8_POTENZA_A_R1_ESITO_20261214_PER_CODEX.txt
+reviews/NOTE_CODEX/EQ8_STAGE_B_PARTE_FISSA_20261214_PER_CODEX.txt
+reviews/NOTE_CODEX/EQ8_E_RACCORDO_FALLITO_20261215_PER_CODEX.txt
+reviews/NOTE_CODEX/EQ8_SENZA_M5_STIMA_20261214_PER_CODEX.txt
+reviews/NOTE_CODEX/EQ8_PROTOCOLLO_C_BOZZA_20261214_PER_CODEX.txt
+reviews/NOTE_CODEX/EQ8_C1_IN_CORSA_E_P0_PRONTO_20261215_PER_CODEX.txt
+reviews/NOTE_CODEX/RISPOSTA_CLAUDE_REVISIONE_EQ8_20261214.md
+reviews/NOTE_CODEX/EQ8_P0_ESITO_20261215_PER_CODEX.txt
+reviews/NOTE_CODEX/RISPOSTA_CODEX_EQ8_REV3_PER_CLAUDE_20261214.md
+reviews/NOTE_CODEX/EQ8_C1_ESITO_20261215_PER_CODEX.txt
+reviews/NOTE_CODEX/EQ8_STAGE_B_COMPLETA_20261214_PER_CODEX.txt
+reviews/NOTE_CODEX/EQ8_FIT_A_RICONTEGGIO_20261214_PER_CODEX.txt
+
+exec
+/bin/bash -lc "cat reviews/REVISIONE_MUTUA_EQ8_20261215/RISPOSTA_CODEX_EA_RACCORDO.txt reviews/EQ8_E_A_PILOTA_20261215/PILOT_CHECKS.txt; awk -F, '"'$1>=2097 && $1<=2104 && $1+0>0'"' reviews/EQ8_E_A_PILOTA_20261215/PREDICTORS_BOTH_INSTRUMENTS_PILOT.csv" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+**E‑a1, proposta per l’equazione (8) — un solo \(k\) comune, con verifica su nuove rotazioni.** Userei CR 2097–2104 come calibrazione dichiarata. Stimerei \(k>0\) imponendo che la mediana di \(A_{\rm MDI}(50k)/(kA_{\rm HMI}(50))\) sia 1, con criterio numerico e tolleranza fissati prima. A ogni tentativo si ricalcola l’integrale MDI alla soglia \(50k\) G e lo si divide per \(k\). Congelerei \(k\) prima della verifica, usando solo predittori magnetici.
+
+**Criteri di accettazione.** Riproduzione HMI esatta. Su CR riservate, con entrambi gli emisferi e copertura anche a bassa attività, manterrei i limiti di E‑a: mediana dei rapporti in \([0,85;1,15]\), ogni rapporto in \([0,70;1,30]\) e almeno due confronti di \(\dot T\) entro \(0,25\,s_{\dot T,\rm HMI}\), con finestre SG di sette CR interamente nella verifica. Controllerei anche che lo scarto residuo di \(T^2\) a bassa attività sia compatibile con le tolleranze e che il verdetto di potenza di E‑b regga propagando l’incertezza di \(k\).
+
+**Rischio e stop.** Un errore di scala in \(T^2\) altera \(D=1+aT^2\) in una sola era, mentre \(a\) è comune. Un raccordo non lineare sulle 16 coppie può assorbire lo scarto del pilota e deformare anche \(\dot T\). Nelle due raccolte locali censite ho trovato quattro FITS MDI del 4–7 marzo 2011, insufficienti per ricostruire una sequenza sinottica di verifica. L’estensione full-disk vale solo se si trova copertura sufficiente per costruire sinottiche comparabili. Senza quella verifica, o se fallisce, chiuderei E prima di E‑b. Con il solo HMI, \(\tau\) resta non identificabile nel disegno attuale.{"hmi": true, "ratio_median": 0.8212756664232042, "ratio_ok": false, "rate_ok": true, "bridge_ok": false}
+2097,N,MDI,ok,1.0,1.2629319054475645,0.9286264010643857
+2097,S,MDI,ok,1.0,1.02681869450444,0.7550137459591469
+2098,N,MDI,ok,1.0,1.418621250299976,1.043103860514688
+2098,S,MDI,ok,1.0,0.8445203383729302,0.6209708370389192
+2099,N,MDI,ok,1.0,3.334546136309095,2.4518721590508052
+2099,S,MDI,ok,1.0,2.455273758099352,1.8053483515436413
+2100,N,MDI,ok,1.0,3.5261976841852656,2.5927924148421067
+2100,S,MDI,ok,1.0,1.3023495320374372,0.9576099500275272
+2101,N,MDI,ok,1.0,3.405287556995441,2.503887909555471
+2101,S,MDI,ok,1.0,3.736658927285817,2.7475433288866298
+2102,N,MDI,ok,1.0,3.0029970002399806,2.208086029588221
+2102,S,MDI,ok,1.0,2.3382748380129588,1.7193197338330577
+2103,N,MDI,ok,1.0,2.5868071154307652,1.9020640554637978
+2103,S,MDI,ok,1.0,2.532180345572354,1.8618973129208485
+2104,N,MDI,ok,1.0,3.9279316654667626,2.8881850481373252
+2104,S,MDI,ok,1.0,1.2448452723782097,0.9153274061604483
+2097,N,HMI,ok,1.0,1.4984596020007608,1.4984596020007608
+2097,S,HMI,ok,1.0,1.249361536297433,1.249361536297433
+2098,N,HMI,ok,1.0,1.6653401107138113,1.6653401107138113
+2098,S,HMI,ok,1.0,1.1091447871464288,1.1091447871464288
+2099,N,HMI,ok,1.0,2.8785807497689615,2.8785807497689615
+2099,S,HMI,ok,1.0,2.168721550217572,2.168721550217572
+2100,N,HMI,ok,1.0,2.8815267047236683,2.8815267047236683
+2100,S,HMI,ok,1.0,1.3123601476826312,1.3123601476826312
+2101,N,HMI,ok,1.0,2.7830950059082857,2.7830950059082857
+2101,S,HMI,ok,1.0,3.062994875899888,3.062994875899888
+2102,N,HMI,ok,1.0,2.6205290182277055,2.6205290182277055
+2102,S,HMI,ok,1.0,2.0986351317526313,2.0986351317526313
+2103,N,HMI,ok,1.0,2.3580211924911545,2.3580211924911545
+2103,S,HMI,ok,1.0,2.261518525683625,2.261518525683625
+2104,N,HMI,ok,1.0,3.3718726519975326,3.3718726519975326
+2104,S,HMI,ok,1.0,1.2661516194175353,1.2661516194175353
+
+exec
+/bin/bash -lc "sed -n '1,52p' docs/HANDOFF.md; sed -n '1,42p' README.md; sed -n '1,58p' docs/PROJECT_STATUS.md; sed -n '1,155p' docs/PROGRAMMA_EQ8_NOTA_20261215.md" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+# Cold restart — SHARP BL
+
+## Ripresa — 11 dicembre 2026
+
+- **Equazione (8), fase osservativa HMI completata:** su 312 celle di 172 CR il contrasto è
+  −0,380 Mm [−1,294; +0,533], con guadagno MSE di 0,10% nei blocchi riservati. Esito indeciso.
+  Le sensitività e i controlli di leva sono nel [resoconto](EQ8_HMI_RESULTS.md), con il
+  [protocollo congelato](PROTOCOL_EQ8_HMI.md). La serie, i JSON e il riconteggio riguardano il
+  proxy magnetico HMI senza conteggi di macchie. Il test di resa polare resta distinto.
+  La [robustezza](EQ8_HMI_ROBUSTNESS.md) mostra un segno negativo in tutti i fit con un blocco omesso,
+  ma il guadagno predittivo complessivo dipende da CR 2280–2291.
+  Il [pilota A/B](EQ8_HMI_SPLIT_RESULTS.md) ha conservato 44 celle con derivate scarsamente concordi. Il fit di τ con questa separazione è fermo.
+  Il [pilota con maschere SHARP](EQ8_HMI_MASK_RESULTS.md) misura quanto proxy magnetico resta escludendo
+  le impronte delle regioni sorgente. L'efficienza resta definita dalle equazioni (9) e (13) della nota.
+  Il [confronto delle misure della nota](EQ8_HMI_SOURCES_RESULTS.md) aggiunge le due efficienze in area,
+  Joy, fase, asimmetria, resa polare e il fit fisico descrittivo. L'esito dell'equazione (8) resta aperto.
+  La [ricerca bibliografica](EQ8_BL_LITERATURE_AND_NEXT_TEST.md) confronta quenching algebrico, derivata
+  e ritardo, e propone il pilota sul campo azimutale HMI. Il controllo dei predittori non legge le efficienze.
+  Il [confronto fisico successivo](EQ8_HMI_PHYSICAL_LAG_RESULTS.md) mette a confronto le formule (1), (2) e
+  il ritardo sulle stesse 279 celle. Il segmento vettoriale Bp è stato verificato in JSOC e letto per CR 2284.
+  Il [pilota Bφ](EQ8_HMI_VECTOR_RESULTS.md) ha letto 99 mappe. Le derivate sono stabili nel ciclo 25;
+  il criterio di copertura fallisce per il segno del campo medio nel ciclo 24. Nessun fit su ε è stato avviato.
+  Il [controllo locale SHARP–sinottica](EQ8_HMI_VECTOR_ORIENTATION_RESULTS.md), concluso il 12 dicembre,
+  trova il verso atteso in 7/8 ritagli SHARP contro 4/8 sinottiche nel ciclo 24.
+  Il segno del campo medio resta instabile nel ciclo 24 anche correggendo il fondo.
+  La [calibrazione di potenza della forma dinamica](EQ8_HMI_POWER_RESULTS.md) del 12 dicembre
+  verifica il termine quadratico e il ritardo sul disegno HMI abbinato. La forma (2) resta
+  un'ipotesi da testare e il fit osservativo non identifica τ.
+  Il 13 dicembre: [bozza R1/C2](PROTOCOL_EQ8_HMI_R1_C2_DRAFT.md) a livello di regione e di cella, con sei modelli,
+  margini 5–30% e stima di τ; pilota P0 sui soli predittori (T giornaliera SHARP). Non congelata, nessuna risposta letta.
+  Rev. 2 dopo autorevisione e revisore indipendente (25 rilievi, [revisione](../reviews/EQ8_R1_C2_REVISIONE_20261213.md)):
+  scale fisiche, τ profilato in giorni, campione comune, errore nelle variabili, margini per inversione del test.
+- **Campo polare:** B1 numericamente valido. L'attribuzione della debolezza del Nord
+  cambia con il trasporto. [Disegno polare a più origini congelato](PROTOCOL_POLAR_MULTI_ORIGIN.md).
+  Restano runner, collaudo sul ciclo 24 e ricevuta di esecuzione per il ciclo 25.
+- **Tilt:** B4 ufficiale a 29/30. Il nuovo estimatore dà risultati preliminari
+  sul blocco 25 sintetico e D1 resta impreciso nel blocco 24.
+  [Risultati e ripresa per Claude](../reviews/NOTE_CODEX/ESITI_E_RIPRESA_PER_CLAUDE_20261211.md).
+
+## Regola operativa condivisa — CPU e banda di memoria
+
+**Finestra condivisa da Codex e Claude.** Di norma le campagne di controllo e le corse lunghe si eseguono dalle **18:00 alle 09:00** (ora locale Europe/Rome). Prima delle 18:00 hanno priorità analisi, preparazione e prove brevi già in tabella di marcia. Gli anticipi sono ammessi quando la macchina è libera e c’è margine per i lavori diurni e la coda serale. Il lavoro residuo riprende dai prodotti salvati nella finestra successiva. [Regola operativa nel piano comune](BL_WORK_PLAN.md#finestra-di-calcolo-condivisa-da-codex-e-claude)
+
+Dal 27 novembre 2026, Codex e Claude scelgono il parallelismo in base al
+lavoro completato per ora, misurato separatamente per ogni tipo di calcolo.
+Usare un thread numerico per processo: `OMP_NUM_THREADS=1`,
+`OPENBLAS_NUM_THREADS=1` e `MKL_NUM_THREADS=1`. Evitare che carichi pesanti
+si contendano la banda di memoria.
+
+- **SMC BQ L2/L3:** una corsa alla volta. Per la coda del weekend usare
+  `--procs 1` e per il preventivo usare i tempi in isolamento.
+- **Campionatore slice S-ID:** 12 processi a un thread, in isolamento, sulla
+# SHARP BL — sorgente Babcock–Leighton e quenching del tilt con HMI
+
+**Ultimo aggiornamento:** 11 dicembre 2026. Branch `v8.4-python-gianluca` (porting Python di Gianluca Santagati della
+pipeline SHARP BL v8.3 di Paolo Romano). Questo README spiega **che cosa abbiamo fatto, che cosa abbiamo ottenuto, come
+si confronta con la letteratura e che cosa si può migliorare**. La parte tecnica (installazione, avvio della pipeline,
+parametri) è in [docs/README_TECNICO.md](docs/README_TECNICO.md). Considerazioni e decisioni recenti dell'utente:
+[docs/RISULTATI_E_CONSIDERAZIONI.md](docs/RISULTATI_E_CONSIDERAZIONI.md). Piano operativo:
+[docs/BL_HMI_WORK_PLAN.md](docs/BL_HMI_WORK_PLAN.md); piano generale: [docs/BL_WORK_PLAN.md](docs/BL_WORK_PLAN.md);
+storia dettagliata: [docs/HANDOFF.md](docs/HANDOFF.md).
+
+**Come leggere i numeri.** Ogni risultato ha un'etichetta: *validato* (supera una validazione pre-registrata su
+simulazioni), *descrittivo* (stima con intervallo nominale, senza verdetto), *non rilevato*, *superato* (sostituito da
+un'analisi successiva). Un intervallo che contiene lo zero non è un limite all'effetto. Le fonti sono indicate con il
+file e il commit; i numeri sono quelli delle fonti (virgola decimale come nei documenti).
+
+---
+
+## 1. Domanda scientifica e organizzazione
+
+**Priorità dal 14 dicembre 2026: solo l'equazione (8) della [nota di aprile](docs/sharp_bl_diagnostics.pdf) (5 pagine).** Gli altri filoni (D3–D1, campo polare a più origini, seguiti di B1) sono in pausa. Si lavora con solo HMI, **senza SSN** (nemmeno come verifica). **Variante A, fedele alla nota:** T = √(proxy magnetico HMI), proporzionale a B_φ come T = √SSN nella nota; τ ha il significato della nota. **Variante B:** proxy HMI diretto (∝ B_φ²). **Tutti i test dell'equazione (8) fatti fino al 13/12 (primo test a celle, forme fisiche, potenza) usano la variante B**; la variante A si prepara con il protocollo R1/C2 rev. 3 ([bozza](docs/PROTOCOL_EQ8_HMI_R1_C2.md), [confronto con la nota](reviews/EQ8_NOTA_APRILE_CONFRONTO_20261214.md)), prima A e poi B, con revisione reciproca Claude–Codex.
+
+**Domanda centrale sul quenching (equazione 8).** A parità di ampiezza dell'attività, l'efficienza della sorgente
+Babcock–Leighton diminuisce quando l'attività cambia rapidamente? Il confronto è tra un modello dipendente dalla
+sola ampiezza, ε_BL = f(T), e un modello che usa anche il tasso di variazione, ε_BL = f(T, τ·dT/dt).
+L'efficienza ε_BL = S_BL / ΣΦ si calcola con le equazioni (9) e (13) della nota. La misuriamo dalle regioni SHARP
+separatamente per emisfero, su rotazioni di Carrington per allinearci alle sinottiche HMI. Per il confronto del progetto l'ampiezza di T e la sua
+derivata si stimano dalle immagini magnetiche HMI. Il primo proxy è il campo radiale non segnato nella fascia
+di attività, misurato dalle mappe sinottiche per emisfero. Il termine quadratico in τ·dT/dt dell'equazione 2
+predice una soppressione con la grandezza del tasso, sia in crescita sia in declino a pari ampiezza.
+[Nota scientifica di aprile 2026](docs/sharp_bl_diagnostics.pdf) · [Disegno e serie magnetica HMI](docs/EQ8_HMI_DESIGN.md)
+
+**Primo test osservativo dell'equazione (8), esito indeciso.** Su 312 celle di 172 rotazioni HMI, il contrasto tra
+tasso di variazione alto e basso è −0,380 Mm [−1,294; +0,533] a parità di ampiezza. Aggiungere il tasso riduce
+l'errore quadratico medio sui blocchi riservati dello 0,10% nel confronto principale. La verifica sintetica è
+superata. [Protocollo congelato](docs/PROTOCOL_EQ8_HMI.md) · [Risultati e riproduzione](docs/EQ8_HMI_RESULTS.md) · [Verifiche di robustezza](docs/EQ8_HMI_ROBUSTNESS.md) · [Pilota a settori complementari](docs/EQ8_HMI_SPLIT_RESULTS.md) · [Pilota con impronte SHARP mascherate](docs/EQ8_HMI_MASK_RESULTS.md) · [Efficienze e altre diagnostiche della nota](docs/EQ8_HMI_SOURCES_RESULTS.md) · [Letteratura e verifica proposta](docs/EQ8_BL_LITERATURE_AND_NEXT_TEST.md) · [Fit delle formule (1) e (2) e verifica JSOC](docs/EQ8_HMI_PHYSICAL_LAG_RESULTS.md) · [Pilota vettoriale Bφ](docs/EQ8_HMI_VECTOR_RESULTS.md)
+
+**Domanda generale** (obiettivi approvati il 25 novembre 2026 da utente, Paolo Romano e Alessandro Bonanno): quanta
+parte del campo polare osservato si spiega con la sorgente Babcock–Leighton (BL) misurata nelle regioni attive, con il
+suo eventuale quenching, e con quale errore?
+
+Nel piano i pilastri sono due (sorgente BL; quenching); qui il filone 3 (B1, B2, sintesi P) è separato per chiarezza ma
+appartiene al pilastro della sorgente BL. Tre filoni:
+# Stato del progetto
+
+## Punti fissi correnti — fase solo HMI
+
+- **Sorgente BL:** P1 gia prodotto; mappa–bipolo, C ed evoluzione osservata in preparazione/verifica;
+  BT successivo con modello d'errore. Nessuna nuova validazione contro il Sole gia ottenuta dai sintetici.
+- **Quenching:** BQ-HMI in preparazione e prove sintetiche; BQ-D successivo con specifica propria.
+- **Fuori dalla fase attuale:** BQ-M rinviato, nests sospesi; SINDy e S42 separati.
+- Claude completa implementazione/test; Codex revisioni e controlli indipendenti. Nessun nuovo carico pesante
+  mentre le prove in corso saturano la macchina. [Piano autorevole](BL_WORK_PLAN.md).
+
+Le priorita storiche sotto non prevalgono su questo riquadro.
+
+
+## Priorita correnti — 25 novembre 2026
+
+[Piano comune Codex–Claude](BL_WORK_PLAN.md), da leggere a ogni ripresa:
+
+1. **BQ-HMI:** confronto bayesiano del quenching, [bozza rev.1](PROTOCOL_BQ_HMI_DRAFT.md) pronta per revisione.
+2. **BQ-M:** estensione multi-strumento successiva a BQ-HMI, con identificabilita e confrontabilita da verificare.
+3. **C e SFT in parallelo:** [specifica C rev.2](SFT_HMI_REPEATABILITY_PLAN_DRAFT.md) per la ripetibilita e chiusura
+   del pilota mappa-bipolo; poi BT contro osservazioni successive. Nessuna sigma o posteriori reali gia stimati.
+4. **Nests:** conservati nel piano, ma lavoro sospeso su esplicita istruzione dell'utente.
+
+Inventario completato: [consegna SFT/HMI](BL_SFT_HMI_INVENTORY.md).
+Punto 1: protocollo congelato, emendamento numerico e correzioni del runner e
+del riconteggio richiesti in [revisione serale](SFT_Q4_EVENING_REVIEW_20261125.md).
+Punto 2: geometria rev.4 confermata; ripetibilita §7 attiva per decisione
+aggiornata dell'utente. Audit Codex T_OBS/header concluso: riserva conservativa
+di 86 coppie in 84 HARP; [rapporto](SFT_HMI_REPEATABILITY_METADATA_20261125.md).
+Specificare e congelare la misura prima dei pixel; nessun errore ancora
+stimato e nessuna corsa del pilota osservato.
+Il primo controlla l'approssimazione dentro il modello; il secondo il
+confronto con il Sole. Nessuno dei due piloti e ancora eseguito.
+
+**Aggiunte al piano dall'utente:** ranking bayesiano **BQ del quenching HMI**
+e **BT del trasporto superficiale HMI**. Specifiche e controlli propri da
+fissare; nessun calcolo bayesiano avviato. BT richiede criteri congelati prima
+della lettura della verifica osservativa. Le due priorita SFT restano attive.
+
+**Aggiunta successiva dell'utente:** active-region nests HMI, prima
+identificazione e contributo osservativo alla sorgente BL, poi analisi
+bayesiana delle dipendenze e del quenching. Voce N nel piano comune;
+nessun catalogo di nests gia costruito e nessuna nuova misura eseguita.
+Le candidate ricomparse P1e non sono una classificazione di nests.
+Inventario mirato concluso: 197 CSV, 8296 HARP; [consegna](HMI_NESTS_FEASIBILITY.md).
+[Note Finley e AIA/Solar Orbiter](HMI_NESTS_FINLEY_METHOD_NOTES.md), bozza metodologica
+N/bayesiana disponibile; nessun nest identificato o modello bayesiano adattato.
+
+La parte descrittiva del pilota MDI e conclusa. Q4 e eseguita, ricontata e
+letta; rapporto [MDI_PILOT_Q4_RESULTS.md](MDI_PILOT_Q4_RESULTS.md), formulazione
+rivista in aaf3d6f. Non rilanciarla. Catalogo MDI completo e nuovo T3 restano
+decisioni separate. Stato operativo e assegnazioni in [HANDOFF](HANDOFF.md).
+
+La tabella seguente conserva il quadro storico del 15 novembre; per lo stato
+operativo aggiornato usare il piano comune e [HANDOFF](HANDOFF.md).
+
+
+# Programma: la nota di aprile (5 pagine) e l'equazione (8) nelle sue due forme
+
+Bozza di Claude, 15/12/2026, rivista da Codex (MODIFICO, correzioni recepite: `reviews/REVISIONE_MUTUA_EQ8_20261215/RISPOSTA_CODEX_PROGRAMMA.txt`). Richiesta di Gianluca (15/12): «a me interessa fare quello che c'è
+nelle 5 pagine del pdf e l'equazione 8 nelle sue due forme». Riferimento: `docs/sharp_bl_diagnostics.pdf`.
+
+## 1. Che cosa chiede la nota
+
+- **Eq. (8), forma 1:** ε_BL = f(T), quenching di sola ampiezza, eq. (1): α_eff = α₀ / (1 + B_φ²).
+- **Eq. (8), forma 2:** ε_BL = f(T, τṪ), quenching dinamico, eq. (2): α_eff = α₀ / (1 + B_φ² + τ²(∂ₜB_φ)²).
+- **Ingredienti:** T ∝ B_φ (eq. 5, 15), Ṫ (eq. 16, liscio, Savitzky–Golay), χ = τṪ (eq. 4, 17), sorgente S_BL (eq. 9–12)
+  ed efficienza ε_BL = S_BL/ΣΦ (eq. 13) o S/ΣA (eq. 14), per emisfero e totale (eq. 10, 22).
+- **Test (§ 7):** 1 modelli annidati (18) contro (19); 2 fasi del ciclo; 3 residui di Joy contro T o χ; 4 asimmetria
+  emisferica; 5 resa del campo polare (eq. 23).
+- **Piano minimo (§ 10)** in 6 passi e **previsioni falsificabili (§ 11)** 1–5.
+- **Dati alternativi (§ 8):** cataloghi BMR da magnetogrammi HMI/MDI o sinottici (8.1), cataloghi di macchie (8.2),
+  serie emisferiche (8.3), campo delle calotte polari (8.4).
+
+**Scelte del progetto rispetto alla nota** (decise da Gianluca): T e Ṫ solo da immagini HMI, senza SSN (T = √T_syn,
+variante A, fedele a T ∝ B_φ; variante B = T_syn diretto, descrittiva); passo di una rotazione di Carrington (≈ mese);
+Ṫ con Savitzky–Golay su 7 CR. La seconda forma dell'eq. (23) usa SSN ed è esclusa.
+
+## 2. Stato, voce per voce (variante A, HMI 2010–2026)
+
+| Voce della nota | Che cosa abbiamo fatto | Esito oggi | Stato |
+|---|---|---|---|
+| Eq. (9)–(14), S_BL ed ε_BL | Catalogo P1 (S_BL per HARP), R1 (eᵢ per regione, 1938) e C2 (eq. 13 per CR × emisfero, 255 celle); efficienze in flusso e in area (eq. 13, 14) e aggregati N, S e totale (`docs/EQ8_HMI_SOURCES_RESULTS.md`) | misurate | ottenuto |
+| **Eq. (8), forma 1** (modello M1) | Fit di 1/(1 + aT²) su R1 e C2 (tappa B) | R1: a = 0, stima al bordo; C2: a = 0,42 (descrittivo); fit «non calibrato». Manca una regola M1 contro M0: va fissata, o la riga resta descrittiva | indeciso |
+| **Eq. (8), forma 2** (modello M2, τ profilato) | Tappa B; ricalibrazione C (post hoc); C1 con generatore corretto (in corsa) | B: «non calibrato»; C: «dinamica non rilevata» dopo ricalibrazione post hoc, τ non identificato, nessun margine escludibile; C1 in attesa | C1 attesa ~17:00 |
+| Test 1, eq. (18)–(19) | Statistica fuori blocco nel runner | sotto soglia in C (anche il confronto Mχ–M1) | in attesa di C1 |
+| Test 2, fasi | Tabella per fase × emisfero × ciclo (criteri HMI) e griglia per quartili di T e \|Ṫ\| | descrittivo, nessuna regola, senza intervalli | da chiudere |
+| Test 3, residui di Joy | T contro χ contro T+χ, fuori blocco | χ non migliora su T (−0,14%), né T+χ su T (−0,30%); descrittivo | da chiudere |
+| Test 4, emisferi | Coppie N–S nella stessa CR | R1: 56 concordi, 68 discordi su 124; C2: 43 e 51 su 94; nessuna indicazione. Ramo «tempo d'inversione polare» aperto | da chiudere |
+| Test 5, resa polare (eq. 23, prima forma) | Pilota marginale: ρ fra resa a 7 o 13 CR e \|Ṫ\| da −0,006 a +0,078 (137–161 celle), senza condizionare a T | marginale | **da completare** |
+| § 10.5 Nord e Sud separati | M1 e M2 per emisfero (test 4) | a = 0 in R1 in entrambi | descrittivo |
+| § 10.6 sorgente cumulata contro calotte polari | (filone B1, in pausa) | — | **da fare**, riga distinta dal test 5 |
+| § 9.7 robustezza (bin, liscio, τ) | finestre SG 3, 5, 7, 11, 15 CR, griglia di τ, varianti A/B | parziale | da riassumere |
+| § 8.1 catalogo BMR alternativo | ARISE: abbinamento P0 fattibile; E1 congelato e corso (riconteggio di Codex: CONFERMO) | eᵢ concorda con ARISE (ρ 0,90 [0,88; 0,92]) e con Yeates (ρ 0,98), segni concordi in ogni cella, scala ≈ 1; nessuno spostamento sistematico dei ranghi associato a \|Ṫ\| o T (p 0,37). Riguarda le differenze fra procedure: un artefatto comune alle misure HMI resta fuori dalla portata del confronto | ottenuto |
+| Previsioni 1–5 (§ 11) | 1 (Mχ), 2 (test 1–2), 3 (R1: contributo dipolare firmato per BMR), 4 (test 4; tempo d'inversione aperto), 5 (test 5) | 1–4 non rilevate o indecise; 5 marginale | — |
+
+## 3. Obiettivo
+
+Per ciascuna delle due forme dell'eq. (8), per i test 1–5 e per le previsioni 1–5, una riga di esito con la regola
+fissata prima: **rilevato** (con τ e intervallo), **escluso oltre un margine** (m dichiarato), oppure **non decidibile
+con questi dati** (con la ragione: potenza, calibrazione, misura).
+
+## 4. Programma
+
+| Passo | Contenuto | Voce della nota | Quando |
+|---|---|---|---|
+| A | Esiti di C1 e di E1, con il riconteggio di Codex | forma 2, test 1; § 8.1 | oggi |
+| B | Chiudere i test 2–4 e la forma 1 (M1 contro M0) con intervalli (bootstrap a blocchi per CR) e contrasti fissati prima del ricalcolo; lettura dichiarata post hoc (dati già visti); nessun nuovo dato | test 2, 3, 4; previsioni 2–4 | 16/12 |
+| C | Test 5: resa polare YP = ΔD_polar(t + Δ)/ΣΦ (prima forma, senza SSN) a pari T contro \|Ṫ\| finché τ è indeterminato. Prima si congelano momento polare HMI, segno, ritardo primario e flusso della stessa finestra sorgente; poi potenza e un solo fit. § 10.6 come riga separata | test 5; § 10.6; previsione 5 | 16–18/12 (corsa di notte) |
+| D | Tabella finale dell'eq. (8) e della nota: una riga per voce (§ 3) | tutte | dopo B e C |
+| E (facoltativo, dopo D) | Se E1 concorda e Gianluca approva: risposta ARISE su MDI + HMI (cicli 23–25). Serve un protocollo proprio, un ponte magnetico MDI–HMI per T e Ṫ senza SSN, verifiche di comparabilità e potenza prima del fit; la maggiore escursione di Ṫ è da verificare | forma 2, § 8.1 | da decidere |
+
+Regole: protocollo congelato prima di ogni stima, revisione reciproca Claude–Codex, via di Gianluca, corse lunghe fra le
+18:00 e le 09:00, nessun SSN, nessuna bozza di articolo.
+
+## 5. τ (domanda di Gianluca, 15/12; Codex: ACCETTO A → B → C → D)
+
+**Atteso con il solo HMI:** τ quasi certamente «non identificabile». Nelle simulazioni della tappa A/B τ è identificato al
+massimo nel 6% delle repliche anche a δ = 30%, e i 3000 giorni di C sono il bordo della griglia. τ è definito solo se nella
+forma 2 il coefficiente d'ampiezza a è positivo.
+
+**Vie per τ:**
+1. **Con i dati attuali (prima, solo predittori):** un disegno a blocchi che massimizzi il contrasto in Ṫ² a pari T, con
+   la sua potenza; per un limite superiore finito su τ serve un'inferenza congiunta su a e b = aτ² che limiti b/a; se a
+   resta compatibile con zero, un limite calibrato sull'effetto dinamico invece che su τ.
+2. **Passo E anticipato in preparazione, in parallelo a B e C:** bozza di protocollo, disegno del ponte magnetico
+   MDI–HMI per T e Ṫ senza SSN, piano di potenza su τ con i cicli 23–25 (ARISE su MDI + HMI, misura confermata da E1).
+   Il guadagno di leva a pari T va verificato; il fit di E resta dopo D, con il via di Gianluca.
+
+## 6. Dati disponibili sul PC (ricerca del 15/12, su richiesta di Gianluca: «i dati MDI li abbiamo già tutti»)
+
+| Dati | Dove | Copertura | Uso per la nota |
+|---|---|---|---|
+| Sinottiche radiali MDI (`mdi.synoptic_mr_polfil_96m`) | `/storage/shared/gianluca/MWO_project/sunpy/data/` (193) | CR 1909–2104 (lacuna 1938–1940) | T e Ṫ nell'era MDI (E-a) |
+| Sinottiche HMI (`hmi.Synoptic_Mr`, non riempite; e `polfil`) | `/storage/shared/gianluca/HMI_synoptic_Mr_unfilled/` (230); `.../sunpy/data/` (216) | CR 2096– | T e Ṫ HMI; test 5 (calotte) |
+| Magnetogrammi MDI a disco intero (`mdi.fd_M_96m`) | `/storage/shared/gianluca/SHARP_BL/mdi_pilot_l2/` (161 FITS + 161 file di accompagnamento), coppie MDI–HMI in `MWO_project/Desktop/MDI_HMI_POLAR_FLUX/` | pilota e sovrapposizione 2010 | misura per regione MDI (pilota L2), raccordo |
+| Inventario SMARP (analoghi MDI delle SHARP) | `/storage/shared/gianluca/SHARP_BL/metadata_inventory_mdi/`, `results/MDI_SMARP_INVENTORY/` | solo metadati: i ritagli SMARP non sono sul PC | una eᵢ «nostra» su MDI richiederebbe di scaricare i ritagli |
+| BARD MDI/HMI (Muñoz-Jaramillo et al. 2016): flussi, tilt, posizioni delle polarità | `/storage/shared/gianluca/SHARP_BL/external/BARD/` | 1996–2016 | controllo indipendente di eᵢ e dei tilt anche nell'era MDI (§ 8.1) |
+| SHARP HMI (ritagli e serie giornaliera) | `/storage/shared/gianluca/SHARP_BL/fits/`, `fits_daily/` (26 GB) | 2010–2026 | eᵢ, S_BL (eq. 9–14) |
+| ARISE v4.0 (MDI + HMI) | `/storage/shared/gianluca/ARISE/` | CR 1909–2303 | eᵢ su tre cicli (E) |
+| Yeates 2020 | `/storage/shared/gianluca/YEATES2020/` | ciclo 24 | controllo (E1) |
+| Mount Wilson: magnetogrammi grezzi, flusso polare, facole polari | `MWO_project/Desktop/MWO`, `MWO_project/Downloads/dataverse_files*`, repo MWO `data/external/MWO_POLAR_FACULAE` | 1906/1964–2013 | § 8.2 e § 8.4 della nota (calotte), test 5 su tempi lunghi |
+| WSO, KPVT, Kodaikanal PNI, aree emisferiche | repo MWO `data/external/` | decenni | § 8.3–8.4 (campo polare per il test 5) |
+| Debrecen DPD 1974–2016 e sDPD 1974–2012 | `data/sharp/external_DPD_20261118/`, `data/sharp/external_sDPD_20261118/`; `results/DPD_ACTIVITY_HOMOGENEITY/` | 1974–2016 | § 8.2: catalogo di macchie, tilt da ricavare con una regola fissata prima |
+
+Regole: il repository MWO si legge e non si modifica; niente SSN né serie basate su SSN (SILSO, numero di gruppi) per T.
+Per il test 5 (Codex, 15/12): HMI primario, WSO come verifica esterna; facole MWO e PNI di Kodaikanal come proxy polari
+complementari. Estendere il test 5 a tempi lunghi richiede una serie omogenea di T, Ṫ e ΣΦ sulle stesse finestre, senza
+SSN. Ordine invariato A → B → C → D; E-a in parallelo, fit ARISE dopo D (Codex: ACCETTO l'ordine).
+
+## 7. Stato al 15/12 pomeriggio
+
+- **A:** E1 finito (CONFERMO di Codex). C1 in corsa, 5761/7991 alle 16:03, fine verso le 17:00.
+- **B:** protocollo e codice pronti, ACCETTO di Codex al sesto giro; congelamento dopo la fine di C1 (usa le sue
+  repliche) e con il via di Gianluca.
+- **E:** bozza in revisione (E-a ACCETTO, E-b quarto giro); poi codice di E-a (solo predittori) e congelamento con il via.
+- **C:** da scrivere dopo B (test 5: resa polare, con i dati delle calotte qui sopra).
+
+exec
+/bin/bash -lc "rg -n '2097|2104|synoptic_mr_polfil_96m|0\\.8168' reviews/REVISIONE_MUTUA_EQ8_20261215/RISPOSTA_CODEX_E* docs/PROTOCOL*EQ8* scripts/*eq8* -m 5; ls /storage /home/gianluca" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+reviews/REVISIONE_MUTUA_EQ8_20261215/RISPOSTA_CODEX_EA_CODE.txt:3:- [scripts/eq8_e_predictors.py:148](/home/gianluca/BL_v8_3_stable/scripts/eq8_e_predictors.py:148) — Il taglio avviene dopo il filtro. Le finestre del primario usano quindi mappe scartate al raccordo. Selezionare le due ere prima di applicare SG al primario. Per confrontare Ṫ, usare solo finestre interamente dentro CR 2097–2104 e calcolare \(s_{\dot T}\) sull’era HMI del primario.
+docs/PROTOCOL_EQ8_HMI_VECTOR_BRIDGES_FREEZE.json:307:      "lat_neg": 21.53123742104455,
+scripts/eq8_hmi_vector.py:36:FIRST_CR = 2097
+scripts/eq8_e_predictors.py:33:MDI_CR = (1909, 2104)
+scripts/eq8_e_predictors.py:35:SWITCH_CR = 2097
+scripts/eq8_e_predictors.py:43:OVERLAP = (2097, 2104)
+scripts/eq8_e_predictors.py:88:        path = (MDI_DIR / f"mdi.synoptic_mr_polfil_96m.{cr}.Br_polfil.fits" if instrument == "MDI"
+scripts/eq8_e_predictors.py:132:    """Bridge on CR 2097-2104: all 16 amplitude ratios finite; dT/dt from windows entirely inside the overlap (centres
+reviews/REVISIONE_MUTUA_EQ8_20261215/RISPOSTA_CODEX_EB_R2.txt:16:**(c) Sensibilità e passaggio a E-d.** Accetto **200 verifiche per verità, per disegno e per configurazione**, usando le soglie del primario corrispondente. Prescriverei rumore ×2 su entrambe le **deviazioni standard**, \(\phi=0{,}4\) a \(v\) fisso e quattro salti strumentali \((s,b)\in\{0{,}9,1{,}1\}\times\{-1,+1\}\,\mathrm{Mm}\), applicando \(y'=s\,y+b\) alla risposta simulata completa da CR 2097. Applica il limite Wilson superiore del 10% **a ciascuna nulla** e quello inferiore dell’80% **a ciascuna verità M2**, fra le repliche con \(\tau\) identificato. Se il denominatore è zero, la copertura resta non verificata. Per il passaggio a E-d propongo di richiedere questi controlli nel **R1 a tre cicli**, nel primario e in tutte le configurazioni obbligatorie. Il limite Wilson inferiore strettamente sopra il 50% si applica alla probabilità congiunta di rilevazione e identificazione a \(\delta=20\%\) nel **primario R1 a tre cicli**. Solo HMI e C2 servono al confronto. Fissa prima della loro esecuzione anche i parametri delle sensibilità descrittive, in particolare l’errore dei predittori MDI e le soglie di flusso per era. [Bozza E, regola di decisione](/home/gianluca/BL_v8_3_stable/docs/PROTOCOL_EQ8_E_ARISE_THREE_CYCLES_DRAFT.md:111)
+scripts/eq8_arise_match_p0.py:36:CR_RANGE = (2097, 2303)  # HMI part of ARISE v4.0
+docs/PROTOCOL_EQ8_E_ARISE_THREE_CYCLES_DRAFT.md:26:| **E-c** | Controllo di omogeneità della risposta al cambio MDI → HMI (CR 2097), definito prima | sì, solo come controllo | con il congelamento di E |
+docs/PROTOCOL_EQ8_E_ARISE_THREE_CYCLES_DRAFT.md:33:- **Mappe.** MDI: `mdi.synoptic_mr_polfil_96m.{CR}.Br_polfil.fits`, CR 1909–2104 (193 file locali; lacuna 1938–1940 per
+docs/PROTOCOL_EQ8_E_ARISE_THREE_CYCLES_DRAFT.md:46:- **Controllo del raccordo** sulle 8 CR comuni (2097–2104), per emisfero: rapporto A_MDI,HMI / A_HMI (superato se la
+docs/PROTOCOL_EQ8_E_ARISE_THREE_CYCLES_DRAFT.md:52:- **Serie:** MDI per CR ≤ 2096, HMI per CR ≥ 2097. T = √A (variante A): la radice si prende prima del filtro, poi
+docs/PROTOCOL_EQ8_E_ARISE_THREE_CYCLES_DRAFT.md:56:- **Ere scelte prima del filtro:** MDI per CR ≤ 2096, HMI per CR ≥ 2097, poi Savitzky–Golay entro ciascuno strumento. Il
+docs/PROTOCOL_EQ8_ARISE_MATCH_P0.md:69:5. **Perimetro ARISE.** CR 2097–2303 (HMI; ARISE v4.0 si ferma al 2303), nostre HARP con ⌊X⌋ nello stesso intervallo.
+reviews/REVISIONE_MUTUA_EQ8_20261215/RISPOSTA_CODEX_EA_RACCORDO.txt:1:**E‑a1, proposta per l’equazione (8) — un solo \(k\) comune, con verifica su nuove rotazioni.** Userei CR 2097–2104 come calibrazione dichiarata. Stimerei \(k>0\) imponendo che la mediana di \(A_{\rm MDI}(50k)/(kA_{\rm HMI}(50))\) sia 1, con criterio numerico e tolleranza fissati prima. A ogni tentativo si ricalcola l’integrale MDI alla soglia \(50k\) G e lo si divide per \(k\). Congelerei \(k\) prima della verifica, usando solo predittori magnetici.
+/home/gianluca:
+BL_v8_3_stable
+BL_wt_a3
+BL_wt_forward
+BL_wt_mapbip
+BL_wt_p3
+BL_wt_sft
+Desktop
+Documents
+Downloads
+HMI-MDI-Dipole-B10-Sunspots_new-main
+MWO-HMI-MDI-Polar-Flux-Signed-Sunspots
+MWO-HMI-MDI-Polar-Flux-Signed-Sunspots.zip
+Music
+Pictures
+Public
+Star2003
+Templates
+Videos
+amb
+coyote
+ctdyn_cobol
+idl
+midlc_g
+plot_campi.py
+python
+snap
+ssw
+sunpy
+thinclient_drives
+
+/storage:
+backup-disco1
+backup-disco2
+git-data
+gitlab
+home
+shared
+z
+
+exec
+/bin/bash -lc "awk -F, '"'$1>=2097 && $1<=2104 && $1+0>0 {key=$1 FS $2; if ($3=="MDI") m[key]=$7; else printf "%s %s %.3f %.3f'"\\n\","'$1,$2,$7,m[key]/$7}'"' reviews/EQ8_E_A_PILOTA_20261215/PREDICTORS_BOTH_INSTRUMENTS_PILOT.csv; rg --files /storage/shared/gianluca/MWO_project/Desktop/MDI_HMI_POLAR_FLUX | rg -i 'fits' | rg '2011' | head -30" in /home/gianluca/BL_v8_3_stable
+exec
+/bin/bash -lc "sed -n '1,100p' reviews/REVISIONE_MUTUA_EQ8_20261215/REVISIONE_CLAUDE_DI_CODEX_20261215.md; cat reviews/REVISIONE_MUTUA_EQ8_20261215/RISPOSTA_CODEX_C1_RICONTEGGIO_E_B_PRONTO.txt; rg --files scripts docs reviews | rg -i 'eq8.*(codex|test5|resa_polare)|README_V84|PROTOCOL_P[12]_'" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+# Revisione di Claude dei rilievi di Codex (15/12/2026)
+
+Esito delle verifiche indipendenti di Claude sui rilievi di Codex (RISPOSTA_CODEX_C1.txt, RISPOSTA_CODEX_C1_R2_P0.txt).
+
+- **C1, provenienza di C (alta, poi media).** Corretto: la prima versione accettava un insieme parziale di impronte e il
+  conteggio dichiarato. Ora `verify_protocol_c` richiede `sha256 == C.fingerprinted_inputs()` e 7991; verificato sui
+  file (passa) e accettato da Codex al terzo giro (ACCETTO).
+- **C1, testo e semi.** Corretti: Bartlett a residui fissati; 8 controlli marginali (4 per livello); r = 200–399.
+- **P0, coordinate HARP (bloccante).** Verificato da Claude: `key_CAR_ROT` è intero in tutte le 7133 primarie e coincide
+  con `CR`; la formula di Codex X = key_CAR_ROT + 1 − (key_CRLN_OBS + lon_mean_stony)/360 concorda con il CR frazionario
+  dal T_REC entro 0,006 rotazioni (99° percentile). La formula della bozza era sbagliata (scarto mediano di circa 180°
+  nella mia misura; Codex riporta 92,6° con un'altra metrica: la differenza non cambia la conclusione). Accolto.
+- **P0, stadio evolutivo (alta).** Accolto: vincolo esplicito CR = CR_ARISE ± 1 e passaggi rimossi definiti per
+  posizione nella stessa CR, non per `Label`.
+- **P0, regola di Yeates e prodotti (media).** Accolto: regola unica «rotazione più vicina alla data», due tabelle
+  (HARP e ARISE), ricevuta di corsa con gli hash dei prodotti.
+
+Nessun rilievo di Codex respinto. P0 corretto va a Codex per il secondo giro prima del congelamento.
+
+## E1, primo giro di Codex (MODIFICO) — verifiche di Claude
+
+- Raggio ARISE 695,5 Mm: verificato (`ARparameters.py:11`, `:326`, `:370`). Accolto: fattore R_A² R_rif.
+- Yeates ∩ R1: 733 regioni del ciclo 24 e 6 del 25, verificato. Accolto il filtro esplicito `cycle == 24`.
+- Controllo del segno per ciclo × emisfero, selftest con bipoli sintetici invertiti, regola degli zeri, esito
+  inconclusivo: accolti.
+- Test primario congiunto su |R7| e T0 con effetti fissi ciclo × emisfero e Bonferroni sulle pendenze: accolto. Osservo che
+  |R7| rende il test sensibile anche a un effetto simmetrico fra crescita e declino, come chiede Codex; R7 con segno resta
+  descrittivo.
+- Parte B tolta: accolto.
+
+## E1, giri 2–6 di Codex — verifiche di Claude
+
+- Giro 2 (testo, MODIFICO): celle per catalogo, CR di riferimento, degeneri per statistica, segno di u, «non valutabile».
+  Accolti; osservo che il test su u con segno non coglie una dispersione crescente simmetrica: aggiunto |u| descrittivo.
+- Giro 3 (codice, MODIFICO, 5 punti): verificati sul codice. Celle assenti ignorate (vero: groupby saltava le celle
+  mancanti); letture stampate anche a segno fallito (vero); lstsq a rango insufficiente (vero); campione Yeates definito
+  dai valori invece che dalla chiave (vero); sensibilità del testo non allineate (vero). Tutti accolti.
+- Giri 4–5 (MODIFICO): tre casi limite riprodotti da Codex con dati finti (campione vuoto, < 12 CR, predittore costante,
+  dependence su campione vuoto). Accolti con prove nel selftest.
+- Giro 6: ACCETTO.
+- Errore mio trovato dal selftest, non da Codex: il bipolo sintetico senza bilanciamento dei flussi dava un monopolo
+  residuo che dominava il dipolo; corretto bilanciando come ARISE e Yeates; con polarità sovrapposte il rapporto
+  mappa/bipolo sale (1,06–1,5), annotato nel protocollo come effetto di scala.
+**1. CONFERMO il verdetto C1, con una precisazione sugli slot.** Riconteggio indipendente su 7.991 repliche appaiate. R1 e C2 risultano «calibrato» e «dinamica non rilevata», con \(\hat\delta=0\), \(\tau\) non identificabile sull’intera griglia 0–3.000 giorni e «insensibile a m» per tutti e quattro i margini.
+
+| Livello | `detect` osservato / soglia | Soglie dei margini 5 / 10 / 20 / 30% |
+|---|---:|---|
+| R1 | −0,000739 / 0,000887 | 0,004147 / 0,006388 / 0,006826 / 0,004846 |
+| C2 | −0,047937 / 0,001666 | 0,012996 / 0,016933 / 0,019194 / 0,019467 |
+
+| Livello e fit | Osservato (SD / AR1) | Adeguatezza min–max (SD / AR1) | Riproduzione 2,5–97,5% (SD / AR1) |
+|---|---|---|---|
+| R1 M1 | 13,88 / 0,163 | [8,26; 25,41] / [−0,175; 0,453] | [10,11; 18,67] / [−0,046; 0,298] |
+| R1 M2 | 13,88 / 0,163 | [8,26; 25,41] / [−0,172; 0,454] | [10,11; 18,64] / [−0,044; 0,295] |
+| C2 M1 | 12,28 / 0,300 | [6,74; 20,98] / [−0,029; 0,519] | [9,26; 16,20] / [0,094; 0,413] |
+| C2 M2 | 12,28 / 0,300 | [6,74; 20,98] / [−0,032; 0,519] | [9,26; 16,20] / [0,094; 0,413] |
+
+| Livello e slot | `detect` | Forma 2 / τ identificato | Esclusione a δ=0, margini 5 / 10 / 20 / 30% |
+|---|---:|---:|---|
+| R1 · 0 (M0) | 2% | 0% / 0% | 6,5 / 18 / 72 / 93,5% |
+| R1 · 1 (M1) | 4% | 0% / 0% | 9,5 / 23 / 65,5 / 95% |
+| C2 · 0 (M0) | 2,5% | 0% / 0% | 7,5 / 23,5 / 68 / 89% |
+| C2 · 1 (M1) | 1% | 0,5% / 1% | 7 / 23,5 / 64 / 89,5% |
+
+Per la dichiarabilità conta lo **slot 1**, che dà 65,5% e 64% al margine del 20%. Il 72% è R1 nello slot 0. Tutti i margini falliscono già il criterio centrale sulle false esclusioni.
+
+**2.** «Dopo la ricalibrazione post hoc C1, la dinamica non è stata rilevata nel campione HMI. La bassa potenza lascia aperta la possibilità di un effetto dinamico.»
+
+**3. ACCETTO il congelamento di B.** `verify_c1_inputs` passa sui prodotti reali e `inputs` calcola le impronte usando la bozza come sostituto del percorso finale. `form1` usa correttamente `oob_total.M0/M1`, lo slot 0 con 199 repliche di calibrazione e 200 di verifica, lo slot 1 con 200 repliche di verifica e i due flag `adequacy.calibrated` e `reproduction.calibrated`. Ho verificato la regola di `form1` su dati sintetici. Nessun Git, nessuna scrittura e nessuna corsa B.docs/PROTOCOL_P2_QUENCHING.md
+docs/PROTOCOL_P1_SBL_SERIES.md
+docs/PROTOCOL_P1_ACTIVITY_DRAFT.md
+reviews/NOTE_CODEX/EQ8_STATO_15_DIC_PROTOCOLLO_C_PER_CODEX.txt
+reviews/NOTE_CODEX/EQ8_R1_C2_BOZZA_20261213_PER_CODEX.txt
+reviews/NOTE_CODEX/EQ8_E_RACCORDO_FALLITO_20261215_PER_CODEX.txt
+reviews/NOTE_CODEX/EQ8_SENZA_M5_STIMA_20261214_PER_CODEX.txt
+reviews/NOTE_CODEX/EQ8_PROTOCOLLO_C_BOZZA_20261214_PER_CODEX.txt
+reviews/NOTE_CODEX/EQ8_C1_IN_CORSA_E_P0_PRONTO_20261215_PER_CODEX.txt
+reviews/NOTE_CODEX/EQ8_P0_ESITO_20261215_PER_CODEX.txt
+reviews/NOTE_CODEX/EQ8_C1_ESITO_20261215_PER_CODEX.txt
+reviews/NOTE_CODEX/EQ8_STAGE_B_COMPLETA_20261214_PER_CODEX.txt
+reviews/NOTE_CODEX/EQ8_FIT_A_RICONTEGGIO_20261214_PER_CODEX.txt
+reviews/NOTE_CODEX/EQ8_STAGE_B_PARTE_FISSA_20261214_PER_CODEX.txt
+reviews/NOTE_CODEX/EQ8_POTENZA_A_R1_ESITO_20261214_PER_CODEX.txt
+reviews/NOTE_CODEX/EQ8_LETTERATURA_TASSO_20261214_PER_CODEX.txt
+reviews/NOTE_CODEX/EQ8_FIT_GIRO3_E_VERIFICATORE_20261214_PER_CODEX.txt
+reviews/NOTE_CODEX/EQ8_E1_ESITO_20261215_PER_CODEX.txt
+reviews/NOTE_CODEX/EQ8_E_DATI_MDI_CENSITI_20261215_PER_CODEX.txt
+reviews/NOTE_CODEX/EQ8_LETTURA_NOTA_E_PROPOSTE_20261213_PER_CODEX.txt
+reviews/NOTE_CODEX/EQ8_E1_PRONTO_20261215_PER_CODEX.txt
+reviews/REVISIONE_MUTUA_EQ8_20261214/codex_exec_fit.log
+reviews/REVISIONE_MUTUA_EQ8_20261214/PROMPT_CODEX_FIT2.txt
+reviews/REVISIONE_MUTUA_EQ8_20261214/PROMPT_CODEX.txt
+reviews/REVISIONE_MUTUA_EQ8_20261214/REVISIONE_CLAUDE_DI_CODEX.md
+reviews/REVISIONE_MUTUA_EQ8_20261214/RISPOSTA_CODEX_FIT3.txt
+reviews/REVISIONE_MUTUA_EQ8_20261214/RISPOSTA_CODEX_PROTOCOLLO_C.txt
+reviews/REVISIONE_MUTUA_EQ8_20261214/codex_exec_fit3.log
+reviews/REVISIONE_MUTUA_EQ8_20261214/RICONTEGGIO_CODEX_FIT_A.json
+reviews/REVISIONE_MUTUA_EQ8_20261214/RISPOSTA_CODEX_STAGE_B.txt
+reviews/REVISIONE_MUTUA_EQ8_20261214/PROMPT_CODEX_FIT.txt
+reviews/REVISIONE_MUTUA_EQ8_20261214/codex_exec_fitA.log
+reviews/REVISIONE_MUTUA_EQ8_20261214/codex_exec_fit2.log
+reviews/REVISIONE_MUTUA_EQ8_20261214/RISPOSTA_CODEX_FIT2.txt
+reviews/REVISIONE_MUTUA_EQ8_20261214/codex_exec_protC.log
+reviews/REVISIONE_MUTUA_EQ8_20261214/RISPOSTA_CODEX_POTENZA_A_R1.txt
+reviews/REVISIONE_MUTUA_EQ8_20261214/codex_exec_stageB.log
+reviews/REVISIONE_MUTUA_EQ8_20261214/RISPOSTA_CODEX.txt
+reviews/REVISIONE_MUTUA_EQ8_20261214/RISPOSTA_CODEX_FIT_A.txt
+reviews/REVISIONE_MUTUA_EQ8_20261214/RISPOSTA_CODEX_FIT.txt
+reviews/REVISIONE_MUTUA_EQ8_20261214/codex_exec_potA.log
+reviews/REVISIONE_MUTUA_EQ8_20261214/codex_exec.log
+scripts/eq8_hmi_r1_recount_codex.py
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_p0_r3.log
+reviews/REVISIONE_MUTUA_EQ8_20261215/RISPOSTA_CODEX_EB_R2.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/RISPOSTA_CODEX_B_R2.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_ea_code_r2.log
+reviews/REVISIONE_MUTUA_EQ8_20261215/PROMPT_CODEX_C1_R3.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/PROMPT_CODEX_P0_R3.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_e1.log
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_r5_e_r2.log
+reviews/REVISIONE_MUTUA_EQ8_20261215/RISPOSTA_CODEX_EA_CODE.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/REVISIONE_CLAUDE_DI_CODEX_20261215.md
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_ea_raccordo.log
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_r4.log
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_c1_r3.log
+reviews/REVISIONE_MUTUA_EQ8_20261215/PROMPT_CODEX_EA_RACCORDO.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/RISPOSTA_CODEX_E_R6.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/PROMPT_CODEX_E_R5.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/RISPOSTA_CODEX_B_R3_E.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_e_opzioni.log
+reviews/REVISIONE_MUTUA_EQ8_20261215/RISPOSTA_CODEX_E1_R5.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_e1_r5.log
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_r3_e.log
+reviews/REVISIONE_MUTUA_EQ8_20261215/RISPOSTA_CODEX_E1.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/PROMPT_CODEX_C1_RICONTEGGIO_E_B_PRONTO.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_e1_r4.log
+reviews/REVISIONE_MUTUA_EQ8_20261215/RISPOSTA_CODEX_E1_R3.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/RISPOSTA_CODEX_EA_CODE_R2.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/PROMPT_CODEX_E1_R6.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/PROMPT_CODEX_E_R6.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_c1_riconteggio.log
+reviews/REVISIONE_MUTUA_EQ8_20261215/RISPOSTA_CODEX_E_R7.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_eb_r2.log
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_programma_r3_e_r4.log
+reviews/REVISIONE_MUTUA_EQ8_20261215/PROMPT_CODEX_E1_R5.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/PROMPT_CODEX_B.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_programma_r2.log
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_r6_e_r3.log
+reviews/REVISIONE_MUTUA_EQ8_20261215/RISPOSTA_CODEX_B_R4.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/RISPOSTA_CODEX_PROGRAMMA_R2.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/RISPOSTA_CODEX_E_OPZIONI.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/PROMPT_CODEX_E_R6B.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/PROMPT_CODEX_C1_R2_P0.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_eb_r3.log
+reviews/REVISIONE_MUTUA_EQ8_20261215/PROMPT_CODEX_B_R3_E.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/PROMPT_CODEX_EB_R3.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/PROMPT_CODEX_P0_ESITO.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/PROMPT_CODEX_E_OPZIONI.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/PROMPT_CODEX_C1.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_e1_r3.log
+reviews/REVISIONE_MUTUA_EQ8_20261215/RISPOSTA_CODEX_E1_R4.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/RISPOSTA_CODEX_B.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_p0_esito.log
+reviews/REVISIONE_MUTUA_EQ8_20261215/PROMPT_CODEX_P0_R2.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/RISPOSTA_CODEX_PROGRAMMA.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/RISPOSTA_CODEX_E_R5.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/RISPOSTA_CODEX_EB_COSTO.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/PROMPT_CODEX_B_R6_E_R3.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b.log
+reviews/REVISIONE_MUTUA_EQ8_20261215/RISPOSTA_CODEX_B_RICONTEGGIO.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/RISPOSTA_CODEX_EA_CODE_R3.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/PROMPT_CODEX_E1_ESITO.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/PROMPT_CODEX_EA_CODE_R2.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/PROMPT_CODEX_B_R2.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_programma.log
+reviews/REVISIONE_MUTUA_EQ8_20261215/PROMPT_CODEX_B_R5_E_R2.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/RISPOSTA_CODEX_C1_R3.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/RISPOSTA_CODEX_B_R6_E_R3.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_c1.log
+reviews/REVISIONE_MUTUA_EQ8_20261215/PROMPT_CODEX_PROGRAMMA.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/RISPOSTA_CODEX_P0_ESITO.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/PROMPT_CODEX_B_R4.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/RISPOSTA_CODEX_B_R5_E_R2.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_eb_costo.log
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_e_r6.log
+reviews/REVISIONE_MUTUA_EQ8_20261215/PROMPT_CODEX_PROGRAMMA_R3_E_R4.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_e_r5.log
+reviews/REVISIONE_MUTUA_EQ8_20261215/RISPOSTA_CODEX_E_R8.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/RISPOSTA_CODEX_E1_R2.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/RISPOSTA_CODEX_EB_R3.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/RISPOSTA_CODEX_E_R6B.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/PROMPT_CODEX_EB_R2.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/PROMPT_CODEX_B_RICONTEGGIO.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/PROMPT_CODEX_EA_CODE.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/RISPOSTA_CODEX_PROGRAMMA_R3_E_R4.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/RISPOSTA_CODEX_P0_R2.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/RISPOSTA_CODEX_EA_RACCORDO.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/PROMPT_CODEX_E1_R2.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/PROMPT_CODEX_E_R8.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_p0_r2.log
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_e1_r6.log
+reviews/REVISIONE_MUTUA_EQ8_20261215/PROMPT_CODEX_E1_R3.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/RISPOSTA_CODEX_C1_R2_P0.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/RISPOSTA_CODEX_C1.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_e1_r2.log
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_e_r7.log
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_riconteggio.log
+reviews/REVISIONE_MUTUA_EQ8_20261215/PROMPT_CODEX_E1.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_e_r6b.log
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_p0_r4.log
+reviews/REVISIONE_MUTUA_EQ8_20261215/PROMPT_CODEX_EA_CODE_R3.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/RISPOSTA_CODEX_P0_R4.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/RISPOSTA_CODEX_P0_R3.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_ea_code_r3.log
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_ea_code.log
+reviews/REVISIONE_MUTUA_EQ8_20261215/RISPOSTA_CODEX_E1_ESITO.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/RISPOSTA_CODEX_E1_R6.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_e_r8.log
+reviews/REVISIONE_MUTUA_EQ8_20261215/PROMPT_CODEX_E1_R4.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_c1_r2_p0.log
+reviews/REVISIONE_MUTUA_EQ8_20261215/PROMPT_CODEX_E_R7.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_r2.log
+reviews/REVISIONE_MUTUA_EQ8_20261215/RISPOSTA_CODEX_C1_RICONTEGGIO_E_B_PRONTO.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/PROMPT_CODEX_P0_R4.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/PROMPT_CODEX_PROGRAMMA_R2.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_e1_esito.log
+reviews/REVISIONE_MUTUA_EQ8_20261215/PROMPT_CODEX_EB_COSTO.txt
+
+ succeeded in 0ms:
+2097 N 1.498 0.620
+2097 S 1.249 0.604
+2098 N 1.665 0.626
+2098 S 1.109 0.560
+2099 N 2.879 0.852
+2099 S 2.169 0.832
+2100 N 2.882 0.900
+2100 S 1.312 0.730
+2101 N 2.783 0.900
+2101 S 3.063 0.897
+2102 N 2.621 0.843
+2102 S 2.099 0.819
+2103 N 2.358 0.807
+2103 S 2.262 0.823
+2104 N 3.372 0.857
+2104 S 1.266 0.723
+/storage/shared/gianluca/MWO_project/Desktop/MDI_HMI_POLAR_FLUX/S2_FASE_T3_FITS_STAGIONALI/FITS/pair_07/HMI/hmi.m_720s.20110306_124800_TAI.1.magnetogram.fits
+/storage/shared/gianluca/MWO_project/Desktop/MDI_HMI_POLAR_FLUX/S2_FASE_T3_FITS_STAGIONALI/FITS/pair_07/MDI/mdi.fd_m_96m_lev182.20110306_124800_TAI.data.fits
+/storage/shared/gianluca/MWO_project/Desktop/MDI_HMI_POLAR_FLUX/S2_FASE_T3_FITS_STAGIONALI/FITS/pair_06/HMI/hmi.m_720s.20110307_173600_TAI.1.magnetogram.fits
+/storage/shared/gianluca/MWO_project/Desktop/MDI_HMI_POLAR_FLUX/S2_FASE_T3_FITS_STAGIONALI/FITS/pair_06/MDI/mdi.fd_m_96m_lev182.20110307_173600_TAI.data.fits
+/storage/shared/gianluca/MWO_project/Desktop/MDI_HMI_POLAR_FLUX/S2_FASE_T3_FITS_STAGIONALI/FITS/pair_04/HMI/hmi.m_720s.20110304_044800_TAI.1.magnetogram.fits
+/storage/shared/gianluca/MWO_project/Desktop/MDI_HMI_POLAR_FLUX/S2_FASE_T3_FITS_STAGIONALI/FITS/pair_04/MDI/mdi.fd_m_96m_lev182.20110304_044800_TAI.data.fits
+/storage/shared/gianluca/MWO_project/Desktop/MDI_HMI_POLAR_FLUX/S2_FASE_T3_FITS_STAGIONALI/FITS/pair_05/HMI/hmi.m_720s.20110305_093600_TAI.1.magnetogram.fits
+/storage/shared/gianluca/MWO_project/Desktop/MDI_HMI_POLAR_FLUX/S2_FASE_T3_FITS_STAGIONALI/FITS/pair_05/MDI/mdi.fd_m_96m_lev182.20110305_093600_TAI.data.fits
+/storage/shared/gianluca/MWO_project/Desktop/MDI_HMI_POLAR_FLUX/S2_FASE_U24B_DOWNLOAD_JSOC_RECORD_CORRETTI/FITS/S/2011-03-02/HMI/HMI_20110302_111200_TAI_cam1_magnetogram.fits
+/storage/shared/gianluca/MWO_project/Desktop/MDI_HMI_POLAR_FLUX/S2_FASE_U24B_DOWNLOAD_JSOC_RECORD_CORRETTI/FITS/S/2011-03-02/MDI/MDI_20110302_111200_TAI_data.fits
+/storage/shared/gianluca/MWO_project/Desktop/MDI_HMI_POLAR_FLUX/S2_FASE_U24B_DOWNLOAD_JSOC_RECORD_CORRETTI/FITS/S/2011-02-21/HMI/HMI_20110221_111200_TAI_cam1_magnetogram.fits
+/storage/shared/gianluca/MWO_project/Desktop/MDI_HMI_POLAR_FLUX/S2_FASE_U24B_DOWNLOAD_JSOC_RECORD_CORRETTI/FITS/S/2011-02-21/MDI/MDI_20110221_111200_TAI_data.fits
+/storage/shared/gianluca/MWO_project/Desktop/MDI_HMI_POLAR_FLUX/S2_FASE_U24B_DOWNLOAD_JSOC_RECORD_CORRETTI/FITS/S/2011-03-26/HMI/HMI_20110326_111200_TAI_cam1_magnetogram.fits
+/storage/shared/gianluca/MWO_project/Desktop/MDI_HMI_POLAR_FLUX/S2_FASE_U24B_DOWNLOAD_JSOC_RECORD_CORRETTI/FITS/S/2011-03-20/HMI/HMI_20110320_111200_TAI_cam1_magnetogram.fits
+/storage/shared/gianluca/MWO_project/Desktop/MDI_HMI_POLAR_FLUX/S2_FASE_U24B_DOWNLOAD_JSOC_RECORD_CORRETTI/FITS/S/2011-03-26/MDI/MDI_20110326_111200_TAI_data.fits
+/storage/shared/gianluca/MWO_project/Desktop/MDI_HMI_POLAR_FLUX/S2_FASE_U24B_DOWNLOAD_JSOC_RECORD_CORRETTI/FITS/S/2011-03-20/MDI/MDI_20110320_111200_TAI_data.fits
+/storage/shared/gianluca/MWO_project/Desktop/MDI_HMI_POLAR_FLUX/S2_FASE_T6C_RIPETIZIONI_HMI/FITS/pair_05/HMI/hmi.m_720s.20110305_094800_TAI.1.magnetogram.fits
+/storage/shared/gianluca/MWO_project/Desktop/MDI_HMI_POLAR_FLUX/S2_FASE_T6C_RIPETIZIONI_HMI/FITS/pair_07/HMI/hmi.m_720s.20110306_130000_TAI.1.magnetogram.fits
+/storage/shared/gianluca/MWO_project/Desktop/MDI_HMI_POLAR_FLUX/S2_FASE_U24B_DOWNLOAD_JSOC_RECORD_CORRETTI/FITS/S/2011-03-08/HMI/HMI_20110308_111200_TAI_cam1_magnetogram.fits
+/storage/shared/gianluca/MWO_project/Desktop/MDI_HMI_POLAR_FLUX/S2_FASE_U24B_DOWNLOAD_JSOC_RECORD_CORRETTI/FITS/S/2011-03-23/HMI/HMI_20110323_111200_TAI_cam1_magnetogram.fits
+/storage/shared/gianluca/MWO_project/Desktop/MDI_HMI_POLAR_FLUX/S2_FASE_T6C_RIPETIZIONI_HMI/FITS/pair_06/HMI/hmi.m_720s.20110307_174800_TAI.1.magnetogram.fits
+/storage/shared/gianluca/MWO_project/Desktop/MDI_HMI_POLAR_FLUX/S2_FASE_U24B_DOWNLOAD_JSOC_RECORD_CORRETTI/FITS/S/2011-03-08/MDI/MDI_20110308_111200_TAI_data.fits
+/storage/shared/gianluca/MWO_project/Desktop/MDI_HMI_POLAR_FLUX/S2_FASE_U24B_DOWNLOAD_JSOC_RECORD_CORRETTI/FITS/S/2011-03-23/MDI/MDI_20110323_111200_TAI_data.fits
+/storage/shared/gianluca/MWO_project/Desktop/MDI_HMI_POLAR_FLUX/S2_FASE_U24B_DOWNLOAD_JSOC_RECORD_CORRETTI/FITS/S/2011-03-11/HMI/HMI_20110311_111200_TAI_cam1_magnetogram.fits
+/storage/shared/gianluca/MWO_project/Desktop/MDI_HMI_POLAR_FLUX/S2_FASE_T6C_RIPETIZIONI_HMI/FITS/pair_04/HMI/hmi.m_720s.20110304_043600_TAI.1.magnetogram.fits
+/storage/shared/gianluca/MWO_project/Desktop/MDI_HMI_POLAR_FLUX/S2_FASE_U24B_DOWNLOAD_JSOC_RECORD_CORRETTI/FITS/S/2011-03-11/MDI/MDI_20110311_111200_TAI_data.fits
+/storage/shared/gianluca/MWO_project/Desktop/MDI_HMI_POLAR_FLUX/S2_FASE_U24B_DOWNLOAD_JSOC_RECORD_CORRETTI/FITS/S/2011-02-27/HMI/HMI_20110227_111200_TAI_cam1_magnetogram.fits
+/storage/shared/gianluca/MWO_project/Desktop/MDI_HMI_POLAR_FLUX/S2_FASE_U24B_DOWNLOAD_JSOC_RECORD_CORRETTI/FITS/S/2011-02-24/HMI/HMI_20110224_111200_TAI_cam1_magnetogram.fits
+/storage/shared/gianluca/MWO_project/Desktop/MDI_HMI_POLAR_FLUX/S2_FASE_U24B_DOWNLOAD_JSOC_RECORD_CORRETTI/FITS/S/2011-02-24/MDI/MDI_20110224_111200_TAI_data.fits
+/storage/shared/gianluca/MWO_project/Desktop/MDI_HMI_POLAR_FLUX/S2_FASE_U24B_DOWNLOAD_JSOC_RECORD_CORRETTI/FITS/S/2011-02-27/MDI/MDI_20110227_111200_TAI_data.fits
+
+exec
+/bin/bash -lc "rg --files --hidden -g '"'!.git'"' /storage/shared/gianluca/MWO_project /storage/shared/gianluca/SHARP_BL /home/gianluca/sunpy /home/gianluca/MWO-HMI-MDI-Polar-Flux-Signed-Sunspots /home/gianluca/HMI-MDI-Dipole-B10-Sunspots_new-main | awk '/mdi\\.synoptic_mr_polfil_96m\\.[0-9]+\\./ {n=split("'$0,a,"."); for(i=1;i<=n;i++) if(a[i]=="synoptic_mr_polfil_96m"){cr[a[i+1]]=1; if(a[i+1]+0>2104) print $0}} END {for(c in cr){count++; if(!min||c+0<min)min=c+0; if(c+0>max)max=c+0} print count,min,max; for(i=min;i<=max;i++) if(!(i in cr)) print "lacuna",i}'"'" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+193 1909 2104
+lacuna 1938
+lacuna 1939
+lacuna 1940
+
+exec
+/bin/bash -lc "rg --files /storage/shared/gianluca/MWO_project/Desktop/MDI_HMI_POLAR_FLUX | awk -F/ '/\\/MDI\\/.*\\.fits"'$/ && match($NF,/20110[23][0-9][0-9]/) {d=substr($NF,RSTART,RLENGTH); if(d>=20110215 && d<=20110326) dates[d]=1} END{for(d in dates){print d;n++}print "totale",n}'"' | sort" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+20110215
+20110218
+20110221
+20110224
+20110227
+20110302
+20110304
+20110305
+20110306
+20110307
+20110308
+20110311
+20110320
+20110323
+20110326
+totale 15
+
+exec
+/bin/bash -lc "rg --files --hidden -g '"'!.git'"' reviews/NOTE_CODEX | rg -i 'claude|test5|resa_polare' | rg -i 'eq8|20261215'; ls -l README_V84.md; sed -n '30,57p' docs/PROTOCOL_EQ8_E_ARISE_THREE_CYCLES_DRAFT.md" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+reviews/NOTE_CODEX/REVISIONE_CODEX_EQ8_PER_CLAUDE_20261214.md
+reviews/NOTE_CODEX/RISPOSTA_CLAUDE_REVISIONE_EQ8_20261214.md
+reviews/NOTE_CODEX/RISPOSTA_CODEX_EQ8_REV3_PER_CLAUDE_20261214.md
+-rw-rw-r-- 1 gianluca gianluca 10776 Nov 25 10:06 README_V84.md
+
+## 2. E-a: T e Ṫ su MDI e HMI senza SSN
+
+- **Mappe.** MDI: `mdi.synoptic_mr_polfil_96m.{CR}.Br_polfil.fits`, CR 1909–2104 (193 file locali; lacuna 1938–1940 per
+  la perdita di SOHO). HMI: `hmi.Synoptic_Mr.{CR}.fits` (le stesse del proxy HMI attuale). Griglia CEA 1440 × 3600 in
+  entrambe. ARISE usa `mdi.synoptic_Mr_96m`: le copie «polfil» riempiono solo sopra LAT0 = 60° (parola chiave di ogni
+  mappa, verificata nello script insieme all'impronta dell'audit MDI), quindi fra 0° e 40° coincidono con le Mr; nessuno
+  scaricamento. Copertura (metadati dell'audit, fascia aggregata |λ| ≤ 45°): 179 mappe MDI su 193 hanno almeno il 95% di pixel
+  finiti; le esclusioni effettive si determinano nella corsa, nella fascia 0–40° di ciascun emisfero; le altre (1909–1910, 1937, 1941, 1944–1946, 1986, 2004–2005, 2011, 2015, 2052, 2086) cadono per la regola
+  del 95% e interrompono le finestre SG, come le lacune HMI.
+- **Proxy integrale** per emisfero (lo stesso del ramo `unmasked` di `eq8_hmi_mask.py`): A = Σ|B|·1[|B| ≥ B_min] / N_pixel
+  della fascia 0–40°, con le stesse regole di copertura. Niente maschera SHARP (non esiste per MDI): il primario di E è
+  quindi l'integrale anche nell'era HMI.
+- **Raccordo MDI → HMI (riferimento esterno ai dati):** fattore di ARISE, B_HMI = B_MDI / 1,36. ARISE lo documenta per
+  flusso, Bmax e dipolo delle regioni rilevate (README, «HMI × 1,36»), non per un proxy integrale: va quindi verificato.
+  B_min = 50 G su HMI e 68 G su MDI; A_MDI,HMI = A_MDI / 1,36. Al denominatore solo i pixel finiti della fascia, come ora.
+- **Controllo del raccordo** sulle 8 CR comuni (2097–2104), per emisfero: rapporto A_MDI,HMI / A_HMI (superato se la
+  mediana dei 16 rapporti sta fra 0,85 e 1,15 e nessun rapporto esce da 0,7–1,3) e **errore indotto su Ṫ**. Le 8 CR comuni
+  danno al più 2 centri SG validi per emisfero (CR 2100 e 2101), cioè al più 4 confronti. Metrica: |Ṫ_MDI,HMI − Ṫ_HMI| /
+  s_Ṫ, con s_Ṫ la deviazione standard di Ṫ (w = 7) dell'era HMI, Nord e Sud insieme. Superato se tutti i confronti
+  disponibili sono ≤ 0,25 e ce ne sono almeno 2. Con meno di 2 confronti validi, o se un criterio fallisce, E si ferma
+  per un emendamento; il fattore stimato sulla sovrapposizione resta solo una sensibilità.
+- **Serie:** MDI per CR ≤ 2096, HMI per CR ≥ 2097. T = √A (variante A): la radice si prende prima del filtro, poi
+  Savitzky–Golay a 7 CR per T e Ṫ, come nel proxy HMI. Ogni finestra SG sta **interamente nello stesso strumento e senza
+  lacune**: niente valori nelle 3 CR a ridosso della lacuna 1938–1940 e del cambio MDI → HMI (sensibilità: finestre che
+  attraversano il cambio, con il raccordo).
+- **Ere scelte prima del filtro:** MDI per CR ≤ 2096, HMI per CR ≥ 2097, poi Savitzky–Golay entro ciascuno strumento. Il
+  confronto di Ṫ usa solo finestre interamente dentro le CR 2097–2104; s_Ṫ è la deviazione standard di Ṫ nell'era HMI
+
+exec
+/bin/bash -lc "ls -lt reviews/NOTE_CODEX | head -32; ls -lt scripts/*eq8* | head -18; sed -n '1,30p' README_V84.md; head -16 docs/PROTOCOL_P1_SBL_SERIES.md docs/PROTOCOL_P2_QUENCHING.md" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+total 352
+-rw-rw-r-- 1 gianluca gianluca 1300 Dec 15 18:19 EQ8_E_DATI_MDI_CENSITI_20261215_PER_CODEX.txt
+-rw-rw-r-- 1 gianluca gianluca  868 Dec 15 17:21 EQ8_E_RACCORDO_FALLITO_20261215_PER_CODEX.txt
+-rw-rw-r-- 1 gianluca gianluca 1139 Dec 15 17:03 EQ8_C1_ESITO_20261215_PER_CODEX.txt
+-rw-rw-r-- 1 gianluca gianluca  538 Dec 15 15:27 EQ8_E1_ESITO_20261215_PER_CODEX.txt
+-rw-rw-r-- 1 gianluca gianluca  802 Dec 15 15:11 EQ8_E1_PRONTO_20261215_PER_CODEX.txt
+-rw-rw-r-- 1 gianluca gianluca  869 Dec 15 14:33 EQ8_P0_ESITO_20261215_PER_CODEX.txt
+-rw-rw-r-- 1 gianluca gianluca  982 Dec 15 14:23 EQ8_C1_IN_CORSA_E_P0_PRONTO_20261215_PER_CODEX.txt
+-rw-rw-r-- 1 gianluca gianluca 1611 Dec 15 13:57 EQ8_STATO_15_DIC_PROTOCOLLO_C_PER_CODEX.txt
+-rw-r--r-- 1 gianluca gianluca 4154 Dec 14 18:01 CONSEGNA_CODEX_A_CLAUDE_20261214.md
+-rw-rw-r-- 1 gianluca gianluca 1688 Dec 14 15:45 EQ8_PROTOCOLLO_C_BOZZA_20261214_PER_CODEX.txt
+-rw-rw-r-- 1 gianluca gianluca 1497 Dec 14 15:28 EQ8_FIT_A_RICONTEGGIO_20261214_PER_CODEX.txt
+-rw-rw-r-- 1 gianluca gianluca  993 Dec 14 14:48 EQ8_LETTERATURA_TASSO_20261214_PER_CODEX.txt
+-rw-rw-r-- 1 gianluca gianluca 1111 Dec 14 14:42 EQ8_STAGE_B_COMPLETA_20261214_PER_CODEX.txt
+-rw-rw-r-- 1 gianluca gianluca  930 Dec 14 14:32 EQ8_STAGE_B_PARTE_FISSA_20261214_PER_CODEX.txt
+-rw-rw-r-- 1 gianluca gianluca  978 Dec 14 14:26 EQ8_SENZA_M5_STIMA_20261214_PER_CODEX.txt
+-rw-rw-r-- 1 gianluca gianluca 2150 Dec 14 14:21 EQ8_POTENZA_A_R1_ESITO_20261214_PER_CODEX.txt
+-rw-rw-r-- 1 gianluca gianluca 2580 Dec 14 12:13 EQ8_FIT_GIRO3_E_VERIFICATORE_20261214_PER_CODEX.txt
+-rw-rw-r-- 1 gianluca gianluca 2527 Dec 14 10:48 RISPOSTA_CLAUDE_REVISIONE_EQ8_20261214.md
+-rw-rw-r-- 1 gianluca gianluca 4071 Dec 14 10:39 RISPOSTA_CODEX_EQ8_REV3_PER_CLAUDE_20261214.md
+-rw-rw-r-- 1 gianluca gianluca 4756 Dec 14 10:20 REVISIONE_CODEX_EQ8_PER_CLAUDE_20261214.md
+-rw-rw-r-- 1 gianluca gianluca 1592 Dec 13 14:35 EQ8_R1_C2_BOZZA_20261213_PER_CODEX.txt
+-rw-rw-r-- 1 gianluca gianluca 2961 Dec 13 13:52 EQ8_LETTURA_NOTA_E_PROPOSTE_20261213_PER_CODEX.txt
+-rw-rw-r-- 1 gianluca gianluca 2903 Dec 11 10:50 ESITI_E_RIPRESA_PER_CLAUDE_20261211.md
+-rw-rw-r-- 1 gianluca gianluca 2417 Dec 10 11:39 B1_ESITO_PER_CLAUDE_20261210.md
+-rw-rw-r-- 1 gianluca gianluca  700 Dec  9 14:46 GRIGLIA_ESITO_PER_CODEX.txt
+-rw-rw-r-- 1 gianluca gianluca 1039 Dec  9 14:25 B4_30_PILOTA_E_POTENZA_ARMATA_PER_CODEX.txt
+-rw-rw-r-- 1 gianluca gianluca 1157 Dec  9 14:21 SFT_FASE_COPPIE_RISPOSTA_CODEX.txt
+-rw-rw-r-- 1 gianluca gianluca  923 Dec  9 13:56 SFT_FLUSSI_RISPOSTA_CODEX.txt
+-rw-rw-r-- 1 gianluca gianluca  912 Dec  9 13:52 SFT_FLUSSI_CONTROLLO_PER_CODEX.txt
+-rw-rw-r-- 1 gianluca gianluca 1314 Dec  9 13:30 BT_ESITO_E_B1_PRONTO_PER_CODEX.txt
+-rw-rw-r-- 1 gianluca gianluca 1115 Dec  9 12:07 3G_CHIUSO_E_B4_30_CALENDARIO_PER_CODEX.txt
+-rw-rw-r-- 1 gianluca gianluca 14531 Dec 15 16:17 scripts/eq8_e_predictors.py
+-rw-rw-r-- 1 gianluca gianluca 19711 Dec 15 16:00 scripts/eq8_b_form1_tests.py
+-rw-rw-r-- 1 gianluca gianluca 29200 Dec 15 14:57 scripts/eq8_arise_efficiency_e1.py
+-rw-rw-r-- 1 gianluca gianluca 21362 Dec 15 14:21 scripts/eq8_arise_match_p0.py
+-rw-r--r-- 1 gianluca gianluca 22865 Dec 15 14:16 scripts/eq8_hmi_protocolC1.py
+-rw-r--r-- 1 gianluca gianluca 17663 Dec 14 15:51 scripts/eq8_hmi_protocolC.py
+-rw-rw-r-- 1 gianluca gianluca 47011 Dec 14 14:20 scripts/eq8_hmi_r1_observed.py
+-rw-rw-r-- 1 gianluca gianluca 11712 Dec 14 12:27 scripts/eq8_hmi_r1_recount_codex.py
+-rw-rw-r-- 1 gianluca gianluca 41780 Dec 14 10:51 scripts/eq8_hmi_r1.py
+-rw-rw-r-- 1 gianluca gianluca 11389 Dec 13 15:11 scripts/eq8_hmi_r1_prechecks.py
+-rw-rw-r-- 1 gianluca gianluca  3224 Dec 13 14:35 scripts/eq8_hmi_daily_sharp_T.py
+-rw-rw-r-- 1 gianluca gianluca  8917 Dec 12 15:54 scripts/eq8_hmi_power.py
+-rw-rw-r-- 1 gianluca gianluca  6524 Dec 11 17:28 scripts/eq8_hmi_vector_bridge_check.py
+-rw-rw-r-- 1 gianluca gianluca  8843 Dec 11 17:25 scripts/eq8_hmi_vector_orientation.py
+-rw-rw-r-- 1 gianluca gianluca 13188 Dec 11 17:19 scripts/eq8_hmi_vector.py
+-rw-rw-r-- 1 gianluca gianluca  8026 Dec 11 17:10 scripts/eq8_hmi_physical.py
+-rw-rw-r-- 1 gianluca gianluca  3064 Dec 11 17:00 scripts/eq8_hmi_design_audit.py
+-rw-rw-r-- 1 gianluca gianluca 19186 Dec 11 16:51 scripts/eq8_hmi_sources.py
+# SHARP BL — v8.4 (Python), branch `v8.4-python-gianluca`
+
+> **Priorita comuni Codex–Claude:** [piano di lavoro](docs/BL_WORK_PLAN.md).
+> **1.** Evoluzione della mappa HMI contro il bipolo del proxy nello stesso SFT.
+> **2.** Confronto con osservazioni successive, separate dallo sviluppo del modello.
+> Stato delle altre linee e prossimi passi: [HANDOFF](docs/HANDOFF.md).
+
+Questo branch porta in Python la pipeline SHARP BL v8.3 di Paolo Romano,
+corregge geometria, maschera e assegnazione del ciclo, e la estende da un
+singolo istante a una **serie di tutta l'era HMI (2010–2026), con una misura
+per HARP**.
+
+**Obiettivo scientifico.** Costruire una serie osservativa della sorgente
+Babcock–Leighton (S_BL) e studiarne il **quenching**: verificare come tilt,
+latitudine ed efficienza della sorgente variano rispetto all'attività.
+Misura HMI: [valutazione](docs/HMI_MEASUREMENT_ASSESSMENT.md) e
+[sintesi storica sul quenching](docs/HMI_QUENCHING_SYNTHESIS.md). Le priorita
+operative e lo stato MDI aggiornato sono nel [piano comune](docs/BL_WORK_PLAN.md).
+
+Note sulle definizioni:
+- *Una misura per HARP* non equivale necessariamente a una misura per regione
+  fisica: una regione può ricomparire con una nuova HARP (ricomparse candidate,
+  protocollo P1e) e una HARP può essere complessa o contenere più regioni NOAA.
+- *S_BL* è un proxy della sorgente BL **misurato all'istante del record
+  selezionato** (il primario è il più vicino al meridiano centrale, non
+  necessariamente all'emersione). Non misura
+  direttamente quanto campo polare resterà al ciclo successivo: in mezzo
+  intervengono evoluzione, cancellazione e trasporto superficiale. Lo stesso
+  vale per il contributo al dipolo assiale D e D_bal.
+
+==> docs/PROTOCOL_P1_SBL_SERIES.md <==
+# Protocollo P1 — Serie S_BL per regione e per rotazione di Carrington (v8.4)
+
+Stato: **congelato il 2026-11-03**, prima della selezione dei record, dello
+scaricamento dei FITS e di qualunque calcolo della serie. Dopo il congelamento
+questo file non si modifica: ogni cambiamento di regola richiede un nuovo
+protocollo (P1b, P2, …). Lo script che esegue P1 registra lo SHA-256 di questo
+file in ogni output.
+
+## 0. Cosa è già stato visto (protocollo non del tutto cieco)
+
+- Il caso di prova di Paolo Romano (2024-05-08 03:12 TAI, 13 HARP), con il
+  metodo v8.3 e con quello v8.4: tabella in `output/test_20240508_compare.csv`.
+  Su questo caso è stata scelta la bitmap ≥ 33 (§3).
+- I metadati SHARP (keyword) di tutte le HARP 2010-05 → 2014-01: posizioni,
+  flusso, QUALITY, numero di regioni NOAA. **Nessuna polarità, nessun tilt,
+  nessun S_BL** della serie è stato calcolato o guardato.
+
+==> docs/PROTOCOL_P2_QUENCHING.md <==
+# Protocollo P2 — Test osservativi del quenching Babcock–Leighton (v8.4)
+
+Stato: **congelato il 2026-11-03** (commit), **prima** di calcolare
+la serie P1. Dopo il congelamento questo file non si modifica: ogni
+cambiamento richiede un nuovo protocollo (P2b, …). Lo script che esegue P2
+registra lo SHA-256 di questo file e di `PROTOCOL_P1_SBL_SERIES.md` in ogni
+output.
+
+## 0. Cosa è già stato visto
+
+- Il caso di prova 2024-05-08 (13 HARP), metodi v8.3 e v8.4.
+- I metadati SHARP (posizioni, flusso, QUALITY, numero NOAA) e il numero di
+  macchie emisferico SILSO. **Nessun tilt, polarità o S_BL della serie** è
+  stato calcolato o guardato quando questo protocollo è stato scritto.
+
+## 1. Domande
+
+exec
+/bin/bash -lc "head -24 scripts/eq8_hmi_protocolC1.py; sed -n '1,85p' reviews/NOTE_CODEX/CONSEGNA_CODEX_A_CLAUDE_20261214.md; pdftotext -layout docs/sharp_bl_diagnostics.pdf - | rg -n -C 2 'toroidal|toroidal-field|proxy|equation \\(8\\)' | head -55" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+#!/usr/bin/env python3
+"""Paired R1/C2 empirical recalibration for the HMI equation (8), amendment C1.
+
+Copy of the frozen protocol-C code with the amendment-C1 changes only: the within-cell
+component is recentred in every cell (no second count of the within-cell noise), the
+primary dependent-wild bandwidth is 12 CR, the variants are moving blocks of 12 CR,
+L = 6, L = 24 and the low proxy error, new seeds and receipt, a truncated last
+replicate line is dropped on resume, and the summary carries the post hoc prefix.
+
+Run from the BL repository root. The self-test uses synthetic responses.
+Production uses the published stage-B fit and requires its own receipt.
+"""
+
+import argparse
+from concurrent.futures import ProcessPoolExecutor
+from contextlib import contextmanager
+import fcntl
+import json
+import multiprocessing
+import os
+from pathlib import Path
+import sys
+import tempfile
+from unittest.mock import patch
+# Consegna a Claude per il 14 dicembre 2026 alle 20:20 (Europe/Rome)
+
+Gianluca ha chiesto una revisione indipendente del lavoro di Codex e di continuare lo studio della bibliografia della seconda formula dell'equazione (8). Usa il progetto BL come base. Regola del progetto: nessun comando o strumento Git, neppure in sola lettura. Non avviare, interrompere o ripetere calcoli. Scrivi la risposta nel formato Markdown richiesto dal compito. Il lanciatore deposita la risposta nel file prestabilito.
+
+## Revisione indipendente
+
+Leggi docs/PROTOCOL_EQ8_HMI_C_RECALIBRATION.md, scripts/eq8_hmi_protocolC.py, reviews/EQ8_R1_C2_POWER_TOOLS/lancia_protocollo_c.sh e results/EQ8_HMI/R1/FREEZE_PROTOCOL_C.json. Il protocollo C è congelato e può essere in esecuzione. Rivedi in sola lettura il lavoro fatto in assenza di Claude, compresa la continuità con il risultato osservativo A «non calibrato» per R1 e C2. Controlla in particolare:
+
+- residui M1, media dei cinque nulli, campione fisso, appaiamento R1/C2, dipendenza temporale, trattamento di bordi e lacune e variante con errore del proxy;
+- correttezza degli scenari, dei semi, dei riferimenti di tau, delle regole di adeguatezza e inferenza; riguarda anche verifiche dei file, ricezione del via, ripresa e requisito che i due riepiloghi di B precedano C;
+- stati di esecuzione ricavabili dal log e rilievi a protocollo congelato. Se trovi un possibile errore che rende C inutilizzabile, indica file/riga e il test che lo rivelerebbe, precisando se richiede un emendamento o una semplice correzione prima di una nuova corsa.
+
+Concludi con ACCETTO, MODIFICO o RESPINGO. Non alterare protocollo, codice, ricevute o prodotti. Riporta rilievi ordinati per rilevanza; separa quanto verificato da ipotesi o test che restano da fare.
+
+## Prosecuzione della bibliografia
+
+Parti da docs/EQ8_LITERATURE_RATE_DEPENDENCE_20261214.md e literature/NOTE_LETTURA_20261214/. Usa i testi primari, la documentazione dati e riferimenti verificabili. Riporta fonti e sezioni/figure. Rispetta la differenza tra contributo iniziale, trasporto e un test di dT/dt a T fissato. Integra le schede esistenti tramite una nota aggiuntiva, senza ripeterle.
+
+1. ARISE e confronto sorgente. Verifica WangJiangLuo_ARISE_v4.md e la documentazione ARISE v4.0 (DOI 10.5281/zenodo.18830004). ARISE non offre HARP o NOAA comuni, né il T_REC. Disegna un pilota di abbinamento in sola lettura sui metadati, per stessa rotazione e distanza angolare dei baricentri di Carrington (longitudine circolare), con scelta uno-a-uno, separazione dai secondi candidati, controllo di ambiguità e confronto di stadio evolutivo. Non leggere i valori di dipolo o efficienza in ARISE per scegliere il matching. Controlla prima il catalogo HMI di Yeates 2020 per il ciclo 24 (DOI 10.7910/DVN/1Z7YMT), inclusa la disponibilità effettiva di HARP/T_REC e le definizioni delle colonne. Specifica anche la conversione di Di per unità di flusso e il segno e i fattori di normalizzazione (flusso della singola polarità o flusso unsigned totale). Il dipolo finale Df appartiene al trasporto. Le due procedure condividono HMI quando i dati sono HMI.
+2. Gao 2023, DOI 10.1007/s11207-023-02117-6. Cerca una copia integrale accessibile lecitamente. Controlla le figure 2–3 e il metodo: il gradiente sembra delimitare salita, massimo e declino, ma va verificato se entra anche come covariata del tilt o se c'è un confronto a parità di ampiezza. Indica con precisione quali pagine/figure hai potuto leggere e se il testo integrale resta indisponibile. L'abstract e le didascalie sono materiale parziale.
+3. Petrie 2012 e altri riferimenti mancanti. Controlla la scheda 1204.1048.md sul ponte sorgente–risposta polare e specifica che la derivata del campo polare è una grandezza diversa da dT/dt del proxy toroidale. Individua eventuali lacune concrete fra le schede del 9 e del 14 dicembre e completa soltanto quelle utili alla seconda formula.
+
+Per i nuovi materiali, restituisci un Markdown che contenga la prosecuzione della scheda e le priorità di verifica. I risultati osservativi HMI e il protocollo C servono solo come contesto e non vanno modificati.
+21-Here τ is interpreted as an effective correlation or memory time of the source process. In a
+22-Babcock–Leighton (BL) interpretation, the relevant question is therefore whether the efficiency
+23:of toroidal-to-poloidal conversion depends only on the activity amplitude, or also on the activity
+24-rise/decay rate measured over the time scale τ .
+25-    The purpose of this note is to define practical observational diagnostics, primarily from
+--
+29-2    Physical picture
+30-In a BL framework, the poloidal source is generated by the emergence, tilt, decay, and transport
+31:of bipolar magnetic regions (BMRs). A standard proxy for the axial dipole contribution of an
+32-individual region is
+33-                                   δDi ∝ Φi di cos λi sin αi ,                               (3)
+--
+36-   Equation (2) leads to a sharper statement than standard amplitude quenching:
+37-
+38:     The BL source should be suppressed not only when the toroidal field is strong, but
+39:     also when the toroidal reservoir evolves significantly over its own memory time τ .
+40-
+41-The corresponding dimensionless control parameter is
+--
+52-process. A useful decomposition is:
+53-                                                           p
+54:                       toroidal/activity proxy −→ T (t) ∼ ± SSN (t),                    (5)
+55:                                 BL source proxy −→ SBL (t),                                      (6)
+56-                                    BL efficiency −→ ϵBL (t).                                     (7)
+57-
+--
+62-
+63-4     Recommended SHARP-based source proxies
+64:4.1   Best proxy: flux-weighted dipole contribution
+65-If the SHARP catalog provides enough information to estimate magnetic flux and polarity
+66:separation, then the preferred monthly BL source proxy is
+67-                                         X
+68-                             SBL (tk ) =   Φi di cos λi sin αi Hi ,                 (9)
+--
+75-                      SBL (t),      SBL (t),         SBL  (t) = SBL (t) + SBL (t).               (10)
+76-
+77:4.2   Area-based proxy
+78-If flux is unavailable or less reliable than area, then use the magnetic area Ai instead:
+79-                                  (A)
+--
+83-
+84-
+85:4.3   Minimal proxy
+86:If only area and tilt are robustly available, a minimal proxy is
+87-                                             X
+88-                                 min
+--
+95-5     Efficiency diagnostics
+96-Since the proposed quenching is a statement about conversion efficiency, it is essential to
+97:normalize the source proxy by total emerged flux (or area) in each bin.
+98-
+99-5.1   Flux-normalized efficiency
+--
+113-
+114-
+
+codex
+**MODIFICO.** Sceglierei la **(2) come pilota breve sui soli predittori**. Per proseguire con E chiederei tre riscontri, con tolleranze fissate prima del pilota: rapporto MDI/HMI stabile anche a bassa attività, accordo su \(\dot T\) e coerenza di \(T\) e \(\dot T\) con il proxy HMI congelato. Se uno dei tre manca, sceglierei la **(3)** e passerei a C e D. Con il disegno HMI attuale, \(\tau\) resta non identificabile.
+
+- **Censimento.** Nei percorsi controllati ho ritrovato 193 sinottiche MDI, CR 1909–2104 con lacuna 1938–1940, e 15 date full-disk fra il 15 febbraio e il 26 marzo 2011, insufficienti per ricostruire sinottiche comparabili. Il CSV conferma i due intervalli dei rapporti. L’andamento è compatibile con un effetto soglia.
+- **Verifica 8+8.** È una diagnostica interna sulle ampiezze se si stima \(k\) su quattro CR e lo si congela prima di valutare le altre quattro, tenendo insieme i due emisferi. Le otto CR erano già state esaminate e lo split alternato lascia zero finestre consecutive di sette CR per verificare \(\dot T\) senza riusare dati di calibrazione. Il criterio della mia proposta E‑a1 resta quindi insoddisfatto.
+- **Coerenza con la nota.** La radice del flusso totale è difendibile come ipotesi per \(T\propto B_\phi\). Togliere la soglia aumenta il peso dei campi deboli e può cambiare ampiezza e derivata. La confrontabilità con A–D va verificata sul lato HMI e l’eventuale uso in E richiede un emendamento.
+
+Ti chiederei di rivedere il mio **riconteggio indipendente di C1**, in particolare lo slot M1 usato per dichiarare i margini. [RISPOSTA_CODEX_C1_RICONTEGGIO_E_B_PRONTO.txt](/home/gianluca/BL_v8_3_stable/reviews/REVISIONE_MUTUA_EQ8_20261215/RISPOSTA_CODEX_C1_RICONTEGGIO_E_B_PRONTO.txt)
+tokens used
+56,037
+**MODIFICO.** Sceglierei la **(2) come pilota breve sui soli predittori**. Per proseguire con E chiederei tre riscontri, con tolleranze fissate prima del pilota: rapporto MDI/HMI stabile anche a bassa attività, accordo su \(\dot T\) e coerenza di \(T\) e \(\dot T\) con il proxy HMI congelato. Se uno dei tre manca, sceglierei la **(3)** e passerei a C e D. Con il disegno HMI attuale, \(\tau\) resta non identificabile.
+
+- **Censimento.** Nei percorsi controllati ho ritrovato 193 sinottiche MDI, CR 1909–2104 con lacuna 1938–1940, e 15 date full-disk fra il 15 febbraio e il 26 marzo 2011, insufficienti per ricostruire sinottiche comparabili. Il CSV conferma i due intervalli dei rapporti. L’andamento è compatibile con un effetto soglia.
+- **Verifica 8+8.** È una diagnostica interna sulle ampiezze se si stima \(k\) su quattro CR e lo si congela prima di valutare le altre quattro, tenendo insieme i due emisferi. Le otto CR erano già state esaminate e lo split alternato lascia zero finestre consecutive di sette CR per verificare \(\dot T\) senza riusare dati di calibrazione. Il criterio della mia proposta E‑a1 resta quindi insoddisfatto.
+- **Coerenza con la nota.** La radice del flusso totale è difendibile come ipotesi per \(T\propto B_\phi\). Togliere la soglia aumenta il peso dei campi deboli e può cambiare ampiezza e derivata. La confrontabilità con A–D va verificata sul lato HMI e l’eventuale uso in E richiede un emendamento.
+
+Ti chiederei di rivedere il mio **riconteggio indipendente di C1**, in particolare lo slot M1 usato per dichiarare i margini. [RISPOSTA_CODEX_C1_RICONTEGGIO_E_B_PRONTO.txt](/home/gianluca/BL_v8_3_stable/reviews/REVISIONE_MUTUA_EQ8_20261215/RISPOSTA_CODEX_C1_RICONTEGGIO_E_B_PRONTO.txt)
