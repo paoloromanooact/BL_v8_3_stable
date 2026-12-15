@@ -227,3 +227,32 @@ sovrapposizione HMI; il ramo SSN segue separatamente. Automazione: systemd esegu
 con log e ripresa; l'esito del calcolo e quello della pubblicazione (commit, push) si registrano separatamente.
 
 **Via permanente (Gianluca, 15/12 sera): «sì, via permanente dopo l'ACCETTO di Codex».** Ogni passo del programma si congela e si esegue senza chiedere appena la revisione di Codex di protocollo e codice termina con ACCETTO (mai su MODIFICO). Restano a Gianluca le decisioni vere: risposta polare MDI di C esteso, E-d, esiti che cambiano il programma, eccezioni alle regole (es. SSN).
+
+## 11. Copertura sezione per sezione della nota (15/12 sera; elenco completo in cima ad `AGENTS.md`)
+
+| Sezione della nota | Stato | Passo |
+|---|---|---|
+| § 1 eq. (1)–(2) | forme di quenching tradotte nelle due forme dell'eq. (8) | D |
+| § 2 eq. (3)–(4) | eq. (3): sorgente per regione in R1; χ: scala non identificata (τ) | D; E-b/E-d |
+| § 3 eq. (5)–(8) | T magnetico HMI al posto di √SSN (scelta del progetto); **eq. (8), HMI variante A: B, post hoc, «M1 non migliora su M0»; C1, «dinamica non rilevata», τ non identificabile sulla griglia 0–3000 giorni** | E-b → E-c → E-d; H3; D |
+| § 4.1 eq. (9)–(10) | sorgente in flusso con Hᵢ, N/S/totale (SOURCES, R1/C2) | D |
+| § 4.2 eq. (11), § 5.2 eq. (14) | ε in area con separazione: ρ 0,991 con ε in flusso; contrasto −0,410 [−1,395; +0,575] Mm (SOURCES, descrittivo) | D |
+| § 4.3 eq. (12) | ε in area minima: ρ 0,865; contrasto ≈ 0 (SOURCES, descrittivo) | D |
+| § 5.1 eq. (13) | ε in flusso = risposta primaria di R1/C2 | D |
+| § 6 eq. (15)–(17) | T con segno per ciclo e Ṫ SG (variante A); **verifica di quadratura con il dipolo polare non fatta** | **H7** (nuovo) |
+| § 7.1–7.5 test 1–5 | vedi § 8 (test 5: C esteso giovedì 17/12). Test 3: il ramo alternativo Φᵢdᵢ sin αᵢ ha solo una diagnostica descrittiva normalizzata per flusso (SOURCES). Test 4: H1 copre l'inversione; il **ritardo nell'accumulo polare** va indicato esplicitamente | B, C1, C esteso, H1 |
+| § 8.1–8.4 | 8.1 E1, E-a2; 8.2 H5; 8.3 H6 (aree, poi SSN); 8.4 C, H2 | H2, H5, H6 |
+| § 9.1–9.7 | 9.1–9.6 applicate (passo CR ≈ mese); 9.7 robustezza | H4 |
+| § 10.1–10.6 | 10.1–10.5 svolti (A–C1); 10.6 | H2 |
+| § 11 previsioni 1–5 | vedi § 8. **Previsione 3:** C1 usa il contributo per BMR normalizzato per flusso; il test sul contributo firmato Φᵢeᵢ per BMR, a pari T, distinto fra crescita e declino, **resta aperto** | **H8** (nuovo); D |
+| § 12 eq. (24) | efficienza mensile N/S/totale in `EFFICIENCIES_BY_MONTH.csv`; il confronto principale è per rotazione di Carrington (C2); la verifica sul mese civile resta a H4 | D, H4 |
+
+**H7 (nuovo, § 6):** verificare che T con segno sia approssimativamente in quadratura con il dipolo polare (sfasamento fra T e
+il momento polare HMI di C, ed eventualmente WSO), come chiede la nota per la convenzione di segno; calcolo breve, descrittivo,
+da fare con H1/H2 (stessi dati).
+
+**H8 (nuovo, § 11 previsione 3):** contributo dipolare firmato per BMR (Φᵢ dᵢ cos λᵢ sin αᵢ Hᵢ, non normalizzato per flusso) a
+pari T, distinguendo fasi di crescita e di declino rapidi; protocollo breve, dati R1 HMI esistenti.
+
+**Calendario (aggiornamento del § 10, Codex MODIFICO recepito):** H7 si fa giovedì 17/12 insieme a H2 e H1 (stessi dati del
+momento polare HMI); H8 venerdì 18/12, prima della tabella D. Il resto del § 10 non cambia.

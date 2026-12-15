@@ -5,24 +5,37 @@
 **Rispondere a tutti i punti delle 5 pagine della nota di aprile** (`docs/sharp_bl_diagnostics.pdf`), **in particolare
 l'equazione (8) nelle sue due forme e la stima di τ**. Ogni passo deve dire a quale punto della nota risponde.
 
-Punti della nota, tutti da trattare (la tabella finale D ha una riga per ciascuno, anche se l'esito è «non decidibile»):
-- eq. (1)–(2): quenching di sola ampiezza e dinamico; **eq. (8) forma 1, ε_BL = f(T), e forma 2, ε_BL = f(T, τṪ); stima di τ**
-  (eq. 4, 17: χ = τṪ);
-- eq. (3), (6)–(7): proxy dipolare per regione, tilt di Joy firmato, fattore Hale; eq. (9)–(14): sorgente S_BL ed efficienza
-  ε_BL (flusso e area), per emisfero e totale; eq. (5), (15)–(17): T, Ṫ, χ;
-- § 7 test 1–5: (1) modelli annidati eq. (18) contro (19); (2) fasi del ciclo; (3) residui di Joy contro T o χ; (4) asimmetria
-  emisferica e tempo d'inversione polare; (5) resa del campo polare, eq. (23);
-- § 8 dati complementari: 8.1 cataloghi BMR HMI/MDI; 8.2 cataloghi di tilt (Debrecen, Mount Wilson, Kodaikanal); 8.3 serie
-  emisferiche (aree, poi SSN); 8.4 calotte polari;
-- § 9.1–9.7 scelte pratiche (bin mensile, Joy firmato, anti-Hale, bipolarità, lisciatura prima della derivata, Ṫ come in
-  SINDy, **robustezza a bin, lisciatura e τ**);
-- § 10.1–10.6 piano minimo (fino a 10.6: sorgente cumulata contro calotte polari);
-- § 11 previsioni falsificabili 1–5; § 12 efficienza mensile eq. (24).
+Punti della nota, **sezione per sezione, tutti da trattare** (la tabella finale D ha una riga per ciascuno, anche se
+l'esito è «non decidibile»):
+- **§ 1 Motivazione:** eq. (1) quenching di sola ampiezza, eq. (2) quenching dinamico con τ (tempo di memoria della sorgente).
+- **§ 2 Quadro fisico:** eq. (3) contributo dipolare per regione δDᵢ ∝ Φᵢ dᵢ cos λᵢ sin αᵢ (tilt con convenzione di Joy);
+  eq. (4) parametro di controllo χ = τ ∂ₜB_φ (|χ| ≪ 1 quasi statico, |χ| ≳ 1 soppressione dinamica).
+- **§ 3 Che cosa misurare:** eq. (5) proxy di attività T, (6) sorgente S_BL, (7) efficienza ε_BL; **eq. (8): ε_BL = f(T) oppure
+  ε_BL = f(T, τṪ) — le due forme — e la stima di τ.**
+- **§ 4 Proxy di sorgente SHARP:** 4.1 proxy migliore eq. (9) Σ Φᵢ dᵢ cos λᵢ sin αᵢ Hᵢ (Hᵢ = ±1 Hale/anti-Hale) ed eq. (10) per
+  N, S e totale; 4.2 proxy in area eq. (11); 4.3 proxy minimo eq. (12).
+- **§ 5 Efficienza:** 5.1 normalizzata in flusso eq. (13); 5.2 normalizzata in area eq. (14).
+- **§ 6 Proxy di attività:** eq. (15) T con segno per ciclo, **in quadratura con il dipolo polare**; eq. (16) Ṫ; eq. (17) χ = τṪ.
+- **§ 7 Test:** 7.1 test 1, ampiezza contro controllo dinamico, eq. (18) contro (19); 7.2 test 2, dipendenza dalla fase (eq. 20);
+  7.3 test 3, residui del tilt contro T o χ (eq. 21); 7.4 test 4, asimmetria emisferica, efficienza e tempo d'inversione
+  (eq. 22); 7.5 test 5, resa del campo polare (eq. 23, prima forma; la seconda usa SSN).
+- **§ 8 Dati complementari:** 8.1 cataloghi BMR HMI/MDI o sinottici; 8.2 cataloghi di macchie e tilt (Debrecen, Mount Wilson,
+  Kodaikanal); 8.3 serie emisferiche (aree, poi SSN) per T_N, T_S; 8.4 serie del campo radiale delle calotte polari.
+- **§ 9 Scelte pratiche:** 9.1 bin mensile; 9.2 tilt SHARP in convenzione di Joy firmata; 9.3 anti-Hale esplicite con Hᵢ;
+  9.4 regioni non bipolari scartate o trattate a parte; 9.5 lisciatura di T prima della derivata; 9.6 Ṫ come nella
+  ricostruzione SINDy (Savitzky–Golay); 9.7 robustezza a bin, finestra di lisciatura e τ assunto.
+- **§ 10 Piano minimo:** 10.1 T e χ mensili; 10.2 S_BL; 10.3 ε_BL; 10.4 correlazioni e regressioni con solo T contro (T, χ);
+  10.5 ripetere per N e S; 10.6 sorgente cumulata contro variazione successiva delle calotte polari.
+- **§ 11 Previsioni falsificabili:** (1) ε_BL dipende più da χ che da T; (2) a pari ampiezza, fasi o cicli a salita rapida
+  hanno efficienza minore; (3) contributo dipolare firmato per BMR ridotto nelle epoche di crescita o declino rapido;
+  (4) differenze emisferiche nella velocità di salita → differenze di efficienza e/o del tempo d'inversione; (5) resa polare
+  per flusso emerso minore quando |χ| è grande.
+- **§ 12 Sintesi:** eq. (24) efficienza BL mensile, confronto modelli di sola ampiezza contro dinamici come nella (8).
 
 Regole: **prima i dati HMI**, § 8 come complemento; protocollo congelato prima di ogni stima; **revisione reciproca
 Claude–Codex a ogni passo**; via permanente di Gianluca per congelare ed eseguire dopo l'ACCETTO di Codex (le decisioni vere
 restano a Gianluca); nessuna bozza di articolo; corse lunghe di notte, automatiche. Programma, stato e calendario:
-`docs/PROGRAMMA_EQ8_NOTA_20261215.md` (§§ 8–10). Codex non usa Git.
+`docs/PROGRAMMA_EQ8_NOTA_20261215.md` (§§ 8–11; copertura per sezione al § 11). Codex non usa Git.
 
 
 Prima di lavorare leggere `docs/BL_WORK_PLAN.md` (priorita comuni Codex–Claude),
