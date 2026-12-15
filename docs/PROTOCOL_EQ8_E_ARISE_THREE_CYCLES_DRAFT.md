@@ -77,9 +77,11 @@ Questo documento congela E-a ed E-b; E-c ed E-d avranno il loro testo prima di t
   0,2 < p_nuovo < 0,8 (`AMBIGUOUS`); nei gruppi unimodali e fuori finestra decide la data, con cambi al 2008-12-01 e al
   2019-12-01. σ₂₃ = −1, σ₂₄ = +1, σ₂₅ = −1 (la colonna con segno del runner vale +1 solo per il ciclo 24).
 - **Pesi:** Φ_A = Flux(pos) + |Flux(neg)|, sulla scala HMI (Φ_MDI / 1,36 per CR ≤ 2096); peso di regione Φ_A / media.
-- **Predittori:** dalle serie di E-a (`PREDICTORS_MDI_HMI.csv`): T₇ e Ṫ₇ sono le colonne T e Ṫ di E-a (SG entro uno
+- **Predittori:** dalle serie di E-a con l'emendamento E-a2 (proxy senza soglia, k = 1,367; `PREDICTORS_MDI_HMI.csv`): T₇ e Ṫ₇ sono le colonne T e Ṫ di E-a (SG entro uno
   strumento, senza lacune); ritardi T_ℓ (ℓ = 0–6) dalla serie dei T₇ di E-a, medie di memoria M_κ (κ = 1, 2, 3, 5, 8, causali
-  come nel runner) dalla serie di T = √A grezza di E-a; posizione X con l'interpolazione del runner fra centri CR adiacenti
+  come nel runner) dalla serie di T = √A grezza di E-a. **Attraverso il cambio di strumento (EB_R3, punto 2):** ritardi e
+  memorie possono attingere all'era precedente, perché la serie è raccordata (E-a2, k fisso); ogni T₇ resta calcolato entro
+  un solo strumento; le lacune interrompono ritardi e memorie come nel runner; posizione X con l'interpolazione del runner fra centri CR adiacenti
   validi. Lo script verifica che le colonne T₀ e R₇ ai centri CR coincidano con T e Ṫ di E-a.
 - **Campione comune:** regioni con ciclo assegnato e tutti i predittori finiti (ritardi M3 e memorie M5 compresi). Il disegno
   «solo HMI» è il sottoinsieme con CR ≥ 2097 dello stesso campione, con gli stessi predittori.
@@ -99,7 +101,10 @@ Questo documento congela E-a ed E-b; E-c ed E-d avranno il loro testo prima di t
   M1 pooled sul nostro R1 HMI (intercetta, Joy comune, log-flusso, senza età), pesato come nel runner, e Φ_med = mediana del
   Φ del nostro R1. Φ̃ᵢ è il Φ_A ARISE tradotto nel nostro Φ per quantili entro la stessa era (stesso quantile della
   distribuzione di Φ_A nell'era della regione ↔ quantile della distribuzione del nostro Φ). Risposta simulata
-  yᵢ = μ₀ᵢ / D_K,i + σ(Φ̃ᵢ) εᵢ + u_h(i),CR(i), in Mm.
+  yᵢ = μ₀ᵢ / D_K,i + σ(Φ̃ᵢ) εᵢ + u_h(i),CR(i), in Mm, con εᵢ normali standard indipendenti.
+  **Mappa per quantili (EB_R3, punto 1):** distribuzioni di riferimento = Φ_A delle regioni del campione comune nella
+  stessa era (MDI o HMI) e Φ del nostro R1 (campione comune integrale); quantile empirico di Φ_A con ranghi medi per i pari
+  merito, (rango − 0,5)/n; Φ̃ = quantile del nostro Φ per interpolazione lineare (`numpy.quantile`, metodo «linear»).
 - **(i) Rumore regionale** σ(Φ) = s₀ (Φ/Φ_med)^q, dai residui con segno del fit M1 pesato sul nostro R1 (composizione
   del runner HMI). Contrasti entro cella con base di Helmert L_c (n_c − 1 righe ortonormali, L_c 1 = 0) per ogni cella
   CR × emisfero con n_c ≥ 2; L = somma diretta. Contrasti d'errore K = U L, con le righe di U base ortonormale del nucleo di
@@ -113,7 +118,9 @@ Questo documento congela E-a ed E-b; E-c ed E-d avranno il loro testo prima di t
   residui, pesate per flusso; AR(1) medio fra CR consecutive): bersagli 13,9 Mm (±2%, cioè ±0,278) e 0,16 (±0,02). Per ogni
   φ = 0, 0,02, …, 0,6, con gli stessi 200 vettori di innovazioni per tutti i candidati: si valutano v = 0 e v = 400 Mm²; se
   racchiudono il bersaglio della sd (media sulle 200 repliche), dieci passi di bisezione. Se nessun punto valutato soddisfa
-  entrambe le tolleranze, si valutano tutti gli interi v dentro la fascia ±2% della sd delimitata dai punti valutati. Se
+  entrambe le tolleranze, si valutano tutti gli interi v dentro la fascia ±2% della sd delimitata dai punti valutati; se la
+  bisezione non parte (v = 0 e v = 400 non racchiudono il bersaglio) e nessun estremo soddisfa entrambe le tolleranze, si
+  valutano tutti gli interi v da 0 a 400 (EB_R3, punto 3). Se
   in qualunque fase la sd media non cresce con v sui punti valutati (inversione), per quel φ si usa solo la griglia di
   riserva v = 0, 10, …, 400. Fra tutti i candidati ammissibili (entrambe le tolleranze) si sceglie il minimo di
   ((sd − 13,9)/0,278)² + ((AR1 − 0,16)/0,02)², parità per φ minore e poi v minore. Se nessuno, E-b si ferma per un
@@ -140,11 +147,12 @@ Questo documento congela E-a ed E-b; E-c ed E-d avranno il loro testo prima di t
   y′ = s·y + b per le regioni con CR ≥ 2097, (s, b) ∈ {0,9; 1,1} × {−1; +1} Mm.
 - **Descrittive** (stesse repliche, solo riportate): rumore ×0,5; φ = 0 a v fisso; errore dei predittori, AR(1) aggiunto
   ad A (G) prima della radice, (sd, φ) = (1,6; 0,5) nell'era MDI e (0,5; 0,25) nell'era HMI (valori «high» e «low» della
-  tappa A), con T, Ṫ, ritardi e memorie ricalcolati con le regole di E-a; selezione per flusso: in entrambe le ere solo le
+  tappa A): y si genera sui predittori puliti e si perturbano solo quelli del fit, con T = √max(A + η, 0), lacune
+  preservate e T, Ṫ, ritardi e memorie ricalcolati con le regole di E-a (EB_R3, punto 2); selezione per flusso: in entrambe le ere solo le
   regioni con Φ_A ≥ max(q₀₅ MDI, q₀₅ HMI) dei Φ_A del campione comune; generatore da letteratura della tappa A (Joy
   γ₀ = 30°, dispersione del tilt di Nogueira et al. 2026, anti-Hale 8,5%, componente di cella del runner), con dᵢ = mediana
-  di d del nostro catalogo HMI per classe di quantile di Φ (20 classi), assegnata secondo il quantile del Φ_A ARISE; nessuna
-  posizione delle polarità ARISE.
+  di d del nostro catalogo HMI per classe di quantile di Φ (20 classi); Φ̃ᵢ (stessa mappa per quantili del primario) fissa
+  sia la dispersione del tilt sia la classe di d (EB_R3, punto 1); nessuna posizione delle polarità ARISE.
 
 ### 3.5 Controlli e regola per proseguire verso E-d
 
