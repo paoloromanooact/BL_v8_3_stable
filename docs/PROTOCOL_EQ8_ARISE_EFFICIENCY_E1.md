@@ -1,7 +1,7 @@
 # Equazione (8), protocollo E1 — confronto dell'efficienza per regione: nostra eᵢ contro ARISE e Yeates 2020
 
-Bozza di Claude, 15/12/2026, non congelata; terza versione dopo due revisioni di Codex (MODIFICO ×2: segno, regola di
-dipendenza, raggio, Yeates, bootstrap, soglie, parte B tolta). Richiesta di Gianluca (15/12): «scrivila e
+Protocollo congelato il 15/12/2026 con il via di Gianluca («via»), dopo sei giri di revisione con Codex
+(MODIFICO ×5, ACCETTO; `reviews/REVISIONE_MUTUA_EQ8_20261215/`). Testo e codice di Claude. Richiesta di Gianluca (15/12): «scrivila e
 revisionati con codex». Segue il pilota P0 (`docs/PROTOCOL_EQ8_ARISE_MATCH_P0.md`, ricevuta
 `results/EQ8_HMI/ARISE_P0/FREEZE_P0.json`, esito fattibile, riconteggio di Codex: CONFERMO) e il § 6 dei protocolli C e C1.
 
