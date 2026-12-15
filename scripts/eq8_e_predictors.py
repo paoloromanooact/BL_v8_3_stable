@@ -167,7 +167,8 @@ def hmi_reproduction(raw):
         return False
     mine_ok = mine[mine.status == "ok"].set_index(["cr", "hemisphere"]).A_native_g
     same = set(ref_ok.index) == set(mine_ok.index)
-    return bool(same and np.allclose(mine_ok.loc[ref_ok.index].to_numpy(), ref_ok.to_numpy(), rtol=1e-12, atol=1e-12))
+    # Exact equality of the values reread from CSV, keys aligned (verified bit for bit on 15 Dec; Codex).
+    return bool(same and np.array_equal(mine_ok.loc[ref_ok.index].to_numpy(), ref_ok.to_numpy()))
 
 
 def primary_series(raw):
@@ -176,8 +177,25 @@ def primary_series(raw):
     return smooth(raw[keep]).sort_values(["cr", "hemisphere"]).reset_index(drop=True)
 
 
+def json_safe(o):
+    """Non-finite numbers become null (strict JSON; Codex, 15/12)."""
+    if isinstance(o, dict):
+        return {k: json_safe(v) for k, v in o.items()}
+    if isinstance(o, (list, tuple)):
+        return [json_safe(v) for v in o]
+    if isinstance(o, float) and not np.isfinite(o):
+        return None
+    return o
+
+
 def run():
     verify_receipt()
+    OUT.mkdir(parents=True, exist_ok=True)
+    try:  # exclusive start marker before any check or write: two simultaneous starts cannot both pass (Codex, 15/12)
+        with (OUT / "RUN_STARTED_E_A").open("x") as marker:
+            marker.write(pd.Timestamp.now(tz="Europe/Rome").isoformat() + "\n")
+    except FileExistsError:
+        raise SystemExit("E-a refused: a run was already started (RUN_STARTED_E_A)") from None
     products = ("PREDICTORS_MDI_HMI.csv", "PREDICTORS_BOTH_INSTRUMENTS.csv", "E_A_CHECKS.json", "RUN_RECEIPT_E_A.json")
     for k in products:
         if (OUT / k).exists():
@@ -187,13 +205,12 @@ def run():
     out = dict(hmi_reproduces_frozen_proxy=hmi_reproduction(raw), **checks(raw, primary))
     usable = out["hmi_reproduces_frozen_proxy"] and out["bridge_ok"]
     out["predictors_published"] = usable
-    OUT.mkdir(parents=True, exist_ok=True)
     raw.to_csv(OUT / "PREDICTORS_BOTH_INSTRUMENTS.csv", index=False)
     written = ["PREDICTORS_BOTH_INSTRUMENTS.csv", "E_A_CHECKS.json"]
     if usable:  # the predictors are released only if both requirements hold; otherwise E stops for an amendment
         primary.to_csv(OUT / "PREDICTORS_MDI_HMI.csv", index=False)
         written.insert(0, "PREDICTORS_MDI_HMI.csv")
-    (OUT / "E_A_CHECKS.json").write_text(json.dumps(out, indent=2) + "\n")
+    (OUT / "E_A_CHECKS.json").write_text(json.dumps(json_safe(out), indent=2, allow_nan=False) + "\n")
     with (OUT / "RUN_RECEIPT_E_A.json").open("x") as f:
         json.dump(dict(freeze_receipt_sha256=sha(RECEIPT), products={k: sha(OUT / k) for k in written}), f, indent=2)
         f.write("\n")
@@ -254,6 +271,7 @@ def selftest():
     assert set(prim[prim.cr < SWITCH_CR].instrument) == {"MDI"} and set(prim[prim.cr >= SWITCH_CR].instrument) == {"HMI"}
     smoothed = prim.dropna(subset=["T"]).cr.tolist()
     assert 2096 not in smoothed and 2097 not in smoothed and 2093 in smoothed and 2100 in smoothed
+    assert json.dumps(json_safe(dict(r=[1.0, float("nan")], m=float("inf"))), allow_nan=False) == '{"r": [1.0, null], "m": null}'
     print("E-a self-test passed (synthetic only)")
 
 

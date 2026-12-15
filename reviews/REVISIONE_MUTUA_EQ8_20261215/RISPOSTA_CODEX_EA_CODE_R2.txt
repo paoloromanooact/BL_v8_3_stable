@@ -1,0 +1,7 @@
+**MODIFICO**
+
+- [scripts/eq8_e_predictors.py:170](/home/gianluca/BL_v8_3_stable/scripts/eq8_e_predictors.py:170) — Il § 2 richiede uguaglianza dopo il round-trip CSV. `np.allclose` accetta anche valori diversi. L’ho verificato alterando una cella in un caso sintetico. Confronta esattamente i valori riletti, dopo aver allineato le chiavi.
+- [scripts/eq8_e_predictors.py:196](/home/gianluca/BL_v8_3_stable/scripts/eq8_e_predictors.py:196) — Un rapporto mancante boccia correttamente il raccordo, ma scrive `NaN` in `E_A_CHECKS.json`. Il caso sintetico conferma che il rapporto diagnostico può risultare illeggibile per un parser JSON stretto. Scrivi `null` per i valori non finiti e usa `allow_nan=False`.
+- [scripts/eq8_e_predictors.py:181](/home/gianluca/BL_v8_3_stable/scripts/eq8_e_predictors.py:181) — `BOTH_INSTRUMENTS` è incluso nel controllo, ma due invocazioni possono superarlo entrambe e sovrascrivere i prodotti prima della creazione esclusiva della ricevuta. Acquisisci un lock esclusivo prima del controllo e mantienilo fino alla scrittura della ricevuta.
+
+Selftest sintetico superato. Nessun Git, run o freeze.
