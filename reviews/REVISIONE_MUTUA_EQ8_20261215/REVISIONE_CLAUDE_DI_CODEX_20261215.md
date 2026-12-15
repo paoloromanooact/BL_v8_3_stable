@@ -16,3 +16,14 @@ Esito delle verifiche indipendenti di Claude sui rilievi di Codex (RISPOSTA_CODE
   (HARP e ARISE), ricevuta di corsa con gli hash dei prodotti.
 
 Nessun rilievo di Codex respinto. P0 corretto va a Codex per il secondo giro prima del congelamento.
+
+## E1, primo giro di Codex (MODIFICO) — verifiche di Claude
+
+- Raggio ARISE 695,5 Mm: verificato (`ARparameters.py:11`, `:326`, `:370`). Accolto: fattore R_A² R_rif.
+- Yeates ∩ R1: 733 regioni del ciclo 24 e 6 del 25, verificato. Accolto il filtro esplicito `cycle == 24`.
+- Controllo del segno per ciclo × emisfero, selftest con bipoli sintetici invertiti, regola degli zeri, esito
+  inconclusivo: accolti.
+- Test primario congiunto su |R7| e T0 con effetti fissi ciclo × emisfero e Bonferroni sulle pendenze: accolto. Osservo che
+  |R7| rende il test sensibile anche a un effetto simmetrico fra crescita e declino, come chiede Codex; R7 con segno resta
+  descrittivo.
+- Parte B tolta: accolto.

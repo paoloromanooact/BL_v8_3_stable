@@ -1,0 +1,2359 @@
+WARNING: This thread is configured to ask a human for approval. `codex exec` runs non-interactively and immediately rejects approval requests it receives.
+- To review requests yourself, run this turn from the TUI.
+- To change the thread's saved reviewer, pass `--config 'approvals_reviewer="auto_review"'` to `codex exec resume`.
+- To disable approval prompts for this and future turns, pass `--config 'approval_policy="never"'` to `codex exec resume`.
+OpenAI Codex v0.177.4
+--------
+workdir: /home/gianluca/BL_v8_3_stable
+model: gpt-6.2-sol
+provider: openai
+approval: on-request
+sandbox: read-only
+reasoning effort: medium
+reasoning summaries: none
+session id: 01a279ec-dc59-7ea3-84ca-671a6848d879
+--------
+user
+Revisione della bozza E1, Claude, 15/12/2026. Nessun comando o strumento Git; solo lettura. C1 è in corsa: non toccarlo. Non aprire le
+colonne di valore di ARISE (Di, Df, Di_bmr, Df_bmr, flussi, aree, polarità) né le colonne 6–13 di Yeates: il protocollo va congelato prima.
+File: docs/PROTOCOL_EQ8_ARISE_EFFICIENCY_E1_DRAFT.md (confronto dell'efficienza per regione: nostra e_i contro ARISE e Yeates, sulle coppie
+nette di P0). Contesto: docs/PROTOCOL_EQ8_ARISE_MATCH_P0.md, results/EQ8_HMI/ARISE_P0/, scripts/eq8_hmi_r1_observed.py:147 (read_response),
+literature/NOTE_LETTURA_20261214/CONTINUAZIONE_CLAUDE_EQ8_20261214.md § 1.2 (conversione D_i → e_i).
+Controlla: (1) conversione e^A = σ_c·8πR³·D/(3Φ) e segno σ_c (+1 ciclo 24, −1 ciclo 25) rispetto alla nostra e_i = d cosλ sinγ H;
+(2) controllo d'ingresso sul segno; (3) statistiche, bootstrap a blocchi di 12 CR, pesatura per la copertura in T0;
+(4) soglie di lettura (ρ inferiore ≥ 0,6 / ≥ 0,3) e regola sulla dipendenza da R7 e T0; (5) parte B descrittiva: tenerla o toglierla?
+Rispondi breve, in italiano: rilievi per gravità con file:riga e correzione; ACCETTO/MODIFICO/RESPINGO.
+
+codex
+Leggo la bozza E1 e i riferimenti metodologici ammessi per verificare conversione, segno e criteri decisionali, in sola lettura.
+exec
+/bin/bash -lc "pwd && sed -n '1,115p' docs/BL_WORK_PLAN.md" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+/home/gianluca/BL_v8_3_stable
+# Piano comune Codex–Claude — sorgente BL e quenching
+
+## Punti fissi del lavoro — decisione corrente dell'utente
+
+**Due pilastri, fase attuale solo HMI.** Questo riquadro prevale sugli ordini storici conservati sotto.
+
+1. **Sorgente BL regione per regione:** P1 e il prodotto osservativo gia costruito. La sua verifica e ancora
+   un obiettivo: mappa–bipolo dentro lo stesso SFT; confronto con osservazioni successive e ripetibilita C;
+   quindi BT, confronto bayesiano dei trasporti con un modello d'errore esplicito. Non presentare i piloti
+   pianificati o i test sintetici come validazione gia ottenuta contro il Sole. Il rapporto con i precedenti
+   bibliografici va dichiarato come replica/estensione, con le differenze di metodo documentate.
+2. **Quenching del tilt:** BQ-HMI confronta la dipendenza dall'attivita; BQ-D studia termini e forme predefiniti
+   (lineare, saturante o altre motivate prima dei nuovi fit), senza trasformare un'associazione in una causa.
+
+**BQ-M e rinviato:** HMI+MWO/eventuale MDI e ponte DPD appartengono alla fase multi-strumento futura, non
+alla fase solo HMI. Gli esiti HMI/MWO/MDI precedenti restano conservati e non vengono riabilitati dal piano.
+L'eventuale sintesi futura sorgente→campo polare (voce P gia pianificata sotto) appartiene al pilastro BL;
+non e un terzo obiettivo operativo ne una ricostruzione del campo polare gia validata.
+
+**Assegnazioni:** Claude implementa e completa i test in corso; Codex rivede metodi/codice e prepara controlli
+indipendenti, senza duplicare il lavoro. BQ-HMI prioritario; C e chiusura SFT procedono in parallelo come
+prerequisiti di BT. BQ-D richiede una specifica propria, non parte con una ricerca libera di modelli.
+Nests sospesi finche l'utente non li riattiva; SINDy e S42 completamente separati.
+Ogni nuovo compito dichiara il pilastro servito, il contributo aggiunto e lo stato (proposta, sintetici,
+misura osservata, verifica). Questo piano non congela protocolli o autorizza nuove corse/acquisizioni.
+
+### Risultati sui dati e confronto con la letteratura — 2 dicembre
+
+- Dare priorità a risultati quantitativi sui dati HMI che rispondano alle domande del piano. Usare le regole già
+  congelate e fare i controlli che servono al risultato. Nei resoconti separare misure osservate, esiti sintetici
+  e lavoro preparatorio. Indicare per ogni misura il campione, l'effetto con l'incertezza e il prossimo esito atteso.
+- Per i confronti fra modelli, quando applicabile, riportare log-verosimiglianza massimizzata, numero di parametri
+  e differenza di BIC sugli stessi dati, con la penalità e le ipotesi dichiarate. Quando le condizioni del BIC
+  formale mancano, dichiarare la sensibilità euristica della penalizzazione. Per verificare la tenuta del
+  risultato affiancare diagnostica e, secondo la domanda, controlli sintetici mirati e previsione fuori campione.
+- Usare gli articoli primari già letti e verificare le definizioni negli articoli completi quando serve. Per ogni
+  confronto chiarire che cosa coincide con il lavoro precedente, quali dati e metodi differiscono e quale
+  miglioramento o nuovo risultato l'analisi può effettivamente fornire.
+
+### Priorità operativa BQ-HMI del 30 novembre
+
+1. Allineare la bozza BQ-HMI e congelare le regole prima di leggere i tilt osservati.
+2. Dopo la ricevuta, eseguire prima il confronto L1 M0/MQ sullo stesso campione, con verifiche
+   dell'ottimo e penalità prefissate, poi il fit bayesiano L2 sull'intero campione con diagnostica e
+   controllo predittivo P2. La prima stima di β è condizionata al modello senza Joy variabile.
+3. P1, identificabilità e validazione incrociata sono verifiche successive. Il confronto a 500
+   particelle serve alla validazione predittiva. Usare le finestre notturne per le campagne lunghe,
+   coordinandole con la corsa SFT sulle coppie di sviluppo.
+4. **Esito (30 novembre, sera):** quenching con l'attività emisferica non rilevato su HMI (L1 favorisce M0; L2
+   β = −2,44 [−5,88; +1,06]; P2 «modello non adeguato»). Nota: `docs/BQ_HMI_FIRST_RESULT_20261130.md`.
+5. **Aggiunte di Claude, concordate:** studio di potenza L1 sul disegno HMI (`docs/BQ_POWER_L1_SPEC_20261130.md`,
+   notte del 30 novembre dopo la coda BQ); in BQ-D il candidato D6, pavimento della dispersione del tilt in funzione
+   del flusso, nato dalla diagnosi dei residui HMI; BQ-D in due fasi (rilevazione, poi forma solo se rilevata).
+   Prossimo risultato sul quenching: BQ-D fase 1 su HMI, al via dell'utente.
+6. **Stato del vecchio S-ID (2 dicembre, ore 10:54):** i 13 processi del pilota del 27 novembre,
+   precedentemente sospesi, non risultano più presenti. Non è accertato come né quando siano terminati.
+   Le tre catene già salvate sono presenti e leggibili in `reviews/BQ_SIZING_PILOT_20261127/CHAINS/`.
+
+### Finestra di calcolo condivisa da Codex e Claude
+
+**Decisione dell'utente del 30 novembre 2026.** Eseguire le campagne di controllo e le simulazioni lunghe BL–HMI nella finestra **18:00–09:00, ora locale Europe/Rome**. La verifica BQ a 500 particelle rientra in questa regola. Tra le 09:00 e le 18:00 dare priorità ad analisi, preparazione e prove brevi utili già previste nella tabella di marcia.
+
+**Precisazione del 2 dicembre.** La finestra 18:00–09:00 resta la regola generale. Si può anticipare una corsa
+quando la macchina è libera, i lavori diurni prioritari sono coperti e l'anticipo non rallenta un'altra corsa
+o il lancio già assegnato alla sera. Salvare ogni unità completata e usare la stessa configurazione e cartella
+alla ripresa. Per ogni anticipo fissare la fine in tempo per la coda successiva.
+
+Se una campagna richiede più di una notte, salvare i risultati delle corse concluse e proseguire dalle 18:00 nella finestra successiva. Per le singole corse interrotte usare la ripresa prevista dal driver oppure rilanciarle con la stessa configurazione. Impostare la scadenza alle 09:00 e usare i costi misurati per decidere quali corse avviare nella finestra residua.
+
+La verifica BQ a 500 particelle del 30 novembre, partita alle 15:11, è stata sospesa alle 16:10 su indicazione dell'utente, con ripresa programmata alle 18:00. Escludere la sospensione dalle misure di costo.
+
+## Quadro esteso precedente e cronologia (subordinato ai punti fissi sopra)
+
+**Domanda complessiva:** la sorgente Babcock–Leighton misurata nelle regioni attive, con il suo quenching, costruisce il
+campo polare osservato, ed entro quale errore?
+
+1. **Sorgente BL**, misurata regione per regione (P1) e verificata:
+   - nel modello di trasporto: pilota mappa–bipolo, replica ed estensione di Yeates 2020 e Wang, Jiang & Wang 2021;
+   - contro il Sole osservato: pilota dell'evoluzione e ripetibilità C;
+   - in forma bayesiana con un modello d'errore: BT.
+2. **Quenching del tilt:**
+   - BQ: c'è dipendenza dall'attività?
+   - BQ-D: da quali termini dipende e con quale forma (lineare, saturante, altre fissate prima).
+3. **Sintesi P**, centrale: il bilancio sorgente → campo polare.
+
+**FASE ATTUALE: SOLO HMI** (decisione dell'utente del 25 novembre). Ordine:
+1. BQ-HMI;
+2. BQ-D su HMI;
+3. piloti SFT e ripetibilità C, prerequisiti di BT;
+4. BT;
+5. P su HMI (cicli 24–25).
+
+BQ-M (MWO, MDI, DPD) e il prolungamento di P su più cicli sono RINVIATI a dopo la fase HMI. I nests restano sospesi
+in fondo. Le sezioni qui sotto conservano la storia delle decisioni: dove contraddicono questo riquadro, vale il
+riquadro.
+
+
+**Priorita permanenti concordate dall'utente il 25 novembre 2026:**
+1. **Confrontare mappa magnetica HMI e bipolo del proxy, facendoli evolvere nello stesso modello SFT.**
+2. **Confrontare l'evoluzione simulata con osservazioni successive, separate dai dati usati per scegliere i parametri.**
+
+Questi sono esattamente i punti 1 e 2 indicati dall'utente. Tenerli in primo
+piano in HANDOFF e nelle riprese di entrambe le sessioni. Ogni nuova attivita
+deve dichiarare a quale obiettivo serve e che cosa aggiunge. Questo e un
+piano di lavoro, **non un protocollo congelato**; non autorizza nuovi download
+ne anticipa scelte scientifiche ancora da fissare.
+
+**Voci aggiunte dall'utente il 25 novembre 2026:** ranking bayesiano del
+quenching su HMI (BQ) e del trasporto superficiale su HMI (BT). Sono due
+confronti distinti, da specificare e congelare; non sono ancora eseguiti.
+La preparazione metodologica puo procedere in parallelo, senza ritardare le
+priorita 1 e 2. Il ranking BT usa la verifica osservativa del punto 2 e
+richiede scelte congelate prima di accedere ai suoi esiti di verifica.
+
+**Ulteriore voce approvata dall'utente:** active-region nests su HMI (N),
+
+exec
+/bin/bash -lc 'nl -ba docs/PROTOCOL_EQ8_ARISE_EFFICIENCY_E1_DRAFT.md' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+     1	# Equazione (8), protocollo E1 — confronto dell'efficienza per regione: nostra eᵢ contro ARISE e Yeates 2020
+     2	
+     3	Bozza di Claude, 15/12/2026, non congelata, da rivedere con Codex. Richiesta di Gianluca (15/12): «scrivila e
+     4	revisionati con codex». Segue il pilota P0 (`docs/PROTOCOL_EQ8_ARISE_MATCH_P0.md`, ricevuta
+     5	`results/EQ8_HMI/ARISE_P0/FREEZE_P0.json`, esito fattibile, riconteggio di Codex: CONFERMO) e il § 6 dei protocolli C e C1.
+     6	
+     7	## 0. Domanda, ruolo e cecità
+     8	
+     9	- **Domanda.** La nostra efficienza per regione eᵢ, la risposta dell'eq. (8) in R1, concorda con quella ricavata da due
+    10	  procedure indipendenti di identificazione e misura sugli stessi dati HMI (ARISE v4.0 e Yeates 2020)? La discordanza
+    11	  dipende dal tasso Ṫ o dall'ampiezza T? Una discordanza che dipende da Ṫ potrebbe creare o nascondere un effetto
+    12	  della seconda formula.
+    13	- **Che cosa non è.** Non è un test dell'eq. (8) e non emette verdetti sulla dinamica. Le tre procedure usano gli stessi
+    14	  dati HMI: la concordanza verifica identificazione, maschere e bipolo, non l'indipendenza strumentale. D_f (trasporto)
+    15	  resta fuori.
+    16	- **Cecità.** Le nostre eᵢ sono note. I valori ARISE di Dᵢ, Dᵢᴮ e dei flussi, e le colonne 6–11 di Yeates, non sono mai
+    17	  stati analizzati: P0 ha letto solo CR, etichette e baricentri (ARISE) e le colonne 1–5 (Yeates); il 15/12 è stata
+    18	  vista solo la prima riga di dati ARISE (CR 1909, era MDI, fuori perimetro). Questo protocollo si congela prima di
+    19	  aprirli.
+    20	
+    21	## 1. Campioni
+    22	
+    23	- **E1-A (ARISE, primario).** Le regioni del campione R1 (`ROWS_R1_sqrt_masked.csv`) la cui HARP forma una coppia 1:1
+    24	  **netta** in P0 a θ_max = 4° (`MATCH_TABLE_HARP.csv`, classe `net`): attese 1055. Sensibilità: coppie nette a 3° e 6°
+    25	  (ricostruite con lo stesso abbinatore congelato di P0, senza nuova corsa di P0) e tutte le coppie nette del catalogo
+    26	  primario con `valid_bl` (non solo R1).
+    27	- **E1-Y (Yeates).** Regioni R1 la cui HARPNUM compare in Yeates 2020 (chiave vera; ciclo 24, fino al 5/4/2020).
+    28	- **Unità di analisi.** La regione con il suo record primario (lo stesso della nostra eᵢ).
+    29	
+    30	## 2. Efficienze da confrontare
+    31	
+    32	Tutte in Mm, positive per una regione normale (Hale e Joy):
+    33	
+    34	- **Nostra:** eᵢ = dᵢ cos λᵢ sin γᵢ Hᵢ (colonna `response_e_mm`).
+    35	- **ARISE, mappa:** e^A = σ_c · 8πR³ Dᵢ / (3Φ_A), con Φ_A = Flux(pos) + |Flux(neg)| (flusso unsigned totale, Φ = 2Φ̄
+    36	  dopo il bilanciamento), R = 6,96·10¹⁰ cm, Dᵢ in G: G·cm³/Mx = cm, diviso per 10⁸.
+    37	- **ARISE, bipolo:** e^{A,B} come sopra con Dᵢ_bmr.
+    38	- **Yeates, mappa e bipolo:** e^Y = σ_c · 8πR³ D / (3Φ_Y), con D = `Dipole` (col. 8) o `Bip-Dipole` (col. 11) e Φ_Y =
+    39	  `Unsgnd flux` (col. 6, linea di vista).
+    40	- **σ_c** = +1 per il ciclo 24 e −1 per il 25, dal `cycle` della nostra regione in R1. È il segno di −`expected_leading_sign`
+    41	  al Nord nel catalogo (verificato il 15/12: −1 nel 24, +1 nel 25; il valore 0, segno non definito, non serve perché σ_c
+    42	  si fissa dal ciclo). Dᵢ porta il segno assiale assoluto, uguale nei due emisferi per una regione normale. La
+    43	  convenzione di ciclo è condivisa con la nostra eᵢ e non è verificata da E1.
+    44	- Il fattore MDI/HMI (1,36) non entra: tutto il perimetro è HMI e il rapporto D/Φ è adimensionale rispetto alla scala di B.
+    45	
+    46	## 3. Controllo d'ingresso (convenzione di segno)
+    47	
+    48	Prima di ogni altra statistica, su E1-A: la frazione di coppie con segno concorde fra e^A (mappa) ed eᵢ deve avere
+    49	limite inferiore Wilson 95% > 0,5. Altrimenti E1 si ferma con «convenzione da verificare» e nessuna statistica si
+    50	interpreta (si correggono le definizioni con un emendamento). Stesso controllo per E1-Y.
+    51	
+    52	## 4. Statistiche
+    53	
+    54	Per ciascun confronto (A mappa, A bipolo, Y mappa, Y bipolo) contro la nostra eᵢ:
+    55	
+    56	1. **Concordanza di rango.** ρ di Spearman, con intervallo al 95% da bootstrap a blocchi mobili per CR (blocchi di 12 CR
+    57	   come `BLOCK` del runner; si ricampionano blocchi di CR consecutive con tutte le loro regioni; 2000 repliche;
+    58	   percentili 2,5 e 97,5).
+    59	2. **Segno.** Frazione con segno concorde, Wilson 95%.
+    60	3. **Scala (descrittiva).** Pendenza di Theil–Sen di e^A su eᵢ e rapporto delle mediane di |e|; nessuna soglia, perché
+    61	   soglie di campo (ARISE 30 G, noi 100 G) e componente (Yeates in linea di vista) cambiano la scala.
+    62	4. **Dipendenza della discordanza dai predittori dell'eq. (8)** (punto centrale per la seconda formula). ρ di Spearman
+    63	   entro i terzili di R7 (tasso, w = 7) e di T0 (ampiezza) del campione E1, con la differenza ρ(terzile alto) − ρ(terzile
+    64	   basso) e il suo intervallo dallo stesso bootstrap a blocchi. In più, la regressione dei ranghi normalizzati
+    65	   r(e^A) − r(eᵢ) su R7 e T0 standardizzati, pendenze con lo stesso bootstrap.
+    66	5. **Copertura (da P0).** Si ripete il confronto pesando ogni regione con l'inverso della copertura del suo terzile di T0
+    67	   (Codex, esito P0: copertura 63% → 53% dal terzile basso all'alto).
+    68	
+    69	## 5. Lettura fissata prima
+    70	
+    71	- **Concordanza** (A mappa, primaria): «buona» se il limite inferiore di ρ ≥ 0,6; «moderata» se ≥ 0,3; altrimenti
+    72	  «scarsa». Le altre tre si riportano con la stessa scala, senza gerarchia.
+    73	- **Dipendenza dal tasso:** «non rilevata» se gli intervalli della differenza fra terzili di R7 e della pendenza su R7
+    74	  contengono 0; altrimenti «rilevata», con verso e ampiezza. Lo stesso per T0. Una dipendenza rilevata da R7 va
+    75	  riportata come possibile artefatto di misura nella risposta dell'eq. (8), da trattare prima di altre analisi.
+    76	- Nessuna conclusione sulla dinamica (dT/dt) viene da E1.
+    77	
+    78	## 6. Parte B, descrittiva (facoltativa, da decidere in revisione)
+    79	
+    80	Sul sottoinsieme E1-A, con il runner congelato `scripts/eq8_hmi_r1.py` e il livello R1 ristretto (funzione `subset` di
+    81	`eq8_hmi_r1_observed.py`): fit di M1 e M2 (profilo di τ) e della statistica di rilevazione fuori blocco, una volta con eᵢ e
+    82	una con e^A (mappa, riscalata sulla mediana di |eᵢ|). Solo descrittiva: nessuna soglia, perché il sottoinsieme non ha uno
+    83	studio di potenza; nessun verdetto. Serve a vedere se la scelta della procedura di misura sposta le stime di a e di τ.
+    84	
+    85	## 7. Semi, codice, prodotti
+    86	
+    87	- Semi: intervallo `37_500_000–37_509_999` (verificato libero il 15/12, da registrare al congelamento):
+    88	  default_rng(37_500_000 + 1000·k), k = indice del confronto (0–3) e della sensibilità.
+    89	- Script: `scripts/eq8_arise_efficiency_e1.py` (selftest sintetico; lettore ARISE esteso alle colonne K, L, N, P; Yeates
+    90	  colonne 6, 8, 11), che legge le coppie dal prodotto congelato di P0 e verifica gli hash della sua ricevuta di corsa.
+    91	- Prodotti in `results/EQ8_HMI/ARISE_E1/`: `E1_PAIRS.csv` (una riga per regione con le quattro efficienze), `E1_SUMMARY.json`,
+    92	  ricevuta di corsa con gli hash. Una sola corsa, come in P0.
+    93	
+    94	## 8. Ordine
+    95	
+    96	1. Revisione di Codex di questo testo; poi script e selftest; revisione del codice.
+    97	2. Via di Gianluca, congelamento con ricevuta, corsa (pochi minuti), riconteggio di Codex.
+
+exec
+/bin/bash -lc "for f in docs/HANDOFF.md README.md docs/PROJECT_STATUS.md; do rg -n -m 18 'E1|ARISE|C1|Protocollo C|protocollo C|v8\\.4|P1' \""'$f"; done' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+93:1. **Sorgente BL regione per regione:** P1 e il prodotto osservativo gia costruito. La sua verifica e ancora
+166:- [Inventario](HMI_NESTS_FEASIBILITY.md) concluso: 197 CSV, 1300060 record canonici, 8296 HARP; 7133 con primario P1. 1800 righe ai confini mensili rendicontate; nessun nuovo tilt/flusso misurato letto o nest classificato. Script e input con SHA; selftest 7/7.
+235:- [Revisione del codice](SFT_PREP_80b28a4_CODE_REVIEW.md): tre coerenze P1 riprodotte nel caso sintetico; non ancora via alle mappe osservate. Positivita, gaussiane/cuciture, tempi T_OBS e contratto delle misure da completare.
+237:- Deposito misto: D esatto ma Phi per polarita scende da 1 a 0,5 e il centroide si sposta. L'identita P1 dei flussi non e generale: registrare/rifinire gli scarti di rimappatura, non forzare una riscalatura.
+303:- Dati P1 presenti per 14195/14195 record: Br, bitmap e keys.json. 2836 HARP hanno il controllo successivo al primario; sono disponibilita, non un campione validato di evoluzione.
+305:- Distinguere 1D per D(t) sotto ipotesi assialsimmetriche da 2D per la mappa locale; la pipeline esterna completa non sostituisce P1.
+481:- Correzioni c2e7fb3 verificate: `docs/MDI_TILT_PILOT_PHASE123_CODEX_CLOSE.md`.
+489:- Revisione di b5913f6: `docs/MDI_TILT_PILOT_PHASE123_CODEX_REVIEW.md`; non ancora via alla misura L1.
+512:- Verificati i tre semi; DOI ARISE forniti. Serve il testo finale prima del congelamento, senza allargare il pilota.
+520:- Precedente pubblico ARISE individuato; nessun suo dato scaricato. Nota bibliografica e limiti nella revisione.
+599:  - S1: 573/2000 repliche singolari, tutte dalle celle non verificabili E1N ed E7S.
+811:end-to-end copre C, S1, S2 per emisfero, P1 e tabelle descrittive; le tredici mutazioni previste
+813:il riferimento P1 sintetico, altrimenti fallisce la baseline per una fixture non aggiornata.
+822:   Applicare alle stime complessive, emisferiche e P1. Provare anche sigma_x2 <= 0 e kappa fuori dominio.
+863:- Altri output modificati passano: dati P1, mediane S4, etichette S3 e flag S1. Il controllo deve
+936:  e non aggiorna i conteggi congelati. E1 ed E7 sono particolarmente fragili rispetto alla verificabilità
+1012:di precisione delle keyword DRMS rispetto ai sidecar P1. Le convenzioni fisiche del segno LOS
+1096:Punti 2-3 corretti: R0 con P1 invariato e rifiuti del kernel separati; differenze complete per flussi
+3:**Ultimo aggiornamento:** 11 dicembre 2026. Branch `v8.4-python-gianluca` (porting Python di Gianluca Santagati della
+73:| Misura | **Catalogo P1** (porting Python della v8.3 di Paolo Romano) | S_BL, dipolo, tilt, flusso per ogni HARP SHARP 2010–2026 | 14195 record di 7133 HARP; campione S 2485 primari | ottenuto | §2 |
+82:| 1 Tilt | **3e** (emendamento E1) | Tilt dopo meno prima del massimo, a parità di flusso | −5,32° [−11,91; +1,27] (copertura misurata 93,8 %); con i pesi di flusso +3,09° | indeciso | §3.6 |
+99:## 2. Dati e misura (catalogo P1)
+113:- **Protocolli congelati il 3 novembre:** P1 (3983975), P1b (QUALITY 0x80, 8c363c2), P1c (regola del ciclo, non cieco,
+114:  23bc8af), P1d, P1e (sostituisce la sola regola delle ricomparse di P1d; ricomparse candidate: 443 HARP in 373 famiglie; 6,2 %
+115:  segnalati contro 1,2 % con longitudini casuali). Catalogo: `results/P1/P1_SBL_CATALOG_BY_HARP.csv` (120f852). Campione S delle analisi di
+120:Protocolli P3 (6ffa258), P3b, P3c (non cieco); risultati `docs/P3_RESULTS_C1.md` (9824ac4).
+123:- **Rapporti dei flussi nostro/BARD: 1,67 (C1 contemporaneo, 999 abbinamenti), 1,82 (C2 controllo, 962), 0,95 (C2
+130:  Σ|S_BL|; valori P1 riprodotti dai FITS entro la precisione macchina; lettura mirata delle 30 schede 25S con seconda
+136:  validi in v8.3 diventano non validi in v8.4.
+140:- **Riproducibilità fase 1** (piano 0f51e61): 5 CSV delle figure P1 identici byte per byte; le altre 107 tabelle non
+143:**Da migliorare:** calibrazione dell'ampiezza (rapporto 1,67 con BARD; ARISE moltiplica i flussi HMI per 1,36); manifesto
+144:SHA di tutte le tabelle; lettura mirata delle dominanti negli altri gruppi (24N, 24S, 25N). ARISE usa 1,36 per portare
+264:- **3e** (emendamento E1 congelato, calibrazione 23 scenari × 2500): sulle 65 HARP appaiabili **−5,32° [−11,91; +1,27]**
+270:  934207e; ricevuta 76aa0ee con le impronte di 21 moduli, catalogo P1, SILSO, tabelle del campo, vettore iniziale D3 e
+335:3. **P1 contro l'attività:** il contributo al dipolo per regione (tilt e separazione insieme), cioè la grandezza che
+353:  0,1228°; flusso 5,72·10²⁰ Mx; dispersione del tilt 3,13° sulla mappa grezza e 1,26° sui pixel P1. Riferimento empirico
+5:- **Sorgente BL:** P1 gia prodotto; mappa–bipolo, C ed evoluzione osservata in preparazione/verifica;
+45:Le candidate ricomparse P1e non sono una classificazione di nests.
+59:## Quadro storico del branch `v8.4-python-gianluca` (2026-11-15)
+67:| Elaborazione P1 | completa: 14195 record, 7133 HARP (2010-05 → 2026-09); una misura per HARP, non necessariamente per regione fisica |
+77:| Riproducibilità fase 1 | cinque CSV delle figure P1 rigenerati byte-identici, condizionatamente agli input distribuiti; non verifica tutta la catena |
+104:introdotti dalla v8.4 sul caso qui sotto (bitmap ≥ 33: 11150 e 11192 senza
+
+exec
+/bin/bash -lc 'nl -ba docs/PROTOCOL_EQ8_ARISE_MATCH_P0.md' in /home/gianluca/BL_v8_3_stable
+exec
+/bin/bash -lc "sed -n '1,85p' README_V84.md; sed -n '1,80p' docs/PROTOCOL_P1_SBL_SERIES.md; sed -n '1,75p' docs/PROTOCOL_P2_QUENCHING.md" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+     1	# Equazione (8), pilota P0 — abbinamento ARISE ↔ HARP sui soli metadati
+     2	
+     3	Protocollo congelato il 15/12/2026 con il via di Gianluca («via»), dopo quattro giri di revisione con Codex
+     4	(MODIFICO ×3, ACCETTO; `reviews/REVISIONE_MUTUA_EQ8_20261215/`). Testo e codice di Claude. Richiesta di Gianluca (15/12): «poi passa al pilota di abbinamento ARISE
+     5	HMI», con revisione di Codex. Base: `literature/NOTE_LETTURA_20261214/CONTINUAZIONE_CLAUDE_EQ8_20261214.md` § 1.3 e la
+     6	scheda `WangJiangLuo_ARISE_v4.md`. Serve al § 6 dei protocolli C e C1: un confronto regione per regione fra la nostra
+     7	eᵢ e una eᵢ «ARISE» è sensato solo se la stessa regione si ritrova in modo affidabile, senza scelte guidate
+     8	dall'efficienza.
+     9	
+    10	## 0. Domanda e limiti
+    11	
+    12	- **Domanda.** Quante delle nostre HARP primarie (e quante delle 1938 regioni del campione R1 dell'eq. 8) si abbinano
+    13	  1:1, in modo netto e senza ambiguità, a una regione di ARISE v4.0, usando solo CR e posizione? Con che errore, stimato
+    14	  su un catalogo che ha la chiave HARP (Yeates 2020)? La copertura è bilanciata fra le fasi del ciclo?
+    15	- **Che cosa non fa.** Non confronta efficienze, Dᵢ, flussi o tilt. Non produce una risposta ε per R1/C2. Il confronto
+    16	  delle efficienze richiede un protocollo a parte (§ 7), scritto dopo l'esito di P0.
+    17	- **Stato di cecità.** Le nostre eᵢ sono note (fit della tappa B). I valori ARISE di Dᵢ, D_f, flussi, aree e posizioni
+    18	  delle polarità non sono stati analizzati. Il 15/12 sono state lette le sole intestazioni dei due file xlsx, e con esse
+    19	  la prima riga di dati (CR 1909, era MDI, fuori dal perimetro) di `database_remove_repeat_ARs.xlsx`. Per Yeates 2020
+    20	  il 15/12 sono state lette solo le colonne 1–5 (verifica della chiave, § 2).
+    21	
+    22	## 1. Dati
+    23	
+    24	| Fonte | File | Colonne lette da P0 |
+    25	|---|---|---|
+    26	| ARISE v4.0 (Zenodo 10.5281/zenodo.18830004; copia GitHub `v4.0`, SHA-256 tar `2e8a44b6…`) | `/storage/shared/gianluca/ARISE/…-4.0/database_remove_repeat_ARs.xlsx` (primario), `database_allARs.xlsx` (stadio) | `CR`, `Label`, `Lat(whole)`, `Lon(whole)` (colonne A, B, G, H) |
+    27	| Yeates 2020 (Dataverse 10.7910/DVN/1Z7YMT, file 4008403) | `/storage/shared/gianluca/YEATES2020/bmrsharps_evol.txt`, SHA-256 `483c078b1b7ff9b3ced58ba318d0b436764c3a164763f71770cd879ff03e6dd9` | colonne 1–5: SHARP, NOAA, CM time, Latitude, Carr-Longitude |
+    28	| Nostro catalogo | `results/P1/P1_SBL_CATALOG_BY_HARP.csv`, righe `role` ∈ {primary, both} | `HARPNUM`, `T_REC`, `key_CAR_ROT`, `key_CRLN_OBS`, `lat_mean_deg`, `lon_mean_stony`, `NOAA_AR`, `NOAA_ARS`, `family_id`, `family_rank`, `first_seen_on_disk`, `cycle` |
+    29	| Campione R1 | `results/EQ8_HMI/R1/OBSERVED/ROWS_R1_sqrt_masked.csv` | `HARPNUM`, `T_REC` (solo appartenenza) |
+    30	
+    31	Il lettore xlsx estrae dal file soltanto le colonne A, B, G, H (analisi XML del foglio, senza leggere le altre celle
+    32	nell'output). Le posizioni delle polarità sono escluse da entrambe le parti, perché implicano il tilt.
+    33	
+    34	## 2. Chiave di Yeates (verificata il 15/12, solo metadati)
+    35	
+    36	1090 regioni; la colonna «SHARP» è l'HARPNUM: 1066 sono nel nostro catalogo primario, il NOAA concorda in 1066 su 1066
+    37	(NOAA = 0 contato come concorde), le posizioni distano −0,4/+0,4° in latitudine e −0,7/+1,0° in longitudine
+    38	(5°–95° percentile). La data di Yeates coincide con il nostro T_REC o lo precede di un giorno (545 e 520 casi; 1 caso
+    39	+1): da spiegare, non incide sull'abbinamento per posizione.
+    40	
+    41	## 3. Coordinate e distanza
+    42	
+    43	- **Tempo di Carrington al passaggio al meridiano centrale.** Per una nostra HARP:
+    44	  X = `key_CAR_ROT` + 1 − (`key_CRLN_OBS` + `lon_mean_stony`)/360, senza modulo nella somma (`key_CAR_ROT` è il
+    45	  numero intero della rotazione del record, durante la quale la longitudine del meridiano centrale scende da 360 a 0;
+    46	  verificato: concorda con il CR frazionario dal T_REC entro 0,006 rotazioni); L = (`key_CRLN_OBS` +
+    47	  `lon_mean_stony`) mod 360. La rotazione sinottica è ⌊X⌋. Correzione di Codex del 15/12 (la bozza trattava
+    48	  `key_CAR_ROT` come frazionario).
+    49	- Per ARISE: X_A = CR + (1 − Lon/360), dove `CR` è la rotazione della sinottica e Lon la longitudine di Carrington del
+    50	  baricentro dell'intera regione. Per Yeates: L = Carr-Longitude; con c = CR frazionario a mezzogiorno UTC della data CM time
+    51	  (costanti CR_EPOCH_JD, CR_SYNODIC di `eq8_hmi_r1_prechecks.py`) e f = 1 − L/360, X = round(c − f) + f, cioè la
+    52	  rotazione che mette X più vicino alla data (regola unica, anche al bordo 0/360).
+    53	- **Distanza.** ΔL = 360·(X − X_A) (asse delle longitudini svolto: nessun problema al bordo 0/360 e fra rotazioni
+    54	  adiacenti); θ = angolo di cerchio massimo fra (lat, 0) e (lat_A, ΔL). Candidati solo con |ΔL| ≤ 30°.
+    55	
+    56	## 4. Abbinamento
+    57	
+    58	1. **Candidati.** Un arco HARP–ARISE esiste se θ ≤ θ_max. θ_max = **4°** (primario); sensibilità 3° e 6°.
+    59	2. **Classi dal numero di archi** (nessuna assegnazione a costo minimo: le sole coppie usate sono quelle senza
+    60	   alternative). Una HARP con due o più ARISE entro θ_max è **1:n**; una HARP il cui unico ARISE ha due o più HARP
+    61	   entro θ_max è **n:1** (tipico delle fusioni di ARISE); una HARP e un ARISE con un solo arco ciascuno, fra loro,
+    62	   formano una coppia **1:1**; senza archi: **senza corrispondente**. Gli ARISE seguono la stessa regola.
+    63	3. **Separazione.** Una coppia 1:1 è **netta** se il secondo candidato più vicino (entro la finestra di 30°) dista
+    64	   almeno θ₁ + 2° sia dal lato HARP (secondo ARISE più vicino) sia dal lato ARISE (seconda HARP più vicina);
+    65	   altrimenti è **ambigua**. L'analisi successiva usa solo le coppie nette.
+    66	4. **Fase 0 (calibrazione su Yeates).** Lo stesso abbinatore, con gli stessi parametri, fra Yeates (col. 3–5) e le
+    67	   nostre HARP primarie, ignorando la colonna SHARP. Poi si confronta con la chiave vera: errore = frazione delle coppie
+    68	   nette con HARP sbagliata; mancati = Yeates con HARP vera nel catalogo ma senza coppia netta. È una calibrazione dell'abbinatore fra due cataloghi costruiti sulle SHARP: non garantisce un limite inferiore dell'errore su ARISE, che segmenta in altro modo (Codex, 15/12).
+    69	5. **Perimetro ARISE.** CR 2097–2303 (HMI; ARISE v4.0 si ferma al 2303), nostre HARP con ⌊X⌋ nello stesso intervallo.
+    70	
+    71	## 5. Stadio evolutivo (solo metadati)
+    72	
+    73	- Per ogni coppia netta (solo per le nette): `family_rank`, `first_seen_on_disk`, ⌊X⌋ − ⌊X⌋ del primo passaggio della
+    74	  famiglia, calcolato sull'intero catalogo primario prima del filtro di perimetro.
+    75	- Passaggi rimossi: regioni di `database_allARs.xlsx` senza alcuna regione di `database_remove_repeat_ARs.xlsx` della
+    76	  stessa CR entro θ_max (la soglia del giro: 4°, 3° o 6°) (per posizione, non per `Label`, perché ARISE rinumera le etichette dopo rimozioni e fusioni).
+    77	- Per ogni ARISE netto: se un passaggio rimosso con CR = CR_ARISE ± 1 (vincolo esplicito) sta entro θ_max dalla stessa
+    78	  posizione, riportata di una rotazione, cioè una ripetizione o una regione «non completamente emersa».
+    79	- Distribuzione di `family_rank` fra coppie nette e HARP senza corrispondente.
+    80	
+    81	## 6. Uscite e criterio di fattibilità (fissato prima)
+    82	
+    83	**Uscite** in `results/EQ8_HMI/ARISE_P0/`: `MATCH_TABLE_HARP.csv` (una riga per HARP primaria del perimetro: classe,
+    84	θ₁, θ₂ dei due lati, ⌊X⌋, ARISE abbinato, stadio), `MATCH_TABLE_ARISE.csv` (una riga per ARISE del perimetro: classe,
+    85	θ₂), `YEATES_PHASE0.csv`, `MATCH_SUMMARY.json` (conteggi per classe e θ_max, copertura per strato). Una sola corsa: all'avvio lo script crea in modo esclusivo `RUN_STARTED_P0` e si ferma se esiste già o se c'è un
+    86	prodotto; una corsa interrotta lascia il segnale e la ripetizione richiede la decisione di Gianluca. A fine corsa `RUN_RECEIPT_P0.json` registra lo SHA-256 dei quattro prodotti e della ricevuta di congelamento, prima di aprire
+    87	qualunque altra colonna di ARISE.
+    88	
+    89	**Strati per la copertura** (solo predittori HMI del campione R1, nessun SSN): terzili di T0 (ampiezza) e terzili di
+    90	R7 (tasso Ṫ con w = 7), dalle colonne `T0` e `R7` di `ROWS_R1_sqrt_masked.csv`, letti solo per le regioni R1 del
+    91	perimetro; in più emisfero e ciclo (24, 25).
+    92	
+    93	**Fattibile** il confronto delle efficienze (§ 7) se, con θ_max = 4°:
+    94	- (a) fase 0: errore fra le coppie nette ≤ 5% (limite superiore Wilson 95% ≤ 8%);
+    95	- (b) le coppie nette coprono almeno il 50% delle regioni R1 del perimetro;
+    96	- (c) la copertura di (b) non differisce di più di 15 punti percentuali fra i terzili di R7, né fra i terzili di T0,
+    97	  né fra emisferi.
+    98	
+    99	Il punto (c) conta per l'eq. 8: una copertura che dipende dal tasso o dall'ampiezza correlerebbe l'abbinamento con i
+   100	predittori della seconda formula. Le differenze fra cicli si riportano senza soglia.
+   101	Se (a)–(c) non valgono, si riporta «abbinamento non affidabile» e il confronto con ARISE si ferma; resta possibile il
+   102	solo confronto con Yeates (chiave HARP, ciclo 24).
+   103	
+   104	## 7. Dopo P0 (non parte di P0)
+   105	
+   106	Un protocollo separato fissa, prima di aprire le colonne ARISE: eᵢ^ARISE = σ_c · 8πR³·Dᵢ/(3Φ) (mappa) e
+   107	8πR³·Dᵢᴮ/(3Φ) (bipolo), Φ = F₊ + |F₋| (§ 1.2 della nota di prosecuzione), concordanza di rango e di segno con la
+   108	nostra eᵢ con bootstrap a blocchi per CR, e la stessa analisi su Yeates. D_f resta fuori (trasporto).
+   109	
+   110	## 8. Ordine
+   111	
+   112	1. Revisione di Codex di questa bozza e dello script `scripts/eq8_arise_match_p0.py` (selftest sintetico superato).
+   113	2. Selftest sintetico dell'abbinatore (conversione delle coordinate, classi, separazione, passaggi rimossi). Prova del
+   114	   codice a secco (`dry-run`, 15/12): corsa completa in una cartella temporanea creata e rimossa dallo script, stampate solo dimensioni e righe dei
+   115	   quattro prodotti (6554, 1633, 1091 e 412 righe), cartella cancellata senza leggere i contenuti.
+   116	3. Via di Gianluca, congelamento con ricevuta, corsa (secondi), riepilogo; poi revisione di Codex dell'esito.
+
+ succeeded in 0ms:
+# SHARP BL — v8.4 (Python), branch `v8.4-python-gianluca`
+
+> **Priorita comuni Codex–Claude:** [piano di lavoro](docs/BL_WORK_PLAN.md).
+> **1.** Evoluzione della mappa HMI contro il bipolo del proxy nello stesso SFT.
+> **2.** Confronto con osservazioni successive, separate dallo sviluppo del modello.
+> Stato delle altre linee e prossimi passi: [HANDOFF](docs/HANDOFF.md).
+
+Questo branch porta in Python la pipeline SHARP BL v8.3 di Paolo Romano,
+corregge geometria, maschera e assegnazione del ciclo, e la estende da un
+singolo istante a una **serie di tutta l'era HMI (2010–2026), con una misura
+per HARP**.
+
+**Obiettivo scientifico.** Costruire una serie osservativa della sorgente
+Babcock–Leighton (S_BL) e studiarne il **quenching**: verificare come tilt,
+latitudine ed efficienza della sorgente variano rispetto all'attività.
+Misura HMI: [valutazione](docs/HMI_MEASUREMENT_ASSESSMENT.md) e
+[sintesi storica sul quenching](docs/HMI_QUENCHING_SYNTHESIS.md). Le priorita
+operative e lo stato MDI aggiornato sono nel [piano comune](docs/BL_WORK_PLAN.md).
+
+Note sulle definizioni:
+- *Una misura per HARP* non equivale necessariamente a una misura per regione
+  fisica: una regione può ricomparire con una nuova HARP (ricomparse candidate,
+  protocollo P1e) e una HARP può essere complessa o contenere più regioni NOAA.
+- *S_BL* è un proxy della sorgente BL **misurato all'istante del record
+  selezionato** (il primario è il più vicino al meridiano centrale, non
+  necessariamente all'emersione). Non misura
+  direttamente quanto campo polare resterà al ciclo successivo: in mezzo
+  intervengono evoluzione, cancellazione e trasporto superficiale. Lo stesso
+  vale per il contributo al dipolo assiale D e D_bal.
+
+Il codice IDL v8.3 (`idl/`, `scripts/`) non è modificato e resta come
+riferimento; `main` non è toccato da questo branch.
+
+## Cosa cambia rispetto alla v8.3
+
+| | v8.3 (IDL) | v8.4 (Python) |
+|---|---|---|
+| Coordinate | latitudine da sin(CRVAL2) + (j − CRPIX2)·Δμ, distanze in pixel con scala unica | longitudine e latitudine dalla WCS completa (le mappe SHARP CEA sono **oblique**, centrate sulla patch); centroidi, d e tilt **sulla sfera** |
+| Maschera | bitmap ≥ 1 (include pixel **esterni** alla HARP) | **bitmap ≥ 33** (solo pixel interni) |
+| Soglia | 1000 G nella routine, 100 G nel launcher | **100 G** ovunque |
+| Ciclo | dalla sola data (ciclo 25 da 2019-12) | dalla data, ma **dalla latitudine** nelle finestre di sovrapposizione 2010–2011 e 2017–2021 (mistura di gaussiane, mai dalle polarità) |
+| Campione | tutte le HARP di un istante | **un record per HARP**, il più vicino al meridiano centrale (\|lon\| ≤ 30°, QUALITY = 0) |
+| Grandezze | S_BL = hale_sign · Φ · d · cos λ · sin α | la stessa S_BL, più il contributo al dipolo assiale D e D_bal (indipendenti da Hale e ciclo) |
+
+Effetto sul caso di prova 2024-05-08 03:12 TAI (tabella `output/test_20240508_compare.csv`,
+fuori da Git, rigenerata da `python/sharpbl/compare_test_case.py`):
+la geometria cambia d di circa il 2% e la latitudine fino a ~2°; la bitmap ha
+l'effetto grande. 11150 e 11192 non hanno pixel interni in quell'istante
+(USFLUX = 0) e il loro S_BL "anti-Hale" veniva da altre regioni; 11152 passa
+da tilt +74,9° (anti-Hale) a −18,4° (Hale normale). Il metodo `legacy`
+riproduce esattamente i risultati v8.3 di Paolo.
+
+## Protocolli (congelati prima di guardare la serie)
+
+- [`docs/PROTOCOL_P1_SBL_SERIES.md`](docs/PROTOCOL_P1_SBL_SERIES.md) — misura,
+  selezione dei record, regola del ciclo, somme per rotazione di Carrington ed
+  emisfero, e la stessa serie con il metodo v8.3 per confronto (§7b).
+- [`docs/PROTOCOL_P1B_QUALITY_0x80.md`](docs/PROTOCOL_P1B_QUALITY_0x80.md) — emendamento
+  di P1: accetta anche QUALITY = 0x80 (difetto di calibrazione noto, 2016-04 →
+  2017-03), con flag e varianti senza quei record.
+- [`docs/PROTOCOL_P1C_CYCLE_RULE.md`](docs/PROTOCOL_P1C_CYCLE_RULE.md) — emendamento
+  di P1 §5 (non cieco, solo latitudini): due cicli in un gruppo solo se media vecchia
+  ≤ 12°, nuova ≥ 18°, distanza ≥ 8°.
+- [`docs/PROTOCOL_P2_QUENCHING.md`](docs/PROTOCOL_P2_QUENCHING.md) — test del
+  quenching del tilt, in latitudine e dell'efficienza della sorgente; due test
+  principali (T3, T5) con intervalli al 97,5%; attività emisferica da SILSO.
+
+Una regola nuova o cambiata richiede un nuovo protocollo, scritto prima di
+eseguirlo; gli script registrano lo SHA-256 dei protocolli negli output.
+
+## Installazione
+
+```bash
+python3 -m virtualenv .venv
+.venv/bin/pip install -r requirements-v84.txt   # numpy 2.2.6, scipy 1.15.3, astropy 6.1.7, pandas 2.3.3, drms 0.9.0
+.venv/bin/python -m pytest -q tests             # 60 casi raccolti da pytest (40 funzioni, alcune parametrizzate; test/ invariati dal commit 55cd7f4, conteggio del 2026-11-11): bipoli sintetici, P2, P2d/P2e, P3 su dati sintetici o costruiti
+```
+
+Non servono IDL né SolarSoft. `bash scripts/check_repo.sh` controlla la sintassi di tutti i
+file Python e Bash e, se pytest è installato (è in `requirements-v84.txt`), esegue i test;
+senza pytest lo dice esplicitamente.
+
+`run_p1.py` scrive due flag in ogni output: `complete_series` (tutti i record presenti) e
+`validation_passed` (controlli obbligatori superati: il legacy riproduce il caso di prova,
+i test passano). Se un controllo obbligatorio fallisce esce con codice 2, e `run_p2.py`
+# Protocollo P1 — Serie S_BL per regione e per rotazione di Carrington (v8.4)
+
+Stato: **congelato il 2026-11-03**, prima della selezione dei record, dello
+scaricamento dei FITS e di qualunque calcolo della serie. Dopo il congelamento
+questo file non si modifica: ogni cambiamento di regola richiede un nuovo
+protocollo (P1b, P2, …). Lo script che esegue P1 registra lo SHA-256 di questo
+file in ogni output.
+
+## 0. Cosa è già stato visto (protocollo non del tutto cieco)
+
+- Il caso di prova di Paolo Romano (2024-05-08 03:12 TAI, 13 HARP), con il
+  metodo v8.3 e con quello v8.4: tabella in `output/test_20240508_compare.csv`.
+  Su questo caso è stata scelta la bitmap ≥ 33 (§3).
+- I metadati SHARP (keyword) di tutte le HARP 2010-05 → 2014-01: posizioni,
+  flusso, QUALITY, numero di regioni NOAA. **Nessuna polarità, nessun tilt,
+  nessun S_BL** della serie è stato calcolato o guardato.
+
+## 1. Scopo
+
+Produrre, per l'era HMI (2010-05 → ultimo mese disponibile su JSOC):
+1. un catalogo con **una misura per HARP** della sorgente Babcock–Leighton;
+2. le somme per rotazione di Carrington (CR) e per emisfero.
+
+P1 produce solo la serie. I test del quenching sono in un protocollo
+successivo (P2), scritto e congelato prima di guardare la serie.
+
+## 2. Dati
+
+- Serie definitiva `hmi.sharp_cea_720s`, segmenti `Br` e `bitmap`.
+- Metadati: le keyword elencate in `python/sharpbl/fetch_metadata.py`, a
+  cadenza oraria, per tutte le HARP.
+- Raggio solare: `RSUN_REF` dell'header (6,96·10¹⁰ cm).
+
+## 3. Misura su una mappa (metodo `v84`, `python/sharpbl/measure.py`)
+
+- Maschera: `Br` finito, |Br| ≤ 10 000 G, **bitmap ≥ 33** (solo pixel
+  interni alla HARP; i codici 1 e 2 sono pixel esterni).
+- Soglia: **|Br| ≥ 100 G** per flusso, centroidi e latitudine media.
+- Coordinate: longitudine di Carrington e latitudine di ogni pixel dalla WCS
+  completa (proiezione CEA obliqua centrata sulla patch).
+- Area del pixel: R²·Δφ·Δμ con CDELT in radianti (costante in CEA).
+- Φ = Σ|Br| dA sopra soglia; Φ₊ e Φ₋ separati.
+- Centroidi delle polarità: media dei vettori unitari pesata con |Br|,
+  rinormalizzata.
+- Latitudine media λ: centroide sferico di tutti i pixel sopra soglia, pesato
+  con |Br|.
+- d: distanza di cerchio massimo tra i centroidi, per R.
+- Leading: la polarità più a ovest (longitudine di Carrington maggiore).
+- Tilt: angolo del vettore leading→following nel piano tangente al punto
+  medio, con x verso ovest e y verso nord (convenzione v8.3); sin α > 0 se la
+  following è a nord della leading. Tilt ridotto in (−90°, 90°] come nella v8.3.
+- Ciclo: vedi §5. Polarità leading attesa (Hale): cicli dispari leading
+  positiva a nord, pari negativa a nord. `hale_sign` = +1 se la leading
+  osservata coincide con quella attesa, −1 altrimenti.
+- **S_BL = hale_sign · Φ · d · cos λ · sin α** (Mx·cm).
+- Contributo al dipolo assiale, indipendente da Hale e dal ciclo:
+  - D = 3/(4πR²) · Σ Br sin λ dA, su tutti i pixel sopra soglia (G);
+  - D_bal = 3/(4πR²) · Φ̄ · (⟨sin λ⟩₊ − ⟨sin λ⟩₋), con Φ̄ = (Φ₊+Φ₋)/2 e medie
+    pesate con |Br| (elimina il termine di monopolo dovuto allo sbilancio).
+- Codici di qualità e motivi diagnostici come nella v8.3 (`quality_flag`,
+  `diagnostic_reason`: ANTI_HALE, LARGE_TILT > 60°).
+
+## 4. Selezione di un record per HARP
+
+Dai metadati orari:
+- candidati: `QUALITY == 0` e `USFLUX > 0`;
+- **record primario**: il candidato con |LON_FWT| minimo, purché
+  |LON_FWT| ≤ 30°; a parità, il più antico;
+- **record di controllo**: il candidato con USFLUX massimo tra quelli con
+  |LON_FWT| ≤ 60°;
+- HARP senza record primario: elencate come `NO_CM_RECORD`, nessun download,
+  escluse dalla serie;
+- si scaricano `Br` e `bitmap` dei record primario e di controllo (un solo
+  record se coincidono).
+
+## 5. Assegnazione del ciclo
+
+- Fuori dalle finestre di sovrapposizione decide la data: ciclo 24 da
+  2008-12, ciclo 25 da 2019-12.
+- Finestre: **2010-01 → 2011-12** (cicli 23/24) e **2017-01 → 2021-12**
+# Protocollo P2 — Test osservativi del quenching Babcock–Leighton (v8.4)
+
+Stato: **congelato il 2026-11-03** (commit), **prima** di calcolare
+la serie P1. Dopo il congelamento questo file non si modifica: ogni
+cambiamento richiede un nuovo protocollo (P2b, …). Lo script che esegue P2
+registra lo SHA-256 di questo file e di `PROTOCOL_P1_SBL_SERIES.md` in ogni
+output.
+
+## 0. Cosa è già stato visto
+
+- Il caso di prova 2024-05-08 (13 HARP), metodi v8.3 e v8.4.
+- I metadati SHARP (posizioni, flusso, QUALITY, numero NOAA) e il numero di
+  macchie emisferico SILSO. **Nessun tilt, polarità o S_BL della serie** è
+  stato calcolato o guardato quando questo protocollo è stato scritto.
+
+## 1. Domande
+
+Con le sole regioni dell'era HMI (cicli 24 e 25):
+- **Q1, quenching del tilt (TQ):** il coefficiente di Joy diminuisce quando
+  l'attività è più alta?
+- **Q2, quenching in latitudine (LQ):** a parità di fase del ciclo, le
+  regioni emergono a latitudini più alte quando l'attività è più alta?
+- **Q3, efficienza della sorgente:** il contributo al dipolo per unità di
+  flusso emerso diminuisce quando l'attività è più alta?
+
+Con due cicli soli il confronto **tra cicli** ha un solo grado di libertà ed
+è riportato come descrittivo. Le decisioni si basano sui test **dentro il
+ciclo** (quenching "dinamico"), in cui l'attività varia nel tempo e tra
+emisferi.
+
+## 2. Dati e campione
+
+- Catalogo P1 (`P1_SBL_CATALOG_BY_HARP.csv`), metodo v84, record primario.
+- **Campione principale (S):** `valid_bl` = 1, Φ ≥ 1·10²¹ Mx, npos ≥ 20 e
+  nneg ≥ 20 pixel, `cycle_state` ≠ AMBIGUOUS.
+- Sensibilità sul campione (riportate, non decisive):
+  - S1: Φ ≥ 5·10²⁰ Mx;
+  - S2: Φ ≥ 3·10²¹ Mx;
+  - S3: senza le regioni anti-Hale e LARGE_TILT;
+  - S4: solo HARP con esattamente una regione NOAA;
+  - S5: record di controllo (flusso massimo) al posto del primario;
+  - S6: con le regioni AMBIGUOUS;
+  - L: metodo legacy (v8.3) sugli stessi record.
+- **Attività emisferica A_h(t), indipendente dalle misure SHARP:** numero di
+  macchie emisferico mensile SILSO V2.0 (`ancillary/SILSO_HEMI/SN_m_hem_V2.0.csv`,
+  SHA-256 nel file `SHA256.txt`) del mese del record e dell'emisfero della
+  regione, diviso per la media di A_h su tutto il periodo HMI dello stesso
+  emisfero.
+  - Sensibilità: A_h media mobile su 13 mesi; somma di USFLUX (metadati) delle
+    altre HARP dello stesso emisfero nella stessa CR, esclusa la regione stessa.
+- **Fase del ciclo:** φ = (t − t_min) / 11 anni, con t_min = 2008-12 per il
+  ciclo 24 e 2019-12 per il ciclo 25.
+
+## 3. Grandezze per regione
+
+- Tilt di Joy: γ = sign(λ) · asin(sin α), in gradi. γ > 0 quando la following
+  è più vicina al polo della leading (Joy normale), in entrambi gli emisferi.
+- |λ|: latitudine media assoluta.
+- Contributo al dipolo con il segno atteso del ciclo:
+  D* = s_c · D_bal, con s_c = +1 per il ciclo 24 e −1 per il ciclo 25 (segno
+  del dipolo assiale costruito dal ciclo, dalla legge di Hale).
+- Φ: flusso unsigned sopra soglia.
+
+## 4. Test
+
+Incertezze: **bootstrap a blocchi sulle rotazioni di Carrington** (si
+ricampionano le CR, con tutte le regioni di ciascuna), 2000 ricampionamenti,
+seme 20261104. Intervalli a percentile.
+
+### T0 — Controllo di potenza (iniezione sintetica)
+
+Prima dei test reali, su tilt sintetici γ_i = (γ₀ + β·Â_i) sin|λ_i| + ε_i:
+latitudini e attività reali del campione S, γ₀ dal fit di T1, ε estratto dai
+residui di T1 (ricampionati), β ∈ {0, −0,1·γ₀, −0,2·γ₀, −0,3·γ₀}, 200
+realizzazioni. Si riportano bias e frazione di rilevamenti (con la regola di
+
+exec
+/bin/bash -lc "nl -ba scripts/eq8_hmi_r1_observed.py | sed -n '90,235p'" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+    90	    if len(inv) != SHARP_FILES:
+    91	        raise SystemExit(f"observed fit refused: SHARP inventory has {len(inv)} files, {SHARP_FILES} expected")
+    92	    approval = rec.get("approval")
+    93	    if not (isinstance(approval, str) and approval.strip()):
+    94	        raise SystemExit("observed fit refused: stage-B receipt without a written approval")
+    95	    listed = rec.get("sha256", {})
+    96	    missing = [f for f in required_files() if f not in listed]
+    97	    bad = [f for f, h in listed.items() if not os.path.isfile(f) or E.sha(f) != h]
+    98	    extra_sharp = [f for f in listed if f.startswith(os.path.dirname(META)) and f not in inv]
+    99	    if missing or bad or extra_sharp or rec.get("stage_a_sha256") != E.sha(E.STAGE_A):
+   100	        raise SystemExit(f"observed fit refused: stage-B receipt incomplete {missing[:5]} or changed {bad[:5]} {extra_sharp[:5]}")
+   101	    text_b = Path(STAGE_B_TEXT).read_text()
+   102	    for scale in POWER_SCALES:
+   103	        expected_meta = dict(scale=scale, runner_sha256=E.sha(E.__file__), protocol_sha256=E.sha(E.PROTOCOL),
+   104	                             stage_a_sha256=E.sha(E.STAGE_A))
+   105	        for level in ("R1", "C2"):
+   106	            if json.loads((POWER / f"META_{level}_{scale}.json").read_text()) != expected_meta:
+   107	                raise SystemExit(f"observed fit refused: META {level}/{scale} not tied to the frozen runner, protocol, "
+   108	                                 "stage-A receipt and scale")
+   109	            rows = [json.loads(l) for l in (POWER / f"REPLICATES_{level}_{scale}.jsonl").read_text().splitlines()]
+   110	            got = [(r["slot"], r["phase"], r["seed"]) for r in rows]
+   111	            exp = {(t["slot"], t["phase"], t["seed"]) for t in E.tasks(level)}
+   112	            if set(got) != exp or len(got) != len(set(got)):
+   113	                raise SystemExit(f"observed fit refused: power replicates {level}/{scale} incomplete or duplicated")
+   114	            path = POWER / f"POWER_{level}_{scale}.json"
+   115	            if json.loads(path.read_text()) != recompute_summary(level, scale):
+   116	                raise SystemExit(f"observed fit refused: summary {level}/{scale} differs from its replicates")
+   117	            if E.sha(path) not in text_b:
+   118	                raise SystemExit(f"observed fit refused: the stage-B text does not cite the SHA-256 of {path}")
+   119	    return rec
+   120	
+   121	
+   122	def write_stage_b(approval, freeze_commit):
+   123	    """Stage-B receipt, written after the freeze commit (stage-B text, amendment, module, verifier) with Gianluca's go.
+   124	    The gate is run at once on the new receipt (no response is read); if it fails, the receipt is removed."""
+   125	    if STAGE_B.is_file():
+   126	        raise SystemExit("refused: stage-B receipt already exists")
+   127	    if not (len(freeze_commit) == 40 and isinstance(approval, str) and approval.strip()):
+   128	        raise SystemExit("refused: full freeze commit SHA and a written approval are required")
+   129	    files = required_files()
+   130	    absent = [f for f in files if not os.path.isfile(f)]
+   131	    if absent:
+   132	        raise SystemExit(f"refused: files missing {absent[:5]}")
+   133	    rec = dict(stage="B", protocol=E.PROTOCOL, amendment=AMENDMENT, stage_b_text=STAGE_B_TEXT, power_scales=list(POWER_SCALES),
+   134	               freeze_commit=freeze_commit, approval=approval, stage_a_sha256=E.sha(E.STAGE_A),
+   135	               sha256={f: E.sha(f) for f in files})
+   136	    STAGE_B.write_text(json.dumps(rec, indent=1, ensure_ascii=False) + "\n")
+   137	    try:
+   138	        gate()
+   139	    except SystemExit:
+   140	        STAGE_B.unlink()
+   141	        raise
+   142	    print("stage-B receipt written and verified:", STAGE_B)
+   143	
+   144	
+   145	# ----------------------------------------------------------------------------- response (read only after the gate)
+   146	
+   147	def read_response(regions):
+   148	    """e_i = d_i cos(lambda_i) sin(gamma_i) H_i in Mm (protocol, Risposte) plus the inputs of the checks and of test 3."""
+   149	    cols = ["HARPNUM", "T_REC", "tilt_deg", "hale_sign", "area_cm2", "alpha_joy_deg", "latitude_joy"]
+   150	    cat = pd.read_csv(E.CATALOG, usecols=cols)
+   151	    m = regions[["HARPNUM", "T_REC"]].merge(cat, on=["HARPNUM", "T_REC"], how="left", validate="one_to_one")
+   152	    lat = regions.lat_mean_deg.to_numpy()
+   153	    gamma = np.sign(lat) * np.degrees(np.arcsin(np.sin(np.radians(m.tilt_deg.to_numpy()))))
+   154	    shape = np.cos(np.radians(lat)) * np.sin(np.radians(gamma)) * m.hale_sign.to_numpy()
+   155	    e = regions.d_cm.to_numpy() / 1e8 * shape
+   156	    if not (np.isfinite(e).all() and np.isfinite(m.area_cm2).all() and np.isfinite(m.alpha_joy_deg).all()):
+   157	        raise SystemExit("observed fit stopped: non-finite response, area or Joy input")
+   158	    return dict(e=e, e_shape=shape, area=m.area_cm2.to_numpy(), alpha=m.alpha_joy_deg.to_numpy(),
+   159	                xjoy=m.latitude_joy.to_numpy(), hale=m.hale_sign.to_numpy(), tilt=m.tilt_deg.to_numpy())
+   160	
+   161	
+   162	# ----------------------------------------------------------------------------- helpers
+   163	
+   164	def subset(lv, mask):
+   165	    """Copy of a level restricted to rows `mask` (not valid for aggregate())."""
+   166	    s = copy.copy(lv)
+   167	    for a in ("x", "w", "sw", "C", "Ctotal", "cr", "hemisphere", "cycle", "block"):
+   168	        setattr(s, a, getattr(lv, a)[mask])
+   169	    s.rows = lv.rows[mask].reset_index(drop=True)
+   170	    return s
+   171	
+   172	
+   173	def clean(o):
+   174	    """JSON-safe copy: NaN and infinities become null (written with allow_nan=False; Codex, round 3)."""
+   175	    if isinstance(o, dict):
+   176	        return {(k if isinstance(k, str) else str(float(k)) if isinstance(k, float) else str(k)): clean(v)
+   177	                for k, v in o.items()}
+   178	    if isinstance(o, (list, tuple)):
+   179	        return [clean(v) for v in o]
+   180	    if isinstance(o, (bool, np.bool_)):
+   181	        return bool(o)
+   182	    if isinstance(o, (int, np.integer)):
+   183	        return int(o)
+   184	    if isinstance(o, (float, np.floating)):
+   185	        return float(o) if np.isfinite(o) else None
+   186	    if isinstance(o, np.ndarray):
+   187	        return clean(o.tolist())
+   188	    return o
+   189	
+   190	
+   191	def finite(x):
+   192	    try:
+   193	        return x is not None and bool(np.all(np.isfinite(np.asarray(x, float))))
+   194	    except (TypeError, ValueError):
+   195	        return False
+   196	
+   197	
+   198	def block_table(y, lv, P):
+   199	    """Out-of-block SSE per block and model; gains with every single block omitted; the CR 2280-2291 block apart."""
+   200	    oob = E.heldout(y, lv, P)
+   201	    blocks = [None] + sorted(oob["M1"])
+   202	    pairs = [("M2", "M1"), ("M4", "M1"), ("Mchi", "M1"), ("M2", "M3"), ("M2", "M4"), ("M2", "M5"), ("M4", "M3"),
+   203	             ("M4", "M5"), ("E19", "E18")]
+   204	    gains = {f"{a}_over_{b}": {("all" if o is None else str(o)): E.gain(oob, a, b, o) for o in blocks} for a, b in pairs}
+   205	    return dict(sse={k: {str(b): v for b, v in d.items()} for k, d in oob.items()}, gains_by_omitted_block=gains,
+   206	                episode_block=dict(block=EPISODE_BLOCK, crs=[2280, 2291],
+   207	                                   sse={k: d.get(EPISODE_BLOCK) for k, d in oob.items()}))
+   208	
+   209	
+   210	def bic_table(y, lv, P):
+   211	    """Nominal BIC (protocol): k = composition coefficients + free denominator parameters + one per grid choice."""
+   212	    fits = E.fit_models(y, lv, P, np.ones(len(y), bool))
+   213	    n_cr, p = len(np.unique(lv.cr)), lv.C.shape[1]
+   214	    k = {"M0": 0, "M1": 1, "M2": 2, "M2b": 2, "M3": 2, "M4": 3, "M5": 2, "Mchi": 1}
+   215	    return {m: dict(k=p + k[m], bic=float(n_cr * np.log(fits[m][0] / n_cr) + (p + k[m]) * np.log(n_cr))) for m in k}
+   216	
+   217	
+   218	def tau_identifiable(summ):
+   219	    """Protocol ("Uso"): tau is identifiable if >= 80 % of the replicates identify it in some central dynamic scenario."""
+   220	    rows = [t for t in summ["scenarios"] if t["truth"].get("kind") == "M2" and t["variant"] == {}]
+   221	    return bool(any(t["identified"][0] >= 0.80 for t in rows))
+   222	
+   223	
+   224	def tau_segments(prof, thr):
+   225	    inside = np.asarray(prof) <= thr
+   226	    segs, cur = [], None
+   227	    for i, ok in enumerate(inside):
+   228	        if ok and cur is None:
+   229	            cur = [i, i]
+   230	        elif ok:
+   231	            cur[1] = i
+   232	        elif cur is not None:
+   233	            segs.append(cur)
+   234	            cur = None
+   235	    if cur is not None:
+
+exec
+/bin/bash -lc "nl -ba literature/NOTE_LETTURA_20261214/CONTINUAZIONE_CLAUDE_EQ8_20261214.md | sed -n '1,150p'; rg --files results/EQ8_HMI/ARISE_P0/" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+     1	# Prosecuzione della bibliografia sulla seconda formula dell'eq. (8): nota aggiuntiva del 14/12/2026
+     2	
+     3	Il catalogo di Yeates 2020 ha la chiave HARP. Conviene usarlo per primo, anche per misurare quanto sbaglia un abbinamento fatto solo per posizione, prima di applicarlo ad ARISE. Ha però due limiti: il tempo è dato solo come data, senza T_REC, e usa il campo in linea di vista.
+     4	
+     5	Per Gao 2023 ho potuto leggere, tramite un estrattore automatico, didascalie, tabelle e conclusioni dalla pagina Springer, ma nessuna figura. Il gradiente serve solo a definire le fasi. La Fig. 7 confronta le fasi entro fasce di latitudine di 5°, ma non a parità d'ampiezza. I numeri estratti contengono incoerenze, quindi non vanno citati finché non si legge il PDF.
+     6	
+     7	Ho cercato anche altri lavori: nessuno isola Ṫ a T fissato.
+     8	
+     9	Questa nota integra le schede di `literature/NOTE_LETTURA_20261214/` e `docs/EQ8_LITERATURE_RATE_DEPENDENCE_20261214.md` senza ripeterle. Non ho modificato file del progetto, non ho usato Git e non ho lanciato calcoli. Il file `CONTINUAZIONE_CLAUDE_EQ8_20261214.md.parziale.qxKXgu` nella cartella delle schede è vuoto.
+    10	
+    11	Livelli di lettura usati qui:
+    12	- **[doc-dati]**: documentazione o intestazione dei file letta;
+    13	- **[estrattore]**: pagina letta tramite il riassunto automatico di WebFetch, non vista direttamente; va verificata;
+    14	- **[estratto]**: solo l'anteprima di un motore di ricerca;
+    15	- **[nostro calcolo]**: deduzione mia, non affermata dagli autori.
+    16	
+    17	---
+    18	
+    19	## 1. Catalogo di Yeates 2020 e abbinamento con ARISE
+    20	
+    21	### 1.1 Yeates 2020, catalogo HMI del ciclo 24 (DOI 10.7910/DVN/1Z7YMT) [doc-dati]
+    22	
+    23	**Che cosa c'è su Dataverse (API Dataverse)**
+    24	- Titolo: «Bipolar magnetic regions determined from HMI SHARPs data».
+    25	- Pubblicato il 7/8/2020, versione 1.0, licenza CC0.
+    26	- Un solo file: `bmrsharps_evol.txt`, 147 469 byte, id 4008403. Periodo dichiarato: dal 1° maggio 2010 al 6 aprile 2020.
+    27	
+    28	**Intestazione del file** (prime righe, lette dal file su S3):
+    29	- `SHARPs from 2010-05-01 00:00:00 to 2020-04-06 00:00:00`
+    30	- `1090` (numero di regioni)
+    31	- `Grid resolution: 180 x 360, smoothing_param = 4`
+    32	- `Selection criteria: (i) sep > 1 deg, (ii) |imbalance| < 0.5`
+    33	- `Last two columns use 10-year 1D SFT simulation with eta=350 km^2/s, v0=0.015 km/s, p=2.33, no decay term`
+    34	- Nomi delle colonne: `SHARP NOAA CM time Latitude Carr-Longitude Unsgnd flux Imbalance Dipole Bip-Separation Bip-Tilt Bip-Dipole Pred-Dip-Real Pred-Dip-Bip`
+    35	
+    36	**Le 13 colonne** (descrizione su Dataverse, letta con l'estrattore):
+    37	
+    38	| Col. | Nome | Unità | Definizione | Uso per noi |
+    39	|---|---|---|---|---|
+    40	| 1 | SHARP | — | «identification number for the SHARP region» | chiave HARP (vedi sotto) |
+    41	| 2 | NOAA | — | numero NOAA corrispondente | controllo incrociato |
+    42	| 3 | CM time | data | giorno del record più vicino al meridiano centrale | **solo la data, non il T_REC** |
+    43	| 4–5 | Latitude, Carr-Longitude | gradi | baricentro della regione | abbinamento per posizione |
+    44	| 6 | Unsgnd flux | Mx | «total unsigned flux … (including both polarities)» | **Φ totale**, come il nostro `phi_mx` |
+    45	| 7 | Imbalance | — | ΣB/Σ\|B\| della SHARP originale | filtro |
+    46	| 8 | Dipole | G | dipolo assiale della SHARP: **Dᵢ della mappa** | sorgente |
+    47	| 9–10 | Bip-Separation, Bip-Tilt | gradi | ρ e γ del bipolo adattato | sorgente |
+    48	| 11 | Bip-Dipole | G | dipolo assiale del bipolo all'emersione | sorgente |
+    49	| 12–13 | Pred-Dip-Real, Pred-Dip-Bip | G | dipolo asintotico dopo 10 anni di trasporto superficiale (SFT) | **trasporto (D_f)**: non entra in ε |
+    50	
+    51	**Codice** (`sharptools.py` del repository `antyeates1983/sharps-bmrs`, letto con l'estrattore):
+    52	- Il tempo viene da `drms.to_datetime(k.T_REC[rec_cm])`, con `rec_cm = k.LON_FWT.abs().idxmin()` (metodo `cm`), ed è scritto come `strftime('%Y-%m-%d')`.
+    53	- Il T_REC esiste internamente, ma nel file resta solo la data. È lo stesso criterio del nostro record primario (minimo |LON_FWT|).
+    54	- Dipolo: `ax_sharp = 0.75/np.pi*np.sum(br1*sc2)*ds*dph`, cioè (3/4π) ∬ B sin λ d(sin λ) dφ. È la formula del nostro `d_axial_bal_g` (`docs/CATALOGUE_DICTIONARY.md:39`) e della `Di` di ARISE.
+    55	- Bilanciamento: moltiplicativo e separato per le due polarità, con il flusso unsigned conservato.
+    56	- Tilt: `arctan2(arcsin(spos)−arcsin(sneg), sqrt(1−scen²)·(phneg−phpos))`. Il segno va fissato sul codice, non sul riassunto dell'estrattore.
+    57	
+    58	**Controlli e riserve**
+    59	- **HARP.** Nei metadati Dataverse la colonna è chiamata «SHARP», senza dire esplicitamente che è l'HARPNUM. Lo è con ogni probabilità, perché le serie SHARP sono indicizzate per HARPNUM. Va verificato: per lo stesso numero devono coincidere il NOAA e la data con il nostro `T_REC` primario.
+    60	- **Componente del campo.** Il file su GitHub ha `magtype = los, method = cm`. L'intestazione di Dataverse non riporta `magtype`, ma l'articolo usa il campo in linea di vista. Il README avverte: «the two do not agree in the amount of magnetic flux». Noi usiamo B_r.
+    61	- **Mappatura delle coordinate.** Il README dice che il passaggio dalle coordinate CEA a latitudine e longitudine era solo approssimato «in the original version (with minor consequences)». La versione su Dataverse del 2020 è anteriore alla correzione, quindi posizioni e tilt contengono quell'approssimazione.
+    62	- **Il file su GitHub non è il catalogo.** Il `bmrsharps_evol.txt` del repository è un campione dal 1/7 al 1/9/2010 con 11 regioni. L'unico catalogo citabile è quello di Dataverse.
+    63	- **Trasporto (colonne 12–13).** Nell'intestazione `v0=0.015 km/s` è la velocità di picco, 15 m/s, che nell'articolo (§3.1) corrisponde a D_u = 0,041 km/s. Sono gli stessi parametri espressi in modo diverso. Il trasporto adottato è quello del ciclo 24 (350; 0,041), non quello di riferimento del progetto.
+    64	- **Letture non affidabili.** Due interrogazioni del file hanno dato risultati incoerenti fra loro: SHARP massimo 12230 contro ultimi valori 4906…4882, ultima data 2014-12-07, 184 righe con NOAA = 0. Il contenuto è stato probabilmente troncato dall'estrattore. Vanno ricontati su una copia locale.
+    65	
+    66	### 1.2 Conversione di Dᵢ in efficienza per unità di flusso [nostro calcolo]
+    67	
+    68	**Definizioni**
+    69	- Φ = flusso unsigned totale delle due polarità: il nostro `phi_mx`, la colonna 6 di Yeates, F₊ + |F₋| in ARISE.
+    70	- Φ̄ = flusso di una sola polarità = Φ/2 dopo il bilanciamento. Sia ARISE sia Yeates conservano il flusso unsigned nel bilanciamento.
+    71	- La nostra e_i = s_bl/Φ = H · d · cos λ · sin α, in cm.
+    72	
+    73	**Bipolo.** Dᵢᴮ = (3/4πR²) Φ̄ Δλ cos λ, con Δλ = λ₊ − λ₋ in radianti e R·|Δλ| = d·|sin α|. Ne segue:
+    74	
+    75	> **|e_i| = 8πR³ |Dᵢᴮ| / (3Φ) = 4πR³ |Dᵢᴮ| / (3Φ̄)**
+    76	
+    77	La scheda ARISE scrive la formula con Φ̄. Il fattore 2 fra Φ̄ e Φ va reso esplicito, altrimenti si sbaglia la normalizzazione di un fattore 2.
+    78	
+    79	**Mappa.** Con Dᵢ = (3/4πR²) ∫ B_r sin λ dA, per un bipolo ∫ B sin λ dA ≈ Φ̄ cos λ Δλ. Quindi e_i^mappa = σ · 8πR³ Dᵢ/(3Φ) (σ definito sotto). Le unità tornano: G·cm³/Mx = cm. Si usa lo stesso R del nostro `d_cm` (RSUN_REF).
+    80	
+    81	**Segno [nostro calcolo, da verificare]**
+    82	- Dᵢ porta il segno assiale assoluto. Una regione normale (Hale e Joy) del ciclo c dà lo stesso segno di Dᵢ nei due emisferi.
+    83	- Chiamo questo segno σ_c, opposto alla polarità leading attesa al Nord nel ciclo c.
+    84	- La grandezza allineata è σ_c · Dᵢ. Non serve un segno di Hale separato: per una regione anti-Hale il segno dentro Dᵢ è già invertito.
+    85	- Serve invece l'attribuzione del ciclo, ambigua vicino al minimo: si usa la regola P1c oppure si escludono i casi `AMBIGUOUS`.
+    86	- **Test unitario richiesto:** il `sintilt` del dizionario è positivo «se la following è a nord della leading» (`CATALOGUE_DICTIONARY.md:33`), quindi non è allineato per emisfero. Sulle regioni normali di ciascun emisfero va controllato che il segno di σ_c·Dᵢ coincida con il segno di `s_bl`.
+    87	
+    88	**Fattori di scala e altre differenze**
+    89	- Il fattore MDI/HMI di 1,36 si cancella nel rapporto Dᵢ/Φ. Per somme di Dᵢ fra cataloghi va applicato secondo il README v4.
+    90	- La componente (linea di vista contro B_r) e le soglie non si cancellano. ARISE fa crescere le regioni da 30 G; il nostro flusso è sopra 100 G. Il Φ di ARISE include più flusso diffuso, quindi e_i^ARISE risulta sistematicamente diversa dalla nostra anche con la stessa geometria. Conviene confrontare **ranghi e segni**, non uguaglianze.
+    91	- **D_f** (ARISE con λ_R = 6,44°; colonne 12–13 di Yeates) appartiene al trasporto e serve solo alla verifica della resa polare.
+    92	- **Dati in comune.** Tutte e tre le procedure usano gli stessi dati HMI: le sinottiche per ARISE, le SHARP CEA per Yeates e per noi. La concordanza verifica identificazione, maschere e bipolo, non l'indipendenza strumentale.
+    93	
+    94	### 1.3 Pilota di abbinamento ARISE ↔ HARP, solo sui metadati (da pre-registrare, non eseguito)
+    95	
+    96	**Separazione cieca dei dati**
+    97	- Lo script di abbinamento legge solo:
+    98	  - da ARISE: `CR`, `Label`, `Lat(whole)`, `Lon(whole)`;
+    99	  - dal nostro catalogo: `HARPNUM`, `T_REC`, `CR`, `lat_mean_deg`, `lon_mean_stony`, `key_CRLN_OBS`, `NOAA_AR`, `family_rank`, `first_seen_on_disk`.
+   100	- Non legge `Di`, `Df`, `Di_bmr`, `Df_bmr`, i flussi, le aree, le posizioni delle polarità, `s_bl`, `tilt` o `hale_sign`. Le posizioni delle polarità implicano il tilt e quindi l'efficienza.
+   101	- La tabella degli abbinamenti si congela con un hash SHA-256 prima di aprire qualsiasi altra colonna.
+   102	
+   103	**Fase 0: calibrazione su Yeates.** Si applica lo stesso abbinatore per posizione fra Yeates (col. 3–5) e il nostro catalogo, poi si confronta il risultato con la chiave HARP vera. Si ottengono così i tassi di errore, ambiguità e mancato abbinamento della sola posizione. È un limite inferiore per ARISE, perché Yeates e noi segmentiamo entrambi su SHARP.
+   104	
+   105	**Procedura**
+   106	1. **Longitudine di Carrington della HARP:** L = (`key_CRLN_OBS` + `lon_mean_stony`) mod 360. La latitudine è `lat_mean_deg`.
+   107	2. **Rotazione.** Candidati in ARISE con CR uguale al nostro `CR`. Si estende a CR ± 1 solo se L dista meno di 30° dal bordo della mappa (0/360), perché il record primario può distare fino a ±30° dal meridiano centrale, cioè circa ±2,3 giorni.
+   108	3. **Distanza.** Angolo di cerchio massimo fra i baricentri dell'intera regione: cos θ = sin φ₁ sin φ₂ + cos φ₁ cos φ₂ cos ΔL, con ΔL circolare, min(|ΔL|, 360 − |ΔL|). Quando la rotazione cambia, ΔL va riportato sulla stessa CR.
+   109	4. **Scelta uno-a-uno.** Assegnazione a costo minimo entro ogni gruppo di CR (algoritmo ungherese), con soglia di accettazione θ₁ ≤ θ_max. Valori proposti da fissare prima: θ_max = 4°, sensibilità 3° e 6°.
+   110	5. **Separazione dai secondi candidati.** Si richiede θ₂ − θ₁ ≥ 2° su entrambi i lati: il secondo ARISE più vicino alla HARP e la seconda HARP più vicina all'ARISE. Altrimenti la coppia è **ambigua**.
+   111	6. **Classi:** 1:1 netta; 1:1 ambigua; n:1, cioè più HARP entro θ_max da un solo ARISE (le fusioni di ARISE con dilatazione di 23 pixel); senza corrispondente da una parte o dall'altra. L'analisi principale usa solo le 1:1 nette. Le altre classi si riportano come conteggi.
+   112	7. **Stadio evolutivo, solo metadati.**
+   113	   - Per ogni coppia si annotano `family_rank`, `first_seen_on_disk` e la distanza in giorni dal primo record della HARP.
+   114	   - Per ogni ARISE si annota se la regione nella CR precedente o successiva compare in `database_allARs.xlsx` ma non in `database_remove_repeat_ARs.xlsx`, cioè un passaggio rimosso come ripetizione o come «non completamente emersa».
+   115	   - Si confrontano le distribuzioni di `family_rank` fra coppie nette e HARP senza corrispondente. ARISE tiene il passaggio a flusso pieno, mentre la nostra HARP primaria può essere il primo passaggio: ci si aspetta un eccesso di HARP con rango 0 non abbinate.
+   116	8. **Perimetro.** CR 2106–2303, perché ARISE manca dal 2304 al 2309. Per sottogruppi: emisfero e fase (salita del 24, declino del 24, salita del 25).
+   117	9. **Dopo il congelamento.** Si aprono flussi, Dᵢ e Dᵢᴮ. Si calcolano concordanza di rango (Spearman) e di segno fra e_i^ARISE (bipolo e mappa, §1.2) e la nostra e_i, con un bootstrap a blocchi per CR. Si fa lo stesso con Yeates usando la chiave HARP.
+   118	10. **Esito.** Il pilota misura solo la robustezza dell'identificazione. Una risposta ε «ARISE» per cella, da usare in R1/C2, richiede un protocollo a parte.
+   119	
+   120	---
+   121	
+   122	## 2. Gao 2023 (Sol. Phys. 298, 21; DOI 10.1007/s11207-023-02117-6)
+   123	
+   124	### 2.1 Che cosa ho letto, e come
+   125	- **OpenAlex:** `is_oa: false`, `oa_status: closed`, nessuna copia in archivi aperti. Nessuna versione su arXiv.
+   126	- **Pagina Springer:** letta con l'estrattore da questa rete. L'estrattore dice che il corpo del testo era visibile, verosimilmente grazie all'accesso istituzionale.
+   127	- **Non ho visto né il PDF né le figure come immagini.** Tutti i dati qui sotto sono quindi [estrattore].
+   128	- Ho escluso una copia ospitata su un server di gruppo terzo (sun10.bao.ac.cn, che ospita un altro lavoro di Gao) perché la sua liceità non è chiara.
+   129	
+   130	### 2.2 Che cosa risulta
+   131	
+   132	**Dati.** «The online DPD catalog provides a nearly continuous time series from 1974 to 2013». Gruppi entro 60° dal meridiano centrale; vincolo di separazione S > 2,5°.
+   133	
+   134	**Fasi**
+   135	- Grad(t) = (Num(t+1) − Num(t−1))/2, con t in anni.
+   136	- «The maximum phase is between the years when the maximum and minimum gradients occur exclusively».
+   137	- Anni secondo l'estrattore:
+   138	
+   139	| Ciclo | Salita | Massimo | Declino |
+   140	|---|---|---|---|
+   141	| 21 | 1974–77 | 1979–82 | 1984–88 |
+   142	| 22 | 1985–88 | 1989–92 | 1993–97 |
+   143	| 23 | 1996–2000 | 1999–2002 | 2004–11 |
+   144	
+   145	**Il gradiente entra solo nella definizione delle fasi.** Non è una covariata, non c'è regressione del tilt su Grad e non c'è confronto a parità d'ampiezza. Le uniche regressioni sono del tilt medio annuo e di ⟨|α|⟩ sul tempo (conclusioni 2–4).
+   146	
+   147	**Figure** (didascalie [estrattore]; 8 figure, 2 tabelle)
+   148	- Fig. 1: diagramma tempo–latitudine, con i cicli assegnati per colore.
+   149	- Fig. 2: numero annuo di gruppi con le fasi marcate.
+   150	- Fig. 3: diagramma tempo–tilt di tutti i gruppi e dei gruppi con S > 2,5°.
+results/EQ8_HMI/ARISE_P0/MATCH_TABLE_ARISE.csv
+results/EQ8_HMI/ARISE_P0/RUN_STARTED_P0
+results/EQ8_HMI/ARISE_P0/YEATES_PHASE0.csv
+results/EQ8_HMI/ARISE_P0/FREEZE_P0.json
+results/EQ8_HMI/ARISE_P0/RUN_RECEIPT_P0.json
+results/EQ8_HMI/ARISE_P0/MATCH_SUMMARY.json
+results/EQ8_HMI/ARISE_P0/MATCH_TABLE_HARP.csv
+
+exec
+/bin/bash -lc "nl -ba scripts/eq8_hmi_r1_observed.py | sed -n '105,215p'; rg -n 'BLOCK|bootstrap|T0|R7' scripts/eq8_hmi_r1.py scripts/eq8_hmi_r1_observed.py | head -65" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+   105	        for level in ("R1", "C2"):
+   106	            if json.loads((POWER / f"META_{level}_{scale}.json").read_text()) != expected_meta:
+   107	                raise SystemExit(f"observed fit refused: META {level}/{scale} not tied to the frozen runner, protocol, "
+   108	                                 "stage-A receipt and scale")
+   109	            rows = [json.loads(l) for l in (POWER / f"REPLICATES_{level}_{scale}.jsonl").read_text().splitlines()]
+   110	            got = [(r["slot"], r["phase"], r["seed"]) for r in rows]
+   111	            exp = {(t["slot"], t["phase"], t["seed"]) for t in E.tasks(level)}
+   112	            if set(got) != exp or len(got) != len(set(got)):
+   113	                raise SystemExit(f"observed fit refused: power replicates {level}/{scale} incomplete or duplicated")
+   114	            path = POWER / f"POWER_{level}_{scale}.json"
+   115	            if json.loads(path.read_text()) != recompute_summary(level, scale):
+   116	                raise SystemExit(f"observed fit refused: summary {level}/{scale} differs from its replicates")
+   117	            if E.sha(path) not in text_b:
+   118	                raise SystemExit(f"observed fit refused: the stage-B text does not cite the SHA-256 of {path}")
+   119	    return rec
+   120	
+   121	
+   122	def write_stage_b(approval, freeze_commit):
+   123	    """Stage-B receipt, written after the freeze commit (stage-B text, amendment, module, verifier) with Gianluca's go.
+   124	    The gate is run at once on the new receipt (no response is read); if it fails, the receipt is removed."""
+   125	    if STAGE_B.is_file():
+   126	        raise SystemExit("refused: stage-B receipt already exists")
+   127	    if not (len(freeze_commit) == 40 and isinstance(approval, str) and approval.strip()):
+   128	        raise SystemExit("refused: full freeze commit SHA and a written approval are required")
+   129	    files = required_files()
+   130	    absent = [f for f in files if not os.path.isfile(f)]
+   131	    if absent:
+   132	        raise SystemExit(f"refused: files missing {absent[:5]}")
+   133	    rec = dict(stage="B", protocol=E.PROTOCOL, amendment=AMENDMENT, stage_b_text=STAGE_B_TEXT, power_scales=list(POWER_SCALES),
+   134	               freeze_commit=freeze_commit, approval=approval, stage_a_sha256=E.sha(E.STAGE_A),
+   135	               sha256={f: E.sha(f) for f in files})
+   136	    STAGE_B.write_text(json.dumps(rec, indent=1, ensure_ascii=False) + "\n")
+   137	    try:
+   138	        gate()
+   139	    except SystemExit:
+   140	        STAGE_B.unlink()
+   141	        raise
+   142	    print("stage-B receipt written and verified:", STAGE_B)
+   143	
+   144	
+   145	# ----------------------------------------------------------------------------- response (read only after the gate)
+   146	
+   147	def read_response(regions):
+   148	    """e_i = d_i cos(lambda_i) sin(gamma_i) H_i in Mm (protocol, Risposte) plus the inputs of the checks and of test 3."""
+   149	    cols = ["HARPNUM", "T_REC", "tilt_deg", "hale_sign", "area_cm2", "alpha_joy_deg", "latitude_joy"]
+   150	    cat = pd.read_csv(E.CATALOG, usecols=cols)
+   151	    m = regions[["HARPNUM", "T_REC"]].merge(cat, on=["HARPNUM", "T_REC"], how="left", validate="one_to_one")
+   152	    lat = regions.lat_mean_deg.to_numpy()
+   153	    gamma = np.sign(lat) * np.degrees(np.arcsin(np.sin(np.radians(m.tilt_deg.to_numpy()))))
+   154	    shape = np.cos(np.radians(lat)) * np.sin(np.radians(gamma)) * m.hale_sign.to_numpy()
+   155	    e = regions.d_cm.to_numpy() / 1e8 * shape
+   156	    if not (np.isfinite(e).all() and np.isfinite(m.area_cm2).all() and np.isfinite(m.alpha_joy_deg).all()):
+   157	        raise SystemExit("observed fit stopped: non-finite response, area or Joy input")
+   158	    return dict(e=e, e_shape=shape, area=m.area_cm2.to_numpy(), alpha=m.alpha_joy_deg.to_numpy(),
+   159	                xjoy=m.latitude_joy.to_numpy(), hale=m.hale_sign.to_numpy(), tilt=m.tilt_deg.to_numpy())
+   160	
+   161	
+   162	# ----------------------------------------------------------------------------- helpers
+   163	
+   164	def subset(lv, mask):
+   165	    """Copy of a level restricted to rows `mask` (not valid for aggregate())."""
+   166	    s = copy.copy(lv)
+   167	    for a in ("x", "w", "sw", "C", "Ctotal", "cr", "hemisphere", "cycle", "block"):
+   168	        setattr(s, a, getattr(lv, a)[mask])
+   169	    s.rows = lv.rows[mask].reset_index(drop=True)
+   170	    return s
+   171	
+   172	
+   173	def clean(o):
+   174	    """JSON-safe copy: NaN and infinities become null (written with allow_nan=False; Codex, round 3)."""
+   175	    if isinstance(o, dict):
+   176	        return {(k if isinstance(k, str) else str(float(k)) if isinstance(k, float) else str(k)): clean(v)
+   177	                for k, v in o.items()}
+   178	    if isinstance(o, (list, tuple)):
+   179	        return [clean(v) for v in o]
+   180	    if isinstance(o, (bool, np.bool_)):
+   181	        return bool(o)
+   182	    if isinstance(o, (int, np.integer)):
+   183	        return int(o)
+   184	    if isinstance(o, (float, np.floating)):
+   185	        return float(o) if np.isfinite(o) else None
+   186	    if isinstance(o, np.ndarray):
+   187	        return clean(o.tolist())
+   188	    return o
+   189	
+   190	
+   191	def finite(x):
+   192	    try:
+   193	        return x is not None and bool(np.all(np.isfinite(np.asarray(x, float))))
+   194	    except (TypeError, ValueError):
+   195	        return False
+   196	
+   197	
+   198	def block_table(y, lv, P):
+   199	    """Out-of-block SSE per block and model; gains with every single block omitted; the CR 2280-2291 block apart."""
+   200	    oob = E.heldout(y, lv, P)
+   201	    blocks = [None] + sorted(oob["M1"])
+   202	    pairs = [("M2", "M1"), ("M4", "M1"), ("Mchi", "M1"), ("M2", "M3"), ("M2", "M4"), ("M2", "M5"), ("M4", "M3"),
+   203	             ("M4", "M5"), ("E19", "E18")]
+   204	    gains = {f"{a}_over_{b}": {("all" if o is None else str(o)): E.gain(oob, a, b, o) for o in blocks} for a, b in pairs}
+   205	    return dict(sse={k: {str(b): v for b, v in d.items()} for k, d in oob.items()}, gains_by_omitted_block=gains,
+   206	                episode_block=dict(block=EPISODE_BLOCK, crs=[2280, 2291],
+   207	                                   sse={k: d.get(EPISODE_BLOCK) for k, d in oob.items()}))
+   208	
+   209	
+   210	def bic_table(y, lv, P):
+   211	    """Nominal BIC (protocol): k = composition coefficients + free denominator parameters + one per grid choice."""
+   212	    fits = E.fit_models(y, lv, P, np.ones(len(y), bool))
+   213	    n_cr, p = len(np.unique(lv.cr)), lv.C.shape[1]
+   214	    k = {"M0": 0, "M1": 1, "M2": 2, "M2b": 2, "M3": 2, "M4": 3, "M5": 2, "Mchi": 1}
+   215	    return {m: dict(k=p + k[m], bic=float(n_cr * np.log(fits[m][0] / n_cr) + (p + k[m]) * np.log(n_cr))) for m in k}
+scripts/eq8_hmi_r1_observed.py:45:EPISODE_BLOCK = (2280 - E.BLOCK_ORIGIN) // E.BLOCK  # CR 2280-2291, reported apart
+scripts/eq8_hmi_r1_observed.py:206:                episode_block=dict(block=EPISODE_BLOCK, crs=[2280, 2291],
+scripts/eq8_hmi_r1_observed.py:207:                                   sse={k: d.get(EPISODE_BLOCK) for k, d in oob.items()}))
+scripts/eq8_hmi_r1_observed.py:343:    T, rate = P["T0"].to_numpy(), P[f"R{E.W}"].to_numpy()
+scripts/eq8_hmi_r1_observed.py:382:    T = P["T0"].to_numpy() / E.T_SCALE
+scripts/eq8_hmi_r1_observed.py:391:        lo, hi = E.BLOCK_ORIGIN + E.BLOCK * b, E.BLOCK_ORIGIN + E.BLOCK * b + E.BLOCK - 1
+scripts/eq8_hmi_r1_observed.py:477:    t_ratio = E.T_SCALE / np.median(P_syn["T0"])
+scripts/eq8_hmi_r1_observed.py:479:    return float(np.median(P_sh["T0"]) * t_ratio), float(np.median(np.abs(P_sh[f"R{E.W}"])) * r_ratio)
+scripts/eq8_hmi_r1_observed.py:753:        assert str(EPISODE_BLOCK) in R["blocks"]["sse"]["M1"] and "all" in R["blocks"]["gains_by_omitted_block"]["M2_over_M1"]
+scripts/eq8_hmi_r1.py:59:BLOCK_ORIGIN, BLOCK = 2100, 12
+scripts/eq8_hmi_r1.py:183:        self.block = (self.cr - BLOCK_ORIGIN) // BLOCK
+scripts/eq8_hmi_r1.py:307:    T0 = P["T0"].to_numpy()
+scripts/eq8_hmi_r1.py:309:    Ts = s * T0 / T_SCALE
+scripts/eq8_hmi_r1.py:334:        lo, hi = BLOCK_ORIGIN + BLOCK * b, BLOCK_ORIGIN + BLOCK * b + BLOCK - 1
+scripts/eq8_hmi_r1.py:558:    cells = pd.DataFrame({"cr": lv_r1.cr, "h": lv_r1.hemisphere, "T": P["T0"].to_numpy(),
+scripts/eq8_hmi_r1.py:602:VAR_SLOT0 = 11  # variant k: slot 11 + 5k (M1), 12 + 5k ... 15 + 5k (M2 at the four margins); max slot 45 < 50 (seed zone)
+scripts/eq8_hmi_r1.py:615:        out.append((VAR_SLOT0 + 5 * k, {"kind": "M1"}, v, "ver", True))
+scripts/eq8_hmi_r1.py:617:            out.append((VAR_SLOT0 + 5 * k + 1 + j, {"kind": "M2", "delta": d}, v, "ver", True))
+scripts/eq8_hmi_r1.py:802:    pairs = [("central", 1, 5)] + [(json.dumps(v), VAR_SLOT0 + 5 * k, VAR_SLOT0 + 5 * k + 1) for k, v in enumerate(VARIANTS)]
+
+exec
+/bin/bash -lc "nl -ba literature/NOTE_LETTURA_20261214/CONTINUAZIONE_CLAUDE_EQ8_20261214.md | sed -n '20,94p'; rg --files literature | rg 'ARISE|Yeates'" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+    20	
+    21	### 1.1 Yeates 2020, catalogo HMI del ciclo 24 (DOI 10.7910/DVN/1Z7YMT) [doc-dati]
+    22	
+    23	**Che cosa c'è su Dataverse (API Dataverse)**
+    24	- Titolo: «Bipolar magnetic regions determined from HMI SHARPs data».
+    25	- Pubblicato il 7/8/2020, versione 1.0, licenza CC0.
+    26	- Un solo file: `bmrsharps_evol.txt`, 147 469 byte, id 4008403. Periodo dichiarato: dal 1° maggio 2010 al 6 aprile 2020.
+    27	
+    28	**Intestazione del file** (prime righe, lette dal file su S3):
+    29	- `SHARPs from 2010-05-01 00:00:00 to 2020-04-06 00:00:00`
+    30	- `1090` (numero di regioni)
+    31	- `Grid resolution: 180 x 360, smoothing_param = 4`
+    32	- `Selection criteria: (i) sep > 1 deg, (ii) |imbalance| < 0.5`
+    33	- `Last two columns use 10-year 1D SFT simulation with eta=350 km^2/s, v0=0.015 km/s, p=2.33, no decay term`
+    34	- Nomi delle colonne: `SHARP NOAA CM time Latitude Carr-Longitude Unsgnd flux Imbalance Dipole Bip-Separation Bip-Tilt Bip-Dipole Pred-Dip-Real Pred-Dip-Bip`
+    35	
+    36	**Le 13 colonne** (descrizione su Dataverse, letta con l'estrattore):
+    37	
+    38	| Col. | Nome | Unità | Definizione | Uso per noi |
+    39	|---|---|---|---|---|
+    40	| 1 | SHARP | — | «identification number for the SHARP region» | chiave HARP (vedi sotto) |
+    41	| 2 | NOAA | — | numero NOAA corrispondente | controllo incrociato |
+    42	| 3 | CM time | data | giorno del record più vicino al meridiano centrale | **solo la data, non il T_REC** |
+    43	| 4–5 | Latitude, Carr-Longitude | gradi | baricentro della regione | abbinamento per posizione |
+    44	| 6 | Unsgnd flux | Mx | «total unsigned flux … (including both polarities)» | **Φ totale**, come il nostro `phi_mx` |
+    45	| 7 | Imbalance | — | ΣB/Σ\|B\| della SHARP originale | filtro |
+    46	| 8 | Dipole | G | dipolo assiale della SHARP: **Dᵢ della mappa** | sorgente |
+    47	| 9–10 | Bip-Separation, Bip-Tilt | gradi | ρ e γ del bipolo adattato | sorgente |
+    48	| 11 | Bip-Dipole | G | dipolo assiale del bipolo all'emersione | sorgente |
+    49	| 12–13 | Pred-Dip-Real, Pred-Dip-Bip | G | dipolo asintotico dopo 10 anni di trasporto superficiale (SFT) | **trasporto (D_f)**: non entra in ε |
+    50	
+    51	**Codice** (`sharptools.py` del repository `antyeates1983/sharps-bmrs`, letto con l'estrattore):
+    52	- Il tempo viene da `drms.to_datetime(k.T_REC[rec_cm])`, con `rec_cm = k.LON_FWT.abs().idxmin()` (metodo `cm`), ed è scritto come `strftime('%Y-%m-%d')`.
+    53	- Il T_REC esiste internamente, ma nel file resta solo la data. È lo stesso criterio del nostro record primario (minimo |LON_FWT|).
+    54	- Dipolo: `ax_sharp = 0.75/np.pi*np.sum(br1*sc2)*ds*dph`, cioè (3/4π) ∬ B sin λ d(sin λ) dφ. È la formula del nostro `d_axial_bal_g` (`docs/CATALOGUE_DICTIONARY.md:39`) e della `Di` di ARISE.
+    55	- Bilanciamento: moltiplicativo e separato per le due polarità, con il flusso unsigned conservato.
+    56	- Tilt: `arctan2(arcsin(spos)−arcsin(sneg), sqrt(1−scen²)·(phneg−phpos))`. Il segno va fissato sul codice, non sul riassunto dell'estrattore.
+    57	
+    58	**Controlli e riserve**
+    59	- **HARP.** Nei metadati Dataverse la colonna è chiamata «SHARP», senza dire esplicitamente che è l'HARPNUM. Lo è con ogni probabilità, perché le serie SHARP sono indicizzate per HARPNUM. Va verificato: per lo stesso numero devono coincidere il NOAA e la data con il nostro `T_REC` primario.
+    60	- **Componente del campo.** Il file su GitHub ha `magtype = los, method = cm`. L'intestazione di Dataverse non riporta `magtype`, ma l'articolo usa il campo in linea di vista. Il README avverte: «the two do not agree in the amount of magnetic flux». Noi usiamo B_r.
+    61	- **Mappatura delle coordinate.** Il README dice che il passaggio dalle coordinate CEA a latitudine e longitudine era solo approssimato «in the original version (with minor consequences)». La versione su Dataverse del 2020 è anteriore alla correzione, quindi posizioni e tilt contengono quell'approssimazione.
+    62	- **Il file su GitHub non è il catalogo.** Il `bmrsharps_evol.txt` del repository è un campione dal 1/7 al 1/9/2010 con 11 regioni. L'unico catalogo citabile è quello di Dataverse.
+    63	- **Trasporto (colonne 12–13).** Nell'intestazione `v0=0.015 km/s` è la velocità di picco, 15 m/s, che nell'articolo (§3.1) corrisponde a D_u = 0,041 km/s. Sono gli stessi parametri espressi in modo diverso. Il trasporto adottato è quello del ciclo 24 (350; 0,041), non quello di riferimento del progetto.
+    64	- **Letture non affidabili.** Due interrogazioni del file hanno dato risultati incoerenti fra loro: SHARP massimo 12230 contro ultimi valori 4906…4882, ultima data 2014-12-07, 184 righe con NOAA = 0. Il contenuto è stato probabilmente troncato dall'estrattore. Vanno ricontati su una copia locale.
+    65	
+    66	### 1.2 Conversione di Dᵢ in efficienza per unità di flusso [nostro calcolo]
+    67	
+    68	**Definizioni**
+    69	- Φ = flusso unsigned totale delle due polarità: il nostro `phi_mx`, la colonna 6 di Yeates, F₊ + |F₋| in ARISE.
+    70	- Φ̄ = flusso di una sola polarità = Φ/2 dopo il bilanciamento. Sia ARISE sia Yeates conservano il flusso unsigned nel bilanciamento.
+    71	- La nostra e_i = s_bl/Φ = H · d · cos λ · sin α, in cm.
+    72	
+    73	**Bipolo.** Dᵢᴮ = (3/4πR²) Φ̄ Δλ cos λ, con Δλ = λ₊ − λ₋ in radianti e R·|Δλ| = d·|sin α|. Ne segue:
+    74	
+    75	> **|e_i| = 8πR³ |Dᵢᴮ| / (3Φ) = 4πR³ |Dᵢᴮ| / (3Φ̄)**
+    76	
+    77	La scheda ARISE scrive la formula con Φ̄. Il fattore 2 fra Φ̄ e Φ va reso esplicito, altrimenti si sbaglia la normalizzazione di un fattore 2.
+    78	
+    79	**Mappa.** Con Dᵢ = (3/4πR²) ∫ B_r sin λ dA, per un bipolo ∫ B sin λ dA ≈ Φ̄ cos λ Δλ. Quindi e_i^mappa = σ · 8πR³ Dᵢ/(3Φ) (σ definito sotto). Le unità tornano: G·cm³/Mx = cm. Si usa lo stesso R del nostro `d_cm` (RSUN_REF).
+    80	
+    81	**Segno [nostro calcolo, da verificare]**
+    82	- Dᵢ porta il segno assiale assoluto. Una regione normale (Hale e Joy) del ciclo c dà lo stesso segno di Dᵢ nei due emisferi.
+    83	- Chiamo questo segno σ_c, opposto alla polarità leading attesa al Nord nel ciclo c.
+    84	- La grandezza allineata è σ_c · Dᵢ. Non serve un segno di Hale separato: per una regione anti-Hale il segno dentro Dᵢ è già invertito.
+    85	- Serve invece l'attribuzione del ciclo, ambigua vicino al minimo: si usa la regola P1c oppure si escludono i casi `AMBIGUOUS`.
+    86	- **Test unitario richiesto:** il `sintilt` del dizionario è positivo «se la following è a nord della leading» (`CATALOGUE_DICTIONARY.md:33`), quindi non è allineato per emisfero. Sulle regioni normali di ciascun emisfero va controllato che il segno di σ_c·Dᵢ coincida con il segno di `s_bl`.
+    87	
+    88	**Fattori di scala e altre differenze**
+    89	- Il fattore MDI/HMI di 1,36 si cancella nel rapporto Dᵢ/Φ. Per somme di Dᵢ fra cataloghi va applicato secondo il README v4.
+    90	- La componente (linea di vista contro B_r) e le soglie non si cancellano. ARISE fa crescere le regioni da 30 G; il nostro flusso è sopra 100 G. Il Φ di ARISE include più flusso diffuso, quindi e_i^ARISE risulta sistematicamente diversa dalla nostra anche con la stessa geometria. Conviene confrontare **ranghi e segni**, non uguaglianze.
+    91	- **D_f** (ARISE con λ_R = 6,44°; colonne 12–13 di Yeates) appartiene al trasporto e serve solo alla verifica della resa polare.
+    92	- **Dati in comune.** Tutte e tre le procedure usano gli stessi dati HMI: le sinottiche per ARISE, le SHARP CEA per Yeates e per noi. La concordanza verifica identificazione, maschere e bipolo, non l'indipendenza strumentale.
+    93	
+    94	### 1.3 Pilota di abbinamento ARISE ↔ HARP, solo sui metadati (da pre-registrare, non eseguito)
+literature/NOTE_LETTURA_20261214/WangJiangLuo_ARISE_v4.md
+
+exec
+/bin/bash -lc "nl -ba docs/PROTOCOL_EQ8_ARISE_MATCH_P0.md | sed -n '65,140p'; rg -n 'coverage|tercil|T0|R7|cycle' results/EQ8_HMI/ARISE_P0/MATCH_SUMMARY.json | head -100; ls scripts/*arise*; head -n 36 docs/HANDOFF.md; head -n 34 README.md; head -n 38 docs/PROJECT_STATUS.md; rg -n 'E1|ARISE_P0' docs/BL_WORK_PLAN.md docs/HANDOFF.md | tail -22" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+    65	   altrimenti è **ambigua**. L'analisi successiva usa solo le coppie nette.
+    66	4. **Fase 0 (calibrazione su Yeates).** Lo stesso abbinatore, con gli stessi parametri, fra Yeates (col. 3–5) e le
+    67	   nostre HARP primarie, ignorando la colonna SHARP. Poi si confronta con la chiave vera: errore = frazione delle coppie
+    68	   nette con HARP sbagliata; mancati = Yeates con HARP vera nel catalogo ma senza coppia netta. È una calibrazione dell'abbinatore fra due cataloghi costruiti sulle SHARP: non garantisce un limite inferiore dell'errore su ARISE, che segmenta in altro modo (Codex, 15/12).
+    69	5. **Perimetro ARISE.** CR 2097–2303 (HMI; ARISE v4.0 si ferma al 2303), nostre HARP con ⌊X⌋ nello stesso intervallo.
+    70	
+    71	## 5. Stadio evolutivo (solo metadati)
+    72	
+    73	- Per ogni coppia netta (solo per le nette): `family_rank`, `first_seen_on_disk`, ⌊X⌋ − ⌊X⌋ del primo passaggio della
+    74	  famiglia, calcolato sull'intero catalogo primario prima del filtro di perimetro.
+    75	- Passaggi rimossi: regioni di `database_allARs.xlsx` senza alcuna regione di `database_remove_repeat_ARs.xlsx` della
+    76	  stessa CR entro θ_max (la soglia del giro: 4°, 3° o 6°) (per posizione, non per `Label`, perché ARISE rinumera le etichette dopo rimozioni e fusioni).
+    77	- Per ogni ARISE netto: se un passaggio rimosso con CR = CR_ARISE ± 1 (vincolo esplicito) sta entro θ_max dalla stessa
+    78	  posizione, riportata di una rotazione, cioè una ripetizione o una regione «non completamente emersa».
+    79	- Distribuzione di `family_rank` fra coppie nette e HARP senza corrispondente.
+    80	
+    81	## 6. Uscite e criterio di fattibilità (fissato prima)
+    82	
+    83	**Uscite** in `results/EQ8_HMI/ARISE_P0/`: `MATCH_TABLE_HARP.csv` (una riga per HARP primaria del perimetro: classe,
+    84	θ₁, θ₂ dei due lati, ⌊X⌋, ARISE abbinato, stadio), `MATCH_TABLE_ARISE.csv` (una riga per ARISE del perimetro: classe,
+    85	θ₂), `YEATES_PHASE0.csv`, `MATCH_SUMMARY.json` (conteggi per classe e θ_max, copertura per strato). Una sola corsa: all'avvio lo script crea in modo esclusivo `RUN_STARTED_P0` e si ferma se esiste già o se c'è un
+    86	prodotto; una corsa interrotta lascia il segnale e la ripetizione richiede la decisione di Gianluca. A fine corsa `RUN_RECEIPT_P0.json` registra lo SHA-256 dei quattro prodotti e della ricevuta di congelamento, prima di aprire
+    87	qualunque altra colonna di ARISE.
+    88	
+    89	**Strati per la copertura** (solo predittori HMI del campione R1, nessun SSN): terzili di T0 (ampiezza) e terzili di
+    90	R7 (tasso Ṫ con w = 7), dalle colonne `T0` e `R7` di `ROWS_R1_sqrt_masked.csv`, letti solo per le regioni R1 del
+    91	perimetro; in più emisfero e ciclo (24, 25).
+    92	
+    93	**Fattibile** il confronto delle efficienze (§ 7) se, con θ_max = 4°:
+    94	- (a) fase 0: errore fra le coppie nette ≤ 5% (limite superiore Wilson 95% ≤ 8%);
+    95	- (b) le coppie nette coprono almeno il 50% delle regioni R1 del perimetro;
+    96	- (c) la copertura di (b) non differisce di più di 15 punti percentuali fra i terzili di R7, né fra i terzili di T0,
+    97	  né fra emisferi.
+    98	
+    99	Il punto (c) conta per l'eq. 8: una copertura che dipende dal tasso o dall'ampiezza correlerebbe l'abbinamento con i
+   100	predittori della seconda formula. Le differenze fra cicli si riportano senza soglia.
+   101	Se (a)–(c) non valgono, si riporta «abbinamento non affidabile» e il confronto con ARISE si ferma; resta possibile il
+   102	solo confronto con Yeates (chiave HARP, ciclo 24).
+   103	
+   104	## 7. Dopo P0 (non parte di P0)
+   105	
+   106	Un protocollo separato fissa, prima di aprire le colonne ARISE: eᵢ^ARISE = σ_c · 8πR³·Dᵢ/(3Φ) (mappa) e
+   107	8πR³·Dᵢᴮ/(3Φ) (bipolo), Φ = F₊ + |F₋| (§ 1.2 della nota di prosecuzione), concordanza di rango e di segno con la
+   108	nostra eᵢ con bootstrap a blocchi per CR, e la stessa analisi su Yeates. D_f resta fuori (trasporto).
+   109	
+   110	## 8. Ordine
+   111	
+   112	1. Revisione di Codex di questa bozza e dello script `scripts/eq8_arise_match_p0.py` (selftest sintetico superato).
+   113	2. Selftest sintetico dell'abbinatore (conversione delle coordinate, classi, separazione, passaggi rimossi). Prova del
+   114	   codice a secco (`dry-run`, 15/12): corsa completa in una cartella temporanea creata e rimossa dallo script, stampate solo dimensioni e righe dei
+   115	   quattro prodotti (6554, 1633, 1091 e 412 righe), cartella cancellata senza leggere i contenuti.
+   116	3. Via di Gianluca, congelamento con ricevuta, corsa (secondi), riepilogo; poi revisione di Codex dell'esito.
+70:      "coverage_T0": {
+90:      "coverage_R7": {
+110:      "coverage_hemisphere": {
+125:      "coverage_cycle": {
+142:        "b_r1_coverage": true,
+208:      "coverage_T0": {
+228:      "coverage_R7": {
+248:      "coverage_hemisphere": {
+263:      "coverage_cycle": {
+342:      "coverage_T0": {
+362:      "coverage_R7": {
+382:      "coverage_hemisphere": {
+397:      "coverage_cycle": {
+scripts/eq8_arise_match_p0.py
+# Cold restart — SHARP BL
+
+## Ripresa — 11 dicembre 2026
+
+- **Equazione (8), fase osservativa HMI completata:** su 312 celle di 172 CR il contrasto è
+  −0,380 Mm [−1,294; +0,533], con guadagno MSE di 0,10% nei blocchi riservati. Esito indeciso.
+  Le sensitività e i controlli di leva sono nel [resoconto](EQ8_HMI_RESULTS.md), con il
+  [protocollo congelato](PROTOCOL_EQ8_HMI.md). La serie, i JSON e il riconteggio riguardano il
+  proxy magnetico HMI senza conteggi di macchie. Il test di resa polare resta distinto.
+  La [robustezza](EQ8_HMI_ROBUSTNESS.md) mostra un segno negativo in tutti i fit con un blocco omesso,
+  ma il guadagno predittivo complessivo dipende da CR 2280–2291.
+  Il [pilota A/B](EQ8_HMI_SPLIT_RESULTS.md) ha conservato 44 celle con derivate scarsamente concordi. Il fit di τ con questa separazione è fermo.
+  Il [pilota con maschere SHARP](EQ8_HMI_MASK_RESULTS.md) misura quanto proxy magnetico resta escludendo
+  le impronte delle regioni sorgente. L'efficienza resta definita dalle equazioni (9) e (13) della nota.
+  Il [confronto delle misure della nota](EQ8_HMI_SOURCES_RESULTS.md) aggiunge le due efficienze in area,
+  Joy, fase, asimmetria, resa polare e il fit fisico descrittivo. L'esito dell'equazione (8) resta aperto.
+  La [ricerca bibliografica](EQ8_BL_LITERATURE_AND_NEXT_TEST.md) confronta quenching algebrico, derivata
+  e ritardo, e propone il pilota sul campo azimutale HMI. Il controllo dei predittori non legge le efficienze.
+  Il [confronto fisico successivo](EQ8_HMI_PHYSICAL_LAG_RESULTS.md) mette a confronto le formule (1), (2) e
+  il ritardo sulle stesse 279 celle. Il segmento vettoriale Bp è stato verificato in JSOC e letto per CR 2284.
+  Il [pilota Bφ](EQ8_HMI_VECTOR_RESULTS.md) ha letto 99 mappe. Le derivate sono stabili nel ciclo 25;
+  il criterio di copertura fallisce per il segno del campo medio nel ciclo 24. Nessun fit su ε è stato avviato.
+  Il [controllo locale SHARP–sinottica](EQ8_HMI_VECTOR_ORIENTATION_RESULTS.md), concluso il 12 dicembre,
+  trova il verso atteso in 7/8 ritagli SHARP contro 4/8 sinottiche nel ciclo 24.
+  Il segno del campo medio resta instabile nel ciclo 24 anche correggendo il fondo.
+  La [calibrazione di potenza della forma dinamica](EQ8_HMI_POWER_RESULTS.md) del 12 dicembre
+  verifica il termine quadratico e il ritardo sul disegno HMI abbinato. La forma (2) resta
+  un'ipotesi da testare e il fit osservativo non identifica τ.
+  Il 13 dicembre: [bozza R1/C2](PROTOCOL_EQ8_HMI_R1_C2_DRAFT.md) a livello di regione e di cella, con sei modelli,
+  margini 5–30% e stima di τ; pilota P0 sui soli predittori (T giornaliera SHARP). Non congelata, nessuna risposta letta.
+  Rev. 2 dopo autorevisione e revisore indipendente (25 rilievi, [revisione](../reviews/EQ8_R1_C2_REVISIONE_20261213.md)):
+  scale fisiche, τ profilato in giorni, campione comune, errore nelle variabili, margini per inversione del test.
+- **Campo polare:** B1 numericamente valido. L'attribuzione della debolezza del Nord
+  cambia con il trasporto. [Disegno polare a più origini congelato](PROTOCOL_POLAR_MULTI_ORIGIN.md).
+  Restano runner, collaudo sul ciclo 24 e ricevuta di esecuzione per il ciclo 25.
+- **Tilt:** B4 ufficiale a 29/30. Il nuovo estimatore dà risultati preliminari
+# SHARP BL — sorgente Babcock–Leighton e quenching del tilt con HMI
+
+**Ultimo aggiornamento:** 11 dicembre 2026. Branch `v8.4-python-gianluca` (porting Python di Gianluca Santagati della
+pipeline SHARP BL v8.3 di Paolo Romano). Questo README spiega **che cosa abbiamo fatto, che cosa abbiamo ottenuto, come
+si confronta con la letteratura e che cosa si può migliorare**. La parte tecnica (installazione, avvio della pipeline,
+parametri) è in [docs/README_TECNICO.md](docs/README_TECNICO.md). Considerazioni e decisioni recenti dell'utente:
+[docs/RISULTATI_E_CONSIDERAZIONI.md](docs/RISULTATI_E_CONSIDERAZIONI.md). Piano operativo:
+[docs/BL_HMI_WORK_PLAN.md](docs/BL_HMI_WORK_PLAN.md); piano generale: [docs/BL_WORK_PLAN.md](docs/BL_WORK_PLAN.md);
+storia dettagliata: [docs/HANDOFF.md](docs/HANDOFF.md).
+
+**Come leggere i numeri.** Ogni risultato ha un'etichetta: *validato* (supera una validazione pre-registrata su
+simulazioni), *descrittivo* (stima con intervallo nominale, senza verdetto), *non rilevato*, *superato* (sostituito da
+un'analisi successiva). Un intervallo che contiene lo zero non è un limite all'effetto. Le fonti sono indicate con il
+file e il commit; i numeri sono quelli delle fonti (virgola decimale come nei documenti).
+
+---
+
+## 1. Domanda scientifica e organizzazione
+
+**Priorità dal 14 dicembre 2026: solo l'equazione (8) della [nota di aprile](docs/sharp_bl_diagnostics.pdf) (5 pagine).** Gli altri filoni (D3–D1, campo polare a più origini, seguiti di B1) sono in pausa. Si lavora con solo HMI, **senza SSN** (nemmeno come verifica). **Variante A, fedele alla nota:** T = √(proxy magnetico HMI), proporzionale a B_φ come T = √SSN nella nota; τ ha il significato della nota. **Variante B:** proxy HMI diretto (∝ B_φ²). **Tutti i test dell'equazione (8) fatti fino al 13/12 (primo test a celle, forme fisiche, potenza) usano la variante B**; la variante A si prepara con il protocollo R1/C2 rev. 3 ([bozza](docs/PROTOCOL_EQ8_HMI_R1_C2.md), [confronto con la nota](reviews/EQ8_NOTA_APRILE_CONFRONTO_20261214.md)), prima A e poi B, con revisione reciproca Claude–Codex.
+
+**Domanda centrale sul quenching (equazione 8).** A parità di ampiezza dell'attività, l'efficienza della sorgente
+Babcock–Leighton diminuisce quando l'attività cambia rapidamente? Il confronto è tra un modello dipendente dalla
+sola ampiezza, ε_BL = f(T), e un modello che usa anche il tasso di variazione, ε_BL = f(T, τ·dT/dt).
+L'efficienza ε_BL = S_BL / ΣΦ si calcola con le equazioni (9) e (13) della nota. La misuriamo dalle regioni SHARP
+separatamente per emisfero, su rotazioni di Carrington per allinearci alle sinottiche HMI. Per il confronto del progetto l'ampiezza di T e la sua
+derivata si stimano dalle immagini magnetiche HMI. Il primo proxy è il campo radiale non segnato nella fascia
+di attività, misurato dalle mappe sinottiche per emisfero. Il termine quadratico in τ·dT/dt dell'equazione 2
+predice una soppressione con la grandezza del tasso, sia in crescita sia in declino a pari ampiezza.
+[Nota scientifica di aprile 2026](docs/sharp_bl_diagnostics.pdf) · [Disegno e serie magnetica HMI](docs/EQ8_HMI_DESIGN.md)
+
+**Primo test osservativo dell'equazione (8), esito indeciso.** Su 312 celle di 172 rotazioni HMI, il contrasto tra
+tasso di variazione alto e basso è −0,380 Mm [−1,294; +0,533] a parità di ampiezza. Aggiungere il tasso riduce
+l'errore quadratico medio sui blocchi riservati dello 0,10% nel confronto principale. La verifica sintetica è
+# Stato del progetto
+
+## Punti fissi correnti — fase solo HMI
+
+- **Sorgente BL:** P1 gia prodotto; mappa–bipolo, C ed evoluzione osservata in preparazione/verifica;
+  BT successivo con modello d'errore. Nessuna nuova validazione contro il Sole gia ottenuta dai sintetici.
+- **Quenching:** BQ-HMI in preparazione e prove sintetiche; BQ-D successivo con specifica propria.
+- **Fuori dalla fase attuale:** BQ-M rinviato, nests sospesi; SINDy e S42 separati.
+- Claude completa implementazione/test; Codex revisioni e controlli indipendenti. Nessun nuovo carico pesante
+  mentre le prove in corso saturano la macchina. [Piano autorevole](BL_WORK_PLAN.md).
+
+Le priorita storiche sotto non prevalgono su questo riquadro.
+
+
+## Priorita correnti — 25 novembre 2026
+
+[Piano comune Codex–Claude](BL_WORK_PLAN.md), da leggere a ogni ripresa:
+
+1. **BQ-HMI:** confronto bayesiano del quenching, [bozza rev.1](PROTOCOL_BQ_HMI_DRAFT.md) pronta per revisione.
+2. **BQ-M:** estensione multi-strumento successiva a BQ-HMI, con identificabilita e confrontabilita da verificare.
+3. **C e SFT in parallelo:** [specifica C rev.2](SFT_HMI_REPEATABILITY_PLAN_DRAFT.md) per la ripetibilita e chiusura
+   del pilota mappa-bipolo; poi BT contro osservazioni successive. Nessuna sigma o posteriori reali gia stimati.
+4. **Nests:** conservati nel piano, ma lavoro sospeso su esplicita istruzione dell'utente.
+
+Inventario completato: [consegna SFT/HMI](BL_SFT_HMI_INVENTORY.md).
+Punto 1: protocollo congelato, emendamento numerico e correzioni del runner e
+del riconteggio richiesti in [revisione serale](SFT_Q4_EVENING_REVIEW_20261125.md).
+Punto 2: geometria rev.4 confermata; ripetibilita §7 attiva per decisione
+aggiornata dell'utente. Audit Codex T_OBS/header concluso: riserva conservativa
+di 86 coppie in 84 HARP; [rapporto](SFT_HMI_REPEATABILITY_METADATA_20261125.md).
+Specificare e congelare la misura prima dei pixel; nessun errore ancora
+stimato e nessuna corsa del pilota osservato.
+Il primo controlla l'approssimazione dentro il modello; il secondo il
+confronto con il Sole. Nessuno dei due piloti e ancora eseguito.
+
+**Aggiunte al piano dall'utente:** ranking bayesiano **BQ del quenching HMI**
+e **BT del trasporto superficiale HMI**. Specifiche e controlli propri da
+fissare; nessun calcolo bayesiano avviato. BT richiede criteri congelati prima
+docs/HANDOFF.md:481:- Correzioni c2e7fb3 verificate: `docs/MDI_TILT_PILOT_PHASE123_CODEX_CLOSE.md`.
+docs/HANDOFF.md:489:- Revisione di b5913f6: `docs/MDI_TILT_PILOT_PHASE123_CODEX_REVIEW.md`; non ancora via alla misura L1.
+docs/HANDOFF.md:599:  - S1: 573/2000 repliche singolari, tutte dalle celle non verificabili E1N ed E7S.
+docs/HANDOFF.md:936:  e non aggiorna i conteggi congelati. E1 ed E7 sono particolarmente fragili rispetto alla verificabilità
+docs/HANDOFF.md:1351:fase convenzionale e trasferimento di E1, ordine fisso di unione degli strati, singoletti, realizzazione decima,
+docs/HANDOFF.md:1716:(`docs/REPRO_PHASE1_RESULTS.md`): i 5 CSV delle figure P1 rigenerati byte-identici da `120f852`;
+docs/HANDOFF.md:1727:riproducibilità (`docs/REPRO_PHASE1_PLAN.md`, congelato in `0f51e61`, solo dopo P2f); studio
+docs/HANDOFF.md:1845:- Congelata solo la prima verifica in `docs/REPRO_PHASE1_PLAN.md`: cinque CSV delle figure
+
+exec
+/bin/bash -lc "nl -ba literature/NOTE_LETTURA_20261214/WangJiangLuo_ARISE_v4.md | sed -n '18,155p'" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+    18	| Chiave NOAA | assente (il NOAA compare solo come esempio nel paper II, Fig. 2: «NOAA number is 08936») | **no** |
+    19	| Tempo | solo il numero di CR della sinottica (`CR`) e un indice nella CR (`Label`); nessuna data | parziale |
+    20	| Posizione | latitudine e longitudine di Carrington dei baricentri pesati col flusso: polarità positiva, negativa e regione intera | **sì**: aggancio possibile per CR + posizione |
+    21	| Fase della regione | un record per regione, dalla sinottica, cioè al passaggio al meridiano centrale. Le ripetizioni (rapporto di flusso con la CR precedente > 0,85) e le regioni «non completamente emerse» (flusso nella CR successiva > flusso attuale, soglia 1) sono rimosse da `RemoveRepeatAR` | simile al nostro record primario (il più vicino al meridiano centrale, \|LON_FWT\| ≤ 30°). Ma ARISE tiene **un solo passaggio**, quello a flusso pieno, non necessariamente il primo |
+    22	| Dipolo iniziale per regione | `Di (G)`: (3/4π) ∬ B sin λ cos λ dλ dφ sui pixel della regione, dopo bilanciamento dei flussi; `Di_bmr (G)`: (3/4πR²) Φ̄ Δλ cos λ | **sì** |
+    23	| Flusso | `Flux(pos, Mx)`, `Flux(neg, Mx)`, aree per polarità in μHem, `Bmax(G)` | **sì** |
+    24	| Tilt e separazione | non sono colonne; si ricavano dai baricentri delle polarità (funzioni `Tilt` e `Distance` del codice) | ricavabili |
+    25	| Segno di Hale | non dato | va ricavato (ciclo × emisfero × ordine delle polarità) |
+    26	
+    27	**Che cosa è possibile.**
+    28	- Aggancio per CR intera e distanza fra baricentri di Carrington. Il nostro catalogo ha `CR` (parte intera di CAR_ROT),
+    29	  `lon_pos`, `lat_pos`, `lon_neg`, `lat_neg` in gradi di Carrington e `NOAA_AR` (`docs/CATALOGUE_DICTIONARY.md:18–31`).
+    30	  L'aggancio va quindi fatto per posizione, non per identificativo. [nostro calcolo, non fatto]
+    31	- Una e_i «ARISE» indipendente dalla nostra: dalla Dᵢ_bmr per unità di flusso,
+    32	  Δλ cos λ = Dᵢ_bmr · 4πR²/(3 Φ̄), e quindi e_i ≈ R · Δλ cos λ, a meno del segno di allineamento al ciclo.
+    33	  Con la Dᵢ a pixel si ottiene la versione «mappa», cioè la verifica proposta in `docs/EQ8_BL_LITERATURE_AND_NEXT_TEST.md:9`
+    34	  (D_i = 3/(4πR²) ∫ B_r sin λ dA, diviso per ΣΦ). [nostro calcolo]
+    35	- Il rapporto Dᵢ/Φ **non dipende dal fattore 1,36** fra MDI e HMI, perché entrambi sono lineari in B. [nostro calcolo]
+    36	- La resa dopo il trasporto per unità di flusso, D_f/Φ, per regione: serve al test della resa polare (trasporto verso
+    37	  i poli), non a ε all'emersione.
+    38	
+    39	**Che cosa non è possibile.**
+    40	- Nessuna chiave HARP o NOAA: l'aggancio per posizione resta ambiguo nei complessi di attività e per regioni vicine.
+    41	- Le regioni non coincidono per costruzione: ARISE rileva su sinottiche radiali con soglie 30 G (crescita, HMI) e area
+    42	  ≥ 351 pixel (≈ 412 Mm²), poi fonde frammenti vicini (dilatazione di 23 pixel). Le HARP hanno altri contorni.
+    43	- La fase non è l'emersione: è il passaggio al meridiano a flusso pieno. Né ARISE né il nostro record primario misurano
+    44	  la regione all'emersione.
+    45	- Nessuna incertezza per regione su Dᵢ, D_f, posizioni o flussi.
+    46	- Il tempo è solo la CR: per il nostro Ṫ (w = 7 CR) basta, ma l'età della regione non c'è.
+    47	
+    48	**Alternativa con chiave HARP (solo ciclo 24).** Il paper II (p. 2) ricorda che Yeates (2020) fornisce Dᵢ e D_f per il
+    49	ciclo 24 «based on SHARPs data». Secondo la scheda `../NOTE_LETTURA_20261209/2008.03203.md` (righe 11–34) il database è su
+    50	Harvard Dataverse (doi 10.7910/DVN/1Z7YMT), un magnetogramma per SHARP, 3 maggio 2010 – 5 aprile 2020, 1090 BMR. Per un
+    51	confronto regione per regione **con la stessa HARP** è la fonte più diretta; ARISE copre in più il ciclo 25.
+    52	
+    53	## 1. Riferimento completo (verificato)
+    54	
+    55	- Dataset: Wang, R., Jiang, J. (supervisore), Luo, Y., «Active Region database for Influence on Solar cycle Evolution
+    56	  (ARISE): v4.0», Zenodo, 2 marzo 2026, doi **10.5281/zenodo.18830004**, licenza MIT. Il record madre di Zenodo è
+    57	  10.5281/zenodo.15076075 (v3.0, citato in arXiv:2506.01416). Verificato sulla pagina Zenodo (via WebFetch; l'API Zenodo
+    58	  rispondeva 403 da questa rete) e sul rilascio GitHub `v4.0` del 2 marzo 2026.
+    59	- Codice e file: https://github.com/Wang-Ruihui/A-live-homogeneous-database-of-solar-active-regions (tag v4.0).
+    60	- Articoli di riferimento citati dal README: paper I, ApJS 268, 55 (2023), doi 10.3847/1538-4365/acef1b; paper II, ApJ 971,
+    61	  110 (2024), doi 10.3847/1538-4357/ad5b5f (vedi schede del 9/12).
+    62	- Copia locale (fuori dal repository): `/storage/shared/gianluca/ARISE/ARISE_v4.0_github.tar.gz` (18,1 MB, SHA-256
+    63	  `2e8a44b60047be52264ed6f1b860f5e4217e7d855f3ae590e0d2a4aeec1a0914`), estratta in
+    64	  `/storage/shared/gianluca/ARISE/A-live-homogeneous-database-of-solar-active-regions-4.0/`. Lo zip Zenodo (18,1 MB) ha la
+    65	  stessa dimensione dichiarata; non è stato scaricato separatamente.
+    66	
+    67	## 2. Che cosa misurano
+    68	
+    69	Catalogo di regioni attive bipolari da sinottiche radiali MDI (`mdi.synoptic_Mr_96m`, CR 1909–2096) e HMI
+    70	(`hmi.Synoptic_Mr_720s`, dal CR 2097), con posizione, area, flusso, campo massimo e contributo al dipolo assiale
+    71	iniziale (Dᵢ) e finale (D_f), calcolati sulla configurazione reale e con l'approssimazione bipolare.
+    72	
+    73	## 3. Dati e periodo
+    74	
+    75	- README v4: CR **1909–2303**, maggio 1996 – ottobre 2025, cicli 23, 24 e 25. «Data from subsequent CRs will be
+    76	  continuously added.»
+    77	- **Incoerenza interna:** la nota nella prima cella di entrambi i file xlsx dice ancora «CR 1909 to 2290 … November 2024».
+    78	  Le righe arrivano però a CR 2303 (lettura dei file). Fa fede il contenuto; la nota non è aggiornata.
+    79	- `database_remove_repeat_ARs.xlsx`: 2854 righe di dati, CR 1909–2303; **1632 dal CR 2097 (HMI)**.
+    80	- `database_allARs.xlsx`: 3081 righe; 1743 dal CR 2097. Il README avverte: usare i dipoli di questo file con cautela,
+    81	  perché le regioni longeve sono registrate più volte.
+    82	- Copertura del nostro campione comune (CR 2106–2309): ARISE copre fino a CR 2303; **mancano le CR 2304–2309**.
+    83	- Colonne (17): CR, Label, Lat/Lon(pos), Lat/Lon(neg), Lat/Lon(whole), Area(pos, μHem), Area(neg, μHem), Flux(pos, Mx),
+    84	  Flux(neg, Mx), Bmax(G), Di (G), Df(G), Di_bmr(G), Df_bmr(G).
+    85	- `ARmaps.zip` (20,8 MB compressi, 3042 file, circa 4,9 GB decompressi): mappe 180 × 360 di ogni regione, nominate per
+    86	  giorno d'emersione relativo a CR 1912. **Non decompresso.** `ARmaps(Luo2026).zip`: mappe usate da Luo, Jiang & Wang 2026.
+    87	
+    88	## 4. Metodo ed equazioni (dal codice v4; numerazione del paper II dove esiste)
+    89	
+    90	- Rilevazione (paper I): soglia adattiva, chiusura e apertura morfologica, crescita di regione (50 G MDI, 30 G HMI),
+    91	  rimozione delle regioni piccole, fusione e rimozione delle unipolari (sbilancio > 0,5).
+    92	- Rimozione ripetizioni (`RemoveRepeatAR`): la regione è derotata alla CR precedente e alla successiva con
+    93	  ω(λ) = (13,562 − 13,20) − 2,040 sin²λ − 1,487 sin⁴λ °/giorno su 27,27 giorni. È tolta se il rapporto di flusso con la
+    94	  precedente supera rt1 = 0,85 (ripetizione decaduta), o con la successiva supera rt2 = 1 (non ancora completamente
+    95	  emersa), in entrambi i casi con la condizione di polarità > −0,5. Il paper II (§2) usava T_fr = 0,7; v3 e v4 usano 0,85.
+    96	- Bilanciamento: ogni polarità è riscalata a (p + n)/2 (Yeates 2020), prima di Dᵢ e D_f.
+    97	- **Dᵢ** (paper II, eq. 3): (3/4π) Σ B sin λ Δφ Δ(sin λ), cioè (3/4π) ∬ B sin λ cos λ dλ dφ.
+    98	- **D_f** (eq. 8–9, metodo di Wang Z.-F. et al. 2021): A₀ Σ B erf(λ/(√2 λ_R)) Δφ Δ(sin λ), **A₀ = 0,21**.
+    99	- **Dᵢᴮ** (eq. 4): (3/4πR²) Φ̄ Δλ cos λ, con Φ̄ media dei due flussi non segnati e Δλ = lat(pos) − lat(neg).
+   100	- **D_fᴮ** (eq. 5–7): f_∞ Dᵢᴮ, f_∞ = (a/λ_R,eff) exp(−λ²/2λ_R,eff²), a = √(2/π)·8/9 (n = 7),
+   101	  λ_R,eff = √(λ_R² + (d/2)²), d separazione angolare delle polarità.
+   102	- **λ_R = 6,44°** in v4 (README; `Batch_processing_MG_param.py`, riga 56). Il paper II adottava 5° (ottimo MDI e
+   103	  complessivo; 7° per HMI). I D_f di v4 non coincidono quindi con quelli del paper.
+   104	- Tilt (funzione `Tilt`): atan2(−Δlat, Δlon cos λ), con Δ = positiva − negativa. Convenzione da allineare alla nostra
+   105	  (Joy positivo, segno di Hale).
+   106	- **Scala MDI–HMI.** README v4, «Note»: «the fluxes, Bmax, and dipole field of ARs from HMI synoptic magnetograms (i.e.,
+   107	  ARs after CR 2097 (included)) need to be multiplied by a factor of 1.36». Il codice non applica 1,36 (nessuna occorrenza).
+   108	  Ne segue che nei file v4 i valori HMI sono **sulla scala HMI** e vanno moltiplicati dall'utente per passare alla scala
+   109	  MDI. Nel paper II (§3.3) i dipoli HMI erano invece già × 1,36. Lettura del testo; non verificata sui numeri.
+   110	
+   111	## 5. Risultati numerici
+   112	
+   113	Nessun risultato nuovo nella documentazione v4. I risultati del paper II (cD_f, cDᵢ, λ_R, regioni con segno che cambia)
+   114	sono nella scheda del 9/12 e si riferiscono a λ_R = 5° e alla versione del database fino a CR 2278.
+   115	
+   116	## 6. Limiti dichiarati
+   117	
+   118	- README: cautela sui dipoli di `database_allARs.xlsx` (regioni registrate più volte).
+   119	- Paper II (p. 5–6, verificato oggi): il modulo delle ripetizioni «may still miss some repeat regions or erroneously remove
+   120	  newly emerged flux»; le sinottiche, senza lato nascosto e a bassa cadenza, possono far sì che «not all detected ARs being
+   121	  in their fully emerged phase»; mancano regioni brevi emerse sul lato nascosto.
+   122	- Rilevazione limitata a ±60° (paper I).
+   123	
+   124	## 7. Per la seconda formula dell'eq. (8)
+   125	
+   126	- **Isola Ṫ a T fissato?** No. È un catalogo: nessuna analisi in funzione della fase o del tasso.
+   127	- **Comparabilità con il test HMI:** grandezza molto vicina. Dᵢᴮ/Φ̄ è, a meno di costanti e del segno, la nostra
+   128	  d cos λ sin γ (lo spostamento in latitudine Δλ = d sin γ). Dᵢ/Φ è la stessa grandezza calcolata sui pixel. Stessa
+   129	  epoca di misura (passaggio al meridiano). Campione diverso: 1632 regioni HMI senza ripetizioni (CR 2097–2303) contro
+   130	  2485 regioni SHARP con Φ ≥ 10²¹ Mx; soglie, contorni e regole di ripetizione diversi. Scala temporale: una misura per
+   131	  CR, compatibile con la nostra finestra di 7 CR.
+   132	- **Uso possibile:**
+   133	  1. **Riscontro** della risposta: rifare R1/C2 con una ε «ARISE» per cella (Σ Dᵢ allineato / Σ Φ, emisfero × CR),
+   134	     con gli stessi predittori T e Ṫ HMI. Verifica se l'esito descrittivo (a = 0, δ = 0) dipende dalla nostra
+   135	     identificazione delle regioni e dal bipolo. Andrebbe pre-registrato.
+   136	  2. **Riscontro regione per regione** dopo aggancio per CR e posizione: concordanza fra la nostra e_i e la e_i ARISE.
+   137	  3. **Trasporto verso i poli:** D_f/Φ per cella come risposta di resa polare, separata da ε all'emersione.
+   138	  4. Il catalogo copre anche il ciclo 23 (MDI): fuori dal perimetro «solo HMI» del progetto; solo come estensione futura.
+   139	
+   140	## 8. Che cosa non dicono o lasciano ambiguo
+   141	
+   142	- La nota interna dei file non è aggiornata (2290 contro 2303).
+   143	- Il README non dice in quale versione λ_R sia passato da 5° a 6,44°, né perché.
+   144	- Non è chiaro se il fattore 1,36 vada applicato anche a Dᵢ_bmr e D_f_bmr (il README dice «dipole field», senza
+   145	  distinguere).
+   146	- Nessuna convenzione di segno documentata per Tilt nel README (solo nel codice).
+   147	
+   148	## 9. Verifica di ciò che dicono i nostri documenti
+   149	
+   150	- `docs/EQ8_BL_LITERATURE_AND_NEXT_TEST.md:9`: la verifica con «il momento assiale iniziale integrato direttamente sui
+   151	  pixel», D_i = 3/(4πR²) ∫ B_r sin λ dA, **CORRETTA** come formula ed è esattamente la colonna `Di` di ARISE (paper II,
+   152	  eq. 3). Integrazione proposta: «ARISE v4 fornisce già questa D_i per regione dalle sinottiche (CR 1909–2303), senza
+   153	  chiave HARP».
+   154	- `README.md:142–144` («ARISE moltiplica i flussi HMI per 1,36 … flussi e dipoli … sulla scala MDI»): **CORRETTA come
+   155	  metodo** (paper I e II). Precisazione per i file v4: secondo il README v4 il fattore va applicato dall'utente. Testo
+
+exec
+/bin/bash -lc "nl -ba results/EQ8_HMI/ARISE_P0/MATCH_SUMMARY.json | sed -n '155,285p'; rg -n 'def .*terc|coverage_T0|qcut|quantile|R7' scripts/eq8_arise_match_p0.py; rg -n 'AMBIGUOUS|cycle\\b|expected_leading_sign|R7|abs\\(rate' scripts/eq8_hmi_r1.py scripts/eq8_hmi_r1_observed.py python/sharpbl/measure.py | head -85" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+   155	        "error_wilson": [
+   156	          0.0005185578246276515,
+   157	          0.006866215877425173
+   158	        ],
+   159	        "missed_true": 5,
+   160	        "right_classes": {
+   161	          "net": 1058,
+   162	          "none": 28,
+   163	          "n:1": 4
+   164	        }
+   165	      },
+   166	      "arise_all_removed_in_perimeter": 163,
+   167	      "harp_classes": {
+   168	        "none": 5247,
+   169	        "net": 1299,
+   170	        "n:1": 4,
+   171	        "ambiguous": 3
+   172	      },
+   173	      "arise_classes": {
+   174	        "net": 1299,
+   175	        "none": 328,
+   176	        "ambiguous": 3,
+   177	        "n:1": 2
+   178	      },
+   179	      "theta1_net_quantiles": [
+   180	        0.08598472081659857,
+   181	        0.3938175450361273,
+   182	        1.9764858235836302
+   183	      ],
+   184	      "family_rank_net": {
+   185	        "0": 1140,
+   186	        "1": 138,
+   187	        "2": 18,
+   188	        "3": 3
+   189	      },
+   190	      "family_rank_unmatched": {
+   191	        "0": 4988,
+   192	        "1": 217,
+   193	        "2": 30,
+   194	        "3": 9,
+   195	        "4": 3
+   196	      },
+   197	      "net_with_adjacent_removed": 26,
+   198	      "cr_from_first_pass_net": {
+   199	        "0.0": 1142,
+   200	        "1.0": 138,
+   201	        "2.0": 16,
+   202	        "3.0": 3
+   203	      },
+   204	      "r1_regions": 1938,
+   205	      "r1_in_perimeter": 1854,
+   206	      "r1_net": 1018,
+   207	      "r1_net_share": 0.5490830636461704,
+   208	      "coverage_T0": {
+   209	        "groups": {
+   210	          "low": {
+   211	            "n": 618,
+   212	            "net": 389,
+   213	            "share": 0.6294498381877023
+   214	          },
+   215	          "mid": {
+   216	            "n": 618,
+   217	            "net": 317,
+   218	            "share": 0.5129449838187702
+   219	          },
+   220	          "high": {
+   221	            "n": 618,
+   222	            "net": 312,
+   223	            "share": 0.5048543689320388
+   224	          }
+   225	        },
+   226	        "max_difference": 0.12459546925566345
+   227	      },
+   228	      "coverage_R7": {
+   229	        "groups": {
+   230	          "low": {
+   231	            "n": 618,
+   232	            "net": 327,
+   233	            "share": 0.529126213592233
+   234	          },
+   235	          "mid": {
+   236	            "n": 618,
+   237	            "net": 342,
+   238	            "share": 0.5533980582524272
+   239	          },
+   240	          "high": {
+   241	            "n": 618,
+   242	            "net": 349,
+   243	            "share": 0.5647249190938511
+   244	          }
+   245	        },
+   246	        "max_difference": 0.035598705501618144
+   247	      },
+   248	      "coverage_hemisphere": {
+   249	        "groups": {
+   250	          "N": {
+   251	            "n": 1141,
+   252	            "net": 630,
+   253	            "share": 0.5521472392638037
+   254	          },
+   255	          "S": {
+   256	            "n": 713,
+   257	            "net": 388,
+   258	            "share": 0.544179523141655
+   259	          }
+   260	        },
+   261	        "max_difference": 0.00796771612214875
+   262	      },
+   263	      "coverage_cycle": {
+   264	        "groups": {
+   265	          "24": {
+   266	            "n": 1023,
+   267	            "net": 578,
+   268	            "share": 0.5650048875855328
+   269	          },
+   270	          "25": {
+   271	            "n": 831,
+   272	            "net": 440,
+   273	            "share": 0.529482551143201
+   274	          }
+   275	        },
+   276	        "max_difference": 0.035522336442331826
+   277	      }
+   278	    },
+   279	    "theta_max_6": {
+   280	      "phase0": {
+   281	        "theta_max": 6.0,
+   282	        "yeates": 1090,
+   283	        "yeates_in_our_catalogue": 1061,
+   284	        "net_pairs": 1024,
+   285	        "wrong_net": 4,
+239:    r1 = pd.read_csv(ROWS_R1, usecols=["HARPNUM", "T_REC", "T0", "R7", "hemisphere", "cycle"])
+271:        sel["T0_tercile"] = pd.qcut(sel.T0.where(in_perimeter), 3, labels=["low", "mid", "high"])
+272:        sel["R7_tercile"] = pd.qcut(sel.R7.where(in_perimeter), 3, labels=["low", "mid", "high"])
+277:                     theta1_net_quantiles=np.nanquantile(table.theta1[table["class"] == "net"], [.05, .5, .95]).tolist(),
+285:                     coverage_T0=coverage(sel, in_perimeter, "T0_tercile"),
+286:                     coverage_R7=coverage(sel, in_perimeter, "R7_tercile"),
+294:                c_balance=bool(max(level[k]["max_difference"] for k in ("coverage_T0", "coverage_R7", "coverage_hemisphere")) <= .15))
+python/sharpbl/measure.py:7:- "v84": geometria sferica dalla WCS completa, ciclo dal modulo cycle,
+python/sharpbl/measure.py:21:from . import cycle as cyc
+python/sharpbl/measure.py:84:                expected_leading_sign=0, hale_sign=0)
+python/sharpbl/measure.py:107:    out = dict(method="legacy", phi_mx=phi, cycle=cyc.cycle_by_date(t), cycle_state="DATE",
+python/sharpbl/measure.py:123:            c_, p_, st_ = cyc.assign_cycle(t, lat_mean, boundary)
+python/sharpbl/measure.py:124:            out.update(cycle=c_, p_new=p_, cycle_state=st_)
+python/sharpbl/measure.py:125:        exp_lead = cyc.expected_leading_sign(out["cycle"], lat_mean)
+python/sharpbl/measure.py:136:                   expected_leading_sign=exp_lead, hale_sign=hale)
+python/sharpbl/measure.py:157:               cycle=np.nan, cycle_state="", p_new=np.nan,
+python/sharpbl/measure.py:172:            c, p, state = cyc.assign_cycle(t, lat_m, boundary)
+python/sharpbl/measure.py:173:        out.update(cycle=c, p_new=p, cycle_state=state)
+python/sharpbl/measure.py:190:        exp_lead = cyc.expected_leading_sign(int(out["cycle"]), out["lat_mean_deg"])
+python/sharpbl/measure.py:198:                   leading_sign=leading, expected_leading_sign=exp_lead, hale_sign=hale,
+scripts/eq8_hmi_r1_observed.py:167:    for a in ("x", "w", "sw", "C", "Ctotal", "cr", "hemisphere", "cycle", "block"):
+scripts/eq8_hmi_r1_observed.py:306:    q1, q3 = np.quantile(np.abs(rate), [0.25, 0.75])
+scripts/eq8_hmi_r1_observed.py:342:    """Note test 2 (descriptive): four HMI phases per hemisphere and cycle; mean e by |rate| quartile at fixed T quartile."""
+scripts/eq8_hmi_r1_observed.py:344:    df = pd.DataFrame(dict(y=y, w=lv.w, T=T, r=rate, h=lv.hemisphere, c=lv.cycle))
+scripts/eq8_hmi_r1_observed.py:377:    sin|lambda|, per cycle x hemisphere, Hale-oriented regions only) is refitted on the training partition (outside the
+scripts/eq8_hmi_r1_observed.py:385:    groups = (pd.Series(lv.cycle.astype(str)) + lv.hemisphere).to_numpy()
+scripts/eq8_hmi_r1_observed.py:688:        df["cr"], df["hemisphere"], df["cycle"], df["block"], df["weight"] = lv.cr, lv.hemisphere, lv.cycle, lv.block, lv.w
+scripts/eq8_hmi_r1.py:9:The power and timing modes read only keys, latitude, flux, separation, cycle and record times.
+scripts/eq8_hmi_r1.py:30:KEY_COLUMNS = ["HARPNUM", "T_REC", "phi_mx", "d_cm", "lat_mean_deg", "cycle", "cr", "hemisphere", "family_id"]
+scripts/eq8_hmi_r1.py:166:                          age=("age_days", "mean"), cycle=("cycle", "first")).reset_index()
+scripts/eq8_hmi_r1.py:176:        groups = np.column_stack([(r.cycle == c) & (r.hemisphere == h) for c in (24, 25) for h in ("N", "S")]).astype(float)
+scripts/eq8_hmi_r1.py:177:        joy = np.column_stack([(lat - 15) * (r.cycle == c) for c in (24, 25)])
+scripts/eq8_hmi_r1.py:182:        self.cycle = r.cycle.to_numpy()
+scripts/eq8_hmi_r1.py:304:    """Note Eq. 15-17 with HMI only: T_s = s T, rate_s = s dT/dt, s = +1 cycle 24, -1 cycle 25 (Hale cycle of the row;
+scripts/eq8_hmi_r1.py:306:    within a cycle; during the overlap rows of the two cycles in the same CR carry opposite signs. Fixed scales."""
+scripts/eq8_hmi_r1.py:308:    s = np.where(lv.cycle == 24, 1.0, -1.0)
+scripts/eq8_hmi_r1.py:519:        start = regions.cycle.map(CYCLE_START_CR).to_numpy()
+scripts/eq8_hmi_r1.py:830:    regions = pd.DataFrame(dict(HARPNUM=np.arange(n), cr=cr, hemisphere=hem, cycle=np.where(cr < 2150, 24, 25),
+scripts/eq8_hmi_r1.py:872:    # note test 1 (Eq. 18-19): signed columns flip with the cycle; a linear rate term is detected, none is not
+scripts/eq8_hmi_r1.py:874:    assert np.all(np.sign(Ts[lv.cycle == 25]) <= 0) and np.all(np.sign(Ts[lv.cycle == 24]) >= 0)
+
+exec
+/bin/bash -lc "nl -ba scripts/eq8_hmi_r1.py | sed -n '300,331p'; nl -ba scripts/eq8_arise_match_p0.py | sed -n '256,288p'; nl -ba python/sharpbl/measure.py | sed -n '176,204p'; rg -n 'def expected_leading_sign' python/sharpbl/cycle.py" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+   300	    raise KeyError(name)
+   301	
+   302	
+   303	def signed_columns(lv, P):
+   304	    """Note Eq. 15-17 with HMI only: T_s = s T, rate_s = s dT/dt, s = +1 cycle 24, -1 cycle 25 (Hale cycle of the row;
+   305	    no minimum subtracted, Codex 14/12). The rate is the derivative of the unsigned hemispheric series, so its sign is fixed
+   306	    within a cycle; during the overlap rows of the two cycles in the same CR carry opposite signs. Fixed scales."""
+   307	    T0 = P["T0"].to_numpy()
+   308	    s = np.where(lv.cycle == 24, 1.0, -1.0)
+   309	    Ts = s * T0 / T_SCALE
+   310	    Rs = s * P[f"R{W}"].to_numpy() / RATE_SCALE
+   311	    return Ts, Rs
+   312	
+   313	
+   314	def eq_design(lv, P, C=None):
+   315	    """Note test 1: Eq. 18 = composition + T + T^2; Eq. 19 = Eq. 18 + chi + chi^2 + T chi (chi = tau dT/dt; tau only
+   316	    rescales the linear coefficients, so the rate columns are used directly)."""
+   317	    C = lv.C if C is None else C
+   318	    Ts, Rs = signed_columns(lv, P)
+   319	    e18 = np.column_stack([C, Ts, Ts ** 2])
+   320	    e19 = np.column_stack([e18, Rs, Rs ** 2, Ts * Rs])
+   321	    return {"E18": e18, "E19": e19}
+   322	
+   323	
+   324	def heldout(y, lv, P, C=None):
+   325	    """Out-of-block SSE per block and model (both hemispheres held out, guard max(3, (W-1)/2))."""
+   326	    C = lv.C if C is None else C
+   327	    guard = max(3, (W - 1) // 2)
+   328	    names = ("M0", "M1", "M2", "M2b", "M3", "M4", "M5", "Mchi")
+   329	    out = {n: {} for n in names}
+   330	    lin = eq_design(lv, P, C)
+   331	    out.update({k: {} for k in lin})
+   256	        for shift in (-1, 1):
+   257	            moved = removed.assign(X=removed.X - shift)
+   258	            th = theta_matrix(arise.iloc[p[matched]].reset_index(drop=True), moved)
+   259	            same_cr = arise.CR.to_numpy()[p[matched]][:, None] + shift == removed.CR.to_numpy()[None, :]
+   260	            flag[matched] |= ((np.nan_to_num(th, nan=np.inf) <= theta_max) & same_cr).any(axis=1)
+   261	        table["arise_adjacent_removed"] = flag
+   262	        # The evolutionary stage is reported for net pairs only (family_rank stays for the class distributions).
+   263	        not_net = table["class"] != "net"
+   264	        table["cr_from_first_pass"] = table.cr_from_first_pass.astype(float).where(~not_net)
+   265	        table["first_seen_on_disk"] = table.first_seen_on_disk.astype(object).where(~not_net)
+   266	        table["arise_adjacent_removed"] = table.arise_adjacent_removed.astype(object).where(~not_net)
+   267	        y_table, y_summary = phase0(ours, theta_max)
+   268	        sel = r1.merge(table[["HARPNUM", "T_REC", "class"]], on=["HARPNUM", "T_REC"], how="left", validate="one_to_one")
+   269	        in_perimeter = sel["class"].notna().to_numpy()
+   270	        sel["is_net"] = sel["class"].eq("net")
+   271	        sel["T0_tercile"] = pd.qcut(sel.T0.where(in_perimeter), 3, labels=["low", "mid", "high"])
+   272	        sel["R7_tercile"] = pd.qcut(sel.R7.where(in_perimeter), 3, labels=["low", "mid", "high"])
+   273	        level = dict(phase0=y_summary,
+   274	                     arise_all_removed_in_perimeter=int(removed.CR.between(*CR_RANGE).sum()),
+   275	                     harp_classes=table["class"].value_counts().to_dict(),
+   276	                     arise_classes=pd.Series(m["right_class"]).value_counts().to_dict(),
+   277	                     theta1_net_quantiles=np.nanquantile(table.theta1[table["class"] == "net"], [.05, .5, .95]).tolist(),
+   278	                     family_rank_net=table.family_rank[table["class"] == "net"].value_counts().sort_index().to_dict(),
+   279	                     family_rank_unmatched=table.family_rank[table["class"] == "none"].value_counts().sort_index().to_dict(),
+   280	                     net_with_adjacent_removed=int(table.arise_adjacent_removed[table["class"] == "net"].sum()),
+   281	                     cr_from_first_pass_net=table.cr_from_first_pass[table["class"] == "net"].value_counts().sort_index().to_dict(),
+   282	                     r1_regions=len(sel), r1_in_perimeter=int(in_perimeter.sum()),
+   283	                     r1_net=int(sel.is_net[in_perimeter].sum()),
+   284	                     r1_net_share=float(sel.is_net[in_perimeter].mean()),
+   285	                     coverage_T0=coverage(sel, in_perimeter, "T0_tercile"),
+   286	                     coverage_R7=coverage(sel, in_perimeter, "R7_tercile"),
+   287	                     coverage_hemisphere=coverage(sel, in_perimeter, "hemisphere"),
+   288	                     coverage_cycle=coverage(sel, in_perimeter, "cycle"))
+   176	        out["d_axial_g"] = float(k * (br[strong] * sinlat * area).sum())
+   177	    if npos and nneg:
+   178	        lp = geo.weighted_centroid(lon[pos], lat[pos], br[pos])
+   179	        ln = geo.weighted_centroid(lon[neg], lat[neg], -br[neg])
+   180	        out.update(lon_pos=lp[0], lat_pos=lp[1], lon_neg=ln[0], lat_neg=ln[1])
+   181	        d = geo.great_circle_deg(*lp, *ln)
+   182	        d_cm = float(np.radians(d) * r)
+   183	        # leading = polarita' piu' a ovest (longitudine di Carrington maggiore):
+   184	        # tilt del vettore negativa -> positiva, |angolo| < 90 se la positiva e' a ovest
+   185	        t_np = geo.tilt_deg(ln, lp)
+   186	        leading = 1 if abs(t_np) < 90.0 else -1
+   187	        lead, follow = (lp, ln) if leading == 1 else (ln, lp)
+   188	        tilt = geo.tilt_deg(lead, follow)
+   189	        sintilt = float(np.sin(np.radians(tilt)))
+   190	        exp_lead = cyc.expected_leading_sign(int(out["cycle"]), out["lat_mean_deg"])
+   191	        hale = 1 if leading == exp_lead else -1
+   192	        phibar = 0.5 * (phi_pos + phi_neg)
+   193	        k = 3.0 / (4.0 * np.pi * r * r)
+   194	        mean_sin_pos = float((br[pos] * np.sin(np.radians(lat[pos]))).sum() / br[pos].sum())
+   195	        mean_sin_neg = float((br[neg] * np.sin(np.radians(lat[neg]))).sum() / br[neg].sum())
+   196	        out.update(d_cm=d_cm, tilt_deg=tilt, tilt_reduced_deg=geo.reduce_tilt_deg(tilt),
+   197	                   sintilt=sintilt, s_bl=hale * phi * d_cm * out["coslat"] * sintilt,
+   198	                   leading_sign=leading, expected_leading_sign=exp_lead, hale_sign=hale,
+   199	                   d_axial_bal_g=float(k * phibar * (mean_sin_pos - mean_sin_neg)))
+   200	    return finish(out, nmask, npos, nneg)
+59:def expected_leading_sign(cycle: int, lat_deg: float) -> int:
+
+exec
+/bin/bash -lc "rg --files /storage/shared/gianluca/ARISE -g '*.py' -g 'README*' | head -55; sed -n '56,112p' results/EQ8_HMI/ARISE_P0/MATCH_SUMMARY.json; head -n 1 results/EQ8_HMI/ARISE_P0/YEATES_PHASE0.csv; head -n 1 results/EQ8_HMI/R1/OBSERVED/ROWS_R1_sqrt_masked.csv; head -n 1 results/EQ8_HMI/ARISE_P0/MATCH_TABLE_HARP.csv" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+/storage/shared/gianluca/ARISE/A-live-homogeneous-database-of-solar-active-regions-4.0/Output_ARmap.py
+/storage/shared/gianluca/ARISE/A-live-homogeneous-database-of-solar-active-regions-4.0/README.md
+/storage/shared/gianluca/ARISE/A-live-homogeneous-database-of-solar-active-regions-4.0/Batch_processing_MG_param.py
+/storage/shared/gianluca/ARISE/A-live-homogeneous-database-of-solar-active-regions-4.0/Output_BoundaryARs.py
+/storage/shared/gianluca/ARISE/A-live-homogeneous-database-of-solar-active-regions-4.0/ARdetection.py
+/storage/shared/gianluca/ARISE/A-live-homogeneous-database-of-solar-active-regions-4.0/ARparameters.py
+/storage/shared/gianluca/ARISE/A-live-homogeneous-database-of-solar-active-regions-4.0/Batch_processing_MG_OutputARmap.py
+/storage/shared/gianluca/ARISE/A-live-homogeneous-database-of-solar-active-regions-4.0/Single_processing_MG.py
+/storage/shared/gianluca/ARISE/A-live-homogeneous-database-of-solar-active-regions-4.0/Smooth_Resize_img.py
+        "3": 8,
+        "4": 3
+      },
+      "net_with_adjacent_removed": 40,
+      "cr_from_first_pass_net": {
+        "0.0": 1177,
+        "1.0": 143,
+        "2.0": 16,
+        "3.0": 4
+      },
+      "r1_regions": 1938,
+      "r1_in_perimeter": 1854,
+      "r1_net": 1055,
+      "r1_net_share": 0.5690399137001079,
+      "coverage_T0": {
+        "groups": {
+          "low": {
+            "n": 618,
+            "net": 392,
+            "share": 0.6343042071197411
+          },
+          "mid": {
+            "n": 618,
+            "net": 337,
+            "share": 0.5453074433656958
+          },
+          "high": {
+            "n": 618,
+            "net": 326,
+            "share": 0.5275080906148867
+          }
+        },
+        "max_difference": 0.10679611650485443
+      },
+      "coverage_R7": {
+        "groups": {
+          "low": {
+            "n": 618,
+            "net": 342,
+            "share": 0.5533980582524272
+          },
+          "mid": {
+            "n": 618,
+            "net": 354,
+            "share": 0.5728155339805825
+          },
+          "high": {
+            "n": 618,
+            "net": 359,
+            "share": 0.580906148867314
+          }
+        },
+        "max_difference": 0.027508090614886793
+      },
+      "coverage_hemisphere": {
+        "groups": {
+          "N": {
+SHARP,class_,in_our_catalogue
+HARPNUM,T_REC,family_id,x,phi_mx,d_cm,lat_mean_deg,age_days,tilt_deg,hale_sign,area_cm2,alpha_joy_deg,latitude_joy,c2_cell,response_e_mm,cr,hemisphere,cycle,block,weight,C0,C1,C2,C3,C4,C5,C6,C7,T0,T1,T2,T3,T4,T5,T6,R3,R5,R7,R11,R15,M1,M2,M3,M5,M8
+HARPNUM,T_REC,CR_syn,X,lat,lon,family_id,family_rank,first_seen_on_disk,cr_from_first_pass,cycle,class,theta1,second_harp_side,arise_CR,arise_Label,second_arise_side,arise_adjacent_removed
+
+exec
+/bin/bash -lc "rg -n 'def .*Dipole|Di_bmr|Dipole_bmr|Phi|Flux\\(|Di \\(' /storage/shared/gianluca/ARISE/A-live-homogeneous-database-of-solar-active-regions-4.0/{ARparameters.py,Batch_processing_MG_param.py}" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+/storage/shared/gianluca/ARISE/A-live-homogeneous-database-of-solar-active-regions-4.0/ARparameters.py:169:def ARFlux(img_label, img_input):
+
+exec
+/bin/bash -lc "python3 -B - <<'PY'
+import csv
+from collections import Counter
+with open('results/EQ8_HMI/ARISE_P0/YEATES_PHASE0.csv') as a, open('results/EQ8_HMI/R1/OBSERVED/ROWS_R1_sqrt_masked.csv') as b:
+    ids = {x['SHARP'] for x in csv.DictReader(a)}
+    print(Counter(r['cycle'] for r in csv.DictReader(b) if r['HARPNUM'] in ids))
+PY" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+Counter({'24': 733, '25': 6})
+
+exec
+/bin/bash -lc "nl -ba /storage/shared/gianluca/ARISE/A-live-homogeneous-database-of-solar-active-regions-4.0/Batch_processing_MG_param.py | sed -n '48,175p'" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+    48	    """
+    49	    Main function to batch process magnetogram files and extract AR parameters.
+    50	    """
+    51	
+    52	    # Configuration
+    53	    output_file_npy = r'D:\python program\活动区识别\databseGithub\2025.10.8\database_allARs(lamr6.44)2.npy'
+    54	    output_file_csv = r'D:\python program\活动区识别\databseGithub\2025.10.8\database_allARs(lamr6.44)2.csv'
+    55	
+    56	    lamr = 6.44     # Parameter used in AR detection algorithm
+    57	
+    58	    crs = 1909
+    59	    cre = 2303
+    60	
+    61	    # wheter remove repeat ARs
+    62	    RemoveRepeat = True
+    63	    print('RemoveRepeat is', RemoveRepeat)
+    64	
+    65	    # List of files with missing data
+    66	    missing_data_files = []
+    67	    ar_param_list = []
+    68	
+    69	    for cr in range(crs, cre+1):
+    70	        # Extract AR parameters
+    71	        try:
+    72	            params = Get_ARP(cr, lamr, allregion=False,
+    73	                             RemoveRepeat=RemoveRepeat)
+    74	            if params.size > 0:
+    75	                ar_param_list.append(params)
+    76	        except Exception as e:
+    77	            print(f"[ERROR] Error processing file {cr}: {e}")
+    78	
+    79	        print(f"CR {cr} processed.")
+    80	
+    81	    # Combine all AR parameter arrays horizontally
+    82	    if ar_param_list:
+    83	        ar_params_array = np.hstack(ar_param_list)
+    84	
+    85	    else:
+    86	        print("[WARNING] No AR parameters extracted.")
+    87	        return
+    88	
+    89	    # Save results
+    90	    np.save(output_file_npy, ar_params_array)
+    91	    np.savetxt(output_file_csv, ar_params_array.T, delimiter=',')
+    92	    print("Active Region parameters saved successfully.")
+    93	
+    94	    # Output warning for files with missing data
+    95	    if missing_data_files:
+    96	        print("\n--- WARNING: Files with missing data ---")
+    97	        for f in missing_data_files:
+    98	            print(f"- {f}")
+    99	
+   100	
+   101	if __name__ == "__main__":
+   102	    main()
+
+exec
+/bin/bash -lc "nl -ba /storage/shared/gianluca/ARISE/A-live-homogeneous-database-of-solar-active-regions-4.0/ARparameters.py | sed -n '135,290p'; nl -ba python/sharpbl/cycle.py | sed -n '55,74p'" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+   135	
+   136	    Returns
+   137	    -------
+   138	    tilt : float
+   139	        Tilt angle in degrees (Joy's law convention).
+   140	    """
+   141	    lat0, lon0, lat1, lon1, latw, lonw = np.deg2rad(loc)
+   142	    dlat = lat0 - lat1
+   143	    dlon = (lon0 - lon1) * np.cos(latw)
+   144	    tilt = np.arctan2(-dlat, dlon)  # Use arctan2 for correct quadrant
+   145	    return np.rad2deg(tilt)
+   146	
+   147	
+   148	def ARArea(img_label, img_input):
+   149	    """
+   150	    Compute areas of positive and negative polarities for each AR.
+   151	
+   152	    Returns
+   153	    -------
+   154	    area : array, shape (2, N_ARs)
+   155	        Row 0: positive polarity area (in micro-hemispheres)
+   156	        Row 1: negative polarity area
+   157	    """
+   158	    n_ars = int(np.max(img_label))
+   159	    area = np.zeros((2, n_ars))
+   160	
+   161	    for i in range(n_ars):
+   162	        ar = img_input * (img_label == (i + 1))
+   163	        area[0, i] = np.sum(ar > 0) * pixel_area_microH  # Positive area
+   164	        area[1, i] = np.sum(ar < 0) * pixel_area_microH  # Negative area
+   165	
+   166	    return area
+   167	
+   168	
+   169	def ARFlux(img_label, img_input):
+   170	    """
+   171	    Compute magnetic flux of each polarity for all ARs.
+   172	
+   173	    Returns
+   174	    -------
+   175	    flux : array, shape (2, N_ARs)
+   176	        Magnetic flux in Maxwells (Mx).
+   177	        Row 0: positive flux, Row 1: negative flux.
+   178	    """
+   179	    n_ars = int(np.max(img_label))
+   180	    flux = np.zeros((2, n_ars))
+   181	
+   182	    for i in range(1, n_ars + 1):
+   183	        AR = img_input[img_label == i]
+   184	        pos = AR[AR > 0]
+   185	        neg = AR[AR < 0]
+   186	        # 1 Gauss * Mm² = 1e16 Mx
+   187	        flux[0, i-1] = np.sum(pos) * pixel_area_Mm2 * 1e16
+   188	        flux[1, i-1] = np.sum(neg) * pixel_area_Mm2 * 1e16
+   189	
+   190	    return flux
+   191	
+   192	
+   193	def ARBmax(img_label, img_input):
+   194	    """
+   195	    Compute maximum field strength within each AR.
+   196	
+   197	    Returns
+   198	    -------
+   199	    Bmax : array, shape (N_ARs,)
+   200	        Peak |B| in Gauss.
+   201	    """
+   202	    n_ars = int(np.max(img_label))
+   203	    Bmax = np.zeros(n_ars)
+   204	
+   205	    for i in range(1, n_ars + 1):
+   206	        AR = img_input[img_label == i]
+   207	        Bmax[i-1] = np.max(np.abs(AR))
+   208	
+   209	    return Bmax
+   210	
+   211	
+   212	def FDF(img_label, img_input, lamr):
+   213	    """
+   214	    Compute the Final Dipole Field (FDF) contribution from each AR (Wang 2021).
+   215	
+   216	    Parameters
+   217	    ----------
+   218	    lamr : float
+   219	        Supergranular diffusion scale (degrees).
+   220	
+   221	    Returns
+   222	    -------
+   223	    fdf : array
+   224	        FDF values for all ARs.
+   225	    """
+   226	    n_ars, (M1, N1) = int(np.max(img_label)), img_label.shape
+   227	    dx = np.deg2rad(dx_deg_per_pixel)
+   228	    dy = dy_sinlat_per_pixel
+   229	    A = 0.21
+   230	    lamr_rad = np.deg2rad(lamr)
+   231	
+   232	    fdf = []
+   233	    for i in range(n_ars):
+   234	        ar = np.zeros_like(img_input)
+   235	        mask = (img_label == i + 1)
+   236	        ar[mask] = img_input[mask]
+   237	
+   238	        # Flux balancing (Yeates 2020)
+   239	        pos = ar[ar > 0]
+   240	        neg = ar[ar < 0]
+   241	        p, n = np.sum(pos), np.sum(np.abs(neg))
+   242	        if p > 0:
+   243	            ar[ar > 0] *= (p + n) / (2 * p)
+   244	        if n > 0:
+   245	            ar[ar < 0] *= (p + n) / (2 * n)
+   246	
+   247	        fdf_val = 0.0
+   248	        for j in range(M1):
+   249	            lat = np.arcsin((j + 0.5) / M1 * 2 - 1)
+   250	            fdf_val += np.sum(ar[j, :]) * erf(lat / (lamr_rad * np.sqrt(2)))
+   251	        fdf_val = A * fdf_val * dx * dy
+   252	        fdf.append(fdf_val)
+   253	
+   254	    return np.array(fdf)
+   255	
+   256	
+   257	def IDF(img_label, img_input):
+   258	    """
+   259	    Compute the Initial Dipole Field (IDF) contribution from each AR.
+   260	
+   261	    Returns
+   262	    -------
+   263	    idf : array
+   264	        IDF values for all ARs.
+   265	    """
+   266	    n_ars, (M1, N1) = int(np.max(img_label)), img_label.shape
+   267	    dx = np.deg2rad(dx_deg_per_pixel)
+   268	    dy = dy_sinlat_per_pixel
+   269	
+   270	    idf = []
+   271	    for i in range(n_ars):
+   272	        ar = np.zeros_like(img_input)
+   273	        mask = (img_label == i + 1)
+   274	        ar[mask] = img_input[mask]
+   275	
+   276	        # Flux balancing (Yeates 2020)
+   277	        pos = ar[ar > 0]
+   278	        neg = ar[ar < 0]
+   279	        p, n = np.sum(pos), np.sum(np.abs(neg))
+   280	        if p > 0:
+   281	            ar[ar > 0] *= (p + n) / (2 * p)
+   282	        if n > 0:
+   283	            ar[ar < 0] *= (p + n) / (2 * n)
+   284	
+   285	        idf_val = 0.0
+   286	        for j in range(M1):
+   287	            sinlat = (j + 0.5) / M1 * 2 - 1
+   288	            idf_val += np.sum(ar[j, :]) * sinlat
+   289	        idf_val = (3 / (4 * np.pi)) * idf_val * dy * dx
+   290	        idf.append(idf_val)
+    55	    state = "AMBIGUOUS" if 0.2 < p < 0.8 else "LATITUDE"
+    56	    return cyc, p, state
+    57	
+    58	
+    59	def expected_leading_sign(cycle: int, lat_deg: float) -> int:
+    60	    """Cicli dispari: leading positiva a nord; pari: negativa a nord (Hale)."""
+    61	    hemi = 1 if lat_deg >= 0 else -1
+    62	    return hemi if cycle % 2 == 1 else -hemi
+
+exec
+/bin/bash -lc "rg -n 'IDF|idf|R_sun|pixel_area' /storage/shared/gianluca/ARISE/A-live-homogeneous-database-of-solar-active-regions-4.0/ARparameters.py; rg -n 'cycle_state|AMBIGUOUS' scripts/eq8_hmi_r1_prechecks.py scripts/eq8_hmi_r1.py; nl -ba docs/PROTOCOL_EQ8_ARISE_EFFICIENCY_E1_DRAFT.md | sed -n '21,94p' " in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+19:pixel_area_Mm2 = (dx_deg_per_pixel / 180 * np.pi) * \
+21:pixel_area_microH = pixel_area_Mm2 / microH  # In units of 1e-6 solar hemisphere
+163:        area[0, i] = np.sum(ar > 0) * pixel_area_microH  # Positive area
+164:        area[1, i] = np.sum(ar < 0) * pixel_area_microH  # Negative area
+187:        flux[0, i-1] = np.sum(pos) * pixel_area_Mm2 * 1e16
+188:        flux[1, i-1] = np.sum(neg) * pixel_area_Mm2 * 1e16
+257:def IDF(img_label, img_input):
+259:    Compute the Initial Dipole Field (IDF) contribution from each AR.
+263:    idf : array
+264:        IDF values for all ARs.
+270:    idf = []
+285:        idf_val = 0.0
+288:            idf_val += np.sum(ar[j, :]) * sinlat
+289:        idf_val = (3 / (4 * np.pi)) * idf_val * dy * dx
+290:        idf.append(idf_val)
+292:    return np.array(idf)
+328:    idf_rs = sign * (3 / (4 * np.pi * rs**2)) * flux2 * \
+334:    fdf_rs = finf * idf_rs
+354:    idf_bmr : array
+371:    idf_bmr = (3 / (4 * np.pi * rs**2)) * flux2 * \
+381:    fdf_bmr = finf * idf_bmr
+383:    return idf_bmr, fdf_bmr
+scripts/eq8_hmi_r1_prechecks.py:15:PREDICTOR_COLUMNS = ["HARPNUM", "T_REC", "role", "phi_mx", "d_cm", "lat_mean_deg", "cycle", "cycle_state",
+scripts/eq8_hmi_r1_prechecks.py:129:                  cycle_state=cat.cycle_state.value_counts().to_dict())
+    21	## 1. Campioni
+    22	
+    23	- **E1-A (ARISE, primario).** Le regioni del campione R1 (`ROWS_R1_sqrt_masked.csv`) la cui HARP forma una coppia 1:1
+    24	  **netta** in P0 a θ_max = 4° (`MATCH_TABLE_HARP.csv`, classe `net`): attese 1055. Sensibilità: coppie nette a 3° e 6°
+    25	  (ricostruite con lo stesso abbinatore congelato di P0, senza nuova corsa di P0) e tutte le coppie nette del catalogo
+    26	  primario con `valid_bl` (non solo R1).
+    27	- **E1-Y (Yeates).** Regioni R1 la cui HARPNUM compare in Yeates 2020 (chiave vera; ciclo 24, fino al 5/4/2020).
+    28	- **Unità di analisi.** La regione con il suo record primario (lo stesso della nostra eᵢ).
+    29	
+    30	## 2. Efficienze da confrontare
+    31	
+    32	Tutte in Mm, positive per una regione normale (Hale e Joy):
+    33	
+    34	- **Nostra:** eᵢ = dᵢ cos λᵢ sin γᵢ Hᵢ (colonna `response_e_mm`).
+    35	- **ARISE, mappa:** e^A = σ_c · 8πR³ Dᵢ / (3Φ_A), con Φ_A = Flux(pos) + |Flux(neg)| (flusso unsigned totale, Φ = 2Φ̄
+    36	  dopo il bilanciamento), R = 6,96·10¹⁰ cm, Dᵢ in G: G·cm³/Mx = cm, diviso per 10⁸.
+    37	- **ARISE, bipolo:** e^{A,B} come sopra con Dᵢ_bmr.
+    38	- **Yeates, mappa e bipolo:** e^Y = σ_c · 8πR³ D / (3Φ_Y), con D = `Dipole` (col. 8) o `Bip-Dipole` (col. 11) e Φ_Y =
+    39	  `Unsgnd flux` (col. 6, linea di vista).
+    40	- **σ_c** = +1 per il ciclo 24 e −1 per il 25, dal `cycle` della nostra regione in R1. È il segno di −`expected_leading_sign`
+    41	  al Nord nel catalogo (verificato il 15/12: −1 nel 24, +1 nel 25; il valore 0, segno non definito, non serve perché σ_c
+    42	  si fissa dal ciclo). Dᵢ porta il segno assiale assoluto, uguale nei due emisferi per una regione normale. La
+    43	  convenzione di ciclo è condivisa con la nostra eᵢ e non è verificata da E1.
+    44	- Il fattore MDI/HMI (1,36) non entra: tutto il perimetro è HMI e il rapporto D/Φ è adimensionale rispetto alla scala di B.
+    45	
+    46	## 3. Controllo d'ingresso (convenzione di segno)
+    47	
+    48	Prima di ogni altra statistica, su E1-A: la frazione di coppie con segno concorde fra e^A (mappa) ed eᵢ deve avere
+    49	limite inferiore Wilson 95% > 0,5. Altrimenti E1 si ferma con «convenzione da verificare» e nessuna statistica si
+    50	interpreta (si correggono le definizioni con un emendamento). Stesso controllo per E1-Y.
+    51	
+    52	## 4. Statistiche
+    53	
+    54	Per ciascun confronto (A mappa, A bipolo, Y mappa, Y bipolo) contro la nostra eᵢ:
+    55	
+    56	1. **Concordanza di rango.** ρ di Spearman, con intervallo al 95% da bootstrap a blocchi mobili per CR (blocchi di 12 CR
+    57	   come `BLOCK` del runner; si ricampionano blocchi di CR consecutive con tutte le loro regioni; 2000 repliche;
+    58	   percentili 2,5 e 97,5).
+    59	2. **Segno.** Frazione con segno concorde, Wilson 95%.
+    60	3. **Scala (descrittiva).** Pendenza di Theil–Sen di e^A su eᵢ e rapporto delle mediane di |e|; nessuna soglia, perché
+    61	   soglie di campo (ARISE 30 G, noi 100 G) e componente (Yeates in linea di vista) cambiano la scala.
+    62	4. **Dipendenza della discordanza dai predittori dell'eq. (8)** (punto centrale per la seconda formula). ρ di Spearman
+    63	   entro i terzili di R7 (tasso, w = 7) e di T0 (ampiezza) del campione E1, con la differenza ρ(terzile alto) − ρ(terzile
+    64	   basso) e il suo intervallo dallo stesso bootstrap a blocchi. In più, la regressione dei ranghi normalizzati
+    65	   r(e^A) − r(eᵢ) su R7 e T0 standardizzati, pendenze con lo stesso bootstrap.
+    66	5. **Copertura (da P0).** Si ripete il confronto pesando ogni regione con l'inverso della copertura del suo terzile di T0
+    67	   (Codex, esito P0: copertura 63% → 53% dal terzile basso all'alto).
+    68	
+    69	## 5. Lettura fissata prima
+    70	
+    71	- **Concordanza** (A mappa, primaria): «buona» se il limite inferiore di ρ ≥ 0,6; «moderata» se ≥ 0,3; altrimenti
+    72	  «scarsa». Le altre tre si riportano con la stessa scala, senza gerarchia.
+    73	- **Dipendenza dal tasso:** «non rilevata» se gli intervalli della differenza fra terzili di R7 e della pendenza su R7
+    74	  contengono 0; altrimenti «rilevata», con verso e ampiezza. Lo stesso per T0. Una dipendenza rilevata da R7 va
+    75	  riportata come possibile artefatto di misura nella risposta dell'eq. (8), da trattare prima di altre analisi.
+    76	- Nessuna conclusione sulla dinamica (dT/dt) viene da E1.
+    77	
+    78	## 6. Parte B, descrittiva (facoltativa, da decidere in revisione)
+    79	
+    80	Sul sottoinsieme E1-A, con il runner congelato `scripts/eq8_hmi_r1.py` e il livello R1 ristretto (funzione `subset` di
+    81	`eq8_hmi_r1_observed.py`): fit di M1 e M2 (profilo di τ) e della statistica di rilevazione fuori blocco, una volta con eᵢ e
+    82	una con e^A (mappa, riscalata sulla mediana di |eᵢ|). Solo descrittiva: nessuna soglia, perché il sottoinsieme non ha uno
+    83	studio di potenza; nessun verdetto. Serve a vedere se la scelta della procedura di misura sposta le stime di a e di τ.
+    84	
+    85	## 7. Semi, codice, prodotti
+    86	
+    87	- Semi: intervallo `37_500_000–37_509_999` (verificato libero il 15/12, da registrare al congelamento):
+    88	  default_rng(37_500_000 + 1000·k), k = indice del confronto (0–3) e della sensibilità.
+    89	- Script: `scripts/eq8_arise_efficiency_e1.py` (selftest sintetico; lettore ARISE esteso alle colonne K, L, N, P; Yeates
+    90	  colonne 6, 8, 11), che legge le coppie dal prodotto congelato di P0 e verifica gli hash della sua ricevuta di corsa.
+    91	- Prodotti in `results/EQ8_HMI/ARISE_E1/`: `E1_PAIRS.csv` (una riga per regione con le quattro efficienze), `E1_SUMMARY.json`,
+    92	  ricevuta di corsa con gli hash. Una sola corsa, come in P0.
+    93	
+    94	## 8. Ordine
+
+exec
+/bin/bash -lc "nl -ba /storage/shared/gianluca/ARISE/A-live-homogeneous-database-of-solar-active-regions-4.0/ARparameters.py | sed -n '8,22p;358,383p'; rg -n 'def tilt_deg|def reduce_tilt' python/sharpbl/geometry.py; rg -n 'def coverage|CR_RANGE' scripts/eq8_arise_match_p0.py" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+     8	from math import erf
+     9	
+    10	# Solar constants
+    11	rs = 695.5  # Solar radius in Mm
+    12	microH = 2 * np.pi * rs**2 / 1e6  # One-millionth of a solar hemisphere area
+    13	
+    14	# Synoptic magnetogram resolution
+    15	dx_deg_per_pixel = 360 / 3600  # Degrees per pixel in longitude
+    16	dy_sinlat_per_pixel = 2 / 1440  # Delta(sin(latitude)) per pixel in latitude
+    17	
+    18	# Pixel area in physical units
+    19	pixel_area_Mm2 = (dx_deg_per_pixel / 180 * np.pi) * \
+    20	    dy_sinlat_per_pixel * rs**2  # Mm²
+    21	pixel_area_microH = pixel_area_Mm2 / microH  # In units of 1e-6 solar hemisphere
+    22	
+   358	    """
+   359	    lat = loc[4, :]
+   360	    lat_rad = np.deg2rad(lat)
+   361	    num = flux.shape[1]
+   362	
+   363	    # Use mean unsigned flux (Yeates 2020)
+   364	    flux2 = np.mean(np.abs(flux), axis=0)
+   365	
+   366	    # Latitude separation
+   367	    dlat_deg = loc[0, :] - loc[2, :]  # pos_lat - neg_lat
+   368	    dlat_rad = np.deg2rad(dlat_deg)
+   369	
+   370	    rs = 695.5
+   371	    idf_bmr = (3 / (4 * np.pi * rs**2)) * flux2 * \
+   372	        dlat_rad * np.cos(lat_rad) * 1e-16
+   373	
+   374	    # Effective diffusion scale
+   375	    d_sep_deg = Distance(loc[:4, :])
+   376	    lamdr_eff_deg = np.sqrt(lamdr**2 + (d_sep_deg / 2)**2)
+   377	    lamdr_eff_rad = np.deg2rad(lamdr_eff_deg)
+   378	
+   379	    a = np.sqrt(2 / np.pi) * (8 / 9)
+   380	    finf = a / lamdr_eff_rad * np.exp(-lat_rad**2 / (2 * lamdr_eff_rad**2))
+   381	    fdf_bmr = finf * idf_bmr
+   382	
+   383	    return idf_bmr, fdf_bmr
+100:def tilt_deg(lead, follow):
+122:def reduce_tilt_deg(t):
+36:CR_RANGE = (2097, 2303)  # HMI part of ARISE v4.0
+207:def coverage(frame, mask, by):
+233:    arise = arise[arise.CR.between(*CR_RANGE)].reset_index(drop=True)
+234:    ours = ours[ours.CR_syn.between(*CR_RANGE)].reset_index(drop=True)
+237:    summary = dict(perimeter_cr=CR_RANGE, our_primary_harps=len(ours), arise_regions=len(arise),
+274:                     arise_all_removed_in_perimeter=int(removed.CR.between(*CR_RANGE).sum()),
+
+exec
+/bin/bash -lc "nl -ba /storage/shared/gianluca/ARISE/A-live-homogeneous-database-of-solar-active-regions-4.0/Batch_processing_MG_param.py | sed -n '1,47p'; rg -n 'IDF\\(|DipoleField_BMR|ARFlux\\(|vstack|idf_bmr' /storage/shared/gianluca/ARISE/A-live-homogeneous-database-of-solar-active-regions-4.0/Single_processing_MG.py; nl -ba scripts/eq8_hmi_r1.py | sed -n '51,61p;172,186p'; rg -n 'R7|T0' docs/PROTOCOL_EQ8_HMI_R1_C2.md | head -15" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+     1	# -*- coding: utf-8 -*-
+     2	"""
+     3	Batch process magnetograms to extract Active Region (AR) parameters.
+     4	
+     5	This script reads synoptic magnetogram FITS files, detects active regions,
+     6	extracts their physical parameters, and saves them into a NumPy array and CSV file.
+     7	"""
+     8	
+     9	import os
+    10	import re
+    11	import numpy as np
+    12	from astropy.io import fits
+    13	from ARdetection import Get_ARP
+    14	
+    15	
+    16	def has_missing_data(file_path):
+    17	    """
+    18	    Check if the magnetogram has missing data by inspecting NaN values near the equator.
+    19	
+    20	    Parameters:
+    21	        file_path (str): Path to the FITS file.
+    22	
+    23	    Returns:
+    24	        bool: True if missing data is detected, False otherwise.
+    25	    """
+    26	    try:
+    27	        with fits.open(file_path) as hdul:
+    28	            img_data = hdul[0].data
+    29	        # Check for NaN values in the equatorial region (row 720)
+    30	        nan_count = np.isnan(img_data[720, :]).sum()
+    31	        return nan_count > 0
+    32	    except Exception as e:
+    33	        print(f"[ERROR] Failed to read file {file_path}: {e}")
+    34	        return True
+    35	
+    36	
+    37	def get_cr_number_from_filename(filename):
+    38	    """
+    39	    Extract Carrington Rotation (CR) number from filename using regex.
+    40	
+    41	    CR number is a 4-digit number in the filename.
+    42	    """
+    43	    match = re.search(r'(\d{4})', os.path.basename(filename))
+    44	    return int(match.group(1)) if match else None
+    45	
+    46	
+    47	def main():
+24:    flux = ARFlux(img_label, img_input)
+29:    idf = IDF(img_label, img_input)
+    51	    T_SCALE, RATE_SCALE = SCALES[name]
+    52	    os.environ["EQ8_SCALE"] = name
+    53	
+    54	
+    55	def transform(s):
+    56	    """Physical T_syn series (G) -> analysis scale; sqrt of the non-negative part (NaN kept)."""
+    57	    return np.sqrt(s.clip(lower=0)) if SCALE == "sqrt" else s
+    58	A_MAX, BORDER, TIE = 100.0, 1e-8, 1e-8
+    59	BLOCK_ORIGIN, BLOCK = 2100, 12
+    60	CYCLE_START_CR = {24: 2078, 25: 2223}  # 24: Dec 2008 (outside HMI); 25: minimum of the masked HMI series
+    61	SEED_R1, SEED_C2 = 37_300_000, 37_350_000
+   172	            age = cells.age.to_numpy()
+   173	            ckey = cells.cr.astype(str) + cells.hemisphere
+   174	            self.member = pd.Index(ckey).get_indexer(reg.cr.astype(str) + reg.hemisphere)
+   175	        r = self.rows
+   176	        groups = np.column_stack([(r.cycle == c) & (r.hemisphere == h) for c in (24, 25) for h in ("N", "S")]).astype(float)
+   177	        joy = np.column_stack([(lat - 15) * (r.cycle == c) for c in (24, 25)])
+   178	        self.C = np.column_stack([groups, joy, logphi, age])
+   179	        self.Ctotal = np.column_stack([groups, logphi, age])
+   180	        self.cr = r.cr.to_numpy()
+   181	        self.hemisphere = r.hemisphere.to_numpy()
+   182	        self.cycle = r.cycle.to_numpy()
+   183	        self.block = (self.cr - BLOCK_ORIGIN) // BLOCK
+   184	        self.sw = np.sqrt(self.w)
+   185	
+   186	    def predictors(self, raw):
+
+codex
+**MODIFICO.** Prima del congelamento correggere il controllo del segno e la regola di dipendenza. Toglierei la parte B.
+
+**Gravi**
+
+- **Segno d’ingresso.** La maggioranza aggregata può nascondere un’inversione in un emisfero o ciclo. Verificare su bipoli sintetici, per mappa e bipolo, entrambi gli emisferi e cicli, anche invertendo le polarità o il tilt. Sui dati riportare la concordanza per ciclo × emisfero con IC a blocchi CR e una regola esplicita per gli zeri. Un limite inferiore ≤ 0,5 lascia il controllo inconclusivo. [Bozza E1:46](/home/gianluca/BL_v8_3_stable/docs/PROTOCOL_EQ8_ARISE_EFFICIENCY_E1_DRAFT.md:46)
+- **Dipendenza da R7 e T0.** Il criterio «basta un IC che escluda zero» moltiplica le occasioni di rilevazione e può perdere un effetto simmetrico tra crescita e declino. Per ARISE mappa fissare un test primario sullo scarto di rango con \(|R7|\) e T0 congiunti, controllando ciclo ed emisfero, e correggere per i due predittori. Lasciare descrittivi i terzili e R7 con segno. Un’associazione indica discordanza fra procedure, con origine da accertare. [Bozza E1:62](/home/gianluca/BL_v8_3_stable/docs/PROTOCOL_EQ8_ARISE_EFFICIENCY_E1_DRAFT.md:62)
+
+**Da precisare**
+
+- **Conversione.** \(8\pi R^3/(3\Phi)\) con flusso totale e \(\sigma_{24}=+1,\ \sigma_{25}=-1\) sono corretti. `read_response` include già il fattore emisferico in \(\gamma\). L’equivalenza geometrica vale al primo ordine per un bipolo compatto. Per la scala in Mm documentare il raggio usato nel flusso ARISE, 695,5 Mm, usando \(R_{\rm ARISE}^2 R_{\rm rif}\) se si adotta il raggio P1 come riferimento. Il join Yeates per HARPNUM include **733 regioni assegnate al 24 e 6 al 25**. Rendere esplicito il filtro `cycle == 24` se quello è il campione voluto. [Bozza E1:27](/home/gianluca/BL_v8_3_stable/docs/PROTOCOL_EQ8_ARISE_EFFICIENCY_E1_DRAFT.md:27) · [read_response:147](/home/gianluca/BL_v8_3_stable/scripts/eq8_hmi_r1_observed.py:147)
+- **Statistiche e copertura.** Terrei Spearman e la scala descrittiva. Fissare CR di riferimento, griglia con CR vuote, bordi e gestione delle repliche degeneri nel bootstrap mobile di 12 CR. Per la sensibilità ARISE fissare terzili e pesi sul perimetro R1 di P0, con coperture **63,4%, 54,5%, 52,8%** a 4°, e definire Spearman pesato come correlazione pesata dei ranghi medi pesati. Il peso riequilibra la copertura marginale per T0. [Bozza E1:54](/home/gianluca/BL_v8_3_stable/docs/PROTOCOL_EQ8_ARISE_EFFICIENCY_E1_DRAFT.md:54) · [Esito P0:70](/home/gianluca/BL_v8_3_stable/results/EQ8_HMI/ARISE_P0/MATCH_SUMMARY.json:70)
+- **Soglie e parte B.** Terrei 0,6 e 0,3 come soglie operative sul limite inferiore dell’IC 95% di ARISE mappa. Sotto 0,3 scriverei «concordanza moderata non dimostrata», perché anche un IC ampio può produrre quell’esito. Toglierei la parte B da E1: il sottoinsieme e la risposta riscalata cambiano il disegno su cui si stimerebbe \(\tau\). [Bozza E1:69](/home/gianluca/BL_v8_3_stable/docs/PROTOCOL_EQ8_ARISE_EFFICIENCY_E1_DRAFT.md:69)
+tokens used
+50,977
+**MODIFICO.** Prima del congelamento correggere il controllo del segno e la regola di dipendenza. Toglierei la parte B.
+
+**Gravi**
+
+- **Segno d’ingresso.** La maggioranza aggregata può nascondere un’inversione in un emisfero o ciclo. Verificare su bipoli sintetici, per mappa e bipolo, entrambi gli emisferi e cicli, anche invertendo le polarità o il tilt. Sui dati riportare la concordanza per ciclo × emisfero con IC a blocchi CR e una regola esplicita per gli zeri. Un limite inferiore ≤ 0,5 lascia il controllo inconclusivo. [Bozza E1:46](/home/gianluca/BL_v8_3_stable/docs/PROTOCOL_EQ8_ARISE_EFFICIENCY_E1_DRAFT.md:46)
+- **Dipendenza da R7 e T0.** Il criterio «basta un IC che escluda zero» moltiplica le occasioni di rilevazione e può perdere un effetto simmetrico tra crescita e declino. Per ARISE mappa fissare un test primario sullo scarto di rango con \(|R7|\) e T0 congiunti, controllando ciclo ed emisfero, e correggere per i due predittori. Lasciare descrittivi i terzili e R7 con segno. Un’associazione indica discordanza fra procedure, con origine da accertare. [Bozza E1:62](/home/gianluca/BL_v8_3_stable/docs/PROTOCOL_EQ8_ARISE_EFFICIENCY_E1_DRAFT.md:62)
+
+**Da precisare**
+
+- **Conversione.** \(8\pi R^3/(3\Phi)\) con flusso totale e \(\sigma_{24}=+1,\ \sigma_{25}=-1\) sono corretti. `read_response` include già il fattore emisferico in \(\gamma\). L’equivalenza geometrica vale al primo ordine per un bipolo compatto. Per la scala in Mm documentare il raggio usato nel flusso ARISE, 695,5 Mm, usando \(R_{\rm ARISE}^2 R_{\rm rif}\) se si adotta il raggio P1 come riferimento. Il join Yeates per HARPNUM include **733 regioni assegnate al 24 e 6 al 25**. Rendere esplicito il filtro `cycle == 24` se quello è il campione voluto. [Bozza E1:27](/home/gianluca/BL_v8_3_stable/docs/PROTOCOL_EQ8_ARISE_EFFICIENCY_E1_DRAFT.md:27) · [read_response:147](/home/gianluca/BL_v8_3_stable/scripts/eq8_hmi_r1_observed.py:147)
+- **Statistiche e copertura.** Terrei Spearman e la scala descrittiva. Fissare CR di riferimento, griglia con CR vuote, bordi e gestione delle repliche degeneri nel bootstrap mobile di 12 CR. Per la sensibilità ARISE fissare terzili e pesi sul perimetro R1 di P0, con coperture **63,4%, 54,5%, 52,8%** a 4°, e definire Spearman pesato come correlazione pesata dei ranghi medi pesati. Il peso riequilibra la copertura marginale per T0. [Bozza E1:54](/home/gianluca/BL_v8_3_stable/docs/PROTOCOL_EQ8_ARISE_EFFICIENCY_E1_DRAFT.md:54) · [Esito P0:70](/home/gianluca/BL_v8_3_stable/results/EQ8_HMI/ARISE_P0/MATCH_SUMMARY.json:70)
+- **Soglie e parte B.** Terrei 0,6 e 0,3 come soglie operative sul limite inferiore dell’IC 95% di ARISE mappa. Sotto 0,3 scriverei «concordanza moderata non dimostrata», perché anche un IC ampio può produrre quell’esito. Toglierei la parte B da E1: il sottoinsieme e la risposta riscalata cambiano il disegno su cui si stimerebbe \(\tau\). [Bozza E1:69](/home/gianluca/BL_v8_3_stable/docs/PROTOCOL_EQ8_ARISE_EFFICIENCY_E1_DRAFT.md:69)

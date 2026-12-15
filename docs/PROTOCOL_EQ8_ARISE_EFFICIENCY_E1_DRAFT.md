@@ -1,6 +1,7 @@
 # Equazione (8), protocollo E1 — confronto dell'efficienza per regione: nostra eᵢ contro ARISE e Yeates 2020
 
-Bozza di Claude, 15/12/2026, non congelata, da rivedere con Codex. Richiesta di Gianluca (15/12): «scrivila e
+Bozza di Claude, 15/12/2026, non congelata; seconda versione dopo la revisione di Codex (MODIFICO: segno, regola di
+dipendenza, raggio, Yeates, bootstrap, soglie, parte B tolta). Richiesta di Gianluca (15/12): «scrivila e
 revisionati con codex». Segue il pilota P0 (`docs/PROTOCOL_EQ8_ARISE_MATCH_P0.md`, ricevuta
 `results/EQ8_HMI/ARISE_P0/FREEZE_P0.json`, esito fattibile, riconteggio di Codex: CONFERMO) e il § 6 dei protocolli C e C1.
 
@@ -21,75 +22,95 @@ revisionati con codex». Segue il pilota P0 (`docs/PROTOCOL_EQ8_ARISE_MATCH_P0.m
 ## 1. Campioni
 
 - **E1-A (ARISE, primario).** Le regioni del campione R1 (`ROWS_R1_sqrt_masked.csv`) la cui HARP forma una coppia 1:1
-  **netta** in P0 a θ_max = 4° (`MATCH_TABLE_HARP.csv`, classe `net`): attese 1055. Sensibilità: coppie nette a 3° e 6°
-  (ricostruite con lo stesso abbinatore congelato di P0, senza nuova corsa di P0) e tutte le coppie nette del catalogo
-  primario con `valid_bl` (non solo R1).
-- **E1-Y (Yeates).** Regioni R1 la cui HARPNUM compare in Yeates 2020 (chiave vera; ciclo 24, fino al 5/4/2020).
-- **Unità di analisi.** La regione con il suo record primario (lo stesso della nostra eᵢ).
+  **netta** in P0 a θ_max = 4° (`MATCH_TABLE_HARP.csv`, classe `net`): 1055. Sensibilità descrittive: coppie nette a 3° e
+  6° (stesso abbinatore congelato di P0, ricalcolato in memoria) e tutte le coppie nette del catalogo primario con
+  `valid_bl`.
+- **E1-Y (Yeates).** Regioni R1 con `cycle == 24` la cui HARPNUM compare in Yeates 2020 (chiave vera): 733. Le 6 regioni
+  R1 del ciclo 25 presenti in Yeates si contano e non si analizzano.
+- **Unità di analisi.** La regione con il suo record primario, lo stesso della nostra eᵢ.
 
 ## 2. Efficienze da confrontare
 
 Tutte in Mm, positive per una regione normale (Hale e Joy):
 
-- **Nostra:** eᵢ = dᵢ cos λᵢ sin γᵢ Hᵢ (colonna `response_e_mm`).
-- **ARISE, mappa:** e^A = σ_c · 8πR³ Dᵢ / (3Φ_A), con Φ_A = Flux(pos) + |Flux(neg)| (flusso unsigned totale, Φ = 2Φ̄
-  dopo il bilanciamento), R = 6,96·10¹⁰ cm, Dᵢ in G: G·cm³/Mx = cm, diviso per 10⁸.
-- **ARISE, bipolo:** e^{A,B} come sopra con Dᵢ_bmr.
-- **Yeates, mappa e bipolo:** e^Y = σ_c · 8πR³ D / (3Φ_Y), con D = `Dipole` (col. 8) o `Bip-Dipole` (col. 11) e Φ_Y =
-  `Unsgnd flux` (col. 6, linea di vista).
-- **σ_c** = +1 per il ciclo 24 e −1 per il 25, dal `cycle` della nostra regione in R1. È il segno di −`expected_leading_sign`
-  al Nord nel catalogo (verificato il 15/12: −1 nel 24, +1 nel 25; il valore 0, segno non definito, non serve perché σ_c
-  si fissa dal ciclo). Dᵢ porta il segno assiale assoluto, uguale nei due emisferi per una regione normale. La
-  convenzione di ciclo è condivisa con la nostra eᵢ e non è verificata da E1.
-- Il fattore MDI/HMI (1,36) non entra: tutto il perimetro è HMI e il rapporto D/Φ è adimensionale rispetto alla scala di B.
+- **Nostra:** eᵢ = dᵢ cos λᵢ sin γᵢ Hᵢ (`response_e_mm`; `read_response` include già il fattore emisferico in γ),
+  con dᵢ calcolato con R_rif = RSUN_REF = 696 Mm.
+- **ARISE, mappa e bipolo:** e^A = σ_c · 8π R_A² R_rif · D / (3Φ_A), con D = `Di (G)` (mappa) o `Di_bmr(G)` (bipolo),
+  Φ_A = Flux(pos) + |Flux(neg)| (unsigned totale, Φ = 2Φ̄ dopo il bilanciamento) e R_A = 695,5 Mm, il raggio con cui
+  ARISE calcola i flussi (`ARparameters.py:11`). Deriva da Dᵢᴮ = (3/4π)(Φ̄/R_A²) Δλ cos λ ed eᵢ = R_rif Δλ cos λ;
+  l'equivalenza fra mappa e bipolo vale al primo ordine per un bipolo compatto.
+- **Yeates, mappa e bipolo:** e^Y = σ_c · 8π R_Y² R_rif · D / (3Φ_Y), D = `Dipole` (col. 8) o `Bip-Dipole` (col. 11),
+  Φ_Y = `Unsgnd flux` (col. 6, linea di vista), R_Y = 696 Mm (raggio non documentato nel file: la scala è solo
+  descrittiva, i ranghi non ne dipendono).
+- **σ_c** = +1 per il ciclo 24 e −1 per il 25, dal `cycle` della nostra regione in R1 (verificato il 15/12: è il segno di
+  −`expected_leading_sign` al Nord nel catalogo). La convenzione di ciclo è condivisa con la nostra eᵢ e non è
+  verificata da E1.
+- Il fattore MDI/HMI (1,36) non entra: tutto il perimetro è HMI.
 
-## 3. Controllo d'ingresso (convenzione di segno)
+## 3. Controllo del segno
 
-Prima di ogni altra statistica, su E1-A: la frazione di coppie con segno concorde fra e^A (mappa) ed eᵢ deve avere
-limite inferiore Wilson 95% > 0,5. Altrimenti E1 si ferma con «convenzione da verificare» e nessuna statistica si
-interpreta (si correggono le definizioni con un emendamento). Stesso controllo per E1-Y.
+1. **Selftest sintetico, prima della corsa.** Bipoli gaussiani su una griglia in latitudine e longitudine di Carrington:
+   Nord e Sud, cicli 24 e 25, regioni normali, con polarità invertite (anti-Hale) e con tilt invertito (anti-Joy). Per
+   ciascun caso, D mappa (3/4π)∬B sin λ cos λ dλ dφ, D bipolo e la nostra eᵢ geometrica devono dare lo stesso segno di
+   σ_c·D ed eᵢ, e il rapporto e^A/eᵢ deve stare entro il 5% per un bipolo compatto.
+2. **Sui dati, per ciclo × emisfero** (quattro celle) e per mappa e bipolo: frazione di segno concorde, con intervallo
+   al 95% dal bootstrap a blocchi del § 4. **Zeri:** una regione con eᵢ = 0 o D = 0 esce dal controllo del segno e si
+   conta.
+   - Controllo **superato** se in tutte le celle il limite inferiore è > 0,5.
+   - **Fallito** («convenzione da verificare») se in almeno una cella il limite superiore è < 0,5: E1 si ferma e nessuna
+     statistica si interpreta.
+   - Altrimenti **inconclusivo**: le statistiche si riportano con questa qualifica.
 
 ## 4. Statistiche
 
-Per ciascun confronto (A mappa, A bipolo, Y mappa, Y bipolo) contro la nostra eᵢ:
+**Bootstrap a blocchi mobili per CR.** Griglia delle CR dalla minima alla massima del campione, CR vuote comprese.
+Blocchi di 12 CR consecutive con origine uniforme fra tutte le posizioni ammissibili (prima CR … ultima − 11); si
+concatenano ⌈n_CR/12⌉ blocchi e la replica comprende tutte le regioni delle CR estratte (CR ripetute = regioni
+ripetute). Replica degenere (meno di 30 regioni, o una statistica non definita, per esempio ranghi costanti in un
+gruppo): scartata e contata; se le degeneri superano l'1% lo si riporta. 2000 repliche, percentili 2,5 e 97,5.
+Ranghi medi per i pari merito.
 
-1. **Concordanza di rango.** ρ di Spearman, con intervallo al 95% da bootstrap a blocchi mobili per CR (blocchi di 12 CR
-   come `BLOCK` del runner; si ricampionano blocchi di CR consecutive con tutte le loro regioni; 2000 repliche;
-   percentili 2,5 e 97,5).
-2. **Segno.** Frazione con segno concorde, Wilson 95%.
-3. **Scala (descrittiva).** Pendenza di Theil–Sen di e^A su eᵢ e rapporto delle mediane di |e|; nessuna soglia, perché
-   soglie di campo (ARISE 30 G, noi 100 G) e componente (Yeates in linea di vista) cambiano la scala.
-4. **Dipendenza della discordanza dai predittori dell'eq. (8)** (punto centrale per la seconda formula). ρ di Spearman
-   entro i terzili di R7 (tasso, w = 7) e di T0 (ampiezza) del campione E1, con la differenza ρ(terzile alto) − ρ(terzile
-   basso) e il suo intervallo dallo stesso bootstrap a blocchi. In più, la regressione dei ranghi normalizzati
-   r(e^A) − r(eᵢ) su R7 e T0 standardizzati, pendenze con lo stesso bootstrap.
-5. **Copertura (da P0).** Si ripete il confronto pesando ogni regione con l'inverso della copertura del suo terzile di T0
-   (Codex, esito P0: copertura 63% → 53% dal terzile basso all'alto).
+Per ciascun confronto (A mappa primario; A bipolo, Y mappa, Y bipolo secondari) contro la nostra eᵢ:
+
+1. **Concordanza di rango.** ρ di Spearman con intervallo dal bootstrap.
+2. **Segno.** Frazione con segno concorde (complessiva e per cella del § 3).
+3. **Scala (descrittiva).** Pendenza di Theil–Sen di e su eᵢ e rapporto delle mediane di |e|; nessuna soglia.
+4. **Test primario di dipendenza (solo A mappa).** Scarto di rango uᵢ = r(e^A)ᵢ − r(eᵢ)ᵢ, con ranghi normalizzati in
+   (0, 1]. Regressione lineare di u su |R7| e T0 standardizzati, con effetti fissi per ciclo × emisfero. Test congiunto
+   delle due pendenze con statistica di Wald W = bᵀ V⁻¹ b, V dalla covarianza bootstrap delle pendenze; p dalla
+   distribuzione bootstrap di W ricentrata sulle stime (bᵢ* − b). Associazione «rilevata» se p < 0,05. Ciascuna
+   pendenza si riporta con intervallo al 97,5% (Bonferroni sulle due).
+5. **Descrittivi (senza regola).** ρ entro i terzili di R7 con segno e di T0; pendenze per A bipolo e per Yeates;
+   stesse statistiche con le sensibilità del § 1.
+6. **Copertura (sensibilità di A).** Terzili di T0 sul perimetro R1 di P0, come in P0; peso = 1/copertura del terzile
+   (0,634; 0,545; 0,528 a 4°, da `MATCH_SUMMARY.json`). ρ pesato = correlazione di Pearson pesata dei ranghi medi pesati.
+   Il peso riequilibra solo la copertura marginale in T0.
 
 ## 5. Lettura fissata prima
 
-- **Concordanza** (A mappa, primaria): «buona» se il limite inferiore di ρ ≥ 0,6; «moderata» se ≥ 0,3; altrimenti
-  «scarsa». Le altre tre si riportano con la stessa scala, senza gerarchia.
-- **Dipendenza dal tasso:** «non rilevata» se gli intervalli della differenza fra terzili di R7 e della pendenza su R7
-  contengono 0; altrimenti «rilevata», con verso e ampiezza. Lo stesso per T0. Una dipendenza rilevata da R7 va
-  riportata come possibile artefatto di misura nella risposta dell'eq. (8), da trattare prima di altre analisi.
-- Nessuna conclusione sulla dinamica (dT/dt) viene da E1.
+- **Concordanza** (A mappa, limite inferiore dell'IC 95% di ρ): «buona» se ≥ 0,6; «moderata» se ≥ 0,3; altrimenti
+  «concordanza moderata non dimostrata» (un IC ampio può bastare a questo esito). Gli altri confronti si riportano con la
+  stessa scala, come secondari.
+- **Dipendenza:** dal test primario del § 4.4, «discordanza associata a |Ṫ| o T rilevata» o «non rilevata». Un'associazione
+  indica una discordanza fra procedure di misura che varia con i predittori dell'eq. (8), con origine da accertare; non
+  dice quale procedura sia corretta e non dice nulla sulla dinamica.
+- Nessuna conclusione su dT/dt e su τ viene da E1.
 
-## 6. Parte B, descrittiva (facoltativa, da decidere in revisione)
-
-Sul sottoinsieme E1-A, con il runner congelato `scripts/eq8_hmi_r1.py` e il livello R1 ristretto (funzione `subset` di
-`eq8_hmi_r1_observed.py`): fit di M1 e M2 (profilo di τ) e della statistica di rilevazione fuori blocco, una volta con eᵢ e
-una con e^A (mappa, riscalata sulla mediana di |eᵢ|). Solo descrittiva: nessuna soglia, perché il sottoinsieme non ha uno
-studio di potenza; nessun verdetto. Serve a vedere se la scelta della procedura di misura sposta le stime di a e di τ.
-
-## 7. Semi, codice, prodotti
+## 6. Semi, codice, prodotti
 
 - Semi: intervallo `37_500_000–37_509_999` (verificato libero il 15/12, da registrare al congelamento):
-  default_rng(37_500_000 + 1000·k), k = indice del confronto (0–3) e della sensibilità.
-- Script: `scripts/eq8_arise_efficiency_e1.py` (selftest sintetico; lettore ARISE esteso alle colonne K, L, N, P; Yeates
-  colonne 6, 8, 11), che legge le coppie dal prodotto congelato di P0 e verifica gli hash della sua ricevuta di corsa.
-- Prodotti in `results/EQ8_HMI/ARISE_E1/`: `E1_PAIRS.csv` (una riga per regione con le quattro efficienze), `E1_SUMMARY.json`,
+  default_rng(37_500_000 + 100·k), k = indice del confronto e della sensibilità (k < 100).
+- Script: `scripts/eq8_arise_efficiency_e1.py` (selftest sintetico del § 3.1 e del bootstrap; lettore ARISE esteso alle
+  colonne K, L, N, P; Yeates colonne 6, 8, 11), che legge le coppie dal prodotto congelato di P0 e verifica gli hash
+  della sua ricevuta di corsa.
+- Prodotti in `results/EQ8_HMI/ARISE_E1/`: `E1_PAIRS.csv` (una riga per regione con le efficienze), `E1_SUMMARY.json`,
   ricevuta di corsa con gli hash. Una sola corsa, come in P0.
+
+## 7. Tolto rispetto alla prima bozza
+
+La parte B (fit dell'eq. 8 con la risposta ARISE sul sottoinsieme) è tolta su indicazione di Codex: sottoinsieme e
+risposta riscalata cambiano il disegno su cui si stimerebbe τ. Un eventuale test con risposta alternativa richiede un
+protocollo proprio, con potenza.
 
 ## 8. Ordine
 
