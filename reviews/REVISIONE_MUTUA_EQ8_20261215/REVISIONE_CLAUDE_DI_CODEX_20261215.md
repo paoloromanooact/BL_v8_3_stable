@@ -27,3 +27,17 @@ Nessun rilievo di Codex respinto. P0 corretto va a Codex per il secondo giro pri
   |R7| rende il test sensibile anche a un effetto simmetrico fra crescita e declino, come chiede Codex; R7 con segno resta
   descrittivo.
 - Parte B tolta: accolto.
+
+## E1, giri 2–6 di Codex — verifiche di Claude
+
+- Giro 2 (testo, MODIFICO): celle per catalogo, CR di riferimento, degeneri per statistica, segno di u, «non valutabile».
+  Accolti; osservo che il test su u con segno non coglie una dispersione crescente simmetrica: aggiunto |u| descrittivo.
+- Giro 3 (codice, MODIFICO, 5 punti): verificati sul codice. Celle assenti ignorate (vero: groupby saltava le celle
+  mancanti); letture stampate anche a segno fallito (vero); lstsq a rango insufficiente (vero); campione Yeates definito
+  dai valori invece che dalla chiave (vero); sensibilità del testo non allineate (vero). Tutti accolti.
+- Giri 4–5 (MODIFICO): tre casi limite riprodotti da Codex con dati finti (campione vuoto, < 12 CR, predittore costante,
+  dependence su campione vuoto). Accolti con prove nel selftest.
+- Giro 6: ACCETTO.
+- Errore mio trovato dal selftest, non da Codex: il bipolo sintetico senza bilanciamento dei flussi dava un monopolo
+  residuo che dominava il dipolo; corretto bilanciando come ARISE e Yeates; con polarità sovrapposte il rapporto
+  mappa/bipolo sale (1,06–1,5), annotato nel protocollo come effetto di scala.
