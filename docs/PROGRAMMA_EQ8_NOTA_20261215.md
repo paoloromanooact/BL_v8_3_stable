@@ -55,3 +55,17 @@ con questi dati** (con la ragione: potenza, calibrazione, misura).
 
 Regole: protocollo congelato prima di ogni stima, revisione reciproca Claude–Codex, via di Gianluca, corse lunghe fra le
 18:00 e le 09:00, nessun SSN, nessuna bozza di articolo.
+
+## 5. τ (domanda di Gianluca, 15/12; Codex: ACCETTO A → B → C → D)
+
+**Atteso con il solo HMI:** τ quasi certamente «non identificabile». Nelle simulazioni della tappa A/B τ è identificato al
+massimo nel 6% delle repliche anche a δ = 30%, e i 3000 giorni di C sono il bordo della griglia. τ è definito solo se nella
+forma 2 il coefficiente d'ampiezza a è positivo.
+
+**Vie per τ:**
+1. **Con i dati attuali (prima, solo predittori):** un disegno a blocchi che massimizzi il contrasto in Ṫ² a pari T, con
+   la sua potenza; per un limite superiore finito su τ serve un'inferenza congiunta su a e b = aτ² che limiti b/a; se a
+   resta compatibile con zero, un limite calibrato sull'effetto dinamico invece che su τ.
+2. **Passo E anticipato in preparazione, in parallelo a B e C:** bozza di protocollo, disegno del ponte magnetico
+   MDI–HMI per T e Ṫ senza SSN, piano di potenza su τ con i cicli 23–25 (ARISE su MDI + HMI, misura confermata da E1).
+   Il guadagno di leva a pari T va verificato; il fit di E resta dopo D, con il via di Gianluca.
