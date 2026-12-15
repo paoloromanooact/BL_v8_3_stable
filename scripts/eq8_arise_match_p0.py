@@ -195,7 +195,7 @@ def phase0(ours, theta_max):
                        right_classes=pd.Series(m["right_class"]).value_counts().to_dict())
 
 
-def removed_passes(every, kept, tolerance=THETA_MAX):
+def removed_passes(every, kept, tolerance):
     """Regions of the all-AR file with no region of the main file in the same CR within the tolerance. Matching by
     position, not by Label, because ARISE renumbers labels after removals and merges (Codex, 15/12)."""
     th = theta_matrix(every, kept)
@@ -221,6 +221,11 @@ def run():
     existing = [k for k in (*PRODUCTS, "RUN_RECEIPT_P0.json") if (OUT / k).exists()]
     if existing:
         raise SystemExit(f"P0 refused: products already exist ({', '.join(existing)})")
+    try:  # exclusive start marker: two simultaneous starts cannot both pass (Codex, 15/12)
+        with (OUT / "RUN_STARTED_P0").open("x") as marker:
+            marker.write(pd.Timestamp.now(tz="Europe/Rome").isoformat() + "\n")
+    except FileExistsError:
+        raise SystemExit("P0 refused: a run was already started (RUN_STARTED_P0)") from None
     ours = read_ours()
     # Rotations since the first pass of the family, on the whole primary catalogue before the CR filter.
     ours["cr_from_first_pass"] = ours.CR_syn - ours.groupby("family_id").CR_syn.transform("min")
@@ -228,11 +233,12 @@ def run():
     arise = arise[arise.CR.between(*CR_RANGE)].reset_index(drop=True)
     ours = ours[ours.CR_syn.between(*CR_RANGE)].reset_index(drop=True)
     every = read_arise(ARISE_ALL)
-    removed = removed_passes(every, read_arise(ARISE_MAIN))
+    kept = read_arise(ARISE_MAIN)
     summary = dict(perimeter_cr=CR_RANGE, our_primary_harps=len(ours), arise_regions=len(arise),
-                   arise_all_removed_in_perimeter=int(removed.CR.between(*CR_RANGE).sum()), levels={})
+                   levels={})
     r1 = pd.read_csv(ROWS_R1, usecols=["HARPNUM", "T_REC", "T0", "R7", "hemisphere", "cycle"])
     for theta_max in (THETA_MAX, *THETA_SENSITIVITY):
+        removed = removed_passes(every, kept, theta_max)
         m = match(ours, arise, theta_max)
         table = ours[["HARPNUM", "T_REC", "CR_syn", "X", "lat", "lon", "family_id", "family_rank",
                       "first_seen_on_disk", "cr_from_first_pass", "cycle"]].copy()
@@ -256,6 +262,7 @@ def run():
         # The evolutionary stage is reported for net pairs only (family_rank stays for the class distributions).
         not_net = table["class"] != "net"
         table["cr_from_first_pass"] = table.cr_from_first_pass.astype(float).where(~not_net)
+        table["first_seen_on_disk"] = table.first_seen_on_disk.astype(object).where(~not_net)
         table["arise_adjacent_removed"] = table.arise_adjacent_removed.astype(object).where(~not_net)
         y_table, y_summary = phase0(ours, theta_max)
         sel = r1.merge(table[["HARPNUM", "T_REC", "class"]], on=["HARPNUM", "T_REC"], how="left", validate="one_to_one")
@@ -264,6 +271,7 @@ def run():
         sel["T0_tercile"] = pd.qcut(sel.T0.where(in_perimeter), 3, labels=["low", "mid", "high"])
         sel["R7_tercile"] = pd.qcut(sel.R7.where(in_perimeter), 3, labels=["low", "mid", "high"])
         level = dict(phase0=y_summary,
+                     arise_all_removed_in_perimeter=int(removed.CR.between(*CR_RANGE).sum()),
                      harp_classes=table["class"].value_counts().to_dict(),
                      arise_classes=pd.Series(m["right_class"]).value_counts().to_dict(),
                      theta1_net_quantiles=np.nanquantile(table.theta1[table["class"] == "net"], [.05, .5, .95]).tolist(),
@@ -301,19 +309,23 @@ def run():
     print(json.dumps(summary["levels"][f"theta_max_{THETA_MAX:g}"]["feasible"]))
 
 
-def dry_run(folder):
-    """Code check before the freeze: full run into a scratch folder, printing only shapes (results not inspected)."""
-    global OUT
-    OUT = Path(folder)
-    OUT.mkdir(parents=True, exist_ok=True)
-    globals()["verify_receipt"] = lambda: None
-    globals()["RECEIPT"] = Path(__file__)
-    run.__globals__["print"] = lambda *a, **k: None
-    run()
+def dry_run():
+    """Code check before the freeze: full run into a temporary folder created and removed here; only sizes are printed."""
     import builtins
-    for k in PRODUCTS:
-        f = OUT / k
-        builtins.print(k, f.stat().st_size, "bytes", len(f.read_text().splitlines()), "lines")
+    import shutil
+    import tempfile
+    global OUT, RECEIPT, verify_receipt, print
+    folder = Path(tempfile.mkdtemp(prefix="eq8_arise_p0_dry_"))
+    try:
+        OUT, RECEIPT = folder, Path(__file__)
+        verify_receipt = lambda: None  # noqa: E731
+        print = lambda *a, **k: None  # noqa: E731
+        run()
+        for k in PRODUCTS:
+            f = folder / k
+            builtins.print(k, f.stat().st_size, "bytes", len(f.read_text().splitlines()), "lines")
+    finally:
+        shutil.rmtree(folder)
 
 
 def inputs():
@@ -368,20 +380,20 @@ def selftest():
     every["X"] = every.CR + (1 - every.lon / 360)
     kept = pd.DataFrame(dict(CR=[2099], lon=[10.5], lat=[12.0]))
     kept["X"] = kept.CR + (1 - kept.lon / 360)
-    assert list(removed_passes(every, kept).CR) == [2099, 2100]
+    assert list(removed_passes(every, kept, 4.0).CR) == [2099, 2100]
+    assert list(removed_passes(every, kept, 0.1).CR) == [2099, 2099, 2100]
     print("P0 self-test passed (synthetic only)")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("mode", choices=("selftest", "dry-run", "freeze", "run"))
-    parser.add_argument("--folder", default="")
     parser.add_argument("--approval", default="")
     args = parser.parse_args()
     if args.mode == "selftest":
         selftest()
     elif args.mode == "dry-run":
-        dry_run(args.folder)
+        dry_run()
     elif args.mode == "freeze":
         freeze(args.approval)
     else:

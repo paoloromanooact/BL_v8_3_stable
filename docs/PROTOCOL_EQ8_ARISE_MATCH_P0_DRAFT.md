@@ -65,7 +65,6 @@ nell'output). Le posizioni delle polarità sono escluse da entrambe le parti, pe
 4. **Fase 0 (calibrazione su Yeates).** Lo stesso abbinatore, con gli stessi parametri, fra Yeates (col. 3–5) e le
    nostre HARP primarie, ignorando la colonna SHARP. Poi si confronta con la chiave vera: errore = frazione delle coppie
    nette con HARP sbagliata; mancati = Yeates con HARP vera nel catalogo ma senza coppia netta. È una calibrazione dell'abbinatore fra due cataloghi costruiti sulle SHARP: non garantisce un limite inferiore dell'errore su ARISE, che segmenta in altro modo (Codex, 15/12).
-   dell'errore per ARISE, perché Yeates e noi segmentiamo entrambi sulle SHARP.
 5. **Perimetro ARISE.** CR 2097–2303 (HMI; ARISE v4.0 si ferma al 2303), nostre HARP con ⌊X⌋ nello stesso intervallo.
 
 ## 5. Stadio evolutivo (solo metadati)
@@ -73,7 +72,7 @@ nell'output). Le posizioni delle polarità sono escluse da entrambe le parti, pe
 - Per ogni coppia netta (solo per le nette): `family_rank`, `first_seen_on_disk`, ⌊X⌋ − ⌊X⌋ del primo passaggio della
   famiglia, calcolato sull'intero catalogo primario prima del filtro di perimetro.
 - Passaggi rimossi: regioni di `database_allARs.xlsx` senza alcuna regione di `database_remove_repeat_ARs.xlsx` della
-  stessa CR entro θ_max (per posizione, non per `Label`, perché ARISE rinumera le etichette dopo rimozioni e fusioni).
+  stessa CR entro θ_max (la soglia del giro: 4°, 3° o 6°) (per posizione, non per `Label`, perché ARISE rinumera le etichette dopo rimozioni e fusioni).
 - Per ogni ARISE netto: se un passaggio rimosso con CR = CR_ARISE ± 1 (vincolo esplicito) sta entro θ_max dalla stessa
   posizione, riportata di una rotazione, cioè una ripetizione o una regione «non completamente emersa».
 - Distribuzione di `family_rank` fra coppie nette e HARP senza corrispondente.
@@ -82,8 +81,8 @@ nell'output). Le posizioni delle polarità sono escluse da entrambe le parti, pe
 
 **Uscite** in `results/EQ8_HMI/ARISE_P0/`: `MATCH_TABLE_HARP.csv` (una riga per HARP primaria del perimetro: classe,
 θ₁, θ₂ dei due lati, ⌊X⌋, ARISE abbinato, stadio), `MATCH_TABLE_ARISE.csv` (una riga per ARISE del perimetro: classe,
-θ₂), `YEATES_PHASE0.csv`, `MATCH_SUMMARY.json` (conteggi per classe e θ_max, copertura per strato). Una sola corsa: se un prodotto o la ricevuta di corsa esistono, lo script si ferma prima di
-scrivere. A fine corsa `RUN_RECEIPT_P0.json` registra lo SHA-256 dei quattro prodotti e della ricevuta di congelamento, prima di aprire
+θ₂), `YEATES_PHASE0.csv`, `MATCH_SUMMARY.json` (conteggi per classe e θ_max, copertura per strato). Una sola corsa: all'avvio lo script crea in modo esclusivo `RUN_STARTED_P0` e si ferma se esiste già o se c'è un
+prodotto; una corsa interrotta lascia il segnale e la ripetizione richiede la decisione di Gianluca. A fine corsa `RUN_RECEIPT_P0.json` registra lo SHA-256 dei quattro prodotti e della ricevuta di congelamento, prima di aprire
 qualunque altra colonna di ARISE.
 
 **Strati per la copertura** (solo predittori HMI del campione R1, nessun SSN): terzili di T0 (ampiezza) e terzili di
@@ -111,6 +110,6 @@ nostra eᵢ con bootstrap a blocchi per CR, e la stessa analisi su Yeates. D_f r
 
 1. Revisione di Codex di questa bozza e dello script `scripts/eq8_arise_match_p0.py` (selftest sintetico superato).
 2. Selftest sintetico dell'abbinatore (conversione delle coordinate, classi, separazione, passaggi rimossi). Prova del
-   codice a secco (`dry-run`, 15/12): corsa completa in una cartella temporanea, stampate solo dimensioni e righe dei
+   codice a secco (`dry-run`, 15/12): corsa completa in una cartella temporanea creata e rimossa dallo script, stampate solo dimensioni e righe dei
    quattro prodotti (6554, 1633, 1091 e 412 righe), cartella cancellata senza leggere i contenuti.
 3. Via di Gianluca, congelamento con ricevuta, corsa (secondi), riepilogo; poi revisione di Codex dell'esito.
