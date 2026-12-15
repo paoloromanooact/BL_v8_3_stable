@@ -1,6 +1,6 @@
 # Equazione (8), passo E — forma 2 e τ su tre cicli (23–25) con ARISE su MDI + HMI (preparazione)
 
-Bozza di Claude, 15/12/2026, non congelata; sesta versione dopo cinque revisioni di Codex (MODIFICO ×5, punti recepiti; E-a ACCETTO). Approvazione di Gianluca (15/12): «sì, prepara E con
+Bozza di Claude, 15/12/2026, non congelata; settima versione dopo le revisioni di Codex (protocollo: MODIFICO, punti recepiti; codice E-a: ACCETTO; E-b: MODIFICO del 15/12 sera recepito nei §§ 3–4). Approvazione di Gianluca (15/12): «sì, prepara E con
 MDI tramite ARISE». Programma: `docs/PROGRAMMA_EQ8_NOTA_20261215.md` § 5 (Codex: preparazione in parallelo a B e C; fit
 dopo D, con il via di Gianluca). Voce della nota: eq. (8) forma 2 e τ (eq. 2, 4, 17); § 8.1 (cataloghi BMR da
 magnetogrammi HMI/MDI).
@@ -63,73 +63,106 @@ Questo documento congela E-a ed E-b; E-c ed E-d avranno il loro testo prima di t
 
 ## 3. E-b: disegno e potenza su τ (solo metadati e predittori)
 
-- **Campione:** regioni di `database_remove_repeat_ARs.xlsx`, CR 1909–2303. Da ARISE si leggono solo CR, Label, Lat(whole),
-  Lon(whole) e i flussi (per pesi e rumore); niente Dᵢ, D_f né posizioni delle polarità.
-- **Ciclo:** regola P1/P1c (`python/sharpbl/cycle_boundary.py`) applicata a |Lat(whole)| per gruppi semestrali, estesa
-  alla sovrapposizione 23/24. Da congelare prima: la conversione da CR e longitudine di ARISE a data (istante del passaggio
-  al meridiano centrale, X = CR + 1 − Lon/360, con le costanti CR del runner), la finestra 23/24 (gruppi semestrali da
-  2006-07 a 2010-07) e il ripiego alla data nei semestri unimodali (come P1c). `AMBIGUOUS` esclusi. σ₂₃ = −1, σ₂₄ = +1,
-  σ₂₅ = −1; σ₂₃ si collauda con bipoli sintetici nei due emisferi, come in E1. La composizione del runner, codificata per i
-  cicli 24–25, va estesa al 23 (intercette e pendenze di Joy).
-- **Pesi:** Φ_A = Flux(pos) + |Flux(neg)|, sulla scala HMI (Φ_MDI / 1,36).
-- **Modelli e procedura:** quelli del runner congelato (M0–M5, M2b, Mχ, griglia di τ, blocchi di 12 CR con guardia), con
-  composizione: intercette ciclo × emisfero (6), pendenze di Joy per ciclo (3), log Φ; niente età (non c'è in ARISE).
-  Livello regione (R1) primario; celle CR × emisfero con ≥ 3 regioni come replica (C2), se abbastanza numerose.
-- **Riferimento unico delle verità:** T_med, q₁ e q₃ del predittore integrale sul campione ARISE a tre cicli, usati per
-  generare gli stessi a e τ (formula del runner) in entrambi i disegni. Il disegno «solo HMI» è il sottoinsieme dell'era
-  HMI dello stesso campione, con gli stessi predittori integrali.
-- **Generatore primario (senza risposte osservate):** parametrico, ancorato all'HMI di C1. Rumore di regione con
-  deviazione standard funzione di Φ e componente comune di cella AR(1), **calibrati insieme** così che la dispersione delle
-  medie di cella dei residui (13,9 in R1, che include già il rumore regionale mediato) e l'AR(1) di cella (0,16) siano
-  riprodotti sulle regioni ARISE dell'era HMI. Calibrazione in due passi:
-  (i) **rumore regionale**, dai residui regionali con segno del fit M1 sul nostro R1: εᵢ = rᵢ − r̄_c(i) (scarto dalla media
-  pesata per Φ della cella). σ(Φ) = s₀ (Φ/Φ_med)^q. q e s₀ si stimano per massima verosimiglianza gaussiana sui contrasti
-  entro cella, tenendo conto dei pesi di flusso e dell'eteroschedasticità (la covarianza dei contrasti di una cella è
-  (I − 1wᵀ/Σw) Σ (I − 1wᵀ/Σw)ᵀ, con Σ = diag σ(Φᵢ)²), non con la correzione n_c/(n_c − 1), valida solo nel caso
-  equiponderato e omoschedastico. **Base a rango pieno:** per ogni cella con n_c ≥ 2 una matrice di Helmert L_c, con
-  n_c − 1 righe ortonormali e L_c 1 = 0; L è la loro somma diretta (rango Σ(n_c − 1)). Poiché L 1 = 0 per cella, la
-  componente comune di cella si elide prima del fit. **Stima di M1 sugli stessi dati** (Codex, 15/12): dopo il fit,
-  L(I − H)Z ≠ 0 in generale (Z appartenenze alle celle), quindi si usano contrasti d'errore K = U L, con le righe di U
-  base ortonormale del nucleo di (L X)ᵀ, X il Jacobiano di M1 sulla scala della risposta (Mm) rispetto a composizione e
-  coefficiente d'ampiezza, valutato al fit pesato. Così K X = K Z = 0 e z = K r. Con V_q = K Σ_q Kᵀ (Σ_q = diag
-  (Φᵢ/Φ_med)^{2q}) è Var(z) = s₀² V_q. Per q sulla griglia da −1 a 0,5 a passo 0,01 si massimizza la
-  verosimiglianza profilata, con ŝ₀²(q) = zᵀ V_q⁻¹ z / rango(K). Controllo descrittivo: q ≈ metà della pendenza di log εᵢ² su log Φᵢ. Il Φ di ARISE si traduce nel
-  nostro per quantili (stesso quantile della distribuzione di Φ nella stessa era).
-  (ii) **componente comune di cella** AR(1) per emisfero, varianza v (Mm²) e φ. Ricerca (Codex, 15/12; la griglia piena
-  costerebbe ~2,5 milioni di rifit): per ogni φ della griglia 0–0,6 a passo 0,02, con numeri casuali comuni fra i v,
-  bisezione su v ∈ [0, 400] Mm² (estremi valutati, 10 passi) fino a portare la media su 200 repliche della sd delle medie
-  di cella, **dopo il rifit M1 e con gli stimatori di C1** (medie di cella pesate per flusso), entro ±2% di 13,9 Mm. La
-  monotonia si verifica sui punti valutati; in caso di inversione si usa la griglia di riserva v = 0, 10, …, 400 Mm² per
-  quel φ. Se il punto trovato manca il bersaglio dell'AR(1) (±0,02 di 0,16), ricerca locale fissata: gli altri v della
-  griglia a passo 1 Mm² dentro la fascia ±2% della sd. Fra i punti che soddisfano entrambi i criteri si sceglie il più
-  vicino in distanza normalizzata; se nessuno, E-b si ferma per un emendamento. Costo atteso del giro base ~74 400 rifit.
-- **Media sintetica** (Codex: ACCETTO): μ₀ᵢ = b₀ + b_J(|λᵢ| − 15) + b_Φ log(Φᵢ/Φ_med), con i coefficienti del numeratore di un
-  M1 pooled sul nostro R1 HMI (intercetta, Joy comune, log-flusso, senza età) e lo stesso Φ_med del fit sorgente; la
-  risposta simulata è μ₀ᵢ/D_K,i più rumore regionale e di cella additivi in Mm. È un'ipotesi di generazione comune ai due
-  disegni, basata sull'HMI già visto e applicata anche al ciclo 23 senza aprire le risposte ARISE.
-  Calibrazione
-  fatta prima di simulare le verità; sensibilità a ×0,5 e ×2 e a φ = 0 e 0,4. **Sensibilità:** il generatore
-  da letteratura della tappa A; un salto strumentale nella risposta al CR 2097 (scala ±10%, spostamento ±1 Mm); errore dei
-  predittori (AR(1) della tappa A, maggiore nell'era MDI); selezione per flusso (soglie di rilevazione diverse fra MDI e
-  HMI). Per la sensibilità della tappa A la separazione dᵢ sintetica viene dal nostro catalogo HMI: la mediana di d per
-  quantile di Φ (20 classi), assegnata a ogni regione ARISE secondo il quantile del suo Φ; nessuna posizione delle
-  polarità ARISE si legge. Verità come nella tappa A, **identiche nei due disegni**: nulle M0, M1, M3 ℓ = 3, M5 κ = 3, 8; M2 a δ = 5, 10, 20,
-  30%, τ di riferimento dalla formula del runner.
-- **Uscite:** potenza di rilevazione, identificazione di τ (stessa definizione della tappa A), margini dichiarabili, per il
-  disegno a tre cicli e, con lo stesso generatore e le stesse verità, per il solo HMI. Soglie, copertura e falsi positivi
-  si verificano su repliche indipendenti da quelle di calibrazione: **falsi positivi**, per ogni nulla, limite superiore
-  Wilson 95% della rilevazione ≤ 10%; **copertura**, fra le repliche con τ identificato, il τ vero dentro l'insieme di τ
-  riportato con limite inferiore Wilson ≥ 80%. Devono superare entrambi i criteri il generatore primario e le sensibilità
-  rumore × 2, φ = 0,4 e salto strumentale; le altre sensibilità si riportano.
-- **Regola per proseguire verso E-d:** il limite inferiore Wilson 95% della probabilità di **rilevazione con τ
-  identificato** a δ = 20% deve superare il 50%, con falsi positivi e copertura verificati. Altrimenti E si chiude con
-  «potenza insufficiente nelle condizioni simulate».
-- **Leva (solo predittori):** si riporta, per i due disegni, la dispersione di Ṫ entro classi di T e la correlazione fra T²
-  e Ṫ² entro ciclo × emisfero.
+### 3.1 Campione, date, ciclo
+
+- **Lettura:** da `database_remove_repeat_ARs.xlsx` solo le colonne A, B, G, H, K, L (CR, Label, Lat(whole), Lon(whole),
+  Flux(pos), Flux(neg)); niente Dᵢ, D_f né posizioni delle polarità. CR 1909–2303.
+- **Data:** X = CR + 1 − Lon/360 (passaggio al meridiano centrale), JD = 2 398 140,2270 + 27,2752316·X (costanti del
+  runner), convertito in data civile UTC senza arrotondare. X è anche la posizione frazionaria dei predittori. Il **CR del
+  catalogo** resta quello di strumento, celle e blocchi. Si escludono le regioni con data < 1996-08-01 (minimo adottato nel
+  progetto).
+- **Ciclo:** regola P1/P1c rifatta sulle sole |Lat(whole)| ARISE (`gmm2`, `merge_small` con gruppi < 15 regioni, criteri
+  P1c di `python/sharpbl/cycle_boundary.py`), con semestri di calendario nelle finestre 23/24 = [2006-07-01, 2010-07-01) e
+  24/25 = [2017-01-01, 2022-01-01). Nei gruppi bimodali decide p_nuovo ≥ 0,5 e si escludono le regioni con
+  0,2 < p_nuovo < 0,8 (`AMBIGUOUS`); nei gruppi unimodali e fuori finestra decide la data, con cambi al 2008-12-01 e al
+  2019-12-01. σ₂₃ = −1, σ₂₄ = +1, σ₂₅ = −1 (la colonna con segno del runner vale +1 solo per il ciclo 24).
+- **Pesi:** Φ_A = Flux(pos) + |Flux(neg)|, sulla scala HMI (Φ_MDI / 1,36 per CR ≤ 2096); peso di regione Φ_A / media.
+- **Predittori:** dalle serie di E-a (`PREDICTORS_MDI_HMI.csv`): T₇ e Ṫ₇ sono le colonne T e Ṫ di E-a (SG entro uno
+  strumento, senza lacune); ritardi T_ℓ (ℓ = 0–6) dalla serie dei T₇ di E-a, medie di memoria M_κ (κ = 1, 2, 3, 5, 8, causali
+  come nel runner) dalla serie di T = √A grezza di E-a; posizione X con l'interpolazione del runner fra centri CR adiacenti
+  validi. Lo script verifica che le colonne T₀ e R₇ ai centri CR coincidano con T e Ṫ di E-a.
+- **Campione comune:** regioni con ciclo assegnato e tutti i predittori finiti (ritardi M3 e memorie M5 compresi). Il disegno
+  «solo HMI» è il sottoinsieme con CR ≥ 2097 dello stesso campione, con gli stessi predittori.
+- **Livelli:** R1 (regione) primario. C2: celle CR × emisfero con ≥ 3 regioni del campione comune; ciclo della cella =
+  quello con il Φ_A totale maggiore fra le sue regioni (parità: il più vecchio); risposta media pesata per Φ_A; C2 si esegue
+  in un disegno solo se ha almeno 100 celle, altrimenti si riporta «C2 non eseguito».
+- **Modelli e procedura:** quelli del runner congelato (M0–M5, M2b, Mχ, eq. 18–19, griglia di τ, blocchi di 12 CR con
+  origine 2100 e guardia), con composizione: intercette ciclo × emisfero (6; nel solo HMI quelle presenti), pendenze di Joy
+  per ciclo ((|λ| − 15) per ciclo, 3), log Φ_A; niente età (non c'è in ARISE).
+- **Riferimento unico delle verità:** `reference()` del runner (T_med, q₁, q₃ delle medie di cella) sul campione comune a tre
+  cicli, usato per a₁ e per i τ veri in entrambi i disegni. Prima delle repliche lo script verifica che tutti i τ veri siano
+  finiti e dentro la griglia (0–3000 d).
+
+### 3.2 Generatore primario (senza risposte osservate)
+
+- **Media sintetica** (Codex: ACCETTO): μ₀ᵢ = b₀ + b_J(|λᵢ| − 15) + b_Φ log(Φ̃ᵢ/Φ_med), con i coefficienti del numeratore di un
+  M1 pooled sul nostro R1 HMI (intercetta, Joy comune, log-flusso, senza età), pesato come nel runner, e Φ_med = mediana del
+  Φ del nostro R1. Φ̃ᵢ è il Φ_A ARISE tradotto nel nostro Φ per quantili entro la stessa era (stesso quantile della
+  distribuzione di Φ_A nell'era della regione ↔ quantile della distribuzione del nostro Φ). Risposta simulata
+  yᵢ = μ₀ᵢ / D_K,i + σ(Φ̃ᵢ) εᵢ + u_h(i),CR(i), in Mm.
+- **(i) Rumore regionale** σ(Φ) = s₀ (Φ/Φ_med)^q, dai residui con segno del fit M1 pesato sul nostro R1 (composizione
+  del runner HMI). Contrasti entro cella con base di Helmert L_c (n_c − 1 righe ortonormali, L_c 1 = 0) per ogni cella
+  CR × emisfero con n_c ≥ 2; L = somma diretta. Contrasti d'errore K = U L, con le righe di U base ortonormale del nucleo di
+  (L X)ᵀ, X il Jacobiano di M1 sulla scala della risposta rispetto a composizione e ampiezza al fit pesato; z = K r,
+  V_q = K Σ_q Kᵀ, Σ_q = diag (Φᵢ/Φ_med)^{2q}, Var(z) = s₀² V_q. Per q = −1, −0,99, …, 0,5 verosimiglianza profilata con
+  ŝ₀²(q) = zᵀ V_q⁻¹ z / rango(K); si sceglie il massimo (parità: q minore). Controllo descrittivo: q ≈ metà della pendenza di
+  log εᵢ² su log Φᵢ.
+- **(ii) Componente di cella:** AR(1) stazionario per emisfero sulla griglia CR completa (comprese le CR senza regioni),
+  varianza v (Mm²) e coefficiente φ. Taratura sulle regioni ARISE dell'era HMI del campione comune, con la **verità M1**
+  (a₁ del riferimento) e, per ogni replica, rifit M1 e statistiche di adeguatezza del runner (sd delle medie di cella dei
+  residui, pesate per flusso; AR(1) medio fra CR consecutive): bersagli 13,9 Mm (±2%, cioè ±0,278) e 0,16 (±0,02). Per ogni
+  φ = 0, 0,02, …, 0,6, con gli stessi 200 vettori di innovazioni per tutti i candidati: si valutano v = 0 e v = 400 Mm²; se
+  racchiudono il bersaglio della sd (media sulle 200 repliche), dieci passi di bisezione. Se nessun punto valutato soddisfa
+  entrambe le tolleranze, si valutano tutti gli interi v dentro la fascia ±2% della sd delimitata dai punti valutati. Se
+  in qualunque fase la sd media non cresce con v sui punti valutati (inversione), per quel φ si usa solo la griglia di
+  riserva v = 0, 10, …, 400. Fra tutti i candidati ammissibili (entrambe le tolleranze) si sceglie il minimo di
+  ((sd − 13,9)/0,278)² + ((AR1 − 0,16)/0,02)², parità per φ minore e poi v minore. Se nessuno, E-b si ferma per un
+  emendamento. Se v = 0 dà già una sd sopra la fascia, il rumore regionale da solo eccede il bersaglio: E-b si ferma.
+
+### 3.3 Verità, repliche, soglie
+
+- **Verità**, identiche nei due disegni: nulle M0, M1, M3 ℓ = 3, M5 κ = 3, 8; M2 a δ = 5, 10, 20, 30% con τ dalla formula
+  del runner (a₁ = 10% al T mediano).
+- **Repliche:** 200 di calibrazione + 200 di verifica per ciascuna delle nove verità, generate sul campione a tre cicli;
+  il solo HMI seleziona le stesse righe HMI della stessa replica. Estrazioni regionali indicizzate per (CR, Label) e di
+  cella per (CR, emisfero) prima di selezionare righe o aggregare; le nove verità usano le stesse estrazioni di una replica.
+- **Soglie, per disegno e livello**, dalle repliche di calibrazione: rilevazione = massimo dei cinque quantili nulli al 95%
+  (`higher`, pavimento 10⁻⁸, superamento stretto); forma 2, s₀, previsione 1 ed eq. 19 come nel runner; profilo di τ =
+  quantile al 95% di `tau_true_profile` riunendo le quattro verità M2 (τ vero valutato anche fra nodi, rispetto allo stesso
+  minimo della griglia); margini, una soglia per δ = m con la regola della tappa A e M1 come riferimento a δ = 0.
+- **Uscite:** per ogni disegno, livello e configurazione: rilevazione, τ identificato (definizione della tappa A),
+  rilevazione con τ identificato, copertura, margini dichiarabili, con intervalli di Wilson al 95%.
+
+### 3.4 Sensibilità
+
+- **Obbligatorie** (200 verifiche per verità, per disegno e per configurazione, soglie del primario corrispondente):
+  rumore ×2 (entrambe le deviazioni standard), φ = 0,4 a v fisso (quello del primario), e quattro salti strumentali
+  y′ = s·y + b per le regioni con CR ≥ 2097, (s, b) ∈ {0,9; 1,1} × {−1; +1} Mm.
+- **Descrittive** (stesse repliche, solo riportate): rumore ×0,5; φ = 0 a v fisso; errore dei predittori, AR(1) aggiunto
+  ad A (G) prima della radice, (sd, φ) = (1,6; 0,5) nell'era MDI e (0,5; 0,25) nell'era HMI (valori «high» e «low» della
+  tappa A), con T, Ṫ, ritardi e memorie ricalcolati con le regole di E-a; selezione per flusso: in entrambe le ere solo le
+  regioni con Φ_A ≥ max(q₀₅ MDI, q₀₅ HMI) dei Φ_A del campione comune; generatore da letteratura della tappa A (Joy
+  γ₀ = 30°, dispersione del tilt di Nogueira et al. 2026, anti-Hale 8,5%, componente di cella del runner), con dᵢ = mediana
+  di d del nostro catalogo HMI per classe di quantile di Φ (20 classi), assegnata secondo il quantile del Φ_A ARISE; nessuna
+  posizione delle polarità ARISE.
+
+### 3.5 Controlli e regola per proseguire verso E-d
+
+- **Falsi positivi:** per ogni nulla, limite superiore Wilson 95% della rilevazione ≤ 10%. **Copertura:** per ogni verità
+  M2, fra le repliche con τ identificato, il τ vero dentro l'insieme riportato con limite inferiore Wilson ≥ 80%; con zero
+  repliche identificate la copertura è «non verificata».
+- I due controlli devono valere nel **R1 a tre cicli**, nel primario e in tutte le configurazioni obbligatorie.
+- **Regola:** il limite inferiore Wilson 95% della probabilità di rilevazione con τ identificato a δ = 20%, nel primario
+  R1 a tre cicli, deve superare strettamente il 50%, con i controlli verificati. Altrimenti E si chiude con «potenza
+  insufficiente nelle condizioni simulate». Solo HMI e C2 servono al confronto.
+- **Leva (solo predittori):** per i due disegni, dispersione di Ṫ entro classi di T e correlazione fra T² e Ṫ² entro
+  ciclo × emisfero.
 
 ## 4. Semi, codice, prodotti
 
-- Semi: `37_520_000–37_599_999` (da verificare liberi e registrare al congelamento).
+- Semi `37_520_000–37_599_999`, default_rng(37_520_000 + 100·k): k = r (r = 0–199) taratura di v e φ, con gli stessi 200
+  vettori per tutti i candidati; k = 200 + r calibrazione delle soglie; k = 400 + r verifica del primario e delle
+  sensibilità, appaiata per replica; k = 600–799 riserva. Da registrare al congelamento (verificati liberi il 15/12).
 - Script: `scripts/eq8_e_predictors.py` (E-a) e `scripts/eq8_e_power.py` (E-b), con selftest sintetici; prodotti in
   `results/EQ8_E/`.
 
