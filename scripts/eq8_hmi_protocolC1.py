@@ -33,6 +33,7 @@ import pandas as pd
 sys.path.insert(0, str(Path("scripts").resolve()))
 import eq8_hmi_r1 as E
 import eq8_hmi_r1_observed as O
+import eq8_hmi_protocolC as C
 
 
 PROTOCOL = Path("docs/PROTOCOL_EQ8_HMI_C1_AMENDMENT.md")
@@ -41,6 +42,7 @@ CODE_C = Path("scripts/eq8_hmi_protocolC.py")
 RECEIPT_C = E.OUT / "FREEZE_PROTOCOL_C.json"
 SUMMARY_C = E.OUT / "PROTOCOL_C" / "SUMMARY_C.json"
 RECEIPT = E.OUT / "FREEZE_PROTOCOL_C1.json"
+C_PAIRED = 7991
 OBSERVED = E.OUT / "OBSERVED"
 ROWS_R1 = OBSERVED / "ROWS_R1_sqrt_masked.csv"
 ROWS_C2 = OBSERVED / "ROWS_C2_sqrt_masked.csv"
@@ -87,12 +89,13 @@ def verify_protocol_c():
     """C1 builds on the frozen C run: its receipt must still match the files, its META must bind the run to that
     receipt, and its summary must hold both levels with all paired replicates (Codex, 15/12)."""
     receipt_c = json.loads(RECEIPT_C.read_text())
-    if receipt_c.get("stage") != "C" or not receipt_c.get("sha256"):
-        raise SystemExit("Protocol C1 refused: the C receipt is not a stage-C receipt")
-    for path, digest in receipt_c["sha256"].items():
-        if E.sha(Path(path)) != digest:
-            raise SystemExit(f"Protocol C1 refused: {path} differs from the C receipt")
-    expected = receipt_c.get("paired_replicates")
+    expected = sum(1 for _ in C.tasks())
+    if expected != C_PAIRED:
+        raise SystemExit("Protocol C1 refused: the frozen C schedule is not the 7991 paired replicates")
+    # The full fingerprint set of the original verifier, recomputed on the current files (Codex, 15/12).
+    if (receipt_c.get("stage") != "C" or receipt_c.get("seed_base") != C.SEED
+            or receipt_c.get("paired_replicates") != expected or receipt_c.get("sha256") != C.fingerprinted_inputs()):
+        raise SystemExit("Protocol C1 refused: the C receipt differs from the frozen C files")
     meta_c = json.loads((SUMMARY_C.parent / "META.json").read_text())
     if meta_c != dict(receipt_sha256=E.sha(RECEIPT_C), paired_replicates=expected):
         raise SystemExit("Protocol C1 refused: the C run is not bound to the C receipt")

@@ -1,6 +1,6 @@
 # Equazione (8), emendamento C1 al protocollo C — generatore empirico corretto
 
-Bozza di Claude, 15/12/2026, rivista da Codex (MODIFICO, tre rilievi recepiti: `reviews/REVISIONE_MUTUA_EQ8_20261215/`). Richiesta di Gianluca (15/12): «rifai C1 con
+Emendamento congelato il 15/12/2026 dopo tre giri di revisione con Codex (MODIFICO, MODIFICO, ACCETTO; `reviews/REVISIONE_MUTUA_EQ8_20261215/`) e il via di Gianluca. Testo di Claude. Richiesta di Gianluca (15/12): «rifai C1 con
 il generatore corretto». Il protocollo C ([testo](PROTOCOL_EQ8_HMI_C_RECALIBRATION.md), ricevuta
 `results/EQ8_HMI/R1/FREEZE_PROTOCOL_C.json`, esito `results/EQ8_HMI/R1/PROTOCOL_C/SUMMARY_C.json`) resta congelato e
 non si modifica. C1 vale per tutto ciò che qui non è detto diversamente.
