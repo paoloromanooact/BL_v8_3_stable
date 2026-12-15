@@ -1,6 +1,6 @@
 # Programma: la nota di aprile (5 pagine) e l'equazione (8) nelle sue due forme
 
-Bozza di Claude, 15/12/2026, da rivedere con Codex. Richiesta di Gianluca (15/12): «a me interessa fare quello che c'è
+Bozza di Claude, 15/12/2026, rivista da Codex (MODIFICO, correzioni recepite: `reviews/REVISIONE_MUTUA_EQ8_20261215/RISPOSTA_CODEX_PROGRAMMA.txt`). Richiesta di Gianluca (15/12): «a me interessa fare quello che c'è
 nelle 5 pagine del pdf e l'equazione 8 nelle sue due forme». Riferimento: `docs/sharp_bl_diagnostics.pdf`.
 
 ## 1. Che cosa chiede la nota
@@ -23,19 +23,19 @@ variante A, fedele a T ∝ B_φ; variante B = T_syn diretto, descrittiva); passo
 
 | Voce della nota | Che cosa abbiamo fatto | Esito oggi | Stato |
 |---|---|---|---|
-| Eq. (9)–(14), S_BL ed ε_BL | Catalogo P1 (S_BL per HARP), R1 (eᵢ per regione, 1938) e C2 (eq. 13 per CR × emisfero, 255 celle) | misurate | ottenuto |
-| **Eq. (8), forma 1** (modello M1) | Fit di 1/(1 + aT²) su R1 e C2 (tappa B) | R1: a = 0 (nessun quenching d'ampiezza); C2: a = 0,42 (descrittivo); fit «non calibrato» | indeciso |
-| **Eq. (8), forma 2** (modello M2, τ profilato) | Tappa B; ricalibrazione C (post hoc); C1 con generatore corretto (in corsa) | B: nessun verdetto; C: «dinamica non rilevata», τ non identificabile, nessun margine | C1 attesa ~17:00 |
-| Test 1, eq. (18)–(19) | Statistica fuori blocco nel runner | non rilevato (C) | in attesa di C1 |
-| Test 2, fasi | Tabella per fase × emisfero × ciclo (criteri HMI) | descrittivo, nessuna regola, senza intervalli | da chiudere |
-| Test 3, residui di Joy | T contro χ contro T+χ, fuori blocco | χ non migliora su T (guadagno −0,14%), descrittivo | da chiudere |
-| Test 4, emisferi | Coppie N–S nella stessa CR | 56 concordi, 68 discordi su 124 (R1): nessuna indicazione | da chiudere |
-| Test 5, resa polare (eq. 23, prima forma) | — | — | **da fare** |
+| Eq. (9)–(14), S_BL ed ε_BL | Catalogo P1 (S_BL per HARP), R1 (eᵢ per regione, 1938) e C2 (eq. 13 per CR × emisfero, 255 celle); efficienze in flusso e in area (eq. 13, 14) e aggregati N, S e totale (`docs/EQ8_HMI_SOURCES_RESULTS.md`) | misurate | ottenuto |
+| **Eq. (8), forma 1** (modello M1) | Fit di 1/(1 + aT²) su R1 e C2 (tappa B) | R1: a = 0, stima al bordo; C2: a = 0,42 (descrittivo); fit «non calibrato». Manca una regola M1 contro M0: va fissata, o la riga resta descrittiva | indeciso |
+| **Eq. (8), forma 2** (modello M2, τ profilato) | Tappa B; ricalibrazione C (post hoc); C1 con generatore corretto (in corsa) | B: «non calibrato»; C: «dinamica non rilevata» dopo ricalibrazione post hoc, τ non identificato, nessun margine escludibile; C1 in attesa | C1 attesa ~17:00 |
+| Test 1, eq. (18)–(19) | Statistica fuori blocco nel runner | sotto soglia in C (anche il confronto Mχ–M1) | in attesa di C1 |
+| Test 2, fasi | Tabella per fase × emisfero × ciclo (criteri HMI) e griglia per quartili di T e \|Ṫ\| | descrittivo, nessuna regola, senza intervalli | da chiudere |
+| Test 3, residui di Joy | T contro χ contro T+χ, fuori blocco | χ non migliora su T (−0,14%), né T+χ su T (−0,30%); descrittivo | da chiudere |
+| Test 4, emisferi | Coppie N–S nella stessa CR | R1: 56 concordi, 68 discordi su 124; C2: 43 e 51 su 94; nessuna indicazione. Ramo «tempo d'inversione polare» aperto | da chiudere |
+| Test 5, resa polare (eq. 23, prima forma) | Pilota marginale: ρ fra resa a 7 o 13 CR e \|Ṫ\| da −0,006 a +0,078 (137–161 celle), senza condizionare a T | marginale | **da completare** |
 | § 10.5 Nord e Sud separati | M1 e M2 per emisfero (test 4) | a = 0 in R1 in entrambi | descrittivo |
-| § 10.6 sorgente cumulata contro calotte polari | (filone B1, in pausa) | — | **da fare** con il test 5 |
-| § 9.7 robustezza (bin, liscio, τ) | finestre SG 3–21 CR, griglia di τ, varianti A/B | parziale | da riassumere |
+| § 10.6 sorgente cumulata contro calotte polari | (filone B1, in pausa) | — | **da fare**, riga distinta dal test 5 |
+| § 9.7 robustezza (bin, liscio, τ) | finestre SG 3, 5, 7, 11, 15 CR, griglia di τ, varianti A/B | parziale | da riassumere |
 | § 8.1 catalogo BMR alternativo | ARISE: abbinamento P0 fattibile; E1 (concordanza dell'efficienza) in corsa | — | oggi |
-| Previsioni 1–5 (§ 11) | 1 (Mχ), 2 (test 1–2), 3 (R1), 4 (test 4), 5 (test 5) | 1–4 non rilevate o indecise; 5 non fatta | — |
+| Previsioni 1–5 (§ 11) | 1 (Mχ), 2 (test 1–2), 3 (R1: contributo dipolare firmato per BMR), 4 (test 4; tempo d'inversione aperto), 5 (test 5) | 1–4 non rilevate o indecise; 5 marginale | — |
 
 ## 3. Obiettivo
 
@@ -48,10 +48,10 @@ con questi dati** (con la ragione: potenza, calibrazione, misura).
 | Passo | Contenuto | Voce della nota | Quando |
 |---|---|---|---|
 | A | Esiti di C1 e di E1, con il riconteggio di Codex | forma 2, test 1; § 8.1 | oggi |
-| B | Chiudere i test 2–4 con intervalli (bootstrap a blocchi per CR) e una regola di lettura fissata prima; nessun nuovo dato | test 2, 3, 4; previsioni 2–4 | 16/12 |
-| C | Test 5: resa del campo polare per unità di flusso, YP = ΔD_polar(t + Δ)/ΣΦ, contro T e χ, con il campo delle calotte HMI; protocollo, potenza, un solo fit | test 5; § 10.6; previsione 5 | 16–18/12 (corsa di notte) |
+| B | Chiudere i test 2–4 e la forma 1 (M1 contro M0) con intervalli (bootstrap a blocchi per CR) e contrasti fissati prima del ricalcolo; lettura dichiarata post hoc (dati già visti); nessun nuovo dato | test 2, 3, 4; previsioni 2–4 | 16/12 |
+| C | Test 5: resa polare YP = ΔD_polar(t + Δ)/ΣΦ (prima forma, senza SSN) a pari T contro \|Ṫ\| finché τ è indeterminato. Prima si congelano momento polare HMI, segno, ritardo primario e flusso della stessa finestra sorgente; poi potenza e un solo fit. § 10.6 come riga separata | test 5; § 10.6; previsione 5 | 16–18/12 (corsa di notte) |
 | D | Tabella finale dell'eq. (8) e della nota: una riga per voce (§ 3) | tutte | dopo B e C |
-| E (facoltativo) | Se E1 concorda e Gianluca approva: risposta ARISE su MDI + HMI (cicli 23–25), più fasi e più variazione di Ṫ | forma 2, § 8.1 | da decidere |
+| E (facoltativo, dopo D) | Se E1 concorda e Gianluca approva: risposta ARISE su MDI + HMI (cicli 23–25). Serve un protocollo proprio, un ponte magnetico MDI–HMI per T e Ṫ senza SSN, verifiche di comparabilità e potenza prima del fit; la maggiore escursione di Ṫ è da verificare | forma 2, § 8.1 | da decidere |
 
 Regole: protocollo congelato prima di ogni stima, revisione reciproca Claude–Codex, via di Gianluca, corse lunghe fra le
 18:00 e le 09:00, nessun SSN, nessuna bozza di articolo.
