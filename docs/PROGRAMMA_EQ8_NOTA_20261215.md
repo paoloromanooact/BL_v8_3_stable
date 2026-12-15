@@ -34,7 +34,7 @@ variante A, fedele a T ∝ B_φ; variante B = T_syn diretto, descrittiva); passo
 | § 10.5 Nord e Sud separati | M1 e M2 per emisfero (test 4) | a = 0 in R1 in entrambi | descrittivo |
 | § 10.6 sorgente cumulata contro calotte polari | (filone B1, in pausa) | — | **da fare**, riga distinta dal test 5 |
 | § 9.7 robustezza (bin, liscio, τ) | finestre SG 3, 5, 7, 11, 15 CR, griglia di τ, varianti A/B | parziale | da riassumere |
-| § 8.1 catalogo BMR alternativo | ARISE: abbinamento P0 fattibile; E1 (concordanza dell'efficienza) in corsa | — | oggi |
+| § 8.1 catalogo BMR alternativo | ARISE: abbinamento P0 fattibile; E1 congelato e corso (riconteggio di Codex: CONFERMO) | eᵢ concorda con ARISE (ρ 0,90 [0,88; 0,92]) e con Yeates (ρ 0,98), segni concordi in ogni cella, scala ≈ 1; nessuno spostamento sistematico dei ranghi associato a \|Ṫ\| o T (p 0,37). Riguarda le differenze fra procedure: un artefatto comune alle misure HMI resta fuori dalla portata del confronto | ottenuto |
 | Previsioni 1–5 (§ 11) | 1 (Mχ), 2 (test 1–2), 3 (R1: contributo dipolare firmato per BMR), 4 (test 4; tempo d'inversione aperto), 5 (test 5) | 1–4 non rilevate o indecise; 5 marginale | — |
 
 ## 3. Obiettivo
