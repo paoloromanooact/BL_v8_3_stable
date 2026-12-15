@@ -1,5 +1,8 @@
 # Programma: la nota di aprile (5 pagine) e l'equazione (8) nelle sue due forme
 
+> **Scopo del progetto (Gianluca, 15/12):** tutti i punti delle 5 pagine della nota, in particolare l'equazione (8) con le
+> due forme e la stima di τ; revisione reciproca Claude–Codex a ogni passo.
+
 Bozza di Claude, 15/12/2026, rivista da Codex (MODIFICO, correzioni recepite: `reviews/REVISIONE_MUTUA_EQ8_20261215/RISPOSTA_CODEX_PROGRAMMA.txt`). Richiesta di Gianluca (15/12): «a me interessa fare quello che c'è
 nelle 5 pagine del pdf e l'equazione 8 nelle sue due forme». Riferimento: `docs/sharp_bl_diagnostics.pdf`.
 
