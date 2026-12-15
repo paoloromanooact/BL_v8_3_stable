@@ -1,0 +1,2123 @@
+WARNING: This thread is configured to ask a human for approval. `codex exec` runs non-interactively and immediately rejects approval requests it receives.
+- To review requests yourself, run this turn from the TUI.
+- To change the thread's saved reviewer, pass `--config 'approvals_reviewer="auto_review"'` to `codex exec resume`.
+- To disable approval prompts for this and future turns, pass `--config 'approval_policy="never"'` to `codex exec resume`.
+OpenAI Codex v0.177.4
+--------
+workdir: /home/gianluca/BL_v8_3_stable
+model: gpt-6.2-sol
+provider: openai
+approval: on-request
+sandbox: read-only
+reasoning effort: medium
+reasoning summaries: none
+session id: 01a27a26-975a-7d33-af8b-4933f1ae86f1
+--------
+user
+Passo B, revisione della bozza. Claude, 15/12/2026. Nessun comando o strumento Git; solo lettura. C1 in corsa: non toccarlo.
+File: docs/PROTOCOL_EQ8_B_FORM1_TESTS234_DRAFT.md (forma 1 = M1 contro M0 fuori blocco con soglia dai nulli M0 di C1; test 2, 3, 4 della
+nota con intervalli bootstrap e regole di lettura; post hoc). Definizioni di partenza: scripts/eq8_hmi_r1_observed.py (note_test2:341,
+note_test4:356, note_test3:375), scripts/eq8_hmi_r1.py (heldout:324, gain/q95), results/EQ8_HMI/R1/OBSERVED/OBSERVED.json.
+Controlla: (1) statistiche fedeli alla nota (§ 7.2–7.4, § 11) e alle definizioni esistenti; (2) forma 1: è corretto usare oob_total delle
+repliche C1 (slot 0 nulla M0, slot 1 verità M1 al 10%) e una soglia dal solo M0? (3) intervalli: blocchi mobili di CR per i test 2 e 4,
+bootstrap sui blocchi fuori campione per test 3 e forma 1; (4) regole di lettura e prefisso post hoc. Rispondi breve: rilievi con file:riga;
+ACCETTO/MODIFICO.
+
+codex
+Rivedo la bozza del Passo B in sola lettura, confrontandola con la nota, gli script e i risultati osservati. Lascio C1 in esecuzione.
+exec
+/bin/bash -lc 'for f in docs/BL_WORK_PLAN.md docs/HANDOFF.md README.md docs/PROJECT_STATUS.md; do head -65 "$f"; done; printf '"'%s\\n' 'Branch letto direttamente da HEAD'; cat .git/HEAD" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+# Piano comune Codex–Claude — sorgente BL e quenching
+
+## Punti fissi del lavoro — decisione corrente dell'utente
+
+**Due pilastri, fase attuale solo HMI.** Questo riquadro prevale sugli ordini storici conservati sotto.
+
+1. **Sorgente BL regione per regione:** P1 e il prodotto osservativo gia costruito. La sua verifica e ancora
+   un obiettivo: mappa–bipolo dentro lo stesso SFT; confronto con osservazioni successive e ripetibilita C;
+   quindi BT, confronto bayesiano dei trasporti con un modello d'errore esplicito. Non presentare i piloti
+   pianificati o i test sintetici come validazione gia ottenuta contro il Sole. Il rapporto con i precedenti
+   bibliografici va dichiarato come replica/estensione, con le differenze di metodo documentate.
+2. **Quenching del tilt:** BQ-HMI confronta la dipendenza dall'attivita; BQ-D studia termini e forme predefiniti
+   (lineare, saturante o altre motivate prima dei nuovi fit), senza trasformare un'associazione in una causa.
+
+**BQ-M e rinviato:** HMI+MWO/eventuale MDI e ponte DPD appartengono alla fase multi-strumento futura, non
+alla fase solo HMI. Gli esiti HMI/MWO/MDI precedenti restano conservati e non vengono riabilitati dal piano.
+L'eventuale sintesi futura sorgente→campo polare (voce P gia pianificata sotto) appartiene al pilastro BL;
+non e un terzo obiettivo operativo ne una ricostruzione del campo polare gia validata.
+
+**Assegnazioni:** Claude implementa e completa i test in corso; Codex rivede metodi/codice e prepara controlli
+indipendenti, senza duplicare il lavoro. BQ-HMI prioritario; C e chiusura SFT procedono in parallelo come
+prerequisiti di BT. BQ-D richiede una specifica propria, non parte con una ricerca libera di modelli.
+Nests sospesi finche l'utente non li riattiva; SINDy e S42 completamente separati.
+Ogni nuovo compito dichiara il pilastro servito, il contributo aggiunto e lo stato (proposta, sintetici,
+misura osservata, verifica). Questo piano non congela protocolli o autorizza nuove corse/acquisizioni.
+
+### Risultati sui dati e confronto con la letteratura — 2 dicembre
+
+- Dare priorità a risultati quantitativi sui dati HMI che rispondano alle domande del piano. Usare le regole già
+  congelate e fare i controlli che servono al risultato. Nei resoconti separare misure osservate, esiti sintetici
+  e lavoro preparatorio. Indicare per ogni misura il campione, l'effetto con l'incertezza e il prossimo esito atteso.
+- Per i confronti fra modelli, quando applicabile, riportare log-verosimiglianza massimizzata, numero di parametri
+  e differenza di BIC sugli stessi dati, con la penalità e le ipotesi dichiarate. Quando le condizioni del BIC
+  formale mancano, dichiarare la sensibilità euristica della penalizzazione. Per verificare la tenuta del
+  risultato affiancare diagnostica e, secondo la domanda, controlli sintetici mirati e previsione fuori campione.
+- Usare gli articoli primari già letti e verificare le definizioni negli articoli completi quando serve. Per ogni
+  confronto chiarire che cosa coincide con il lavoro precedente, quali dati e metodi differiscono e quale
+  miglioramento o nuovo risultato l'analisi può effettivamente fornire.
+
+### Priorità operativa BQ-HMI del 30 novembre
+
+1. Allineare la bozza BQ-HMI e congelare le regole prima di leggere i tilt osservati.
+2. Dopo la ricevuta, eseguire prima il confronto L1 M0/MQ sullo stesso campione, con verifiche
+   dell'ottimo e penalità prefissate, poi il fit bayesiano L2 sull'intero campione con diagnostica e
+   controllo predittivo P2. La prima stima di β è condizionata al modello senza Joy variabile.
+3. P1, identificabilità e validazione incrociata sono verifiche successive. Il confronto a 500
+   particelle serve alla validazione predittiva. Usare le finestre notturne per le campagne lunghe,
+   coordinandole con la corsa SFT sulle coppie di sviluppo.
+4. **Esito (30 novembre, sera):** quenching con l'attività emisferica non rilevato su HMI (L1 favorisce M0; L2
+   β = −2,44 [−5,88; +1,06]; P2 «modello non adeguato»). Nota: `docs/BQ_HMI_FIRST_RESULT_20261130.md`.
+5. **Aggiunte di Claude, concordate:** studio di potenza L1 sul disegno HMI (`docs/BQ_POWER_L1_SPEC_20261130.md`,
+   notte del 30 novembre dopo la coda BQ); in BQ-D il candidato D6, pavimento della dispersione del tilt in funzione
+   del flusso, nato dalla diagnosi dei residui HMI; BQ-D in due fasi (rilevazione, poi forma solo se rilevata).
+   Prossimo risultato sul quenching: BQ-D fase 1 su HMI, al via dell'utente.
+6. **Stato del vecchio S-ID (2 dicembre, ore 10:54):** i 13 processi del pilota del 27 novembre,
+   precedentemente sospesi, non risultano più presenti. Non è accertato come né quando siano terminati.
+   Le tre catene già salvate sono presenti e leggibili in `reviews/BQ_SIZING_PILOT_20261127/CHAINS/`.
+
+### Finestra di calcolo condivisa da Codex e Claude
+
+**Decisione dell'utente del 30 novembre 2026.** Eseguire le campagne di controllo e le simulazioni lunghe BL–HMI nella finestra **18:00–09:00, ora locale Europe/Rome**. La verifica BQ a 500 particelle rientra in questa regola. Tra le 09:00 e le 18:00 dare priorità ad analisi, preparazione e prove brevi utili già previste nella tabella di marcia.
+
+**Precisazione del 2 dicembre.** La finestra 18:00–09:00 resta la regola generale. Si può anticipare una corsa
+quando la macchina è libera, i lavori diurni prioritari sono coperti e l'anticipo non rallenta un'altra corsa
+o il lancio già assegnato alla sera. Salvare ogni unità completata e usare la stessa configurazione e cartella
+# Cold restart — SHARP BL
+
+## Ripresa — 11 dicembre 2026
+
+- **Equazione (8), fase osservativa HMI completata:** su 312 celle di 172 CR il contrasto è
+  −0,380 Mm [−1,294; +0,533], con guadagno MSE di 0,10% nei blocchi riservati. Esito indeciso.
+  Le sensitività e i controlli di leva sono nel [resoconto](EQ8_HMI_RESULTS.md), con il
+  [protocollo congelato](PROTOCOL_EQ8_HMI.md). La serie, i JSON e il riconteggio riguardano il
+  proxy magnetico HMI senza conteggi di macchie. Il test di resa polare resta distinto.
+  La [robustezza](EQ8_HMI_ROBUSTNESS.md) mostra un segno negativo in tutti i fit con un blocco omesso,
+  ma il guadagno predittivo complessivo dipende da CR 2280–2291.
+  Il [pilota A/B](EQ8_HMI_SPLIT_RESULTS.md) ha conservato 44 celle con derivate scarsamente concordi. Il fit di τ con questa separazione è fermo.
+  Il [pilota con maschere SHARP](EQ8_HMI_MASK_RESULTS.md) misura quanto proxy magnetico resta escludendo
+  le impronte delle regioni sorgente. L'efficienza resta definita dalle equazioni (9) e (13) della nota.
+  Il [confronto delle misure della nota](EQ8_HMI_SOURCES_RESULTS.md) aggiunge le due efficienze in area,
+  Joy, fase, asimmetria, resa polare e il fit fisico descrittivo. L'esito dell'equazione (8) resta aperto.
+  La [ricerca bibliografica](EQ8_BL_LITERATURE_AND_NEXT_TEST.md) confronta quenching algebrico, derivata
+  e ritardo, e propone il pilota sul campo azimutale HMI. Il controllo dei predittori non legge le efficienze.
+  Il [confronto fisico successivo](EQ8_HMI_PHYSICAL_LAG_RESULTS.md) mette a confronto le formule (1), (2) e
+  il ritardo sulle stesse 279 celle. Il segmento vettoriale Bp è stato verificato in JSOC e letto per CR 2284.
+  Il [pilota Bφ](EQ8_HMI_VECTOR_RESULTS.md) ha letto 99 mappe. Le derivate sono stabili nel ciclo 25;
+  il criterio di copertura fallisce per il segno del campo medio nel ciclo 24. Nessun fit su ε è stato avviato.
+  Il [controllo locale SHARP–sinottica](EQ8_HMI_VECTOR_ORIENTATION_RESULTS.md), concluso il 12 dicembre,
+  trova il verso atteso in 7/8 ritagli SHARP contro 4/8 sinottiche nel ciclo 24.
+  Il segno del campo medio resta instabile nel ciclo 24 anche correggendo il fondo.
+  La [calibrazione di potenza della forma dinamica](EQ8_HMI_POWER_RESULTS.md) del 12 dicembre
+  verifica il termine quadratico e il ritardo sul disegno HMI abbinato. La forma (2) resta
+  un'ipotesi da testare e il fit osservativo non identifica τ.
+  Il 13 dicembre: [bozza R1/C2](PROTOCOL_EQ8_HMI_R1_C2_DRAFT.md) a livello di regione e di cella, con sei modelli,
+  margini 5–30% e stima di τ; pilota P0 sui soli predittori (T giornaliera SHARP). Non congelata, nessuna risposta letta.
+  Rev. 2 dopo autorevisione e revisore indipendente (25 rilievi, [revisione](../reviews/EQ8_R1_C2_REVISIONE_20261213.md)):
+  scale fisiche, τ profilato in giorni, campione comune, errore nelle variabili, margini per inversione del test.
+- **Campo polare:** B1 numericamente valido. L'attribuzione della debolezza del Nord
+  cambia con il trasporto. [Disegno polare a più origini congelato](PROTOCOL_POLAR_MULTI_ORIGIN.md).
+  Restano runner, collaudo sul ciclo 24 e ricevuta di esecuzione per il ciclo 25.
+- **Tilt:** B4 ufficiale a 29/30. Il nuovo estimatore dà risultati preliminari
+  sul blocco 25 sintetico e D1 resta impreciso nel blocco 24.
+  [Risultati e ripresa per Claude](../reviews/NOTE_CODEX/ESITI_E_RIPRESA_PER_CLAUDE_20261211.md).
+
+## Regola operativa condivisa — CPU e banda di memoria
+
+**Finestra condivisa da Codex e Claude.** Di norma le campagne di controllo e le corse lunghe si eseguono dalle **18:00 alle 09:00** (ora locale Europe/Rome). Prima delle 18:00 hanno priorità analisi, preparazione e prove brevi già in tabella di marcia. Gli anticipi sono ammessi quando la macchina è libera e c’è margine per i lavori diurni e la coda serale. Il lavoro residuo riprende dai prodotti salvati nella finestra successiva. [Regola operativa nel piano comune](BL_WORK_PLAN.md#finestra-di-calcolo-condivisa-da-codex-e-claude)
+
+Dal 27 novembre 2026, Codex e Claude scelgono il parallelismo in base al
+lavoro completato per ora, misurato separatamente per ogni tipo di calcolo.
+Usare un thread numerico per processo: `OMP_NUM_THREADS=1`,
+`OPENBLAS_NUM_THREADS=1` e `MKL_NUM_THREADS=1`. Evitare che carichi pesanti
+si contendano la banda di memoria.
+
+- **SMC BQ L2/L3:** una corsa alla volta. Per la coda del weekend usare
+  `--procs 1` e per il preventivo usare i tempi in isolamento.
+- **Campionatore slice S-ID:** 12 processi a un thread, in isolamento, sulla
+  macchina provata. Se cambia il carico o la macchina, rimisurare la resa
+  prima di cambiare il numero di processi.
+
+## Ripresa operativa — 30 novembre 2026
+
+- **BQ-HMI:** il pilota del weekend si è fermato a 200 estrazioni di ψ per ESS dei pesi insufficiente in L2 e L3. La diagnostica L2 ha superato il gate per entrambi i modelli a 320 e 400. [Esiti, tempi e implicazioni](BQ_WEEKEND_PILOT_REPORT_20261130.md)
+- **Blocchi L2:** alle 09:41 il blocco 5 era in corso e due corse su quattro avevano superato i controlli. Il blocco 6 parte solo se passano tutte e quattro. Misurare il costo di ciascun blocco sulle corse effettive a chiusura.
+- **A macchina libera:** prova rapida, confronto 500/1.000 particelle, poi riscaldamento S-ID in una prova separata. I 13 processi del vecchio S-ID restano sospesi e le tre catene salvate si conservano. [Stato, ordine e semi delle prove](CODEX_NEXT_SESSION_20261130.md) · [Registro dei semi](SEED_REGISTRY.md)
+- **SFT osservativo:** da concordare la verifica delle quattro celle con i `T_OBS` degli header secondo la bozza, usando i soli metadati locali. [Perimetro della verifica](CODEX_NEXT_SESSION_20261130.md#sft-osservativo--verifica-di-copertura-da-concordare)
+
+## BQ-HMI — errore Monte Carlo del bridge
+
+Il bridge conserva i confini delle catene nella stima dell'ESS e della varianza
+# SHARP BL — sorgente Babcock–Leighton e quenching del tilt con HMI
+
+**Ultimo aggiornamento:** 11 dicembre 2026. Branch `v8.4-python-gianluca` (porting Python di Gianluca Santagati della
+pipeline SHARP BL v8.3 di Paolo Romano). Questo README spiega **che cosa abbiamo fatto, che cosa abbiamo ottenuto, come
+si confronta con la letteratura e che cosa si può migliorare**. La parte tecnica (installazione, avvio della pipeline,
+parametri) è in [docs/README_TECNICO.md](docs/README_TECNICO.md). Considerazioni e decisioni recenti dell'utente:
+[docs/RISULTATI_E_CONSIDERAZIONI.md](docs/RISULTATI_E_CONSIDERAZIONI.md). Piano operativo:
+[docs/BL_HMI_WORK_PLAN.md](docs/BL_HMI_WORK_PLAN.md); piano generale: [docs/BL_WORK_PLAN.md](docs/BL_WORK_PLAN.md);
+storia dettagliata: [docs/HANDOFF.md](docs/HANDOFF.md).
+
+**Come leggere i numeri.** Ogni risultato ha un'etichetta: *validato* (supera una validazione pre-registrata su
+simulazioni), *descrittivo* (stima con intervallo nominale, senza verdetto), *non rilevato*, *superato* (sostituito da
+un'analisi successiva). Un intervallo che contiene lo zero non è un limite all'effetto. Le fonti sono indicate con il
+file e il commit; i numeri sono quelli delle fonti (virgola decimale come nei documenti).
+
+---
+
+## 1. Domanda scientifica e organizzazione
+
+**Priorità dal 14 dicembre 2026: solo l'equazione (8) della [nota di aprile](docs/sharp_bl_diagnostics.pdf) (5 pagine).** Gli altri filoni (D3–D1, campo polare a più origini, seguiti di B1) sono in pausa. Si lavora con solo HMI, **senza SSN** (nemmeno come verifica). **Variante A, fedele alla nota:** T = √(proxy magnetico HMI), proporzionale a B_φ come T = √SSN nella nota; τ ha il significato della nota. **Variante B:** proxy HMI diretto (∝ B_φ²). **Tutti i test dell'equazione (8) fatti fino al 13/12 (primo test a celle, forme fisiche, potenza) usano la variante B**; la variante A si prepara con il protocollo R1/C2 rev. 3 ([bozza](docs/PROTOCOL_EQ8_HMI_R1_C2.md), [confronto con la nota](reviews/EQ8_NOTA_APRILE_CONFRONTO_20261214.md)), prima A e poi B, con revisione reciproca Claude–Codex.
+
+**Domanda centrale sul quenching (equazione 8).** A parità di ampiezza dell'attività, l'efficienza della sorgente
+Babcock–Leighton diminuisce quando l'attività cambia rapidamente? Il confronto è tra un modello dipendente dalla
+sola ampiezza, ε_BL = f(T), e un modello che usa anche il tasso di variazione, ε_BL = f(T, τ·dT/dt).
+L'efficienza ε_BL = S_BL / ΣΦ si calcola con le equazioni (9) e (13) della nota. La misuriamo dalle regioni SHARP
+separatamente per emisfero, su rotazioni di Carrington per allinearci alle sinottiche HMI. Per il confronto del progetto l'ampiezza di T e la sua
+derivata si stimano dalle immagini magnetiche HMI. Il primo proxy è il campo radiale non segnato nella fascia
+di attività, misurato dalle mappe sinottiche per emisfero. Il termine quadratico in τ·dT/dt dell'equazione 2
+predice una soppressione con la grandezza del tasso, sia in crescita sia in declino a pari ampiezza.
+[Nota scientifica di aprile 2026](docs/sharp_bl_diagnostics.pdf) · [Disegno e serie magnetica HMI](docs/EQ8_HMI_DESIGN.md)
+
+**Primo test osservativo dell'equazione (8), esito indeciso.** Su 312 celle di 172 rotazioni HMI, il contrasto tra
+tasso di variazione alto e basso è −0,380 Mm [−1,294; +0,533] a parità di ampiezza. Aggiungere il tasso riduce
+l'errore quadratico medio sui blocchi riservati dello 0,10% nel confronto principale. La verifica sintetica è
+superata. [Protocollo congelato](docs/PROTOCOL_EQ8_HMI.md) · [Risultati e riproduzione](docs/EQ8_HMI_RESULTS.md) · [Verifiche di robustezza](docs/EQ8_HMI_ROBUSTNESS.md) · [Pilota a settori complementari](docs/EQ8_HMI_SPLIT_RESULTS.md) · [Pilota con impronte SHARP mascherate](docs/EQ8_HMI_MASK_RESULTS.md) · [Efficienze e altre diagnostiche della nota](docs/EQ8_HMI_SOURCES_RESULTS.md) · [Letteratura e verifica proposta](docs/EQ8_BL_LITERATURE_AND_NEXT_TEST.md) · [Fit delle formule (1) e (2) e verifica JSOC](docs/EQ8_HMI_PHYSICAL_LAG_RESULTS.md) · [Pilota vettoriale Bφ](docs/EQ8_HMI_VECTOR_RESULTS.md)
+
+**Domanda generale** (obiettivi approvati il 25 novembre 2026 da utente, Paolo Romano e Alessandro Bonanno): quanta
+parte del campo polare osservato si spiega con la sorgente Babcock–Leighton (BL) misurata nelle regioni attive, con il
+suo eventuale quenching, e con quale errore?
+
+Nel piano i pilastri sono due (sorgente BL; quenching); qui il filone 3 (B1, B2, sintesi P) è separato per chiarezza ma
+appartiene al pilastro della sorgente BL. Tre filoni:
+
+| Filone | Domanda | Stato all’11 dicembre (in pausa dal 14/12, tranne l'equazione 8) |
+|---|---|---|
+| **1. Tilt e quenching** | L'attività riduce il tilt delle regioni bipolari? Da che cosa dipende il tilt? | Quenching con l'attività non rilevato (anche in MQ); tilt–flusso entro meno fra regioni +3,81° [+1,30; +6,33] (calibrato); Joy 25 − 24 +1,78° [−1,27; +4,61], concordanza L2 +0,32° e +0,50°; 3e −5,32° [−11,91; +1,27] (indeciso); 3f, con tutte le epoche e la posizione sul disco separata: nessun salto brusco al massimo di flusso (δ = −0,03° [−2,05; +1,77]). Campo locale (proxy ispirata a Jha, fit unico dell'8/12): quenching non rilevato, stima di segno opposto (+3,48° ± 1,39° a 16° fra 2 e 3,5 kG, descrittiva); calo del contrasto a ±50°: nessuna distorsione flusso × longitudine provata riproduce insieme contrasto e calo (3a-a), pendenza entro regione decrescente verso il bordo (3a-b, descrittivo); 3g (evoluzione graduale): non separabile con questo disegno, nessun fit osservato; confronto predittivo: B4 a 30 blocchi chiuso a 29/30, con il blocco 24 ancora fuori dai limiti; nessun confronto osservato D3–D1. |
+| **2. Sorgente BL e trasporto** (priorità dal 7/12) | Il bipolo rappresenta la mappa? Il trasporto superficiale (SFT) riproduce l'evoluzione osservata? | Mappa–bipolo chiuso (dipolo a 3 anni: mediana −0,7 %, per tipo di regione); verifica SFT completata su 48/48 coppie. Per i baricentri e il dipolo locale, BT favorisce persistenza e sola rotazione rispetto al trasporto di riferimento, su orizzonti di 1–4,5 giorni. |
+| **3. Dalla sorgente al campo polare (P)** | Le regioni misurate costruiscono il campo polare osservato? | B2: confronto con Wang su un punto per emisfero. B1: contributo di −0,105 G al riferimento, con segno sensibile al trasporto. Disegno a più origini congelato, verifica da eseguire. |
+
+Il [confronto con la letteratura](docs/LETTURA_LETTERATURA_QUADRO_20261210.md)
+riassume i tre filoni. La [nota dell’11 dicembre](reviews/NOTE_CODEX/ESITI_E_RIPRESA_PER_CLAUDE_20261211.md)
+riporta le prove sintetiche B4 e i prossimi passaggi della verifica polare.
+
+**Figure di sintesi (9/12):** `figures/RESULTS_20261209/` — verdetti BT, riepilogo SFT per grandezza, intervalli del tilt (dati in `data/*.csv`).
+
+**Fase attuale: HMI, con il ponte fra strumenti riaperto.** Il 7/12 sono state misurate 13 terne MWO–MDI–HMI del 2010 (MDI − HMI entro circa 1°); BQ-M completo (MWO 1974–2012 + MDI + HMI) dopo la verifica SFT.
+
+**Metodo di lavoro.** Le analisi con protocollo o ricevuta sono pre-registrate: protocollo scritto e congelato (SHA-256 e
+commit) prima di guardare i dati (le analisi successive non cieche sono dichiarate come tali), prove sintetiche prima delle stime, riconteggio indipendente degli output, revisione incrociata fra
+Codex e Claude, via esplicito dell'utente. Le analisi non cieche sono dichiarate.
+
+---
+
+## In una pagina: tutto quello che abbiamo fatto nel progetto
+
+# Stato del progetto
+
+## Punti fissi correnti — fase solo HMI
+
+- **Sorgente BL:** P1 gia prodotto; mappa–bipolo, C ed evoluzione osservata in preparazione/verifica;
+  BT successivo con modello d'errore. Nessuna nuova validazione contro il Sole gia ottenuta dai sintetici.
+- **Quenching:** BQ-HMI in preparazione e prove sintetiche; BQ-D successivo con specifica propria.
+- **Fuori dalla fase attuale:** BQ-M rinviato, nests sospesi; SINDy e S42 separati.
+- Claude completa implementazione/test; Codex revisioni e controlli indipendenti. Nessun nuovo carico pesante
+  mentre le prove in corso saturano la macchina. [Piano autorevole](BL_WORK_PLAN.md).
+
+Le priorita storiche sotto non prevalgono su questo riquadro.
+
+
+## Priorita correnti — 25 novembre 2026
+
+[Piano comune Codex–Claude](BL_WORK_PLAN.md), da leggere a ogni ripresa:
+
+1. **BQ-HMI:** confronto bayesiano del quenching, [bozza rev.1](PROTOCOL_BQ_HMI_DRAFT.md) pronta per revisione.
+2. **BQ-M:** estensione multi-strumento successiva a BQ-HMI, con identificabilita e confrontabilita da verificare.
+3. **C e SFT in parallelo:** [specifica C rev.2](SFT_HMI_REPEATABILITY_PLAN_DRAFT.md) per la ripetibilita e chiusura
+   del pilota mappa-bipolo; poi BT contro osservazioni successive. Nessuna sigma o posteriori reali gia stimati.
+4. **Nests:** conservati nel piano, ma lavoro sospeso su esplicita istruzione dell'utente.
+
+Inventario completato: [consegna SFT/HMI](BL_SFT_HMI_INVENTORY.md).
+Punto 1: protocollo congelato, emendamento numerico e correzioni del runner e
+del riconteggio richiesti in [revisione serale](SFT_Q4_EVENING_REVIEW_20261125.md).
+Punto 2: geometria rev.4 confermata; ripetibilita §7 attiva per decisione
+aggiornata dell'utente. Audit Codex T_OBS/header concluso: riserva conservativa
+di 86 coppie in 84 HARP; [rapporto](SFT_HMI_REPEATABILITY_METADATA_20261125.md).
+Specificare e congelare la misura prima dei pixel; nessun errore ancora
+stimato e nessuna corsa del pilota osservato.
+Il primo controlla l'approssimazione dentro il modello; il secondo il
+confronto con il Sole. Nessuno dei due piloti e ancora eseguito.
+
+**Aggiunte al piano dall'utente:** ranking bayesiano **BQ del quenching HMI**
+e **BT del trasporto superficiale HMI**. Specifiche e controlli propri da
+fissare; nessun calcolo bayesiano avviato. BT richiede criteri congelati prima
+della lettura della verifica osservativa. Le due priorita SFT restano attive.
+
+**Aggiunta successiva dell'utente:** active-region nests HMI, prima
+identificazione e contributo osservativo alla sorgente BL, poi analisi
+bayesiana delle dipendenze e del quenching. Voce N nel piano comune;
+nessun catalogo di nests gia costruito e nessuna nuova misura eseguita.
+Le candidate ricomparse P1e non sono una classificazione di nests.
+Inventario mirato concluso: 197 CSV, 8296 HARP; [consegna](HMI_NESTS_FEASIBILITY.md).
+[Note Finley e AIA/Solar Orbiter](HMI_NESTS_FINLEY_METHOD_NOTES.md), bozza metodologica
+N/bayesiana disponibile; nessun nest identificato o modello bayesiano adattato.
+
+La parte descrittiva del pilota MDI e conclusa. Q4 e eseguita, ricontata e
+letta; rapporto [MDI_PILOT_Q4_RESULTS.md](MDI_PILOT_Q4_RESULTS.md), formulazione
+rivista in aaf3d6f. Non rilanciarla. Catalogo MDI completo e nuovo T3 restano
+decisioni separate. Stato operativo e assegnazioni in [HANDOFF](HANDOFF.md).
+
+La tabella seguente conserva il quadro storico del 15 novembre; per lo stato
+operativo aggiornato usare il piano comune e [HANDOFF](HANDOFF.md).
+
+
+## Quadro storico del branch `v8.4-python-gianluca` (2026-11-15)
+
+Obiettivi: misurare un proxy osservativo della sorgente Babcock–Leighton dalle
+HARP HMI e studiarne il quenching rispetto all'attività solare. La priorità
+concordata è HMI; MDI/SMARP e l'esperimento di degradazione sono rinviati.
+
+| Livello | Stato attuale |
+Branch letto direttamente da HEAD
+ref: refs/heads/v8.4-python-gianluca
+
+exec
+/bin/bash -lc 'for f in README_V84.md docs/PROTOCOL_P1_SBL_SERIES.md docs/PROTOCOL_P2_QUENCHING.md; do head -55 "$f"; done; rg -n '"'15 dicembre|Passo B|C1' docs/BL_WORK_PLAN.md docs/HANDOFF.md" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+# SHARP BL — v8.4 (Python), branch `v8.4-python-gianluca`
+
+> **Priorita comuni Codex–Claude:** [piano di lavoro](docs/BL_WORK_PLAN.md).
+> **1.** Evoluzione della mappa HMI contro il bipolo del proxy nello stesso SFT.
+> **2.** Confronto con osservazioni successive, separate dallo sviluppo del modello.
+> Stato delle altre linee e prossimi passi: [HANDOFF](docs/HANDOFF.md).
+
+Questo branch porta in Python la pipeline SHARP BL v8.3 di Paolo Romano,
+corregge geometria, maschera e assegnazione del ciclo, e la estende da un
+singolo istante a una **serie di tutta l'era HMI (2010–2026), con una misura
+per HARP**.
+
+**Obiettivo scientifico.** Costruire una serie osservativa della sorgente
+Babcock–Leighton (S_BL) e studiarne il **quenching**: verificare come tilt,
+latitudine ed efficienza della sorgente variano rispetto all'attività.
+Misura HMI: [valutazione](docs/HMI_MEASUREMENT_ASSESSMENT.md) e
+[sintesi storica sul quenching](docs/HMI_QUENCHING_SYNTHESIS.md). Le priorita
+operative e lo stato MDI aggiornato sono nel [piano comune](docs/BL_WORK_PLAN.md).
+
+Note sulle definizioni:
+- *Una misura per HARP* non equivale necessariamente a una misura per regione
+  fisica: una regione può ricomparire con una nuova HARP (ricomparse candidate,
+  protocollo P1e) e una HARP può essere complessa o contenere più regioni NOAA.
+- *S_BL* è un proxy della sorgente BL **misurato all'istante del record
+  selezionato** (il primario è il più vicino al meridiano centrale, non
+  necessariamente all'emersione). Non misura
+  direttamente quanto campo polare resterà al ciclo successivo: in mezzo
+  intervengono evoluzione, cancellazione e trasporto superficiale. Lo stesso
+  vale per il contributo al dipolo assiale D e D_bal.
+
+Il codice IDL v8.3 (`idl/`, `scripts/`) non è modificato e resta come
+riferimento; `main` non è toccato da questo branch.
+
+## Cosa cambia rispetto alla v8.3
+
+| | v8.3 (IDL) | v8.4 (Python) |
+|---|---|---|
+| Coordinate | latitudine da sin(CRVAL2) + (j − CRPIX2)·Δμ, distanze in pixel con scala unica | longitudine e latitudine dalla WCS completa (le mappe SHARP CEA sono **oblique**, centrate sulla patch); centroidi, d e tilt **sulla sfera** |
+| Maschera | bitmap ≥ 1 (include pixel **esterni** alla HARP) | **bitmap ≥ 33** (solo pixel interni) |
+| Soglia | 1000 G nella routine, 100 G nel launcher | **100 G** ovunque |
+| Ciclo | dalla sola data (ciclo 25 da 2019-12) | dalla data, ma **dalla latitudine** nelle finestre di sovrapposizione 2010–2011 e 2017–2021 (mistura di gaussiane, mai dalle polarità) |
+| Campione | tutte le HARP di un istante | **un record per HARP**, il più vicino al meridiano centrale (\|lon\| ≤ 30°, QUALITY = 0) |
+| Grandezze | S_BL = hale_sign · Φ · d · cos λ · sin α | la stessa S_BL, più il contributo al dipolo assiale D e D_bal (indipendenti da Hale e ciclo) |
+
+Effetto sul caso di prova 2024-05-08 03:12 TAI (tabella `output/test_20240508_compare.csv`,
+fuori da Git, rigenerata da `python/sharpbl/compare_test_case.py`):
+la geometria cambia d di circa il 2% e la latitudine fino a ~2°; la bitmap ha
+l'effetto grande. 11150 e 11192 non hanno pixel interni in quell'istante
+(USFLUX = 0) e il loro S_BL "anti-Hale" veniva da altre regioni; 11152 passa
+da tilt +74,9° (anti-Hale) a −18,4° (Hale normale). Il metodo `legacy`
+riproduce esattamente i risultati v8.3 di Paolo.
+
+## Protocolli (congelati prima di guardare la serie)
+
+- [`docs/PROTOCOL_P1_SBL_SERIES.md`](docs/PROTOCOL_P1_SBL_SERIES.md) — misura,
+# Protocollo P1 — Serie S_BL per regione e per rotazione di Carrington (v8.4)
+
+Stato: **congelato il 2026-11-03**, prima della selezione dei record, dello
+scaricamento dei FITS e di qualunque calcolo della serie. Dopo il congelamento
+questo file non si modifica: ogni cambiamento di regola richiede un nuovo
+protocollo (P1b, P2, …). Lo script che esegue P1 registra lo SHA-256 di questo
+file in ogni output.
+
+## 0. Cosa è già stato visto (protocollo non del tutto cieco)
+
+- Il caso di prova di Paolo Romano (2024-05-08 03:12 TAI, 13 HARP), con il
+  metodo v8.3 e con quello v8.4: tabella in `output/test_20240508_compare.csv`.
+  Su questo caso è stata scelta la bitmap ≥ 33 (§3).
+- I metadati SHARP (keyword) di tutte le HARP 2010-05 → 2014-01: posizioni,
+  flusso, QUALITY, numero di regioni NOAA. **Nessuna polarità, nessun tilt,
+  nessun S_BL** della serie è stato calcolato o guardato.
+
+## 1. Scopo
+
+Produrre, per l'era HMI (2010-05 → ultimo mese disponibile su JSOC):
+1. un catalogo con **una misura per HARP** della sorgente Babcock–Leighton;
+2. le somme per rotazione di Carrington (CR) e per emisfero.
+
+P1 produce solo la serie. I test del quenching sono in un protocollo
+successivo (P2), scritto e congelato prima di guardare la serie.
+
+## 2. Dati
+
+- Serie definitiva `hmi.sharp_cea_720s`, segmenti `Br` e `bitmap`.
+- Metadati: le keyword elencate in `python/sharpbl/fetch_metadata.py`, a
+  cadenza oraria, per tutte le HARP.
+- Raggio solare: `RSUN_REF` dell'header (6,96·10¹⁰ cm).
+
+## 3. Misura su una mappa (metodo `v84`, `python/sharpbl/measure.py`)
+
+- Maschera: `Br` finito, |Br| ≤ 10 000 G, **bitmap ≥ 33** (solo pixel
+  interni alla HARP; i codici 1 e 2 sono pixel esterni).
+- Soglia: **|Br| ≥ 100 G** per flusso, centroidi e latitudine media.
+- Coordinate: longitudine di Carrington e latitudine di ogni pixel dalla WCS
+  completa (proiezione CEA obliqua centrata sulla patch).
+- Area del pixel: R²·Δφ·Δμ con CDELT in radianti (costante in CEA).
+- Φ = Σ|Br| dA sopra soglia; Φ₊ e Φ₋ separati.
+- Centroidi delle polarità: media dei vettori unitari pesata con |Br|,
+  rinormalizzata.
+- Latitudine media λ: centroide sferico di tutti i pixel sopra soglia, pesato
+  con |Br|.
+- d: distanza di cerchio massimo tra i centroidi, per R.
+- Leading: la polarità più a ovest (longitudine di Carrington maggiore).
+- Tilt: angolo del vettore leading→following nel piano tangente al punto
+  medio, con x verso ovest e y verso nord (convenzione v8.3); sin α > 0 se la
+  following è a nord della leading. Tilt ridotto in (−90°, 90°] come nella v8.3.
+- Ciclo: vedi §5. Polarità leading attesa (Hale): cicli dispari leading
+  positiva a nord, pari negativa a nord. `hale_sign` = +1 se la leading
+  osservata coincide con quella attesa, −1 altrimenti.
+- **S_BL = hale_sign · Φ · d · cos λ · sin α** (Mx·cm).
+# Protocollo P2 — Test osservativi del quenching Babcock–Leighton (v8.4)
+
+Stato: **congelato il 2026-11-03** (commit), **prima** di calcolare
+la serie P1. Dopo il congelamento questo file non si modifica: ogni
+cambiamento richiede un nuovo protocollo (P2b, …). Lo script che esegue P2
+registra lo SHA-256 di questo file e di `PROTOCOL_P1_SBL_SERIES.md` in ogni
+output.
+
+## 0. Cosa è già stato visto
+
+- Il caso di prova 2024-05-08 (13 HARP), metodi v8.3 e v8.4.
+- I metadati SHARP (posizioni, flusso, QUALITY, numero NOAA) e il numero di
+  macchie emisferico SILSO. **Nessun tilt, polarità o S_BL della serie** è
+  stato calcolato o guardato quando questo protocollo è stato scritto.
+
+## 1. Domande
+
+Con le sole regioni dell'era HMI (cicli 24 e 25):
+- **Q1, quenching del tilt (TQ):** il coefficiente di Joy diminuisce quando
+  l'attività è più alta?
+- **Q2, quenching in latitudine (LQ):** a parità di fase del ciclo, le
+  regioni emergono a latitudini più alte quando l'attività è più alta?
+- **Q3, efficienza della sorgente:** il contributo al dipolo per unità di
+  flusso emerso diminuisce quando l'attività è più alta?
+
+Con due cicli soli il confronto **tra cicli** ha un solo grado di libertà ed
+è riportato come descrittivo. Le decisioni si basano sui test **dentro il
+ciclo** (quenching "dinamico"), in cui l'attività varia nel tempo e tra
+emisferi.
+
+## 2. Dati e campione
+
+- Catalogo P1 (`P1_SBL_CATALOG_BY_HARP.csv`), metodo v84, record primario.
+- **Campione principale (S):** `valid_bl` = 1, Φ ≥ 1·10²¹ Mx, npos ≥ 20 e
+  nneg ≥ 20 pixel, `cycle_state` ≠ AMBIGUOUS.
+- Sensibilità sul campione (riportate, non decisive):
+  - S1: Φ ≥ 5·10²⁰ Mx;
+  - S2: Φ ≥ 3·10²¹ Mx;
+  - S3: senza le regioni anti-Hale e LARGE_TILT;
+  - S4: solo HARP con esattamente una regione NOAA;
+  - S5: record di controllo (flusso massimo) al posto del primario;
+  - S6: con le regioni AMBIGUOUS;
+  - L: metodo legacy (v8.3) sugli stessi record.
+- **Attività emisferica A_h(t), indipendente dalle misure SHARP:** numero di
+  macchie emisferico mensile SILSO V2.0 (`ancillary/SILSO_HEMI/SN_m_hem_V2.0.csv`,
+  SHA-256 nel file `SHA256.txt`) del mese del record e dell'emisfero della
+  regione, diviso per la media di A_h su tutto il periodo HMI dello stesso
+  emisfero.
+  - Sensibilità: A_h media mobile su 13 mesi; somma di USFLUX (metadati) delle
+    altre HARP dello stesso emisfero nella stessa CR, esclusa la regione stessa.
+- **Fase del ciclo:** φ = (t − t_min) / 11 anni, con t_min = 2008-12 per il
+  ciclo 24 e 2019-12 per il ciclo 25.
+
+## 3. Grandezze per regione
+
+docs/HANDOFF.md:1352:scale degli scarti su E0 (tilt: 2,107° da P3 C1). Non congelata, nessun calcolo; in attesa di revisione.
+docs/HANDOFF.md:1435:Ricalcolo indipendente degli SE di A2, A3 e A2p su tutti i 32000 cataloghi (nota `61f8884`, C1 `ed43694`,
+docs/HANDOFF.md:1964:- P3: C1 "coerente con BARD (livello 1)" per geometria e convenzioni nel
+docs/HANDOFF.md:1965:  campione confrontato (~69% di BARD); C2 riportato (`docs/P3_RESULTS_C1.md`).
+docs/HANDOFF.md:1993:   emendamento A1), `docs/DIAGNOSTIC_C_RESULTS.md`; verifica di coerenza di C1 in
+docs/HANDOFF.md:1994:   `docs/DIAGNOSTIC_C1_AUDIT.md`: nessuna discrepanza d'implementazione, il livello di circa
+docs/HANDOFF.md:1997:   `docs/DIAGNOSTIC_D_RESULTS.md`): livello compatibile con il 2,5%, diagnosi di C1 chiusa;
+docs/HANDOFF.md:2010:   e regola di arresto (C1 audit, D); (d) robustezza a dipendenze temporali diverse
+
+exec
+/bin/bash -lc "nl -ba docs/PROTOCOL_EQ8_B_FORM1_TESTS234_DRAFT.md; rg --files | rg 'sharp_bl_diagnostics|EQ8.*C1|eq8_hmi_r1'; command -v pdftotext" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+     1	# Equazione (8), passo B — forma 1 e test 2, 3, 4 della nota con intervalli e regole di lettura
+     2	
+     3	Bozza di Claude, 15/12/2026, non congelata, da rivedere con Codex. Passo B del programma
+     4	`docs/PROGRAMMA_EQ8_NOTA_20261215.md` (Codex: ACCETTO). Nota: `docs/sharp_bl_diagnostics.pdf`.
+     5	
+     6	## 0. Stato e cecità
+     7	
+     8	**Post hoc, non cieco.** Le risposte osservate (variante A, T = √T_syn, w = 7) e i valori descrittivi dei test 2–4 sono già
+     9	stati letti (fit della tappa B, 14/12). B non cambia dati, campioni, predittori o definizioni delle statistiche: aggiunge
+    10	solo intervalli e una regola di lettura fissata prima del ricalcolo. Ogni esito porta il prefisso «post hoc». Nessuna
+    11	nuova misura.
+    12	
+    13	## 1. Dati
+    14	
+    15	- `results/EQ8_HMI/R1/OBSERVED/ROWS_R1_sqrt_masked.csv` (1938 regioni) e `ROWS_C2_sqrt_masked.csv` (255 celle), con le
+    16	  impronte della ricevuta della tappa B (`FREEZE_STAGE_B.json`).
+    17	- `results/EQ8_HMI/R1/OBSERVED/OBSERVED.json` (A_primary): SSE fuori blocco per modello e per blocco.
+    18	- Per la forma 1, le repliche di C1 (`results/EQ8_HMI/R1/PROTOCOL_C1/REPLICATES.jsonl`, ricevuta
+    19	  `FREEZE_PROTOCOL_C1.json`), che contengono `oob_total` per M0 e M1.
+    20	
+    21	## 2. Forma 1 dell'eq. (8): quenching di sola ampiezza (eq. 1)
+    22	
+    23	- **Statistica:** G₁ = 1 − OOB(M1)/OOB(M0), guadagno fuori blocco del modello M1 = 1/(1 + aT²) sul modello senza
+    24	  quenching M0, con la stessa procedura a blocchi del runner congelato (blocchi di 12 CR, guardia, entrambi gli emisferi
+    25	  fuori insieme). Osservato: dai totali per modello di `OBSERVED.json` (blocks.sse). R1 e C2 separati; R1 primario.
+    26	- **Soglia:** quantile 95% di G₁ nelle repliche di **calibrazione** di C1 sotto la nulla M0 (slot 0, 199 repliche),
+    27	  stesso quantile del runner (`q95`).
+    28	- **Controllo:** frequenza di G₁ > soglia nelle repliche di **verifica** della nulla M0 (slot 0, 200), con Wilson 95%.
+    29	- **Potenza:** frequenza di G₁ > soglia nelle repliche di verifica di C1 con verità M1 (slot 1, quenching d'ampiezza del
+    30	  10% a T mediano), con Wilson 95%.
+    31	- **Lettura:** «quenching d'ampiezza rilevato» se G₁ osservato > soglia; altrimenti «non rilevato», accompagnato dalla
+    32	  potenza al 10%. Se C1 è «non calibrato» a quel livello (controllo di riproduzione del § 4 di C), l'esito è «non
+    33	  calibrato». Descrittivo: intervallo di G₁ osservato da bootstrap sui 17 blocchi fuori campione (ricampionamento dei
+    34	  blocchi con le loro SSE, rapporto delle somme).
+    35	
+    36	## 3. Test 2 della nota (§ 7.2; previsione 2 del § 11): efficienza contro |Ṫ| a pari T
+    37	
+    38	- **Statistica** (stesse definizioni di `note_test2`): quartili di T₀ sul campione; entro ogni quartile, quartili di |R7|;
+    39	  D₂ = media sui quattro quartili di T₀ di [ε̄(quartile più alto di |R7|) − ε̄(quartile più basso)], con ε̄ media pesata
+    40	  per Φ (R1) o semplice (C2).
+    41	- **Previsione della nota:** D₂ < 0.
+    42	- **Intervallo:** bootstrap a blocchi mobili di 12 CR (stessa costruzione di E1: griglia CR completa, blocchi uniformi,
+    43	  ⌈n_CR/12⌉ blocchi, regioni delle CR estratte), 2000 repliche, percentili 2,5 e 97,5; quartili ricalcolati in ogni
+    44	  replica.
+    45	- **Lettura:** «coerente con la previsione» se il limite superiore < 0; «opposto» se il limite inferiore > 0; altrimenti
+    46	  «indeciso». R1 primario, C2 replica. La tabella per fase × emisfero × ciclo resta descrittiva.
+    47	
+    48	## 4. Test 3 della nota (§ 7.3): residui di Joy contro T o χ
+    49	
+    50	- **Statistica** (stessa procedura di `note_test3`, emendamento B): per ogni blocco fuori campione si rifà la legge di
+    51	  Joy sul resto e si confrontano i modelli dei residui con T, con χ e con T + χ. G₃ = 1 − SSE(χ)/SSE(T) e G₃′ = 1 −
+    52	  SSE(T + χ)/SSE(T), fuori blocco. Lo script ricalcola le SSE per blocco e verifica che i totali coincidano con
+    53	  `OBSERVED.json` (note_test3, «all»).
+    54	- **Intervallo:** bootstrap sui blocchi fuori campione (ricampionamento dei blocchi con le loro SSE), 2000 repliche.
+    55	- **Lettura** (G₃′, primaria): «χ aggiunge capacità predittiva» se il limite inferiore > 0; «χ peggiora» se il limite
+    56	  superiore < 0; altrimenti «indeciso». G₃ descrittiva.
+    57	
+    58	## 5. Test 4 della nota (§ 7.4; previsione 4): asimmetria emisferica
+    59	
+    60	- **Statistica** (stesse definizioni di `note_test4`): coppie Nord–Sud nella stessa CR; F₄ = concordi / (concordi +
+    61	  discordi), dove «concorde» significa che l'emisfero con |Ṫ| maggiore ha efficienza minore.
+    62	- **Previsione della nota:** F₄ > 0,5.
+    63	- **Intervallo:** bootstrap a blocchi mobili di 12 CR sulle coppie (una coppia per CR), 2000 repliche.
+    64	- **Lettura:** «coerente con la previsione» se il limite inferiore > 0,5; «opposto» se il limite superiore < 0,5;
+    65	  altrimenti «indeciso». R1 primario, C2 replica. Il ramo «tempo d'inversione polare» della previsione 4 resta aperto.
+    66	
+    67	## 6. Repliche degeneri e semi
+    68	
+    69	Una replica bootstrap è degenere se una statistica non è definita (gruppo vuoto, nessuna coppia); si scarta e si conta.
+    70	Se le degeneri superano l'1% lo si riporta. Semi `37_510_000–37_519_999` (verificati liberi il 15/12, da registrare al
+    71	congelamento): default_rng(37_510_000 + 100·k), k = 0 forma 1, 1–2 test 2 (R1, C2), 3 test 3, 4–5 test 4 (R1, C2),
+    72	6–7 forma 1 descrittiva (R1, C2).
+    73	
+    74	## 7. Codice, prodotti, ordine
+    75	
+    76	- Script `scripts/eq8_b_form1_tests.py`: selftest sintetico; legge solo i prodotti congelati elencati al § 1 e ne
+    77	  verifica le impronte; una sola corsa, prodotti in `results/EQ8_HMI/B_FORM1_TESTS/` (`B_SUMMARY.json`, ricevuta di corsa).
+    78	- Ordine: revisione di Codex; codice e selftest; via di Gianluca; congelamento dopo la fine di C1 (la forma 1 usa le sue
+    79	  repliche); corsa (minuti); riconteggio di Codex.
+reviews/EQ8_PROTOCOL_C1.log
+docs/sharp_bl_diagnostics.pdf
+docs/PROTOCOL_EQ8_HMI_C1_AMENDMENT.md
+scripts/eq8_hmi_r1.py
+scripts/eq8_hmi_r1_prechecks.py
+scripts/eq8_hmi_r1_observed.py
+scripts/eq8_hmi_r1_recount_codex.py
+results/EQ8_HMI/R1/FREEZE_PROTOCOL_C1.json
+results/EQ8_HMI/R1/PROTOCOL_C1/META.json
+results/EQ8_HMI/R1/PROTOCOL_C1/REPLICATES.jsonl
+reviews/NOTE_CODEX/EQ8_C1_IN_CORSA_E_P0_PRONTO_20261215_PER_CODEX.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/PROMPT_CODEX_C1_R2_P0.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/PROMPT_CODEX_C1.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/PROMPT_CODEX_C1_R3.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/RISPOSTA_CODEX_C1_R2_P0.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/RISPOSTA_CODEX_C1.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/RISPOSTA_CODEX_C1_R3.txt
+/usr/bin/pdftotext
+
+exec
+/bin/bash -lc "nl -ba scripts/eq8_hmi_r1_observed.py | sed -n '265,510p'; rg -n 'def (heldout|gain|q95)|oob_total|slot|199|200|def .*boot' scripts/eq8_hmi_r1.py; nl -ba docs/PROTOCOL_EQ8_HMI_C1_AMENDMENT.md" in /home/gianluca/BL_v8_3_stable
+exec
+/bin/bash -lc "rg -n 'A_primary|note_test[234]|blocks|n_pair|n_tie' results/EQ8_HMI/R1/OBSERVED/OBSERVED.json | head -65; rg -n 'E1|bootstrap|T₀|R7|note_test3' docs/PROTOCOL_EQ8_HMI_R1_C2* docs/PROTOCOL_EQ8_HMI*AMEND*" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+2: "A_primary": {
+130:   "blocks": {
+664:   "note_test2": {
+798:   "note_test4": {
+1376:   "note_test3": {
+1637:   "blocks": {
+2206:   "note_test2": {
+2340:   "note_test4": {
+3196:   "blocks": {
+3690:   "note_test2": {
+3824:   "note_test4": {
+4298:   "note_test3": {
+4629:   "blocks": {
+5158:   "note_test2": {
+5292:   "note_test4": {
+5955:   "blocks": {
+6449:   "note_test2": {
+6583:   "note_test4": {
+7057:   "note_test3": {
+7311:   "blocks": {
+7840:   "note_test2": {
+7974:   "note_test4": {
+docs/PROTOCOL_EQ8_HMI_C1_AMENDMENT.md:40:Il bootstrap selvaggio dipendente moltiplica residui fissi per W con ρ_W(1) = 1 − 1/L: a residui fissati,
+
+ succeeded in 0ms:
+   265	    out["margins"] = {str(m): ("insensibile a m" if not summ["margins_declarable"][str(m)]["declarable"] else
+   266	                               "soppressione >= m esclusa" if (r["margins"][m] > thr["margin"][str(m)] and r["delta"] < m)
+   267	                               else "non esclusa") for m in E.MARGINS}
+   268	    return out
+   269	
+   270	
+   271	def adequacy_check(r, reps):
+   272	    """Observed residual statistics of M1 and M2 against the generator range (central verification replicates of the
+   273	    null and dynamic truths, frozen with stage B). Missing or non-finite statistics -> not calibrated."""
+   274	    out = {}
+   275	    for model in ("M1", "M2"):
+   276	        sd = [x["adequacy"][model]["sd_cell"] for x in reps if finite(x.get("adequacy", {}).get(model, {}).get("sd_cell"))]
+   277	        ar = [x["adequacy"][model]["ar1_cell"] for x in reps if finite(x.get("adequacy", {}).get(model, {}).get("ar1_cell"))]
+   278	        o = (r.get("adequacy") or {}).get(model, {})
+   279	        ok = bool(sd and ar and finite(o.get("sd_cell")) and finite(o.get("ar1_cell"))
+   280	                  and min(sd) <= o["sd_cell"] <= max(sd) and min(ar) <= o["ar1_cell"] <= max(ar))
+   281	        out[model] = dict(observed=o, generator_sd=[min(sd), max(sd)] if sd else None,
+   282	                          generator_ar1=[min(ar), max(ar)] if ar else None, n_replicates=len(sd), within=ok)
+   283	    out["calibrated"] = bool(all(v["within"] for v in out.values()))
+   284	    return out
+   285	
+   286	
+   287	# ----------------------------------------------------------------------------- descriptive analyses
+   288	
+   289	def hac_contrast(y, lv, P, lag):
+   290	    """Unconstrained linear contrast: y ~ C + T^2 + rate^2 (weighted); effect of rate^2 from Q1 to Q3 at fixed T, with
+   291	    Bartlett HAC errors on per-CR sums of score contributions (N and S together)."""
+   292	    t2, rate = E.u_columns(P)
+   293	    rs = (rate / E.RATE_SCALE) ** 2
+   294	    X = np.column_stack([lv.C, t2[0], rs])
+   295	    Xw, yw = X * lv.sw[:, None], y * lv.sw
+   296	    beta, *_ = np.linalg.lstsq(Xw, yw, rcond=None)
+   297	    u = yw - Xw @ beta
+   298	    bread = np.linalg.pinv(Xw.T @ Xw)
+   299	    s = pd.DataFrame(Xw * u[:, None]).groupby(lv.cr).sum()
+   300	    s = s.reindex(range(int(lv.cr.min()), int(lv.cr.max()) + 1), fill_value=0.0).to_numpy()
+   301	    meat = s.T @ s
+   302	    for k in range(1, lag + 1):
+   303	        g = s[k:].T @ s[:-k]
+   304	        meat += (1 - k / (lag + 1)) * (g + g.T)
+   305	    V = bread @ meat @ bread
+   306	    q1, q3 = np.quantile(np.abs(rate), [0.25, 0.75])
+   307	    dq = (q3 / E.RATE_SCALE) ** 2 - (q1 / E.RATE_SCALE) ** 2
+   308	    est, se = float(beta[-1] * dq), float(np.sqrt(V[-1, -1]) * dq)
+   309	    return dict(contrast=est, se=se, ci95=[est - 1.96 * se, est + 1.96 * se], lag=lag)
+   310	
+   311	
+   312	def mixed_model(y, lv, P):
+   313	    """Random cell intercept (R1 sensitivity, conditional on the fixed-effects M1/M2 denominators; Codex point d):
+   314	    Gaussian profile likelihood over the variance ratio on a grid, GLS for the composition."""
+   315	    fits = E.fit_models(y, lv, P, np.ones(len(y), bool))
+   316	    codes = pd.factorize(pd.Series(lv.cr.astype(str)) + lv.hemisphere)[0]
+   317	    out = {}
+   318	    for name in ("M1", "M2"):
+   319	        s, params, beta, extra = fits[name]
+   320	        X = lv.C / E.denominator(name, params, extra, P)[:, None]
+   321	        best = None
+   322	        for lam in (0.0, 0.01, 0.03, 0.1, 0.3, 1.0, 3.0):
+   323	            ll, xs, ys = 0.0, [], []
+   324	            for c in np.unique(codes):
+   325	                idx = codes == c
+   326	                L = np.linalg.cholesky(np.diag(1 / lv.w[idx]) + lam * np.ones((idx.sum(), idx.sum())))
+   327	                xs.append(np.linalg.solve(L, X[idx]))
+   328	                ys.append(np.linalg.solve(L, y[idx]))
+   329	                ll -= np.log(np.diag(L)).sum()
+   330	            Xs, yv = np.vstack(xs), np.concatenate(ys)
+   331	            b, *_ = np.linalg.lstsq(Xs, yv, rcond=None)
+   332	            res = yv - Xs @ b
+   333	            ll += -0.5 * len(yv) * np.log(res @ res / len(yv))
+   334	            if best is None or ll > best[0]:
+   335	                best = (float(ll), lam)
+   336	        out[name] = dict(loglik=best[0], var_ratio=best[1])
+   337	    out["delta_loglik_M2_minus_M1"] = out["M2"]["loglik"] - out["M1"]["loglik"]
+   338	    return out
+   339	
+   340	
+   341	def note_test2(y, lv, P):
+   342	    """Note test 2 (descriptive): four HMI phases per hemisphere and cycle; mean e by |rate| quartile at fixed T quartile."""
+   343	    T, rate = P["T0"].to_numpy(), P[f"R{E.W}"].to_numpy()
+   344	    df = pd.DataFrame(dict(y=y, w=lv.w, T=T, r=rate, h=lv.hemisphere, c=lv.cycle))
+   345	    q = df.groupby(["h", "c"])["T"].rank(pct=True)
+   346	    df["phase"] = np.select([q > 0.75, q < 0.25, df.r > 0, df.r < 0], ["massimo", "minimo", "salita", "discesa"], "altro")
+   347	    by_phase = {f"{h}{c}_{p}": dict(n=int(len(g)), mean=float(np.average(g.y, weights=g.w)))
+   348	                for (h, c, p), g in df.groupby(["h", "c", "phase"])}
+   349	    df["tq"] = pd.qcut(df["T"], 4, labels=False)
+   350	    df["rq"] = df.groupby("tq").r.transform(lambda s: pd.qcut(s.abs(), 4, labels=False, duplicates="drop"))
+   351	    grid = {f"T{int(a)}_R{int(b)}": dict(n=int(len(g)), mean=float(np.average(g.y, weights=g.w)))
+   352	            for (a, b), g in df.dropna().groupby(["tq", "rq"])}
+   353	    return dict(by_phase=by_phase, by_T_and_rate_quartile=grid)
+   354	
+   355	
+   356	def note_test4(y, lv, P, ref):
+   357	    """Note test 4 (descriptive): N-S pairs in the same CR (concordances) and M1/M2 fitted separately per hemisphere."""
+   358	    rate = np.abs(P[f"R{E.W}"].to_numpy())
+   359	    df = pd.DataFrame(dict(yw=y * lv.w, w=lv.w, r=rate, h=lv.hemisphere, cr=lv.cr))
+   360	    g = df.groupby(["cr", "h"]).agg(yw=("yw", "sum"), w=("w", "sum"), r=("r", "mean"))
+   361	    cell = pd.DataFrame({"e": g.yw / g.w, "r": g.r}).unstack("h").dropna()
+   362	    rN, rS, eN, eS = cell[("r", "N")], cell[("r", "S")], cell[("e", "N")], cell[("e", "S")]
+   363	    conc = int((((rN > rS) & (eN < eS)) | ((rN < rS) & (eN > eS))).sum())
+   364	    disc = int((((rN > rS) & (eN > eS)) | ((rN < rS) & (eN < eS))).sum())
+   365	    per_h = {}
+   366	    for h in ("N", "S"):
+   367	        m = lv.hemisphere == h
+   368	        r = E.procedure(y[m], subset(lv, m), P[m].reset_index(drop=True), ref, with_cv=False)
+   369	        per_h[h] = dict(n=int(m.sum()), sse_M1=r["sse"]["M1"], sse_M2=r["sse"]["M2"], a=r["a"], tau=r["tau"],
+   370	                        delta=r["delta"], s0=r["s0"])
+   371	    return dict(pairs=int(len(cell)), concordant=conc, discordant=disc, ties=int(len(cell)) - conc - disc,
+   372	                per_hemisphere=per_h)
+   373	
+   374	
+   375	def note_test3(resp, lv, P, regions):
+   376	    """Note test 3 (descriptive, amendment B). For each held-out block the Joy law (slope through the origin on
+   377	    sin|lambda|, per cycle x hemisphere, Hale-oriented regions only) is refitted on the training partition (outside the
+   378	    block and its guard, families of the block excluded); residuals of training and test rows use that slope. Then
+   379	    composition + T, + chi_s, + T + chi_s are fitted on the training residuals and scored on the block. Phases: the
+   380	    design fit and the score use the rows of the phase; the Joy law uses every training row."""
+   381	    _, Rs = E.signed_columns(lv, P)
+   382	    T = P["T0"].to_numpy() / E.T_SCALE
+   383	    designs = {"T": np.column_stack([lv.C, T]), "chi": np.column_stack([lv.C, Rs]), "T_chi": np.column_stack([lv.C, T, Rs])}
+   384	    fam = regions.family_id.to_numpy()
+   385	    groups = (pd.Series(lv.cycle.astype(str)) + lv.hemisphere).to_numpy()
+   386	    rate = P[f"R{E.W}"].to_numpy()
+   387	    guard = max(3, (E.W - 1) // 2)
+   388	    parts = []
+   389	    for b in np.unique(lv.block):
+   390	        test = lv.block == b
+   391	        lo, hi = E.BLOCK_ORIGIN + E.BLOCK * b, E.BLOCK_ORIGIN + E.BLOCK * b + E.BLOCK - 1
+   392	        train = ((lv.cr < lo - guard) | (lv.cr > hi + guard)) & ~np.isin(fam, fam[test])
+   393	        res = np.full(len(lv.cr), np.nan)
+   394	        for gname in np.unique(groups):
+   395	            gi = groups == gname
+   396	            ref = train & gi & (resp["hale"] == 1)
+   397	            x = resp["xjoy"][ref]
+   398	            if len(x) >= JOY_MIN and np.dot(x, x) > 0:
+   399	                slope = np.dot(x, resp["alpha"][ref]) / np.dot(x, x)
+   400	                res[gi] = resp["alpha"][gi] - slope * resp["xjoy"][gi]
+   401	        parts.append((test, train, res))
+   402	
+   403	    def run(phase):
+   404	        sse = {k: 0.0 for k in designs}
+   405	        n_test = 0
+   406	        for test, train, res in parts:
+   407	            ev = test & phase & np.isfinite(res)
+   408	            fit = train & phase & np.isfinite(res)
+   409	            if not ev.any() or fit.sum() < lv.C.shape[1] + 3:
+   410	                continue
+   411	            n_test += int(ev.sum())
+   412	            for k, X in designs.items():
+   413	                beta = E.sse_for(np.ones(len(res)), np.nan_to_num(res), lv, fit, X)[1]
+   414	                sse[k] += float(np.sum(lv.w[ev] * (res[ev] - X[ev] @ beta) ** 2))
+   415	        ok = sse["T"] > 0
+   416	        return dict(n_scored=n_test, sse=sse, gain_chi_over_T=(1 - sse["chi"] / sse["T"]) if ok else None,
+   417	                    gain_Tchi_over_T=(1 - sse["T_chi"] / sse["T"]) if ok else None)
+   418	
+   419	    ones = np.ones(len(lv.cr), bool)
+   420	    return dict(status="descrittivo (emendamento B)", all=run(ones), rise=run(rate > 0), decline=run(rate < 0))
+   421	
+   422	
+   423	# ----------------------------------------------------------------------------- T_sharp (amendment B)
+   424	
+   425	def sharp_daily(family_of):
+   426	    """SHARP inventory -> one global daily instant: the T_REC nearest 12:00 TAI within +-6 h among ALL records of the day
+   427	    (tie: the earlier), chosen before any HARP filter. Records at that instant with |LON_FWT| <= 60, |LAT_FWT| <= 40 and
+   428	    finite USFLUX are kept. Returns (records, valid days with their CR)."""
+   429	    d = pd.concat([pd.read_csv(f, usecols=["HARPNUM", "T_REC", "LAT_FWT", "LON_FWT", "USFLUX"]) for f in sorted(glob.glob(META))],
+   430	                  ignore_index=True)
+   431	    inst = pd.DataFrame({"T_REC": d.T_REC.unique()})
+   432	    t = pd.to_datetime(inst.T_REC.str[:19], format="%Y.%m.%d_%H:%M:%S")
+   433	    inst["day"], inst["t"] = t.dt.floor("D"), t
+   434	    inst["dist"] = (t - inst.day - pd.Timedelta(hours=12)).abs()
+   435	    inst = (inst[inst.dist <= pd.Timedelta(hours=SHARP_HOURS)].sort_values(["day", "dist", "t"])
+   436	            .drop_duplicates("day")[["day", "T_REC"]])
+   437	    jd = inst.day.map(pd.Timestamp.to_julian_date).to_numpy() + 0.5
+   438	    inst["cr"] = np.floor((jd - E.CR_EPOCH_JD) / E.CR_SYNODIC).astype(int)
+   439	    keep = d.merge(inst, on="T_REC")
+   440	    keep = keep[(keep.LON_FWT.abs() <= 60) & (keep.LAT_FWT.abs() <= 40) & np.isfinite(keep.USFLUX)].copy()
+   441	    keep["h"] = np.where(keep.LAT_FWT >= 0, "N", "S")
+   442	    fam = keep.HARPNUM.map(family_of)
+   443	    keep["family"] = fam.fillna(-keep.HARPNUM).astype(int)
+   444	    return keep.reset_index(drop=True), inst.reset_index(drop=True)
+   445	
+   446	
+   447	def tsharp_raw(keep, days, col=None, drop=()):
+   448	    """Per-hemisphere CR means of the daily sums (1e21 Mx) without the records whose `col` is in `drop`. Valid days with an
+   449	    empty hemisphere count 0; CRs with fewer than SHARP_MIN_DAYS valid days are missing."""
+   450	    k = keep if col is None else keep[~keep[col].isin(drop)]
+   451	    s = k.groupby(["day", "h"]).USFLUX.sum().unstack(fill_value=0.0).reindex(columns=["N", "S"], fill_value=0.0)
+   452	    tot = days.set_index("day").join(s).fillna({"N": 0.0, "S": 0.0})
+   453	    g = tot.groupby("cr")
+   454	    n = g.size()
+   455	    out = {}
+   456	    for h in ("N", "S"):
+   457	        v = (g[h].mean() / SHARP_UNIT).where(n >= SHARP_MIN_DAYS)
+   458	        out[h] = v.reindex(range(int(v.index.min()), int(v.index.max()) + 1))
+   459	    return out
+   460	
+   461	
+   462	def tsharp_predictors(lv, keep, days, groups, col):
+   463	    """Predictor table with T_sharp; `groups` maps a tuple of `col` values to drop -> row indices that use it."""
+   464	    P = None
+   465	    for drop, idx in groups.items():
+   466	        idx = np.asarray(idx)
+   467	        Pi = E.predictor_table(tsharp_raw(keep, days, col, drop), lv.hemisphere[idx], lv.x[idx])
+   468	        if P is None:
+   469	            P = pd.DataFrame(np.nan, index=range(len(lv.cr)), columns=Pi.columns)
+   470	        P.iloc[idx] = Pi.to_numpy()
+   471	    return P
+   472	
+   473	
+   474	def tsharp_scales(P_sh, P_syn):
+   475	    """Proxy-specific fixed scales (amendment B): T_sharp scale and rate scale have the same ratio to the median level and
+   476	    to the median |rate| (w = 7) as the T_syn scales on the same R1 rows."""
+   477	    t_ratio = E.T_SCALE / np.median(P_syn["T0"])
+   478	    r_ratio = E.RATE_SCALE / np.median(np.abs(P_syn[f"R{E.W}"]))
+   479	    return float(np.median(P_sh["T0"]) * t_ratio), float(np.median(np.abs(P_sh[f"R{E.W}"])) * r_ratio)
+   480	
+   481	
+   482	def tsharp_variant(S, resp):
+   483	    """T_sharp sensitivity (variant A, masked sample, descriptive): own family excluded (R1), HARPs of the cell excluded
+   484	    (C2); delta references from the R1 T_sharp predictors; proxy-specific scales."""
+   485	    cat = pd.read_csv(E.CATALOG, usecols=["HARPNUM", "family_id"])
+   486	    keep, days = sharp_daily(dict(zip(cat.HARPNUM, cat.family_id)))
+   487	    regs = S["regions"]
+   488	    lvR, lvC = S["lv"]["R1"], S["lv"]["C2"]
+   489	    gR = {}
+   490	    for i, f in enumerate(regs.family_id.to_numpy()):
+   491	        gR.setdefault((int(f),), []).append(i)
+   492	    P_R = tsharp_predictors(lvR, keep, days, gR, "family")
+   493	    reg = regs.loc[lvC.reg_index]
+   494	    harps = pd.Series(reg.HARPNUM.to_numpy()).groupby(lvC.member).apply(lambda s: tuple(sorted(s.tolist())))
+   495	    gC = {}
+   496	    for c, h in harps.items():
+   497	        gC.setdefault(h, []).append(int(c))
+   498	    P_C = tsharp_predictors(lvC, keep, days, gC, "HARPNUM")
+   499	    okR = P_R.notna().all(axis=1).to_numpy()
+   500	    okC = P_C.notna().all(axis=1).to_numpy()
+   501	    ts, rs = tsharp_scales(P_R[okR], lvR.predictors(S["raw"])[okR])
+   502	    out = dict(days_valid=int(len(days)), records=int(len(keep)), scales=dict(T=ts, rate=rs, unit_mx=SHARP_UNIT))
+   503	    t0, r0 = E.T_SCALE, E.RATE_SCALE
+   504	    try:
+   505	        E.T_SCALE, E.RATE_SCALE = ts, rs
+   506	        subR = subset(lvR, okR)
+   507	        ref = E.reference(subR, P_R[okR].reset_index(drop=True))
+   508	        out["ref"] = ref
+   509	        for level, lv, P, ok, y in (("R1", lvR, P_R, okR, resp["e"]), ("C2", lvC, P_C, okC, lvC.aggregate(resp["e"]))):
+   510	            r = E.procedure(y[ok], subset(lv, ok), P[ok].reset_index(drop=True), ref, with_cv=True)
+37:TAU_GRID = (0, 25, 50, 75, 100, 150, 200, 300, 400, 600, 800, 1000, 1200, 1600, 2000, 2400, 3000)  # rev. 3: sqrt scale doubles tau
+60:CYCLE_START_CR = {24: 2078, 25: 2223}  # 24: Dec 2008 (outside HMI); 25: minimum of the masked HMI series
+324:def heldout(y, lv, P, C=None):
+347:def gain(oob, a, b, omit=None):
+451:        res["oob_total"] = {k: sum(v.values()) for k, v in oob.items()}
+601:N_CAL, N_VER, VER_OFFSET = 199, 200, 200
+602:VAR_SLOT0 = 11  # variant k: slot 11 + 5k (M1), 12 + 5k ... 15 + 5k (M2 at the four margins); max slot 45 < 50 (seed zone)
+606:    """(slot, truth, variant, phase, with_cv). Seed = base + 1000 * slot + replica (+200 for verification)."""
+622:    return {(slot, phase): (N_CAL if phase == "cal" else N_VER) for slot, _, _, phase, _ in scenarios()}
+627:    for slot, truth, variant, phase, cv in scenarios():
+630:            yield dict(level=level, slot=slot, phase=phase, truth=truth, variant=variant, cv=cv,
+631:                       seed=base + 1000 * slot + off + r)
+642:    r.update(slot=t["slot"], phase=t["phase"])
+711:            k = (t["slot"], t["phase"])
+736:def q95(v):
+744:        by.setdefault((r["slot"], r["phase"]), []).append(r)
+745:    expected = {(t["slot"], t["phase"], t["seed"]) for t in tasks(level)}
+746:    got = [(r["slot"], r["phase"], r["seed"]) for r in rows]
+784:    for (slot, phase), rs in sorted(by.items()):
+789:        row = dict(slot=slot, truth=rs[0]["truth"], variant=rs[0]["variant"], n=n)
+799:    tab = {t["slot"]: t for t in table}
+800:    # rule (rev. 3): Wilson two-sided 95 % upper bound of the false exclusion <= 5 % (with 200 replicates at most 3 false
+828:    cr = np.repeat(np.arange(2100, 2200), 4)[:n]
+     1	# Equazione (8), emendamento C1 al protocollo C — generatore empirico corretto
+     2	
+     3	Emendamento congelato il 15/12/2026 dopo tre giri di revisione con Codex (MODIFICO, MODIFICO, ACCETTO; `reviews/REVISIONE_MUTUA_EQ8_20261215/`) e il via di Gianluca. Testo di Claude. Richiesta di Gianluca (15/12): «rifai C1 con
+     4	il generatore corretto». Il protocollo C ([testo](PROTOCOL_EQ8_HMI_C_RECALIBRATION.md), ricevuta
+     5	`results/EQ8_HMI/R1/FREEZE_PROTOCOL_C.json`, esito `results/EQ8_HMI/R1/PROTOCOL_C/SUMMARY_C.json`) resta congelato e
+     6	non si modifica. C1 vale per tutto ciò che qui non è detto diversamente.
+     7	
+     8	## 0. Stato e cecità
+     9	
+    10	- **Post hoc e non cieco**, come C. In più, l'esito di C è già noto: R1 e C2 «calibrato», «dinamica non rilevata»,
+    11	  τ non identificabile, margini «insensibili a m». Il difetto del § 1 è stato però registrato alle 20:25 del 14/12
+    12	  (`reviews/REVISIONE_MUTUA_EQ8_20261214/REVISIONE_CLAUDE_PROTOCOLLO_C_20261214.md`), cioè prima che `SUMMARY_C.json`
+    13	  fosse scritto (20:54). La correzione nasce da quel rilievo, non dall'esito.
+    14	- **Esiti riportati.** Tre esiti affiancati: tappa B «non calibrato» (pre-registrato), C (post hoc, generatore
+    15	  conservativo) e C1 (post hoc, generatore corretto). Prefisso di lettura: «dopo ricalibrazione post hoc (emendamento
+    16	  C1)». C1 non sostituisce C: se gli esiti differiscono, si riportano entrambi.
+    17	- **Esiti ammessi**, come in C: «dinamica non rilevata», «nessun margine escludibile», «τ non identificabile»,
+    18	  «non calibrato».
+    19	
+    20	## 1. Difetto corretto (rilievo 1 della revisione)
+    21	
+    22	In C la replica è y\* = μ + u_c·W + ε·v, con εᵢ = rᵢ − u_c(i) e segni v per famiglia. Le εᵢ hanno media pesata nulla in
+    23	ogni cella, ma i segni indipendenti per famiglia rompono quel vincolo: la media di cella della replica riceve un termine
+    24	in più, Σ_f(Σ_{i∈f}φᵢεᵢvᵢ)/Σφ. Il rumore entro cella entra così due volte, una dentro u_c e una come media dei segni.
+    25	
+    26	**Verifica sui dati (15/12, senza simulare procedure).** κ = mean(S_c)/mean(u_c²), con
+    27	S_c = Σ_f(Σ_{i∈f,c}φᵢεᵢ)²/(Σ_c φ)², vale **0,32** sulle 303 celle di R1 (in media 6,4 famiglie per cella, il 91% delle
+    28	celle con più di una famiglia). La varianza delle medie di cella delle repliche era quindi gonfiata di circa un terzo.
+    29	
+    30	**Correzione.** La componente entro cella si ricentra in ogni cella dopo i segni:
+    31	
+    32	ε\*ᵢ = εᵢvᵢ − Σ_{j∈c(i)}φⱼεⱼvⱼ / Σ_{j∈c(i)}φⱼ,
+    33	
+    34	con i pesi φ/mean(φ) di R1 e le celle CR × emisfero del generatore. Così la media di cella pesata della replica è
+    35	esattamente μ̄_c + u\*_c, a entrambi i livelli: la (13) di C2 usa gli stessi pesi φ su celle che contengono tutte le
+    36	regioni della cella. In una cella con una sola famiglia la correzione è nulla.
+    37	
+    38	## 2. Banda primaria (rilievo 2 della revisione)
+    39	
+    40	Il bootstrap selvaggio dipendente moltiplica residui fissi per W con ρ_W(1) = 1 − 1/L: a residui fissati,
+    41	l'autocovarianza di ritardo 1 attesa si riduce di quel fattore (0,83 con L = 6); l'AR(1) campionario dopo il rifit ne
+    42	risente in modo analogo ma non identico. Per ridurre l'attenuazione senza rendere W quasi costante:
+    43	
+    44	- **primaria:** selvaggio dipendente con **L = 12 CR** (fattore 0,92);
+    45	- **varianti** (sostituiscono le quattro di C, stessi slot 11–30): blocchi mobili di **12** CR (stesse regole di C,
+    46	  blocco 12 invece di 6), **L = 6** (la primaria di C), **L = 24**, errore del proxy basso (come in C, con L = 12).
+    47	
+    48	La scelta di L = 12 era già indicata nella revisione del 14/12, prima dell'esito di C.
+    49	
+    50	**Prova del solo generatore (15/12, dichiarata).** Sotto la nulla M1, 200 repliche per configurazione, solo fit M1 e
+    51	statistiche di riproduzione (nessuna statistica di rilevazione, margine o τ), semi 90 000 000 + r fuori registro perché
+    52	di sola prova:
+    53	
+    54	| Configurazione | R1 sd_cell (media; 2,5–97,5%) | R1 ar1 | C2 sd_cell | C2 ar1 |
+    55	|---|---|---|---|---|
+    56	| osservato | 13,88 | 0,163 | 12,28 | 0,300 |
+    57	| C (L = 6, senza ricentratura) | 15,5 (12,9–19,0) | 0,102 | 14,4 (11,9–17,7) | 0,141 |
+    58	| L = 6 con ricentratura | 13,3 (10,5–17,3) | 0,129 | 11,8 (9,2–15,2) | 0,208 |
+    59	| **L = 12 con ricentratura (C1)** | 13,2 (9,8–17,2) | 0,139 | 11,8 (8,6–15,5) | 0,227 |
+    60	| L = 24 con ricentratura | 13,4 (9,2–18,4) | 0,143 | 11,8 (8,4–15,7) | 0,233 |
+    61	
+    62	La ricentratura riporta la sd sulla scala osservata (un 4% sotto per i gradi di libertà del fit M1). L'AR(1) resta
+    63	attenuato anche con L = 12, specie in C2 (media 0,227 contro 0,300 osservato): la serie dei residui osservati ha più
+    64	persistenza di quanta il selvaggio ne trasmetta. La prova riguarda solo M1. Il controllo del § 4 di C resta quello
+    65	fissato e lo decide la corsa. La scelta di banda e varianti si congela ora; i disaccordi fra varianti si riportano.
+    66	
+    67	## 3. Altre modifiche (rilievi 5 e 6)
+    68	
+    69	- **Ripresa.** Se l'ultima riga di `REPLICATES.jsonl` non termina con un a capo (corsa uccisa durante la scrittura),
+    70	  viene scartata prima di riprendere; lo si stampa nel log. Nessun'altra riga si tocca.
+    71	- **Riepilogo.** `SUMMARY_C1.json` contiene, per livello, il verdetto della tappa B, quello di C (riletto da
+    72	  `SUMMARY_C.json`, nella ricevuta) e quello di C1, con il prefisso di lettura.
+    73	
+    74	## 4. Invariati
+    75	
+    76	Domanda, variante A, w = 7, campioni, pesi, modelli, statistiche, scenari e slot (31), fasi e numero di repliche (7991),
+    77	regole di soglia, di dichiarazione e di specificità, controlli del § 4 di C (riproduzione 2,5–97,5% su 200 repliche,
+    78	`method="lower"`/`"higher"`; adeguatezza min–max sulle repliche di verifica centrali), runner congelato
+    79	`scripts/eq8_hmi_r1.py` non modificato.
+    80	
+    81	**Molteplicità (rilievo 3, dichiarato).** La riproduzione combina 8 controlli marginali, 4 per livello (sd e AR(1)
+    82	per M1 e M2). In R1 M1 e M2 osservati coincidono (a = 0), ma gli intervalli simulati restano distinti. L'adeguatezza min–max è quasi circolare con un generatore costruito sugli stessi residui.
+    83	
+    84	## 5. Semi
+    85	
+    86	Intervallo `37_450_000–37_499_999`, verificato libero il 15/12 e da registrare in `docs/SEED_REGISTRY.md` al
+    87	congelamento: seme = 37_450_000 + 1000·slot + r, con r = 0–198 in calibrazione e r = 200–399 in verifica (massimo 37_480_399); un seme
+    88	per risposta appaiata R1/C2.
+    89	
+    90	## 6. Ordine
+    91	
+    92	1. Revisione di Codex di questo testo e di `scripts/eq8_hmi_protocolC1.py` (copia di `eq8_hmi_protocolC.py` con le
+    93	   sole modifiche sopra; `diff` fra i due).
+    94	2. Selftest: `.venv/bin/python -B scripts/eq8_hmi_protocolC1.py selftest` (verifica anche media pesata nulla della
+    95	   componente entro cella in ogni cella R1 e C2 e lo scarto della riga troncata).
+    96	3. Via di Gianluca, `freeze-c1 --approval «…»` (verifica prima che la ricevuta C combaci con i file, che il META di C
+    97	   leghi la corsa a quella ricevuta e che `SUMMARY_C.json` abbia R1 e C2 con 7991 repliche ciascuno) → `results/EQ8_HMI/R1/FREEZE_PROTOCOL_C1.json` (impronte di questo
+    98	   testo, del codice C1, del protocollo, codice, ricevuta e riepilogo di C, delle ricevute A/B e delle esportazioni).
+    99	4. Corsa: `power --procs 12` → `results/EQ8_HMI/R1/PROTOCOL_C1/`, poi `summary` → `SUMMARY_C1.json` (circa 2,5 ore,
+   100	   come C).
+   101	5. Riconteggio di Codex e nota con i tre esiti affiancati.
+
+exec
+/bin/bash -lc "pdftotext -layout docs/sharp_bl_diagnostics.pdf - | nl -ba | sed -n '135,310p'; nl -ba docs/PROGRAMMA_EQ8_NOTA_20261215.md" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+   135	7.1   Test 1: Amplitude-only versus dynamic control
+   136	Fit the BL efficiency using two nested models:
+   137	
+   138	                     ϵBL (t) = a0 + a1 T + a2 T 2 + · · · ,                                   (18)
+   139	                                                2               2
+   140	                     ϵBL (t) = b0 + b1 T + b2 T + c1 χ + c2 χ + c3 T χ + · · · .              (19)
+   141	
+   142	The main question is whether the inclusion of χ = τ Ṫ significantly improves the fit or prediction
+   143	skill.
+   144	
+   145	7.2   Test 2: Phase dependence of BL efficiency
+   146	Bin the cycle into phases (rising, maximum, declining, minimum) and examine whether the
+   147	efficiency is lowest when |χ| is largest. The prediction of dynamic quenching is:
+   148	
+   149	                                   |χ| large    =⇒      ϵBL small.                            (20)
+   150	
+   151	This is stronger than a generic statement that “strong cycles have weaker tilts.”
+   152	
+   153	7.3   Test 3: Tilt residuals
+   154	Define Joy’s-law residuals
+   155	                                       ∆αi = αi − αJoy (λi ),                                 (21)
+   156	and test whether the distribution of ∆αi , or of the signed quantity Φi di sin αi , correlates more
+   157	strongly with T or with χ. A positive result would indicate that the BL source depends on
+   158	temporal evolution rather than only on amplitude.
+   159	
+   160	                                                    3
+   161	7.4    Test 4: Hemispheric asymmetry
+   162	Construct hemisphere-specific quantities:
+   163	                              (N )           (S)
+   164	                             ϵBL (t),       ϵBL (t),       TN (t),    TS (t),                (22)
+   165	
+   166	and compare whether the hemisphere with the steeper local rise (larger |χ|) shows a lower BL
+   167	efficiency or delayed polar-field build-up.
+   168	
+   169	7.5    Test 5: Polar-field yield
+   170	Compare the integrated source proxy to the later polar-field change:
+   171	
+   172	                                       ∆Dpolar (tk + ∆)          ∆Dpolar (tk + ∆)
+   173	                       YP (tk ; ∆) =     P                  or   R                .          (23)
+   174	                                           i∈∆tk Φi                ∆tk SSN (t) dt
+   175	
+   176	The prediction is that the polar yield decreases when the activity proxy changes rapidly, even
+   177	at comparable activity amplitude.
+   178	
+   179	
+   180	8     Alternative or complementary data sets
+   181	If SHARP does not provide all required quantities robustly enough, similar diagnostics can be
+   182	built from:
+   183	
+   184	    1. HMI/MDI or synoptic magnetogram BMR catalogs with tilt, polarity separation, and
+   185	       flux.
+   186	
+   187	    2. Debrecen, Mount Wilson, or Kodaikanal sunspot/tilt catalogs.
+   188	
+   189	    3. Hemispheric sunspot number or area series, when the goal is to construct a lower-fidelity
+   190	       TN and TS .
+   191	
+   192	    4. Polar-cap radial field series for the final response variable Dpolar (t).
+   193	
+   194	The logic of the test remains the same: compare amplitude-only control to amplitude-plus-
+   195	derivative control.
+   196	
+   197	
+   198	9     Practical implementation choices
+   199	    1. Use monthly bins as the default cadence.
+   200	
+   201	    2. Convert the SHARP 0–360◦ tilt convention into a signed Joy’s-law convention before
+   202	       building any source proxy.
+   203	
+   204	    3. Keep anti-Hale regions explicitly via the factor Hi ; do not hide them in absolute values.
+   205	
+   206	    4. Discard clearly non-bipolar regions or treat them separately.
+   207	
+   208	    5. Smooth T (t) lightly before differentiation; derivatives should not be taken from noisy
+   209	       monthly data directly.
+   210	
+   211	    6. Estimate Ṫ consistently with the method used in the SINDy reconstruction (e.g. Savitzky–
+   212	       Golay or comparable smoothing-plus-derivative procedure).
+   213	
+   214	    7. Test robustness against bin size, smoothing width, and the assumed value of τ .
+   215	
+   216	
+   217	
+   218	                                                       4
+   219	10    Minimal analysis plan
+   220	A practical first analysis could proceed as follows:
+   221	                                √
+   222	  1. Build monthly T (t) = ± SSN and χ(t) = τ Ṫ (t).
+   223	                  (A)
+   224	  2. Construct SBL (t) or SBL (t) from SHARP.
+   225	
+   226	  3. Compute the normalized efficiency ϵBL (t).
+   227	
+   228	  4. Compare correlations and regressions using T only versus (T, χ).
+   229	
+   230	  5. Repeat separately for north and south hemispheres.
+   231	
+   232	  6. Compare monthly or smoothed cumulative source proxies with subsequent polar-cap field
+   233	     changes.
+   234	
+   235	
+   236	11    Main falsifiable predictions
+   237	If the dynamic-quenching interpretation is correct, then the following trends should emerge:
+   238	
+   239	  1. ϵBL should depend more strongly on χ = τ Ṫ than on T alone.
+   240	
+   241	  2. At fixed activity amplitude, faster-rising phases or cycles should show lower BL efficiency.
+   242	
+   243	  3. The signed dipole contribution per BMR should be reduced during epochs of rapid activity
+   244	     growth or decay.
+   245	
+   246	  4. Hemispheric differences in rise rate should map into hemispheric differences in BL effi-
+   247	     ciency and/or reversal timing.
+   248	
+   249	  5. The polar-field yield per emerged flux should decrease when |χ| is large.
+   250	
+   251	
+   252	12    Summary
+   253	The most direct observational test of the proposed quenching law is not whether strong cycles
+   254	have weaker tilts, but whether the BL conversion efficiency is controlled by the dimensionless
+   255	rise-rate parameter χ = τ Ṫ . SHARP data are well suited for this because they provide the
+   256	ingredients closest to the BL source term itself. The sharpest practical diagnostic is therefore
+   257	the monthly BL efficiency,
+   258	                                                 SBL (t)
+   259	                                       ϵBL (t) = P       ,                                  (24)
+   260	                                                    Φi
+   261	and its comparison with amplitude-only versus dynamic models as in Eq. (8).
+   262	
+   263	
+   264	
+   265	
+   266	                                               5
+   267	
+     1	# Programma: la nota di aprile (5 pagine) e l'equazione (8) nelle sue due forme
+     2	
+     3	Bozza di Claude, 15/12/2026, rivista da Codex (MODIFICO, correzioni recepite: `reviews/REVISIONE_MUTUA_EQ8_20261215/RISPOSTA_CODEX_PROGRAMMA.txt`). Richiesta di Gianluca (15/12): «a me interessa fare quello che c'è
+     4	nelle 5 pagine del pdf e l'equazione 8 nelle sue due forme». Riferimento: `docs/sharp_bl_diagnostics.pdf`.
+     5	
+     6	## 1. Che cosa chiede la nota
+     7	
+     8	- **Eq. (8), forma 1:** ε_BL = f(T), quenching di sola ampiezza, eq. (1): α_eff = α₀ / (1 + B_φ²).
+     9	- **Eq. (8), forma 2:** ε_BL = f(T, τṪ), quenching dinamico, eq. (2): α_eff = α₀ / (1 + B_φ² + τ²(∂ₜB_φ)²).
+    10	- **Ingredienti:** T ∝ B_φ (eq. 5, 15), Ṫ (eq. 16, liscio, Savitzky–Golay), χ = τṪ (eq. 4, 17), sorgente S_BL (eq. 9–12)
+    11	  ed efficienza ε_BL = S_BL/ΣΦ (eq. 13) o S/ΣA (eq. 14), per emisfero e totale (eq. 10, 22).
+    12	- **Test (§ 7):** 1 modelli annidati (18) contro (19); 2 fasi del ciclo; 3 residui di Joy contro T o χ; 4 asimmetria
+    13	  emisferica; 5 resa del campo polare (eq. 23).
+    14	- **Piano minimo (§ 10)** in 6 passi e **previsioni falsificabili (§ 11)** 1–5.
+    15	- **Dati alternativi (§ 8):** cataloghi BMR da magnetogrammi HMI/MDI o sinottici (8.1), cataloghi di macchie (8.2),
+    16	  serie emisferiche (8.3), campo delle calotte polari (8.4).
+    17	
+    18	**Scelte del progetto rispetto alla nota** (decise da Gianluca): T e Ṫ solo da immagini HMI, senza SSN (T = √T_syn,
+    19	variante A, fedele a T ∝ B_φ; variante B = T_syn diretto, descrittiva); passo di una rotazione di Carrington (≈ mese);
+    20	Ṫ con Savitzky–Golay su 7 CR. La seconda forma dell'eq. (23) usa SSN ed è esclusa.
+    21	
+    22	## 2. Stato, voce per voce (variante A, HMI 2010–2026)
+    23	
+    24	| Voce della nota | Che cosa abbiamo fatto | Esito oggi | Stato |
+    25	|---|---|---|---|
+    26	| Eq. (9)–(14), S_BL ed ε_BL | Catalogo P1 (S_BL per HARP), R1 (eᵢ per regione, 1938) e C2 (eq. 13 per CR × emisfero, 255 celle); efficienze in flusso e in area (eq. 13, 14) e aggregati N, S e totale (`docs/EQ8_HMI_SOURCES_RESULTS.md`) | misurate | ottenuto |
+    27	| **Eq. (8), forma 1** (modello M1) | Fit di 1/(1 + aT²) su R1 e C2 (tappa B) | R1: a = 0, stima al bordo; C2: a = 0,42 (descrittivo); fit «non calibrato». Manca una regola M1 contro M0: va fissata, o la riga resta descrittiva | indeciso |
+    28	| **Eq. (8), forma 2** (modello M2, τ profilato) | Tappa B; ricalibrazione C (post hoc); C1 con generatore corretto (in corsa) | B: «non calibrato»; C: «dinamica non rilevata» dopo ricalibrazione post hoc, τ non identificato, nessun margine escludibile; C1 in attesa | C1 attesa ~17:00 |
+    29	| Test 1, eq. (18)–(19) | Statistica fuori blocco nel runner | sotto soglia in C (anche il confronto Mχ–M1) | in attesa di C1 |
+    30	| Test 2, fasi | Tabella per fase × emisfero × ciclo (criteri HMI) e griglia per quartili di T e \|Ṫ\| | descrittivo, nessuna regola, senza intervalli | da chiudere |
+    31	| Test 3, residui di Joy | T contro χ contro T+χ, fuori blocco | χ non migliora su T (−0,14%), né T+χ su T (−0,30%); descrittivo | da chiudere |
+    32	| Test 4, emisferi | Coppie N–S nella stessa CR | R1: 56 concordi, 68 discordi su 124; C2: 43 e 51 su 94; nessuna indicazione. Ramo «tempo d'inversione polare» aperto | da chiudere |
+    33	| Test 5, resa polare (eq. 23, prima forma) | Pilota marginale: ρ fra resa a 7 o 13 CR e \|Ṫ\| da −0,006 a +0,078 (137–161 celle), senza condizionare a T | marginale | **da completare** |
+    34	| § 10.5 Nord e Sud separati | M1 e M2 per emisfero (test 4) | a = 0 in R1 in entrambi | descrittivo |
+    35	| § 10.6 sorgente cumulata contro calotte polari | (filone B1, in pausa) | — | **da fare**, riga distinta dal test 5 |
+    36	| § 9.7 robustezza (bin, liscio, τ) | finestre SG 3, 5, 7, 11, 15 CR, griglia di τ, varianti A/B | parziale | da riassumere |
+    37	| § 8.1 catalogo BMR alternativo | ARISE: abbinamento P0 fattibile; E1 congelato e corso (riconteggio di Codex: CONFERMO) | eᵢ concorda con ARISE (ρ 0,90 [0,88; 0,92]) e con Yeates (ρ 0,98), segni concordi in ogni cella, scala ≈ 1; nessuno spostamento sistematico dei ranghi associato a \|Ṫ\| o T (p 0,37). Riguarda le differenze fra procedure: un artefatto comune alle misure HMI resta fuori dalla portata del confronto | ottenuto |
+    38	| Previsioni 1–5 (§ 11) | 1 (Mχ), 2 (test 1–2), 3 (R1: contributo dipolare firmato per BMR), 4 (test 4; tempo d'inversione aperto), 5 (test 5) | 1–4 non rilevate o indecise; 5 marginale | — |
+    39	
+    40	## 3. Obiettivo
+    41	
+    42	Per ciascuna delle due forme dell'eq. (8), per i test 1–5 e per le previsioni 1–5, una riga di esito con la regola
+    43	fissata prima: **rilevato** (con τ e intervallo), **escluso oltre un margine** (m dichiarato), oppure **non decidibile
+    44	con questi dati** (con la ragione: potenza, calibrazione, misura).
+    45	
+    46	## 4. Programma
+    47	
+    48	| Passo | Contenuto | Voce della nota | Quando |
+    49	|---|---|---|---|
+    50	| A | Esiti di C1 e di E1, con il riconteggio di Codex | forma 2, test 1; § 8.1 | oggi |
+    51	| B | Chiudere i test 2–4 e la forma 1 (M1 contro M0) con intervalli (bootstrap a blocchi per CR) e contrasti fissati prima del ricalcolo; lettura dichiarata post hoc (dati già visti); nessun nuovo dato | test 2, 3, 4; previsioni 2–4 | 16/12 |
+    52	| C | Test 5: resa polare YP = ΔD_polar(t + Δ)/ΣΦ (prima forma, senza SSN) a pari T contro \|Ṫ\| finché τ è indeterminato. Prima si congelano momento polare HMI, segno, ritardo primario e flusso della stessa finestra sorgente; poi potenza e un solo fit. § 10.6 come riga separata | test 5; § 10.6; previsione 5 | 16–18/12 (corsa di notte) |
+    53	| D | Tabella finale dell'eq. (8) e della nota: una riga per voce (§ 3) | tutte | dopo B e C |
+    54	| E (facoltativo, dopo D) | Se E1 concorda e Gianluca approva: risposta ARISE su MDI + HMI (cicli 23–25). Serve un protocollo proprio, un ponte magnetico MDI–HMI per T e Ṫ senza SSN, verifiche di comparabilità e potenza prima del fit; la maggiore escursione di Ṫ è da verificare | forma 2, § 8.1 | da decidere |
+    55	
+    56	Regole: protocollo congelato prima di ogni stima, revisione reciproca Claude–Codex, via di Gianluca, corse lunghe fra le
+    57	18:00 e le 09:00, nessun SSN, nessuna bozza di articolo.
+    58	
+    59	## 5. τ (domanda di Gianluca, 15/12; Codex: ACCETTO A → B → C → D)
+    60	
+    61	**Atteso con il solo HMI:** τ quasi certamente «non identificabile». Nelle simulazioni della tappa A/B τ è identificato al
+    62	massimo nel 6% delle repliche anche a δ = 30%, e i 3000 giorni di C sono il bordo della griglia. τ è definito solo se nella
+    63	forma 2 il coefficiente d'ampiezza a è positivo.
+    64	
+    65	**Vie per τ:**
+    66	1. **Con i dati attuali (prima, solo predittori):** un disegno a blocchi che massimizzi il contrasto in Ṫ² a pari T, con
+    67	   la sua potenza; per un limite superiore finito su τ serve un'inferenza congiunta su a e b = aτ² che limiti b/a; se a
+    68	   resta compatibile con zero, un limite calibrato sull'effetto dinamico invece che su τ.
+    69	2. **Passo E anticipato in preparazione, in parallelo a B e C:** bozza di protocollo, disegno del ponte magnetico
+    70	   MDI–HMI per T e Ṫ senza SSN, piano di potenza su τ con i cicli 23–25 (ARISE su MDI + HMI, misura confermata da E1).
+    71	   Il guadagno di leva a pari T va verificato; il fit di E resta dopo D, con il via di Gianluca.
+
+exec
+/bin/bash -lc "nl -ba scripts/eq8_hmi_r1_observed.py | sed -n '341,374p'; rg -n 'csv|export|note_test[234]|def phases' scripts/eq8_hmi_r1_observed.py; nl -ba scripts/eq8_hmi_r1.py | sed -n '324,362p;435,456p;601,621p;725,744p'; rg -n 'def |oob_total|slot|central|reproduction|summary|adequacy' scripts/eq8_hmi_protocolC1.py" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+   341	def note_test2(y, lv, P):
+   342	    """Note test 2 (descriptive): four HMI phases per hemisphere and cycle; mean e by |rate| quartile at fixed T quartile."""
+   343	    T, rate = P["T0"].to_numpy(), P[f"R{E.W}"].to_numpy()
+   344	    df = pd.DataFrame(dict(y=y, w=lv.w, T=T, r=rate, h=lv.hemisphere, c=lv.cycle))
+   345	    q = df.groupby(["h", "c"])["T"].rank(pct=True)
+   346	    df["phase"] = np.select([q > 0.75, q < 0.25, df.r > 0, df.r < 0], ["massimo", "minimo", "salita", "discesa"], "altro")
+   347	    by_phase = {f"{h}{c}_{p}": dict(n=int(len(g)), mean=float(np.average(g.y, weights=g.w)))
+   348	                for (h, c, p), g in df.groupby(["h", "c", "phase"])}
+   349	    df["tq"] = pd.qcut(df["T"], 4, labels=False)
+   350	    df["rq"] = df.groupby("tq").r.transform(lambda s: pd.qcut(s.abs(), 4, labels=False, duplicates="drop"))
+   351	    grid = {f"T{int(a)}_R{int(b)}": dict(n=int(len(g)), mean=float(np.average(g.y, weights=g.w)))
+   352	            for (a, b), g in df.dropna().groupby(["tq", "rq"])}
+   353	    return dict(by_phase=by_phase, by_T_and_rate_quartile=grid)
+   354	
+   355	
+   356	def note_test4(y, lv, P, ref):
+   357	    """Note test 4 (descriptive): N-S pairs in the same CR (concordances) and M1/M2 fitted separately per hemisphere."""
+   358	    rate = np.abs(P[f"R{E.W}"].to_numpy())
+   359	    df = pd.DataFrame(dict(yw=y * lv.w, w=lv.w, r=rate, h=lv.hemisphere, cr=lv.cr))
+   360	    g = df.groupby(["cr", "h"]).agg(yw=("yw", "sum"), w=("w", "sum"), r=("r", "mean"))
+   361	    cell = pd.DataFrame({"e": g.yw / g.w, "r": g.r}).unstack("h").dropna()
+   362	    rN, rS, eN, eS = cell[("r", "N")], cell[("r", "S")], cell[("e", "N")], cell[("e", "S")]
+   363	    conc = int((((rN > rS) & (eN < eS)) | ((rN < rS) & (eN > eS))).sum())
+   364	    disc = int((((rN > rS) & (eN > eS)) | ((rN < rS) & (eN < eS))).sum())
+   365	    per_h = {}
+   366	    for h in ("N", "S"):
+   367	        m = lv.hemisphere == h
+   368	        r = E.procedure(y[m], subset(lv, m), P[m].reset_index(drop=True), ref, with_cv=False)
+   369	        per_h[h] = dict(n=int(m.sum()), sse_M1=r["sse"]["M1"], sse_M2=r["sse"]["M2"], a=r["a"], tau=r["tau"],
+   370	                        delta=r["delta"], s0=r["s0"])
+   371	    return dict(pairs=int(len(cell)), concordant=conc, discordant=disc, ties=int(len(cell)) - conc - disc,
+   372	                per_hemisphere=per_h)
+   373	
+   374	
+42:META = "/storage/shared/gianluca/SHARP_BL/metadata/sharp_meta_*.csv"
+150:    cat = pd.read_csv(E.CATALOG, usecols=cols)
+341:def note_test2(y, lv, P):
+356:def note_test4(y, lv, P, ref):
+375:def note_test3(resp, lv, P, regions):
+429:    d = pd.concat([pd.read_csv(f, usecols=["HARPNUM", "T_REC", "LAT_FWT", "LON_FWT", "USFLUX"]) for f in sorted(glob.glob(META))],
+485:    cat = pd.read_csv(E.CATALOG, usecols=["HARPNUM", "family_id"])
+598:    out["note_test2"] = note_test2(y, lv, P)
+599:    out["note_test4"] = note_test4(y, lv, P, ref)
+612:        out["note_test3"] = note_test3(resp, lv, P, S["regions"])
+683:            pd.concat([keys, P.reset_index(drop=True)], axis=1).to_csv(
+684:                Path(out_dir) / f"ROWS_{level}_{E.SCALE}_{S['proxy']}.csv", index=False)
+694:        df.to_csv(Path(out_dir) / f"{name}_{level}_{E.SCALE}_{S['proxy']}.csv", index=False)
+727:        # tilt consistent with e = d cos(lat) sign(lat) sin(tilt) H, so that exports can be recounted
+751:        assert set(R["note_test4"]["per_hemisphere"]) == {"N", "S"}
+752:        assert R["note_test3"]["status"].startswith("descrittivo") and R["note_test3"]["all"]["n_scored"] > 0
+775:        t4 = R["note_test4"]
+780:            rows = pd.read_csv(Path(d) / "ROWS_R1_sqrt_masked.csv")
+781:            cells = pd.read_csv(Path(d) / "CELLS_DETAIL_C2_sqrt_masked.csv")
+782:            keys = pd.read_csv(Path(d) / "ROWS_C2_sqrt_masked.csv")
+788:            # Codex's independent verifier on the synthetic exports (no receipt, no out-of-block part)
+790:            cp = subprocess.run([sys.executable, RECOUNT, str(Path(d) / "ROWS_R1_sqrt_masked.csv"),
+791:                                 str(Path(d) / "ROWS_C2_sqrt_masked.csv"), "--synthetic", "--no-cv"],
+   324	def heldout(y, lv, P, C=None):
+   325	    """Out-of-block SSE per block and model (both hemispheres held out, guard max(3, (W-1)/2))."""
+   326	    C = lv.C if C is None else C
+   327	    guard = max(3, (W - 1) // 2)
+   328	    names = ("M0", "M1", "M2", "M2b", "M3", "M4", "M5", "Mchi")
+   329	    out = {n: {} for n in names}
+   330	    lin = eq_design(lv, P, C)
+   331	    out.update({k: {} for k in lin})
+   332	    for b in np.unique(lv.block):
+   333	        test = lv.block == b
+   334	        lo, hi = BLOCK_ORIGIN + BLOCK * b, BLOCK_ORIGIN + BLOCK * b + BLOCK - 1
+   335	        train = (lv.cr < lo - guard) | (lv.cr > hi + guard)
+   336	        fits = fit_models(y, lv, P, train, C)
+   337	        for n in names:
+   338	            s, params, beta, extra = fits[n]
+   339	            pred = (C[test] @ beta) / denominator(n, params, extra, P)[test]
+   340	            out[n][int(b)] = float(np.sum(lv.w[test] * (y[test] - pred) ** 2))
+   341	        for k, X in lin.items():
+   342	            beta = sse_for(np.ones(len(y)), y, lv, train, X)[1]
+   343	            out[k][int(b)] = float(np.sum(lv.w[test] * (y[test] - X[test] @ beta) ** 2))
+   344	    return out
+   345	
+   346	
+   347	def gain(oob, a, b, omit=None):
+   348	    sa = sum(v for k, v in oob[a].items() if k != omit)
+   349	    sb = sum(v for k, v in oob[b].items() if k != omit)
+   350	    return 1 - sa / sb
+   351	
+   352	
+   353	def detection_score(oob):
+   354	    """max over {M2, M4} of min over competitors {M1, M3, M5} and over single-block omissions."""
+   355	    blocks = [None] + list(oob["M1"].keys())
+   356	    return max(min(gain(oob, x, c, o) for c in ("M1", "M3", "M5") for o in blocks) for x in ("M2", "M4"))
+   357	
+   358	
+   359	def pred1_score(oob):
+   360	    """Note prediction 1: rate-only (Mchi) against amplitude-only (M1), robust to single-block omission."""
+   361	    blocks = [None] + list(oob["M1"].keys())
+   362	    return min(gain(oob, "Mchi", "M1", o) for o in blocks)
+   435	               delta=float(delta_of(a2, tau, ref)),
+   436	               s0=(fits["M1"][0] - s2) / s2,
+   437	               margins=margin_stats(y, lv, P, fits, ref),
+   438	               lag=fits["M3"][3]["lag"], kappa=fits["M5"][3]["kappa"],
+   439	               adequacy={k: adequacy_stats(y, lv, P, fits, k) for k in ("M1", "M2")})
+   440	    if tau_true is not None:
+   441	        t2, rate = u_columns(P)
+   442	        st = fit_denominator(tau_u(t2[0], rate, tau_true)[:, None], y, lv, mask)[0]
+   443	        res["tau_true"] = tau_true
+   444	        res["tau_true_profile"] = (st - prof.min()) / prof.min()  # same grid minimum as the reported set (Codex)
+   445	    if with_cv:
+   446	        oob = heldout(y, lv, P)
+   447	        res["detect"] = detection_score(oob)
+   448	        res["form2"] = form2_score(oob)
+   449	        res["pred1"] = pred1_score(oob)
+   450	        res["eq19"] = eq19_score(oob)
+   451	        res["oob_total"] = {k: sum(v.values()) for k, v in oob.items()}
+   452	    return res
+   453	
+   454	
+   455	# ----------------------------------------------------------------------------- generator
+   456	
+   601	N_CAL, N_VER, VER_OFFSET = 199, 200, 200
+   602	VAR_SLOT0 = 11  # variant k: slot 11 + 5k (M1), 12 + 5k ... 15 + 5k (M2 at the four margins); max slot 45 < 50 (seed zone)
+   603	
+   604	
+   605	def scenarios():
+   606	    """(slot, truth, variant, phase, with_cv). Seed = base + 1000 * slot + replica (+200 for verification)."""
+   607	    out = []
+   608	    for i, t in enumerate(NULLS):
+   609	        out += [(i, t, {}, "cal", True), (i, t, {}, "ver", True)]
+   610	    for j, t in enumerate(DYNAMIC):
+   611	        out += [(5 + j, t, {}, "cal", False), (5 + j, t, {}, "ver", True)]
+   612	    for j, t in enumerate(OTHER):
+   613	        out.append((9 + j, t, {}, "ver", True))
+   614	    for k, v in enumerate(VARIANTS):  # rev. 3 (Codex): every margin also in every variant
+   615	        out.append((VAR_SLOT0 + 5 * k, {"kind": "M1"}, v, "ver", True))
+   616	        for j, d in enumerate(MARGINS):
+   617	            out.append((VAR_SLOT0 + 5 * k + 1 + j, {"kind": "M2", "delta": d}, v, "ver", True))
+   618	    return out
+   619	
+   620	
+   621	def expected_counts():
+   725	
+   726	
+   727	def wilson(k, n, z=1.959964):
+   728	    if n == 0:
+   729	        return [None, None]
+   730	    p = k / n
+   731	    c = (p + z * z / (2 * n)) / (1 + z * z / n)
+   732	    h = z * np.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / (1 + z * z / n)
+   733	    return [float(c - h), float(c + h)]
+   734	
+   735	
+   736	def q95(v):
+   737	    return float(np.quantile(np.asarray(v, float), 0.95, method="higher"))
+   738	
+   739	
+   740	def summarize(level, out, allow_incomplete=False):
+   741	    rows = [json.loads(l) for l in (out / f"REPLICATES_{level}_{SCALE}.jsonl").read_text().splitlines()]
+   742	    by = {}
+   743	    for r in rows:
+   744	        by.setdefault((r["slot"], r["phase"]), []).append(r)
+8:replicate line is dropped on resume, and the summary carries the post hoc prefix.
+65:def tasks(_level=None):
+70:            slot = i if j == 0 else 11 + 5 * (j - 1) + i
+71:            phases = ("cal", "ver") if slot < 9 else ("ver",)
+76:                    yield dict(slot=slot, phase=phase, truth=truth, variant=variant,
+77:                               seed=SEED + 1000 * slot + replicate,
+78:                               cv=phase == "ver" or slot < 5)
+81:def fingerprinted_inputs():
+88:def verify_protocol_c():
+90:    receipt, and its summary must hold both levels with all paired replicates (Codex, 15/12)."""
+104:        raise SystemExit("Protocol C1 refused: the C summary is incomplete")
+107:def verify_receipt():
+122:def freeze(approval):
+136:def observed_response(regions):
+147:def verify_cells(generator):
+160:def moving_block_options(series, size=BLOCK_SIZE):
+180:    def __init__(self, design, response):
+220:    def draw(self, task):
+246:    def within(self, family_sign):
+253:    def run(self, task):
+260:def initialize():
+268:def replicate(task):
+273:def locked_output(out):
+283:def read_replicates(path, complete=False):
+299:def drop_truncated_tail(path):
+311:def power(out, receipt_hash, procs):
+335:def diagnostics(observed, reps):
+340:            values = [r["adequacy"][model][name] for r in reps]
+351:def rehearse_observed(row):
+366:def summary_for_level(records, level):
+367:    by_level = [dict(slot=r["slot"], phase=r["phase"], seed=r["seed"], truth=r["truth"],
+379:def summarize(out, receipt_hash):
+389:        power_summary = summary_for_level(records, level)
+391:        m1 = [r["levels"][level] for r in records.values() if r["phase"] == "ver" and r["slot"] == 1]
+392:        central = [r["levels"][level] for r in records.values() if r["phase"] == "ver" and r["slot"] < 9]
+393:        reproduction = diagnostics(fit["adequacy"], m1)
+394:        adequacy = O.adequacy_check(fit, central)
+395:        calibrated = reproduction["calibrated"] and adequacy["calibrated"]
+396:        verdict = O.verdicts(fit, power_summary, {"calibrated": calibrated})
+397:        results[level] = dict(power=power_summary, stage_B=observed[level]["verdicts"],
+399:                              reproduction=reproduction, adequacy=adequacy,
+407:def within_of(generator, task):
+418:def selftest():
+453:    assert diagnostics(v, [{"adequacy": v}] * 200)["calibrated"]
+454:    assert not diagnostics(v, [{"adequacy": v}] * 199)["calibrated"]
+458:def main():
+460:    parser.add_argument("mode", choices=("selftest", "freeze-c1", "power", "summary"))
+
+exec
+/bin/bash -lc "nl -ba docs/PROTOCOL_EQ8_HMI_C_RECALIBRATION.md | sed -n '37,122p'; rg -n 'bootstrap|blocchi mobili' docs/*E1* scripts/*e1*; for f in results/EQ8_HMI/R1/OBSERVED/ROWS_{R1,C2}_sqrt_masked.csv; do head -1 \""'$f"; done; sed -n '"'1,12p;130,154p;797,819p;1376,1408p;1498,1510p;2340,2363p' results/EQ8_HMI/R1/OBSERVED/OBSERVED.json" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+    37	Ogni replica genera una risposta per regione. C2 si ottiene aggregandola con la (13): stesso legame fra R1 e C2 del
+    38	fit osservato.
+    39	
+    40	**Media sotto una verità K.**
+    41	- Il denominatore D_K è quello del runner (`truth_denominator`), valutato sui predittori osservati: a₁ dà il 10% a T
+    42	  mediano; δ, τ, ℓ e κ come nella tappa A.
+    43	- I coefficienti di composizione β_K si stimano sui dati osservati con D_K fissato (minimi quadrati pesati, come nel
+    44	  runner).
+    45	- Media: μ_K = (C β_K)/D_K.
+    46	
+    47	**Residui di partenza.** r = y − (C β₁)/D₁, dal fit M1 sui dati osservati (R1, pesi Φ). Qui D₁ usa il
+    48	coefficiente d'ampiezza stimato nel fit M1. Il 10% fissato sopra serve invece alla media sotto gli scenari simulati.
+    49	Si scompongono in due parti:
+    50	- **componente di cella** u_c, la media pesata per Φ dei residui della cella (CR × emisfero);
+    51	- **componente entro cella** εᵢ = rᵢ − u_c(i).
+    52	
+    53	**Perturbazione (primaria): bootstrap selvaggio dipendente** (Shao 2010).
+    54	- Componente di cella: u*_c = u_c · W_h(t).
+    55	  - W_h(t) è un processo gaussiano stazionario sulle CR, per emisfero, con media 0, varianza 1 e autocorrelazione data
+    56	    dal nucleo di Bartlett con banda L = 6 CR: Cov(W(t), W(t+k)) = max(0, 1 − |k|/L).
+    57	  - I due emisferi usano processi indipendenti. Il processo è una media mobile normalizzata di L gaussiane
+    58	    indipendenti, costruita sul calendario intero prima di escludere le lacune. La perturbazione mantiene la scala
+    59	    locale dei residui e introduce dipendenza fra rotazioni vicine. La riproduzione dell'AR(1) si verifica in § 4.
+    60	- Componente entro cella: ε*ᵢ = εᵢ · vᵢ, con moltiplicatori di Rademacher v condivisi da tutte le regioni della stessa
+    61	  famiglia (`family_id`), indipendenti fra famiglie.
+    62	- Replica: y*ᵢ = μ_K,i + u*_c(i) + ε*ᵢ.
+    63	
+    64	**Sensibilità del generatore (varianti, come nella tappa A).**
+    65	- **Blocchi mobili** (Politis & Romano), al posto del selvaggio dipendente:
+    66	  - la serie (u_N(t), u_S(t)) si ricampiona a blocchi di 6 CR consecutive (N e S insieme);
+    67	  - si coprono le CR di destinazione con blocchi non sovrapposti, accorciando l'ultimo se necessario. Per ogni blocco
+    68	    si estrae con probabilità uniforme un'origine fra quelle con valori disponibili per tutte le celle di destinazione.
+    69	    Se manca il donatore alla CR sorgente, si usa il primo valore successivo dello stesso emisfero entro il blocco
+    70	    sorgente. Un'origine che lascia una cella senza donatore è inammissibile. Il calendario e le lacune di
+    71	    destinazione restano fissi;
+    72	  - la componente ricampionata si ricentra sulla media esatta delle origini ammissibili per ciascuna posizione nel
+    73	    blocco di destinazione ed emisfero. Nel selvaggio dipendente u_c resta senza centratura, perché
+    74	    E[W] = 0 dà già media nulla a residui fissati;
+    75	  - εᵢ come sopra.
+    76	- **Banda** L = 3 e L = 12 CR.
+    77	- **Errore del proxy** (punto 3 di Codex): oltre alla risposta ricampionata, il predittore T_syn osservato riceve
+    78	  l'errore AR(1) della tappa A in G (η basso, 0,5 G, φ = 0,25), prima della radice. È la sola variante che tocca T e Ṫ.
+    79	  L'incertezza del proxy resta una sensibilità separata, non entra nella calibrazione centrale.
+    80	
+    81	## 2. Scenari (punto 1 di Codex: calibrare l'intero confronto)
+    82	
+    83	| Slot | Verità | Fasi |
+    84	|---|---|---|
+    85	| 0–4 | M0; M1; M3 ℓ = 3; M5 κ = 3; M5 κ = 8 (nulle) | calibrazione 199 + verifica 200 |
+    86	| 5–8 | M2 a δ = 5, 10, 20, 30% | calibrazione 199 + verifica 200 |
+    87	| 9 | M2 di solo tasso, δ = 20% | verifica 200 |
+    88	| 10 | M4 di sola crescita, δ = 20% (specificità della forma (2)) | verifica 200 |
+    89	| 11–30 | per ciascuna delle 4 varianti: M1 + M2 ai 4 margini | verifica 200 |
+    90	
+    91	I nulli sono i cinque della tappa A: il controllo dei falsi positivi vale per questi scenari simulati, e la conclusione
+    92	si circoscrive a questi valori di ℓ e κ (Codex, 14/12).
+    93	
+    94	Soglie e decisioni come nel runner:
+    95	- soglie al massimo dei quantili 95% dei cinque nulli; soglie dei margini sotto δ = m; soglia di τ dalle verità
+    96	  dinamiche;
+    97	- margini dichiarabili con Wilson superiore ≤ 5% ed esclusione a δ = 0 ≥ 80%, al centro e in ogni variante;
+    98	- forma (2) dichiarabile solo se il limite superiore Wilson bilaterale al 95% della probabilità di dichiarare la forma (2)
+    99	  sotto M4 di sola crescita è ≤ 10%, come nella tappa B;
+   100	- τ identificabile con ≥ 80% in almeno uno scenario dinamico centrale.
+   101	
+   102	Ogni replica calcola R1 e C2 sulla stessa risposta: 7991 repliche in tutto, circa 7,6 s ciascuna. Con 12 processi
+   103	servono circa 1,5 ore, dopo la fine della potenza della variante B.
+   104	
+   105	## 3. Semi
+   106	
+   107	Intervallo `37_400_000–37_449_999`, verificato libero nel repository il 14/12 e registrato in `docs/SEED_REGISTRY.md`
+   108	con il congelamento:
+   109	- seme = 37_400_000 + 1000·slot + r (calibrazione);
+   110	- seme = 37_400_000 + 1000·slot + 200 + r (verifica).
+   111	
+   112	## 4. Controlli fissati prima della corsa
+   113	
+   114	- **Riproduzione del rumore.** Nelle repliche di verifica centrali della nulla M1, la deviazione standard e l'AR(1) dei
+   115	  residui medi di cella (M1 e M2, R1 e C2) devono contenere i valori osservati fra il 2,5° e il 97,5° percentile.
+   116	  Il 2,5–97,5% è un intervallo diagnostico marginale per ciascuna statistica. Se almeno un controllo fallisce, il
+   117	  protocollo C è a sua volta «non calibrato» a quel livello e non emette verdetti. Quantili su 200 repliche con
+   118	  `numpy.quantile(method="lower")` per il 2,5° e `method="higher"` per il 97,5° (l'intervallo più largo fra quelli
+   119	  ammessi dalle repliche).
+   120	- **Adeguatezza del fit osservato.** Si usa la stessa regola della tappa B, con l'intervallo minimo–massimo delle
+   121	  repliche di verifica centrali del generatore empirico.
+   122	- **Riepiloghi.** Una riga per seme con R1 e C2 appaiati. I semi devono coincidere con il piano, compresi slot e fase.
+scripts/eq8_arise_efficiency_e1.py:5:  selftest                       synthetic bipoles and bootstrap checks only (no catalogue value is read)
+scripts/eq8_arise_efficiency_e1.py:151:def bootstrap(df, statistic, k):
+scripts/eq8_arise_efficiency_e1.py:171:    """Percentile interval; None when the bootstrap has no valid replicate ('non valutabile')."""
+scripts/eq8_arise_efficiency_e1.py:250:        vals, deg = bootstrap(g.reset_index(drop=True), lambda x: sign_agreement(x, e, "e_ours"), 40 + 4 * c + j)
+scripts/eq8_arise_efficiency_e1.py:261:    rho_vals, deg = bootstrap(s, lambda x: spearman(x, e, "e_ours"), k)
+scripts/eq8_arise_efficiency_e1.py:270:    b_vals, deg_b = bootstrap(s, lambda x: dependence(x, e), 20 + k)
+scripts/eq8_arise_efficiency_e1.py:288:        w_vals, deg_w = bootstrap(s, lambda x: spearman(x, e, "e_ours", "weight_t0"), 30)
+scripts/eq8_arise_efficiency_e1.py:292:    ba_vals, deg_a = bootstrap(s, lambda x: dependence(x, e, absolute=True), 60 + k)
+scripts/eq8_arise_efficiency_e1.py:358:        vals, deg = bootstrap(s, lambda x: spearman(x, "e_A_map", "e_ours"), 70 + int(theta))
+scripts/eq8_arise_efficiency_e1.py:371:    vals, deg = bootstrap(s, lambda x: spearman(x, "e_A_map", "e_ours"), 80)
+scripts/eq8_arise_efficiency_e1.py:498:    vals, deg = bootstrap(df.assign(e_ours=df.a, e_x=df.b), lambda s: spearman(s, "e_x", "e_ours"), 99)
+scripts/eq8_arise_efficiency_e1.py:536:        vals, deg = bootstrap(tiny.assign(e_ours=tiny.a, e_x=tiny.b), lambda s: spearman(s, "e_x", "e_ours"), 98)
+docs/PROTOCOL_TILT_3E_AMENDMENT_E1_DRAFT.md:26:- **Intervallo principale:** bootstrap per famiglia (le due fasi della stessa HARP insieme), pivot simmetrico al 95 %
+docs/PROTOCOL_TILT_3E_AMENDMENT_E1_DRAFT.md:30:- **Sensibilità calibrate** (stesse regole della calibrazione): bootstrap per cluster (emisfero × blocco di 10 CR);
+docs/PROTOCOL_TILT_3E_AMENDMENT_E1_DRAFT.md:37:  - pesi di flusso: media pesata con w_h ∝ 10^{x*_h} (flusso P1 al punto di appaiamento), normalizzata; bootstrap per
+docs/PROTOCOL_TILT_3E_AMENDMENT_E1_DRAFT.md:77:Cluster: copertura 91,6–93,7 %, esclusioni sotto i nulli senza geometria 6,2–8,4 %, con la geometria TO fino al 9,1 %. Supporto comune ≥ 0,10 dex, bootstrap per famiglia: copertura 91,7–93,2 %,
+docs/PROTOCOL_TILT_3E_AMENDMENT_E1_DRAFT.md:111:- Codice del fit: `scripts/tilt_3e_fit.py` (importa `tilt_3e_prepost.py` senza modificarlo); seme del bootstrap
+docs/PROTOCOL_EQ8_ARISE_EFFICIENCY_E1.md:26:  mappa con il suo intervallo bootstrap: coppie nette a 3° e 6° (stesso abbinatore congelato di P0, ricalcolato in
+docs/PROTOCOL_EQ8_ARISE_EFFICIENCY_E1.md:62:   ciascuno dei quattro confronti, ciascuna cella con il proprio bootstrap: frazione di segno concorde, con intervallo
+docs/PROTOCOL_EQ8_ARISE_EFFICIENCY_E1.md:63:   al 95% dal bootstrap a blocchi del § 4. **Zeri:** una regione con eᵢ = 0 o D = 0 esce dal controllo del segno e si
+docs/PROTOCOL_EQ8_ARISE_EFFICIENCY_E1.md:70:     meno di 30 regioni rende il controllo inconclusivo; un bootstrap senza repliche valide dà «non valutabile».
+docs/PROTOCOL_EQ8_ARISE_EFFICIENCY_E1.md:74:**Bootstrap a blocchi mobili per CR.** Griglia delle CR dalla minima alla massima del campione di ciascun confronto (la
+docs/PROTOCOL_EQ8_ARISE_EFFICIENCY_E1.md:79:gruppo): scartata e contata separatamente per ciascuna statistica (ogni statistica ha il proprio bootstrap); se le degeneri superano l'1% lo si riporta. 2000 repliche, percentili 2,5 e 97,5.
+docs/PROTOCOL_EQ8_ARISE_EFFICIENCY_E1.md:84:1. **Concordanza di rango.** ρ di Spearman con intervallo dal bootstrap.
+docs/PROTOCOL_EQ8_ARISE_EFFICIENCY_E1.md:89:   delle due pendenze con statistica di Wald W = bᵀ V⁻¹ b, V dalla covarianza bootstrap delle pendenze; p dalla
+docs/PROTOCOL_EQ8_ARISE_EFFICIENCY_E1.md:90:   distribuzione bootstrap di W ricentrata sulle stime (bᵢ* − b). Associazione «rilevata» se p < 0,05. Ciascuna
+docs/PROTOCOL_EQ8_ARISE_EFFICIENCY_E1.md:93:   descrittivo con la stessa regressione su |u|. Se la covarianza bootstrap delle pendenze è singolare (numero di
+docs/PROTOCOL_EQ8_ARISE_EFFICIENCY_E1.md:118:- Script: `scripts/eq8_arise_efficiency_e1.py` (selftest sintetico del § 3.1 e del bootstrap; lettore ARISE esteso alle
+docs/PROTOCOL_TILT_3E_AMENDMENT_E1.md:26:- **Intervallo principale:** bootstrap per famiglia (le due fasi della stessa HARP insieme), pivot simmetrico al 95 %
+docs/PROTOCOL_TILT_3E_AMENDMENT_E1.md:30:- **Sensibilità calibrate** (stesse regole della calibrazione): bootstrap per cluster (emisfero × blocco di 10 CR);
+docs/PROTOCOL_TILT_3E_AMENDMENT_E1.md:37:  - pesi di flusso: media pesata con w_h ∝ 10^{x*_h} (flusso P1 al punto di appaiamento), normalizzata; bootstrap per
+docs/PROTOCOL_TILT_3E_AMENDMENT_E1.md:77:Cluster: copertura 91,6–93,7 %, esclusioni sotto i nulli senza geometria 6,2–8,4 %, con la geometria TO fino al 9,1 %. Supporto comune ≥ 0,10 dex, bootstrap per famiglia: copertura 91,7–93,2 %,
+docs/PROTOCOL_TILT_3E_AMENDMENT_E1.md:111:- Codice del fit: `scripts/tilt_3e_fit.py` (importa `tilt_3e_prepost.py` senza modificarlo); seme del bootstrap
+HARPNUM,T_REC,family_id,x,phi_mx,d_cm,lat_mean_deg,age_days,tilt_deg,hale_sign,area_cm2,alpha_joy_deg,latitude_joy,c2_cell,response_e_mm,cr,hemisphere,cycle,block,weight,C0,C1,C2,C3,C4,C5,C6,C7,T0,T1,T2,T3,T4,T5,T6,R3,R5,R7,R11,R15,M1,M2,M3,M5,M8
+cr,hemisphere,T0,T1,T2,T3,T4,T5,T6,R3,R5,R7,R11,R15,M1,M2,M3,M5,M8
+{
+ "A_primary": {
+  "scale": "sqrt",
+  "proxy": "masked",
+  "ref": {
+   "T_med": 2.2204485430331173,
+   "q1": 0.000858553636409175,
+   "q3": 0.003397413342697766
+  },
+  "verdicts_emitted": true,
+  "R1": {
+   "response": "e",
+   "blocks": {
+    "sse": {
+     "M0": {
+      "0": 29179.987026957057,
+      "1": 79234.54059677987,
+      "2": 103746.56667061038,
+      "3": 67648.8407093483,
+      "4": 42746.17951870471,
+      "5": 60763.614455271454,
+      "6": 18318.89174355957,
+      "7": 37557.91189413634,
+      "9": 503.0913588361562,
+      "10": 566.0069089296783,
+      "11": 10799.56660732478,
+      "12": 30109.332858388916,
+      "13": 138967.21634102744,
+      "14": 139856.26370434102,
+      "15": 109807.39380651651,
+      "16": 88371.20410761824,
+      "17": 64506.425736327576
+     },
+     "M1": {
+      "0": 29179.987026957057,
+      "1": 79234.54059677987,
+      "2": 103746.56667061038,
+   },
+   "note_test4": {
+    "pairs": 124,
+    "concordant": 56,
+    "discordant": 68,
+    "ties": 0,
+    "per_hemisphere": {
+     "N": {
+      "n": 1182,
+      "sse_M1": 609020.3020907243,
+      "sse_M2": 609020.3020907243,
+      "a": 0.0,
+      "tau": 0,
+      "delta": 0.0,
+      "s0": 0.0
+     },
+     "S": {
+      "n": 756,
+      "sse_M1": 382482.1257555048,
+      "sse_M2": 382482.1257555048,
+      "a": 0.0,
+      "tau": 0,
+      "delta": 0.0,
+   "note_test3": {
+    "status": "descrittivo (emendamento B)",
+    "all": {
+     "n_scored": 1938,
+     "sse": {
+      "T": 831796.6435531985,
+      "chi": 832931.8369147056,
+      "T_chi": 834285.4598525981
+     },
+     "gain_chi_over_T": -0.0013647486682055732,
+     "gain_Tchi_over_T": -0.00299209706926451
+    },
+    "rise": {
+     "n_scored": 1055,
+     "sse": {
+      "T": 390265.8639646661,
+      "chi": 395671.70755748934,
+      "T_chi": 389807.8238306874
+     },
+     "gain_chi_over_T": -0.013851694682967874,
+     "gain_Tchi_over_T": 0.0011736617938488125
+    },
+    "decline": {
+     "n_scored": 883,
+     "sse": {
+      "T": 455079.9231226573,
+      "chi": 456252.7625846426,
+      "T_chi": 454992.2228354072
+     },
+     "gain_chi_over_T": -0.0025772164457125157,
+     "gain_Tchi_over_T": 0.000192714032841379
+    }
+   },
+    "margins": {
+     "0.05": 0.0017220146644241752,
+     "0.1": 0.004016225239296307,
+     "0.2": 0.00951546243956419,
+     "0.3": 0.015930711374029835
+    },
+    "lag": 2,
+    "kappa": 1,
+    "adequacy": {
+     "M1": {
+      "sd_cell": 12.280901333736663,
+      "ar1_cell": 0.14065252988845903
+     },
+   "note_test4": {
+    "pairs": 94,
+    "concordant": 43,
+    "discordant": 51,
+    "ties": 0,
+    "per_hemisphere": {
+     "N": {
+      "n": 155,
+      "sse_M1": 25653.133641675722,
+      "sse_M2": 25653.133641675722,
+      "a": 0.7332249297923576,
+      "tau": 0,
+      "delta": 0.0,
+      "s0": 0.0
+     },
+     "S": {
+      "n": 100,
+      "sse_M1": 10907.512619632633,
+      "sse_M2": 10907.512619632633,
+      "a": 0.6674818281264839,
+      "tau": 0,
+      "delta": 0.0,
+      "s0": 0.0
+     }
+
+exec
+/bin/bash -lc "nl -ba scripts/eq8_hmi_r1_observed.py | sed -n '650,701p'; rg -n 'def signed_columns|NULLS =|T_med|def denominator|self.w' scripts/eq8_hmi_r1.py; nl -ba scripts/eq8_hmi_protocolC1.py | sed -n '45,81p;253,260p;379,405p'; nl -ba docs/PROTOCOL_EQ8_ARISE_EFFICIENCY_E1.md | sed -n '73,80p'; rg -n 'contributo dipolare|previsione 3' docs/*EQ8* scripts/*eq8*" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+   650	
+   651	
+   652	def load_power(scale):
+   653	    summ, reps = {}, {}
+   654	    for level in ("R1", "C2"):
+   655	        summ[level] = json.loads((POWER / f"POWER_{level}_{scale}.json").read_text())
+   656	        rows = [json.loads(l) for l in (POWER / f"REPLICATES_{level}_{scale}.jsonl").read_text().splitlines()]
+   657	        reps[level] = [r for r in rows if r["phase"] == "ver" and r["variant"] == {}
+   658	                       and r["truth"]["kind"] in ("M0", "M1", "M3", "M5", "M2")]
+   659	    return summ, reps
+   660	
+   661	
+   662	def write_recount_inputs(out_dir, S, resp):
+   663	    """Inputs for Codex's independent recount (amendment B, section 5): every region with the ingredients of e_i, its C2
+   664	    cell, composition, weight, block and all predictors (levels, lags, rates, memory); every C2 cell with keys,
+   665	    composition, predictors and (13). Column names are those of the runner."""
+   666	    lvR, lvC = S["lv"]["R1"], S["lv"]["C2"]
+   667	    regs = S["regions"]
+   668	    cell_of = np.full(len(regs), -1)
+   669	    cell_of[lvC.reg_index] = lvC.member
+   670	    for level, lv in (("R1", lvR), ("C2", lvC)):
+   671	        P = lv.predictors(S["raw"])
+   672	        if level == "R1":
+   673	            df = regs[["HARPNUM", "T_REC", "family_id", "x", "phi_mx", "d_cm", "lat_mean_deg", "age_days"]].copy()
+   674	            for k, c in (("tilt", "tilt_deg"), ("hale", "hale_sign"), ("area", "area_cm2"), ("alpha", "alpha_joy_deg"),
+   675	                         ("xjoy", "latitude_joy")):
+   676	                df[c] = resp[k]
+   677	            df["c2_cell"] = cell_of
+   678	            df["response_e_mm"] = resp["e"]
+   679	        else:
+   680	            # Codex's verifier merges this file on (cr, hemisphere) and rebuilds response and composition from R1:
+   681	            # keys and predictors only; the cell details go to a separate file
+   682	            keys = pd.DataFrame({"cr": lv.cr, "hemisphere": lv.hemisphere})
+   683	            pd.concat([keys, P.reset_index(drop=True)], axis=1).to_csv(
+   684	                Path(out_dir) / f"ROWS_{level}_{E.SCALE}_{S['proxy']}.csv", index=False)
+   685	            df = lv.rows[["n", "phi", "wl", "mphi", "age"]].copy()
+   686	            df["c2_cell"] = np.arange(len(lv.rows))
+   687	            df["response_eps13_mm"] = lv.aggregate(resp["e"])
+   688	        df["cr"], df["hemisphere"], df["cycle"], df["block"], df["weight"] = lv.cr, lv.hemisphere, lv.cycle, lv.block, lv.w
+   689	        for j in range(lv.C.shape[1]):
+   690	            df[f"C{j}"] = lv.C[:, j]
+   691	        for c in P.columns:
+   692	            df[c] = P[c].to_numpy()
+   693	        name = "ROWS" if level == "R1" else "CELLS_DETAIL"
+   694	        df.to_csv(Path(out_dir) / f"{name}_{level}_{E.SCALE}_{S['proxy']}.csv", index=False)
+   695	
+   696	
+   697	def observed(out):
+   698	    gate()
+   699	    out = Path(out)
+   700	    out.mkdir(parents=True, exist_ok=False)
+   701	    summ, reps = load_power("sqrt")
+154:            self.w = (regions.phi_mx / regions.phi_mx.mean()).to_numpy()
+169:            self.w = np.ones(len(cells))
+184:        self.sw = np.sqrt(self.w)
+281:def denominator(name, params, extra, P):
+303:def signed_columns(lv, P):
+377:    """delta = 1 - D(T_med, |rate| Q1) / D(T_med, |rate| Q3) for form (2)."""
+378:    u1 = (ref["T_med"] / T_SCALE) ** 2 + (tau * ref["q1"] / T_SCALE) ** 2
+379:    u3 = (ref["T_med"] / T_SCALE) ** 2 + (tau * ref["q3"] / T_SCALE) ** 2
+384:    u1 = (ref["T_med"] / T_SCALE) ** 2 + (tau * ref["q1"] / T_SCALE) ** 2
+385:    u3 = (ref["T_med"] / T_SCALE) ** 2 + (tau * ref["q3"] / T_SCALE) ** 2
+478:    a1 = (1 / 0.9 - 1) / (ref["T_med"] / T_SCALE) ** 2  # 10 % at the median T, zero rate
+499:        b = d * (1 + a1 * (ref["T_med"] / T_SCALE) ** 2) / ((1 - d) * r3 ** 2 - r1 ** 2)
+505:    t2 = (ref["T_med"] / T_SCALE) ** 2
+560:    return dict(T_med=float(cells["T"].median()), q1=float(cells.r.quantile(.25)), q3=float(cells.r.quantile(.75)))
+589:    a1 = (1 / 0.9 - 1) / (S["ref"]["T_med"] / T_SCALE) ** 2
+596:NULLS = [{"kind": "M0"}, {"kind": "M1"}, {"kind": "M3", "lag": 3}, {"kind": "M5", "kappa": 3}, {"kind": "M5", "kappa": 8}]
+    45	C_PAIRED = 7991
+    46	OBSERVED = E.OUT / "OBSERVED"
+    47	ROWS_R1 = OBSERVED / "ROWS_R1_sqrt_masked.csv"
+    48	ROWS_C2 = OBSERVED / "ROWS_C2_sqrt_masked.csv"
+    49	FIT = OBSERVED / "OBSERVED.json"
+    50	LEVELS = ("R1", "C2")
+    51	SEED = 37_450_000
+    52	BANDWIDTH = 12
+    53	BLOCK_SIZE = 12
+    54	VARIANTS = [
+    55	    {"cell_bootstrap": "moving_blocks"},
+    56	    {"bandwidth": 6},
+    57	    {"bandwidth": 24},
+    58	    {"proxy_error": "low"},
+    59	]
+    60	PREFIX = "dopo ricalibrazione post hoc (emendamento C1)"
+    61	STATS = ("sd_cell", "ar1_cell")
+    62	STATE = None
+    63	
+    64	
+    65	def tasks(_level=None):
+    66	    truths = E.NULLS + E.DYNAMIC + E.OTHER
+    67	    for j, variant in enumerate([{}, *VARIANTS]):
+    68	        choices = truths if j == 0 else [E.NULLS[1], *E.DYNAMIC]
+    69	        for i, truth in enumerate(choices):
+    70	            slot = i if j == 0 else 11 + 5 * (j - 1) + i
+    71	            phases = ("cal", "ver") if slot < 9 else ("ver",)
+    72	            for phase in phases:
+    73	                start = 0 if phase == "cal" else 200
+    74	                count = 199 if phase == "cal" else 200
+    75	                for replicate in range(start, start + count):
+    76	                    yield dict(slot=slot, phase=phase, truth=truth, variant=variant,
+    77	                               seed=SEED + 1000 * slot + replicate,
+    78	                               cv=phase == "ver" or slot < 5)
+    79	
+    80	
+    81	def fingerprinted_inputs():
+   253	    def run(self, task):
+   254	        response, predictors = self.draw(task)
+   255	        tau = self.taus[tuple(task["truth"].items())]
+   256	        return {level: E.procedure(lv.aggregate(response), lv, predictors[level], self.reference,
+   257	                                   with_cv=task["cv"], tau_true=tau) for level, lv in self.levels.items()}
+   258	
+   259	
+   260	def initialize():
+   379	def summarize(out, receipt_hash):
+   380	    metadata = json.loads((out / "META.json").read_text())
+   381	    if metadata != dict(receipt_sha256=receipt_hash, paired_replicates=sum(1 for _ in tasks())):
+   382	        raise ValueError("Power metadata does not match the current C receipt")
+   383	    records = read_replicates(out / "REPLICATES.jsonl", complete=True)
+   384	    records = dict(sorted(records.items()))
+   385	    observed = json.loads(FIT.read_text())["A_primary"]
+   386	    protocol_c = json.loads(SUMMARY_C.read_text())["levels"]
+   387	    results = {}
+   388	    for level in LEVELS:
+   389	        power_summary = summary_for_level(records, level)
+   390	        fit = rehearse_observed(observed[level])
+   391	        m1 = [r["levels"][level] for r in records.values() if r["phase"] == "ver" and r["slot"] == 1]
+   392	        central = [r["levels"][level] for r in records.values() if r["phase"] == "ver" and r["slot"] < 9]
+   393	        reproduction = diagnostics(fit["adequacy"], m1)
+   394	        adequacy = O.adequacy_check(fit, central)
+   395	        calibrated = reproduction["calibrated"] and adequacy["calibrated"]
+   396	        verdict = O.verdicts(fit, power_summary, {"calibrated": calibrated})
+   397	        results[level] = dict(power=power_summary, stage_B=observed[level]["verdicts"],
+   398	                              protocol_C=protocol_c[level]["verdict_C"], reading_prefix=PREFIX,
+   399	                              reproduction=reproduction, adequacy=adequacy,
+   400	                              verdict_C1=verdict)
+   401	    temporary = out / "SUMMARY_C1.json.tmp"
+   402	    temporary.write_text(json.dumps(dict(status="post hoc, non cieco (emendamento C1)", levels=results),
+   403	                                    indent=2, allow_nan=False) + "\n")
+   404	    temporary.replace(out / "SUMMARY_C1.json")
+   405	
+    73	
+    74	**Bootstrap a blocchi mobili per CR.** Griglia delle CR dalla minima alla massima del campione di ciascun confronto (la
+    75	CR di riferimento è la minima del campione), CR vuote comprese.
+    76	Blocchi di 12 CR consecutive con origine uniforme fra tutte le posizioni ammissibili (prima CR … ultima − 11); si
+    77	concatenano ⌈n_CR/12⌉ blocchi e la replica comprende tutte le regioni delle CR estratte (CR ripetute = regioni
+    78	ripetute). Replica degenere (meno di 30 regioni, o una statistica non definita, per esempio ranghi costanti in un
+    79	gruppo): scartata e contata separatamente per ciascuna statistica (ogni statistica ha il proprio bootstrap); se le degeneri superano l'1% lo si riporta. 2000 repliche, percentili 2,5 e 97,5.
+    80	Ranghi medi per i pari merito.
+docs/PROTOCOL_EQ8_HMI_R1_C2.md:38:rapidamente? Sono la previsione 3 e il test 1 della nota, a livello di regione.
+docs/PROGRAMMA_EQ8_NOTA_20261215.md:38:| Previsioni 1–5 (§ 11) | 1 (Mχ), 2 (test 1–2), 3 (R1: contributo dipolare firmato per BMR), 4 (test 4; tempo d'inversione aperto), 5 (test 5) | 1–4 non rilevate o indecise; 5 marginale | — |
+
+exec
+/bin/bash -lc "python3 -B - <<'PY'
+import json,csv
+from pathlib import Path
+p=Path('results/EQ8_HMI/R1/OBSERVED')
+j=json.loads((p/'OBSERVED.json').read_text())['A_primary']
+for level in ['R1','C2']:
+ d=j[level]; s=d['blocks']['sse']; print(level,len(s['M0']),1-sum(s['M1'].values())/sum(s['M0'].values()),d['note_test2']['by_T_and_rate_quartile'].keys())
+ with (p/f'ROWS_{level}_sqrt_masked.csv').open() as f:
+  rows=list(csv.DictReader(f)); print(len(rows), min(int(r['cr']) for r in rows),max(int(r['cr']) for r in rows))
+PY" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+R1 17 -0.0007603725149119001 dict_keys(['T0_R0', 'T0_R1', 'T0_R2', 'T0_R3', 'T1_R0', 'T1_R1', 'T1_R2', 'T1_R3', 'T2_R0', 'T2_R1', 'T2_R2', 'T2_R3', 'T3_R0', 'T3_R1', 'T3_R2', 'T3_R3'])
+1938 2106 2309
+C2 16 -0.017136754963600342 dict_keys(['T0_R0', 'T0_R1', 'T0_R2', 'T0_R3', 'T1_R0', 'T1_R1', 'T1_R2', 'T1_R3', 'T2_R0', 'T2_R1', 'T2_R2', 'T2_R3', 'T3_R0', 'T3_R1', 'T3_R2', 'T3_R3'])
+255 2106 2309
+
+codex
+Gli slot C1 e la statistica coincidono con la bozza. Ho trovato una correzione concreta per il bootstrap della forma 1: i blocchi occupati sono 17 in R1 e 16 in C2.
+exec
+/bin/bash -lc "nl -ba scripts/eq8_hmi_r1.py | sed -n '277,315p;470,491p'; nl -ba scripts/eq8_hmi_protocolC1.py | sed -n '265,274p;280,298p'; rg -n 'def rebuild|c2_cell|cell_id|response_eps13' scripts/eq8_hmi_r1_recount_codex.py; nl -ba results/EQ8_HMI/R1/OBSERVED/OBSERVED.json | sed -n '1634,1676p'; rg -n 'ROWS_|CELLS_DETAIL|OBSERVED.json' results/EQ8_HMI/R1/FREEZE_STAGE_B.json" in /home/gianluca/BL_v8_3_stable
+ exited 1 in 0ms:
+   277	    m["M5"] = (mb[1], mb[2], mb[3], {"kappa": mb[0]})
+   278	    return m
+   279	
+   280	
+   281	def denominator(name, params, extra, P):
+   282	    t2, rate = u_columns(P)
+   283	    rs = (rate / RATE_SCALE) ** 2
+   284	    if name == "M0":
+   285	        return np.ones(len(rate))
+   286	    if name == "Mchi":
+   287	        return 1 + params[0] * rs
+   288	    if name == "M1":
+   289	        return 1 + params[0] * t2[0]
+   290	    if name == "M2":
+   291	        return 1 + params[0] * tau_u(t2[0], rate, extra["tau"])
+   292	    if name == "M2b":
+   293	        return 1 + params[0] * t2[0] + params[1] * rs
+   294	    if name == "M3":
+   295	        return 1 + params[0] * t2[extra["lag"]]
+   296	    if name == "M4":
+   297	        return 1 + params[0] * t2[0] + params[1] * np.where(rate > 0, rs, 0) + params[2] * np.where(rate < 0, rs, 0)
+   298	    if name == "M5":
+   299	        return 1 + params[0] * (P[f"M{extra['kappa']}"].to_numpy() / T_SCALE) ** 2
+   300	    raise KeyError(name)
+   301	
+   302	
+   303	def signed_columns(lv, P):
+   304	    """Note Eq. 15-17 with HMI only: T_s = s T, rate_s = s dT/dt, s = +1 cycle 24, -1 cycle 25 (Hale cycle of the row;
+   305	    no minimum subtracted, Codex 14/12). The rate is the derivative of the unsigned hemispheric series, so its sign is fixed
+   306	    within a cycle; during the overlap rows of the two cycles in the same CR carry opposite signs. Fixed scales."""
+   307	    T0 = P["T0"].to_numpy()
+   308	    s = np.where(lv.cycle == 24, 1.0, -1.0)
+   309	    Ts = s * T0 / T_SCALE
+   310	    Rs = s * P[f"R{W}"].to_numpy() / RATE_SCALE
+   311	    return Ts, Rs
+   312	
+   313	
+   314	def eq_design(lv, P, C=None):
+   315	    """Note test 1: Eq. 18 = composition + T + T^2; Eq. 19 = Eq. 18 + chi + chi^2 + T chi (chi = tau dT/dt; tau only
+   470	        a, b = sg(s, 11, 0), sg(s, 7, 0)
+   471	        out[h] = a.fillna(b).fillna(s)
+   472	    return out
+   473	
+   474	
+   475	def truth_denominator(truth, Pstar, ref):
+   476	    """True D on the latent predictors."""
+   477	    t2, rate = u_columns(Pstar)
+   478	    a1 = (1 / 0.9 - 1) / (ref["T_med"] / T_SCALE) ** 2  # 10 % at the median T, zero rate
+   479	    kind = truth["kind"]
+   480	    if kind == "M0":
+   481	        return np.ones(len(rate))
+   482	    if kind == "M1":
+   483	        return 1 + a1 * t2[0]
+   484	    if kind == "M3":
+   485	        return 1 + a1 * t2[truth["lag"]]
+   486	    if kind == "M5":
+   487	        return 1 + a1 * (Pstar[f"M{truth['kappa']}"].to_numpy() / T_SCALE) ** 2
+   488	    if kind == "M2":
+   489	        tau = tau_for(truth["delta"], a1, ref)
+   490	        return 1 + a1 * tau_u(t2[0], rate, tau)
+   491	    if kind == "M2_rate_only":
+   265	    verify_cells(STATE)
+   266	
+   267	
+   268	def replicate(task):
+   269	    return task | {"levels": STATE.run(task)}
+   270	
+   271	
+   272	@contextmanager
+   273	def locked_output(out):
+   274	    out.mkdir(parents=True, exist_ok=True)
+   280	        yield
+   281	
+   282	
+   283	def read_replicates(path, complete=False):
+   284	    expected = {t["seed"]: t for t in tasks()}
+   285	    records = {}
+   286	    if path.exists():
+   287	        for line in path.read_text().splitlines():
+   288	            row = json.loads(line)
+   289	            seed = row["seed"]
+   290	            if (seed in records or seed not in expected or set(row["levels"]) != set(LEVELS)
+   291	                    or any(row[k] != value for k, value in expected[seed].items())):
+   292	                raise ValueError(f"Unexpected or duplicate paired record for seed {seed}")
+   293	            records[seed] = row
+   294	    if complete and records.keys() != expected.keys():
+   295	        raise ValueError(f"Protocol C has {len(records)}/{len(expected)} paired replicates")
+   296	    return records
+   297	
+   298	
+  1634	     "8": 0.0
+  1635	    }
+  1636	   },
+  1637	   "blocks": {
+  1638	    "sse": {
+  1639	     "M0": {
+  1640	      "0": 988.1460011754181,
+  1641	      "1": 1439.7843426732138,
+  1642	      "2": 2676.6766626135013,
+  1643	      "3": 1421.4890121953595,
+  1644	      "4": 961.9743644134072,
+  1645	      "5": 1902.0803426323002,
+  1646	      "6": 1947.8333423714123,
+  1647	      "7": 3608.71184514206,
+  1648	      "9": 3.220370532053355,
+  1649	      "11": 2881.4036527779062,
+  1650	      "12": 3005.886933848912,
+  1651	      "13": 5559.87092087434,
+  1652	      "14": 2010.2738513720847,
+  1653	      "15": 7363.164502485896,
+  1654	      "16": 3679.6184011348714,
+  1655	      "17": 2496.413114127711
+  1656	     },
+  1657	     "M1": {
+  1658	      "0": 942.7917635799381,
+  1659	      "1": 1415.0200835283495,
+  1660	      "2": 2820.1027600398675,
+  1661	      "3": 1439.048671135809,
+  1662	      "4": 1154.3993404916039,
+  1663	      "5": 1851.2756621016408,
+  1664	      "6": 2287.354036835255,
+  1665	      "7": 3585.417347950792,
+  1666	      "9": 9.460500591729684,
+  1667	      "11": 2847.949678022104,
+  1668	      "12": 3097.16823736995,
+  1669	      "13": 5549.707200714654,
+  1670	      "14": 2006.9752468346537,
+  1671	      "15": 7660.119980618358,
+  1672	      "16": 3502.400423270072,
+  1673	      "17": 2496.184436110415
+  1674	     },
+  1675	     "M2": {
+  1676	      "0": 942.7917635799381,
+
+exec
+/bin/bash -lc "rg -n 'export|ROWS|sha256|receipt' scripts/eq8_hmi_r1_observed.py | tail -27; head -30 results/EQ8_HMI/R1/FREEZE_STAGE_B.json; nl -ba docs/PROTOCOL_EQ8_HMI_R1_C2.md | sed -n '31,45p'; nl -ba scripts/eq8_hmi_r1_observed.py | sed -n '145,195p'" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+7:replicates and META files of variant A (exact seed sets, tied to the stage-A receipt; the variant-B power is not a
+81:    """Stage A (every listed fingerprint) and the complete stage-B receipt, before any response is read."""
+83:    bad = [f for f, h in rec_a["sha256"].items() if not os.path.isfile(f) or E.sha(f) != h]
+87:        raise SystemExit("observed fit refused: no stage-B freeze receipt")
+94:        raise SystemExit("observed fit refused: stage-B receipt without a written approval")
+95:    listed = rec.get("sha256", {})
+99:    if missing or bad or extra_sharp or rec.get("stage_a_sha256") != E.sha(E.STAGE_A):
+100:        raise SystemExit(f"observed fit refused: stage-B receipt incomplete {missing[:5]} or changed {bad[:5]} {extra_sharp[:5]}")
+103:        expected_meta = dict(scale=scale, runner_sha256=E.sha(E.__file__), protocol_sha256=E.sha(E.PROTOCOL),
+104:                             stage_a_sha256=E.sha(E.STAGE_A))
+108:                                 "stage-A receipt and scale")
+123:    """Stage-B receipt, written after the freeze commit (stage-B text, amendment, module, verifier) with Gianluca's go.
+124:    The gate is run at once on the new receipt (no response is read); if it fails, the receipt is removed."""
+126:        raise SystemExit("refused: stage-B receipt already exists")
+134:               freeze_commit=freeze_commit, approval=approval, stage_a_sha256=E.sha(E.STAGE_A),
+135:               sha256={f: E.sha(f) for f in files})
+142:    print("stage-B receipt written and verified:", STAGE_B)
+684:                Path(out_dir) / f"ROWS_{level}_{E.SCALE}_{S['proxy']}.csv", index=False)
+693:        name = "ROWS" if level == "R1" else "CELLS_DETAIL"
+708:    res["receipt_stage_b_sha256"] = E.sha(STAGE_B)
+727:        # tilt consistent with e = d cos(lat) sign(lat) sin(tilt) H, so that exports can be recounted
+780:            rows = pd.read_csv(Path(d) / "ROWS_R1_sqrt_masked.csv")
+782:            keys = pd.read_csv(Path(d) / "ROWS_C2_sqrt_masked.csv")
+788:            # Codex's independent verifier on the synthetic exports (no receipt, no out-of-block part)
+790:            cp = subprocess.run([sys.executable, RECOUNT, str(Path(d) / "ROWS_R1_sqrt_masked.csv"),
+791:                                 str(Path(d) / "ROWS_C2_sqrt_masked.csv"), "--synthetic", "--no-cv"],
+822:        # gate refuses without a stage-B receipt, before reading any response
+{
+ "stage": "B",
+ "protocol": "docs/PROTOCOL_EQ8_HMI_R1_C2.md",
+ "amendment": "docs/PROTOCOL_EQ8_HMI_R1_C2_AMENDMENT_B.md",
+ "stage_b_text": "docs/EQ8_R1_C2_STAGE_B.md",
+ "power_scales": [
+  "sqrt"
+ ],
+ "freeze_commit": "feb987735af1abbbf72eb349c0a47c20e55748bc",
+ "approval": "Gianluca, chat del 14 dicembre 2026 ore 15:17: «via» alla tappa B dell'equazione (8) (testo docs/EQ8_R1_C2_STAGE_B.md, emendamento B), dopo l'esito favorevole della revisione di Codex; potenza della sola variante A come prerequisito, concordato con Codex",
+ "stage_a_sha256": "46ae00ce6288ed4ad07eef6e1aeaa795ac827e38ad656764ed659aefedbf4c18",
+ "sha256": {
+  "docs/EQ8_R1_C2_STAGE_B.md": "b3c676a768cc4ceaa87dfd46c68a21ea3516ac53ff2964931df95165f3925eea",
+  "docs/PROTOCOL_EQ8_HMI_R1_C2_AMENDMENT_B.md": "e9131f65cc25ddf5647e05077d3cb7ff2ad06cef144b4d8ebc20d02747db9823",
+  "scripts/eq8_hmi_r1_recount_codex.py": "daec7a064acb3ee227e472d3056641d406cf30f1fcf5b7b2f9985fdc322ee028",
+  "scripts/eq8_hmi_r1_observed.py": "ff2afdff058f0a119f477b49720a0a37d2f4be140fc87e99478959732e9faa9d",
+  "/storage/shared/gianluca/SHARP_BL/metadata/sharp_meta_2010_05.csv": "6a8e7fbc123b9f9ffe1882a655cc5274063b513cda83e50313f6de361d4b71d6",
+  "/storage/shared/gianluca/SHARP_BL/metadata/sharp_meta_2010_06.csv": "9cb58278d9a4715f75fc05a7da3102cfa4557af76ee57ceacb3d2a143f86eeba",
+  "/storage/shared/gianluca/SHARP_BL/metadata/sharp_meta_2010_07.csv": "586cdec6525ea17a8876f16785c34caee0ee0390df3eb62a940421f2282cae17",
+  "/storage/shared/gianluca/SHARP_BL/metadata/sharp_meta_2010_08.csv": "dd698bb6a5196d718622e067d5e0337e5fa25ddb79a78a06988120509e2ad368",
+  "/storage/shared/gianluca/SHARP_BL/metadata/sharp_meta_2010_09.csv": "b55c7d46cc369a9c92321ac275dd7ea27f71dc01c41f77450419362eb2af2744",
+  "/storage/shared/gianluca/SHARP_BL/metadata/sharp_meta_2010_10.csv": "6929314f7d0ad0ca41dfe5c887c5d30b02bb4c05c6d0c7225388cbad0e447155",
+  "/storage/shared/gianluca/SHARP_BL/metadata/sharp_meta_2010_11.csv": "c067f9018458319af1e69da5d20cd68ac603a3164b5b3ef243afd609a7359b2a",
+  "/storage/shared/gianluca/SHARP_BL/metadata/sharp_meta_2010_12.csv": "67e8c30b2a0cb937e1e07600e0bd9219fc1e27e75244419092d69c9f03bfba56",
+  "/storage/shared/gianluca/SHARP_BL/metadata/sharp_meta_2011_01.csv": "c59324098e76cddb833f3e868de708aa35f2238d35a61941f01b34f49ced4c83",
+  "/storage/shared/gianluca/SHARP_BL/metadata/sharp_meta_2011_02.csv": "8e4c19e0bba08fa4023e2d769cb0d94c4bd4ecdfc0f4dd3c97220e3bb640623d",
+  "/storage/shared/gianluca/SHARP_BL/metadata/sharp_meta_2011_03.csv": "f479fed9b423d7e47289f74d81ae73ee12bd91176896d52f2b741f5778543a95",
+  "/storage/shared/gianluca/SHARP_BL/metadata/sharp_meta_2011_04.csv": "3ff8168a78484e690a24c9903aebd08e5b051b99b5400c22348599daaa0ac00a",
+  "/storage/shared/gianluca/SHARP_BL/metadata/sharp_meta_2011_05.csv": "3c454b0987caedb3de7d2a26880e83806fa84353bcf54ee4af70077f122479f0",
+  "/storage/shared/gianluca/SHARP_BL/metadata/sharp_meta_2011_06.csv": "2195785295f5f4becaf535034e3f182d8a4d0fece139b836c79aa03b34f254e1",
+    31	- il test a celle si rifà con un nuovo protocollo;
+    32	- MDI per ora escluso;
+    33	- la premessa SINDy della nota non entra nei testi di questo filone.
+    34	
+    35	## Domanda e stimando
+    36	
+    37	A parità di ampiezza HMI T, il contributo al dipolo per unità di flusso di una regione è minore quando T cambia
+    38	rapidamente? Sono la previsione 3 e il test 1 della nota, a livello di regione.
+    39	
+    40	- **Stimando primario: effetto diretto.** È l'effetto a parità di latitudine, flusso ed età della regione.
+    41	- **Effetto totale.** Si riporta come variante senza i termini di latitudine. Se il quenching agisce anche sulla
+    42	  latitudine di emersione (Jiang 2020; Talafha et al. 2022), condizionare su |λ| ne toglie una parte.
+    43	
+    44	Se l'effetto c'è, si stima τ. Se non c'è, si dice quale soppressione resta esclusa.
+    45	
+   145	# ----------------------------------------------------------------------------- response (read only after the gate)
+   146	
+   147	def read_response(regions):
+   148	    """e_i = d_i cos(lambda_i) sin(gamma_i) H_i in Mm (protocol, Risposte) plus the inputs of the checks and of test 3."""
+   149	    cols = ["HARPNUM", "T_REC", "tilt_deg", "hale_sign", "area_cm2", "alpha_joy_deg", "latitude_joy"]
+   150	    cat = pd.read_csv(E.CATALOG, usecols=cols)
+   151	    m = regions[["HARPNUM", "T_REC"]].merge(cat, on=["HARPNUM", "T_REC"], how="left", validate="one_to_one")
+   152	    lat = regions.lat_mean_deg.to_numpy()
+   153	    gamma = np.sign(lat) * np.degrees(np.arcsin(np.sin(np.radians(m.tilt_deg.to_numpy()))))
+   154	    shape = np.cos(np.radians(lat)) * np.sin(np.radians(gamma)) * m.hale_sign.to_numpy()
+   155	    e = regions.d_cm.to_numpy() / 1e8 * shape
+   156	    if not (np.isfinite(e).all() and np.isfinite(m.area_cm2).all() and np.isfinite(m.alpha_joy_deg).all()):
+   157	        raise SystemExit("observed fit stopped: non-finite response, area or Joy input")
+   158	    return dict(e=e, e_shape=shape, area=m.area_cm2.to_numpy(), alpha=m.alpha_joy_deg.to_numpy(),
+   159	                xjoy=m.latitude_joy.to_numpy(), hale=m.hale_sign.to_numpy(), tilt=m.tilt_deg.to_numpy())
+   160	
+   161	
+   162	# ----------------------------------------------------------------------------- helpers
+   163	
+   164	def subset(lv, mask):
+   165	    """Copy of a level restricted to rows `mask` (not valid for aggregate())."""
+   166	    s = copy.copy(lv)
+   167	    for a in ("x", "w", "sw", "C", "Ctotal", "cr", "hemisphere", "cycle", "block"):
+   168	        setattr(s, a, getattr(lv, a)[mask])
+   169	    s.rows = lv.rows[mask].reset_index(drop=True)
+   170	    return s
+   171	
+   172	
+   173	def clean(o):
+   174	    """JSON-safe copy: NaN and infinities become null (written with allow_nan=False; Codex, round 3)."""
+   175	    if isinstance(o, dict):
+   176	        return {(k if isinstance(k, str) else str(float(k)) if isinstance(k, float) else str(k)): clean(v)
+   177	                for k, v in o.items()}
+   178	    if isinstance(o, (list, tuple)):
+   179	        return [clean(v) for v in o]
+   180	    if isinstance(o, (bool, np.bool_)):
+   181	        return bool(o)
+   182	    if isinstance(o, (int, np.integer)):
+   183	        return int(o)
+   184	    if isinstance(o, (float, np.floating)):
+   185	        return float(o) if np.isfinite(o) else None
+   186	    if isinstance(o, np.ndarray):
+   187	        return clean(o.tolist())
+   188	    return o
+   189	
+   190	
+   191	def finite(x):
+   192	    try:
+   193	        return x is not None and bool(np.all(np.isfinite(np.asarray(x, float))))
+   194	    except (TypeError, ValueError):
+   195	        return False
+
+exec
+/bin/bash -lc "rg -n 'OBSERVED.json|ROWS_|CELLS_DETAIL' results/EQ8_HMI/R1/FREEZE_PROTOCOL_C1.json; nl -ba docs/PROTOCOL_EQ8_B_FORM1_TESTS234_DRAFT.md | sed -n '67,79p'; rg -n 'dipol|test 3' docs/PROTOCOL_EQ8_HMI_R1_C2_AMENDMENT_B.md" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+12:    "results/EQ8_HMI/R1/OBSERVED/ROWS_R1_sqrt_masked.csv": "d98c8a8fea3fb500cab65aa7aa53fe52b7311c1f347db3205a948db7f44a7938",
+13:    "results/EQ8_HMI/R1/OBSERVED/ROWS_C2_sqrt_masked.csv": "83ef323e195c38fcb9320733173e0eca92a1d59a585e2ac917708c7d91d78801",
+14:    "results/EQ8_HMI/R1/OBSERVED/OBSERVED.json": "3d3ef2ddf036cbca453cdd0309c7608d06a62d6d7f8bf5b4e9b8290e22f5c112",
+    67	## 6. Repliche degeneri e semi
+    68	
+    69	Una replica bootstrap è degenere se una statistica non è definita (gruppo vuoto, nessuna coppia); si scarta e si conta.
+    70	Se le degeneri superano l'1% lo si riporta. Semi `37_510_000–37_519_999` (verificati liberi il 15/12, da registrare al
+    71	congelamento): default_rng(37_510_000 + 100·k), k = 0 forma 1, 1–2 test 2 (R1, C2), 3 test 3, 4–5 test 4 (R1, C2),
+    72	6–7 forma 1 descrittiva (R1, C2).
+    73	
+    74	## 7. Codice, prodotti, ordine
+    75	
+    76	- Script `scripts/eq8_b_form1_tests.py`: selftest sintetico; legge solo i prodotti congelati elencati al § 1 e ne
+    77	  verifica le impronte; una sola corsa, prodotti in `results/EQ8_HMI/B_FORM1_TESTS/` (`B_SUMMARY.json`, ricevuta di corsa).
+    78	- Ordine: revisione di Codex; codice e selftest; via di Gianluca; congelamento dopo la fine di C1 (la forma 1 usa le sue
+    79	  repliche); corsa (minuti); riconteggio di Codex.
+39:informativo di T». Il test 3 si riporta come **descrittivo**, senza verdetto.
+108:  (condizionato ai denominatori del fit a effetti fissi); il test 3 descrittivo.
+
+codex
+**MODIFICO** — Passo B, revisione in sola lettura.
+
+- **Forma 1.** Sì a `levels[level].oob_total` e a una soglia per livello dal solo M0 (slot 0 `cal`, 199, `q95` con `higher`). Lo slot 0 `ver` misura i falsi positivi e lo slot 1 `ver` la potenza sotto M1 al 10%. Prima del congelamento, fissare come la verifica può bloccare il verdetto e applicare la stessa regola a osservato, falsi positivi e potenza, richiedendo anche \(G_1>0\). Usare entrambi i controlli C1, riproduzione e adeguatezza. La lettura va circoscritta a «M1 migliora su M0». [Bozza:23](/home/gianluca/BL_v8_3_stable/docs/PROTOCOL_EQ8_B_FORM1_TESTS234_DRAFT.md:23) · [C1:391](/home/gianluca/BL_v8_3_stable/scripts/eq8_hmi_protocolC1.py:391)
+- **Input e bootstrap fuori campione.** Le impronte dei CSV e del JSON sono nella ricevuta C1. `ROWS_C2` contiene chiavi e predittori: esplicitare la ricostruzione di ε dalle righe R1 via `c2_cell`. Ricampionare le SSE appaiate dei blocchi occupati, **17 in R1 e 16 in C2**, e calcolare il rapporto delle somme. Fissare 2.000 repliche e percentili 2,5–97,5 per tutti gli intervalli, qualificando quelli sulle SSE come descrittivi a fit fissati. [Bozza:15](/home/gianluca/BL_v8_3_stable/docs/PROTOCOL_EQ8_B_FORM1_TESTS234_DRAFT.md:15) · [Ricevuta C1:12](/home/gianluca/BL_v8_3_stable/results/EQ8_HMI/R1/FREEZE_PROTOCOL_C1.json:12) · [OBSERVED.json:1637](/home/gianluca/BL_v8_3_stable/results/EQ8_HMI/R1/OBSERVED/OBSERVED.json:1637)
+- **Test 2 e 4.** Direzioni corrette. Chiamare \(D_2\) il contrasto HMI a pari \(T\) della previsione 2 e mantenere la tabella delle quattro fasi del § 7.2. Fissare la gestione dei bordi coincidenti di `qcut`. Per \(F_4\), esplicitare media semplice di \(|R_7|\), efficienza pesata per Φ in R1 ed esclusione dei pari. In entrambi usare finestre di 12 CR consecutive sul calendario completo, lacune comprese, con Nord e Sud insieme. [Runner osservativo:341](/home/gianluca/BL_v8_3_stable/scripts/eq8_hmi_r1_observed.py:341) · [Runner osservativo:356](/home/gianluca/BL_v8_3_stable/scripts/eq8_hmi_r1_observed.py:356)
+- **Test 3.** \(G_3\) risponde al confronto diretto del § 7.3. \(G'_3\) risponde al quesito incrementale e può restare primario se la lettura lo esplicita. Precisare R1, \(T_0\) senza segno e tasso con segno di ciclo, conservando guardia ed esclusione delle famiglie dal training. La previsione 3 del § 11 riguarda il contributo dipolare firmato per BMR e richiede una riga di esito propria. [Bozza:48](/home/gianluca/BL_v8_3_stable/docs/PROTOCOL_EQ8_B_FORM1_TESTS234_DRAFT.md:48) · [Runner osservativo:375](/home/gianluca/BL_v8_3_stable/scripts/eq8_hmi_r1_observed.py:375)
+
+**ACCETTO** il prefisso «post hoc» per ogni esito e le regole direzionali dei test 2–4 come letture esplorative con intervalli nominali. Revisione svolta senza comandi o strumenti Git. C1 lasciato in corsa.
+tokens used
+55,801
+**MODIFICO** — Passo B, revisione in sola lettura.
+
+- **Forma 1.** Sì a `levels[level].oob_total` e a una soglia per livello dal solo M0 (slot 0 `cal`, 199, `q95` con `higher`). Lo slot 0 `ver` misura i falsi positivi e lo slot 1 `ver` la potenza sotto M1 al 10%. Prima del congelamento, fissare come la verifica può bloccare il verdetto e applicare la stessa regola a osservato, falsi positivi e potenza, richiedendo anche \(G_1>0\). Usare entrambi i controlli C1, riproduzione e adeguatezza. La lettura va circoscritta a «M1 migliora su M0». [Bozza:23](/home/gianluca/BL_v8_3_stable/docs/PROTOCOL_EQ8_B_FORM1_TESTS234_DRAFT.md:23) · [C1:391](/home/gianluca/BL_v8_3_stable/scripts/eq8_hmi_protocolC1.py:391)
+- **Input e bootstrap fuori campione.** Le impronte dei CSV e del JSON sono nella ricevuta C1. `ROWS_C2` contiene chiavi e predittori: esplicitare la ricostruzione di ε dalle righe R1 via `c2_cell`. Ricampionare le SSE appaiate dei blocchi occupati, **17 in R1 e 16 in C2**, e calcolare il rapporto delle somme. Fissare 2.000 repliche e percentili 2,5–97,5 per tutti gli intervalli, qualificando quelli sulle SSE come descrittivi a fit fissati. [Bozza:15](/home/gianluca/BL_v8_3_stable/docs/PROTOCOL_EQ8_B_FORM1_TESTS234_DRAFT.md:15) · [Ricevuta C1:12](/home/gianluca/BL_v8_3_stable/results/EQ8_HMI/R1/FREEZE_PROTOCOL_C1.json:12) · [OBSERVED.json:1637](/home/gianluca/BL_v8_3_stable/results/EQ8_HMI/R1/OBSERVED/OBSERVED.json:1637)
+- **Test 2 e 4.** Direzioni corrette. Chiamare \(D_2\) il contrasto HMI a pari \(T\) della previsione 2 e mantenere la tabella delle quattro fasi del § 7.2. Fissare la gestione dei bordi coincidenti di `qcut`. Per \(F_4\), esplicitare media semplice di \(|R_7|\), efficienza pesata per Φ in R1 ed esclusione dei pari. In entrambi usare finestre di 12 CR consecutive sul calendario completo, lacune comprese, con Nord e Sud insieme. [Runner osservativo:341](/home/gianluca/BL_v8_3_stable/scripts/eq8_hmi_r1_observed.py:341) · [Runner osservativo:356](/home/gianluca/BL_v8_3_stable/scripts/eq8_hmi_r1_observed.py:356)
+- **Test 3.** \(G_3\) risponde al confronto diretto del § 7.3. \(G'_3\) risponde al quesito incrementale e può restare primario se la lettura lo esplicita. Precisare R1, \(T_0\) senza segno e tasso con segno di ciclo, conservando guardia ed esclusione delle famiglie dal training. La previsione 3 del § 11 riguarda il contributo dipolare firmato per BMR e richiede una riga di esito propria. [Bozza:48](/home/gianluca/BL_v8_3_stable/docs/PROTOCOL_EQ8_B_FORM1_TESTS234_DRAFT.md:48) · [Runner osservativo:375](/home/gianluca/BL_v8_3_stable/scripts/eq8_hmi_r1_observed.py:375)
+
+**ACCETTO** il prefisso «post hoc» per ogni esito e le regole direzionali dei test 2–4 come letture esplorative con intervalli nominali. Revisione svolta senza comandi o strumenti Git. C1 lasciato in corsa.
