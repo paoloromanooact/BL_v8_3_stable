@@ -52,7 +52,10 @@ Tutte in Mm, positive per una regione normale (Hale e Joy):
 1. **Selftest sintetico, prima della corsa.** Bipoli gaussiani su una griglia in latitudine e longitudine di Carrington:
    Nord e Sud, cicli 24 e 25, regioni normali, con polarità invertite (anti-Hale) e con tilt invertito (anti-Joy). Per
    ciascun caso, D mappa (3/4π)∬B sin λ cos λ dλ dφ, D bipolo e la nostra eᵢ geometrica devono dare lo stesso segno di
-   σ_c·D ed eᵢ, e il rapporto e^A/eᵢ deve stare entro il 5% per un bipolo compatto.
+   σ_c·D ed eᵢ, e il rapporto e^A/eᵢ deve stare entro il 5% per un bipolo compatto (separazione 6°, σ = 0,5°), dopo il
+   bilanciamento moltiplicativo dei flussi come in ARISE e Yeates. Prova del 15/12: senza bilanciamento il monopolo
+   residuo della griglia domina il dipolo; con polarità sovrapposte (σ = 1–2° a 4°) il rapporto mappa/bipolo sale a
+   1,06–1,5, perché la sovrapposizione cancella flusso unsigned. È un effetto atteso sulla scala, non sui segni.
 2. **Sui dati, per ciclo × emisfero** (quattro celle) e per mappa e bipolo: frazione di segno concorde, con intervallo
    al 95% dal bootstrap a blocchi del § 4. **Zeri:** una regione con eᵢ = 0 o D = 0 esce dal controllo del segno e si
    conta.
