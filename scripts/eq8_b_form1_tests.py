@@ -365,6 +365,7 @@ def selftest():
     assert deg == 0 and iv[1] < 0 and direction(iv, 0.0, "prediction_below") == "coerente con la previsione"
     flat = df.assign(y=rng.normal(size=n))
     iv, _ = moving_block(flat, d2, 91, cal)
+    assert direction(iv, 0.0, "prediction_below") in ("indeciso", "opposto")  # no effect: not 'coerente'
     # Pairs table without pairs at the calendar edges: the grid still spans the whole level calendar.
     pairs_inner = pd.DataFrame(dict(cr=np.arange(2110, 2190), outcome=np.tile([1, -1, 1, 0], 20)))
     iv, deg = moving_block(pairs_inner, f4_pairs, 94, cal)
@@ -375,7 +376,6 @@ def selftest():
     iv_pairs, _ = moving_block(few, lambda x: float(len(x)), 95, (2190, 2209))
     iv_full, _ = moving_block(few, lambda x: float(len(x)), 95, (2100, 2299))
     assert iv_pairs == [24.0, 24.0] and iv_full[0] < 15 and iv_full[1] > 30
-    assert direction(iv, 0.0, "prediction_below") in ("indeciso", "opposto")
     pairs = pd.DataFrame(dict(cr=[2100, 2101, 2102], outcome=[1, -1, 0]))
     assert f4_pairs(pairs) == .5
     assert abs(f4_pairs(pairs.iloc[[0, 0, 1]]) - 2 / 3) < 1e-12  # the pair of CR 2100 drawn twice counts twice
