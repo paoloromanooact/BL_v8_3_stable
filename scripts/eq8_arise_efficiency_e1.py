@@ -178,6 +178,8 @@ def interval(values, level=.95):
 def dependence(df, e_other, absolute=False):
     """Signed rank discordance u (or |u|, descriptive) on standardised |R7| and T0 with cycle x hemisphere fixed
     effects; returns the two slopes."""
+    if len(df) < MIN_ROWS:
+        return np.full(2, np.nan)  # empty or too small sample: degenerate (Codex, 15/12)
     u = ranks(df[e_other]) - ranks(df.e_ours)
     if absolute:
         u = np.abs(u)
@@ -529,6 +531,7 @@ def selftest():
     assert np.isnan(dependence(flat, "e_x")).all()
     assert interval(np.empty((0, 2))) is None
     assert np.isnan(dependence(flat.assign(abs_r7_std=np.nan), "e_x")).all()  # constant predictor standardised to NaN
+    assert np.isnan(dependence(flat.iloc[:0], "e_x")).all()
     for tiny in (df.iloc[:0], df[df.cr < 2105]):  # empty sample; fewer than BLOCK CR
         vals, deg = bootstrap(tiny.assign(e_ours=tiny.a, e_x=tiny.b), lambda s: spearman(s, "e_x", "e_ours"), 98)
         assert len(vals) == 0 and deg == N_BOOT and interval(vals) is None
