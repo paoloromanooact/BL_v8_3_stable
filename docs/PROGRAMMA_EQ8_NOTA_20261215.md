@@ -76,16 +76,20 @@ forma 2 il coefficiente d'ampiezza a è positivo.
 |---|---|---|---|
 | Sinottiche radiali MDI (`mdi.synoptic_mr_polfil_96m`) | `/storage/shared/gianluca/MWO_project/sunpy/data/` (193) | CR 1909–2104 (lacuna 1938–1940) | T e Ṫ nell'era MDI (E-a) |
 | Sinottiche HMI (`hmi.Synoptic_Mr`, non riempite; e `polfil`) | `/storage/shared/gianluca/HMI_synoptic_Mr_unfilled/` (230); `.../sunpy/data/` (216) | CR 2096– | T e Ṫ HMI; test 5 (calotte) |
-| Magnetogrammi MDI a disco intero (`mdi.fd_M_96m`) | `/storage/shared/gianluca/SHARP_BL/mdi_pilot_l2/` (322), coppie MDI–HMI in `MWO_project/Desktop/MDI_HMI_POLAR_FLUX/` | pilota e sovrapposizione 2010 | misura per regione MDI (pilota L2), raccordo |
-| Inventario SMARP (analoghi MDI delle SHARP) | `/storage/shared/gianluca/SHARP_BL/metadata_inventory_mdi/`, `results/MDI_SMARP_INVENTORY/` | metadati | possibile eᵢ «nostra» anche su MDI |
+| Magnetogrammi MDI a disco intero (`mdi.fd_M_96m`) | `/storage/shared/gianluca/SHARP_BL/mdi_pilot_l2/` (161 FITS + 161 file di accompagnamento), coppie MDI–HMI in `MWO_project/Desktop/MDI_HMI_POLAR_FLUX/` | pilota e sovrapposizione 2010 | misura per regione MDI (pilota L2), raccordo |
+| Inventario SMARP (analoghi MDI delle SHARP) | `/storage/shared/gianluca/SHARP_BL/metadata_inventory_mdi/`, `results/MDI_SMARP_INVENTORY/` | solo metadati: i ritagli SMARP non sono sul PC | una eᵢ «nostra» su MDI richiederebbe di scaricare i ritagli |
+| BARD MDI/HMI (Muñoz-Jaramillo et al. 2016): flussi, tilt, posizioni delle polarità | `/storage/shared/gianluca/SHARP_BL/external/BARD/` | 1996–2016 | controllo indipendente di eᵢ e dei tilt anche nell'era MDI (§ 8.1) |
 | SHARP HMI (ritagli e serie giornaliera) | `/storage/shared/gianluca/SHARP_BL/fits/`, `fits_daily/` (26 GB) | 2010–2026 | eᵢ, S_BL (eq. 9–14) |
 | ARISE v4.0 (MDI + HMI) | `/storage/shared/gianluca/ARISE/` | CR 1909–2303 | eᵢ su tre cicli (E) |
 | Yeates 2020 | `/storage/shared/gianluca/YEATES2020/` | ciclo 24 | controllo (E1) |
 | Mount Wilson: magnetogrammi grezzi, flusso polare, facole polari | `MWO_project/Desktop/MWO`, `MWO_project/Downloads/dataverse_files*`, repo MWO `data/external/MWO_POLAR_FACULAE` | 1906/1964–2013 | § 8.2 e § 8.4 della nota (calotte), test 5 su tempi lunghi |
 | WSO, KPVT, Kodaikanal PNI, aree emisferiche | repo MWO `data/external/` | decenni | § 8.3–8.4 (campo polare per il test 5) |
-| Debrecen (DPD, omogeneità dell'attività) | `results/DPD_ACTIVITY_HOMOGENEITY/` | — | § 8.2 (catalogo di macchie con tilt) |
+| Debrecen DPD 1974–2016 (e sDPD 1974–2012, da scaricare con `t3_mwo_fetch_sdpd.py`) | `data/sharp/external_DPD_20261118/`; `results/DPD_ACTIVITY_HOMOGENEITY/` | 1974–2016 | § 8.2: catalogo di macchie, tilt da ricavare con una regola fissata prima |
 
 Regole: il repository MWO si legge e non si modifica; niente SSN né serie basate su SSN (SILSO, numero di gruppi) per T.
+Per il test 5 (Codex, 15/12): HMI primario, WSO come verifica esterna; facole MWO e PNI di Kodaikanal come proxy polari
+complementari. Estendere il test 5 a tempi lunghi richiede una serie omogenea di T, Ṫ e ΣΦ sulle stesse finestre, senza
+SSN. Ordine invariato A → B → C → D; E-a in parallelo, fit ARISE dopo D (Codex: ACCETTO l'ordine).
 
 ## 7. Stato al 15/12 pomeriggio
 

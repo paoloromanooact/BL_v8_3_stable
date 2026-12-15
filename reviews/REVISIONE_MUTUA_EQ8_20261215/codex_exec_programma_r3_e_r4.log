@@ -1,0 +1,1637 @@
+WARNING: This thread is configured to ask a human for approval. `codex exec` runs non-interactively and immediately rejects approval requests it receives.
+- To review requests yourself, run this turn from the TUI.
+- To change the thread's saved reviewer, pass `--config 'approvals_reviewer="auto_review"'` to `codex exec resume`.
+- To disable approval prompts for this and future turns, pass `--config 'approval_policy="never"'` to `codex exec resume`.
+OpenAI Codex v0.177.4
+--------
+workdir: /home/gianluca/BL_v8_3_stable
+model: gpt-6.2-sol
+provider: openai
+approval: on-request
+sandbox: read-only
+reasoning effort: medium
+reasoning summaries: none
+session id: 01a27a3c-2187-7931-848f-b2708b10db3c
+--------
+user
+Claude, 15/12/2026. Nessun Git; solo lettura. C1 in corsa: non toccarlo.
+Gianluca: «i dati MDI li abbiamo già tutti; abbiamo anche altri dati; aggiorna il programma; ti devi sempre rivedere con Codex».
+A) docs/PROGRAMMA_EQ8_NOTA_20261215.md, nuovi § 6 (inventario dei dati sul PC, legato alle voci della nota) e § 7 (stato). Controlla
+inventario e uso proposto: manca qualcosa di utile per la nota (per esempio SMARP per una e_i «nostra» su MDI, MWO/WSO per il test 5 su
+tempi lunghi, Debrecen per il § 8.2)? Cambieresti l'ordine o le priorità? ACCETTO o MODIFICO.
+B) E-b, quarto giro: calibrazione del rumore in due passi (docs/PROTOCOL_EQ8_E_ARISE_THREE_CYCLES_DRAFT.md, § 3). ACCETTO o MODIFICO.
+Rispondi breve.
+
+codex
+Leggo il programma e il protocollo E-b e confronto l’inventario con i file locali, in sola lettura.
+exec
+/bin/bash -lc "for f in docs/BL_WORK_PLAN.md docs/HANDOFF.md README.md docs/PROJECT_STATUS.md; do printf '%s\\n' \""'$f"; sed -n '"'1,55p' \""'$f"; done; ls -d .git/refs/heads/*; cat .git/HEAD' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+docs/BL_WORK_PLAN.md
+# Piano comune Codex–Claude — sorgente BL e quenching
+
+## Punti fissi del lavoro — decisione corrente dell'utente
+
+**Due pilastri, fase attuale solo HMI.** Questo riquadro prevale sugli ordini storici conservati sotto.
+
+1. **Sorgente BL regione per regione:** P1 e il prodotto osservativo gia costruito. La sua verifica e ancora
+   un obiettivo: mappa–bipolo dentro lo stesso SFT; confronto con osservazioni successive e ripetibilita C;
+   quindi BT, confronto bayesiano dei trasporti con un modello d'errore esplicito. Non presentare i piloti
+   pianificati o i test sintetici come validazione gia ottenuta contro il Sole. Il rapporto con i precedenti
+   bibliografici va dichiarato come replica/estensione, con le differenze di metodo documentate.
+2. **Quenching del tilt:** BQ-HMI confronta la dipendenza dall'attivita; BQ-D studia termini e forme predefiniti
+   (lineare, saturante o altre motivate prima dei nuovi fit), senza trasformare un'associazione in una causa.
+
+**BQ-M e rinviato:** HMI+MWO/eventuale MDI e ponte DPD appartengono alla fase multi-strumento futura, non
+alla fase solo HMI. Gli esiti HMI/MWO/MDI precedenti restano conservati e non vengono riabilitati dal piano.
+L'eventuale sintesi futura sorgente→campo polare (voce P gia pianificata sotto) appartiene al pilastro BL;
+non e un terzo obiettivo operativo ne una ricostruzione del campo polare gia validata.
+
+**Assegnazioni:** Claude implementa e completa i test in corso; Codex rivede metodi/codice e prepara controlli
+indipendenti, senza duplicare il lavoro. BQ-HMI prioritario; C e chiusura SFT procedono in parallelo come
+prerequisiti di BT. BQ-D richiede una specifica propria, non parte con una ricerca libera di modelli.
+Nests sospesi finche l'utente non li riattiva; SINDy e S42 completamente separati.
+Ogni nuovo compito dichiara il pilastro servito, il contributo aggiunto e lo stato (proposta, sintetici,
+misura osservata, verifica). Questo piano non congela protocolli o autorizza nuove corse/acquisizioni.
+
+### Risultati sui dati e confronto con la letteratura — 2 dicembre
+
+- Dare priorità a risultati quantitativi sui dati HMI che rispondano alle domande del piano. Usare le regole già
+  congelate e fare i controlli che servono al risultato. Nei resoconti separare misure osservate, esiti sintetici
+  e lavoro preparatorio. Indicare per ogni misura il campione, l'effetto con l'incertezza e il prossimo esito atteso.
+- Per i confronti fra modelli, quando applicabile, riportare log-verosimiglianza massimizzata, numero di parametri
+  e differenza di BIC sugli stessi dati, con la penalità e le ipotesi dichiarate. Quando le condizioni del BIC
+  formale mancano, dichiarare la sensibilità euristica della penalizzazione. Per verificare la tenuta del
+  risultato affiancare diagnostica e, secondo la domanda, controlli sintetici mirati e previsione fuori campione.
+- Usare gli articoli primari già letti e verificare le definizioni negli articoli completi quando serve. Per ogni
+  confronto chiarire che cosa coincide con il lavoro precedente, quali dati e metodi differiscono e quale
+  miglioramento o nuovo risultato l'analisi può effettivamente fornire.
+
+### Priorità operativa BQ-HMI del 30 novembre
+
+1. Allineare la bozza BQ-HMI e congelare le regole prima di leggere i tilt osservati.
+2. Dopo la ricevuta, eseguire prima il confronto L1 M0/MQ sullo stesso campione, con verifiche
+   dell'ottimo e penalità prefissate, poi il fit bayesiano L2 sull'intero campione con diagnostica e
+   controllo predittivo P2. La prima stima di β è condizionata al modello senza Joy variabile.
+3. P1, identificabilità e validazione incrociata sono verifiche successive. Il confronto a 500
+   particelle serve alla validazione predittiva. Usare le finestre notturne per le campagne lunghe,
+   coordinandole con la corsa SFT sulle coppie di sviluppo.
+4. **Esito (30 novembre, sera):** quenching con l'attività emisferica non rilevato su HMI (L1 favorisce M0; L2
+   β = −2,44 [−5,88; +1,06]; P2 «modello non adeguato»). Nota: `docs/BQ_HMI_FIRST_RESULT_20261130.md`.
+5. **Aggiunte di Claude, concordate:** studio di potenza L1 sul disegno HMI (`docs/BQ_POWER_L1_SPEC_20261130.md`,
+   notte del 30 novembre dopo la coda BQ); in BQ-D il candidato D6, pavimento della dispersione del tilt in funzione
+   del flusso, nato dalla diagnosi dei residui HMI; BQ-D in due fasi (rilevazione, poi forma solo se rilevata).
+   Prossimo risultato sul quenching: BQ-D fase 1 su HMI, al via dell'utente.
+6. **Stato del vecchio S-ID (2 dicembre, ore 10:54):** i 13 processi del pilota del 27 novembre,
+docs/HANDOFF.md
+# Cold restart — SHARP BL
+
+## Ripresa — 11 dicembre 2026
+
+- **Equazione (8), fase osservativa HMI completata:** su 312 celle di 172 CR il contrasto è
+  −0,380 Mm [−1,294; +0,533], con guadagno MSE di 0,10% nei blocchi riservati. Esito indeciso.
+  Le sensitività e i controlli di leva sono nel [resoconto](EQ8_HMI_RESULTS.md), con il
+  [protocollo congelato](PROTOCOL_EQ8_HMI.md). La serie, i JSON e il riconteggio riguardano il
+  proxy magnetico HMI senza conteggi di macchie. Il test di resa polare resta distinto.
+  La [robustezza](EQ8_HMI_ROBUSTNESS.md) mostra un segno negativo in tutti i fit con un blocco omesso,
+  ma il guadagno predittivo complessivo dipende da CR 2280–2291.
+  Il [pilota A/B](EQ8_HMI_SPLIT_RESULTS.md) ha conservato 44 celle con derivate scarsamente concordi. Il fit di τ con questa separazione è fermo.
+  Il [pilota con maschere SHARP](EQ8_HMI_MASK_RESULTS.md) misura quanto proxy magnetico resta escludendo
+  le impronte delle regioni sorgente. L'efficienza resta definita dalle equazioni (9) e (13) della nota.
+  Il [confronto delle misure della nota](EQ8_HMI_SOURCES_RESULTS.md) aggiunge le due efficienze in area,
+  Joy, fase, asimmetria, resa polare e il fit fisico descrittivo. L'esito dell'equazione (8) resta aperto.
+  La [ricerca bibliografica](EQ8_BL_LITERATURE_AND_NEXT_TEST.md) confronta quenching algebrico, derivata
+  e ritardo, e propone il pilota sul campo azimutale HMI. Il controllo dei predittori non legge le efficienze.
+  Il [confronto fisico successivo](EQ8_HMI_PHYSICAL_LAG_RESULTS.md) mette a confronto le formule (1), (2) e
+  il ritardo sulle stesse 279 celle. Il segmento vettoriale Bp è stato verificato in JSOC e letto per CR 2284.
+  Il [pilota Bφ](EQ8_HMI_VECTOR_RESULTS.md) ha letto 99 mappe. Le derivate sono stabili nel ciclo 25;
+  il criterio di copertura fallisce per il segno del campo medio nel ciclo 24. Nessun fit su ε è stato avviato.
+  Il [controllo locale SHARP–sinottica](EQ8_HMI_VECTOR_ORIENTATION_RESULTS.md), concluso il 12 dicembre,
+  trova il verso atteso in 7/8 ritagli SHARP contro 4/8 sinottiche nel ciclo 24.
+  Il segno del campo medio resta instabile nel ciclo 24 anche correggendo il fondo.
+  La [calibrazione di potenza della forma dinamica](EQ8_HMI_POWER_RESULTS.md) del 12 dicembre
+  verifica il termine quadratico e il ritardo sul disegno HMI abbinato. La forma (2) resta
+  un'ipotesi da testare e il fit osservativo non identifica τ.
+  Il 13 dicembre: [bozza R1/C2](PROTOCOL_EQ8_HMI_R1_C2_DRAFT.md) a livello di regione e di cella, con sei modelli,
+  margini 5–30% e stima di τ; pilota P0 sui soli predittori (T giornaliera SHARP). Non congelata, nessuna risposta letta.
+  Rev. 2 dopo autorevisione e revisore indipendente (25 rilievi, [revisione](../reviews/EQ8_R1_C2_REVISIONE_20261213.md)):
+  scale fisiche, τ profilato in giorni, campione comune, errore nelle variabili, margini per inversione del test.
+- **Campo polare:** B1 numericamente valido. L'attribuzione della debolezza del Nord
+  cambia con il trasporto. [Disegno polare a più origini congelato](PROTOCOL_POLAR_MULTI_ORIGIN.md).
+  Restano runner, collaudo sul ciclo 24 e ricevuta di esecuzione per il ciclo 25.
+- **Tilt:** B4 ufficiale a 29/30. Il nuovo estimatore dà risultati preliminari
+  sul blocco 25 sintetico e D1 resta impreciso nel blocco 24.
+  [Risultati e ripresa per Claude](../reviews/NOTE_CODEX/ESITI_E_RIPRESA_PER_CLAUDE_20261211.md).
+
+## Regola operativa condivisa — CPU e banda di memoria
+
+**Finestra condivisa da Codex e Claude.** Di norma le campagne di controllo e le corse lunghe si eseguono dalle **18:00 alle 09:00** (ora locale Europe/Rome). Prima delle 18:00 hanno priorità analisi, preparazione e prove brevi già in tabella di marcia. Gli anticipi sono ammessi quando la macchina è libera e c’è margine per i lavori diurni e la coda serale. Il lavoro residuo riprende dai prodotti salvati nella finestra successiva. [Regola operativa nel piano comune](BL_WORK_PLAN.md#finestra-di-calcolo-condivisa-da-codex-e-claude)
+
+Dal 27 novembre 2026, Codex e Claude scelgono il parallelismo in base al
+lavoro completato per ora, misurato separatamente per ogni tipo di calcolo.
+Usare un thread numerico per processo: `OMP_NUM_THREADS=1`,
+`OPENBLAS_NUM_THREADS=1` e `MKL_NUM_THREADS=1`. Evitare che carichi pesanti
+si contendano la banda di memoria.
+
+- **SMC BQ L2/L3:** una corsa alla volta. Per la coda del weekend usare
+  `--procs 1` e per il preventivo usare i tempi in isolamento.
+- **Campionatore slice S-ID:** 12 processi a un thread, in isolamento, sulla
+  macchina provata. Se cambia il carico o la macchina, rimisurare la resa
+  prima di cambiare il numero di processi.
+
+README.md
+# SHARP BL — sorgente Babcock–Leighton e quenching del tilt con HMI
+
+**Ultimo aggiornamento:** 11 dicembre 2026. Branch `v8.4-python-gianluca` (porting Python di Gianluca Santagati della
+pipeline SHARP BL v8.3 di Paolo Romano). Questo README spiega **che cosa abbiamo fatto, che cosa abbiamo ottenuto, come
+si confronta con la letteratura e che cosa si può migliorare**. La parte tecnica (installazione, avvio della pipeline,
+parametri) è in [docs/README_TECNICO.md](docs/README_TECNICO.md). Considerazioni e decisioni recenti dell'utente:
+[docs/RISULTATI_E_CONSIDERAZIONI.md](docs/RISULTATI_E_CONSIDERAZIONI.md). Piano operativo:
+[docs/BL_HMI_WORK_PLAN.md](docs/BL_HMI_WORK_PLAN.md); piano generale: [docs/BL_WORK_PLAN.md](docs/BL_WORK_PLAN.md);
+storia dettagliata: [docs/HANDOFF.md](docs/HANDOFF.md).
+
+**Come leggere i numeri.** Ogni risultato ha un'etichetta: *validato* (supera una validazione pre-registrata su
+simulazioni), *descrittivo* (stima con intervallo nominale, senza verdetto), *non rilevato*, *superato* (sostituito da
+un'analisi successiva). Un intervallo che contiene lo zero non è un limite all'effetto. Le fonti sono indicate con il
+file e il commit; i numeri sono quelli delle fonti (virgola decimale come nei documenti).
+
+---
+
+## 1. Domanda scientifica e organizzazione
+
+**Priorità dal 14 dicembre 2026: solo l'equazione (8) della [nota di aprile](docs/sharp_bl_diagnostics.pdf) (5 pagine).** Gli altri filoni (D3–D1, campo polare a più origini, seguiti di B1) sono in pausa. Si lavora con solo HMI, **senza SSN** (nemmeno come verifica). **Variante A, fedele alla nota:** T = √(proxy magnetico HMI), proporzionale a B_φ come T = √SSN nella nota; τ ha il significato della nota. **Variante B:** proxy HMI diretto (∝ B_φ²). **Tutti i test dell'equazione (8) fatti fino al 13/12 (primo test a celle, forme fisiche, potenza) usano la variante B**; la variante A si prepara con il protocollo R1/C2 rev. 3 ([bozza](docs/PROTOCOL_EQ8_HMI_R1_C2.md), [confronto con la nota](reviews/EQ8_NOTA_APRILE_CONFRONTO_20261214.md)), prima A e poi B, con revisione reciproca Claude–Codex.
+
+**Domanda centrale sul quenching (equazione 8).** A parità di ampiezza dell'attività, l'efficienza della sorgente
+Babcock–Leighton diminuisce quando l'attività cambia rapidamente? Il confronto è tra un modello dipendente dalla
+sola ampiezza, ε_BL = f(T), e un modello che usa anche il tasso di variazione, ε_BL = f(T, τ·dT/dt).
+L'efficienza ε_BL = S_BL / ΣΦ si calcola con le equazioni (9) e (13) della nota. La misuriamo dalle regioni SHARP
+separatamente per emisfero, su rotazioni di Carrington per allinearci alle sinottiche HMI. Per il confronto del progetto l'ampiezza di T e la sua
+derivata si stimano dalle immagini magnetiche HMI. Il primo proxy è il campo radiale non segnato nella fascia
+di attività, misurato dalle mappe sinottiche per emisfero. Il termine quadratico in τ·dT/dt dell'equazione 2
+predice una soppressione con la grandezza del tasso, sia in crescita sia in declino a pari ampiezza.
+[Nota scientifica di aprile 2026](docs/sharp_bl_diagnostics.pdf) · [Disegno e serie magnetica HMI](docs/EQ8_HMI_DESIGN.md)
+
+**Primo test osservativo dell'equazione (8), esito indeciso.** Su 312 celle di 172 rotazioni HMI, il contrasto tra
+tasso di variazione alto e basso è −0,380 Mm [−1,294; +0,533] a parità di ampiezza. Aggiungere il tasso riduce
+l'errore quadratico medio sui blocchi riservati dello 0,10% nel confronto principale. La verifica sintetica è
+superata. [Protocollo congelato](docs/PROTOCOL_EQ8_HMI.md) · [Risultati e riproduzione](docs/EQ8_HMI_RESULTS.md) · [Verifiche di robustezza](docs/EQ8_HMI_ROBUSTNESS.md) · [Pilota a settori complementari](docs/EQ8_HMI_SPLIT_RESULTS.md) · [Pilota con impronte SHARP mascherate](docs/EQ8_HMI_MASK_RESULTS.md) · [Efficienze e altre diagnostiche della nota](docs/EQ8_HMI_SOURCES_RESULTS.md) · [Letteratura e verifica proposta](docs/EQ8_BL_LITERATURE_AND_NEXT_TEST.md) · [Fit delle formule (1) e (2) e verifica JSOC](docs/EQ8_HMI_PHYSICAL_LAG_RESULTS.md) · [Pilota vettoriale Bφ](docs/EQ8_HMI_VECTOR_RESULTS.md)
+
+**Domanda generale** (obiettivi approvati il 25 novembre 2026 da utente, Paolo Romano e Alessandro Bonanno): quanta
+parte del campo polare osservato si spiega con la sorgente Babcock–Leighton (BL) misurata nelle regioni attive, con il
+suo eventuale quenching, e con quale errore?
+
+Nel piano i pilastri sono due (sorgente BL; quenching); qui il filone 3 (B1, B2, sintesi P) è separato per chiarezza ma
+appartiene al pilastro della sorgente BL. Tre filoni:
+
+| Filone | Domanda | Stato all’11 dicembre (in pausa dal 14/12, tranne l'equazione 8) |
+|---|---|---|
+| **1. Tilt e quenching** | L'attività riduce il tilt delle regioni bipolari? Da che cosa dipende il tilt? | Quenching con l'attività non rilevato (anche in MQ); tilt–flusso entro meno fra regioni +3,81° [+1,30; +6,33] (calibrato); Joy 25 − 24 +1,78° [−1,27; +4,61], concordanza L2 +0,32° e +0,50°; 3e −5,32° [−11,91; +1,27] (indeciso); 3f, con tutte le epoche e la posizione sul disco separata: nessun salto brusco al massimo di flusso (δ = −0,03° [−2,05; +1,77]). Campo locale (proxy ispirata a Jha, fit unico dell'8/12): quenching non rilevato, stima di segno opposto (+3,48° ± 1,39° a 16° fra 2 e 3,5 kG, descrittiva); calo del contrasto a ±50°: nessuna distorsione flusso × longitudine provata riproduce insieme contrasto e calo (3a-a), pendenza entro regione decrescente verso il bordo (3a-b, descrittivo); 3g (evoluzione graduale): non separabile con questo disegno, nessun fit osservato; confronto predittivo: B4 a 30 blocchi chiuso a 29/30, con il blocco 24 ancora fuori dai limiti; nessun confronto osservato D3–D1. |
+| **2. Sorgente BL e trasporto** (priorità dal 7/12) | Il bipolo rappresenta la mappa? Il trasporto superficiale (SFT) riproduce l'evoluzione osservata? | Mappa–bipolo chiuso (dipolo a 3 anni: mediana −0,7 %, per tipo di regione); verifica SFT completata su 48/48 coppie. Per i baricentri e il dipolo locale, BT favorisce persistenza e sola rotazione rispetto al trasporto di riferimento, su orizzonti di 1–4,5 giorni. |
+| **3. Dalla sorgente al campo polare (P)** | Le regioni misurate costruiscono il campo polare osservato? | B2: confronto con Wang su un punto per emisfero. B1: contributo di −0,105 G al riferimento, con segno sensibile al trasporto. Disegno a più origini congelato, verifica da eseguire. |
+
+Il [confronto con la letteratura](docs/LETTURA_LETTERATURA_QUADRO_20261210.md)
+riassume i tre filoni. La [nota dell’11 dicembre](reviews/NOTE_CODEX/ESITI_E_RIPRESA_PER_CLAUDE_20261211.md)
+riporta le prove sintetiche B4 e i prossimi passaggi della verifica polare.
+
+**Figure di sintesi (9/12):** `figures/RESULTS_20261209/` — verdetti BT, riepilogo SFT per grandezza, intervalli del tilt (dati in `data/*.csv`).
+
+docs/PROJECT_STATUS.md
+# Stato del progetto
+
+## Punti fissi correnti — fase solo HMI
+
+- **Sorgente BL:** P1 gia prodotto; mappa–bipolo, C ed evoluzione osservata in preparazione/verifica;
+  BT successivo con modello d'errore. Nessuna nuova validazione contro il Sole gia ottenuta dai sintetici.
+- **Quenching:** BQ-HMI in preparazione e prove sintetiche; BQ-D successivo con specifica propria.
+- **Fuori dalla fase attuale:** BQ-M rinviato, nests sospesi; SINDy e S42 separati.
+- Claude completa implementazione/test; Codex revisioni e controlli indipendenti. Nessun nuovo carico pesante
+  mentre le prove in corso saturano la macchina. [Piano autorevole](BL_WORK_PLAN.md).
+
+Le priorita storiche sotto non prevalgono su questo riquadro.
+
+
+## Priorita correnti — 25 novembre 2026
+
+[Piano comune Codex–Claude](BL_WORK_PLAN.md), da leggere a ogni ripresa:
+
+1. **BQ-HMI:** confronto bayesiano del quenching, [bozza rev.1](PROTOCOL_BQ_HMI_DRAFT.md) pronta per revisione.
+2. **BQ-M:** estensione multi-strumento successiva a BQ-HMI, con identificabilita e confrontabilita da verificare.
+3. **C e SFT in parallelo:** [specifica C rev.2](SFT_HMI_REPEATABILITY_PLAN_DRAFT.md) per la ripetibilita e chiusura
+   del pilota mappa-bipolo; poi BT contro osservazioni successive. Nessuna sigma o posteriori reali gia stimati.
+4. **Nests:** conservati nel piano, ma lavoro sospeso su esplicita istruzione dell'utente.
+
+Inventario completato: [consegna SFT/HMI](BL_SFT_HMI_INVENTORY.md).
+Punto 1: protocollo congelato, emendamento numerico e correzioni del runner e
+del riconteggio richiesti in [revisione serale](SFT_Q4_EVENING_REVIEW_20261125.md).
+Punto 2: geometria rev.4 confermata; ripetibilita §7 attiva per decisione
+aggiornata dell'utente. Audit Codex T_OBS/header concluso: riserva conservativa
+di 86 coppie in 84 HARP; [rapporto](SFT_HMI_REPEATABILITY_METADATA_20261125.md).
+Specificare e congelare la misura prima dei pixel; nessun errore ancora
+stimato e nessuna corsa del pilota osservato.
+Il primo controlla l'approssimazione dentro il modello; il secondo il
+confronto con il Sole. Nessuno dei due piloti e ancora eseguito.
+
+**Aggiunte al piano dall'utente:** ranking bayesiano **BQ del quenching HMI**
+e **BT del trasporto superficiale HMI**. Specifiche e controlli propri da
+fissare; nessun calcolo bayesiano avviato. BT richiede criteri congelati prima
+della lettura della verifica osservativa. Le due priorita SFT restano attive.
+
+**Aggiunta successiva dell'utente:** active-region nests HMI, prima
+identificazione e contributo osservativo alla sorgente BL, poi analisi
+bayesiana delle dipendenze e del quenching. Voce N nel piano comune;
+nessun catalogo di nests gia costruito e nessuna nuova misura eseguita.
+Le candidate ricomparse P1e non sono una classificazione di nests.
+Inventario mirato concluso: 197 CSV, 8296 HARP; [consegna](HMI_NESTS_FEASIBILITY.md).
+[Note Finley e AIA/Solar Orbiter](HMI_NESTS_FINLEY_METHOD_NOTES.md), bozza metodologica
+N/bayesiana disponibile; nessun nest identificato o modello bayesiano adattato.
+
+La parte descrittiva del pilota MDI e conclusa. Q4 e eseguita, ricontata e
+letta; rapporto [MDI_PILOT_Q4_RESULTS.md](MDI_PILOT_Q4_RESULTS.md), formulazione
+rivista in aaf3d6f. Non rilanciarla. Catalogo MDI completo e nuovo T3 restano
+decisioni separate. Stato operativo e assegnazioni in [HANDOFF](HANDOFF.md).
+
+La tabella seguente conserva il quadro storico del 15 novembre; per lo stato
+.git/refs/heads/v8.4-python-gianluca
+ref: refs/heads/v8.4-python-gianluca
+
+exec
+/bin/bash -lc "wc -l README_V84.md docs/PROTOCOL_P1_SBL_SERIES.md docs/PROTOCOL_P2_QUENCHING.md docs/PROGRAMMA_EQ8_NOTA_20261215.md docs/PROTOCOL_EQ8_E_ARISE_THREE_CYCLES_DRAFT.md; sed -n '1,35p' README_V84.md; sed -n '1,28p' docs/PROTOCOL_P1_SBL_SERIES.md; sed -n '1,28p' docs/PROTOCOL_P2_QUENCHING.md; cat docs/PROGRAMMA_EQ8_NOTA_20261215.md docs/PROTOCOL_EQ8_E_ARISE_THREE_CYCLES_DRAFT.md" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+  168 README_V84.md
+  154 docs/PROTOCOL_P1_SBL_SERIES.md
+  146 docs/PROTOCOL_P2_QUENCHING.md
+   96 docs/PROGRAMMA_EQ8_NOTA_20261215.md
+  123 docs/PROTOCOL_EQ8_E_ARISE_THREE_CYCLES_DRAFT.md
+  687 total
+# SHARP BL — v8.4 (Python), branch `v8.4-python-gianluca`
+
+> **Priorita comuni Codex–Claude:** [piano di lavoro](docs/BL_WORK_PLAN.md).
+> **1.** Evoluzione della mappa HMI contro il bipolo del proxy nello stesso SFT.
+> **2.** Confronto con osservazioni successive, separate dallo sviluppo del modello.
+> Stato delle altre linee e prossimi passi: [HANDOFF](docs/HANDOFF.md).
+
+Questo branch porta in Python la pipeline SHARP BL v8.3 di Paolo Romano,
+corregge geometria, maschera e assegnazione del ciclo, e la estende da un
+singolo istante a una **serie di tutta l'era HMI (2010–2026), con una misura
+per HARP**.
+
+**Obiettivo scientifico.** Costruire una serie osservativa della sorgente
+Babcock–Leighton (S_BL) e studiarne il **quenching**: verificare come tilt,
+latitudine ed efficienza della sorgente variano rispetto all'attività.
+Misura HMI: [valutazione](docs/HMI_MEASUREMENT_ASSESSMENT.md) e
+[sintesi storica sul quenching](docs/HMI_QUENCHING_SYNTHESIS.md). Le priorita
+operative e lo stato MDI aggiornato sono nel [piano comune](docs/BL_WORK_PLAN.md).
+
+Note sulle definizioni:
+- *Una misura per HARP* non equivale necessariamente a una misura per regione
+  fisica: una regione può ricomparire con una nuova HARP (ricomparse candidate,
+  protocollo P1e) e una HARP può essere complessa o contenere più regioni NOAA.
+- *S_BL* è un proxy della sorgente BL **misurato all'istante del record
+  selezionato** (il primario è il più vicino al meridiano centrale, non
+  necessariamente all'emersione). Non misura
+  direttamente quanto campo polare resterà al ciclo successivo: in mezzo
+  intervengono evoluzione, cancellazione e trasporto superficiale. Lo stesso
+  vale per il contributo al dipolo assiale D e D_bal.
+
+Il codice IDL v8.3 (`idl/`, `scripts/`) non è modificato e resta come
+riferimento; `main` non è toccato da questo branch.
+
+## Cosa cambia rispetto alla v8.3
+
+# Protocollo P1 — Serie S_BL per regione e per rotazione di Carrington (v8.4)
+
+Stato: **congelato il 2026-11-03**, prima della selezione dei record, dello
+scaricamento dei FITS e di qualunque calcolo della serie. Dopo il congelamento
+questo file non si modifica: ogni cambiamento di regola richiede un nuovo
+protocollo (P1b, P2, …). Lo script che esegue P1 registra lo SHA-256 di questo
+file in ogni output.
+
+## 0. Cosa è già stato visto (protocollo non del tutto cieco)
+
+- Il caso di prova di Paolo Romano (2024-05-08 03:12 TAI, 13 HARP), con il
+  metodo v8.3 e con quello v8.4: tabella in `output/test_20240508_compare.csv`.
+  Su questo caso è stata scelta la bitmap ≥ 33 (§3).
+- I metadati SHARP (keyword) di tutte le HARP 2010-05 → 2014-01: posizioni,
+  flusso, QUALITY, numero di regioni NOAA. **Nessuna polarità, nessun tilt,
+  nessun S_BL** della serie è stato calcolato o guardato.
+
+## 1. Scopo
+
+Produrre, per l'era HMI (2010-05 → ultimo mese disponibile su JSOC):
+1. un catalogo con **una misura per HARP** della sorgente Babcock–Leighton;
+2. le somme per rotazione di Carrington (CR) e per emisfero.
+
+P1 produce solo la serie. I test del quenching sono in un protocollo
+successivo (P2), scritto e congelato prima di guardare la serie.
+
+## 2. Dati
+
+# Protocollo P2 — Test osservativi del quenching Babcock–Leighton (v8.4)
+
+Stato: **congelato il 2026-11-03** (commit), **prima** di calcolare
+la serie P1. Dopo il congelamento questo file non si modifica: ogni
+cambiamento richiede un nuovo protocollo (P2b, …). Lo script che esegue P2
+registra lo SHA-256 di questo file e di `PROTOCOL_P1_SBL_SERIES.md` in ogni
+output.
+
+## 0. Cosa è già stato visto
+
+- Il caso di prova 2024-05-08 (13 HARP), metodi v8.3 e v8.4.
+- I metadati SHARP (posizioni, flusso, QUALITY, numero NOAA) e il numero di
+  macchie emisferico SILSO. **Nessun tilt, polarità o S_BL della serie** è
+  stato calcolato o guardato quando questo protocollo è stato scritto.
+
+## 1. Domande
+
+Con le sole regioni dell'era HMI (cicli 24 e 25):
+- **Q1, quenching del tilt (TQ):** il coefficiente di Joy diminuisce quando
+  l'attività è più alta?
+- **Q2, quenching in latitudine (LQ):** a parità di fase del ciclo, le
+  regioni emergono a latitudini più alte quando l'attività è più alta?
+- **Q3, efficienza della sorgente:** il contributo al dipolo per unità di
+  flusso emerso diminuisce quando l'attività è più alta?
+
+Con due cicli soli il confronto **tra cicli** ha un solo grado di libertà ed
+è riportato come descrittivo. Le decisioni si basano sui test **dentro il
+ciclo** (quenching "dinamico"), in cui l'attività varia nel tempo e tra
+# Programma: la nota di aprile (5 pagine) e l'equazione (8) nelle sue due forme
+
+Bozza di Claude, 15/12/2026, rivista da Codex (MODIFICO, correzioni recepite: `reviews/REVISIONE_MUTUA_EQ8_20261215/RISPOSTA_CODEX_PROGRAMMA.txt`). Richiesta di Gianluca (15/12): «a me interessa fare quello che c'è
+nelle 5 pagine del pdf e l'equazione 8 nelle sue due forme». Riferimento: `docs/sharp_bl_diagnostics.pdf`.
+
+## 1. Che cosa chiede la nota
+
+- **Eq. (8), forma 1:** ε_BL = f(T), quenching di sola ampiezza, eq. (1): α_eff = α₀ / (1 + B_φ²).
+- **Eq. (8), forma 2:** ε_BL = f(T, τṪ), quenching dinamico, eq. (2): α_eff = α₀ / (1 + B_φ² + τ²(∂ₜB_φ)²).
+- **Ingredienti:** T ∝ B_φ (eq. 5, 15), Ṫ (eq. 16, liscio, Savitzky–Golay), χ = τṪ (eq. 4, 17), sorgente S_BL (eq. 9–12)
+  ed efficienza ε_BL = S_BL/ΣΦ (eq. 13) o S/ΣA (eq. 14), per emisfero e totale (eq. 10, 22).
+- **Test (§ 7):** 1 modelli annidati (18) contro (19); 2 fasi del ciclo; 3 residui di Joy contro T o χ; 4 asimmetria
+  emisferica; 5 resa del campo polare (eq. 23).
+- **Piano minimo (§ 10)** in 6 passi e **previsioni falsificabili (§ 11)** 1–5.
+- **Dati alternativi (§ 8):** cataloghi BMR da magnetogrammi HMI/MDI o sinottici (8.1), cataloghi di macchie (8.2),
+  serie emisferiche (8.3), campo delle calotte polari (8.4).
+
+**Scelte del progetto rispetto alla nota** (decise da Gianluca): T e Ṫ solo da immagini HMI, senza SSN (T = √T_syn,
+variante A, fedele a T ∝ B_φ; variante B = T_syn diretto, descrittiva); passo di una rotazione di Carrington (≈ mese);
+Ṫ con Savitzky–Golay su 7 CR. La seconda forma dell'eq. (23) usa SSN ed è esclusa.
+
+## 2. Stato, voce per voce (variante A, HMI 2010–2026)
+
+| Voce della nota | Che cosa abbiamo fatto | Esito oggi | Stato |
+|---|---|---|---|
+| Eq. (9)–(14), S_BL ed ε_BL | Catalogo P1 (S_BL per HARP), R1 (eᵢ per regione, 1938) e C2 (eq. 13 per CR × emisfero, 255 celle); efficienze in flusso e in area (eq. 13, 14) e aggregati N, S e totale (`docs/EQ8_HMI_SOURCES_RESULTS.md`) | misurate | ottenuto |
+| **Eq. (8), forma 1** (modello M1) | Fit di 1/(1 + aT²) su R1 e C2 (tappa B) | R1: a = 0, stima al bordo; C2: a = 0,42 (descrittivo); fit «non calibrato». Manca una regola M1 contro M0: va fissata, o la riga resta descrittiva | indeciso |
+| **Eq. (8), forma 2** (modello M2, τ profilato) | Tappa B; ricalibrazione C (post hoc); C1 con generatore corretto (in corsa) | B: «non calibrato»; C: «dinamica non rilevata» dopo ricalibrazione post hoc, τ non identificato, nessun margine escludibile; C1 in attesa | C1 attesa ~17:00 |
+| Test 1, eq. (18)–(19) | Statistica fuori blocco nel runner | sotto soglia in C (anche il confronto Mχ–M1) | in attesa di C1 |
+| Test 2, fasi | Tabella per fase × emisfero × ciclo (criteri HMI) e griglia per quartili di T e \|Ṫ\| | descrittivo, nessuna regola, senza intervalli | da chiudere |
+| Test 3, residui di Joy | T contro χ contro T+χ, fuori blocco | χ non migliora su T (−0,14%), né T+χ su T (−0,30%); descrittivo | da chiudere |
+| Test 4, emisferi | Coppie N–S nella stessa CR | R1: 56 concordi, 68 discordi su 124; C2: 43 e 51 su 94; nessuna indicazione. Ramo «tempo d'inversione polare» aperto | da chiudere |
+| Test 5, resa polare (eq. 23, prima forma) | Pilota marginale: ρ fra resa a 7 o 13 CR e \|Ṫ\| da −0,006 a +0,078 (137–161 celle), senza condizionare a T | marginale | **da completare** |
+| § 10.5 Nord e Sud separati | M1 e M2 per emisfero (test 4) | a = 0 in R1 in entrambi | descrittivo |
+| § 10.6 sorgente cumulata contro calotte polari | (filone B1, in pausa) | — | **da fare**, riga distinta dal test 5 |
+| § 9.7 robustezza (bin, liscio, τ) | finestre SG 3, 5, 7, 11, 15 CR, griglia di τ, varianti A/B | parziale | da riassumere |
+| § 8.1 catalogo BMR alternativo | ARISE: abbinamento P0 fattibile; E1 congelato e corso (riconteggio di Codex: CONFERMO) | eᵢ concorda con ARISE (ρ 0,90 [0,88; 0,92]) e con Yeates (ρ 0,98), segni concordi in ogni cella, scala ≈ 1; nessuno spostamento sistematico dei ranghi associato a \|Ṫ\| o T (p 0,37). Riguarda le differenze fra procedure: un artefatto comune alle misure HMI resta fuori dalla portata del confronto | ottenuto |
+| Previsioni 1–5 (§ 11) | 1 (Mχ), 2 (test 1–2), 3 (R1: contributo dipolare firmato per BMR), 4 (test 4; tempo d'inversione aperto), 5 (test 5) | 1–4 non rilevate o indecise; 5 marginale | — |
+
+## 3. Obiettivo
+
+Per ciascuna delle due forme dell'eq. (8), per i test 1–5 e per le previsioni 1–5, una riga di esito con la regola
+fissata prima: **rilevato** (con τ e intervallo), **escluso oltre un margine** (m dichiarato), oppure **non decidibile
+con questi dati** (con la ragione: potenza, calibrazione, misura).
+
+## 4. Programma
+
+| Passo | Contenuto | Voce della nota | Quando |
+|---|---|---|---|
+| A | Esiti di C1 e di E1, con il riconteggio di Codex | forma 2, test 1; § 8.1 | oggi |
+| B | Chiudere i test 2–4 e la forma 1 (M1 contro M0) con intervalli (bootstrap a blocchi per CR) e contrasti fissati prima del ricalcolo; lettura dichiarata post hoc (dati già visti); nessun nuovo dato | test 2, 3, 4; previsioni 2–4 | 16/12 |
+| C | Test 5: resa polare YP = ΔD_polar(t + Δ)/ΣΦ (prima forma, senza SSN) a pari T contro \|Ṫ\| finché τ è indeterminato. Prima si congelano momento polare HMI, segno, ritardo primario e flusso della stessa finestra sorgente; poi potenza e un solo fit. § 10.6 come riga separata | test 5; § 10.6; previsione 5 | 16–18/12 (corsa di notte) |
+| D | Tabella finale dell'eq. (8) e della nota: una riga per voce (§ 3) | tutte | dopo B e C |
+| E (facoltativo, dopo D) | Se E1 concorda e Gianluca approva: risposta ARISE su MDI + HMI (cicli 23–25). Serve un protocollo proprio, un ponte magnetico MDI–HMI per T e Ṫ senza SSN, verifiche di comparabilità e potenza prima del fit; la maggiore escursione di Ṫ è da verificare | forma 2, § 8.1 | da decidere |
+
+Regole: protocollo congelato prima di ogni stima, revisione reciproca Claude–Codex, via di Gianluca, corse lunghe fra le
+18:00 e le 09:00, nessun SSN, nessuna bozza di articolo.
+
+## 5. τ (domanda di Gianluca, 15/12; Codex: ACCETTO A → B → C → D)
+
+**Atteso con il solo HMI:** τ quasi certamente «non identificabile». Nelle simulazioni della tappa A/B τ è identificato al
+massimo nel 6% delle repliche anche a δ = 30%, e i 3000 giorni di C sono il bordo della griglia. τ è definito solo se nella
+forma 2 il coefficiente d'ampiezza a è positivo.
+
+**Vie per τ:**
+1. **Con i dati attuali (prima, solo predittori):** un disegno a blocchi che massimizzi il contrasto in Ṫ² a pari T, con
+   la sua potenza; per un limite superiore finito su τ serve un'inferenza congiunta su a e b = aτ² che limiti b/a; se a
+   resta compatibile con zero, un limite calibrato sull'effetto dinamico invece che su τ.
+2. **Passo E anticipato in preparazione, in parallelo a B e C:** bozza di protocollo, disegno del ponte magnetico
+   MDI–HMI per T e Ṫ senza SSN, piano di potenza su τ con i cicli 23–25 (ARISE su MDI + HMI, misura confermata da E1).
+   Il guadagno di leva a pari T va verificato; il fit di E resta dopo D, con il via di Gianluca.
+
+## 6. Dati disponibili sul PC (ricerca del 15/12, su richiesta di Gianluca: «i dati MDI li abbiamo già tutti»)
+
+| Dati | Dove | Copertura | Uso per la nota |
+|---|---|---|---|
+| Sinottiche radiali MDI (`mdi.synoptic_mr_polfil_96m`) | `/storage/shared/gianluca/MWO_project/sunpy/data/` (193) | CR 1909–2104 (lacuna 1938–1940) | T e Ṫ nell'era MDI (E-a) |
+| Sinottiche HMI (`hmi.Synoptic_Mr`, non riempite; e `polfil`) | `/storage/shared/gianluca/HMI_synoptic_Mr_unfilled/` (230); `.../sunpy/data/` (216) | CR 2096– | T e Ṫ HMI; test 5 (calotte) |
+| Magnetogrammi MDI a disco intero (`mdi.fd_M_96m`) | `/storage/shared/gianluca/SHARP_BL/mdi_pilot_l2/` (322), coppie MDI–HMI in `MWO_project/Desktop/MDI_HMI_POLAR_FLUX/` | pilota e sovrapposizione 2010 | misura per regione MDI (pilota L2), raccordo |
+| Inventario SMARP (analoghi MDI delle SHARP) | `/storage/shared/gianluca/SHARP_BL/metadata_inventory_mdi/`, `results/MDI_SMARP_INVENTORY/` | metadati | possibile eᵢ «nostra» anche su MDI |
+| SHARP HMI (ritagli e serie giornaliera) | `/storage/shared/gianluca/SHARP_BL/fits/`, `fits_daily/` (26 GB) | 2010–2026 | eᵢ, S_BL (eq. 9–14) |
+| ARISE v4.0 (MDI + HMI) | `/storage/shared/gianluca/ARISE/` | CR 1909–2303 | eᵢ su tre cicli (E) |
+| Yeates 2020 | `/storage/shared/gianluca/YEATES2020/` | ciclo 24 | controllo (E1) |
+| Mount Wilson: magnetogrammi grezzi, flusso polare, facole polari | `MWO_project/Desktop/MWO`, `MWO_project/Downloads/dataverse_files*`, repo MWO `data/external/MWO_POLAR_FACULAE` | 1906/1964–2013 | § 8.2 e § 8.4 della nota (calotte), test 5 su tempi lunghi |
+| WSO, KPVT, Kodaikanal PNI, aree emisferiche | repo MWO `data/external/` | decenni | § 8.3–8.4 (campo polare per il test 5) |
+| Debrecen (DPD, omogeneità dell'attività) | `results/DPD_ACTIVITY_HOMOGENEITY/` | — | § 8.2 (catalogo di macchie con tilt) |
+
+Regole: il repository MWO si legge e non si modifica; niente SSN né serie basate su SSN (SILSO, numero di gruppi) per T.
+
+## 7. Stato al 15/12 pomeriggio
+
+- **A:** E1 finito (CONFERMO di Codex). C1 in corsa, 5761/7991 alle 16:03, fine verso le 17:00.
+- **B:** protocollo e codice pronti, ACCETTO di Codex al sesto giro; congelamento dopo la fine di C1 (usa le sue
+  repliche) e con il via di Gianluca.
+- **E:** bozza in revisione (E-a ACCETTO, E-b quarto giro); poi codice di E-a (solo predittori) e congelamento con il via.
+- **C:** da scrivere dopo B (test 5: resa polare, con i dati delle calotte qui sopra).
+# Equazione (8), passo E — forma 2 e τ su tre cicli (23–25) con ARISE su MDI + HMI (preparazione)
+
+Bozza di Claude, 15/12/2026, non congelata; terza versione dopo due revisioni di Codex (MODIFICO ×2, punti recepiti). Approvazione di Gianluca (15/12): «sì, prepara E con
+MDI tramite ARISE». Programma: `docs/PROGRAMMA_EQ8_NOTA_20261215.md` § 5 (Codex: preparazione in parallelo a B e C; fit
+dopo D, con il via di Gianluca). Voce della nota: eq. (8) forma 2 e τ (eq. 2, 4, 17); § 8.1 (cataloghi BMR da
+magnetogrammi HMI/MDI).
+
+## 0. Perché, e che cosa è cieco
+
+- **Perché.** Con il solo HMI τ non è identificabile (≤ 6% delle repliche anche a δ = 30%). Tre cicli danno più fasi di
+  salita e declino, quindi più variazione di Ṫ a pari T. Il guadagno va misurato prima del fit (E-b).
+- **Risposta.** eᵢ di ARISE (mappa), confermata su HMI da E1 (ρ 0,90 con la nostra eᵢ, nessuna dipendenza da |Ṫ| o T).
+- **Cecità.** I valori ARISE dell'era MDI (CR 1909–2096) non sono mai stati analizzati: E1 li ha letti in memoria ma ha
+  usato solo le coppie HMI. La relazione fra eᵢ ARISE e (T, Ṫ) non è stata guardata in nessuna era. Per l'era HMI la
+  cecità è solo formale, perché la nostra eᵢ (ρ 0,90 con ARISE) è già stata fittata: il combinato a tre cicli è quindi
+  **parzialmente informato**. Il fit di E si riporta due volte: tre cicli (primario) e sola era MDI (cieca). Il 15/12 è
+  stata vista una sola riga di valori MDI (CR 1909, prima riga del file, durante la lettura delle intestazioni); la si
+  documenta. Prima di E-c nessun valore dell'era MDI si apre.
+
+## 1. Fasi
+
+| Fase | Contenuto | Tocca la risposta? | Quando |
+|---|---|---|---|
+| **E-a** | Predittori: T e Ṫ dalle sinottiche MDI e HMI con la stessa definizione, raccordo sulla sovrapposizione | no | 16/12, pilota breve |
+| **E-b** | Studio di potenza su τ con il disegno a tre cicli e confronto con il solo HMI, generatore senza risposte osservate | no | notte 16→17/12 |
+| **E-c** | Controllo di omogeneità della risposta al cambio MDI → HMI (CR 2097), definito prima | sì, solo come controllo | con il congelamento di E |
+| **E-d** | Fit: un solo fit, dopo D, con il via di Gianluca | sì | dopo D |
+
+Questo documento congela E-a ed E-b; E-c ed E-d avranno il loro testo prima di toccare la risposta.
+
+## 2. E-a: T e Ṫ su MDI e HMI senza SSN
+
+- **Mappe.** MDI: `mdi.synoptic_mr_polfil_96m.{CR}.Br_polfil.fits`, CR 1909–2104 (193 file locali; lacuna 1938–1940 per
+  la perdita di SOHO). HMI: `hmi.Synoptic_Mr.{CR}.fits` (le stesse del proxy HMI attuale). Griglia CEA 1440 × 3600 in
+  entrambe. ARISE usa `mdi.synoptic_Mr_96m`: si verifica su almeno 3 CR che le copie «polfil» coincidano con le Mr fra
+  0° e 40° (scaricando le Mr da JSOC); altrimenti si usano le Mr.
+- **Proxy integrale** per emisfero (lo stesso del ramo `unmasked` di `eq8_hmi_mask.py`): A = Σ|B|·1[|B| ≥ B_min] / N_pixel
+  della fascia 0–40°, con le stesse regole di copertura. Niente maschera SHARP (non esiste per MDI): il primario di E è
+  quindi l'integrale anche nell'era HMI.
+- **Raccordo MDI → HMI (riferimento esterno ai dati):** fattore di ARISE, B_HMI = B_MDI / 1,36. ARISE lo documenta per
+  flusso, Bmax e dipolo delle regioni rilevate (README, «HMI × 1,36»), non per un proxy integrale: va quindi verificato.
+  B_min = 50 G su HMI e 68 G su MDI; A_MDI,HMI = A_MDI / 1,36. Al denominatore solo i pixel finiti della fascia, come ora.
+- **Controllo del raccordo** sulle 8 CR comuni (2097–2104), per emisfero: rapporto A_MDI,HMI / A_HMI (superato se la
+  mediana dei 16 rapporti sta fra 0,85 e 1,15 e nessun rapporto esce da 0,7–1,3) e **errore indotto su Ṫ**. Le 8 CR comuni
+  danno al più 2 centri SG validi per emisfero (CR 2100 e 2101), cioè al più 4 confronti. Metrica: |Ṫ_MDI,HMI − Ṫ_HMI| /
+  s_Ṫ, con s_Ṫ la deviazione standard di Ṫ (w = 7) dell'era HMI, Nord e Sud insieme. Superato se tutti i confronti
+  disponibili sono ≤ 0,25 e ce ne sono almeno 2. Con meno di 2 confronti validi, o se un criterio fallisce, E si ferma
+  per un emendamento; il fattore stimato sulla sovrapposizione resta solo una sensibilità.
+- **Serie:** MDI per CR ≤ 2096, HMI per CR ≥ 2097. T = √A (variante A): la radice si prende prima del filtro, poi
+  Savitzky–Golay a 7 CR per T e Ṫ, come nel proxy HMI. Ogni finestra SG sta **interamente nello stesso strumento e senza
+  lacune**: niente valori nelle 3 CR a ridosso della lacuna 1938–1940 e del cambio MDI → HMI (sensibilità: finestre che
+  attraversano il cambio, con il raccordo).
+- **Prodotto:** `results/EQ8_E/PREDICTORS_MDI_HMI.csv` (CR, emisfero, strumento, A, T, Ṫ, stato).
+
+## 3. E-b: disegno e potenza su τ (solo metadati e predittori)
+
+- **Campione:** regioni di `database_remove_repeat_ARs.xlsx`, CR 1909–2303. Da ARISE si leggono solo CR, Label, Lat(whole),
+  Lon(whole) e i flussi (per pesi e rumore); niente Dᵢ, D_f né posizioni delle polarità.
+- **Ciclo:** regola P1/P1c (`python/sharpbl/cycle_boundary.py`) applicata a |Lat(whole)| per gruppi semestrali, estesa
+  alla sovrapposizione 23/24. Da congelare prima: la conversione da CR e longitudine di ARISE a data (istante del passaggio
+  al meridiano centrale, X = CR + 1 − Lon/360, con le costanti CR del runner), la finestra 23/24 (gruppi semestrali da
+  2006-07 a 2010-07) e il ripiego alla data nei semestri unimodali (come P1c). `AMBIGUOUS` esclusi. σ₂₃ = −1, σ₂₄ = +1,
+  σ₂₅ = −1; σ₂₃ si collauda con bipoli sintetici nei due emisferi, come in E1. La composizione del runner, codificata per i
+  cicli 24–25, va estesa al 23 (intercette e pendenze di Joy).
+- **Pesi:** Φ_A = Flux(pos) + |Flux(neg)|, sulla scala HMI (Φ_MDI / 1,36).
+- **Modelli e procedura:** quelli del runner congelato (M0–M5, M2b, Mχ, griglia di τ, blocchi di 12 CR con guardia), con
+  composizione: intercette ciclo × emisfero (6), pendenze di Joy per ciclo (3), log Φ; niente età (non c'è in ARISE).
+  Livello regione (R1) primario; celle CR × emisfero con ≥ 3 regioni come replica (C2), se abbastanza numerose.
+- **Riferimento unico delle verità:** T_med, q₁ e q₃ del predittore integrale sul campione ARISE a tre cicli, usati per
+  generare gli stessi a e τ (formula del runner) in entrambi i disegni. Il disegno «solo HMI» è il sottoinsieme dell'era
+  HMI dello stesso campione, con gli stessi predittori integrali.
+- **Generatore primario (senza risposte osservate):** parametrico, ancorato all'HMI di C1. Rumore di regione con
+  deviazione standard funzione di Φ e componente comune di cella AR(1), **calibrati insieme** così che la dispersione delle
+  medie di cella dei residui (13,9 in R1, che include già il rumore regionale mediato) e l'AR(1) di cella (0,16) siano
+  riprodotti sulle regioni ARISE dell'era HMI. Calibrazione in due passi:
+  (i) **rumore regionale**, dai residui regionali con segno del fit M1 sul nostro R1: εᵢ = rᵢ − r̄_c(i) (scarto dalla media
+  pesata per Φ della cella). q è la pendenza della regressione di log εᵢ² su log(Φᵢ/Φ_med); s₀² è la media di
+  εᵢ² (Φᵢ/Φ_med)^(−2q), con la correzione n_c/(n_c − 1) per cella; σ(Φ) = s₀ (Φ/Φ_med)^q. Il Φ di ARISE si traduce nel
+  nostro per quantili (stesso quantile della distribuzione di Φ nella stessa era).
+  (ii) **componente comune di cella** AR(1) per emisfero: varianza v e φ su una griglia (v da 0 a 400 G² a passo 1; φ da
+  0 a 0,6 a passo 0,02), scelti come il punto in cui, sulle regioni ARISE dell'era HMI e con le medie di cella pesate per
+  flusso, la media su 200 repliche della sd delle medie di cella sta entro ±2% di 13,9 e quella dell'AR(1) entro ±0,02 di
+  0,16 (se più punti, il più vicino in distanza normalizzata; se nessuno, E-b si ferma per un emendamento). Calibrazione
+  fatta prima di simulare le verità; sensibilità a ×0,5 e ×2 e a φ = 0 e 0,4. **Sensibilità:** il generatore
+  da letteratura della tappa A; un salto strumentale nella risposta al CR 2097 (scala ±10%, spostamento ±1 Mm); errore dei
+  predittori (AR(1) della tappa A, maggiore nell'era MDI); selezione per flusso (soglie di rilevazione diverse fra MDI e
+  HMI). Per la sensibilità della tappa A la separazione dᵢ sintetica viene dal nostro catalogo HMI: la mediana di d per
+  quantile di Φ (20 classi), assegnata a ogni regione ARISE secondo il quantile del suo Φ; nessuna posizione delle
+  polarità ARISE si legge. Verità come nella tappa A, **identiche nei due disegni**: nulle M0, M1, M3 ℓ = 3, M5 κ = 3, 8; M2 a δ = 5, 10, 20,
+  30%, τ di riferimento dalla formula del runner.
+- **Uscite:** potenza di rilevazione, identificazione di τ (stessa definizione della tappa A), margini dichiarabili, per il
+  disegno a tre cicli e, con lo stesso generatore e le stesse verità, per il solo HMI. Soglie, copertura e falsi positivi
+  si verificano su repliche indipendenti da quelle di calibrazione: **falsi positivi**, per ogni nulla, limite superiore
+  Wilson 95% della rilevazione ≤ 10%; **copertura**, fra le repliche con τ identificato, il τ vero dentro l'insieme di τ
+  riportato con limite inferiore Wilson ≥ 80%. Devono superare entrambi i criteri il generatore primario e le sensibilità
+  rumore × 2, φ = 0,4 e salto strumentale; le altre sensibilità si riportano.
+- **Regola per proseguire verso E-d:** il limite inferiore Wilson 95% della probabilità di **rilevazione con τ
+  identificato** a δ = 20% deve superare il 50%, con falsi positivi e copertura verificati. Altrimenti E si chiude con
+  «potenza insufficiente nelle condizioni simulate».
+- **Leva (solo predittori):** si riporta, per i due disegni, la dispersione di Ṫ entro classi di T e la correlazione fra T²
+  e Ṫ² entro ciclo × emisfero.
+
+## 4. Semi, codice, prodotti
+
+- Semi: `37_520_000–37_599_999` (da verificare liberi e registrare al congelamento).
+- Script: `scripts/eq8_e_predictors.py` (E-a) e `scripts/eq8_e_power.py` (E-b), con selftest sintetici; prodotti in
+  `results/EQ8_E/`.
+
+## 5. E-c: omogeneità della risposta al cambio di strumento (da congelare prima di aprire valori MDI)
+
+ARISE non ha sovrapposizione fra strumenti. Si rieseguono entrambi i cataloghi sulle CR 2097–2104 con il codice ARISE e i
+**parametri nativi** di ciascuno strumento (MDI sulle mappe MDI, HMI sulle mappe HMI), forzando lo stesso strumento anche
+per le CR ±1 usate nella rimozione delle ricomparse. Si abbinano le regioni con l'abbinatore di P0 e si confronta per le
+stesse regioni l'eᵢ MDI con quella HMI. Da fissare prima: abbinamento, tolleranze su eᵢ (scala e spostamento), quota
+massima di regioni senza coppia. È il controllo della risposta che manca al raccordo dei predittori.
+
+## 6. Decisioni dalla revisione di Codex (15/12)
+
+1. Raccordo: 1,36 come riferimento esterno, verificato su proxy integrale e Ṫ nelle 8 CR comuni.
+2. Generatore: parametrico primario ancorato a C1 HMI; tappa A, salti strumentali, errore dei predittori e selezione per
+   flusso come sensibilità.
+3. Proseguimento: limite inferiore Wilson della rilevazione con τ identificato > 50% a δ = 20%.
+4. E-c con il confronto appaiato sulle CR comuni, definito prima.
+
+exec
+/bin/bash -lc "ls -d /storage/shared/gianluca/*; ls -d /storage/shared/gianluca/SHARP_BL/* /storage/shared/gianluca/MWO_project/*; ls -d results/*MDI* results/*DPD*; rg -n -i 'debrecen|mwo_polar_faculae|wso|smarp|13[.,]9|correzione n_c' docs/*INVENTORY* reviews/REVISIONE_MUTUA_EQ8_20261215 docs/PROTOCOL_EQ8_HMI_R1_C2*" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+/storage/shared/gianluca/ARISE
+/storage/shared/gianluca/HMI_M720s_B1_pilot
+/storage/shared/gianluca/HMI_synoptic_Mr_unfilled
+/storage/shared/gianluca/MWO_project
+/storage/shared/gianluca/SHARP_BL
+/storage/shared/gianluca/YEATES2020
+/storage/shared/gianluca/MWO_project/COPY_SCRIPT.sh
+/storage/shared/gianluca/MWO_project/COPY_SCRIPT_2.sh
+/storage/shared/gianluca/MWO_project/Desktop
+/storage/shared/gianluca/MWO_project/Downloads
+/storage/shared/gianluca/MWO_project/copy.log
+/storage/shared/gianluca/MWO_project/copy_2.log
+/storage/shared/gianluca/MWO_project/repo_data
+/storage/shared/gianluca/MWO_project/repo_data_external
+/storage/shared/gianluca/MWO_project/sunpy
+/storage/shared/gianluca/SHARP_BL/external
+/storage/shared/gianluca/SHARP_BL/external_DPD_20261118
+/storage/shared/gianluca/SHARP_BL/external_sDPD_20261118
+/storage/shared/gianluca/SHARP_BL/fits
+/storage/shared/gianluca/SHARP_BL/fits_daily
+/storage/shared/gianluca/SHARP_BL/fits_p3
+/storage/shared/gianluca/SHARP_BL/mdi_pilot_l2
+/storage/shared/gianluca/SHARP_BL/metadata
+/storage/shared/gianluca/SHARP_BL/metadata_inventory_mdi
+/storage/shared/gianluca/SHARP_BL/run_archives
+/storage/shared/gianluca/SHARP_BL/test_20240508
+/storage/shared/gianluca/SHARP_BL/tmp_archive_20261206
+results/DPD_ACTIVITY_HOMOGENEITY
+results/MDI_HMI_COMPARISON
+results/MDI_HMI_SECOND_SAMPLE
+results/MDI_PILOT_ANALYSIS_L1
+results/MDI_PILOT_ANALYSIS_L1_RECOUNT
+results/MDI_PILOT_ANALYSIS_L2
+results/MDI_PILOT_ANALYSIS_L2_RECOUNT
+results/MDI_PILOT_L1
+results/MDI_PILOT_L1_RECOUNT
+results/MDI_PILOT_L2
+results/MDI_PILOT_L2_FITS
+results/MDI_PILOT_L2_LEDGER
+results/MDI_PILOT_L2_METADATA
+results/MDI_PILOT_L2_METADATA_RECOUNT
+results/MDI_PILOT_L2_METADATA_RECOUNT_ATTEMPT1_FAILED
+results/MDI_PILOT_L2_PLAN_A1
+results/MDI_PILOT_L2_PLAN_A1_RECOUNT
+results/MDI_PILOT_L2_RECOUNT
+results/MDI_PILOT_MWO_IDENTITY
+results/MDI_PILOT_SELECTION
+results/MDI_PILOT_SELECTION_RECOUNT
+results/MDI_Q4_PREP_COUNTS
+results/MDI_Q4_PROSPECTIVE
+results/MDI_Q4_PROSPECTIVE_RECOUNT
+results/MDI_SMARP_ACCESS_DIAGNOSIS
+results/MDI_SMARP_INVENTORY
+results/MDI_SMARP_INVENTORY_REVIEW
+results/MDI_SMARP_INVENTORY_SELFTEST
+results/MDI_SYNOPTIC_AUDIT
+results/T3_DPD_FEASIBILITY
+results/T3_DPD_FEASIBILITY_R2
+results/T3_MWO_SDPD_ACQUISITION
+docs/MDI_TILT_PILOT_INVENTORY.md:15:- **Patch SMARP CEA**: solo del 2010, dai due piccoli confronti MDI–HMI.
+docs/MDI_TILT_PILOT_INVENTORY.md:18:  - Nessun magnetogramma MDI full-disk o SMARP del 1996–2009 è sul disco (ma vedi le mappe sinottiche sotto).
+docs/MDI_TILT_PILOT_INVENTORY.md:33:**Metadati SMARP**
+docs/MDI_TILT_PILOT_INVENTORY.md:34:- Per il 1996–2010 esistono solo **conteggi** (`COUNT_LEAVES.csv`): 640 289 record `mdi.smarp_cea_96m`, massimo nel
+docs/MDI_TILT_PILOT_INVENTORY.md:64:  diagnosi in `results/MDI_SMARP_ACCESS_DIAGNOSIS`).
+docs/MDI_TILT_PILOT_INVENTORY.md:91:- costruito per patch SMARP CEA con bitmap, non per finestre su posizioni DPD;
+docs/MDI_TILT_PILOT_INVENTORY.md:106:- **Parametri strumentali noti** (`docs/MDI_SMARP_FEASIBILITY.md`):
+docs/MDI_TILT_PILOT_INVENTORY.md:120:   - **(b) patch SMARP.** Usano le maschere native, ma la popolazione e la geometria sono diverse da MWO.
+docs/MDI_SMARP_METADATA_INVENTORY_PLAN.md:1:# MDI/SMARP — piano dell'inventario limitato dei metadati
+docs/MDI_SMARP_METADATA_INVENTORY_PLAN.md:10:Documento di partenza: [MDI_SMARP_FEASIBILITY.md](MDI_SMARP_FEASIBILITY.md), aggiornamento `1e02049`.
+docs/MDI_SMARP_METADATA_INVENTORY_PLAN.md:22:3. Per quanti record SMARP è documentabile il prodotto MDI sorgente da 1 o 5 minuti? Come varia nel tempo?
+docs/MDI_SMARP_METADATA_INVENTORY_PLAN.md:44:| `mdi.smarp_cea_96m` | `[1996-01-01, 2010-10-29)` | inventario principale, tutti i record alla cadenza nativa, senza filtri di qualità o flusso |
+docs/MDI_SMARP_METADATA_INVENTORY_PLAN.md:46:| `hmi.sharp_cea_720s` | `[2010-04-30 23:54, 2010-10-29 00:06)` | cadenza nativa 12 min; margine di 360 s su entrambi i lati della finestra SMARP; record di margine separati nei conteggi |
+docs/MDI_SMARP_METADATA_INVENTORY_PLAN.md:47:| `mdi.smarp_96m` | solo record identificati della serie CEA | schema; lookup mirati se servono link o keyword di provenienza assenti in CEA; non un secondo inventario completo |
+docs/MDI_SMARP_METADATA_INVENTORY_PLAN.md:53:Non si estende SMARP fino alla fine della missione MDI, aprile 2011.
+docs/MDI_SMARP_METADATA_INVENTORY_PLAN.md:68:registrare con hash prima dell'interrogazione dei record. Non si assume che SMARP esponga le keyword
+docs/MDI_SMARP_METADATA_INVENTORY_PLAN.md:80:**Profili di campi.** Per lo storico SMARP fuori dalla sovrapposizione e per il full-disk si richiedono
+docs/MDI_SMARP_METADATA_INVENTORY_PLAN.md:83:sono richiesti soltanto per SMARP nella sovrapposizione e per HMI nella finestra con margine. Nessun
+docs/MDI_SMARP_METADATA_INVENTORY_PLAN.md:143:| SMARP CEA | 178 mesi, gennaio 1996–ottobre 2010 (ultimo mese parziale) | 178 | 178 | 356 |
+docs/MDI_SMARP_METADATA_INVENTORY_PLAN.md:169:I conteggi **non misurano i byte**. Le stime del revisore (0,6–0,9 milioni di righe SMARP e 0,2–0,3 milioni
+docs/MDI_SMARP_METADATA_INVENTORY_PLAN.md:172:quattro profili: SMARP minimo, SMARP nella sovrapposizione, full-disk minimo, HMI nella sovrapposizione.
+docs/MDI_SMARP_METADATA_INVENTORY_PLAN.md:190:Ordine fissato: **sovrapposizione 2010 (SMARP, HMI e sorgente MDI) → storico MDI → ausiliari**.
+docs/MDI_SMARP_METADATA_INVENTORY_PLAN.md:246:Per ciascun record SMARP e sorgente full-disk assegnare uno stato:
+docs/MDI_SMARP_METADATA_INVENTORY_PLAN.md:270:Finestra scientifica dei record SMARP: `[2010-05-01, 2010-10-29)` TAI. HMI è acquisito con **360 s di
+docs/MDI_SMARP_METADATA_INVENTORY_PLAN.md:282:Per ogni record SMARP e ogni HARPNUM, scegliere il record HMI temporalmente più vicino entro **360 s**;
+docs/MDI_SMARP_METADATA_INVENTORY_PLAN.md:328:   esclusa perché non genera un arco; contare questi casi anche per ogni record SMARP;
+docs/MDI_SMARP_METADATA_INVENTORY_PLAN.md:340:osservazioni indipendenti. Per contesto [B21, §III.1] riporta **127 regioni SMARP e 137 SHARP** nella
+docs/MDI_SMARP_METADATA_INVENTORY_PLAN.md:352:l'esecuzione, in `results/MDI_SMARP_INVENTORY/<run_id>/` e `docs/MDI_SMARP_METADATA_INVENTORY_RESULTS.md`.
+docs/MDI_SMARP_METADATA_INVENTORY_PLAN.md:420:- [SM] Repository degli autori [mbobra/SMARPs](https://github.com/mbobra/SMARPs), README, consultato
+docs/MDI_SMARP_METADATA_INVENTORY_PLAN.md:471:Il documento è rinominato da `MDI_SMARP_METADATA_INVENTORY_PLAN_DRAFT.md` a
+docs/MDI_SMARP_METADATA_INVENTORY_PLAN.md:472:`MDI_SMARP_METADATA_INVENTORY_PLAN.md`. SHA-256 dei byte congelati e commit del congelamento sono
+docs/MDI_SMARP_METADATA_INVENTORY_PLAN.md:473:registrati **fuori da questo file**, in `docs/MDI_SMARP_METADATA_INVENTORY_FREEZE.json`, dopo il commit
+docs/MDI_SMARP_METADATA_INVENTORY_FREEZE.json:20:  "plan_file": "docs/MDI_SMARP_METADATA_INVENTORY_PLAN.md",
+docs/MDI_SMARP_METADATA_INVENTORY_FREEZE.json:25:  "reviewed_draft_path": "docs/MDI_SMARP_METADATA_INVENTORY_PLAN_DRAFT.md",
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_r6_e_r3.log:362:concordata è HMI; MDI/SMARP e l'esperimento di degradazione sono rinviati.
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_r6_e_r3.log:452:    74	  medie di cella dei residui (13,9 in R1, che include già il rumore regionale mediato) e l'AR(1) di cella (0,16) siano
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_r6_e_r3.log:457:    79	  varianza delle medie di cella sia 13,9² e quella dell'AR(1) di cella sia 0,16 (ricerca su griglia, prima delle verità); sensibilità a ×0,5 e ×2 e a φ = 0 e 0,4. **Sensibilità:** il generatore
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_c1_r3.log:370:concordata è HMI; MDI/SMARP e l'esperimento di degradazione sono rinviati.
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_e1_r6.log:284:concordata è HMI; MDI/SMARP e l'esperimento di degradazione sono rinviati.
+reviews/REVISIONE_MUTUA_EQ8_20261215/RISPOSTA_CODEX_B_R3_E.txt:9:2. **Generatore.** Parametrico come primario, ancorato a C1 HMI, con quello della tappa A come sensibilità. Il 13,9 è la dispersione delle medie residue di cella: calibrare insieme rumore regionale e componente comune. Simulare anche salti strumentali, errore dei predittori e selezione per flusso. [Bozza E:58](/home/gianluca/BL_v8_3_stable/docs/PROTOCOL_EQ8_E_ARISE_THREE_CYCLES_DRAFT.md:58)
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_e1_r5.log:360:concordata è HMI; MDI/SMARP e l'esperimento di degradazione sono rinviati.
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_e1_r4.log:381:concordata è HMI; MDI/SMARP e l'esperimento di degradazione sono rinviati.
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_e1_r2.log:924:concordata è HMI; MDI/SMARP e l'esperimento di degradazione sono rinviati.
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_programma_r3_e_r4.log:20:inventario e uso proposto: manca qualcosa di utile per la nota (per esempio SMARP per una e_i «nostra» su MDI, MWO/WSO per il test 5 su
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_programma_r3_e_r4.log:21:tempi lunghi, Debrecen per il § 8.2)? Cambieresti l'ordine o le priorità? ACCETTO o MODIFICO.
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_programma_r3_e_r4.log:436:| Inventario SMARP (analoghi MDI delle SHARP) | `/storage/shared/gianluca/SHARP_BL/metadata_inventory_mdi/`, `results/MDI_SMARP_INVENTORY/` | metadati | possibile eᵢ «nostra» anche su MDI |
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_programma_r3_e_r4.log:440:| Mount Wilson: magnetogrammi grezzi, flusso polare, facole polari | `MWO_project/Desktop/MWO`, `MWO_project/Downloads/dataverse_files*`, repo MWO `data/external/MWO_POLAR_FACULAE` | 1906/1964–2013 | § 8.2 e § 8.4 della nota (calotte), test 5 su tempi lunghi |
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_programma_r3_e_r4.log:441:| WSO, KPVT, Kodaikanal PNI, aree emisferiche | repo MWO `data/external/` | decenni | § 8.3–8.4 (campo polare per il test 5) |
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_programma_r3_e_r4.log:442:| Debrecen (DPD, omogeneità dell'attività) | `results/DPD_ACTIVITY_HOMOGENEITY/` | — | § 8.2 (catalogo di macchie con tilt) |
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_programma_r3_e_r4.log:526:  medie di cella dei residui (13,9 in R1, che include già il rumore regionale mediato) e l'AR(1) di cella (0,16) siano
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_programma_r3_e_r4.log:530:  εᵢ² (Φᵢ/Φ_med)^(−2q), con la correzione n_c/(n_c − 1) per cella; σ(Φ) = s₀ (Φ/Φ_med)^q. Il Φ di ARISE si traduce nel
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_programma_r3_e_r4.log:534:  flusso, la media su 200 repliche della sd delle medie di cella sta entro ±2% di 13,9 e quella dell'AR(1) entro ±0,02 di
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_p0_r4.log:457:concordata è HMI; MDI/SMARP e l'esperimento di degradazione sono rinviati.
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_r3_e.log:451:concordata è HMI; MDI/SMARP e l'esperimento di degradazione sono rinviati.
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_r3_e.log:691:    59	  AR(1), con ampiezze e persistenza prese dai controlli di riproduzione di C1 sull'HMI (R1: sd di cella 13,9, AR(1) 0,16) e
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_r3_e.log:2128:docs/PROTOCOL_EQ8_HMI_C_RECALIBRATION_DRAFT.md:6:dei residui medi di cella è 13,9, contro 15,05–22,7 dei generatori. In C2 è 12,3 contro 15,25–22,0, e l'AR(1) è 0,30
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_r3_e.log:2132:docs/PROTOCOL_EQ8_HMI_C_RECALIBRATION.md:7:dei residui medi di cella è 13,9, contro 15,05–22,7 dei generatori. In C2 è 12,3 contro 15,25–22,0, e l'AR(1) è 0,30
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_r3_e.log:2147:docs/PROTOCOL_EQ8_HMI_C_RECALIBRATION_DRAFT.md:6:dei residui medi di cella è 13,9, contro 15,05–22,7 dei generatori. In C2 è 12,3 contro 15,25–22,0, e l'AR(1) è 0,30
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_r3_e.log:2156:docs/PROTOCOL_EQ8_HMI_C_RECALIBRATION.md:7:dei residui medi di cella è 13,9, contro 15,05–22,7 dei generatori. In C2 è 12,3 contro 15,25–22,0, e l'AR(1) è 0,30
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_r3_e.log:2160:docs/PROTOCOL_EQ8_E_ARISE_THREE_CYCLES_DRAFT.md:59:  AR(1), con ampiezze e persistenza prese dai controlli di riproduzione di C1 sull'HMI (R1: sd di cella 13,9, AR(1) 0,16) e
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_r3_e.log:2717:2. **Generatore.** Parametrico come primario, ancorato a C1 HMI, con quello della tappa A come sensibilità. Il 13,9 è la dispersione delle medie residue di cella: calibrare insieme rumore regionale e componente comune. Simulare anche salti strumentali, errore dei predittori e selezione per flusso. [Bozza E:58](/home/gianluca/BL_v8_3_stable/docs/PROTOCOL_EQ8_E_ARISE_THREE_CYCLES_DRAFT.md:58)
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_r3_e.log:2734:2. **Generatore.** Parametrico come primario, ancorato a C1 HMI, con quello della tappa A come sensibilità. Il 13,9 è la dispersione delle medie residue di cella: calibrare insieme rumore regionale e componente comune. Simulare anche salti strumentali, errore dei predittori e selezione per flusso. [Bozza E:58](/home/gianluca/BL_v8_3_stable/docs/PROTOCOL_EQ8_E_ARISE_THREE_CYCLES_DRAFT.md:58)
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_p0_r3.log:899:concordata è HMI; MDI/SMARP e l'esperimento di degradazione sono rinviati.
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_p0_esito.log:375:concordata è HMI; MDI/SMARP e l'esperimento di degradazione sono rinviati.
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_c1_r2_p0.log:445:concordata è HMI; MDI/SMARP e l'esperimento di degradazione sono rinviati.
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_c1_r2_p0.log:2876:results/MDI_SMARP_INVENTORY_REVIEW/geometry_windows_20261118/analyze.py:30:NUM='CRVAL1 CRVAL2 CRPIX1 CRPIX2 CDELT1 CDELT2 CROTA2 CRLN_OBS CRLT_OBS DSUN_OBS RSUN_REF LATDTMIN LATDTMAX LONDTMIN LONDTMAX'.split()
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_c1_r2_p0.log:2877:results/MDI_SMARP_INVENTORY_REVIEW/geometry_windows_20261118/analyze.py:116:        args=(h,nx,ny,p['CRLN_OBS'],p['CRLT_OBS'],p['RSUN_REF']/p['DSUN_OBS'])
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_c1_r2_p0.log:2878:results/MDI_SMARP_INVENTORY_REVIEW/geometry_windows_20261118/analyze.py:169:        dt=float(x['dt_obs_s']);sa,ha,hl,ho=map(float,(s['CRVAL2'],h['CRVAL2'],h['CRVAL1'],h['CRLN_OBS']))
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_c1.log:134:1899:Piano congelato `9269c10` (SHA-256 `a31de02a…`, ricevuta `b276502`). Raccoglitore `scripts/mdi_smarp_inventory.py`
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_c1.log:1240:     7	dei residui medi di cella è 13,9, contro 15,05–22,7 dei generatori. In C2 è 12,3 contro 15,25–22,0, e l'AR(1) è 0,30
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_e1_esito.log:289:concordata è HMI; MDI/SMARP e l'esperimento di degradazione sono rinviati.
+reviews/REVISIONE_MUTUA_EQ8_20261215/PROMPT_CODEX_PROGRAMMA_R3_E_R4.txt:4:inventario e uso proposto: manca qualcosa di utile per la nota (per esempio SMARP per una e_i «nostra» su MDI, MWO/WSO per il test 5 su
+reviews/REVISIONE_MUTUA_EQ8_20261215/PROMPT_CODEX_PROGRAMMA_R3_E_R4.txt:5:tempi lunghi, Debrecen per il § 8.2)? Cambieresti l'ordine o le priorità? ACCETTO o MODIFICO.
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_programma.log:276:concordata è HMI; MDI/SMARP e l'esperimento di degradazione sono rinviati.
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_programma.log:1156:   187	    2. Debrecen, Mount Wilson, or Kodaikanal sunspot/tilt catalogs.
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b.log:288:concordata è HMI; MDI/SMARP e l'esperimento di degradazione sono rinviati.
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b.log:1028:   187	    2. Debrecen, Mount Wilson, or Kodaikanal sunspot/tilt catalogs.
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_r5_e_r2.log:1619:Valutabili solo A1/A2 su 5 coppie e B su 4 (maschere vuote o una sola polarità al minimo; una bitmap SMARP con codici
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_r5_e_r2.log:1690:Due rs_list HTTP 200 sulla coppia tecnica del 2010-05-01 01:36 TAI. La bitmap SMARP del TARP 13394
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_r5_e_r2.log:1714:`results/MDI_SMARP_INVENTORY_REVIEW/revision2_20261118/` (esclusi da Git).
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_r5_e_r2.log:1736:`docs/MDI_SMARP_METADATA_CLARIFICATIONS.md`; nuova bozza circoscritta
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_r5_e_r2.log:1761:## MDI/SMARP: associazioni della sovrapposizione verificate offline — 2026-11-16
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_r5_e_r2.log:1764:127 TARP SMARP e 139 HARP HMI: 121 coppie candidate G5 (112 con almeno un arco univoco tra record),
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_r5_e_r2.log:1766:Rapporto e hash: `docs/MDI_SMARP_OVERLAP_RESULTS.md`; output locali sotto
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_r5_e_r2.log:1767:`results/MDI_SMARP_INVENTORY/schema_20261116_http_ac06138/overlap_only/198785bb3002/`.
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_r5_e_r2.log:1769:Limiti prima della scelta delle mappe: definizioni native dei bit QUALITY MDI/SMARP da documentare
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_r5_e_r2.log:1778:## MDI/SMARP: elenchi della sovrapposizione acquisiti e verificati — 2026-11-16
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_r5_e_r2.log:1782:119611 righe accettate: SMARP 11387 (127 TARPNUM), HMI con margini 103709 (139 HARPNUM), full-disk MDI
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_r5_e_r2.log:1787:Primi blocchi misurati per i tre profili acquisiti; lo storico SMARP minimo non è ancora misurato e non è
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_r5_e_r2.log:1793:calibrazione strumentale. Dettagli, limiti e hash in `docs/MDI_SMARP_OVERLAP_ACQUISITION.md`.
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_r5_e_r2.log:1799:## MDI/SMARP: fase counts conclusa e verificata — 2026-11-16
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_r5_e_r2.log:1805:Preventivo: somma dei conteggi 825362 (SMARP CEA 640289, HMI 103833, full-disk MDI 81240), comprensiva di
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_r5_e_r2.log:1812:Dettagli e hash in `docs/MDI_SMARP_COUNTS_REVIEW.md`. **Fermo prima degli elenchi**. Prossimo passo separato:
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_r5_e_r2.log:1816:## MDI/SMARP: mappa verificata e registrata offline — 2026-11-16
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_r5_e_r2.log:1825:quel commit, ricevuta locale `results/MDI_SMARP_INVENTORY_SELFTEST/50db300d02c0/`; test repository **60/60**.
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_r5_e_r2.log:1828:Dettagli e hash in `docs/MDI_SMARP_FIELD_MAP_REVIEW.md`; i quattro file FIELD_MAP, PRODUCT_RULES,
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_r5_e_r2.log:1830:nessun collegamento documentato delle patch SMARP al full-disk: prodotto patch `unknown`, senza correggere
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_r5_e_r2.log:1835:## MDI/SMARP: fase schema riuscita in HTTP, poi fermo — 2026-11-16
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_r5_e_r2.log:1844:- passo documentato in tutte le serie (5760 s MDI, 720 s HMI); epoche: SMARP CEA, SMARP 96m e SHARP CEA
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_r5_e_r2.log:1850:  DataProductCode»), candidati documentati; il collegamento SMARP → sorgente è il link MTARP verso mdi.lostarp_96m,
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_r5_e_r2.log:1851:  serie non ammessa dal piano; T_REC di SMARP e di fd_M differiscono di 30 s per epoca, quindi l'abbinamento per
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_r5_e_r2.log:1856:## MDI/SMARP: diagnosi dell'accesso a JSOC (passi 1-2), poi fermo — 2026-11-16
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_r5_e_r2.log:1858:3 tentativi di rete su 6 consentiti, ricevuta `results/MDI_SMARP_ACCESS_DIAGNOSIS/DIAGNOSIS.json` (file grezzi locali
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_r5_e_r2.log:1863:formulazione in `results/MDI_SMARP_ACCESS_DIAGNOSIS/CORRECTION.md`). Non è specifico di Python. HTTP semplice risponde 200 con JSON (schema di
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_r5_e_r2.log:1870:## MDI/SMARP: sola fase schema tentata, lavoro fermato — 2026-11-16
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_r5_e_r2.log:1891:**Fermarsi qui su MDI/SMARP**, come richiesto dall'utente; niente altri tentativi o fasi senza ripresa
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_r5_e_r2.log:1896:## MDI/SMARP: piano dell'inventario congelato — 2026-11-16
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_r5_e_r2.log:1898:Piano definitivo `docs/MDI_SMARP_METADATA_INVENTORY_PLAN.md`, rinominato dal file `_DRAFT.md` dopo la
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_r5_e_r2.log:1903:SHA-256 e commit dedicato in `docs/MDI_SMARP_METADATA_INVENTORY_FREEZE.json`, registrati dopo il commit
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_r5_e_r2.log:1911:## MDI/SMARP: inventario metadati, bozza revisione 2 — 2026-11-16
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_r5_e_r2.log:1914:(`docs/MDI_SMARP_METADATA_INVENTORY_PLAN_DRAFT.md`, §11). **Non congelata**, nessun raccoglitore scritto,
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_r5_e_r2.log:1926:## MDI/SMARP: bozza del piano dell'inventario metadati — 2026-11-16
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_r5_e_r2.log:1928:Preparata `docs/MDI_SMARP_METADATA_INVENTORY_PLAN_DRAFT.md`, revisione 1 **non congelata**, su richiesta
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_r5_e_r2.log:1938:## MDI/SMARP: raccoglitore dell'inventario scritto, prove offline superate — 2026-11-16
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_r5_e_r2.log:1940:Piano congelato `9269c10` (SHA-256 `a31de02a…`, ricevuta `b276502`). Raccoglitore `scripts/mdi_smarp_inventory.py`
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_r5_e_r2.log:1944:(ricevute in `results/MDI_SMARP_INVENTORY_SELFTEST/`). **Nessuna query JSOC.** La revisione del codice di Codex
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_r5_e_r2.log:1949:## MDI/SMARP: studio aggiornato dopo la seconda revisione — 2026-11-16
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_r5_e_r2.log:1951:`docs/MDI_SMARP_FEASIBILITY.md` aggiornato (§8): codice dei cicli oltre la sola fase e segno (`samples()`,
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_r5_e_r2.log:1955:il limite SMARP di ottobre 2010. Prossimo passo indicato: inventario limitato dei metadati (piano prima,
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_r5_e_r2.log:2003:MDI/SMARP. La griglia T5 è in corso (avviata alle 10:38, PID 1408314).
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_r5_e_r2.log:2071:esterna dello studio MDI/SMARP (rinviato); eventuale proposta di studio distinto su S; un eventuale
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_r5_e_r2.log:2241:quenching con HMI. **MDI/SMARP e la degradazione HMI→MDI sono rinviati**, inclusa
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_r5_e_r2.log:2346:Poi **studio di fattibilità MDI/SMARP** completato (`docs/MDI_SMARP_FEASIBILITY.md`): fonti primarie
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_r5_e_r2.log:2355:MDI/SMARP in bozza (`docs/MDI_SMARP_FEASIBILITY.md`).
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_r5_e_r2.log:2378:> passo: revisione esterna di docs/MDI_SMARP_FEASIBILITY.md, poi nota per Paolo. Prima di ogni compito consigliami il modello e aspetta. Non fare il push senza
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_r5_e_r2.log:2476:- Studio documentale `docs/MDI_SMARP_FEASIBILITY.md`: bozza, fonti primarie, nessun download
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_r5_e_r2.log:2517:   - restano fattibilità MDI/SMARP (punto 6) e confronto con Paolo (punto 7).
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_r5_e_r2.log:2640:6. MDI / ciclo 23 (SMARP) solo dopo uno studio di fattibilità: quali grandezze
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_r5_e_r2.log:3217:- Fattibilità SMARP: documentale plausibile (825362 = preventivo aggregato di tre serie, di cui 640289 record SMARP CEA,
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_r5_e_r2.log:3343:concordata è HMI; MDI/SMARP e l'esperimento di degradazione sono rinviati.
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_r5_e_r2.log:3485:    70	  medie di cella dei residui (13,9 in R1, che include già il rumore regionale mediato) e l'AR(1) di cella (0,16) siano
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_r5_e_r2.log:4309:/bin/bash -lc "rg -n '13\\.9|13,9|0\\.16|0,16|CR0|CR_EPOCH|CARRINGTON' docs/PROTOCOL_EQ8* scripts/eq8_hmi_r1.py scripts/eq8_arise_match_p0.py; rg -n '("'^| )import|(''^| )from'"' scripts/eq8_hmi_protocolC1.py | head -50" in /home/gianluca/BL_v8_3_stable
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_r5_e_r2.log:4311:docs/PROTOCOL_EQ8_E_ARISE_THREE_CYCLES_DRAFT.md:70:  medie di cella dei residui (13,9 in R1, che include già il rumore regionale mediato) e l'AR(1) di cella (0,16) siano
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_r5_e_r2.log:4316:docs/PROTOCOL_EQ8_HMI_C_RECALIBRATION_DRAFT.md:6:dei residui medi di cella è 13,9, contro 15,05–22,7 dei generatori. In C2 è 12,3 contro 15,25–22,0, e l'AR(1) è 0,30
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_r5_e_r2.log:4322:docs/PROTOCOL_EQ8_HMI_C_RECALIBRATION.md:7:dei residui medi di cella è 13,9, contro 15,05–22,7 dei generatori. In C2 è 12,3 contro 15,25–22,0, e l'AR(1) è 0,30
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_r5_e_r2.log:4697:2. **Generatore.** Parametrico come primario, ancorato a C1 HMI, con quello della tappa A come sensibilità. Il 13,9 è la dispersione delle medie residue di cella: calibrare insieme rumore regionale e componente comune. Simulare anche salti strumentali, errore dei predittori e selezione per flusso. [Bozza E:58](/home/gianluca/BL_v8_3_stable/docs/PROTOCOL_EQ8_E_ARISE_THREE_CYCLES_DRAFT.md:58)
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_e1_r3.log:350:concordata è HMI; MDI/SMARP e l'esperimento di degradazione sono rinviati.
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_e1_r3.log:1490:reviews/CODEX_TMP_20261207_bmax_a1_a3/DISEGNO_CAMPO.csv:805:4613,2014.09.30_22:00:00_TAI,24,S,1.1453517378088382e+21,2.58293323936631,0.2572251536746466,4613,1212.13,980.6344000000016,1212.13,18121,-0.027245,21.058938879104794,1,False,False,False,False
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_e1_r3.log:1498:reviews/CODEX_TMP_20261207_bmax_a1_a3/CAMPO_PRIMARI.csv:805:4613,2014.09.30_22:00:00_TAI,24,S,1.1453517378088382e+21,2.58293323936631,0.25722515367464666,4613,1212.13,980.6344000000015,1212.13,18121,-0.027245
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_e1_r3.log:1521:reviews/BL_HANDOFF_CODEX_20261205/tilt_giornaliero/risultati/EPOCHS.csv:3965:3066,2013.08.17_12:00:00_TAI,0,-11.038525,-20.937513,9.823191e+21,ok,6.748692,1.98596017468946e+22,-10.634934284102867,0.2901207192769532,163.13481655356318,1,33614,20375,6461740349.840743,1,24
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_e1_r3.log:1627:reviews/TILT_WITHIN_HARP_DAILY_20261204/RUN_20261204/risultati/EPOCHS.csv:3965:3066,2013.08.17_12:00:00_TAI,0,-11.038525,-20.937513,9.823191e+21,ok,6.748692,1.98596017468946e+22,-10.634934284102867,0.2901207192769532,163.13481655356318,1,33614,20375,6461740349.840743,1,24
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_e1_r3.log:1642:reviews/BQ_D_APPENDIX_A_LOCAL_FREEZE_20261202/FROZEN/results/P1/P1_SBL_CATALOG_BY_HARP.csv:2071:2148,2012.10.27_07:00:00_TAI,primary,0,0,-0.277275,-26.204334,1.401605e+21,0,0,MISSING,258.0,170.5,3.1119755954631973e+21,3.111109757398083e+21,8.658380651145723e+17,2369489505.6829658,-26.555766732094956,0.8944996475964031,-0.788753438779338,112.25299213958537,-26.555418968289477,113.94812565687597,-27.792705397354908,140.62868780537133,-39.37131219462867,0.6343435285374011,-1,1,-1,24,DATE,,-4.1840383790745457e+30,-0.0683396189994246,0.0015498204088135402,49437,8694,6,0,OK,1,ANTI_HALE,1,4.854301626648616e+21,7007531584.001845,-26.84802995392158,151.49784893206507,-28.50215106793496,0.4771917535456783,1,1,24,1.4482736943042727e+31,1,OK,NONE,2129,113.042213,-26.204334,-0.277275,,,1.401605e+21,,2148,0,1,0,2129,S,S,72f24c684dfd60f284c9f01c5e566a88d2474d8c305e2a4e279079ae908800d6,4e8891cfe64582c2fcafb961e7c19dcdb4b4825475c9f653d744032d5f8125c6,ed80f135cd1c1ca48bc77ba77c6083e12434bd9a7b2b777264671ae0e8ba6fab,5434ffe8b3bc63d5a3b9a7dc3ccdd1a47df5d4257d74bce15cca5a7c7979697b,ea1abb0e42e2b1eb472c249ddc53184609e29c08c1f76ddb3e7add941d233c90,3947ee86ad8f24c15e44152951e933639268fd28,0,1,1
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_e1_r3.log:1723:reviews/TILT_3E_CALIBRATION_20261207/REPS.jsonl:30018:{"scen": "G_FB_TOp", "seed": 36820017, "level": 0.0, "two_distinct": 104, "positive": 70, "usable": 66, "wide": 19, "sec_select": 0.04144144710153341, "struct_perturbed": 0.8443122393707351, "est": -4.247957918601972, "sec_estimate": 0.001447564922273159, "n_wide": 19, "struct_perturbed_wide": 0.861136905411461, "family": {"est": -4.247957918601972, "lo": -9.026291749908424, "hi": 0.5303759127044811, "plo": -9.038526120264521, "phi": 0.4821113129250148, "se": 2.520077247922894, "groups": 66}, "family_wide": {"est": -7.073151895503733, "lo": -13.511976299638938, "hi": -0.634327491368528, "plo": -13.210157122441368, "phi": -0.639574686603065, "se": 3.4308647323440935, "groups": 19}, "cluster": {"est": -4.247957918601972, "lo": -8.621871283085927, "hi": 0.12595544588198226, "plo": -8.744944339230594, "phi": -0.16422083157140815, "se": 2.243218816749668, "groups": 27}, "cluster_wide": {"est": -7.073151895503733, "lo": -13.988852590278132, "hi": -0.1574512007293336, "plo": -13.40611111490156, "phi": 0.18824556025196085, "se": 3.472500235760415, "groups": 14}, "sec_intervals": 0.0030025620944797993, "status": "valido", "rep": 17}
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_e1_r3.log:1739:reviews/TILT_3E_CALIBRATION_20261207/REPS.jsonl:38751:{"scen": "A2", "seed": 36821250, "level": 2.0, "two_distinct": 102, "positive": 70, "usable": 65, "wide": 22, "sec_select": 0.047827056143432856, "struct_perturbed": 1.9936750885081456, "est": 3.7095946808147056, "sec_estimate": 0.001451936550438404, "n_wide": 22, "struct_perturbed_wide": 2.0, "family": {"est": 3.7095946808147056, "lo": -0.6354732424746303, "hi": 8.054662604104042, "plo": -0.6344901056964842, "phi": 8.050093547510032, "se": 2.2764252821798445, "groups": 65}, "family_wide": {"est": 8.054622449619945, "lo": 1.7177158403399115, "hi": 14.391529058899978, "plo": 1.2461483556163016, "phi": 13.991230953056554, "se": 3.2801313637285636, "groups": 22}, "cluster": {"est": 3.7095946808147056, "lo": -0.5887713165647281, "hi": 8.00796067819414, "plo": -0.5339117011960479, "phi": 8.055749134501596, "se": 2.2513536274412442, "groups": 26}, "cluster_wide": {"est": 8.054622449619945, "lo": 2.064880441370385, "hi": 14.044364457869506, "plo": 1.181949788556011, "phi": 13.428441161296316, "se": 3.0810400328986853, "groups": 15}, "sec_intervals": 0.003121559042483568, "status": "valido", "rep": 1250}
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_e1_r3.log:1778:reviews/TILT_3E_CALIBRATION_20261207/REPS.jsonl:55599:{"scen": "Am6", "seed": 36820598, "level": -6.0, "two_distinct": 110, "positive": 74, "usable": 68, "wide": 19, "sec_select": 0.0397762400098145, "struct_perturbed": -5.79459933753108, "est": -10.757429898421536, "sec_estimate": 0.0014812382869422436, "n_wide": 19, "struct_perturbed_wide": -6.0, "family": {"est": -10.757429898421536, "lo": -15.221456213241328, "hi": -6.293403583601744, "plo": -15.301631561335839, "phi": -6.4775085373578385, "se": 2.2584267777108633, "groups": 68}, "family_wide": {"est": -7.479641825714319, "lo": -13.948036674802836, "hi": -1.0112469766258032, "plo": -14.201799485237588, "phi": -1.0248997970668308, "se": 3.563700268111566, "groups": 19}, "cluster": {"est": -10.757429898421536, "lo": -14.074880927529675, "hi": -7.439978869313398, "plo": -13.973570354527157, "phi": -7.29239313084443, "se": 1.6877746224823151, "groups": 26}, "cluster_wide": {"est": -7.479641825714319, "lo": -14.324365015269866, "hi": -0.6349186361587735, "plo": -14.18174651137011, "phi": -0.3492824812172262, "se": 3.5205914064092796, "groups": 14}, "sec_intervals": 0.0031923819333314896, "status": "valido", "rep": 598}
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_r2.log:1607:Valutabili solo A1/A2 su 5 coppie e B su 4 (maschere vuote o una sola polarità al minimo; una bitmap SMARP con codici
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_r2.log:1678:Due rs_list HTTP 200 sulla coppia tecnica del 2010-05-01 01:36 TAI. La bitmap SMARP del TARP 13394
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_r2.log:1702:`results/MDI_SMARP_INVENTORY_REVIEW/revision2_20261118/` (esclusi da Git).
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_r2.log:1724:`docs/MDI_SMARP_METADATA_CLARIFICATIONS.md`; nuova bozza circoscritta
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_r2.log:1749:## MDI/SMARP: associazioni della sovrapposizione verificate offline — 2026-11-16
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_r2.log:1752:127 TARP SMARP e 139 HARP HMI: 121 coppie candidate G5 (112 con almeno un arco univoco tra record),
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_r2.log:1754:Rapporto e hash: `docs/MDI_SMARP_OVERLAP_RESULTS.md`; output locali sotto
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_r2.log:1755:`results/MDI_SMARP_INVENTORY/schema_20261116_http_ac06138/overlap_only/198785bb3002/`.
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_r2.log:1757:Limiti prima della scelta delle mappe: definizioni native dei bit QUALITY MDI/SMARP da documentare
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_r2.log:1766:## MDI/SMARP: elenchi della sovrapposizione acquisiti e verificati — 2026-11-16
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_r2.log:1770:119611 righe accettate: SMARP 11387 (127 TARPNUM), HMI con margini 103709 (139 HARPNUM), full-disk MDI
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_r2.log:1775:Primi blocchi misurati per i tre profili acquisiti; lo storico SMARP minimo non è ancora misurato e non è
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_r2.log:1781:calibrazione strumentale. Dettagli, limiti e hash in `docs/MDI_SMARP_OVERLAP_ACQUISITION.md`.
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_r2.log:1787:## MDI/SMARP: fase counts conclusa e verificata — 2026-11-16
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_r2.log:1793:Preventivo: somma dei conteggi 825362 (SMARP CEA 640289, HMI 103833, full-disk MDI 81240), comprensiva di
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_r2.log:1800:Dettagli e hash in `docs/MDI_SMARP_COUNTS_REVIEW.md`. **Fermo prima degli elenchi**. Prossimo passo separato:
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_r2.log:1804:## MDI/SMARP: mappa verificata e registrata offline — 2026-11-16
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_r2.log:1813:quel commit, ricevuta locale `results/MDI_SMARP_INVENTORY_SELFTEST/50db300d02c0/`; test repository **60/60**.
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_r2.log:1816:Dettagli e hash in `docs/MDI_SMARP_FIELD_MAP_REVIEW.md`; i quattro file FIELD_MAP, PRODUCT_RULES,
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_r2.log:1818:nessun collegamento documentato delle patch SMARP al full-disk: prodotto patch `unknown`, senza correggere
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_r2.log:1823:## MDI/SMARP: fase schema riuscita in HTTP, poi fermo — 2026-11-16
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_r2.log:1832:- passo documentato in tutte le serie (5760 s MDI, 720 s HMI); epoche: SMARP CEA, SMARP 96m e SHARP CEA
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_r2.log:1838:  DataProductCode»), candidati documentati; il collegamento SMARP → sorgente è il link MTARP verso mdi.lostarp_96m,
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_r2.log:1839:  serie non ammessa dal piano; T_REC di SMARP e di fd_M differiscono di 30 s per epoca, quindi l'abbinamento per
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_r2.log:1844:## MDI/SMARP: diagnosi dell'accesso a JSOC (passi 1-2), poi fermo — 2026-11-16
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_r2.log:1846:3 tentativi di rete su 6 consentiti, ricevuta `results/MDI_SMARP_ACCESS_DIAGNOSIS/DIAGNOSIS.json` (file grezzi locali
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_r2.log:1851:formulazione in `results/MDI_SMARP_ACCESS_DIAGNOSIS/CORRECTION.md`). Non è specifico di Python. HTTP semplice risponde 200 con JSON (schema di
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_r2.log:1858:## MDI/SMARP: sola fase schema tentata, lavoro fermato — 2026-11-16
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_r2.log:1879:**Fermarsi qui su MDI/SMARP**, come richiesto dall'utente; niente altri tentativi o fasi senza ripresa
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_r2.log:1884:## MDI/SMARP: piano dell'inventario congelato — 2026-11-16
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_r2.log:1886:Piano definitivo `docs/MDI_SMARP_METADATA_INVENTORY_PLAN.md`, rinominato dal file `_DRAFT.md` dopo la
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_r2.log:1891:SHA-256 e commit dedicato in `docs/MDI_SMARP_METADATA_INVENTORY_FREEZE.json`, registrati dopo il commit
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_r2.log:1899:## MDI/SMARP: inventario metadati, bozza revisione 2 — 2026-11-16
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_r2.log:1902:(`docs/MDI_SMARP_METADATA_INVENTORY_PLAN_DRAFT.md`, §11). **Non congelata**, nessun raccoglitore scritto,
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_r2.log:1914:## MDI/SMARP: bozza del piano dell'inventario metadati — 2026-11-16
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_r2.log:1916:Preparata `docs/MDI_SMARP_METADATA_INVENTORY_PLAN_DRAFT.md`, revisione 1 **non congelata**, su richiesta
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_r2.log:1926:## MDI/SMARP: raccoglitore dell'inventario scritto, prove offline superate — 2026-11-16
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_r2.log:1928:Piano congelato `9269c10` (SHA-256 `a31de02a…`, ricevuta `b276502`). Raccoglitore `scripts/mdi_smarp_inventory.py`
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_r2.log:1932:(ricevute in `results/MDI_SMARP_INVENTORY_SELFTEST/`). **Nessuna query JSOC.** La revisione del codice di Codex
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_r2.log:1937:## MDI/SMARP: studio aggiornato dopo la seconda revisione — 2026-11-16
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_r2.log:1939:`docs/MDI_SMARP_FEASIBILITY.md` aggiornato (§8): codice dei cicli oltre la sola fase e segno (`samples()`,
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_r2.log:1943:il limite SMARP di ottobre 2010. Prossimo passo indicato: inventario limitato dei metadati (piano prima,
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_r2.log:1991:MDI/SMARP. La griglia T5 è in corso (avviata alle 10:38, PID 1408314).
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_r2.log:2059:esterna dello studio MDI/SMARP (rinviato); eventuale proposta di studio distinto su S; un eventuale
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_r2.log:2229:quenching con HMI. **MDI/SMARP e la degradazione HMI→MDI sono rinviati**, inclusa
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_r2.log:2334:Poi **studio di fattibilità MDI/SMARP** completato (`docs/MDI_SMARP_FEASIBILITY.md`): fonti primarie
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_r2.log:2343:MDI/SMARP in bozza (`docs/MDI_SMARP_FEASIBILITY.md`).
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_r2.log:2366:> passo: revisione esterna di docs/MDI_SMARP_FEASIBILITY.md, poi nota per Paolo. Prima di ogni compito consigliami il modello e aspetta. Non fare il push senza
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_r2.log:2464:- Studio documentale `docs/MDI_SMARP_FEASIBILITY.md`: bozza, fonti primarie, nessun download
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_r2.log:2505:   - restano fattibilità MDI/SMARP (punto 6) e confronto con Paolo (punto 7).
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_r2.log:2628:6. MDI / ciclo 23 (SMARP) solo dopo uno studio di fattibilità: quali grandezze
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_r2.log:3205:- Fattibilità SMARP: documentale plausibile (825362 = preventivo aggregato di tre serie, di cui 640289 record SMARP CEA,
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_b_r2.log:3331:concordata è HMI; MDI/SMARP e l'esperimento di degradazione sono rinviati.
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_programma_r2.log:1612:Valutabili solo A1/A2 su 5 coppie e B su 4 (maschere vuote o una sola polarità al minimo; una bitmap SMARP con codici
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_programma_r2.log:1683:Due rs_list HTTP 200 sulla coppia tecnica del 2010-05-01 01:36 TAI. La bitmap SMARP del TARP 13394
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_programma_r2.log:1707:`results/MDI_SMARP_INVENTORY_REVIEW/revision2_20261118/` (esclusi da Git).
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_programma_r2.log:1729:`docs/MDI_SMARP_METADATA_CLARIFICATIONS.md`; nuova bozza circoscritta
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_programma_r2.log:1754:## MDI/SMARP: associazioni della sovrapposizione verificate offline — 2026-11-16
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_programma_r2.log:1757:127 TARP SMARP e 139 HARP HMI: 121 coppie candidate G5 (112 con almeno un arco univoco tra record),
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_programma_r2.log:1759:Rapporto e hash: `docs/MDI_SMARP_OVERLAP_RESULTS.md`; output locali sotto
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_programma_r2.log:1760:`results/MDI_SMARP_INVENTORY/schema_20261116_http_ac06138/overlap_only/198785bb3002/`.
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_programma_r2.log:1762:Limiti prima della scelta delle mappe: definizioni native dei bit QUALITY MDI/SMARP da documentare
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_programma_r2.log:1771:## MDI/SMARP: elenchi della sovrapposizione acquisiti e verificati — 2026-11-16
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_programma_r2.log:1775:119611 righe accettate: SMARP 11387 (127 TARPNUM), HMI con margini 103709 (139 HARPNUM), full-disk MDI
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_programma_r2.log:1780:Primi blocchi misurati per i tre profili acquisiti; lo storico SMARP minimo non è ancora misurato e non è
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_programma_r2.log:1786:calibrazione strumentale. Dettagli, limiti e hash in `docs/MDI_SMARP_OVERLAP_ACQUISITION.md`.
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_programma_r2.log:1792:## MDI/SMARP: fase counts conclusa e verificata — 2026-11-16
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_programma_r2.log:1798:Preventivo: somma dei conteggi 825362 (SMARP CEA 640289, HMI 103833, full-disk MDI 81240), comprensiva di
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_programma_r2.log:1805:Dettagli e hash in `docs/MDI_SMARP_COUNTS_REVIEW.md`. **Fermo prima degli elenchi**. Prossimo passo separato:
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_programma_r2.log:1809:## MDI/SMARP: mappa verificata e registrata offline — 2026-11-16
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_programma_r2.log:1818:quel commit, ricevuta locale `results/MDI_SMARP_INVENTORY_SELFTEST/50db300d02c0/`; test repository **60/60**.
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_programma_r2.log:1821:Dettagli e hash in `docs/MDI_SMARP_FIELD_MAP_REVIEW.md`; i quattro file FIELD_MAP, PRODUCT_RULES,
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_programma_r2.log:1823:nessun collegamento documentato delle patch SMARP al full-disk: prodotto patch `unknown`, senza correggere
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_programma_r2.log:1828:## MDI/SMARP: fase schema riuscita in HTTP, poi fermo — 2026-11-16
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_programma_r2.log:1837:- passo documentato in tutte le serie (5760 s MDI, 720 s HMI); epoche: SMARP CEA, SMARP 96m e SHARP CEA
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_programma_r2.log:1843:  DataProductCode»), candidati documentati; il collegamento SMARP → sorgente è il link MTARP verso mdi.lostarp_96m,
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_programma_r2.log:1844:  serie non ammessa dal piano; T_REC di SMARP e di fd_M differiscono di 30 s per epoca, quindi l'abbinamento per
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_programma_r2.log:1849:## MDI/SMARP: diagnosi dell'accesso a JSOC (passi 1-2), poi fermo — 2026-11-16
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_programma_r2.log:1851:3 tentativi di rete su 6 consentiti, ricevuta `results/MDI_SMARP_ACCESS_DIAGNOSIS/DIAGNOSIS.json` (file grezzi locali
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_programma_r2.log:1856:formulazione in `results/MDI_SMARP_ACCESS_DIAGNOSIS/CORRECTION.md`). Non è specifico di Python. HTTP semplice risponde 200 con JSON (schema di
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_programma_r2.log:1863:## MDI/SMARP: sola fase schema tentata, lavoro fermato — 2026-11-16
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_programma_r2.log:1884:**Fermarsi qui su MDI/SMARP**, come richiesto dall'utente; niente altri tentativi o fasi senza ripresa
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_programma_r2.log:1889:## MDI/SMARP: piano dell'inventario congelato — 2026-11-16
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_programma_r2.log:1891:Piano definitivo `docs/MDI_SMARP_METADATA_INVENTORY_PLAN.md`, rinominato dal file `_DRAFT.md` dopo la
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_programma_r2.log:1896:SHA-256 e commit dedicato in `docs/MDI_SMARP_METADATA_INVENTORY_FREEZE.json`, registrati dopo il commit
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_programma_r2.log:1904:## MDI/SMARP: inventario metadati, bozza revisione 2 — 2026-11-16
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_programma_r2.log:1907:(`docs/MDI_SMARP_METADATA_INVENTORY_PLAN_DRAFT.md`, §11). **Non congelata**, nessun raccoglitore scritto,
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_programma_r2.log:1919:## MDI/SMARP: bozza del piano dell'inventario metadati — 2026-11-16
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_programma_r2.log:1921:Preparata `docs/MDI_SMARP_METADATA_INVENTORY_PLAN_DRAFT.md`, revisione 1 **non congelata**, su richiesta
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_programma_r2.log:1931:## MDI/SMARP: raccoglitore dell'inventario scritto, prove offline superate — 2026-11-16
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_programma_r2.log:1933:Piano congelato `9269c10` (SHA-256 `a31de02a…`, ricevuta `b276502`). Raccoglitore `scripts/mdi_smarp_inventory.py`
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_programma_r2.log:1937:(ricevute in `results/MDI_SMARP_INVENTORY_SELFTEST/`). **Nessuna query JSOC.** La revisione del codice di Codex
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_programma_r2.log:1942:## MDI/SMARP: studio aggiornato dopo la seconda revisione — 2026-11-16
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_programma_r2.log:1944:`docs/MDI_SMARP_FEASIBILITY.md` aggiornato (§8): codice dei cicli oltre la sola fase e segno (`samples()`,
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_programma_r2.log:1948:il limite SMARP di ottobre 2010. Prossimo passo indicato: inventario limitato dei metadati (piano prima,
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_programma_r2.log:1996:MDI/SMARP. La griglia T5 è in corso (avviata alle 10:38, PID 1408314).
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_programma_r2.log:2064:esterna dello studio MDI/SMARP (rinviato); eventuale proposta di studio distinto su S; un eventuale
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_programma_r2.log:2234:quenching con HMI. **MDI/SMARP e la degradazione HMI→MDI sono rinviati**, inclusa
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_programma_r2.log:2339:Poi **studio di fattibilità MDI/SMARP** completato (`docs/MDI_SMARP_FEASIBILITY.md`): fonti primarie
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_programma_r2.log:2348:MDI/SMARP in bozza (`docs/MDI_SMARP_FEASIBILITY.md`).
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_programma_r2.log:2371:> passo: revisione esterna di docs/MDI_SMARP_FEASIBILITY.md, poi nota per Paolo. Prima di ogni compito consigliami il modello e aspetta. Non fare il push senza
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_programma_r2.log:2469:- Studio documentale `docs/MDI_SMARP_FEASIBILITY.md`: bozza, fonti primarie, nessun download
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_programma_r2.log:2510:   - restano fattibilità MDI/SMARP (punto 6) e confronto con Paolo (punto 7).
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_programma_r2.log:2633:6. MDI / ciclo 23 (SMARP) solo dopo uno studio di fattibilità: quali grandezze
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_programma_r2.log:3210:- Fattibilità SMARP: documentale plausibile (825362 = preventivo aggregato di tre serie, di cui 640289 record SMARP CEA,
+reviews/REVISIONE_MUTUA_EQ8_20261215/codex_exec_programma_r2.log:3336:concordata è HMI; MDI/SMARP e l'esperimento di degradazione sono rinviati.
+
+exec
+/bin/bash -lc "ls -l /storage/shared/gianluca/MWO_project/repo_data_external; ls -l /storage/shared/gianluca/SHARP_BL/external*; ls -l /storage/shared/gianluca/HMI_M720s_B1_pilot; ls -l results/T3_MWO_SDPD_ACQUISITION; rg -n '13\\.9|0\\.16' docs/*EQ8* --glob '"'!PROGRAMMA*'"' | cut -c1-220; pdftotext -layout docs/sharp_bl_diagnostics.pdf - | sed -n '/8.2/,/9 /p' | head -65; ls reviews/REVISIONE_MUTUA_EQ8_20261215/RISPOSTA*" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+total 4
+drwxrwxr-x 3 gianluca gianluca 4096 Oct 23 12:09 KPVT
+/storage/shared/gianluca/SHARP_BL/external:
+total 4
+drwxrwsr-x 2 gianluca nogroup 4096 Nov  3 12:30 BARD
+
+/storage/shared/gianluca/SHARP_BL/external_DPD_20261118:
+total 11556
+-rw-rw-r-- 1 gianluca nogroup   11057 Nov 18 12:37 DPDformat.txt
+-rw-rw-r-- 1 gianluca nogroup   25262 Nov 18 12:37 README.txt
+-rw-rw-r-- 1 gianluca nogroup     118 Nov 18 12:37 RETRIEVED_UTC.txt
+-rw-rw-r-- 1 gianluca nogroup    3807 Nov 18 12:37 SHA256SUMS.txt
+-rw-rw-r-- 1 gianluca nogroup 1371261 Nov 18 12:37 dailyDPD1974_2016.txt
+-rw-rw-r-- 1 gianluca nogroup  153330 Nov 18 12:36 gDPD1974.txt
+-rw-rw-r-- 1 gianluca nogroup   83410 Nov 18 12:36 gDPD1975.txt
+-rw-rw-r-- 1 gianluca nogroup   66595 Nov 18 12:36 gDPD1976.txt
+-rw-rw-r-- 1 gianluca nogroup  112955 Nov 18 12:36 gDPD1977.txt
+-rw-rw-r-- 1 gianluca nogroup  339150 Nov 18 12:36 gDPD1978.txt
+-rw-rw-r-- 1 gianluca nogroup  547200 Nov 18 12:36 gDPD1979.txt
+-rw-rw-r-- 1 gianluca nogroup  523070 Nov 18 12:36 gDPD1980.txt
+-rw-rw-r-- 1 gianluca nogroup  498655 Nov 18 12:36 gDPD1981.txt
+-rw-rw-r-- 1 gianluca nogroup  401090 Nov 18 12:36 gDPD1982.txt
+-rw-rw-r-- 1 gianluca nogroup  312930 Nov 18 12:36 gDPD1983.txt
+-rw-rw-r-- 1 gianluca nogroup  142690 Nov 18 12:36 gDPD1984.txt
+-rw-rw-r-- 1 gianluca nogroup   62035 Nov 18 12:36 gDPD1985.txt
+-rw-rw-r-- 1 gianluca nogroup   35150 Nov 18 12:36 gDPD1986.txt
+-rw-rw-r-- 1 gianluca nogroup   89490 Nov 18 12:36 gDPD1987.txt
+-rw-rw-r-- 1 gianluca nogroup  275880 Nov 18 12:36 gDPD1988.txt
+-rw-rw-r-- 1 gianluca nogroup  434055 Nov 18 12:36 gDPD1989.txt
+-rw-rw-r-- 1 gianluca nogroup  472530 Nov 18 12:36 gDPD1990.txt
+-rw-rw-r-- 1 gianluca nogroup  471390 Nov 18 12:36 gDPD1991.txt
+-rw-rw-r-- 1 gianluca nogroup  295355 Nov 18 12:36 gDPD1992.txt
+-rw-rw-r-- 1 gianluca nogroup  179835 Nov 18 12:36 gDPD1993.txt
+-rw-rw-r-- 1 gianluca nogroup  116755 Nov 18 12:36 gDPD1994.txt
+-rw-rw-r-- 1 gianluca nogroup   69825 Nov 18 12:36 gDPD1995.txt
+-rw-rw-r-- 1 gianluca nogroup   32775 Nov 18 12:36 gDPD1996.txt
+-rw-rw-r-- 1 gianluca nogroup   84645 Nov 18 12:36 gDPD1997.txt
+-rw-rw-r-- 1 gianluca nogroup  260870 Nov 18 12:36 gDPD1998.txt
+-rw-rw-r-- 1 gianluca nogroup  377910 Nov 18 12:37 gDPD1999.txt
+-rw-rw-r-- 1 gianluca nogroup  474335 Nov 18 12:37 gDPD2000.txt
+-rw-rw-r-- 1 gianluca nogroup  453150 Nov 18 12:37 gDPD2001.txt
+-rw-rw-r-- 1 gianluca nogroup  419520 Nov 18 12:37 gDPD2002.txt
+-rw-rw-r-- 1 gianluca nogroup  265050 Nov 18 12:37 gDPD2003.txt
+-rw-rw-r-- 1 gianluca nogroup  154755 Nov 18 12:37 gDPD2004.txt
+-rw-rw-r-- 1 gianluca nogroup  139555 Nov 18 12:37 gDPD2005.txt
+-rw-rw-r-- 1 gianluca nogroup   88445 Nov 18 12:37 gDPD2006.txt
+-rw-rw-r-- 1 gianluca nogroup   48925 Nov 18 12:37 gDPD2007.txt
+-rw-rw-r-- 1 gianluca nogroup   23370 Nov 18 12:37 gDPD2008.txt
+-rw-rw-r-- 1 gianluca nogroup   26885 Nov 18 12:37 gDPD2009.txt
+-rw-rw-r-- 1 gianluca nogroup   86355 Nov 18 12:37 gDPD2010.txt
+-rw-rw-r-- 1 gianluca nogroup  215935 Nov 18 12:37 gDPD2011.txt
+-rw-rw-r-- 1 gianluca nogroup  299440 Nov 18 12:37 gDPD2012.txt
+-rw-rw-r-- 1 gianluca nogroup  316350 Nov 18 12:37 gDPD2013.txt
+-rw-rw-r-- 1 gianluca nogroup  316635 Nov 18 12:37 gDPD2014.txt
+-rw-rw-r-- 1 gianluca nogroup  240635 Nov 18 12:37 gDPD2015.txt
+-rw-rw-r-- 1 gianluca nogroup  316540 Nov 18 12:37 gDPD2016.txt
+
+/storage/shared/gianluca/SHARP_BL/external_sDPD_20261118:
+total 79620
+-rw-rw-r-- 1 gianluca nogroup   11797 Nov 18 18:23 FETCH_LOG.json
+-rw-rw-r-- 1 gianluca nogroup     118 Nov 18 18:23 RETRIEVED_UTC.txt
+-rw-rw-r-- 1 gianluca nogroup    3081 Nov 18 18:23 SHA256SUMS.txt
+-rw-rw-r-- 1 gianluca nogroup  996265 Nov 18 18:20 sDPD1974.txt
+-rw-rw-r-- 1 gianluca nogroup  465690 Nov 18 18:20 sDPD1975.txt
+-rw-rw-r-- 1 gianluca nogroup  345990 Nov 18 18:20 sDPD1976.txt
+-rw-rw-r-- 1 gianluca nogroup  743565 Nov 18 18:20 sDPD1977.txt
+-rw-rw-r-- 1 gianluca nogroup 2528710 Nov 18 18:20 sDPD1978.txt
+-rw-rw-r-- 1 gianluca nogroup 4515540 Nov 18 18:20 sDPD1979.txt
+-rw-rw-r-- 1 gianluca nogroup 4700980 Nov 18 18:20 sDPD1980.txt
+-rw-rw-r-- 1 gianluca nogroup 4564750 Nov 18 18:20 sDPD1981.txt
+-rw-rw-r-- 1 gianluca nogroup 3812255 Nov 18 18:20 sDPD1982.txt
+-rw-rw-r-- 1 gianluca nogroup 2403785 Nov 18 18:20 sDPD1983.txt
+-rw-rw-r-- 1 gianluca nogroup 1400300 Nov 18 18:20 sDPD1984.txt
+-rw-rw-r-- 1 gianluca nogroup  412110 Nov 18 18:20 sDPD1985.txt
+-rw-rw-r-- 1 gianluca nogroup  291745 Nov 18 18:20 sDPD1986.txt
+-rw-rw-r-- 1 gianluca nogroup  815290 Nov 18 18:20 sDPD1987.txt
+-rw-rw-r-- 1 gianluca nogroup 2545525 Nov 18 18:20 sDPD1988.txt
+-rw-rw-r-- 1 gianluca nogroup 4293620 Nov 18 18:20 sDPD1989.txt
+-rw-rw-r-- 1 gianluca nogroup 5017520 Nov 18 18:20 sDPD1990.txt
+-rw-rw-r-- 1 gianluca nogroup 4350050 Nov 18 18:20 sDPD1991.txt
+-rw-rw-r-- 1 gianluca nogroup 2541820 Nov 18 18:20 sDPD1992.txt
+-rw-rw-r-- 1 gianluca nogroup 1567120 Nov 18 18:20 sDPD1993.txt
+-rw-rw-r-- 1 gianluca nogroup  860415 Nov 18 18:20 sDPD1994.txt
+-rw-rw-r-- 1 gianluca nogroup  607905 Nov 18 18:20 sDPD1995.txt
+-rw-rw-r-- 1 gianluca nogroup  208525 Nov 18 18:20 sDPD1996.txt
+-rw-rw-r-- 1 gianluca nogroup  631465 Nov 18 18:20 sDPD1997.txt
+-rw-rw-r-- 1 gianluca nogroup 2333105 Nov 18 18:20 sDPD1998.txt
+-rw-rw-r-- 1 gianluca nogroup 3670040 Nov 18 18:21 sDPD1999.txt
+-rw-rw-r-- 1 gianluca nogroup 5119075 Nov 18 18:21 sDPD2000.txt
+-rw-rw-r-- 1 gianluca nogroup 4087945 Nov 18 18:21 sDPD2001.txt
+-rw-rw-r-- 1 gianluca nogroup 4117680 Nov 18 18:21 sDPD2002.txt
+-rw-rw-r-- 1 gianluca nogroup 2259955 Nov 18 18:21 sDPD2003.txt
+-rw-rw-r-- 1 gianluca nogroup 1334560 Nov 18 18:21 sDPD2004.txt
+-rw-rw-r-- 1 gianluca nogroup 1486750 Nov 18 18:21 sDPD2005.txt
+-rw-rw-r-- 1 gianluca nogroup  523260 Nov 18 18:21 sDPD2006.txt
+-rw-rw-r-- 1 gianluca nogroup  260585 Nov 18 18:21 sDPD2007.txt
+-rw-rw-r-- 1 gianluca nogroup   76855 Nov 18 18:21 sDPD2008.txt
+-rw-rw-r-- 1 gianluca nogroup  115995 Nov 18 18:21 sDPD2009.txt
+-rw-rw-r-- 1 gianluca nogroup  439280 Nov 18 18:21 sDPD2010.txt
+-rw-rw-r-- 1 gianluca nogroup 1689005 Nov 18 18:23 sDPD2011.txt
+-rw-rw-r-- 1 gianluca nogroup 3296880 Nov 18 18:23 sDPD2012.txt
+total 82860
+-rw-rw-r-- 1 gianluca nogroup      467 Dec  7 16:36 hmi.M_720s.20240610_000000_TAI.keys.json
+-rw-rw-r-- 1 gianluca nogroup 13910400 Dec  7 16:36 hmi.M_720s.20240610_000000_TAI.magnetogram.fits
+-rw-rw-r-- 1 gianluca nogroup      467 Dec  7 16:37 hmi.M_720s.20240616_190000_TAI.keys.json
+-rw-rw-r-- 1 gianluca nogroup 13838400 Dec  7 16:37 hmi.M_720s.20240616_190000_TAI.magnetogram.fits
+-rw-rw-r-- 1 gianluca nogroup      466 Dec  7 16:37 hmi.M_720s.20240706_070000_TAI.keys.json
+-rw-rw-r-- 1 gianluca nogroup 13757760 Dec  7 16:37 hmi.M_720s.20240706_070000_TAI.magnetogram.fits
+-rw-rw-r-- 1 gianluca nogroup      467 Dec  7 16:36 hmi.M_720s.20240920_010000_TAI.keys.json
+-rw-rw-r-- 1 gianluca nogroup 14181120 Dec  7 16:36 hmi.M_720s.20240920_010000_TAI.magnetogram.fits
+-rw-rw-r-- 1 gianluca nogroup      466 Dec  7 16:37 hmi.M_720s.20241229_030000_TAI.keys.json
+-rw-rw-r-- 1 gianluca nogroup 14820480 Dec  7 16:37 hmi.M_720s.20241229_030000_TAI.magnetogram.fits
+-rw-rw-r-- 1 gianluca nogroup      465 Dec  7 16:36 hmi.M_720s.20250323_050000_TAI.keys.json
+-rw-rw-r-- 1 gianluca nogroup 14302080 Dec  7 16:36 hmi.M_720s.20250323_050000_TAI.magnetogram.fits
+total 24
+-rw-rw-r-- 1 gianluca gianluca 11797 Nov 18 18:23 FETCH_LOG.json
+-rw-rw-r-- 1 gianluca gianluca   889 Nov 18 18:23 README.md
+-rw-rw-r-- 1 gianluca gianluca   118 Nov 18 18:23 RETRIEVED_UTC.txt
+-rw-rw-r-- 1 gianluca gianluca  3081 Nov 18 18:23 SHA256SUMS.txt
+docs/PROTOCOL_EQ8_HMI_VECTOR_BRIDGES_FREEZE.json:53:      "T_REC": "2011.10.16_03:00:00_TAI",
+docs/PROTOCOL_EQ8_HMI_VECTOR_BRIDGES_FREEZE.json:149:      "lon_mean_stony": -0.166290241848003,
+docs/PROTOCOL_EQ8_HMI_VECTOR_BRIDGES_FREEZE.json:240:      "lon_neg": 110.16008994471736,
+reviews/REVISIONE_MUTUA_EQ8_20261215/RISPOSTA_CODEX_B.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/RISPOSTA_CODEX_B_R2.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/RISPOSTA_CODEX_B_R3_E.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/RISPOSTA_CODEX_B_R4.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/RISPOSTA_CODEX_B_R5_E_R2.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/RISPOSTA_CODEX_B_R6_E_R3.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/RISPOSTA_CODEX_C1.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/RISPOSTA_CODEX_C1_R2_P0.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/RISPOSTA_CODEX_C1_R3.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/RISPOSTA_CODEX_E1.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/RISPOSTA_CODEX_E1_ESITO.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/RISPOSTA_CODEX_E1_R2.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/RISPOSTA_CODEX_E1_R3.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/RISPOSTA_CODEX_E1_R4.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/RISPOSTA_CODEX_E1_R5.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/RISPOSTA_CODEX_E1_R6.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/RISPOSTA_CODEX_P0_ESITO.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/RISPOSTA_CODEX_P0_R2.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/RISPOSTA_CODEX_P0_R3.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/RISPOSTA_CODEX_P0_R4.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/RISPOSTA_CODEX_PROGRAMMA.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/RISPOSTA_CODEX_PROGRAMMA_R2.txt
+reviews/REVISIONE_MUTUA_EQ8_20261215/RISPOSTA_CODEX_PROGRAMMA_R3_E_R4.txt
+
+exec
+/bin/bash -lc "cat reviews/REVISIONE_MUTUA_EQ8_20261215/RISPOSTA_CODEX_PROGRAMMA_R3_E_R4.txt; pdftotext -layout docs/sharp_bl_diagnostics.pdf - | rg -A38 'Alternative|catalogs|cataloghi' | tail -75; ls -d /home/gianluca/*MWO*; ls /storage/shared/gianluca/SHARP_BL/external/BARD; rg -n -i 'polar.faculae|wso|kpvt' docs/PROTOCOL_POLAR_MULTI_ORIGIN.md docs/*B1* | head -18" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+8     Alternative or complementary data sets
+If SHARP does not provide all required quantities robustly enough, similar diagnostics can be
+built from:
+
+    1. HMI/MDI or synoptic magnetogram BMR catalogs with tilt, polarity separation, and
+       flux.
+
+    2. Debrecen, Mount Wilson, or Kodaikanal sunspot/tilt catalogs.
+
+    3. Hemispheric sunspot number or area series, when the goal is to construct a lower-fidelity
+       TN and TS .
+
+    4. Polar-cap radial field series for the final response variable Dpolar (t).
+
+The logic of the test remains the same: compare amplitude-only control to amplitude-plus-
+derivative control.
+
+
+9     Practical implementation choices
+    1. Use monthly bins as the default cadence.
+
+    2. Convert the SHARP 0–360◦ tilt convention into a signed Joy’s-law convention before
+       building any source proxy.
+
+    3. Keep anti-Hale regions explicitly via the factor Hi ; do not hide them in absolute values.
+
+    4. Discard clearly non-bipolar regions or treat them separately.
+
+    5. Smooth T (t) lightly before differentiation; derivatives should not be taken from noisy
+       monthly data directly.
+
+    6. Estimate Ṫ consistently with the method used in the SINDy reconstruction (e.g. Savitzky–
+       Golay or comparable smoothing-plus-derivative procedure).
+
+    7. Test robustness against bin size, smoothing width, and the assumed value of τ .
+
+
+
+                                                       4
+10    Minimal analysis plan
+A practical first analysis could proceed as follows:
+                                √
+  1. Build monthly T (t) = ± SSN and χ(t) = τ Ṫ (t).
+                  (A)
+  2. Construct SBL (t) or SBL (t) from SHARP.
+
+/home/gianluca/MWO-HMI-MDI-Polar-Flux-Signed-Sunspots
+/home/gianluca/MWO-HMI-MDI-Polar-Flux-Signed-Sunspots.zip
+BARD_1996-2010_MDI_tilts.csv
+BARD_2010-2016_HMI_tilts.csv
+Munoz-Jaramillo_etal_IEEE_2016.pdf
+PROVENANCE.txt
+SHA256.txt
+
+exec
+/bin/bash -lc "ls -l /home/gianluca/MWO-HMI-MDI-Polar-Flux-Signed-Sunspots/data/external; rg --files /home/gianluca/MWO-HMI-MDI-Polar-Flux-Signed-Sunspots/data/external | head -36; rg -n 'cell_ar|cell_sd|resid.*sd|13\\.9' scripts/eq8* | head -35; sed -n '1,4p' /storage/shared/gianluca/SHARP_BL/external/BARD/BARD_1996-2010_MDI_tilts.csv | cut -c1-425; ls -l reviews/REVISIONE_MUTUA_EQ8_20261215/RISPOSTA_CODEX_PROGRAMMA_R3_E_R4.txt" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+total 44
+drwxrwxr-x 2 gianluca gianluca 4096 Oct 26 09:09 CODEX_U2
+drwxrwxr-x 2 gianluca gianluca 4096 Oct 23 11:57 GROUP_NUMBER
+drwxrwxr-x 2 gianluca gianluca 4096 Oct 20 17:03 KODAIKANAL_PNI
+drwxrwxr-x 3 gianluca gianluca 4096 Oct 23 12:09 KPVT
+drwxrwxr-x 2 gianluca gianluca 4096 Oct 23 14:21 LITERATURE_PREDICTIONS
+drwxrwxr-x 2 gianluca gianluca 4096 Oct 20 17:03 MWO_POLAR_FACULAE
+-rw-rw-r-- 1 gianluca gianluca 2874 Oct 26 09:38 README.md
+drwxrwxr-x 2 gianluca gianluca 4096 Oct 23 11:39 SILSO_HEMI
+drwxrwxr-x 2 gianluca gianluca 4096 Oct 23 11:39 SUNSPOT_AREA_HEMI
+drwxrwxr-x 2 gianluca gianluca 4096 Oct 20 17:03 WSO
+drwxrwxr-x 3 gianluca gianluca 4096 Oct 23 11:57 WSO_HARMONIC
+/home/gianluca/MWO-HMI-MDI-Polar-Flux-Signed-Sunspots/data/external/GROUP_NUMBER/GNbb2_y.txt
+/home/gianluca/MWO-HMI-MDI-Polar-Flux-Signed-Sunspots/data/external/GROUP_NUMBER/SHA256.txt
+/home/gianluca/MWO-HMI-MDI-Polar-Flux-Signed-Sunspots/data/external/GROUP_NUMBER/GNhs_m.txt
+/home/gianluca/MWO-HMI-MDI-Polar-Flux-Signed-Sunspots/data/external/GROUP_NUMBER/GNiu_m2.txt
+/home/gianluca/MWO-HMI-MDI-Polar-Flux-Signed-Sunspots/data/external/GROUP_NUMBER/GNiu_y2.txt
+/home/gianluca/MWO-HMI-MDI-Polar-Flux-Signed-Sunspots/data/external/GROUP_NUMBER/PROVENANCE.json
+/home/gianluca/MWO-HMI-MDI-Polar-Flux-Signed-Sunspots/data/external/GROUP_NUMBER/GNhs_y.txt
+/home/gianluca/MWO-HMI-MDI-Polar-Flux-Signed-Sunspots/data/external/GROUP_NUMBER/GNec_m.txt
+/home/gianluca/MWO-HMI-MDI-Polar-Flux-Signed-Sunspots/data/external/KODAIKANAL_PNI/ReadMe
+/home/gianluca/MWO-HMI-MDI-Polar-Flux-Signed-Sunspots/data/external/KODAIKANAL_PNI/fig2.dat
+/home/gianluca/MWO-HMI-MDI-Polar-Flux-Signed-Sunspots/data/external/KODAIKANAL_PNI/fig3ab.dat
+/home/gianluca/MWO-HMI-MDI-Polar-Flux-Signed-Sunspots/data/external/CODEX_U2/U2_METRICS_60.csv
+/home/gianluca/MWO-HMI-MDI-Polar-Flux-Signed-Sunspots/data/external/CODEX_U2/U2_COEFFICIENTS_60.csv
+/home/gianluca/MWO-HMI-MDI-Polar-Flux-Signed-Sunspots/data/external/CODEX_U2/build_uncertainty_scenarios.py
+/home/gianluca/MWO-HMI-MDI-Polar-Flux-Signed-Sunspots/data/external/CODEX_U2/SHA256.txt
+/home/gianluca/MWO-HMI-MDI-Polar-Flux-Signed-Sunspots/data/external/CODEX_U2/UNCERTAINTY_AUDIT_U1.md
+/home/gianluca/MWO-HMI-MDI-Polar-Flux-Signed-Sunspots/data/external/CODEX_U2/UNCERTAINTY_SCENARIOS_PROTOCOL_U2.md
+/home/gianluca/MWO-HMI-MDI-Polar-Flux-Signed-Sunspots/data/external/CODEX_U2/README.md
+/home/gianluca/MWO-HMI-MDI-Polar-Flux-Signed-Sunspots/data/external/CODEX_U2/U2_PARTIAL_ENVELOPE_60.csv
+/home/gianluca/MWO-HMI-MDI-Polar-Flux-Signed-Sunspots/data/external/CODEX_U2/U2_SERIES_60.csv
+/home/gianluca/MWO-HMI-MDI-Polar-Flux-Signed-Sunspots/data/external/CODEX_U2/UNCERTAINTY_SCENARIOS_U2.md
+/home/gianluca/MWO-HMI-MDI-Polar-Flux-Signed-Sunspots/data/external/CODEX_U2/U2_PROVENANCE.json
+/home/gianluca/MWO-HMI-MDI-Polar-Flux-Signed-Sunspots/data/external/WSO_HARMONIC/SHA256.txt
+/home/gianluca/MWO-HMI-MDI-Polar-Flux-Signed-Sunspots/data/external/WSO_HARMONIC/rad/CR2231
+/home/gianluca/MWO-HMI-MDI-Polar-Flux-Signed-Sunspots/data/external/WSO_HARMONIC/rad/CR2258
+/home/gianluca/MWO-HMI-MDI-Polar-Flux-Signed-Sunspots/data/external/WSO_HARMONIC/rad/CR2052
+/home/gianluca/MWO-HMI-MDI-Polar-Flux-Signed-Sunspots/data/external/WSO_HARMONIC/rad/CR1812
+/home/gianluca/MWO-HMI-MDI-Polar-Flux-Signed-Sunspots/data/external/WSO_HARMONIC/rad/CR2007
+/home/gianluca/MWO-HMI-MDI-Polar-Flux-Signed-Sunspots/data/external/WSO_HARMONIC/rad/CR1992
+/home/gianluca/MWO-HMI-MDI-Polar-Flux-Signed-Sunspots/data/external/WSO_HARMONIC/rad/CR2248
+/home/gianluca/MWO-HMI-MDI-Polar-Flux-Signed-Sunspots/data/external/WSO_HARMONIC/rad/CR2034
+/home/gianluca/MWO-HMI-MDI-Polar-Flux-Signed-Sunspots/data/external/WSO_HARMONIC/rad/CR1896
+/home/gianluca/MWO-HMI-MDI-Polar-Flux-Signed-Sunspots/data/external/WSO_HARMONIC/rad/CR2228
+/home/gianluca/MWO-HMI-MDI-Polar-Flux-Signed-Sunspots/data/external/WSO_HARMONIC/rad/CR2293
+/home/gianluca/MWO-HMI-MDI-Polar-Flux-Signed-Sunspots/data/external/WSO_HARMONIC/rad/CR1738
+/home/gianluca/MWO-HMI-MDI-Polar-Flux-Signed-Sunspots/data/external/WSO_HARMONIC/rad/CR2017
+ReferenceDay,Year,Month,Day,Hour,Minute,Second,BMRLabel,PFlux,PArea,PLatitude,PLongitude,PpixelAvgRadius,NFlux,NArea,NLatitude,NLongitude,NpixelAvgRadius,R,LeadingPolarity,DayAfterChrist,FRACYEAR,PlotSize,BMRLatitude,BMRLongitude,BMRArea,BMRFlux,Flux_cut,Tilt_rel,Tilt_abs,HH_23n,AH_23n,HH_23s,AH_23s,HH_24n,AH_24n,HH_24s,AH_24s,Cycle23n,Cycle23s,Cycle24n,Cycle24s,Hale,AntiHale
+1225,1996,5,10,1,4,5.074,0,1.29e+22,4.45e+19,-5.8556,-101.65,3.366,-1.03e+22,4.48e+19,-6.5878,-113.36,4.586,11.666,1,729000.0,1996.4,94.4986772394196,-6.2217,-107.505,4.465e+19,2.32e+22,True,3.599061657029344,3.599061657029344,False,False,False,False,False,False,False,False,False,False,False,False,False,False
+1273,1996,6,27,3,16,5.513,2,2.38e+21,1.32e+19,10.692,-8.1066,1.7205,-2.03e+21,8.01e+18,13.528,-2.5679,1.1708,6.1124,-1,729000.0,1996.5,46.05431575867782,12.11,-5.33725,1.0605e+19,4.41e+21,True,27.640480543807133,-152.35951945619288,False,False,False,False,False,False,False,False,False,False,False,False,False,False
+1276,1996,6,30,1,40,5.457999999999999,3,2.15e+21,8.91e+18,21.855,-63.931,1.1399,-1.99e+21,1.33e+19,25.346,-69.906,1.4788,6.4913,1,729000.0,1996.5,47.12748667179272,23.6005,-66.91850000000001,1.1105e+19,4.14e+21,True,-32.521456925292945,-32.521456925292945,True,False,False,False,False,False,False,False,True,False,False,False,True,False
+-rw-rw-r-- 1 gianluca gianluca 0 Dec 15 16:04 reviews/REVISIONE_MUTUA_EQ8_20261215/RISPOSTA_CODEX_PROGRAMMA_R3_E_R4.txt
+
+exec
+/bin/bash -lc "cat reviews/REVISIONE_MUTUA_EQ8_20261215/RISPOSTA_CODEX_B_R6_E_R3.txt; rg -n -i '13[.,]9|0[.,]16|residui|normalizz' docs/PROTOCOL*EQ8*C1* | head -35; sed -n '1,100p' /home/gianluca/MWO-HMI-MDI-Polar-Flux-Signed-Sunspots/data/external/README.md; rg -n -i 'tilt|grupp' /storage/shared/gianluca/SHARP_BL/external_DPD_20261118/DPDformat.txt | head -15; rg -n 'T3|BARD' docs/T3* | head -15" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+- **A — ACCETTO.** L’assert verifica l’intervallo D₂ del caso senza effetto. Selftest superato. [Script, riga 368](/home/gianluca/BL_v8_3_stable/scripts/eq8_b_form1_tests.py:368)
+- **E-a — ACCETTO.** Metrica, soglia di 0,25 e minimo di due confronti validi sono espliciti. [Bozza, riga 43](/home/gianluca/BL_v8_3_stable/docs/PROTOCOL_EQ8_E_ARISE_THREE_CYCLES_DRAFT.md:43)
+- **E-b — MODIFICO.** Terna comune, \(d_i\) sintetico e criteri Wilson recepiti. Per il rumore, specificare come stimare \(q\) e \(s_0\) dai residui regionali firmati, poi calibrare varianza e \(\phi\) della componente comune sulle medie di cella pesate per flusso. Fissare anche le tolleranze della griglia. [Bozza, riga 75](/home/gianluca/BL_v8_3_stable/docs/PROTOCOL_EQ8_E_ARISE_THREE_CYCLES_DRAFT.md:75)40:Il bootstrap selvaggio dipendente moltiplica residui fissi per W con ρ_W(1) = 1 − 1/L: a residui fissati,
+56:| osservato | 13,88 | 0,163 | 12,28 | 0,300 |
+63:attenuato anche con L = 12, specie in C2 (media 0,227 contro 0,300 osservato): la serie dei residui osservati ha più
+82:per M1 e M2). In R1 M1 e M2 osservati coincidono (a = 0), ma gli intervalli simulati restano distinti. L'adeguatezza min–max è quasi circolare con un generatore costruito sugli stessi residui.
+# External reference data (transfer standards)
+
+Used only as bridges to the HMI scale (see `docs/CALIBRATION.md`), as checks, or (sunspot areas and hemispheric sunspot numbers) to build hemispheric toroidal proxies (protocol H1); the Codex U2 scenarios are sensitivity cases for SINDy S28. Never part of the composite.
+
+| Folder | Source | Content | Licence / acknowledgement |
+|---|---|---|---|
+| `WSO/` | http://wso.stanford.edu/Polar.html, downloaded 2026-10-20 (WSO last update 10 Aug 2026) | Original page with 10-day polar field values 1976–2026 (N, S, Avg; filtered and unfiltered); `PROVENANCE.json` with SHA-256 | Wilcox Solar Observatory data, courtesy of J. T. Hoeksema |
+| `KPVT/` | https://nispdata.nso.edu/ftp/kpvt/synoptic/mag/, downloaded 2026-10-20 | NSO README and SHA-256 manifest of the 377 synoptic maps m1625f–m2007f (50 MB, kept outside the repository; re-download by file name and verify) | "NSO/Kitt Peak data used here are produced cooperatively by NSF/NOAO, NASA/GSFC, and NOAA/SEL." |
+| `MWO_POLAR_FACULAE/` | Harvard Dataverse doi:10.7910/DVN/KF96B2 (version 5), downloaded 2026-10-20 | Raw, consolidated and calibrated MWO polar facular counts 1906–2007 and calibrated series to 2023; `dataset.json` metadata | CC0; cite Muñoz-Jaramillo et al. 2012, ApJ 753, 146 |
+| `SUNSPOT_AREA_HEMI/` | NASA MSFC (D. H. Hathaway), https://solarscience.msfc.nasa.gov/greenwch/, downloaded 2026-10-23 | Daily sunspot area by hemisphere 1874–2016 (RGO + USAF/NOAA) and monthly total area; `PROVENANCE.json`, `SHA256.txt` | RGO/USAF/NOAA data compiled by NASA MSFC |
+| `SILSO_HEMI/` | WDC-SILSO, https://www.sidc.be/SILSO/, downloaded 2026-10-23 | Daily and monthly hemispheric sunspot numbers V2.0, 1992–2026; `PROVENANCE.json`, `SHA256.txt` | "Source: WDC-SILSO, Royal Observatory of Belgium, Brussels" (CC BY-NC 4.0) |
+| `WSO_HARMONIC/` | http://wso.stanford.edu/Harmonic.rad/, downloaded 2026-10-23 | PFSS harmonic coefficients (radial boundary) per CR, 1976–2026 (axial dipole g10); `PROVENANCE.json`, `SHA256.txt` | Wilcox Solar Observatory data, courtesy of J. T. Hoeksema |
+| `GROUP_NUMBER/` | WDC-SILSO group-number reconstructions, downloaded 2026-10-23 | Hoyt & Schatten (1610–1995), Usoskin et al., backbone, Chatzistergos et al.; `PROVENANCE.json`, `SHA256.txt` | "Source: WDC-SILSO, Royal Observatory of Belgium, Brussels" |
+| `CODEX_U2/` | External contribution by the Codex assistant (session of 2026-10-23, on `main` at ee40cc1), copied unchanged 2026-10-26 | 13 coherent calibration scenarios of the 60° poloidal proxy (U2), their protocol, audit note U1 and generator script; `SHA256.txt` | Attribution: Codex assistant; used by SINDy S28 only |
+| `KODAIKANAL_PNI/` | CDS VizieR J/ApJ/793/L4, downloaded 2026-10-20 | Figure data of the Kodaikanal Ca II K polar network index (to 1990) | cite Priyal et al. 2014, ApJ 793, L4 |
+docs/T3_MWO_FINAL_RESULTS.md:1:# T3 su MWO 1974–2012 (catalogo R4) — stima unica, rilascio locale e figure
+docs/T3_MWO_FINAL_RESULTS.md:17:non determinata» (`docs/T3_MWO_STABILITY_R4_RESULTS.md`, revisione Codex `17a479a`). La validazione accettata a 15°
+docs/T3_MWO_FINAL_RESULTS.md:18:era necessaria, non sufficiente. L'obiettivo di una conclusione inferenziale su T3 con MWO non è raggiunto.
+docs/T3_MWO_FINAL_RESULTS.md:38:  entro il margine previsto da uno abbastanza grande da interferire con T3. Non dimostra una
+docs/T3_MWO_FINAL_RESULTS.md:84:Le figure originali restano in `results/T3_MWO_FINAL_FIGURES`. La revisione di sola presentazione
+docs/T3_MWO_FINAL_RESULTS.md:85:è in `results/T3_MWO_FINAL_FIGURES_V2`: titolo e assi completi, legenda fuori dai punti,
+docs/T3_MWO_FINAL_RESULTS.md:97:- **Non abbiamo:** un verdetto su T3. L'intervallo è circa dieci volte più largo del bersaglio al 20 %. La stabilità
+docs/T3_MWO_STABILITY_R4_RESULTS.md:1:# T3 su MWO, catalogo R4 — esiti dei controlli di stabilità S1–S4
+docs/T3_MWO_STABILITY_R4_CODEX_REVIEW.md:15:strumentale e non esclude che sia abbastanza grande da interferire con T3.
+docs/T3_MWO_STABILITY_R4_CODEX_REVIEW.md:28:conclusione inferenziale su T3 non è raggiunto e un limite percentuale utile non
+docs/T3_MWO_S2_DIAGNOSIS_RESULTS_CODEX_REVIEW.md:5:ai dati, ai risultati numerici o alla procedura M. Nessuna nuova esecuzione T3.
+docs/T3_MWO_S2_DIAGNOSIS_RESULTS_CODEX_REVIEW.md:27:Artefatto ripetibile: scripts/t3_mwo_s2_results_audit.py. Non legge SEALED e non riesegue T3.
+docs/T3_MWO_S2_DIAGNOSIS_RESULTS_CODEX_REVIEW.md:43:Non identificano una correzione applicabile né giustificano un nuovo test T3 dopo un taglio su E8,
+docs/T3_MWO_S2_DIAGNOSIS_RESULTS_CODEX_REVIEW.md:52:T3 rimane descrittivo senza verdetto; nessuna percentuale o esclusione del quenching derivata qui.
+docs/T3_MWO_FINAL_CODEX_REVIEW.md:1:# Revisione finale Codex di T3 MWO R4 — 23 novembre 2026
+
+exec
+/bin/bash -lc "sed -n '29,66p' docs/PROTOCOL*EQ8*C1*; rg -n -i 'tilt|group' /storage/shared/gianluca/SHARP_BL/external_DPD_20261118/README.txt | head -15; rg -n -i 'mirror|copertura|mappe' /home/gianluca/MWO-HMI-MDI-Polar-Flux-Signed-Sunspots/data/external/KPVT/README* | head; rg --files /storage/shared/gianluca/SHARP_BL/mdi_pilot_l2 | rg '\\.fits(\\.gz)?"'$'"' | wc -l; rg --files /storage/shared/gianluca/MWO_project/sunpy/data | rg 'mdi.synoptic_mr_polfil_96m.*Br_polfil\\.fits' | wc -l" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+
+**Correzione.** La componente entro cella si ricentra in ogni cella dopo i segni:
+
+ε\*ᵢ = εᵢvᵢ − Σ_{j∈c(i)}φⱼεⱼvⱼ / Σ_{j∈c(i)}φⱼ,
+
+con i pesi φ/mean(φ) di R1 e le celle CR × emisfero del generatore. Così la media di cella pesata della replica è
+esattamente μ̄_c + u\*_c, a entrambi i livelli: la (13) di C2 usa gli stessi pesi φ su celle che contengono tutte le
+regioni della cella. In una cella con una sola famiglia la correzione è nulla.
+
+## 2. Banda primaria (rilievo 2 della revisione)
+
+Il bootstrap selvaggio dipendente moltiplica residui fissi per W con ρ_W(1) = 1 − 1/L: a residui fissati,
+l'autocovarianza di ritardo 1 attesa si riduce di quel fattore (0,83 con L = 6); l'AR(1) campionario dopo il rifit ne
+risente in modo analogo ma non identico. Per ridurre l'attenuazione senza rendere W quasi costante:
+
+- **primaria:** selvaggio dipendente con **L = 12 CR** (fattore 0,92);
+- **varianti** (sostituiscono le quattro di C, stessi slot 11–30): blocchi mobili di **12** CR (stesse regole di C,
+  blocco 12 invece di 6), **L = 6** (la primaria di C), **L = 24**, errore del proxy basso (come in C, con L = 12).
+
+La scelta di L = 12 era già indicata nella revisione del 14/12, prima dell'esito di C.
+
+**Prova del solo generatore (15/12, dichiarata).** Sotto la nulla M1, 200 repliche per configurazione, solo fit M1 e
+statistiche di riproduzione (nessuna statistica di rilevazione, margine o τ), semi 90 000 000 + r fuori registro perché
+di sola prova:
+
+| Configurazione | R1 sd_cell (media; 2,5–97,5%) | R1 ar1 | C2 sd_cell | C2 ar1 |
+|---|---|---|---|---|
+| osservato | 13,88 | 0,163 | 12,28 | 0,300 |
+| C (L = 6, senza ricentratura) | 15,5 (12,9–19,0) | 0,102 | 14,4 (11,9–17,7) | 0,141 |
+| L = 6 con ricentratura | 13,3 (10,5–17,3) | 0,129 | 11,8 (9,2–15,2) | 0,208 |
+| **L = 12 con ricentratura (C1)** | 13,2 (9,8–17,2) | 0,139 | 11,8 (8,6–15,5) | 0,227 |
+| L = 24 con ricentratura | 13,4 (9,2–18,4) | 0,143 | 11,8 (8,4–15,7) | 0,233 |
+
+La ricentratura riporta la sd sulla scala osservata (un 4% sotto per i gradi di libertà del fit M1). L'AR(1) resta
+attenuato anche con L = 12, specie in C2 (media 0,227 contro 0,300 osservato): la serie dei residui osservati ha più
+persistenza di quanta il selvaggio ne trasmetta. La prova riguarda solo M1. Il controllo del § 4 di C resta quello
+fissato e lo decide la corsa. La scelta di banda e varianti si congela ora; i disaccordi fra varianti si riportano.
+
+9:	     Mainly the grouping of sunspots requires revision but the area and position 
+62:   The positions and areas of sunspot groups for every day were published
+104:group. In some cases the umbra contains several "spots" which cannot be 
+119:the sunspot groups, and the daily sums of the area of groups. The following
+121:its group, the measured (projected) and the corrected (for foreshortening)
+128:   The total area is the sum of the areas of each spot in a group. The mean
+129:positions of the group were calculated by multiplying the positions of all
+130:separately measured components of the group by their corrected W areas,
+135:the whole group. If a group was intermittent then zero areas are indicated
+146:   For numbering the groups we used the NOAA/USAF sunspot group numbers
+148:If there was no data in the SGD for a group found by us, we created a
+153:sometimes happen that the separation of nearby groups does not exactly
+155:in which a spot of a group "leaves" its group and "joins" another
+157:spots of two nearby groups on each day. This intention sometimes causes
+158:deviation from the NOAA numbering. For example two nearby groups rotated
+161
+193
+
+exec
+/bin/bash -lc "ls /storage/shared/gianluca/SHARP_BL/mdi_pilot_l2; rg --files data results /home/gianluca/MWO-HMI-MDI-Polar-Flux-Signed-Sunspots/data/external | rg -i 'polar.*(csv|txt)"'$|mwo.*r4.*(md|csv)$'"' | head -26; rg -n '"'^(## 6|## 7)|Generatore primario|componente comune'"' docs/PROGRAMMA_EQ8_NOTA_20261215.md docs/PROTOCOL_EQ8_E_ARISE_THREE_CYCLES_DRAFT.md; rg --files /storage/shared/gianluca/MWO_project/Desktop/MDI_HMI_POLAR_FLUX | head -8" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+mdi.fd_M_96m_lev182.19970216_142400_TAI.data.fits
+mdi.fd_M_96m_lev182.19970216_142400_TAI.data.transport.json
+mdi.fd_M_96m_lev182.19970216_160000_TAI.data.fits
+mdi.fd_M_96m_lev182.19970216_160000_TAI.data.transport.json
+mdi.fd_M_96m_lev182.19971022_111200_TAI.data.fits
+mdi.fd_M_96m_lev182.19971022_111200_TAI.data.transport.json
+mdi.fd_M_96m_lev182.19971022_124800_TAI.data.fits
+mdi.fd_M_96m_lev182.19971022_124800_TAI.data.transport.json
+mdi.fd_M_96m_lev182.19980414_062400_TAI.data.fits
+mdi.fd_M_96m_lev182.19980414_062400_TAI.data.transport.json
+mdi.fd_M_96m_lev182.19980414_080000_TAI.data.fits
+mdi.fd_M_96m_lev182.19980414_080000_TAI.data.transport.json
+mdi.fd_M_96m_lev182.19981203_111200_TAI.data.fits
+mdi.fd_M_96m_lev182.19981203_111200_TAI.data.transport.json
+mdi.fd_M_96m_lev182.19981203_142400_TAI.data.fits
+mdi.fd_M_96m_lev182.19981203_142400_TAI.data.transport.json
+mdi.fd_M_96m_lev182.19990319_093600_TAI.data.fits
+mdi.fd_M_96m_lev182.19990319_093600_TAI.data.transport.json
+mdi.fd_M_96m_lev182.19990319_111200_TAI.data.fits
+mdi.fd_M_96m_lev182.19990319_111200_TAI.data.transport.json
+mdi.fd_M_96m_lev182.19990423_093600_TAI.data.fits
+mdi.fd_M_96m_lev182.19990423_093600_TAI.data.transport.json
+mdi.fd_M_96m_lev182.19990423_111200_TAI.data.fits
+mdi.fd_M_96m_lev182.19990423_111200_TAI.data.transport.json
+mdi.fd_M_96m_lev182.19990615_093600_TAI.data.fits
+mdi.fd_M_96m_lev182.19990615_093600_TAI.data.transport.json
+mdi.fd_M_96m_lev182.19990615_111200_TAI.data.fits
+mdi.fd_M_96m_lev182.19990615_111200_TAI.data.transport.json
+mdi.fd_M_96m_lev182.19990708_080000_TAI.data.fits
+mdi.fd_M_96m_lev182.19990708_080000_TAI.data.transport.json
+mdi.fd_M_96m_lev182.19990708_093600_TAI.data.fits
+mdi.fd_M_96m_lev182.19990708_093600_TAI.data.transport.json
+mdi.fd_M_96m_lev182.19990710_111200_TAI.data.fits
+mdi.fd_M_96m_lev182.19990710_111200_TAI.data.transport.json
+mdi.fd_M_96m_lev182.19990710_124800_TAI.data.fits
+mdi.fd_M_96m_lev182.19990710_124800_TAI.data.transport.json
+mdi.fd_M_96m_lev182.19990807_062400_TAI.data.fits
+mdi.fd_M_96m_lev182.19990807_062400_TAI.data.transport.json
+mdi.fd_M_96m_lev182.19990807_080000_TAI.data.fits
+mdi.fd_M_96m_lev182.19990807_080000_TAI.data.transport.json
+mdi.fd_M_96m_lev182.19990814_124800_TAI.data.fits
+mdi.fd_M_96m_lev182.19990814_124800_TAI.data.transport.json
+mdi.fd_M_96m_lev182.19990814_142400_TAI.data.fits
+mdi.fd_M_96m_lev182.19990814_142400_TAI.data.transport.json
+mdi.fd_M_96m_lev182.19990820_062400_TAI.data.fits
+mdi.fd_M_96m_lev182.19990820_062400_TAI.data.transport.json
+mdi.fd_M_96m_lev182.19990820_080000_TAI.data.fits
+mdi.fd_M_96m_lev182.19990820_080000_TAI.data.transport.json
+mdi.fd_M_96m_lev182.19990919_080000_TAI.data.fits
+mdi.fd_M_96m_lev182.19990919_080000_TAI.data.transport.json
+mdi.fd_M_96m_lev182.19990919_093600_TAI.data.fits
+mdi.fd_M_96m_lev182.19990919_093600_TAI.data.transport.json
+mdi.fd_M_96m_lev182.19990926_111200_TAI.data.fits
+mdi.fd_M_96m_lev182.19990926_111200_TAI.data.transport.json
+mdi.fd_M_96m_lev182.19990926_124800_TAI.data.fits
+mdi.fd_M_96m_lev182.19990926_124800_TAI.data.transport.json
+mdi.fd_M_96m_lev182.19991029_062400_TAI.data.fits
+mdi.fd_M_96m_lev182.19991029_062400_TAI.data.transport.json
+mdi.fd_M_96m_lev182.19991029_080000_TAI.data.fits
+mdi.fd_M_96m_lev182.19991029_080000_TAI.data.transport.json
+mdi.fd_M_96m_lev182.20000205_142400_TAI.data.fits
+mdi.fd_M_96m_lev182.20000205_142400_TAI.data.transport.json
+mdi.fd_M_96m_lev182.20000205_160000_TAI.data.fits
+mdi.fd_M_96m_lev182.20000205_160000_TAI.data.transport.json
+mdi.fd_M_96m_lev182.20000207_080000_TAI.data.fits
+mdi.fd_M_96m_lev182.20000207_080000_TAI.data.transport.json
+mdi.fd_M_96m_lev182.20000207_093600_TAI.data.fits
+mdi.fd_M_96m_lev182.20000207_093600_TAI.data.transport.json
+mdi.fd_M_96m_lev182.20000212_124800_TAI.data.fits
+mdi.fd_M_96m_lev182.20000212_124800_TAI.data.transport.json
+mdi.fd_M_96m_lev182.20000212_142400_TAI.data.fits
+mdi.fd_M_96m_lev182.20000212_142400_TAI.data.transport.json
+mdi.fd_M_96m_lev182.20000215_111200_TAI.data.fits
+mdi.fd_M_96m_lev182.20000215_111200_TAI.data.transport.json
+mdi.fd_M_96m_lev182.20000215_124800_TAI.data.fits
+mdi.fd_M_96m_lev182.20000215_124800_TAI.data.transport.json
+mdi.fd_M_96m_lev182.20000219_093600_TAI.data.fits
+mdi.fd_M_96m_lev182.20000219_093600_TAI.data.transport.json
+mdi.fd_M_96m_lev182.20000219_111200_TAI.data.fits
+mdi.fd_M_96m_lev182.20000219_111200_TAI.data.transport.json
+mdi.fd_M_96m_lev182.20000322_093600_TAI.data.fits
+mdi.fd_M_96m_lev182.20000322_093600_TAI.data.transport.json
+mdi.fd_M_96m_lev182.20000322_111200_TAI.data.fits
+mdi.fd_M_96m_lev182.20000322_111200_TAI.data.transport.json
+mdi.fd_M_96m_lev182.20000330_142400_TAI.data.fits
+mdi.fd_M_96m_lev182.20000330_142400_TAI.data.transport.json
+mdi.fd_M_96m_lev182.20000330_160000_TAI.data.fits
+mdi.fd_M_96m_lev182.20000330_160000_TAI.data.transport.json
+mdi.fd_M_96m_lev182.20000411_093600_TAI.data.fits
+mdi.fd_M_96m_lev182.20000411_093600_TAI.data.transport.json
+mdi.fd_M_96m_lev182.20000411_111200_TAI.data.fits
+mdi.fd_M_96m_lev182.20000411_111200_TAI.data.transport.json
+mdi.fd_M_96m_lev182.20000422_160000_TAI.data.fits
+mdi.fd_M_96m_lev182.20000422_160000_TAI.data.transport.json
+mdi.fd_M_96m_lev182.20000422_173600_TAI.data.fits
+mdi.fd_M_96m_lev182.20000422_173600_TAI.data.transport.json
+mdi.fd_M_96m_lev182.20000424_080000_TAI.data.fits
+mdi.fd_M_96m_lev182.20000424_080000_TAI.data.transport.json
+mdi.fd_M_96m_lev182.20000424_093600_TAI.data.fits
+mdi.fd_M_96m_lev182.20000424_093600_TAI.data.transport.json
+mdi.fd_M_96m_lev182.20000424_111200_TAI.data.fits
+mdi.fd_M_96m_lev182.20000424_111200_TAI.data.transport.json
+mdi.fd_M_96m_lev182.20000707_044800_TAI.data.fits
+mdi.fd_M_96m_lev182.20000707_044800_TAI.data.transport.json
+mdi.fd_M_96m_lev182.20000707_062400_TAI.data.fits
+mdi.fd_M_96m_lev182.20000707_062400_TAI.data.transport.json
+mdi.fd_M_96m_lev182.20000709_093600_TAI.data.fits
+mdi.fd_M_96m_lev182.20000709_093600_TAI.data.transport.json
+mdi.fd_M_96m_lev182.20000709_111200_TAI.data.fits
+mdi.fd_M_96m_lev182.20000709_111200_TAI.data.transport.json
+mdi.fd_M_96m_lev182.20000811_111200_TAI.data.fits
+mdi.fd_M_96m_lev182.20000811_111200_TAI.data.transport.json
+mdi.fd_M_96m_lev182.20000811_142400_TAI.data.fits
+mdi.fd_M_96m_lev182.20000811_142400_TAI.data.transport.json
+mdi.fd_M_96m_lev182.20000818_142400_TAI.data.fits
+mdi.fd_M_96m_lev182.20000818_142400_TAI.data.transport.json
+mdi.fd_M_96m_lev182.20000818_160000_TAI.data.fits
+mdi.fd_M_96m_lev182.20000818_160000_TAI.data.transport.json
+mdi.fd_M_96m_lev182.20001013_124800_TAI.data.fits
+mdi.fd_M_96m_lev182.20001013_124800_TAI.data.transport.json
+mdi.fd_M_96m_lev182.20001013_142400_TAI.data.fits
+mdi.fd_M_96m_lev182.20001013_142400_TAI.data.transport.json
+mdi.fd_M_96m_lev182.20001230_093600_TAI.data.fits
+mdi.fd_M_96m_lev182.20001230_093600_TAI.data.transport.json
+mdi.fd_M_96m_lev182.20001230_111200_TAI.data.fits
+mdi.fd_M_96m_lev182.20001230_111200_TAI.data.transport.json
+mdi.fd_M_96m_lev182.20010205_124800_TAI.data.fits
+mdi.fd_M_96m_lev182.20010205_124800_TAI.data.transport.json
+mdi.fd_M_96m_lev182.20010205_142400_TAI.data.fits
+mdi.fd_M_96m_lev182.20010205_142400_TAI.data.transport.json
+mdi.fd_M_96m_lev182.20010330_093600_TAI.data.fits
+mdi.fd_M_96m_lev182.20010330_093600_TAI.data.transport.json
+mdi.fd_M_96m_lev182.20010330_111200_TAI.data.fits
+mdi.fd_M_96m_lev182.20010330_111200_TAI.data.transport.json
+mdi.fd_M_96m_lev182.20010403_093600_TAI.data.fits
+mdi.fd_M_96m_lev182.20010403_093600_TAI.data.transport.json
+mdi.fd_M_96m_lev182.20010403_111200_TAI.data.fits
+mdi.fd_M_96m_lev182.20010403_111200_TAI.data.transport.json
+mdi.fd_M_96m_lev182.20010502_080000_TAI.data.fits
+mdi.fd_M_96m_lev182.20010502_080000_TAI.data.transport.json
+mdi.fd_M_96m_lev182.20010502_093600_TAI.data.fits
+mdi.fd_M_96m_lev182.20010502_093600_TAI.data.transport.json
+mdi.fd_M_96m_lev182.20010716_093600_TAI.data.fits
+mdi.fd_M_96m_lev182.20010716_093600_TAI.data.transport.json
+mdi.fd_M_96m_lev182.20010716_111200_TAI.data.fits
+mdi.fd_M_96m_lev182.20010716_111200_TAI.data.transport.json
+mdi.fd_M_96m_lev182.20010731_093600_TAI.data.fits
+mdi.fd_M_96m_lev182.20010731_093600_TAI.data.transport.json
+mdi.fd_M_96m_lev182.20010731_111200_TAI.data.fits
+mdi.fd_M_96m_lev182.20010731_111200_TAI.data.transport.json
+mdi.fd_M_96m_lev182.20010912_062400_TAI.data.fits
+mdi.fd_M_96m_lev182.20010912_062400_TAI.data.transport.json
+mdi.fd_M_96m_lev182.20010912_080000_TAI.data.fits
+mdi.fd_M_96m_lev182.20010912_080000_TAI.data.transport.json
+mdi.fd_M_96m_lev182.20011005_142400_TAI.data.fits
+mdi.fd_M_96m_lev182.20011005_142400_TAI.data.transport.json
+mdi.fd_M_96m_lev182.20011005_160000_TAI.data.fits
+mdi.fd_M_96m_lev182.20011005_160000_TAI.data.transport.json
+mdi.fd_M_96m_lev182.20011107_093600_TAI.data.fits
+mdi.fd_M_96m_lev182.20011107_093600_TAI.data.transport.json
+mdi.fd_M_96m_lev182.20011107_111200_TAI.data.fits
+mdi.fd_M_96m_lev182.20011107_111200_TAI.data.transport.json
+mdi.fd_M_96m_lev182.20011223_111200_TAI.data.fits
+mdi.fd_M_96m_lev182.20011223_111200_TAI.data.transport.json
+mdi.fd_M_96m_lev182.20011223_124800_TAI.data.fits
+mdi.fd_M_96m_lev182.20011223_124800_TAI.data.transport.json
+mdi.fd_M_96m_lev182.20020104_093600_TAI.data.fits
+mdi.fd_M_96m_lev182.20020104_093600_TAI.data.transport.json
+mdi.fd_M_96m_lev182.20020104_111200_TAI.data.fits
+mdi.fd_M_96m_lev182.20020104_111200_TAI.data.transport.json
+mdi.fd_M_96m_lev182.20020306_142400_TAI.data.fits
+mdi.fd_M_96m_lev182.20020306_142400_TAI.data.transport.json
+mdi.fd_M_96m_lev182.20020306_160000_TAI.data.fits
+mdi.fd_M_96m_lev182.20020306_160000_TAI.data.transport.json
+mdi.fd_M_96m_lev182.20020526_062400_TAI.data.fits
+mdi.fd_M_96m_lev182.20020526_062400_TAI.data.transport.json
+mdi.fd_M_96m_lev182.20020526_080000_TAI.data.fits
+mdi.fd_M_96m_lev182.20020526_080000_TAI.data.transport.json
+mdi.fd_M_96m_lev182.20020609_080000_TAI.data.fits
+mdi.fd_M_96m_lev182.20020609_080000_TAI.data.transport.json
+mdi.fd_M_96m_lev182.20020609_093600_TAI.data.fits
+mdi.fd_M_96m_lev182.20020609_093600_TAI.data.transport.json
+mdi.fd_M_96m_lev182.20020618_093600_TAI.data.fits
+mdi.fd_M_96m_lev182.20020618_093600_TAI.data.transport.json
+mdi.fd_M_96m_lev182.20020618_111200_TAI.data.fits
+mdi.fd_M_96m_lev182.20020618_111200_TAI.data.transport.json
+mdi.fd_M_96m_lev182.20020809_080000_TAI.data.fits
+mdi.fd_M_96m_lev182.20020809_080000_TAI.data.transport.json
+mdi.fd_M_96m_lev182.20020809_093600_TAI.data.fits
+mdi.fd_M_96m_lev182.20020809_093600_TAI.data.transport.json
+mdi.fd_M_96m_lev182.20020814_062400_TAI.data.fits
+mdi.fd_M_96m_lev182.20020814_062400_TAI.data.transport.json
+mdi.fd_M_96m_lev182.20020814_080000_TAI.data.fits
+mdi.fd_M_96m_lev182.20020814_080000_TAI.data.transport.json
+mdi.fd_M_96m_lev182.20020903_111200_TAI.data.fits
+mdi.fd_M_96m_lev182.20020903_111200_TAI.data.transport.json
+mdi.fd_M_96m_lev182.20020903_124800_TAI.data.fits
+mdi.fd_M_96m_lev182.20020903_124800_TAI.data.transport.json
+mdi.fd_M_96m_lev182.20021003_062400_TAI.data.fits
+mdi.fd_M_96m_lev182.20021003_062400_TAI.data.transport.json
+mdi.fd_M_96m_lev182.20021003_093600_TAI.data.fits
+mdi.fd_M_96m_lev182.20021003_093600_TAI.data.transport.json
+mdi.fd_M_96m_lev182.20021212_080000_TAI.data.fits
+mdi.fd_M_96m_lev182.20021212_080000_TAI.data.transport.json
+mdi.fd_M_96m_lev182.20021212_093600_TAI.data.fits
+mdi.fd_M_96m_lev182.20021212_093600_TAI.data.transport.json
+mdi.fd_M_96m_lev182.20021218_093600_TAI.data.fits
+mdi.fd_M_96m_lev182.20021218_093600_TAI.data.transport.json
+mdi.fd_M_96m_lev182.20030119_080000_TAI.data.fits
+mdi.fd_M_96m_lev182.20030119_080000_TAI.data.transport.json
+mdi.fd_M_96m_lev182.20030119_093600_TAI.data.fits
+mdi.fd_M_96m_lev182.20030119_093600_TAI.data.transport.json
+mdi.fd_M_96m_lev182.20030207_111200_TAI.data.fits
+mdi.fd_M_96m_lev182.20030207_111200_TAI.data.transport.json
+mdi.fd_M_96m_lev182.20030207_124800_TAI.data.fits
+mdi.fd_M_96m_lev182.20030207_124800_TAI.data.transport.json
+mdi.fd_M_96m_lev182.20030209_111200_TAI.data.fits
+mdi.fd_M_96m_lev182.20030209_111200_TAI.data.transport.json
+mdi.fd_M_96m_lev182.20030209_124800_TAI.data.fits
+mdi.fd_M_96m_lev182.20030209_124800_TAI.data.transport.json
+mdi.fd_M_96m_lev182.20030221_111200_TAI.data.fits
+mdi.fd_M_96m_lev182.20030221_111200_TAI.data.transport.json
+mdi.fd_M_96m_lev182.20030221_124800_TAI.data.fits
+mdi.fd_M_96m_lev182.20030221_124800_TAI.data.transport.json
+mdi.fd_M_96m_lev182.20030309_080000_TAI.data.fits
+mdi.fd_M_96m_lev182.20030309_080000_TAI.data.transport.json
+mdi.fd_M_96m_lev182.20030309_093600_TAI.data.fits
+mdi.fd_M_96m_lev182.20030309_093600_TAI.data.transport.json
+mdi.fd_M_96m_lev182.20030313_080000_TAI.data.fits
+mdi.fd_M_96m_lev182.20030313_080000_TAI.data.transport.json
+mdi.fd_M_96m_lev182.20030313_093600_TAI.data.fits
+mdi.fd_M_96m_lev182.20030313_093600_TAI.data.transport.json
+mdi.fd_M_96m_lev182.20030524_080000_TAI.data.fits
+mdi.fd_M_96m_lev182.20030524_080000_TAI.data.transport.json
+mdi.fd_M_96m_lev182.20030524_093600_TAI.data.fits
+mdi.fd_M_96m_lev182.20030524_093600_TAI.data.transport.json
+mdi.fd_M_96m_lev182.20030621_080000_TAI.data.fits
+mdi.fd_M_96m_lev182.20030621_080000_TAI.data.transport.json
+mdi.fd_M_96m_lev182.20030621_093600_TAI.data.fits
+mdi.fd_M_96m_lev182.20030621_093600_TAI.data.transport.json
+mdi.fd_M_96m_lev182.20030804_080000_TAI.data.fits
+mdi.fd_M_96m_lev182.20030804_080000_TAI.data.transport.json
+mdi.fd_M_96m_lev182.20030804_093600_TAI.data.fits
+mdi.fd_M_96m_lev182.20030804_093600_TAI.data.transport.json
+mdi.fd_M_96m_lev182.20030807_093600_TAI.data.fits
+mdi.fd_M_96m_lev182.20030807_093600_TAI.data.transport.json
+mdi.fd_M_96m_lev182.20030807_124800_TAI.data.fits
+mdi.fd_M_96m_lev182.20030807_124800_TAI.data.transport.json
+mdi.fd_M_96m_lev182.20031008_142400_TAI.data.fits
+mdi.fd_M_96m_lev182.20031008_142400_TAI.data.transport.json
+mdi.fd_M_96m_lev182.20031008_160000_TAI.data.fits
+mdi.fd_M_96m_lev182.20031008_160000_TAI.data.transport.json
+mdi.fd_M_96m_lev182.20031008_191200_TAI.data.fits
+mdi.fd_M_96m_lev182.20031008_191200_TAI.data.transport.json
+mdi.fd_M_96m_lev182.20031123_111200_TAI.data.fits
+mdi.fd_M_96m_lev182.20031123_111200_TAI.data.transport.json
+mdi.fd_M_96m_lev182.20031123_124800_TAI.data.fits
+mdi.fd_M_96m_lev182.20031123_124800_TAI.data.transport.json
+mdi.fd_M_96m_lev182.20031124_111200_TAI.data.fits
+mdi.fd_M_96m_lev182.20031124_111200_TAI.data.transport.json
+mdi.fd_M_96m_lev182.20031124_124800_TAI.data.fits
+mdi.fd_M_96m_lev182.20031124_124800_TAI.data.transport.json
+mdi.fd_M_96m_lev182.20031202_111200_TAI.data.fits
+mdi.fd_M_96m_lev182.20031202_111200_TAI.data.transport.json
+mdi.fd_M_96m_lev182.20031204_080000_TAI.data.fits
+mdi.fd_M_96m_lev182.20031204_080000_TAI.data.transport.json
+mdi.fd_M_96m_lev182.20031204_093600_TAI.data.fits
+mdi.fd_M_96m_lev182.20031204_093600_TAI.data.transport.json
+mdi.fd_M_96m_lev182.20040205_080000_TAI.data.fits
+mdi.fd_M_96m_lev182.20040205_080000_TAI.data.transport.json
+mdi.fd_M_96m_lev182.20040205_093600_TAI.data.fits
+mdi.fd_M_96m_lev182.20040205_093600_TAI.data.transport.json
+mdi.fd_M_96m_lev182.20040226_062400_TAI.data.fits
+mdi.fd_M_96m_lev182.20040226_062400_TAI.data.transport.json
+mdi.fd_M_96m_lev182.20040226_080000_TAI.data.fits
+mdi.fd_M_96m_lev182.20040226_080000_TAI.data.transport.json
+mdi.fd_M_96m_lev182.20040420_080000_TAI.data.fits
+mdi.fd_M_96m_lev182.20040420_080000_TAI.data.transport.json
+mdi.fd_M_96m_lev182.20040427_142400_TAI.data.fits
+mdi.fd_M_96m_lev182.20040427_142400_TAI.data.transport.json
+mdi.fd_M_96m_lev182.20040427_160000_TAI.data.fits
+mdi.fd_M_96m_lev182.20040427_160000_TAI.data.transport.json
+mdi.fd_M_96m_lev182.20040611_062400_TAI.data.fits
+mdi.fd_M_96m_lev182.20040611_062400_TAI.data.transport.json
+mdi.fd_M_96m_lev182.20040611_080000_TAI.data.fits
+mdi.fd_M_96m_lev182.20040611_080000_TAI.data.transport.json
+mdi.fd_M_96m_lev182.20041212_111200_TAI.data.fits
+mdi.fd_M_96m_lev182.20041212_111200_TAI.data.transport.json
+mdi.fd_M_96m_lev182.20041212_142400_TAI.data.fits
+mdi.fd_M_96m_lev182.20041212_142400_TAI.data.transport.json
+mdi.fd_M_96m_lev182.20050919_111200_TAI.data.fits
+mdi.fd_M_96m_lev182.20050919_111200_TAI.data.transport.json
+mdi.fd_M_96m_lev182.20050919_124800_TAI.data.fits
+mdi.fd_M_96m_lev182.20050919_124800_TAI.data.transport.json
+mdi.fd_M_96m_lev182.20060416_111200_TAI.data.fits
+mdi.fd_M_96m_lev182.20060416_111200_TAI.data.transport.json
+mdi.fd_M_96m_lev182.20060416_124800_TAI.data.fits
+mdi.fd_M_96m_lev182.20060416_124800_TAI.data.transport.json
+mdi.fd_M_96m_lev182.20060506_111200_TAI.data.fits
+mdi.fd_M_96m_lev182.20060506_111200_TAI.data.transport.json
+mdi.fd_M_96m_lev182.20060506_124800_TAI.data.fits
+mdi.fd_M_96m_lev182.20060506_124800_TAI.data.transport.json
+mdi.fd_M_96m_lev182.20060614_142400_TAI.data.fits
+mdi.fd_M_96m_lev182.20060614_142400_TAI.data.transport.json
+mdi.fd_M_96m_lev182.20060614_160000_TAI.data.fits
+mdi.fd_M_96m_lev182.20060614_160000_TAI.data.transport.json
+mdi.fd_M_96m_lev182.20060813_111200_TAI.data.fits
+mdi.fd_M_96m_lev182.20060813_111200_TAI.data.transport.json
+mdi.fd_M_96m_lev182.20060813_124800_TAI.data.fits
+mdi.fd_M_96m_lev182.20060813_124800_TAI.data.transport.json
+mdi.fd_M_96m_lev182.20070925_124800_TAI.data.fits
+mdi.fd_M_96m_lev182.20070925_124800_TAI.data.transport.json
+mdi.fd_M_96m_lev182.20070925_142400_TAI.data.fits
+mdi.fd_M_96m_lev182.20070925_142400_TAI.data.transport.json
+mdi.fd_M_96m_lev182.20090112_062400_TAI.data.fits
+mdi.fd_M_96m_lev182.20090112_062400_TAI.data.transport.json
+mdi.fd_M_96m_lev182.20090112_080000_TAI.data.fits
+mdi.fd_M_96m_lev182.20090112_080000_TAI.data.transport.json
+mdi.fd_M_96m_lev182.20100405_124800_TAI.data.fits
+mdi.fd_M_96m_lev182.20100405_124800_TAI.data.transport.json
+mdi.fd_M_96m_lev182.20100405_142400_TAI.data.fits
+mdi.fd_M_96m_lev182.20100405_142400_TAI.data.transport.json
+/home/gianluca/MWO-HMI-MDI-Polar-Flux-Signed-Sunspots/data/external/GROUP_NUMBER/GNbb2_y.txt
+/home/gianluca/MWO-HMI-MDI-Polar-Flux-Signed-Sunspots/data/external/GROUP_NUMBER/SHA256.txt
+/home/gianluca/MWO-HMI-MDI-Polar-Flux-Signed-Sunspots/data/external/GROUP_NUMBER/GNhs_m.txt
+/home/gianluca/MWO-HMI-MDI-Polar-Flux-Signed-Sunspots/data/external/GROUP_NUMBER/GNiu_m2.txt
+/home/gianluca/MWO-HMI-MDI-Polar-Flux-Signed-Sunspots/data/external/GROUP_NUMBER/GNiu_y2.txt
+/home/gianluca/MWO-HMI-MDI-Polar-Flux-Signed-Sunspots/data/external/GROUP_NUMBER/GNhs_y.txt
+/home/gianluca/MWO-HMI-MDI-Polar-Flux-Signed-Sunspots/data/external/GROUP_NUMBER/GNec_m.txt
+/home/gianluca/MWO-HMI-MDI-Polar-Flux-Signed-Sunspots/data/external/CODEX_U2/U2_METRICS_60.csv
+/home/gianluca/MWO-HMI-MDI-Polar-Flux-Signed-Sunspots/data/external/CODEX_U2/U2_COEFFICIENTS_60.csv
+/home/gianluca/MWO-HMI-MDI-Polar-Flux-Signed-Sunspots/data/external/CODEX_U2/SHA256.txt
+/home/gianluca/MWO-HMI-MDI-Polar-Flux-Signed-Sunspots/data/external/CODEX_U2/U2_PARTIAL_ENVELOPE_60.csv
+/home/gianluca/MWO-HMI-MDI-Polar-Flux-Signed-Sunspots/data/external/CODEX_U2/U2_SERIES_60.csv
+/home/gianluca/MWO-HMI-MDI-Polar-Flux-Signed-Sunspots/data/external/WSO_HARMONIC/SHA256.txt
+/home/gianluca/MWO-HMI-MDI-Polar-Flux-Signed-Sunspots/data/external/KPVT/MAG_SHA256.txt
+/home/gianluca/MWO-HMI-MDI-Polar-Flux-Signed-Sunspots/data/external/KPVT/DOWNLOADED_UTC.txt
+/home/gianluca/MWO-HMI-MDI-Polar-Flux-Signed-Sunspots/data/external/KPVT/README_synoptic.txt
+/home/gianluca/MWO-HMI-MDI-Polar-Flux-Signed-Sunspots/data/external/LITERATURE_PREDICTIONS/PREDICTIONS.csv
+/home/gianluca/MWO-HMI-MDI-Polar-Flux-Signed-Sunspots/data/external/SILSO_HEMI/SHA256.txt
+/home/gianluca/MWO-HMI-MDI-Polar-Flux-Signed-Sunspots/data/external/SILSO_HEMI/SN_d_hem_V2.0.csv
+/home/gianluca/MWO-HMI-MDI-Polar-Flux-Signed-Sunspots/data/external/SILSO_HEMI/SN_m_hem_V2.0.csv
+/home/gianluca/MWO-HMI-MDI-Polar-Flux-Signed-Sunspots/data/external/SUNSPOT_AREA_HEMI/SHA256.txt
+/home/gianluca/MWO-HMI-MDI-Polar-Flux-Signed-Sunspots/data/external/SUNSPOT_AREA_HEMI/daily_area.txt
+/home/gianluca/MWO-HMI-MDI-Polar-Flux-Signed-Sunspots/data/external/SUNSPOT_AREA_HEMI/sunspot_area.txt
+/home/gianluca/MWO-HMI-MDI-Polar-Flux-Signed-Sunspots/data/external/MWO_POLAR_FACULAE/e_PField_MWO_WSO.csv
+/home/gianluca/MWO-HMI-MDI-Polar-Flux-Signed-Sunspots/data/external/MWO_POLAR_FACULAE/f_PFlux_MWO_WSO_MDI.csv
+/home/gianluca/MWO-HMI-MDI-Polar-Flux-Signed-Sunspots/data/external/MWO_POLAR_FACULAE/SHA256.txt
+docs/PROTOCOL_EQ8_E_ARISE_THREE_CYCLES_DRAFT.md:72:- **Generatore primario (senza risposte osservate):** parametrico, ancorato all'HMI di C1. Rumore di regione con
+docs/PROTOCOL_EQ8_E_ARISE_THREE_CYCLES_DRAFT.md:73:  deviazione standard funzione di Φ e componente comune di cella AR(1), **calibrati insieme** così che la dispersione delle
+docs/PROTOCOL_EQ8_E_ARISE_THREE_CYCLES_DRAFT.md:80:  (ii) **componente comune di cella** AR(1) per emisfero: varianza v e φ su una griglia (v da 0 a 400 G² a passo 1; φ da
+docs/PROTOCOL_EQ8_E_ARISE_THREE_CYCLES_DRAFT.md:117:## 6. Decisioni dalla revisione di Codex (15/12)
+docs/PROGRAMMA_EQ8_NOTA_20261215.md:73:## 6. Dati disponibili sul PC (ricerca del 15/12, su richiesta di Gianluca: «i dati MDI li abbiamo già tutti»)
+docs/PROGRAMMA_EQ8_NOTA_20261215.md:90:## 7. Stato al 15/12 pomeriggio
+/storage/shared/gianluca/MWO_project/Desktop/MDI_HMI_POLAR_FLUX/S3_FASE_B1_CHIUSURA_MWO_MDI_HMI_CR_COMUNI_RISULTATI.zip
+/storage/shared/gianluca/MWO_project/Desktop/MDI_HMI_POLAR_FLUX/S2_FASE_E_GEOMETRIA_JSOC.zip
+/storage/shared/gianluca/MWO_project/Desktop/MDI_HMI_POLAR_FLUX/S2_FASE_A_INVENTARIO_LOS/HMI_LOS_RECORDS.csv
+/storage/shared/gianluca/MWO_project/Desktop/MDI_HMI_POLAR_FLUX/S2_FASE_A_INVENTARIO_LOS/MDI_LOS_RECORDS.csv
+/storage/shared/gianluca/MWO_project/Desktop/MDI_HMI_POLAR_FLUX/S2_FASE_A_INVENTARIO_LOS/REPORT_INVENTARIO.txt
+/storage/shared/gianluca/MWO_project/Desktop/MDI_HMI_POLAR_FLUX/S2_FASE_A_INVENTARIO_LOS/COPPIE_LOS_MDI_HMI_CANDIDATE.csv
+/storage/shared/gianluca/MWO_project/Desktop/MDI_HMI_POLAR_FLUX/CONFRONTO_C6_ROBUSTEZZA_S1_DIRETTO_E_FLAG_SIGNED/FIG_C6_S1_VS_MWO_DIRETTO_CON_SIGNED_65.png
+/storage/shared/gianluca/MWO_project/Desktop/MDI_HMI_POLAR_FLUX/CONFRONTO_C6_ROBUSTEZZA_S1_DIRETTO_E_FLAG_SIGNED/FIG_C6_FLAG_MWO_60.png
+
+codex
+**A — MODIFICO l’inventario, confermo A → B → C → D.** Preparerei E-a in parallelo e terrei il fit ARISE dopo D.
+
+- **§ 8.1:** confermo le 193 sinottiche MDI. Dei 322 file del pilota full-disk, 161 sono FITS e 161 sono file di accompagnamento. Per una \(e_i\) nostra, distinguerei l’inventario SMARP dalla disponibilità dei ritagli. Aggiungerei **BARD MDI/HMI**, già sul PC, come controllo con flussi, tilt e posizioni delle polarità. [Programma, § 6](/home/gianluca/BL_v8_3_stable/docs/PROGRAMMA_EQ8_NOTA_20261215.md:73)
+- **§ 8.2 e test 5:** aggiungerei i dati sorgente **DPD 1974–2016 e sDPD 1974–2012**, con tilt da ricavare secondo una regola fissata. Terrei **HMI primario e WSO come verifica esterna**. Le facole MWO e il PNI di Kodaikanal sono proxy polari complementari. Per estendere il test 5 serve anche una serie omogenea di \(T,\dot T,\sum\Phi\) sulle stesse finestre, senza SSN. [Inventario delle serie polari](/home/gianluca/MWO-HMI-MDI-Polar-Flux-Signed-Sunspots/data/external/README.md)
+
+**B — MODIFICO.** Accetto i due passi. Nel primo, \(q\) è **metà** della pendenza di \(\log\epsilon_i^2\) su \(\log\Phi_i\). Stimerei \(q\) e \(s_0\) con contrasti entro cella che tengano conto dei pesi di flusso e della varianza eteroschedastica. La correzione \(n_c/(n_c-1)\) vale nel caso equiponderato e omoschedastico. Nel secondo, calibrerei dopo il rifit M1, come nella diagnostica C1, usando gli stessi stimatori di dispersione e AR(1). La griglia della varianza va espressa in **Mm²**. [Bozza E-b, § 3](/home/gianluca/BL_v8_3_stable/docs/PROTOCOL_EQ8_E_ARISE_THREE_CYCLES_DRAFT.md:72)
+
+Revisione in sola lettura, senza Git né interventi su C1.
+tokens used
+41,208
+**A — MODIFICO l’inventario, confermo A → B → C → D.** Preparerei E-a in parallelo e terrei il fit ARISE dopo D.
+
+- **§ 8.1:** confermo le 193 sinottiche MDI. Dei 322 file del pilota full-disk, 161 sono FITS e 161 sono file di accompagnamento. Per una \(e_i\) nostra, distinguerei l’inventario SMARP dalla disponibilità dei ritagli. Aggiungerei **BARD MDI/HMI**, già sul PC, come controllo con flussi, tilt e posizioni delle polarità. [Programma, § 6](/home/gianluca/BL_v8_3_stable/docs/PROGRAMMA_EQ8_NOTA_20261215.md:73)
+- **§ 8.2 e test 5:** aggiungerei i dati sorgente **DPD 1974–2016 e sDPD 1974–2012**, con tilt da ricavare secondo una regola fissata. Terrei **HMI primario e WSO come verifica esterna**. Le facole MWO e il PNI di Kodaikanal sono proxy polari complementari. Per estendere il test 5 serve anche una serie omogenea di \(T,\dot T,\sum\Phi\) sulle stesse finestre, senza SSN. [Inventario delle serie polari](/home/gianluca/MWO-HMI-MDI-Polar-Flux-Signed-Sunspots/data/external/README.md)
+
+**B — MODIFICO.** Accetto i due passi. Nel primo, \(q\) è **metà** della pendenza di \(\log\epsilon_i^2\) su \(\log\Phi_i\). Stimerei \(q\) e \(s_0\) con contrasti entro cella che tengano conto dei pesi di flusso e della varianza eteroschedastica. La correzione \(n_c/(n_c-1)\) vale nel caso equiponderato e omoschedastico. Nel secondo, calibrerei dopo il rifit M1, come nella diagnostica C1, usando gli stessi stimatori di dispersione e AR(1). La griglia della varianza va espressa in **Mm²**. [Bozza E-b, § 3](/home/gianluca/BL_v8_3_stable/docs/PROTOCOL_EQ8_E_ARISE_THREE_CYCLES_DRAFT.md:72)
+
+Revisione in sola lettura, senza Git né interventi su C1.

@@ -1,6 +1,6 @@
 # Equazione (8), passo E — forma 2 e τ su tre cicli (23–25) con ARISE su MDI + HMI (preparazione)
 
-Bozza di Claude, 15/12/2026, non congelata; terza versione dopo due revisioni di Codex (MODIFICO ×2, punti recepiti). Approvazione di Gianluca (15/12): «sì, prepara E con
+Bozza di Claude, 15/12/2026, non congelata; quarta versione dopo tre revisioni di Codex (MODIFICO ×3, punti recepiti; E-a ACCETTO). Approvazione di Gianluca (15/12): «sì, prepara E con
 MDI tramite ARISE». Programma: `docs/PROGRAMMA_EQ8_NOTA_20261215.md` § 5 (Codex: preparazione in parallelo a B e C; fit
 dopo D, con il via di Gianluca). Voce della nota: eq. (8) forma 2 e τ (eq. 2, 4, 17); § 8.1 (cataloghi BMR da
 magnetogrammi HMI/MDI).
@@ -74,13 +74,15 @@ Questo documento congela E-a ed E-b; E-c ed E-d avranno il loro testo prima di t
   medie di cella dei residui (13,9 in R1, che include già il rumore regionale mediato) e l'AR(1) di cella (0,16) siano
   riprodotti sulle regioni ARISE dell'era HMI. Calibrazione in due passi:
   (i) **rumore regionale**, dai residui regionali con segno del fit M1 sul nostro R1: εᵢ = rᵢ − r̄_c(i) (scarto dalla media
-  pesata per Φ della cella). q è la pendenza della regressione di log εᵢ² su log(Φᵢ/Φ_med); s₀² è la media di
-  εᵢ² (Φᵢ/Φ_med)^(−2q), con la correzione n_c/(n_c − 1) per cella; σ(Φ) = s₀ (Φ/Φ_med)^q. Il Φ di ARISE si traduce nel
+  pesata per Φ della cella). σ(Φ) = s₀ (Φ/Φ_med)^q. q e s₀ si stimano per massima verosimiglianza gaussiana sui contrasti
+  entro cella, tenendo conto dei pesi di flusso e dell'eteroschedasticità (la covarianza dei contrasti di una cella è
+  (I − 1wᵀ/Σw) Σ (I − 1wᵀ/Σw)ᵀ, con Σ = diag σ(Φᵢ)²), non con la correzione n_c/(n_c − 1), valida solo nel caso
+  equiponderato e omoschedastico. Controllo descrittivo: q ≈ metà della pendenza di log εᵢ² su log Φᵢ. Il Φ di ARISE si traduce nel
   nostro per quantili (stesso quantile della distribuzione di Φ nella stessa era).
-  (ii) **componente comune di cella** AR(1) per emisfero: varianza v e φ su una griglia (v da 0 a 400 G² a passo 1; φ da
-  0 a 0,6 a passo 0,02), scelti come il punto in cui, sulle regioni ARISE dell'era HMI e con le medie di cella pesate per
-  flusso, la media su 200 repliche della sd delle medie di cella sta entro ±2% di 13,9 e quella dell'AR(1) entro ±0,02 di
-  0,16 (se più punti, il più vicino in distanza normalizzata; se nessuno, E-b si ferma per un emendamento). Calibrazione
+  (ii) **componente comune di cella** AR(1) per emisfero: varianza v e φ su una griglia (v da 0 a 400 Mm² a passo 1; φ da
+  0 a 0,6 a passo 0,02), scelti come il punto in cui, sulle regioni ARISE dell'era HMI, **dopo il rifit M1 e con gli
+  stessi stimatori di dispersione e AR(1) della diagnostica di C1** (medie di cella pesate per flusso), la media su 200
+  repliche della sd delle medie di cella sta entro ±2% di 13,9 Mm e quella dell'AR(1) entro ±0,02 di 0,16 (se più punti, il più vicino in distanza normalizzata; se nessuno, E-b si ferma per un emendamento). Calibrazione
   fatta prima di simulare le verità; sensibilità a ×0,5 e ×2 e a φ = 0 e 0,4. **Sensibilità:** il generatore
   da letteratura della tappa A; un salto strumentale nella risposta al CR 2097 (scala ±10%, spostamento ±1 Mm); errore dei
   predittori (AR(1) della tappa A, maggiore nell'era MDI); selezione per flusso (soglie di rilevazione diverse fra MDI e
