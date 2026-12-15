@@ -283,9 +283,11 @@ def run():
         return "post hoc: " + (good if iv[0] > 0 else bad if iv[1] < 0 else "indeciso")
 
     out["test3"] = dict(n_blocks=len(sse["T"]),
-                        G3=dict(value=g3, interval=iv3, degenerate=b3["degenerate"], reading=read3(iv3, "residui di Joy descritti meglio da χ che da T",
+                        G3=dict(value=g3, interval=iv3, degenerate=b3["degenerate"],
+                                degenerate_over_1pct=b3["degenerate_over_1pct"], reading=read3(iv3, "residui di Joy descritti meglio da χ che da T",
                                                                       "descritti meglio da T")),
                         G3_incremental=dict(value=g3b, interval=iv3b, degenerate=b3b["degenerate"],
+                                            degenerate_over_1pct=b3b["degenerate_over_1pct"],
                                             reading=read3(iv3b, "χ aggiunge capacità predittiva a T", "χ peggiora")))
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "B_SUMMARY.json").write_text(json.dumps(out, indent=2, default=float) + "\n")
@@ -367,6 +369,12 @@ def selftest():
     pairs_inner = pd.DataFrame(dict(cr=np.arange(2110, 2190), outcome=np.tile([1, -1, 1, 0], 20)))
     iv, deg = moving_block(pairs_inner, f4_pairs, 94, cal)
     assert iv is not None and deg < 50
+    # The calendar matters: 20 pairs in the middle of a 200-CR calendar. Restricted to the pairs, every replicate holds
+    # 2 blocks x 12 = 24 rows; on the full calendar (17 blocks over 189 origins) the replicate size varies widely.
+    few = pd.DataFrame(dict(cr=np.arange(2190, 2210), outcome=1))
+    iv_pairs, _ = moving_block(few, lambda x: float(len(x)), 95, (2190, 2209))
+    iv_full, _ = moving_block(few, lambda x: float(len(x)), 95, (2100, 2299))
+    assert iv_pairs == [24.0, 24.0] and iv_full[0] < 15 and iv_full[1] > 30
     assert direction(iv, 0.0, "prediction_below") in ("indeciso", "opposto")
     pairs = pd.DataFrame(dict(cr=[2100, 2101, 2102], outcome=[1, -1, 0]))
     assert f4_pairs(pairs) == .5
