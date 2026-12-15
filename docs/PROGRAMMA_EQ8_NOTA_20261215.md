@@ -190,3 +190,35 @@ Gli altri punti sono coperti in § 8: eq. (8) forme 1–2, test 1–5, § 8.1, �
 implementazione già applicate: passo CR, convenzione di Joy firmata, anti-Hale con Hᵢ, lisciatura SG prima della derivata),
 § 10.1–10.5 (svolti in A–C1), § 11 previsioni 1–5, § 12 (ε_BL mensile = R1/C2). La tabella D avrà una riga per ciascun punto,
 con esito, potenza e limiti, anche quando l'esito è «non trattato» o «non decidibile».
+
+## 10. Ordine e calendario aggiornati (15/12 sera, decisione di Gianluca)
+
+«C esteso lo faremo giovedì (17/12) e devi ricordarmelo; prima puoi fare gli altri H.»
+
+| # | Passo | Punto della nota | Dati | Lavoro + calcolo | Quando |
+|---|---|---|---|---|---|
+| 1 | Lettura E-b + riconteggio Codex | forma 2, τ (tre cicli) | corsa notturna (fine ≈ 05:00) | 1 h | 16/12 mattina |
+| 2 | E-c (solo se E-b favorevole) | omogeneità MDI→HMI | sul PC | 2–3 h + minuti | 16/12 |
+| 3 | H3 | forma 1: intervallo per a | fit congelati | 1,5 h + minuti | 16/12 |
+| 4 | H4 | § 9.7 robustezza | mensile, giornaliero, SG, τ | 2–3 h + ≤ 1 h | 16/12 |
+| 5 | H2 | § 10.6, § 8.4 | sorgente R1, momento polare HMI | 2 h + minuti | 16–17/12 |
+| 6 | H1 | test 4, previsione 4 | momento polare HMI, WSO | 2 h + minuti | 17/12 |
+| 7 | **C esteso** | test 5, previsione 5 | ⚠️ polo MDI: le sinottiche locali sono «polfil» (campo riempito sopra 60°): scaricare le MDI non riempite da JSOC (≈ 4 GB) oppure WSO come risposta polare del ciclo 23 — da decidere con Codex prima | 3–4 h + minuti | **giovedì 17/12** |
+| 8 | H5 | § 8.2 tilt | DPD e sDPD su /storage (18/11) | 3 h + minuti | 17–18/12 |
+| 9 | H6, solo aree | § 8.3 | aree N/S fino a ottobre 2016 (sovrapposizione HMI 2010–2016) | 2 h + minuti | 18/12 |
+| 10 | H6 con SSN (dopo) | § 8.3 | T_N, T_S MWO | 1 h | 18/12 |
+| 11 | Tabella D | tutti i punti | — | 2–3 h | 18/12 |
+| 12 | E-d (dopo D; se E-b ed E-c passano; via di Gianluca) | forma 2, τ | — | 2 h + notte | dopo il 18/12 |
+
+**Automazione.** Senza sessione e senza token: solo calcoli già congelati come job systemd (come E-b). Con una sessione
+aperta: protocolli, codice, revisione di Codex, congelamento, corsa e riconteggio senza intervento di Gianluca, salvo il via
+per i congelamenti (finché Gianluca non dà un via permanente) e le decisioni vere (polo MDI di C esteso, E-d, esiti che
+cambiano il programma).
+
+**Precisazioni di Codex (MODIFICO, recepito).** Il § 10 prevale sui calendari dei §§ 8–9. E-c parte solo dopo esito
+favorevole **e** riconteggio di E-b. H2 e H1 riusano il momento polare HMI già prodotto da C. Precedenza agli H fino a giovedì
+17/12; C esteso quel giorno, con promemoria al mattino. Il 16, con E-c, servono 6,5–8,5 h di lavoro fino a H4, più il calcolo;
+l'ora di fine di E-b (05:00) è indicativa. C esteso: prima del via scegliere fra MDI non riempite e WSO verificando copertura e
+comparabilità; le 3–4 h escludono acquisizione e verifiche. H6: solo finestre complete entro ottobre 2016, sulla
+sovrapposizione HMI; il ramo SSN segue separatamente. Automazione: systemd esegue solo calcoli già congelati e autorizzati,
+con log e ripresa; l'esito del calcolo e quello della pubblicazione (commit, push) si registrano separatamente.
