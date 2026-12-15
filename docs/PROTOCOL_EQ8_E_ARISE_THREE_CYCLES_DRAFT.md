@@ -95,10 +95,19 @@ Questo documento congela E-a ed E-b; E-c ed E-d avranno il loro testo prima di t
   (Φᵢ/Φ_med)^{2q}) è Var(z) = s₀² V_q. Per q sulla griglia da −1 a 0,5 a passo 0,01 si massimizza la
   verosimiglianza profilata, con ŝ₀²(q) = zᵀ V_q⁻¹ z / rango(K). Controllo descrittivo: q ≈ metà della pendenza di log εᵢ² su log Φᵢ. Il Φ di ARISE si traduce nel
   nostro per quantili (stesso quantile della distribuzione di Φ nella stessa era).
-  (ii) **componente comune di cella** AR(1) per emisfero: varianza v e φ su una griglia (v da 0 a 400 Mm² a passo 1; φ da
-  0 a 0,6 a passo 0,02), scelti come il punto in cui, sulle regioni ARISE dell'era HMI, **dopo il rifit M1 e con gli
-  stessi stimatori di dispersione e AR(1) della diagnostica di C1** (medie di cella pesate per flusso), la media su 200
-  repliche della sd delle medie di cella sta entro ±2% di 13,9 Mm e quella dell'AR(1) entro ±0,02 di 0,16 (se più punti, il più vicino in distanza normalizzata; se nessuno, E-b si ferma per un emendamento). Calibrazione
+  (ii) **componente comune di cella** AR(1) per emisfero, varianza v (Mm²) e φ. Ricerca (Codex, 15/12; la griglia piena
+  costerebbe ~2,5 milioni di rifit): per ogni φ della griglia 0–0,6 a passo 0,02, con numeri casuali comuni fra i v,
+  bisezione su v ∈ [0, 400] Mm² (estremi valutati, 10 passi) fino a portare la media su 200 repliche della sd delle medie
+  di cella, **dopo il rifit M1 e con gli stimatori di C1** (medie di cella pesate per flusso), entro ±2% di 13,9 Mm. La
+  monotonia si verifica sui punti valutati; in caso di inversione si usa la griglia di riserva v = 0, 10, …, 400 Mm² per
+  quel φ. Se il punto trovato manca il bersaglio dell'AR(1) (±0,02 di 0,16), ricerca locale fissata: gli altri v della
+  griglia a passo 1 Mm² dentro la fascia ±2% della sd. Fra i punti che soddisfano entrambi i criteri si sceglie il più
+  vicino in distanza normalizzata; se nessuno, E-b si ferma per un emendamento. Costo atteso del giro base ~74 400 rifit.
+- **Media sintetica** (Codex: ACCETTO): μ₀ᵢ = b₀ + b_J(|λᵢ| − 15) + b_Φ log(Φᵢ/Φ_med), con i coefficienti del numeratore di un
+  M1 pooled sul nostro R1 HMI (intercetta, Joy comune, log-flusso, senza età) e lo stesso Φ_med del fit sorgente; la
+  risposta simulata è μ₀ᵢ/D_K,i più rumore regionale e di cella additivi in Mm. È un'ipotesi di generazione comune ai due
+  disegni, basata sull'HMI già visto e applicata anche al ciclo 23 senza aprire le risposte ARISE.
+  Calibrazione
   fatta prima di simulare le verità; sensibilità a ×0,5 e ×2 e a φ = 0 e 0,4. **Sensibilità:** il generatore
   da letteratura della tappa A; un salto strumentale nella risposta al CR 2097 (scala ±10%, spostamento ±1 Mm); errore dei
   predittori (AR(1) della tappa A, maggiore nell'era MDI); selezione per flusso (soglie di rilevazione diverse fra MDI e
