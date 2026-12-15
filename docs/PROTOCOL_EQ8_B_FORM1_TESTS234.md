@@ -1,7 +1,9 @@
 # Equazione (8), passo B — forma 1 e test 2, 3, 4 della nota con intervalli e regole di lettura
 
-Bozza di Claude, 15/12/2026, non congelata; quarta versione dopo tre revisioni di Codex (MODIFICO ×3; ACCETTO sul prefisso
-«post hoc» e sulle regole direzionali dei test 2–4 come letture esplorative con intervalli nominali). Passo B del programma
+Protocollo congelato il 15/12/2026 con il via di Gianluca («procedi»), dopo la fine di C1. Revisioni di Codex: bozza
+(MODIFICO ×3; ACCETTO sul prefisso «post hoc» e sulle regole direzionali dei test 2–4 come letture esplorative con
+intervalli nominali), codice (ACCETTO al sesto giro), prontezza sui prodotti C1 reali (ACCETTO, con il riconteggio di C1:
+CONFERMO; `reviews/REVISIONE_MUTUA_EQ8_20261215/`). Testo e codice di Claude. Passo B del programma
 `docs/PROGRAMMA_EQ8_NOTA_20261215.md` (Codex: ACCETTO). Nota: `docs/sharp_bl_diagnostics.pdf`.
 
 ## 0. Stato e cecità
@@ -86,7 +88,7 @@ esito propria nella tabella D, dall'esito di C1 al livello R1 (forma 2 per regio
 
 Una replica bootstrap è degenere se una statistica non è definita (gruppo vuoto, nessuna coppia, rapporto SSE non
 finito); si scarta e si conta. Se le degeneri superano l'1% lo si riporta; senza repliche valide l'esito è «non
-valutabile». Semi `37_510_000–37_519_999` (verificati liberi il 15/12, da registrare al
+valutabile». Semi `37_510_000–37_519_999` (verificati liberi il 15/12, registrati al
 congelamento): default_rng(37_510_000 + 100·k), k = 1–2 test 2 (R1, C2), 3 G₃, 13 G₃′, 4–5 test 4 (R1, C2), 6–7 forma 1
 descrittiva (R1, C2); la soglia della forma 1 non usa semi.
 
