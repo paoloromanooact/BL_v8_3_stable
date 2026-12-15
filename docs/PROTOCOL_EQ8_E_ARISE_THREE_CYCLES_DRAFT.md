@@ -72,11 +72,16 @@ Questo documento congela E-a ed E-b; E-c ed E-d avranno il loro testo prima di t
 - **Generatore primario (senza risposte osservate):** parametrico, ancorato all'HMI di C1. Rumore di regione con
   deviazione standard funzione di Φ e componente comune di cella AR(1), **calibrati insieme** così che la dispersione delle
   medie di cella dei residui (13,9 in R1, che include già il rumore regionale mediato) e l'AR(1) di cella (0,16) siano
-  riprodotti sulle regioni ARISE dell'era HMI. Calibrazione: la deviazione standard regionale è σ(Φ) = s₀ (Φ/Φ_med)^q,
-  con q dalla regressione del log dei residui entro cella di M1 sul log Φ nel nostro R1; il Φ di ARISE si traduce nel
-  nostro per quantili (stesso quantile della distribuzione di Φ nella stessa era). s₀ e la varianza della componente comune
-  si fissano in modo che, sulle regioni ARISE dell'era HMI e con le celle CR × emisfero, la media su 200 repliche della
-  varianza delle medie di cella sia 13,9² e quella dell'AR(1) di cella sia 0,16 (ricerca su griglia, prima delle verità); sensibilità a ×0,5 e ×2 e a φ = 0 e 0,4. **Sensibilità:** il generatore
+  riprodotti sulle regioni ARISE dell'era HMI. Calibrazione in due passi:
+  (i) **rumore regionale**, dai residui regionali con segno del fit M1 sul nostro R1: εᵢ = rᵢ − r̄_c(i) (scarto dalla media
+  pesata per Φ della cella). q è la pendenza della regressione di log εᵢ² su log(Φᵢ/Φ_med); s₀² è la media di
+  εᵢ² (Φᵢ/Φ_med)^(−2q), con la correzione n_c/(n_c − 1) per cella; σ(Φ) = s₀ (Φ/Φ_med)^q. Il Φ di ARISE si traduce nel
+  nostro per quantili (stesso quantile della distribuzione di Φ nella stessa era).
+  (ii) **componente comune di cella** AR(1) per emisfero: varianza v e φ su una griglia (v da 0 a 400 G² a passo 1; φ da
+  0 a 0,6 a passo 0,02), scelti come il punto in cui, sulle regioni ARISE dell'era HMI e con le medie di cella pesate per
+  flusso, la media su 200 repliche della sd delle medie di cella sta entro ±2% di 13,9 e quella dell'AR(1) entro ±0,02 di
+  0,16 (se più punti, il più vicino in distanza normalizzata; se nessuno, E-b si ferma per un emendamento). Calibrazione
+  fatta prima di simulare le verità; sensibilità a ×0,5 e ×2 e a φ = 0 e 0,4. **Sensibilità:** il generatore
   da letteratura della tappa A; un salto strumentale nella risposta al CR 2097 (scala ±10%, spostamento ±1 Mm); errore dei
   predittori (AR(1) della tappa A, maggiore nell'era MDI); selezione per flusso (soglie di rilevazione diverse fra MDI e
   HMI). Per la sensibilità della tappa A la separazione dᵢ sintetica viene dal nostro catalogo HMI: la mediana di d per
