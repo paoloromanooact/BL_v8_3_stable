@@ -14,6 +14,7 @@ while pgrep -f "eq8_e_power.py calibrate" >/dev/null; do sleep 30; done
 test -f $OUTD/GENERATOR_E_B.json || { log "STOP: nessun generatore (taratura fallita, vedi reviews/EQ8_E_B_CALIBRATE.log)"; echo FAILED > $OUTD/NIGHT_STATUS; exit 1; }
 log "generatore: $(.venv/bin/python -c "import json;g=json.load(open('$OUTD/GENERATOR_E_B.json'));print(g['cell'])")"
 
+if [ ! -f $OUTD/FREEZE_E_B.json ]; then
 log "congelamento"
 git add docs/PROTOCOL_EQ8_E_B_AMENDMENT.md scripts/eq8_e_power.py $OUTD/GENERATOR_E_B.json $OUTD/GENERATOR_TUNING.json reviews/EQ8_E_B_NIGHT.sh reviews/EQ8_E_B_CALIBRATE.log
 git diff --cached --quiet || git commit -q -m "Freeze Eq.8 step E-b (amendment, code, generator) for the unattended night run, with Gianluca's go of 15 Dec 2026 («fai E-b», run without intervention); Codex reviews in reviews/REVISIONE_MUTUA_EQ8_20261215/
@@ -25,6 +26,10 @@ git diff --cached --quiet || git commit -q -m "Eq.8 step E-b freeze receipt
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
 
+else
+  log "congelamento gia fatto (ricevuta presente): salto"
+fi
+if [ ! -f $OUTD/SMOKE_OK ]; then
 log "prova a fumo dopo la ricevuta (1 replica per gruppo, file SMOKE separato)"
 $PY run --procs 8 --limit 1
 log "test di ripresa: tolgo le ultime 5 righe e aggiungo una riga troncata"
@@ -40,10 +45,15 @@ import json, collections
 rows = [json.loads(l) for l in open("results/EQ8_E/POWER_E_B/SMOKE_E_B.jsonl")]
 c = collections.Counter((r["phase"], r["slot"], r["replica"]) for r in rows)
 keys = [(r["phase"], r["slot"], r["replica"], r["truth"], r["design"], r["level"]) for r in rows]
-assert len(c) == 8 and len(set(c.values())) == 1 and len(keys) == len(set(keys)), (c, len(keys))
+first = {("cal", 0, 0), ("ver", 0, 0)} | {("ver", j, 0) for j in range(1, 7)}
+assert set(c.values()) == {36} and len(keys) == len(set(keys)) and first <= set(c), (c, len(keys))
 print("ripresa ok:", dict(c))
 P
 
+touch $OUTD/SMOKE_OK
+else
+  log "prova a fumo gia superata: salto"
+fi
 log "corsa completa"
 echo RUNNING > $OUTD/NIGHT_STATUS
 $PY run --procs 14
