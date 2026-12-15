@@ -129,7 +129,18 @@ due forme, i test 1–5 di § 7, il piano di § 10 e le previsioni di § 11. Ogn
    protocollo § 5 di E, da congelare prima di aprire valori MDI).
 3. 16/12: **C esteso** (test 5 su tre cicli): protocollo, codice, revisione, congelamento, corsa, riconteggio.
 4. Notte 16→17/12, se serve: sensibilità descrittive di E-b (seconda corsa, non entrano nella regola).
-5. 17/12: **D**, tabella finale: una riga per voce della nota, con potenze e limiti.
+5. 17/12: **D**, tabella finale: una riga per voce della nota, con potenze e limiti. **Due righe in più per ciascuna forma
+   dell'Eq. 8, solo HMI** (richiesta di Gianluca, 15/12 sera; nessun dato nuovo, nessuna corsa lunga):
+   - **potenza di rilevazione, solo HMI, variante A** (testo di Codex, MODIFICO del 15/12 sera): forma 1, «al solo calo
+     simulato del 10% a T mediano, potenza 19% R1 e 8,5% C2; soglia dell'80% non determinabile» (`B_SUMMARY.json`);
+     forma 2, «dopo ricalibrazione C1 post hoc e non cieca, nessun δ della griglia 5–30% raggiunge l'80%; al 30% potenza
+     77% R1 e 60% C2» (`PROTOCOL_C1/SUMMARY_C1.json`, `detect`; a δ = 10/20%: 26,5/56,5% R1, 18/43% C2), mentre τ è
+     identificato al più nel 7–8% e la forma 2 dichiarabile al più nel 3% (lettura: HMI vede un effetto dinamico grande,
+     non identifica τ né distingue la forma); `POWER_{R1,C2}_sqrt.json` documentano la calibrazione originaria;
+   - **stime descrittive:** forma 1, «G₁ con intervallo bootstrap a blocchi a fit fissati» (`B_SUMMARY.json`); un
+     intervallo per a di M1 o per il calo al T mediano richiede nuovi fit bootstrap (da protocollo prima di farli; il campo
+     `fit.a` di `OBSERVED.json` è di M2); forma 2, «δ̂ = 0 in R1 e C2, senza intervallo salvato; profilo da
+     `OBSERVED.json/A_primary`; in C1 τ non identificabile su tutta la griglia 0–3000 giorni».
 6. Dopo D, solo se E-b passa, E-c è superato e con il via di Gianluca: **E-d**, un solo fit della forma 2 (tre cicli
    primario; sola era MDI cieca accanto).
 
