@@ -1,6 +1,6 @@
 # Equazione (8), passo E — forma 2 e τ su tre cicli (23–25) con ARISE su MDI + HMI (preparazione)
 
-Bozza di Claude, 15/12/2026, non congelata; seconda versione dopo la prima revisione di Codex (MODIFICO, punti recepiti). Approvazione di Gianluca (15/12): «sì, prepara E con
+Bozza di Claude, 15/12/2026, non congelata; terza versione dopo due revisioni di Codex (MODIFICO ×2, punti recepiti). Approvazione di Gianluca (15/12): «sì, prepara E con
 MDI tramite ARISE». Programma: `docs/PROGRAMMA_EQ8_NOTA_20261215.md` § 5 (Codex: preparazione in parallelo a B e C; fit
 dopo D, con il via di Gianluca). Voce della nota: eq. (8) forma 2 e τ (eq. 2, 4, 17); § 8.1 (cataloghi BMR da
 magnetogrammi HMI/MDI).
@@ -41,10 +41,11 @@ Questo documento congela E-a ed E-b; E-c ed E-d avranno il loro testo prima di t
   flusso, Bmax e dipolo delle regioni rilevate (README, «HMI × 1,36»), non per un proxy integrale: va quindi verificato.
   B_min = 50 G su HMI e 68 G su MDI; A_MDI,HMI = A_MDI / 1,36. Al denominatore solo i pixel finiti della fascia, come ora.
 - **Controllo del raccordo** sulle 8 CR comuni (2097–2104), per emisfero: rapporto A_MDI,HMI / A_HMI (superato se la
-  mediana dei 16 rapporti sta fra 0,85 e 1,15 e nessun rapporto esce da 0,7–1,3) e **errore indotto su Ṫ**: differenza
-  fra il Ṫ di una finestra di 7 CR tutta MDI e di una tutta HMI centrate sulle stesse CR, dove possibile, rispetto alla
-  dispersione di Ṫ del campione. Se il controllo fallisce E si ferma per un emendamento; il fattore stimato sulla
-  sovrapposizione resta solo una sensibilità.
+  mediana dei 16 rapporti sta fra 0,85 e 1,15 e nessun rapporto esce da 0,7–1,3) e **errore indotto su Ṫ**. Le 8 CR comuni
+  danno al più 2 centri SG validi per emisfero (CR 2100 e 2101), cioè al più 4 confronti. Metrica: |Ṫ_MDI,HMI − Ṫ_HMI| /
+  s_Ṫ, con s_Ṫ la deviazione standard di Ṫ (w = 7) dell'era HMI, Nord e Sud insieme. Superato se tutti i confronti
+  disponibili sono ≤ 0,25 e ce ne sono almeno 2. Con meno di 2 confronti validi, o se un criterio fallisce, E si ferma
+  per un emendamento; il fattore stimato sulla sovrapposizione resta solo una sensibilità.
 - **Serie:** MDI per CR ≤ 2096, HMI per CR ≥ 2097. T = √A (variante A): la radice si prende prima del filtro, poi
   Savitzky–Golay a 7 CR per T e Ṫ, come nel proxy HMI. Ogni finestra SG sta **interamente nello stesso strumento e senza
   lacune**: niente valori nelle 3 CR a ridosso della lacuna 1938–1940 e del cambio MDI → HMI (sensibilità: finestre che
@@ -65,17 +66,29 @@ Questo documento congela E-a ed E-b; E-c ed E-d avranno il loro testo prima di t
 - **Modelli e procedura:** quelli del runner congelato (M0–M5, M2b, Mχ, griglia di τ, blocchi di 12 CR con guardia), con
   composizione: intercette ciclo × emisfero (6), pendenze di Joy per ciclo (3), log Φ; niente età (non c'è in ARISE).
   Livello regione (R1) primario; celle CR × emisfero con ≥ 3 regioni come replica (C2), se abbastanza numerose.
+- **Riferimento unico delle verità:** T_med, q₁ e q₃ del predittore integrale sul campione ARISE a tre cicli, usati per
+  generare gli stessi a e τ (formula del runner) in entrambi i disegni. Il disegno «solo HMI» è il sottoinsieme dell'era
+  HMI dello stesso campione, con gli stessi predittori integrali.
 - **Generatore primario (senza risposte osservate):** parametrico, ancorato all'HMI di C1. Rumore di regione con
   deviazione standard funzione di Φ e componente comune di cella AR(1), **calibrati insieme** così che la dispersione delle
   medie di cella dei residui (13,9 in R1, che include già il rumore regionale mediato) e l'AR(1) di cella (0,16) siano
-  riprodotti sulle regioni ARISE dell'era HMI; sensibilità a ×0,5 e ×2 e a φ = 0 e 0,4. **Sensibilità:** il generatore
+  riprodotti sulle regioni ARISE dell'era HMI. Calibrazione: la deviazione standard regionale è σ(Φ) = s₀ (Φ/Φ_med)^q,
+  con q dalla regressione del log dei residui entro cella di M1 sul log Φ nel nostro R1; il Φ di ARISE si traduce nel
+  nostro per quantili (stesso quantile della distribuzione di Φ nella stessa era). s₀ e la varianza della componente comune
+  si fissano in modo che, sulle regioni ARISE dell'era HMI e con le celle CR × emisfero, la media su 200 repliche della
+  varianza delle medie di cella sia 13,9² e quella dell'AR(1) di cella sia 0,16 (ricerca su griglia, prima delle verità); sensibilità a ×0,5 e ×2 e a φ = 0 e 0,4. **Sensibilità:** il generatore
   da letteratura della tappa A; un salto strumentale nella risposta al CR 2097 (scala ±10%, spostamento ±1 Mm); errore dei
   predittori (AR(1) della tappa A, maggiore nell'era MDI); selezione per flusso (soglie di rilevazione diverse fra MDI e
-  HMI). Verità come nella tappa A, **identiche nei due disegni**: nulle M0, M1, M3 ℓ = 3, M5 κ = 3, 8; M2 a δ = 5, 10, 20,
+  HMI). Per la sensibilità della tappa A la separazione dᵢ sintetica viene dal nostro catalogo HMI: la mediana di d per
+  quantile di Φ (20 classi), assegnata a ogni regione ARISE secondo il quantile del suo Φ; nessuna posizione delle
+  polarità ARISE si legge. Verità come nella tappa A, **identiche nei due disegni**: nulle M0, M1, M3 ℓ = 3, M5 κ = 3, 8; M2 a δ = 5, 10, 20,
   30%, τ di riferimento dalla formula del runner.
 - **Uscite:** potenza di rilevazione, identificazione di τ (stessa definizione della tappa A), margini dichiarabili, per il
   disegno a tre cicli e, con lo stesso generatore e le stesse verità, per il solo HMI. Soglie, copertura e falsi positivi
-  si verificano su repliche indipendenti da quelle di calibrazione.
+  si verificano su repliche indipendenti da quelle di calibrazione: **falsi positivi**, per ogni nulla, limite superiore
+  Wilson 95% della rilevazione ≤ 10%; **copertura**, fra le repliche con τ identificato, il τ vero dentro l'insieme di τ
+  riportato con limite inferiore Wilson ≥ 80%. Devono superare entrambi i criteri il generatore primario e le sensibilità
+  rumore × 2, φ = 0,4 e salto strumentale; le altre sensibilità si riportano.
 - **Regola per proseguire verso E-d:** il limite inferiore Wilson 95% della probabilità di **rilevazione con τ
   identificato** a δ = 20% deve superare il 50%, con falsi positivi e copertura verificati. Altrimenti E si chiude con
   «potenza insufficiente nelle condizioni simulate».
