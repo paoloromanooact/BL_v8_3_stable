@@ -75,20 +75,31 @@ def d2(df):
     return float(np.mean(diffs))
 
 
-def test4_counts(df):
-    """note_test4: per CR and hemisphere |R7| simple mean, e weighted mean; N-S pairs; ties excluded."""
+def test4_pairs(df):
+    """note_test4: per CR and hemisphere |R7| simple mean, e weighted mean; one N-S pair per CR with its outcome
+    (+1 concordant, -1 discordant, 0 tie)."""
     d = df.assign(yw=df.y * df.w, r=df.R7.abs())
     g = d.groupby(["cr", "hemisphere"]).agg(yw=("yw", "sum"), w=("w", "sum"), r=("r", "mean"))
     cell = pd.DataFrame({"e": g.yw / g.w, "r": g.r}).unstack("hemisphere").dropna()
     rN, rS, eN, eS = cell[("r", "N")], cell[("r", "S")], cell[("e", "N")], cell[("e", "S")]
-    conc = int((((rN > rS) & (eN < eS)) | ((rN < rS) & (eN > eS))).sum())
-    disc = int((((rN > rS) & (eN > eS)) | ((rN < rS) & (eN < eS))).sum())
-    return conc, disc
+    conc = ((rN > rS) & (eN < eS)) | ((rN < rS) & (eN > eS))
+    disc = ((rN > rS) & (eN > eS)) | ((rN < rS) & (eN < eS))
+    return pd.DataFrame(dict(cr=cell.index.to_numpy(), outcome=np.where(conc, 1, np.where(disc, -1, 0))))
+
+
+def test4_counts(df):
+    o = test4_pairs(df).outcome
+    return int((o == 1).sum()), int((o == -1).sum())
+
+
+def f4_pairs(pairs):
+    """F4 over a (possibly resampled) table of pairs: every drawn pair counts, ties excluded (Codex, 15/12)."""
+    conc, disc = int((pairs.outcome == 1).sum()), int((pairs.outcome == -1).sum())
+    return conc / (conc + disc) if conc + disc else np.nan
 
 
 def f4(df):
-    conc, disc = test4_counts(df)
-    return conc / (conc + disc) if conc + disc else np.nan
+    return f4_pairs(test4_pairs(df))
 
 
 def ratio_gain(sse_a, sse_b):
@@ -100,8 +111,10 @@ def block_ratio_interval(sse_a, sse_b, k):
     rng = np.random.default_rng(SEED + 100 * k)
     n = len(sse_a)
     idx = rng.integers(0, n, size=(N_BOOT, n))
-    vals = 1 - sse_a[idx].sum(axis=1) / sse_b[idx].sum(axis=1)
-    return E1.interval(vals)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        vals = 1 - sse_a[idx].sum(axis=1) / sse_b[idx].sum(axis=1)
+    finite = np.isfinite(vals)
+    return dict(interval=E1.interval(vals[finite]), degenerate=int((~finite).sum()))
 
 
 def moving_block(df, statistic, k):
@@ -197,7 +210,7 @@ def form1(level, observed, records, summary_c1):
         reading = "M1 migliora su M0" if rule(g_obs) else "M1 non migliora su M0"
     return dict(G1=g_obs, threshold=thr, false_positive=dict(k=fp, n=200, wilson=fp_wilson),
                 power_M1_10pct=dict(k=pw, n=200, wilson=E.wilson(pw, 200)), c1_calibrated=calibrated,
-                n_blocks=len(keys), G1_interval_descriptive=block_ratio_interval(m1, m0, 6 if level == "R1" else 7),
+                n_blocks=len(keys), G1_descriptive=block_ratio_interval(m1, m0, 6 if level == "R1" else 7),
                 reading="post hoc: " + reading)
 
 
@@ -232,7 +245,7 @@ def run():
         t4 = observed[level]["note_test4"]
         if (conc, disc) != (t4["concordant"], t4["discordant"]):
             raise ValueError(f"{level}: test-4 counts differ from OBSERVED.json")
-        iv, deg = moving_block(df, f4, 4 + k)
+        iv, deg = moving_block(test4_pairs(df), f4_pairs, 4 + k)
         out["test4"][level] = dict(concordant=conc, discordant=disc, F4=f4(df), interval=iv, degenerate=deg,
                                    reading="post hoc: " + direction(iv, 0.5, "prediction_above"))
     sse = test3_blocks()
@@ -241,16 +254,19 @@ def run():
         raise ValueError("Test-3 block SSE totals differ from OBSERVED.json")
     rng_k = 3
     g3, g3b = ratio_gain(sse["chi"], sse["T"]), ratio_gain(sse["T_chi"], sse["T"])
-    iv3 = block_ratio_interval(sse["chi"], sse["T"], rng_k)
-    iv3b = block_ratio_interval(sse["T_chi"], sse["T"], rng_k + 10)
+    b3 = block_ratio_interval(sse["chi"], sse["T"], rng_k)
+    b3b = block_ratio_interval(sse["T_chi"], sse["T"], rng_k + 10)
+    iv3, iv3b = b3["interval"], b3b["interval"]
 
     def read3(iv, good, bad):
+        if iv is None:
+            return "post hoc: non valutabile"
         return "post hoc: " + (good if iv[0] > 0 else bad if iv[1] < 0 else "indeciso")
 
     out["test3"] = dict(n_blocks=len(sse["T"]),
-                        G3=dict(value=g3, interval=iv3, reading=read3(iv3, "residui di Joy descritti meglio da χ che da T",
+                        G3=dict(value=g3, interval=iv3, degenerate=b3["degenerate"], reading=read3(iv3, "residui di Joy descritti meglio da χ che da T",
                                                                       "descritti meglio da T")),
-                        G3_incremental=dict(value=g3b, interval=iv3b,
+                        G3_incremental=dict(value=g3b, interval=iv3b, degenerate=b3b["degenerate"],
                                             reading=read3(iv3b, "χ aggiunge capacità predittiva a T", "χ peggiora")))
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "B_SUMMARY.json").write_text(json.dumps(out, indent=2, default=float) + "\n")
@@ -277,6 +293,13 @@ def verify_c1_inputs():
     for p in (ROWS_R1, ROWS_C2, FIT):
         if receipt.get(str(p)) != E.sha(p):
             raise SystemExit(f"B refused: {p} differs from the C1 receipt")
+    # Test 3 rereads the catalogue, the common sample and the masked activity through E.setup(): stage-A receipt.
+    E.verify_stage_a()
+    # C1 run bound to its receipt, complete schedule with unique seeds (Codex, 15/12).
+    meta = json.loads((C1_DIR / "META.json").read_text())
+    if meta != dict(receipt_sha256=E.sha(C1.RECEIPT), paired_replicates=C1.C_PAIRED):
+        raise SystemExit("B refused: the C1 run is not bound to the C1 receipt")
+    C1.read_replicates(C1_DIR / "REPLICATES.jsonl", complete=True)
 
 
 def freeze(approval):
@@ -317,12 +340,16 @@ def selftest():
     flat = df.assign(y=rng.normal(size=n))
     iv, _ = moving_block(flat, d2, 91)
     assert direction(iv, 0.0, "prediction_below") in ("indeciso", "opposto")
+    pairs = pd.DataFrame(dict(cr=[2100, 2101, 2102], outcome=[1, -1, 0]))
+    assert f4_pairs(pairs) == .5
+    assert abs(f4_pairs(pairs.iloc[[0, 0, 1]]) - 2 / 3) < 1e-12  # the pair of CR 2100 drawn twice counts twice
     assert direction([.55, .7], .5, "prediction_above") == "coerente con la previsione"
     assert direction([.3, .45], .5, "prediction_above") == "opposto"
     a, b = np.array([1.0, 2.0, 3.0]), np.array([2.0, 2.0, 4.0])
     assert abs(ratio_gain(a, b) - (1 - 6 / 8)) < 1e-12
-    lo, hi = block_ratio_interval(a, b, 92)
-    assert lo <= ratio_gain(a, b) <= hi
+    r = block_ratio_interval(a, b, 92)
+    assert r["degenerate"] == 0 and r["interval"][0] <= ratio_gain(a, b) <= r["interval"][1]
+    assert block_ratio_interval(np.zeros(3), np.zeros(3), 93)["interval"] is None
     print("B self-test passed (synthetic only)")
 
 
