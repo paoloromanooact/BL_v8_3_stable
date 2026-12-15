@@ -81,8 +81,9 @@ Questo documento congela E-a ed E-b; E-c ed E-d avranno il loro testo prima di t
   n_c − 1 righe ortonormali e L_c 1 = 0; L è la loro somma diretta (rango Σ(n_c − 1)). Poiché L 1 = 0 per cella, la
   componente comune di cella si elide prima del fit. **Stima di M1 sugli stessi dati** (Codex, 15/12): dopo il fit,
   L(I − H)Z ≠ 0 in generale (Z appartenenze alle celle), quindi si usano contrasti d'errore K = U L, con le righe di U
-  base ortonormale del nucleo di (L X)ᵀ, X il disegno M1 pesato linearizzato nella stima. Così K X = K Z = 0, z = K r e
-  Var(z) = s₀² V_q = K Σ_q Kᵀ (Σ_q = diag (Φᵢ/Φ_med)^{2q}). Per q sulla griglia da −1 a 0,5 a passo 0,01 si massimizza la
+  base ortonormale del nucleo di (L X)ᵀ, X il Jacobiano di M1 sulla scala della risposta (Mm) rispetto a composizione e
+  coefficiente d'ampiezza, valutato al fit pesato. Così K X = K Z = 0 e z = K r. Con V_q = K Σ_q Kᵀ (Σ_q = diag
+  (Φᵢ/Φ_med)^{2q}) è Var(z) = s₀² V_q. Per q sulla griglia da −1 a 0,5 a passo 0,01 si massimizza la
   verosimiglianza profilata, con ŝ₀²(q) = zᵀ V_q⁻¹ z / rango(K). Controllo descrittivo: q ≈ metà della pendenza di log εᵢ² su log Φᵢ. Il Φ di ARISE si traduce nel
   nostro per quantili (stesso quantile della distribuzione di Φ nella stessa era).
   (ii) **componente comune di cella** AR(1) per emisfero: varianza v e φ su una griglia (v da 0 a 400 Mm² a passo 1; φ da
