@@ -222,3 +222,5 @@ l'ora di fine di E-b (05:00) è indicativa. C esteso: prima del via scegliere fr
 comparabilità; le 3–4 h escludono acquisizione e verifiche. H6: solo finestre complete entro ottobre 2016, sulla
 sovrapposizione HMI; il ramo SSN segue separatamente. Automazione: systemd esegue solo calcoli già congelati e autorizzati,
 con log e ripresa; l'esito del calcolo e quello della pubblicazione (commit, push) si registrano separatamente.
+
+**Via permanente (Gianluca, 15/12 sera): «sì, via permanente dopo l'ACCETTO di Codex».** Ogni passo del programma si congela e si esegue senza chiedere appena la revisione di Codex di protocollo e codice termina con ACCETTO (mai su MODIFICO). Restano a Gianluca le decisioni vere: risposta polare MDI di C esteso, E-d, esiti che cambiano il programma, eccezioni alle regole (es. SSN).
