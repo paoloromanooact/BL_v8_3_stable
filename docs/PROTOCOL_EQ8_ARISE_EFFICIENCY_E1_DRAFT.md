@@ -1,6 +1,6 @@
 # Equazione (8), protocollo E1 — confronto dell'efficienza per regione: nostra eᵢ contro ARISE e Yeates 2020
 
-Bozza di Claude, 15/12/2026, non congelata; seconda versione dopo la revisione di Codex (MODIFICO: segno, regola di
+Bozza di Claude, 15/12/2026, non congelata; terza versione dopo due revisioni di Codex (MODIFICO ×2: segno, regola di
 dipendenza, raggio, Yeates, bootstrap, soglie, parte B tolta). Richiesta di Gianluca (15/12): «scrivila e
 revisionati con codex». Segue il pilota P0 (`docs/PROTOCOL_EQ8_ARISE_MATCH_P0.md`, ricevuta
 `results/EQ8_HMI/ARISE_P0/FREEZE_P0.json`, esito fattibile, riconteggio di Codex: CONFERMO) e il § 6 dei protocolli C e C1.
@@ -56,21 +56,24 @@ Tutte in Mm, positive per una regione normale (Hale e Joy):
    bilanciamento moltiplicativo dei flussi come in ARISE e Yeates. Prova del 15/12: senza bilanciamento il monopolo
    residuo della griglia domina il dipolo; con polarità sovrapposte (σ = 1–2° a 4°) il rapporto mappa/bipolo sale a
    1,06–1,5, perché la sovrapposizione cancella flusso unsigned. È un effetto atteso sulla scala, non sui segni.
-2. **Sui dati, per ciclo × emisfero** (quattro celle) e per mappa e bipolo: frazione di segno concorde, con intervallo
+2. **Sui dati, per ciclo × emisfero** (quattro celle per ARISE; due per Yeates, solo ciclo 24), separatamente per
+   ciascuno dei quattro confronti, ciascuna cella con il proprio bootstrap: frazione di segno concorde, con intervallo
    al 95% dal bootstrap a blocchi del § 4. **Zeri:** una regione con eᵢ = 0 o D = 0 esce dal controllo del segno e si
    conta.
    - Controllo **superato** se in tutte le celle il limite inferiore è > 0,5.
-   - **Fallito** («convenzione da verificare») se in almeno una cella il limite superiore è < 0,5: E1 si ferma e nessuna
-     statistica si interpreta.
+   - **Fallito** («convenzione da verificare») se in almeno una cella il limite superiore è < 0,5: le statistiche di
+     quel confronto non si interpretano. Il fallimento di un confronto secondario non blocca gli altri; quello di
+     ARISE mappa (primario) toglie a E1 la lettura primaria.
    - Altrimenti **inconclusivo**: le statistiche si riportano con questa qualifica.
 
 ## 4. Statistiche
 
-**Bootstrap a blocchi mobili per CR.** Griglia delle CR dalla minima alla massima del campione, CR vuote comprese.
+**Bootstrap a blocchi mobili per CR.** Griglia delle CR dalla minima alla massima del campione di ciascun confronto (la
+CR di riferimento è la minima del campione), CR vuote comprese.
 Blocchi di 12 CR consecutive con origine uniforme fra tutte le posizioni ammissibili (prima CR … ultima − 11); si
 concatenano ⌈n_CR/12⌉ blocchi e la replica comprende tutte le regioni delle CR estratte (CR ripetute = regioni
 ripetute). Replica degenere (meno di 30 regioni, o una statistica non definita, per esempio ranghi costanti in un
-gruppo): scartata e contata; se le degeneri superano l'1% lo si riporta. 2000 repliche, percentili 2,5 e 97,5.
+gruppo): scartata e contata separatamente per ciascuna statistica (ogni statistica ha il proprio bootstrap); se le degeneri superano l'1% lo si riporta. 2000 repliche, percentili 2,5 e 97,5.
 Ranghi medi per i pari merito.
 
 Per ciascun confronto (A mappa primario; A bipolo, Y mappa, Y bipolo secondari) contro la nostra eᵢ:
@@ -78,11 +81,14 @@ Per ciascun confronto (A mappa primario; A bipolo, Y mappa, Y bipolo secondari) 
 1. **Concordanza di rango.** ρ di Spearman con intervallo dal bootstrap.
 2. **Segno.** Frazione con segno concorde (complessiva e per cella del § 3).
 3. **Scala (descrittiva).** Pendenza di Theil–Sen di e su eᵢ e rapporto delle mediane di |e|; nessuna soglia.
-4. **Test primario di dipendenza (solo A mappa).** Scarto di rango uᵢ = r(e^A)ᵢ − r(eᵢ)ᵢ, con ranghi normalizzati in
+4. **Test primario di dipendenza (solo A mappa).** Scarto di rango **con segno** uᵢ = r(e^A)ᵢ − r(eᵢ)ᵢ, con ranghi normalizzati in
    (0, 1]. Regressione lineare di u su |R7| e T0 standardizzati, con effetti fissi per ciclo × emisfero. Test congiunto
    delle due pendenze con statistica di Wald W = bᵀ V⁻¹ b, V dalla covarianza bootstrap delle pendenze; p dalla
    distribuzione bootstrap di W ricentrata sulle stime (bᵢ* − b). Associazione «rilevata» se p < 0,05. Ciascuna
-   pendenza si riporta con intervallo al 97,5% (Bonferroni sulle due).
+   pendenza si riporta con intervallo al 97,5% (Bonferroni sulle due). Il test rileva spostamenti sistematici di rango;
+   una discordanza che cresce in modo simmetrico (più dispersione, senza spostamento) può sfuggire: la si riporta come
+   descrittivo con la stessa regressione su |u|. Se la covarianza bootstrap delle pendenze è singolare (numero di
+   condizione > 10¹²) o non finita, l'esito è «non valutabile».
 5. **Descrittivi (senza regola).** ρ entro i terzili di R7 con segno e di T0; pendenze per A bipolo e per Yeates;
    stesse statistiche con le sensibilità del § 1.
 6. **Copertura (sensibilità di A).** Terzili di T0 sul perimetro R1 di P0, come in P0; peso = 1/copertura del terzile
@@ -94,7 +100,8 @@ Per ciascun confronto (A mappa primario; A bipolo, Y mappa, Y bipolo secondari) 
 - **Concordanza** (A mappa, limite inferiore dell'IC 95% di ρ): «buona» se ≥ 0,6; «moderata» se ≥ 0,3; altrimenti
   «concordanza moderata non dimostrata» (un IC ampio può bastare a questo esito). Gli altri confronti si riportano con la
   stessa scala, come secondari.
-- **Dipendenza:** dal test primario del § 4.4, «discordanza associata a |Ṫ| o T rilevata» o «non rilevata». Un'associazione
+- **Dipendenza:** dal test primario del § 4.4, «discordanza associata a |Ṫ| o T rilevata», «non rilevata» o «non
+  valutabile». Un'associazione
   indica una discordanza fra procedure di misura che varia con i predittori dell'eq. (8), con origine da accertare; non
   dice quale procedura sia corretta e non dice nulla sulla dinamica.
 - Nessuna conclusione su dT/dt e su τ viene da E1.
@@ -102,7 +109,8 @@ Per ciascun confronto (A mappa primario; A bipolo, Y mappa, Y bipolo secondari) 
 ## 6. Semi, codice, prodotti
 
 - Semi: intervallo `37_500_000–37_509_999` (verificato libero il 15/12, da registrare al congelamento):
-  default_rng(37_500_000 + 100·k), k = indice del confronto e della sensibilità (k < 100).
+  default_rng(37_500_000 + 100·k): k = 0–3 ρ dei quattro confronti; 20–23 pendenze; 30 ρ pesato; 40 + 4·c + j segno
+  (confronto c, cella j); 60–63 regressione descrittiva su |u|.
 - Script: `scripts/eq8_arise_efficiency_e1.py` (selftest sintetico del § 3.1 e del bootstrap; lettore ARISE esteso alle
   colonne K, L, N, P; Yeates colonne 6, 8, 11), che legge le coppie dal prodotto congelato di P0 e verifica gli hash
   della sua ricevuta di corsa.

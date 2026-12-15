@@ -166,9 +166,12 @@ def interval(values, level=.95):
     return np.quantile(values, [a, 1 - a], axis=0).tolist()
 
 
-def dependence(df, e_other):
-    """Rank discordance u on standardised |R7| and T0 with cycle x hemisphere fixed effects; returns the two slopes."""
+def dependence(df, e_other, absolute=False):
+    """Signed rank discordance u (or |u|, descriptive) on standardised |R7| and T0 with cycle x hemisphere fixed
+    effects; returns the two slopes."""
     u = ranks(df[e_other]) - ranks(df.e_ours)
+    if absolute:
+        u = np.abs(u)
     cells = pd.get_dummies(df.cycle.astype(str) + df.hemisphere).to_numpy(float)
     X = np.column_stack([df.abs_r7_std, df.t0_std, cells])
     b, *_ = np.linalg.lstsq(X, u, rcond=None)
@@ -208,12 +211,12 @@ def subsets(df):
     return {"A_map": a, "A_bmr": a, "Y_map": y, "Y_bmr": y}, int((df.cycle.eq(25) & df.D_y.notna()).sum())
 
 
-def sign_check(s, e, k):
+def sign_check(s, e, c):
     out, verdicts = {}, []
-    for (cycle, hemi), g in s.groupby(["cycle", "hemisphere"]):
+    for j, ((cycle, hemi), g) in enumerate(s.groupby(["cycle", "hemisphere"])):
         zeros = int(((g[e] == 0) | (g.e_ours == 0)).sum())
         point = sign_agreement(g, e, "e_ours")
-        vals, deg = bootstrap(g.reset_index(drop=True), lambda x: sign_agreement(x, e, "e_ours"), k)
+        vals, deg = bootstrap(g.reset_index(drop=True), lambda x: sign_agreement(x, e, "e_ours"), 40 + 4 * c + j)
         lo, hi = interval(vals) if len(vals) else (np.nan, np.nan)
         out[f"{cycle}{hemi}"] = dict(n=len(g), zeros=zeros, agreement=point, interval=[lo, hi], degenerate=deg)
         verdicts.append("pass" if lo > .5 else "fail" if hi < .5 else "inconclusive")
@@ -238,7 +241,7 @@ def run():
     for k, name in enumerate(COMPARISONS):
         s, e = sets[name], f"e_{name}"
         s = s[np.isfinite(s[e])].reset_index(drop=True)
-        rec = dict(n=len(s), sign=sign_check(s, e, 10 + k))
+        rec = dict(n=len(s), sign=sign_check(s, e, k))
         stop = rec["sign"]["status"] == "fallito"
         rho_vals, deg = bootstrap(s, lambda x: spearman(x, e, "e_ours"), k)
         rec["spearman"] = dict(value=spearman(s, e, "e_ours"), interval=interval(rho_vals), degenerate=deg)
@@ -250,18 +253,27 @@ def run():
         b = dependence(s, e)
         b_vals, deg_b = bootstrap(s, lambda x: dependence(x, e), 20 + k)
         V = np.cov(b_vals.T)
-        W = float(b @ np.linalg.solve(V, b))
-        centred = b_vals - b
-        W_star = np.einsum("ij,ij->i", centred, np.linalg.solve(V, centred.T).T)
+        evaluable = bool(np.all(np.isfinite(V)) and np.linalg.cond(V) <= 1e12)
+        W = p = None
+        if evaluable:
+            W = float(b @ np.linalg.solve(V, b))
+            centred = b_vals - b
+            W_star = np.einsum("ij,ij->i", centred, np.linalg.solve(V, centred.T).T)
+            p = float((W_star >= W).mean())
         rec["dependence"] = dict(slopes={"abs_R7": float(b[0]), "T0": float(b[1])},
                                  intervals_97_5={"abs_R7": interval(b_vals[:, 0], .975), "T0": interval(b_vals[:, 1], .975)},
-                                 wald=W, p=float((W_star >= W).mean()), degenerate=deg_b)
+                                 wald=W, p=p, evaluable=evaluable, degenerate=deg_b)
         if name == "A_map":
-            rec["dependence"]["reading"] = ("discordanza associata a |Ṫ| o T rilevata" if rec["dependence"]["p"] < .05
-                                            else "non rilevata")
+            rec["dependence"]["reading"] = ("non valutabile" if not evaluable else
+                                            "discordanza associata a |Ṫ| o T rilevata" if p < .05 else "non rilevata")
             w_vals, deg_w = bootstrap(s, lambda x: spearman(x, e, "e_ours", "weight_t0"), 30)
             rec["spearman_weighted_t0"] = dict(value=spearman(s, e, "e_ours", "weight_t0"), interval=interval(w_vals),
                                                degenerate=deg_w)
+        ba = dependence(s, e, absolute=True)
+        ba_vals, deg_a = bootstrap(s, lambda x: dependence(x, e, absolute=True), 60 + k)
+        rec["dependence_abs_u_descriptive"] = dict(slopes={"abs_R7": float(ba[0]), "T0": float(ba[1])},
+                                                   intervals_95={"abs_R7": interval(ba_vals[:, 0]),
+                                                                 "T0": interval(ba_vals[:, 1])}, degenerate=deg_a)
         rec["terciles"] = {by: {str(t): spearman(g, e, "e_ours") for t, g in s.groupby(by, observed=True)}
                            for by in ("r7_tercile", "t0_tercile")}
         rec["interpretable"] = not stop
