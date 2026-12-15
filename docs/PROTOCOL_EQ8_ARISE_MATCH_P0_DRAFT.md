@@ -1,6 +1,6 @@
 # Equazione (8), pilota P0 — abbinamento ARISE ↔ HARP sui soli metadati
 
-Bozza di Claude, 15/12/2026, non congelata. Richiesta di Gianluca (15/12): «poi passa al pilota di abbinamento ARISE
+Bozza di Claude, 15/12/2026, non congelata; rivista da Codex il 15/12 (MODIFICO: coordinate HARP, stadio evolutivo, regola di Yeates e prodotti, recepiti). Richiesta di Gianluca (15/12): «poi passa al pilota di abbinamento ARISE
 HMI», con revisione di Codex. Base: `literature/NOTE_LETTURA_20261214/CONTINUAZIONE_CLAUDE_EQ8_20261214.md` § 1.3 e la
 scheda `WangJiangLuo_ARISE_v4.md`. Serve al § 6 dei protocolli C e C1: un confronto regione per regione fra la nostra
 eᵢ e una eᵢ «ARISE» è sensato solo se la stessa regione si ritrova in modo affidabile, senza scelte guidate
@@ -40,11 +40,15 @@ nell'output). Le posizioni delle polarità sono escluse da entrambe le parti, pe
 ## 3. Coordinate e distanza
 
 - **Tempo di Carrington al passaggio al meridiano centrale.** Per una nostra HARP:
-  X = `key_CAR_ROT` − `lon_mean_stony`/360 (la regione è passata al meridiano |lon|/13,2° giorni prima o dopo il
-  record); L = (`key_CRLN_OBS` + `lon_mean_stony`) mod 360. La rotazione sinottica è ⌊X⌋.
+  X = `key_CAR_ROT` + 1 − (`key_CRLN_OBS` + `lon_mean_stony`)/360, senza modulo nella somma (`key_CAR_ROT` è il
+  numero intero della rotazione del record, durante la quale la longitudine del meridiano centrale scende da 360 a 0;
+  verificato: concorda con il CR frazionario dal T_REC entro 0,006 rotazioni); L = (`key_CRLN_OBS` +
+  `lon_mean_stony`) mod 360. La rotazione sinottica è ⌊X⌋. Correzione di Codex del 15/12 (la bozza trattava
+  `key_CAR_ROT` come frazionario).
 - Per ARISE: X_A = CR + (1 − Lon/360), dove `CR` è la rotazione della sinottica e Lon la longitudine di Carrington del
-  baricentro dell'intera regione. Per Yeates: L = Carr-Longitude, ⌊X⌋ dalla data CM time (mezzogiorno UTC) con le
-  costanti di `eq8_hmi_r1_prechecks.py` (CR_EPOCH_JD, CR_SYNODIC), X = ⌊X⌋ + (1 − L/360).
+  baricentro dell'intera regione. Per Yeates: L = Carr-Longitude; con c = CR frazionario a mezzogiorno UTC della data CM time
+  (costanti CR_EPOCH_JD, CR_SYNODIC di `eq8_hmi_r1_prechecks.py`) e f = 1 − L/360, X = round(c − f) + f, cioè la
+  rotazione che mette X più vicino alla data (regola unica, anche al bordo 0/360).
 - **Distanza.** ΔL = 360·(X − X_A) (asse delle longitudini svolto: nessun problema al bordo 0/360 e fra rotazioni
   adiacenti); θ = angolo di cerchio massimo fra (lat, 0) e (lat_A, ΔL). Candidati solo con |ΔL| ≤ 30°.
 
@@ -60,23 +64,27 @@ nell'output). Le posizioni delle polarità sono escluse da entrambe le parti, pe
    altrimenti è **ambigua**. L'analisi successiva usa solo le coppie nette.
 4. **Fase 0 (calibrazione su Yeates).** Lo stesso abbinatore, con gli stessi parametri, fra Yeates (col. 3–5) e le
    nostre HARP primarie, ignorando la colonna SHARP. Poi si confronta con la chiave vera: errore = frazione delle coppie
-   nette con HARP sbagliata; mancati = Yeates con HARP vera nel catalogo ma senza coppia netta. È un limite inferiore
+   nette con HARP sbagliata; mancati = Yeates con HARP vera nel catalogo ma senza coppia netta. È una calibrazione dell'abbinatore fra due cataloghi costruiti sulle SHARP: non garantisce un limite inferiore dell'errore su ARISE, che segmenta in altro modo (Codex, 15/12).
    dell'errore per ARISE, perché Yeates e noi segmentiamo entrambi sulle SHARP.
 5. **Perimetro ARISE.** CR 2097–2303 (HMI; ARISE v4.0 si ferma al 2303), nostre HARP con ⌊X⌋ nello stesso intervallo.
 
 ## 5. Stadio evolutivo (solo metadati)
 
-- Per ogni coppia netta: `family_rank`, `first_seen_on_disk`, ⌊X⌋ − ⌊X⌋ del primo passaggio della famiglia.
-- Per ogni ARISE netto: se nella CR precedente o successiva una regione di `database_allARs.xlsx` entro θ_max (stesse
-  coordinate X svolte) manca da `database_remove_repeat_ARs.xlsx`, cioè un passaggio rimosso come ripetizione o «non
-  completamente emersa».
+- Per ogni coppia netta (solo per le nette): `family_rank`, `first_seen_on_disk`, ⌊X⌋ − ⌊X⌋ del primo passaggio della
+  famiglia, calcolato sull'intero catalogo primario prima del filtro di perimetro.
+- Passaggi rimossi: regioni di `database_allARs.xlsx` senza alcuna regione di `database_remove_repeat_ARs.xlsx` della
+  stessa CR entro θ_max (per posizione, non per `Label`, perché ARISE rinumera le etichette dopo rimozioni e fusioni).
+- Per ogni ARISE netto: se un passaggio rimosso con CR = CR_ARISE ± 1 (vincolo esplicito) sta entro θ_max dalla stessa
+  posizione, riportata di una rotazione, cioè una ripetizione o una regione «non completamente emersa».
 - Distribuzione di `family_rank` fra coppie nette e HARP senza corrispondente.
 
 ## 6. Uscite e criterio di fattibilità (fissato prima)
 
-**Uscite:** `results/EQ8_HMI/ARISE_P0/MATCH_TABLE.csv` (una riga per HARP primaria e per ARISE del perimetro: classe,
-θ₁, θ₂ dei due lati, ⌊X⌋, stadio), `MATCH_SUMMARY.json` (conteggi per classe, per θ_max, per emisfero e fase), più la
-tabella di fase 0. Lo SHA-256 della tabella si registra in una ricevuta prima di aprire qualunque altra colonna di ARISE.
+**Uscite** in `results/EQ8_HMI/ARISE_P0/`: `MATCH_TABLE_HARP.csv` (una riga per HARP primaria del perimetro: classe,
+θ₁, θ₂ dei due lati, ⌊X⌋, ARISE abbinato, stadio), `MATCH_TABLE_ARISE.csv` (una riga per ARISE del perimetro: classe,
+θ₂), `YEATES_PHASE0.csv`, `MATCH_SUMMARY.json` (conteggi per classe e θ_max, copertura per strato). Una sola corsa: se un prodotto o la ricevuta di corsa esistono, lo script si ferma prima di
+scrivere. A fine corsa `RUN_RECEIPT_P0.json` registra lo SHA-256 dei quattro prodotti e della ricevuta di congelamento, prima di aprire
+qualunque altra colonna di ARISE.
 
 **Strati per la copertura** (solo predittori HMI del campione R1, nessun SSN): terzili di T0 (ampiezza) e terzili di
 R7 (tasso Ṫ con w = 7), dalle colonne `T0` e `R7` di `ROWS_R1_sqrt_masked.csv`, letti solo per le regioni R1 del
@@ -102,5 +110,7 @@ nostra eᵢ con bootstrap a blocchi per CR, e la stessa analisi su Yeates. D_f r
 ## 8. Ordine
 
 1. Revisione di Codex di questa bozza e dello script `scripts/eq8_arise_match_p0.py` (selftest sintetico superato).
-2. Selftest sintetico dell'abbinatore (coordinate svolte, ungherese, classi, separazione).
+2. Selftest sintetico dell'abbinatore (conversione delle coordinate, classi, separazione, passaggi rimossi). Prova del
+   codice a secco (`dry-run`, 15/12): corsa completa in una cartella temporanea, stampate solo dimensioni e righe dei
+   quattro prodotti (6554, 1633, 1091 e 412 righe), cartella cancellata senza leggere i contenuti.
 3. Via di Gianluca, congelamento con ricevuta, corsa (secondi), riepilogo; poi revisione di Codex dell'esito.

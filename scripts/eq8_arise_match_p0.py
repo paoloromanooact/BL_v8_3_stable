@@ -95,13 +95,22 @@ def read_yeates(path=YEATES):
     return y
 
 
+def carrington_time(car_rot, crln_obs, lon_stony):
+    """Carrington time of the central-meridian passage. CAR_ROT is the integer rotation of the record, during which the
+    central-meridian longitude falls from 360 to 0; the unwrapped longitude CRLN_OBS + lon is not reduced modulo 360,
+    so a region west of the meridian near the start of a rotation falls back into the previous one (Codex, 15/12)."""
+    if not np.allclose(car_rot, np.round(car_rot)):
+        raise ValueError("key_CAR_ROT is expected to be the integer rotation number")
+    return car_rot + 1 - (crln_obs + lon_stony) / 360
+
+
 def read_ours():
     c = pd.read_csv(CATALOG, usecols=OUR_COLUMNS)
     c = c[c.role.isin(["primary", "both"])].drop(columns="role")
     if c.HARPNUM.duplicated().any():
         raise ValueError("More than one primary record per HARP")
     c = c.rename(columns={"lat_mean_deg": "lat"})
-    c["X"] = c.key_CAR_ROT - c.lon_mean_stony / 360
+    c["X"] = carrington_time(c.key_CAR_ROT, c.key_CRLN_OBS, c.lon_mean_stony)
     c["lon"] = (c.key_CRLN_OBS + c.lon_mean_stony) % 360
     c["CR_syn"] = np.floor(c.X).astype(int)
     return c.reset_index(drop=True)
@@ -186,6 +195,15 @@ def phase0(ours, theta_max):
                        right_classes=pd.Series(m["right_class"]).value_counts().to_dict())
 
 
+def removed_passes(every, kept, tolerance=THETA_MAX):
+    """Regions of the all-AR file with no region of the main file in the same CR within the tolerance. Matching by
+    position, not by Label, because ARISE renumbers labels after removals and merges (Codex, 15/12)."""
+    th = theta_matrix(every, kept)
+    same_cr = every.CR.to_numpy()[:, None] == kept.CR.to_numpy()[None, :]
+    present = ((np.nan_to_num(th, nan=np.inf) <= tolerance) & same_cr).any(axis=1)
+    return every[~present].reset_index(drop=True)
+
+
 def coverage(frame, mask, by):
     out = {}
     for key, g in frame[mask].groupby(by, observed=True):
@@ -194,22 +212,30 @@ def coverage(frame, mask, by):
     return dict(groups=out, max_difference=float(max(shares) - min(shares)) if shares else None)
 
 
+PRODUCTS = ("MATCH_TABLE_HARP.csv", "MATCH_TABLE_ARISE.csv", "YEATES_PHASE0.csv", "MATCH_SUMMARY.json")
+
+
 def run():
     verify_receipt()
+    # One run only: refuse before writing anything if a product or the run receipt exists (Codex, 15/12).
+    existing = [k for k in (*PRODUCTS, "RUN_RECEIPT_P0.json") if (OUT / k).exists()]
+    if existing:
+        raise SystemExit(f"P0 refused: products already exist ({', '.join(existing)})")
     ours = read_ours()
+    # Rotations since the first pass of the family, on the whole primary catalogue before the CR filter.
+    ours["cr_from_first_pass"] = ours.CR_syn - ours.groupby("family_id").CR_syn.transform("min")
     arise = read_arise(ARISE_MAIN)
     arise = arise[arise.CR.between(*CR_RANGE)].reset_index(drop=True)
     ours = ours[ours.CR_syn.between(*CR_RANGE)].reset_index(drop=True)
     every = read_arise(ARISE_ALL)
-    removed = every.merge(arise[["CR", "Label", "lat", "lon"]], how="left", indicator=True)
-    removed = removed[removed._merge == "left_only"].drop(columns="_merge")
+    removed = removed_passes(every, read_arise(ARISE_MAIN))
     summary = dict(perimeter_cr=CR_RANGE, our_primary_harps=len(ours), arise_regions=len(arise),
                    arise_all_removed_in_perimeter=int(removed.CR.between(*CR_RANGE).sum()), levels={})
     r1 = pd.read_csv(ROWS_R1, usecols=["HARPNUM", "T_REC", "T0", "R7", "hemisphere", "cycle"])
     for theta_max in (THETA_MAX, *THETA_SENSITIVITY):
         m = match(ours, arise, theta_max)
         table = ours[["HARPNUM", "T_REC", "CR_syn", "X", "lat", "lon", "family_id", "family_rank",
-                      "first_seen_on_disk", "cycle"]].copy()
+                      "first_seen_on_disk", "cr_from_first_pass", "cycle"]].copy()
         table["class"] = m["left_class"]
         table["theta1"] = m["theta1"]
         table["second_harp_side"] = m["second_left"]
@@ -217,14 +243,20 @@ def run():
         table["arise_CR"] = np.where(p >= 0, arise.CR.to_numpy()[np.maximum(p, 0)], -1)
         table["arise_Label"] = np.where(p >= 0, arise.Label.to_numpy()[np.maximum(p, 0)], -1)
         table["second_arise_side"] = np.where(p >= 0, m["second_right"][np.maximum(p, 0)], np.nan)
-        # Stage: a pass removed from the main file one rotation before or after, at the same place.
-        adj = removed.copy()
+        # Stage: a pass removed from the main file one rotation before or after, at the same place. The CR of the
+        # removed pass must be CR_ARISE -/+ 1 explicitly (Codex, 15/12).
         flag = np.zeros(len(table), bool)
+        matched = np.flatnonzero(p >= 0)
         for shift in (-1, 1):
-            moved = adj.assign(X=adj.X - shift)
-            th = theta_matrix(arise.iloc[np.maximum(p, 0)].reset_index(drop=True), moved)
-            flag |= (np.nan_to_num(th, nan=np.inf) <= theta_max).any(axis=1) & (p >= 0)
+            moved = removed.assign(X=removed.X - shift)
+            th = theta_matrix(arise.iloc[p[matched]].reset_index(drop=True), moved)
+            same_cr = arise.CR.to_numpy()[p[matched]][:, None] + shift == removed.CR.to_numpy()[None, :]
+            flag[matched] |= ((np.nan_to_num(th, nan=np.inf) <= theta_max) & same_cr).any(axis=1)
         table["arise_adjacent_removed"] = flag
+        # The evolutionary stage is reported for net pairs only (family_rank stays for the class distributions).
+        not_net = table["class"] != "net"
+        table["cr_from_first_pass"] = table.cr_from_first_pass.astype(float).where(~not_net)
+        table["arise_adjacent_removed"] = table.arise_adjacent_removed.astype(object).where(~not_net)
         y_table, y_summary = phase0(ours, theta_max)
         sel = r1.merge(table[["HARPNUM", "T_REC", "class"]], on=["HARPNUM", "T_REC"], how="left", validate="one_to_one")
         in_perimeter = sel["class"].notna().to_numpy()
@@ -238,6 +270,7 @@ def run():
                      family_rank_net=table.family_rank[table["class"] == "net"].value_counts().sort_index().to_dict(),
                      family_rank_unmatched=table.family_rank[table["class"] == "none"].value_counts().sort_index().to_dict(),
                      net_with_adjacent_removed=int(table.arise_adjacent_removed[table["class"] == "net"].sum()),
+                     cr_from_first_pass_net=table.cr_from_first_pass[table["class"] == "net"].value_counts().sort_index().to_dict(),
                      r1_regions=len(sel), r1_in_perimeter=int(in_perimeter.sum()),
                      r1_net=int(sel.is_net[in_perimeter].sum()),
                      r1_net_share=float(sel.is_net[in_perimeter].mean()),
@@ -252,12 +285,35 @@ def run():
                 b_r1_coverage=bool(level["r1_net_share"] >= .5),
                 c_balance=bool(max(level[k]["max_difference"] for k in ("coverage_T0", "coverage_R7", "coverage_hemisphere")) <= .15))
             level["feasible"]["all"] = all(level["feasible"].values())
-            table.to_csv(OUT / "MATCH_TABLE.csv", index=False)
-            y_table.to_csv(OUT / "YEATES_PHASE0.csv", index=False)
+            primary = dict(harp=table, arise=arise[["CR", "Label", "X", "lat", "lon"]].assign(
+                **{"class": m["right_class"], "second_arise_side": m["second_right"]}), yeates=y_table)
         summary["levels"][f"theta_max_{theta_max:g}"] = level
-    summary["match_table_sha256"] = sha(OUT / "MATCH_TABLE.csv")
+    # All products are written only after every theta_max has been computed.
+    primary["harp"].to_csv(OUT / "MATCH_TABLE_HARP.csv", index=False)
+    primary["arise"].to_csv(OUT / "MATCH_TABLE_ARISE.csv", index=False)
+    primary["yeates"].to_csv(OUT / "YEATES_PHASE0.csv", index=False)
     (OUT / "MATCH_SUMMARY.json").write_text(json.dumps(summary, indent=2, default=int) + "\n")
+    # Run receipt: hashes of the match tables, written before any other ARISE column may be opened.
+    products = PRODUCTS
+    with (OUT / "RUN_RECEIPT_P0.json").open("x") as f:
+        json.dump(dict(freeze_receipt_sha256=sha(RECEIPT), products={k: sha(OUT / k) for k in products}), f, indent=2)
+        f.write("\n")
     print(json.dumps(summary["levels"][f"theta_max_{THETA_MAX:g}"]["feasible"]))
+
+
+def dry_run(folder):
+    """Code check before the freeze: full run into a scratch folder, printing only shapes (results not inspected)."""
+    global OUT
+    OUT = Path(folder)
+    OUT.mkdir(parents=True, exist_ok=True)
+    globals()["verify_receipt"] = lambda: None
+    globals()["RECEIPT"] = Path(__file__)
+    run.__globals__["print"] = lambda *a, **k: None
+    run()
+    import builtins
+    for k in PRODUCTS:
+        f = OUT / k
+        builtins.print(k, f.stat().st_size, "bytes", len(f.read_text().splitlines()), "lines")
 
 
 def inputs():
@@ -301,16 +357,31 @@ def selftest():
     m = match(left.iloc[[0, 1, 3]].reset_index(drop=True), right.iloc[[0, 2, 3]].reset_index(drop=True), 4.0)
     assert list(m["left_class"]) == ["net", "none", "net"], m["left_class"]
     assert wilson(0, 10)[0] == 0 and wilson(5, 10)[0] < .5 < wilson(5, 10)[1]
+    # Record in CR 2100 with the central meridian at 350 deg, region 20 deg west: longitude 10 deg, central-meridian
+    # passage at the end of CR 2099, i.e. the same place as an ARISE region of CR 2099 at Lon 10 deg.
+    x = carrington_time(np.array([2100.0]), np.array([350.0]), np.array([20.0]))
+    arise = pd.DataFrame(dict(CR=[2099], lon=[10.0], lat=[12.0]))
+    arise["X"] = arise.CR + (1 - arise.lon / 360)
+    assert abs(x[0] - arise.X[0]) < 1e-12
+    assert theta_matrix(pd.DataFrame(dict(X=x, lat=[12.0])), arise)[0, 0] < 1e-6
+    every = pd.DataFrame(dict(CR=[2099, 2099, 2100], lon=[10.0, 200.0, 10.0], lat=[12.0, -8.0, 12.0]))
+    every["X"] = every.CR + (1 - every.lon / 360)
+    kept = pd.DataFrame(dict(CR=[2099], lon=[10.5], lat=[12.0]))
+    kept["X"] = kept.CR + (1 - kept.lon / 360)
+    assert list(removed_passes(every, kept).CR) == [2099, 2100]
     print("P0 self-test passed (synthetic only)")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("mode", choices=("selftest", "freeze", "run"))
+    parser.add_argument("mode", choices=("selftest", "dry-run", "freeze", "run"))
+    parser.add_argument("--folder", default="")
     parser.add_argument("--approval", default="")
     args = parser.parse_args()
     if args.mode == "selftest":
         selftest()
+    elif args.mode == "dry-run":
+        dry_run(args.folder)
     elif args.mode == "freeze":
         freeze(args.approval)
     else:
