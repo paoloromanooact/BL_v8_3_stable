@@ -231,12 +231,13 @@ def run():
     out = dict(hmi_reproduces_pilot=hmi_reproduction(raw), **checks_a2(raw, thr[thr.instrument == "HMI"], primary))
     usable = out["hmi_reproduces_pilot"] and out["bridge_ok"]
     out["predictors_published"] = usable
-    raw.to_csv(OUT / "PREDICTORS_BOTH_INSTRUMENTS.csv", index=False)
-    primary_series(thr).to_csv(OUT / "PREDICTORS_THRESHOLDED_SENSITIVITY.csv", index=False)
-    written = ["PREDICTORS_BOTH_INSTRUMENTS.csv", "PREDICTORS_THRESHOLDED_SENSITIVITY.csv", "E_A_CHECKS.json"]
-    if usable:  # the predictors are released only if both requirements hold; otherwise E stops for an amendment
+    written = ["E_A_CHECKS.json"]
+    if usable:  # all CSVs are released only if (a)-(c) hold; otherwise only the checks and the receipt (E-a2 section 2)
         primary.to_csv(OUT / "PREDICTORS_MDI_HMI.csv", index=False)
-        written.insert(0, "PREDICTORS_MDI_HMI.csv")
+        raw.to_csv(OUT / "PREDICTORS_BOTH_INSTRUMENTS.csv", index=False)
+        primary_series(thr).to_csv(OUT / "PREDICTORS_THRESHOLDED_SENSITIVITY.csv", index=False)
+        written = ["PREDICTORS_MDI_HMI.csv", "PREDICTORS_BOTH_INSTRUMENTS.csv", "PREDICTORS_THRESHOLDED_SENSITIVITY.csv",
+                   "E_A_CHECKS.json"]
     (OUT / "E_A_CHECKS.json").write_text(json.dumps(json_safe(out), indent=2, allow_nan=False) + "\n")
     with (OUT / "RUN_RECEIPT_E_A.json").open("x") as f:
         json.dump(dict(freeze_receipt_sha256=sha(RECEIPT), products={k: sha(OUT / k) for k in written}), f, indent=2)

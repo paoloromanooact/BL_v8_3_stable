@@ -1,6 +1,6 @@
 # Protocollo C (bozza): test 5 della nota, resa polare (eq. 23, prima forma), solo HMI, senza SSN
 
-Stato: **bozza, non congelata** (15/12/2026 sera, Claude; quarta versione dopo tre MODIFICO di Codex, recepiti per intero). Revisione reciproca con Codex prima del congelamento; congelamento
+Stato: **bozza, non congelata** (15/12/2026 sera, Claude; quinta versione dopo quattro MODIFICO di Codex, recepiti per intero). Revisione reciproca con Codex prima del congelamento; congelamento
 con il via di Gianluca. Programma: [PROGRAMMA_EQ8_NOTA_20261215.md](PROGRAMMA_EQ8_NOTA_20261215.md), passo C.
 
 **Non cieco.** Il pilota descrittivo di SOURCES ha già mostrato ρ di rango fra resa a 7 o 13 CR e |Ṫ| fra −0,006 e +0,078
@@ -52,7 +52,7 @@ rumorose); si riporta accanto il fit a pesi uguali.
   comprese, tenendo insieme N e S, e si tronca alla lunghezza del calendario originale. Il calendario di ciascun campione va
   dal primo all'ultimo k valido, con le lacune interne; l'ultimo blocco si tronca. Dagli stessi 2000 ricampionamenti si
   calcolano gli intervalli percentili al 95% di γ e della media pesata della resa. Semi 37_600_000 + Δ. Sensibilità: L = 13
-  e 39. **Dichiarato:** gli stessi 2000 insiemi e le stesse mappe lineari (γ è lineare in YP a insieme fissato) servono per
+  e 39. A Δ = 26 si riporta anche l'intervallo, solo descrittivo (nel verdetto conta la stima puntuale). **Dichiarato:** gli stessi 2000 insiemi e le stesse mappe lineari (γ è lineare in YP a insieme fissato) servono per
   l'osservato e per le repliche di § 6: la calibrazione è condizionata al disegno e ai ricampionamenti fissati.
 - Descrittivo, accanto: errore fuori blocco M5 contro M0 (blocchi di 26 CR, SSE pesata con w); dal training si escludono
   le celle il cui supporto temporale (finestra sorgente più ritardo) si sovrappone a quello del blocco di verifica, fino a
@@ -92,7 +92,8 @@ Le sensibilità (L = 13/39, D̄ con sette mappe, T mascherato) si riportano senz
   3168d36b…, letto senza scriverci nulla), colonne grezze non filtrate `N` e `−S` in µT convertite in G (× 0,01). Ogni misura
   va alla CR del timestamp centrale con la convenzione del parser MWO (floor(1 + (JD − 2 398 167,329)/27,2753)); `XXX` è
   mancante; media dei valori validi per CR, poi la stessa regola 5 su 7 di HMI per D̄; s_c come per HMI; ΣΦ HMI, Δ = 13.
-  Confronto appaiato sull'intersezione delle celle WSO e HMI (almeno 20, altrimenti non si adatta): per entrambi numerosità,
+  Confronto appaiato sull'intersezione delle celle WSO e HMI (almeno 20 celle su un calendario di almeno 26 CR, altrimenti
+  non si adatta e si riportano numerosità ed estensione): per entrambi numerosità,
   γ e intervallo dagli stessi ricampionamenti. WSO misura il campo lungo la linea di vista: il confronto descrittivo
   riguarda segno e intervallo di γ, nessuna lettura.
 - **§ 10.6** (sorgente cumulata contro calotte polari): nessun nuovo calcolo; la tabella finale (passo D) riporta B1 come

@@ -343,10 +343,11 @@ def analysis(write=True):
     g13 = gamma(df13)
     ci13 = interval([g @ df13.yp.to_numpy()[idx] for g, idx in zip(maps[LAG_PRIMARY][0], sets[LAG_PRIMARY])])
     g26 = gamma(df26)
-    reading = verdict(ci13, g26) if calibrated else "non calibrato"
+    ci26 = interval([g @ df26.yp.to_numpy()[idx] for g, idx in zip(maps[LAG_CHECK][0], sets[LAG_CHECK])])
+    reading = verdict(ci13, g26) if calibrated else "non calibrato"   # lag 26: point estimate only in the verdict
     out = dict(n_cells={str(l): len(d) for l, d in data.items()}, n_cells_by_hemisphere={
         str(l): d.hemisphere.value_counts().to_dict() for l, d in data.items()},
-        gamma_13=g13, gamma_13_ci=ci13, gamma_26=g26, weighted_mean_yield_13=ybar, weighted_mean_yield_13_ci=ci_mean,
+        gamma_13=g13, gamma_13_ci=ci13, gamma_26=g26, gamma_26_ci_descriptive=ci26, weighted_mean_yield_13=ybar, weighted_mean_yield_13_ci=ci_mean,
         calibrated=calibrated, null_directional=dict(n=directional, wilson=wilson(directional, N_REP)), reading=reading)
     if ci_mean[0] > 0:  # gamma* and the power at -20 % only if the weighted-mean yield is entirely positive
         out["gamma_star_13"] = g13 * sd_rate / ybar
@@ -377,12 +378,15 @@ def analysis(write=True):
     dw = dw.merge(both, on=key).sort_values(key).reset_index(drop=True)
     dh = df13.merge(both, on=key).sort_values(key).reset_index(drop=True)
     wso = {}
-    sw = boot_sets(dw.k.to_numpy(), BLOCK, N_BOOT, SEED + 200) if len(both) >= 20 else []  # same resamples for both
-    for name, d in (("wso", dw), ("hmi", dh)) if len(both) >= 20 else ():
+    span = int(both.k.max() - both.k.min() + 1) if len(both) else 0
+    fit_wso = len(both) >= 20 and span >= BLOCK      # at least 20 common cells over a calendar of at least 26 CR
+    sw = boot_sets(dw.k.to_numpy(), BLOCK, N_BOOT, SEED + 200) if fit_wso else []  # same resamples for both
+    for name, d in (("wso", dw), ("hmi", dh)) if fit_wso else ():
         gg, _ = boot_maps(d, sw)
         wso[name] = dict(n=len(d), gamma_13=gamma(d), gamma_13_ci=interval([g @ d.yp.to_numpy()[idx]
                                                                             for g, idx in zip(gg, sw)]))
-    out["wso_descriptive"] = wso or dict(n=len(both), note="fewer than 20 common cells: not fitted")
+    out["wso_descriptive"] = wso or dict(n=len(both), calendar_span_cr=span,
+                                         note="fewer than 20 common cells or calendar shorter than 26 CR: not fitted")
     if write:
         moments.to_csv(OUT / "POLAR_MOMENT_BY_CR.csv", index=False)
         pd.concat([d.assign(lag_cr=l) for l, d in data.items()]).to_csv(OUT / "YIELD_CELLS.csv", index=False)
