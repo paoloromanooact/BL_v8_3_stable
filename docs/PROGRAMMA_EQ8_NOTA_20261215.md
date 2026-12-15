@@ -122,7 +122,7 @@ due forme, i test 1–5 di § 7, il piano di § 10 e le previsioni di § 11. Ogn
 | § 11 previsione 5 | non decidibile per mancata calibrazione (solo HMI) | C esteso |
 
 **Sequenza.**
-1. Notte 15→16/12: **E-b automatica** (unità `bl-eq8-eb-notte`, `reviews/EQ8_E_B_NIGHT.sh`; stato in
+1. Notte 15→16/12: **E-b automatica** (unità `bl-eq8-eb-notte2` (rilanciata alle 19:53 dopo la correzione del test di ripresa), `reviews/EQ8_E_B_NIGHT.sh`; stato in
    `results/EQ8_E/POWER_E_B/NIGHT_STATUS`). Regola: limite inferiore Wilson della rilevazione con τ identificato a δ = 20%,
    R1 a tre cicli, > 50%, con i controlli nel primario e nelle sei obbligatorie.
 2. 16/12 mattina: lettura di E-b e riconteggio di Codex. Se favorevole → **E-c** (omogeneità della risposta MDI → HMI,
