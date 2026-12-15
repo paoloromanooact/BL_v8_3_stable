@@ -1,6 +1,6 @@
 # Equazione (8), passo E — forma 2 e τ su tre cicli (23–25) con ARISE su MDI + HMI (preparazione)
 
-Bozza di Claude, 15/12/2026, non congelata; quarta versione dopo tre revisioni di Codex (MODIFICO ×3, punti recepiti; E-a ACCETTO). Approvazione di Gianluca (15/12): «sì, prepara E con
+Bozza di Claude, 15/12/2026, non congelata; quinta versione dopo quattro revisioni di Codex (MODIFICO ×4, punti recepiti; E-a ACCETTO). Approvazione di Gianluca (15/12): «sì, prepara E con
 MDI tramite ARISE». Programma: `docs/PROGRAMMA_EQ8_NOTA_20261215.md` § 5 (Codex: preparazione in parallelo a B e C; fit
 dopo D, con il via di Gianluca). Voce della nota: eq. (8) forma 2 e τ (eq. 2, 4, 17); § 8.1 (cataloghi BMR da
 magnetogrammi HMI/MDI).
@@ -77,7 +77,12 @@ Questo documento congela E-a ed E-b; E-c ed E-d avranno il loro testo prima di t
   pesata per Φ della cella). σ(Φ) = s₀ (Φ/Φ_med)^q. q e s₀ si stimano per massima verosimiglianza gaussiana sui contrasti
   entro cella, tenendo conto dei pesi di flusso e dell'eteroschedasticità (la covarianza dei contrasti di una cella è
   (I − 1wᵀ/Σw) Σ (I − 1wᵀ/Σw)ᵀ, con Σ = diag σ(Φᵢ)²), non con la correzione n_c/(n_c − 1), valida solo nel caso
-  equiponderato e omoschedastico. Controllo descrittivo: q ≈ metà della pendenza di log εᵢ² su log Φᵢ. Il Φ di ARISE si traduce nel
+  equiponderato e omoschedastico. **Base a rango pieno:** per ogni cella con n_c ≥ 2 una matrice di Helmert L_c, con
+  n_c − 1 righe ortonormali e L_c 1 = 0; L è la loro somma diretta (rango Σ(n_c − 1)). Poiché L 1 = 0 per cella, la
+  componente comune di cella si elide. **Stima di M1 sugli stessi dati:** verosimiglianza ristretta (REML) dei contrasti
+  dei residui, z = L r, con covarianza L (I − H) Σ (I − H)ᵀ Lᵀ, H la matrice di proiezione del fit M1 pesato,
+  linearizzato nella stima (composizione e coefficiente d'ampiezza a); q su una griglia da −1 a 0,5 a passo 0,01, s₀ in
+  forma chiusa per ogni q. Controllo descrittivo: q ≈ metà della pendenza di log εᵢ² su log Φᵢ. Il Φ di ARISE si traduce nel
   nostro per quantili (stesso quantile della distribuzione di Φ nella stessa era).
   (ii) **componente comune di cella** AR(1) per emisfero: varianza v e φ su una griglia (v da 0 a 400 Mm² a passo 1; φ da
   0 a 0,6 a passo 0,02), scelti come il punto in cui, sulle regioni ARISE dell'era HMI, **dopo il rifit M1 e con gli
