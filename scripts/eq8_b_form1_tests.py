@@ -114,13 +114,30 @@ def block_ratio_interval(sse_a, sse_b, k):
     with np.errstate(divide="ignore", invalid="ignore"):
         vals = 1 - sse_a[idx].sum(axis=1) / sse_b[idx].sum(axis=1)
     finite = np.isfinite(vals)
-    return dict(interval=E1.interval(vals[finite]), degenerate=int((~finite).sum()))
+    deg = int((~finite).sum())
+    iv = E1.interval(vals[finite])
+    return dict(interval=iv, degenerate=deg, degenerate_over_1pct=deg > .01 * N_BOOT,
+                status="valutato" if iv is not None else "non valutabile")
 
 
-def moving_block(df, statistic, k):
-    E1.SEED, E1.N_BOOT, E1.MIN_ROWS = SEED, N_BOOT, 1
-    vals, degenerate = E1.bootstrap(df.reset_index(drop=True), statistic, k)
-    return E1.interval(vals), degenerate
+def moving_block(df, statistic, k, calendar):
+    """Moving blocks of 12 consecutive CR on the level's full calendar (first..last CR of the level, gaps included), all
+    rows of the drawn CR, every draw counted; degenerate replicates dropped and counted."""
+    rng = np.random.default_rng(SEED + 100 * k)
+    grid = np.arange(calendar[0], calendar[1] + 1)
+    n_blocks = int(np.ceil(len(grid) / E1.BLOCK))
+    d = df.reset_index(drop=True)
+    by_cr = pd.Series(np.arange(len(d))).groupby(d.cr.to_numpy()).apply(np.asarray).to_dict()
+    vals, degenerate = [], 0
+    for _ in range(N_BOOT):
+        starts = rng.integers(0, len(grid) - E1.BLOCK + 1, size=n_blocks)
+        idx = np.concatenate([by_cr.get(c, np.empty(0, int)) for s0 in starts for c in grid[s0:s0 + E1.BLOCK]]).astype(int)
+        v = statistic(d.iloc[idx]) if len(idx) else np.nan
+        if not np.isfinite(v):
+            degenerate += 1
+            continue
+        vals.append(v)
+    return E1.interval(np.asarray(vals)), degenerate
 
 
 def direction(iv, null, low_means):
@@ -237,16 +254,18 @@ def run():
         frozen = observed[level]["note_test2"]["by_T_and_rate_quartile"]
         if not all(np.isclose(grid[(int(key[1]), int(key[4]))], v["mean"]) for key, v in frozen.items()):
             raise ValueError(f"{level}: test-2 grid differs from OBSERVED.json")
-        iv, deg = moving_block(df, d2, 1 + k)
-        out["test2"][level] = dict(D2=d2(df), interval=iv, degenerate=deg,
+        calendar = (int(df.cr.min()), int(df.cr.max()))
+        iv, deg = moving_block(df, d2, 1 + k, calendar)
+        out["test2"][level] = dict(D2=d2(df), interval=iv, degenerate=deg, degenerate_over_1pct=deg > .01 * N_BOOT,
                                    reading="post hoc: " + direction(iv, 0.0, "prediction_below"))
         # Test 4: counts must reproduce the frozen descriptive output.
         conc, disc = test4_counts(df)
         t4 = observed[level]["note_test4"]
         if (conc, disc) != (t4["concordant"], t4["discordant"]):
             raise ValueError(f"{level}: test-4 counts differ from OBSERVED.json")
-        iv, deg = moving_block(test4_pairs(df), f4_pairs, 4 + k)
+        iv, deg = moving_block(test4_pairs(df), f4_pairs, 4 + k, calendar)
         out["test4"][level] = dict(concordant=conc, discordant=disc, F4=f4(df), interval=iv, degenerate=deg,
+                                   degenerate_over_1pct=deg > .01 * N_BOOT,
                                    reading="post hoc: " + direction(iv, 0.5, "prediction_above"))
     sse = test3_blocks()
     frozen3 = observed["R1"]["note_test3"]["all"]["sse"]
@@ -293,8 +312,12 @@ def verify_c1_inputs():
     for p in (ROWS_R1, ROWS_C2, FIT):
         if receipt.get(str(p)) != E.sha(p):
             raise SystemExit(f"B refused: {p} differs from the C1 receipt")
-    # Test 3 rereads the catalogue, the common sample and the masked activity through E.setup(): stage-A receipt.
-    E.verify_stage_a()
+    # Test 3 rereads the catalogue, the common sample and the masked activity through E.setup(): only these three files
+    # are checked against the stage-A receipt (verify_stage_a would also demand the modules loaded by B; Codex, 15/12).
+    stage_a = json.loads(E.STAGE_A.read_text())["sha256"]
+    for f in (E.CATALOG, E.COMMON, E.MASKED):
+        if stage_a.get(f) != E.sha(f):
+            raise SystemExit(f"B refused: {f} differs from the stage-A receipt")
     # C1 run bound to its receipt, complete schedule with unique seeds (Codex, 15/12).
     meta = json.loads((C1_DIR / "META.json").read_text())
     if meta != dict(receipt_sha256=E.sha(C1.RECEIPT), paired_replicates=C1.C_PAIRED):
@@ -335,10 +358,15 @@ def selftest():
     df = pd.DataFrame(dict(cr=cr, T0=T0, R7=R7, hemisphere=hemi, y=y, w=1.0))
     assert d2(df) < -2
     assert f4(df) > .6
-    iv, deg = moving_block(df, d2, 90)
+    cal = (2100, 2199)
+    iv, deg = moving_block(df, d2, 90, cal)
     assert deg == 0 and iv[1] < 0 and direction(iv, 0.0, "prediction_below") == "coerente con la previsione"
     flat = df.assign(y=rng.normal(size=n))
-    iv, _ = moving_block(flat, d2, 91)
+    iv, _ = moving_block(flat, d2, 91, cal)
+    # Pairs table without pairs at the calendar edges: the grid still spans the whole level calendar.
+    pairs_inner = pd.DataFrame(dict(cr=np.arange(2110, 2190), outcome=np.tile([1, -1, 1, 0], 20)))
+    iv, deg = moving_block(pairs_inner, f4_pairs, 94, cal)
+    assert iv is not None and deg < 50
     assert direction(iv, 0.0, "prediction_below") in ("indeciso", "opposto")
     pairs = pd.DataFrame(dict(cr=[2100, 2101, 2102], outcome=[1, -1, 0]))
     assert f4_pairs(pairs) == .5

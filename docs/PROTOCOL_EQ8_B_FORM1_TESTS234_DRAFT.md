@@ -1,6 +1,6 @@
 # Equazione (8), passo B — forma 1 e test 2, 3, 4 della nota con intervalli e regole di lettura
 
-Bozza di Claude, 15/12/2026, non congelata; terza versione dopo due revisioni di Codex (MODIFICO ×2; ACCETTO sul prefisso
+Bozza di Claude, 15/12/2026, non congelata; quarta versione dopo tre revisioni di Codex (MODIFICO ×3; ACCETTO sul prefisso
 «post hoc» e sulle regole direzionali dei test 2–4 come letture esplorative con intervalli nominali). Passo B del programma
 `docs/PROGRAMMA_EQ8_NOTA_20261215.md` (Codex: ACCETTO). Nota: `docs/sharp_bl_diagnostics.pdf`.
 
@@ -75,7 +75,7 @@ nuova misura.
 - **Previsione della nota:** F₄ > 0,5.
 - **Intervallo:** l'esito di ogni coppia N–S si calcola prima sui dati; poi bootstrap a blocchi mobili di 12 CR
   consecutive sul calendario completo, lacune comprese, contando ogni estrazione (una coppia estratta due volte conta due
-  volte); 2000 repliche, percentili 2,5 e 97,5.
+  volte); il calendario dei blocchi è quello completo del livello, anche dove mancano coppie; 2000 repliche, percentili 2,5 e 97,5.
 - **Lettura:** «coerente con la previsione» se il limite inferiore > 0,5; «opposto» se il limite superiore < 0,5;
   altrimenti «indeciso». R1 primario, C2 replica. Il ramo «tempo d'inversione polare» della previsione 4 resta aperto.
 
@@ -94,7 +94,7 @@ descrittiva (R1, C2); la soglia della forma 1 non usa semi.
 
 - Script `scripts/eq8_b_form1_tests.py`: selftest sintetico; legge solo i prodotti congelati elencati al § 1 e ne
   verifica le impronte (righe e fit osservato contro la ricevuta C1; catalogo, campione comune e attività mascherata,
-  riletti dal test 3, contro la ricevuta della tappa A; META di C1 legato alla sua ricevuta; calendario completo delle
+  riletti dal test 3, contro le impronte già registrate nella ricevuta della tappa A; META di C1 legato alla sua ricevuta; calendario completo delle
   repliche C1 con semi unici); una sola corsa, prodotti in `results/EQ8_HMI/B_FORM1_TESTS/` (`B_SUMMARY.json`, ricevuta di corsa).
 - Ordine: revisione di Codex; codice e selftest; via di Gianluca; congelamento dopo la fine di C1 (la forma 1 usa le sue
   repliche); corsa (minuti); riconteggio di Codex.
