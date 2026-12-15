@@ -154,3 +154,35 @@ corretta non aggiunge nulla (post hoc, esito atteso «indeciso»): si fa solo de
 
 Regole invariate: protocollo congelato prima di ogni stima; revisione reciproca Claude–Codex a ogni passo; via di Gianluca
 per i congelamenti; corse lunghe di notte e senza intervento; nessun SSN; nessuna bozza di articolo; commit e push.
+
+## 9. Copertura completa della nota: ogni punto delle 5 pagine deve avere un risultato (15/12 sera; Codex MODIFICO recepito)
+
+Richiesta di Gianluca (15/12): «dobbiamo rispondere e ottenere risultati per tutti i punti presenti nelle 5 pagine del
+pdf». Oltre a § 8, si aggiungono questi passi (calcoli brevi, di giorno; ciascuno con protocollo congelato, revisione
+reciproca, riconteggio di Codex). Ordine dopo la lettura di E-b.
+
+| Passo | Voce della nota | Contenuto | Dati |
+|---|---|---|---|
+| **H1** | Test 4 (§ 7.4, «delayed polar-field build-up»); previsione 4 (reversal timing) | Stimare per emisfero la prima inversione persistente (inversione del ciclo 24, 2012–2015; quella in corso del 25), fissando lisciatura, persistenza e finestra precedente comune al confronto N–S; controllo con WSO; ritardo osservato e associazione con \|Ṫ\| a titolo descrittivo, segnalando le inversioni ancora indeterminate (pochi eventi indipendenti) | sinottiche HMI (momento polare di C), WSO, T/Ṫ variante A |
+| **H2** | § 10.6; § 8.4 | Sorgente cumulata firmata contro variazione del momento polare nei due emisferi, sul tratto del ciclo 24 coperto da HMI dal 2010; origine, ritardo e lacune fissati prima; esito descrittivo per § 10.6 (B1 copriva solo il Nord 2025–26). La previsione 5 resta al test di resa condizionato a T (C esteso) | sorgente R1 HMI, momento polare HMI |
+| **H3** | Eq. (8) forma 1 | Rifit di M1 in ogni replica a blocchi, T mediano fissato, intervallo calibrato al bordo a = 0; a e calo percentuale come stime post hoc | fit osservati congelati |
+| **H4** | § 9.7 robustezza | Prima CR contro mese civile con la stessa definizione di sorgente e un predittore comparabile; il giornaliero SHARP come sensibilità separata del predittore, escludendo le famiglie della risposta; finestre SG confrontate in giorni; profilo a τ fissato | `EFFICIENCIES_BY_MONTH.csv`, `DAILY_SHARP/` (USFLUX aggregato) |
+| **H5** | § 8.2 cataloghi di tilt (Debrecen, Mount Wilson, Kodaikanal) | DPD/sDPD locali con una regola geometrica per il tilt e confronto dei residui di Joy sul periodo comune a E-a2; BARD (1996–2016) è il controllo magnetografico di § 8.1, non § 8.2; cataloghi di tilt MWO e Kodaikanal da verificare (sul PC ci sono solo prodotti polari) | DPD da verificare, BARD |
+| **H6** | § 8.3 serie emisferiche | Aree giornaliere N/S (1874–2016, `SUNSPOT_AREA_HEMI` del repository MWO, solo lettura) aggregabili per mese; proxy alternativo per § 8.3 **solo su decisione di Gianluca** (non sono SSN), con risultato limitato alla sovrapposizione con la risposta BL | — |
+
+**Righe di copertura in D aggiunte da Codex:**
+- Eq. (3), (6)–(7) e § 9.2–9.4: esplicitare il proxy dipolare per regione, la conversione a tilt di Joy firmato, il fattore
+  Hale applicato una sola volta e il filtro di bipolarità già usato.
+- Eq. (4)–(5), (15)–(17) e § 10.1: dichiarare la sostituzione magnetica della SSN, la scala di T, il segno per ciclo, lo stato
+  della verifica di quadratura e la mancata identificazione della scala di χ; il ramo SSN della (23) è escluso per scelta.
+- § 11.3: contributo dipolare firmato **per BMR** a pari T, distinguendo crescita e declino (R1 misura l'efficienza per unità
+  di flusso). § 12: l'efficienza mensile N, S e totale esiste in `EFFICIENCIES_BY_MONTH.csv`; il confronto principale usa C2
+  per CR. Righe separate per i cinque test e le cinque previsioni, ciascuna con il riferimento al proprio risultato.
+
+**Priorità (Codex):** lettura di E-b e C esteso; poi H3 → H4 → H2 → H1 → H5; H6 alla decisione di Gianluca. D può già
+riportare gli esiti disponibili e indicare le voci aperte.
+
+Gli altri punti sono coperti in § 8: eq. (8) forme 1–2, test 1–5, § 8.1, § 8.4/§ 10.6 (con H2), § 9.1–9.6 (scelte di
+implementazione già applicate: passo CR, convenzione di Joy firmata, anti-Hale con Hᵢ, lisciatura SG prima della derivata),
+§ 10.1–10.5 (svolti in A–C1), § 11 previsioni 1–5, § 12 (ε_BL mensile = R1/C2). La tabella D avrà una riga per ciascun punto,
+con esito, potenza e limiti, anche quando l'esito è «non trattato» o «non decidibile».
