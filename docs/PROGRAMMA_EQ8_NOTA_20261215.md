@@ -84,7 +84,7 @@ forma 2 il coefficiente d'ampiezza a è positivo.
 | Yeates 2020 | `/storage/shared/gianluca/YEATES2020/` | ciclo 24 | controllo (E1) |
 | Mount Wilson: magnetogrammi grezzi, flusso polare, facole polari | `MWO_project/Desktop/MWO`, `MWO_project/Downloads/dataverse_files*`, repo MWO `data/external/MWO_POLAR_FACULAE` | 1906/1964–2013 | § 8.2 e § 8.4 della nota (calotte), test 5 su tempi lunghi |
 | WSO, KPVT, Kodaikanal PNI, aree emisferiche | repo MWO `data/external/` | decenni | § 8.3–8.4 (campo polare per il test 5) |
-| Debrecen DPD 1974–2016 (e sDPD 1974–2012, da scaricare con `t3_mwo_fetch_sdpd.py`) | `data/sharp/external_DPD_20261118/`; `results/DPD_ACTIVITY_HOMOGENEITY/` | 1974–2016 | § 8.2: catalogo di macchie, tilt da ricavare con una regola fissata prima |
+| Debrecen DPD 1974–2016 e sDPD 1974–2012 | `data/sharp/external_DPD_20261118/`, `data/sharp/external_sDPD_20261118/`; `results/DPD_ACTIVITY_HOMOGENEITY/` | 1974–2016 | § 8.2: catalogo di macchie, tilt da ricavare con una regola fissata prima |
 
 Regole: il repository MWO si legge e non si modifica; niente SSN né serie basate su SSN (SILSO, numero di gruppi) per T.
 Per il test 5 (Codex, 15/12): HMI primario, WSO come verifica esterna; facole MWO e PNI di Kodaikanal come proxy polari
