@@ -43,7 +43,9 @@ fit osservato.
   runner).
 - Media: μ_K = (C β_K)/D_K.
 
-**Residui di partenza.** r = y − (C β₁)/D₁, dal fit M1 sui dati osservati (R1, pesi Φ). Si scompongono in due parti:
+**Residui di partenza.** r = y − (C β₁)/D₁, dal fit M1 sui dati osservati (R1, pesi Φ). Qui D₁ usa il
+coefficiente d'ampiezza stimato nel fit M1. Il 10% fissato sopra serve invece alla media sotto gli scenari simulati.
+Si scompongono in due parti:
 - **componente di cella** u_c, la media pesata per Φ dei residui della cella (CR × emisfero);
 - **componente entro cella** εᵢ = rᵢ − u_c(i).
 
@@ -51,8 +53,9 @@ fit osservato.
 - Componente di cella: u*_c = u_c · W_h(t).
   - W_h(t) è un processo gaussiano stazionario sulle CR, per emisfero, con media 0, varianza 1 e autocorrelazione data
     dal nucleo di Bartlett con banda L = 6 CR: Cov(W(t), W(t+k)) = max(0, 1 − |k|/L).
-  - I due emisferi usano processi indipendenti.
-  - Conserva l'eteroschedasticità e la dipendenza fra rotazioni vicine.
+  - I due emisferi usano processi indipendenti. Il processo è una media mobile normalizzata di L gaussiane
+    indipendenti, costruita sul calendario intero prima di escludere le lacune. La perturbazione mantiene la scala
+    locale dei residui e introduce dipendenza fra rotazioni vicine. La riproduzione dell'AR(1) si verifica in § 4.
 - Componente entro cella: ε*ᵢ = εᵢ · vᵢ, con moltiplicatori di Rademacher v condivisi da tutte le regioni della stessa
   famiglia (`family_id`), indipendenti fra famiglie.
 - Replica: y*ᵢ = μ_K,i + u*_c(i) + ε*ᵢ.
@@ -60,10 +63,13 @@ fit osservato.
 **Sensibilità del generatore (varianti, come nella tappa A).**
 - **Blocchi mobili** (Politis & Romano), al posto del selvaggio dipendente:
   - la serie (u_N(t), u_S(t)) si ricampiona a blocchi di 6 CR consecutive (N e S insieme);
-  - ogni cella riceve il valore ricampionato della propria CR ed emisfero; le celle senza valore nella CR sorgente lo
-    ricevono da quella successiva del blocco;
-  - la componente ricampionata si ricentra sulla media attesa del ricampionamento a blocchi, calcolata per emisfero
-    tenendo conto dei bordi e delle lacune (Codex, 14/12); nel selvaggio dipendente u_c resta senza centratura, perché
+  - si coprono le CR di destinazione con blocchi non sovrapposti, accorciando l'ultimo se necessario. Per ogni blocco
+    si estrae con probabilità uniforme un'origine fra quelle con valori disponibili per tutte le celle di destinazione.
+    Se manca il donatore alla CR sorgente, si usa il primo valore successivo dello stesso emisfero entro il blocco
+    sorgente. Un'origine che lascia una cella senza donatore è inammissibile. Il calendario e le lacune di
+    destinazione restano fissi;
+  - la componente ricampionata si ricentra sulla media esatta delle origini ammissibili per ciascuna posizione nel
+    blocco di destinazione ed emisfero. Nel selvaggio dipendente u_c resta senza centratura, perché
     E[W] = 0 dà già media nulla a residui fissati;
   - εᵢ come sopra.
 - **Banda** L = 3 e L = 12 CR.
@@ -112,7 +118,9 @@ al congelamento:
   ammessi dalle repliche).
 - **Adeguatezza del fit osservato.** Si usa la stessa regola della tappa B, con l'intervallo minimo–massimo delle
   repliche di verifica centrali del generatore empirico.
-- **Riepiloghi.** Semi esatti, nessun duplicato, impronte di codice e protocollo nei META, come nella tappa A.
+- **Riepiloghi.** Una riga per seme con R1 e C2 appaiati. I semi devono coincidere con il piano, compresi slot e fase.
+   Il META lega la corsa alla ricevuta C. Il riepilogo rilegge le statistiche osservate già pubblicate nella tappa B
+   con le nuove soglie e registra entrambi gli esiti.
 
 ## 5. Lettura
 
@@ -135,5 +143,10 @@ definito. MDI rinviato.
 2. Codice: `scripts/eq8_hmi_protocolC.py`, che importa il runner congelato, con selftest sintetico.
 3. Revisione del codice.
 4. Via di Gianluca e congelamento con ricevuta.
-5. Corsa, dopo la potenza della variante B.
+5. Corsa, dopo la potenza della variante B. Da BL, `.venv/bin/python -B scripts/eq8_hmi_protocolC.py selftest`
+   prova il codice su risposte sintetiche. Dopo il via e il salvataggio del protocollo finale come
+   `docs/PROTOCOL_EQ8_HMI_C_RECALIBRATION.md`, `freeze-c --approval «testo dell'approvazione»` crea
+   `results/EQ8_HMI/R1/FREEZE_PROTOCOL_C.json` con le impronte del protocollo, del codice, delle ricevute A/B
+   e delle esportazioni osservate. `power --procs 12` calcola o riprende la campagna. `summary` richiede tutti i semi
+   previsti e scrive `results/EQ8_HMI/R1/PROTOCOL_C/SUMMARY_C.json`. Entrambi verificano la ricevuta C prima di procedere.
 6. Riepilogo, fit riletto con le nuove soglie e riconteggio di Codex.

@@ -82,6 +82,7 @@ dentro questa zona di selftest e senza sovrapposizioni con 36_461_000–36_461_0
 | 20261212 | Equazione (8) potenza (`scripts/eq8_hmi_power.py`, `docs/PROTOCOL_EQ8_HMI_POWER.md`) | seme base con flussi derivati per proxy e replica | registrata il 13 dicembre (in uso dal 12) |
 | 37_250_000–37_250_003 | Campo polare a più origini (`scripts/polar_multi_origin.py`, `docs/PROTOCOL_POLAR_MULTI_ORIGIN.md`) | 37_250_000 + i, i = 0–3 | registrata il 13 dicembre |
 | 37_300_000–37_399_999 | Equazione (8) R1 (37_300_000–37_349_999) e C2 (37_350_000–37_399_999), `docs/PROTOCOL_EQ8_HMI_R1_C2.md` (tappa A, 14/12) | seme = base + 1000·slot + r (calibrazione) o + 200 + r (verifica), slot 0–45, r = 0–199; stessi semi per le varianti A e B con il runner | riservata il 13 dicembre, verificata libera |
+| 37_400_000–37_449_999 (riservata) | Equazione (8), protocollo C, ricalibrazione empirica post hoc (`scripts/eq8_hmi_protocolC.py`) | default_rng(37_400_000 + 1000·slot + r), slot 0–30, r = 0–198 in calibrazione e 200–399 in verifica; un seme per risposta appaiata R1/C2 | registrata al congelamento il 14 dicembre 2026 |
 
 **Zone disponibili in questo intervallo:** 36_497_420–36_497_499, 36_498_800–36_498_899, 36_498_902–36_498_949,
 36_498_951–36_498_999. La base 36_473_000 è
