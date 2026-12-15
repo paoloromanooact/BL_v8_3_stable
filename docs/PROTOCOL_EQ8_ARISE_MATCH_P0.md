@@ -1,6 +1,7 @@
 # Equazione (8), pilota P0 — abbinamento ARISE ↔ HARP sui soli metadati
 
-Bozza di Claude, 15/12/2026, non congelata; rivista da Codex il 15/12 (MODIFICO: coordinate HARP, stadio evolutivo, regola di Yeates e prodotti, recepiti). Richiesta di Gianluca (15/12): «poi passa al pilota di abbinamento ARISE
+Protocollo congelato il 15/12/2026 con il via di Gianluca («via»), dopo quattro giri di revisione con Codex
+(MODIFICO ×3, ACCETTO; `reviews/REVISIONE_MUTUA_EQ8_20261215/`). Testo e codice di Claude. Richiesta di Gianluca (15/12): «poi passa al pilota di abbinamento ARISE
 HMI», con revisione di Codex. Base: `literature/NOTE_LETTURA_20261214/CONTINUAZIONE_CLAUDE_EQ8_20261214.md` § 1.3 e la
 scheda `WangJiangLuo_ARISE_v4.md`. Serve al § 6 dei protocolli C e C1: un confronto regione per regione fra la nostra
 eᵢ e una eᵢ «ARISE» è sensato solo se la stessa regione si ritrova in modo affidabile, senza scelte guidate
