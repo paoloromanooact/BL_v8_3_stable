@@ -152,6 +152,8 @@ def bootstrap(df, statistic, k):
     """Percentile 95 % interval and the replicate values; degenerate replicates are dropped and counted."""
     rng = np.random.default_rng(SEED + 100 * k)
     cr = df.cr.to_numpy()
+    if len(df) == 0 or cr.max() - cr.min() + 1 < BLOCK:
+        return np.empty((0,)), N_BOOT  # empty sample or fewer than BLOCK CR: not evaluable (Codex, 15/12)
     values, degenerate = [], 0
     for _ in range(N_BOOT):
         idx = block_indices(cr, rng)
@@ -181,7 +183,7 @@ def dependence(df, e_other, absolute=False):
         u = np.abs(u)
     cells = pd.get_dummies(df.cycle.astype(str) + df.hemisphere).to_numpy(float)
     X = np.column_stack([df.abs_r7_std, df.t0_std, cells])
-    if np.linalg.matrix_rank(X) < X.shape[1]:
+    if not np.isfinite(X).all() or np.linalg.matrix_rank(X) < X.shape[1]:
         return np.full(2, np.nan)  # rank-deficient replicate: degenerate (Codex, 15/12)
     b, *_ = np.linalg.lstsq(X, u, rcond=None)
     return b[:2]
@@ -526,6 +528,10 @@ def selftest():
                              t0_std=rng.normal(size=40), cycle=24, hemisphere="N"))
     assert np.isnan(dependence(flat, "e_x")).all()
     assert interval(np.empty((0, 2))) is None
+    assert np.isnan(dependence(flat.assign(abs_r7_std=np.nan), "e_x")).all()  # constant predictor standardised to NaN
+    for tiny in (df.iloc[:0], df[df.cr < 2105]):  # empty sample; fewer than BLOCK CR
+        vals, deg = bootstrap(tiny.assign(e_ours=tiny.a, e_x=tiny.b), lambda s: spearman(s, "e_x", "e_ours"), 98)
+        assert len(vals) == 0 and deg == N_BOOT and interval(vals) is None
     print("E1 self-test passed (synthetic only)")
 
 
