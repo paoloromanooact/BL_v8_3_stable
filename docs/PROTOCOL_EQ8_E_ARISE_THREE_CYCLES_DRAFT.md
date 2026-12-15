@@ -32,8 +32,11 @@ Questo documento congela E-a ed E-b; E-c ed E-d avranno il loro testo prima di t
 
 - **Mappe.** MDI: `mdi.synoptic_mr_polfil_96m.{CR}.Br_polfil.fits`, CR 1909–2104 (193 file locali; lacuna 1938–1940 per
   la perdita di SOHO). HMI: `hmi.Synoptic_Mr.{CR}.fits` (le stesse del proxy HMI attuale). Griglia CEA 1440 × 3600 in
-  entrambe. ARISE usa `mdi.synoptic_Mr_96m`: si verifica su almeno 3 CR che le copie «polfil» coincidano con le Mr fra
-  0° e 40° (scaricando le Mr da JSOC); altrimenti si usano le Mr.
+  entrambe. ARISE usa `mdi.synoptic_Mr_96m`: le copie «polfil» riempiono solo sopra LAT0 = 60° (parola chiave di ogni
+  mappa, verificata nello script insieme all'impronta dell'audit MDI), quindi fra 0° e 40° coincidono con le Mr; nessuno
+  scaricamento. Copertura (metadati dell'audit): 179 mappe MDI su 193 hanno almeno il 95% di pixel finiti a basse
+  latitudini; le altre (1909–1910, 1937, 1941, 1944–1946, 1986, 2004–2005, 2011, 2015, 2052, 2086) cadono per la regola
+  del 95% e interrompono le finestre SG, come le lacune HMI.
 - **Proxy integrale** per emisfero (lo stesso del ramo `unmasked` di `eq8_hmi_mask.py`): A = Σ|B|·1[|B| ≥ B_min] / N_pixel
   della fascia 0–40°, con le stesse regole di copertura. Niente maschera SHARP (non esiste per MDI): il primario di E è
   quindi l'integrale anche nell'era HMI.
