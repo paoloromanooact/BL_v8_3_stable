@@ -98,3 +98,48 @@ SSN. Ordine invariato A → B → C → D; E-a in parallelo, fit ARISE dopo D (C
   repliche) e con il via di Gianluca.
 - **E:** bozza in revisione (E-a ACCETTO, E-b quarto giro); poi codice di E-a (solo predittori) e congelamento con il via.
 - **C:** da scrivere dopo B (test 5: resa polare, con i dati delle calotte qui sopra).
+
+## 8. Stato e programma al 15/12 sera (rivisto con Codex: MODIFICO recepito)
+
+Scopo invariato: **ciò che è scritto nelle 5 pagine della nota** (`docs/sharp_bl_diagnostics.pdf`), l'equazione (8) nelle
+due forme, i test 1–5 di § 7, il piano di § 10 e le previsioni di § 11. Ogni passo sotto dice quale voce serve.
+
+| Voce della nota | Stato (variante A) | Prossimo passo |
+|---|---|---|
+| Eq. (8) forma 1 (eq. 1; M1 contro M0) | B: «M1 non migliora su M0»; potenza della verità M1 10% = 19% (R1), 8,5% (C2) | in D; con tre cicli solo se E-d |
+| Eq. (8) forma 2 (eq. 2, 4, 17; τ) | C1: «dinamica non rilevata», τ non identificabile, nessun margine dichiarabile (post hoc) | **E-b** (notte 15→16, automatica): potenza su τ con ARISE MDI+HMI, cicli 23–25 |
+| Test 1, eq. (18)–(19) | sotto soglia in C1 (R1 e C2) | in D |
+| Test 2, fasi del ciclo | contrasto a pari T indeciso (B); tabella per fase descrittiva | in D |
+| Test 3, residui di Joy | G3 indeciso, G3′ «χ peggiora» (B) | in D |
+| Test 4, emisferi | esito emisferico indeciso (B); tempo d'inversione polare da valutare | in D; il tempo d'inversione resta voce aperta salvo decisione |
+| Test 5, resa polare (eq. 23, prima forma) | C (solo HMI): non decidibile per mancata calibrazione (Wilson sup. 7,60%, soglia 5%; regola quasi insuperabile); stima descrittiva γ₁₃ = +0,019 [−0,063; +0,181] | **C esteso** (16/12): cicli 23–25 con momento polare MDI, flussi ARISE, T/Ṫ di E-a2; regola di calibrazione corretta scritta prima; era MDI confermativa (mai vista), era HMI dichiarata già vista |
+| § 8.1 cataloghi BMR HMI/MDI | E1: concordanza su HMI (ARISE ρ 0,90, Yeates 0,98 con la nostra eᵢ); E-a2: raccordo dei predittori MDI→HMI (k = 1,367), 1996–2026 | E-b, E-c, E-d |
+| § 8.4 calotte polari; § 10.6 | B1 copre solo il Nord 2025–26, segno sensibile al trasporto; confronto cumulato ancora da fare | riga distinta in D |
+| § 11 previsione 1 | sotto soglia (C1) | in D |
+| § 11 previsione 2 | indecisa (B) | in D |
+| § 11 previsione 3 | dinamica non rilevata (R1/C1) | in D |
+| § 11 previsione 4 | efficienza indecisa; inversione aperta | in D |
+| § 11 previsione 5 | non decidibile per mancata calibrazione (solo HMI) | C esteso |
+
+**Sequenza.**
+1. Notte 15→16/12: **E-b automatica** (unità `bl-eq8-eb-notte`, `reviews/EQ8_E_B_NIGHT.sh`; stato in
+   `results/EQ8_E/POWER_E_B/NIGHT_STATUS`). Regola: limite inferiore Wilson della rilevazione con τ identificato a δ = 20%,
+   R1 a tre cicli, > 50%, con i controlli nel primario e nelle sei obbligatorie.
+2. 16/12 mattina: lettura di E-b e riconteggio di Codex. Se favorevole → **E-c** (omogeneità della risposta MDI → HMI,
+   protocollo § 5 di E, da congelare prima di aprire valori MDI).
+3. 16/12: **C esteso** (test 5 su tre cicli): protocollo, codice, revisione, congelamento, corsa, riconteggio.
+4. Notte 16→17/12, se serve: sensibilità descrittive di E-b (seconda corsa, non entrano nella regola).
+5. 17/12: **D**, tabella finale: una riga per voce della nota, con potenze e limiti.
+6. Dopo D, solo se E-b passa, E-c è superato e con il via di Gianluca: **E-d**, un solo fit della forma 2 (tre cicli
+   primario; sola era MDI cieca accanto).
+
+**Avvertenze.** (a) Dai soli predittori il ciclo 23 porta +38% di regioni ma nessun guadagno di contrasto in Ṫ a pari T:
+E-b può dare «potenza insufficiente nelle condizioni simulate» (si riporta quale criterio è fallito); l'identificabilità
+di τ su MDI+HMI resta da stabilire; in D allora «τ non
+identificabile con i dati disponibili (HMI e MDI/ARISE)», con le potenze. (b) Rifare C sugli stessi dati HMI con la regola
+corretta non aggiunge nulla (post hoc, esito atteso «indeciso»): si fa solo dentro C esteso. (c) **Lezione di metodo**
+(C, 15/12): ogni regola di calibrazione o di controllo si scrive con la probabilità di superarla al tasso nominale
+(per l'eccesso di falsi positivi: limite inferiore di Wilson ≤ 5%); applicata a E-b prima della corsa.
+
+Regole invariate: protocollo congelato prima di ogni stima; revisione reciproca Claude–Codex a ogni passo; via di Gianluca
+per i congelamenti; corse lunghe di notte e senza intervento; nessun SSN; nessuna bozza di articolo; commit e push.
