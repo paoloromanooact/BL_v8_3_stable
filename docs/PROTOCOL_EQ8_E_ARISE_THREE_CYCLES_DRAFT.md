@@ -1,6 +1,6 @@
 # Equazione (8), passo E — forma 2 e τ su tre cicli (23–25) con ARISE su MDI + HMI (preparazione)
 
-Bozza di Claude, 15/12/2026, non congelata, da rivedere con Codex. Approvazione di Gianluca (15/12): «sì, prepara E con
+Bozza di Claude, 15/12/2026, non congelata; seconda versione dopo la prima revisione di Codex (MODIFICO, punti recepiti). Approvazione di Gianluca (15/12): «sì, prepara E con
 MDI tramite ARISE». Programma: `docs/PROGRAMMA_EQ8_NOTA_20261215.md` § 5 (Codex: preparazione in parallelo a B e C; fit
 dopo D, con il via di Gianluca). Voce della nota: eq. (8) forma 2 e τ (eq. 2, 4, 17); § 8.1 (cataloghi BMR da
 magnetogrammi HMI/MDI).
@@ -12,8 +12,10 @@ magnetogrammi HMI/MDI).
 - **Risposta.** eᵢ di ARISE (mappa), confermata su HMI da E1 (ρ 0,90 con la nostra eᵢ, nessuna dipendenza da |Ṫ| o T).
 - **Cecità.** I valori ARISE dell'era MDI (CR 1909–2096) non sono mai stati analizzati: E1 li ha letti in memoria ma ha
   usato solo le coppie HMI. La relazione fra eᵢ ARISE e (T, Ṫ) non è stata guardata in nessuna era. Per l'era HMI la
-  cecità è solo formale, perché la nostra eᵢ (ρ 0,90 con ARISE) è già stata fittata. Il fit di E si riporta quindi due
-  volte: tre cicli (primario) e sola era MDI (cieca).
+  cecità è solo formale, perché la nostra eᵢ (ρ 0,90 con ARISE) è già stata fittata: il combinato a tre cicli è quindi
+  **parzialmente informato**. Il fit di E si riporta due volte: tre cicli (primario) e sola era MDI (cieca). Il 15/12 è
+  stata vista una sola riga di valori MDI (CR 1909, prima riga del file, durante la lettura delle intestazioni); la si
+  documenta. Prima di E-c nessun valore dell'era MDI si apre.
 
 ## 1. Fasi
 
@@ -35,14 +37,18 @@ Questo documento congela E-a ed E-b; E-c ed E-d avranno il loro testo prima di t
 - **Proxy integrale** per emisfero (lo stesso del ramo `unmasked` di `eq8_hmi_mask.py`): A = Σ|B|·1[|B| ≥ B_min] / N_pixel
   della fascia 0–40°, con le stesse regole di copertura. Niente maschera SHARP (non esiste per MDI): il primario di E è
   quindi l'integrale anche nell'era HMI.
-- **Raccordo MDI → HMI (primario, esterno ai dati):** fattore di ARISE, B_HMI = B_MDI / 1,36 (README ARISE, «HMI ×
-  1,36»). Quindi B_min = 50 G su HMI e 68 G su MDI, e A_MDI,HMI = A_MDI / 1,36.
-- **Controllo del raccordo** sulle 8 CR comuni (2097–2104), per emisfero: rapporto A_MDI,HMI / A_HMI. Superato se la
-  mediana dei 16 rapporti sta fra 0,85 e 1,15 e nessun rapporto esce da 0,7–1,3. Altrimenti E si ferma per un emendamento
-  (il fattore stimato sulla sovrapposizione diventa una sensibilità, non una scelta a posteriori).
-- **Serie:** MDI per CR ≤ 2096, HMI per CR ≥ 2097. T = √A (variante A), Ṫ con Savitzky–Golay a 7 CR come ora; nessuna
-  finestra attraversa la lacuna 1938–1940 né, per Ṫ, il cambio di strumento con più di 3 CR per lato (sensibilità: finestra
-  che lo attraversa).
+- **Raccordo MDI → HMI (riferimento esterno ai dati):** fattore di ARISE, B_HMI = B_MDI / 1,36. ARISE lo documenta per
+  flusso, Bmax e dipolo delle regioni rilevate (README, «HMI × 1,36»), non per un proxy integrale: va quindi verificato.
+  B_min = 50 G su HMI e 68 G su MDI; A_MDI,HMI = A_MDI / 1,36. Al denominatore solo i pixel finiti della fascia, come ora.
+- **Controllo del raccordo** sulle 8 CR comuni (2097–2104), per emisfero: rapporto A_MDI,HMI / A_HMI (superato se la
+  mediana dei 16 rapporti sta fra 0,85 e 1,15 e nessun rapporto esce da 0,7–1,3) e **errore indotto su Ṫ**: differenza
+  fra il Ṫ di una finestra di 7 CR tutta MDI e di una tutta HMI centrate sulle stesse CR, dove possibile, rispetto alla
+  dispersione di Ṫ del campione. Se il controllo fallisce E si ferma per un emendamento; il fattore stimato sulla
+  sovrapposizione resta solo una sensibilità.
+- **Serie:** MDI per CR ≤ 2096, HMI per CR ≥ 2097. T = √A (variante A): la radice si prende prima del filtro, poi
+  Savitzky–Golay a 7 CR per T e Ṫ, come nel proxy HMI. Ogni finestra SG sta **interamente nello stesso strumento e senza
+  lacune**: niente valori nelle 3 CR a ridosso della lacuna 1938–1940 e del cambio MDI → HMI (sensibilità: finestre che
+  attraversano il cambio, con il raccordo).
 - **Prodotto:** `results/EQ8_E/PREDICTORS_MDI_HMI.csv` (CR, emisfero, strumento, A, T, Ṫ, stato).
 
 ## 3. E-b: disegno e potenza su τ (solo metadati e predittori)
@@ -50,19 +56,29 @@ Questo documento congela E-a ed E-b; E-c ed E-d avranno il loro testo prima di t
 - **Campione:** regioni di `database_remove_repeat_ARs.xlsx`, CR 1909–2303. Da ARISE si leggono solo CR, Label, Lat(whole),
   Lon(whole) e i flussi (per pesi e rumore); niente Dᵢ, D_f né posizioni delle polarità.
 - **Ciclo:** regola P1/P1c (`python/sharpbl/cycle_boundary.py`) applicata a |Lat(whole)| per gruppi semestrali, estesa
-  alla sovrapposizione 23/24 (gruppi da 2006-07 a 2010-07); `AMBIGUOUS` esclusi. σ₂₃ = −1, σ₂₄ = +1, σ₂₅ = −1.
+  alla sovrapposizione 23/24. Da congelare prima: la conversione da CR e longitudine di ARISE a data (istante del passaggio
+  al meridiano centrale, X = CR + 1 − Lon/360, con le costanti CR del runner), la finestra 23/24 (gruppi semestrali da
+  2006-07 a 2010-07) e il ripiego alla data nei semestri unimodali (come P1c). `AMBIGUOUS` esclusi. σ₂₃ = −1, σ₂₄ = +1,
+  σ₂₅ = −1; σ₂₃ si collauda con bipoli sintetici nei due emisferi, come in E1. La composizione del runner, codificata per i
+  cicli 24–25, va estesa al 23 (intercette e pendenze di Joy).
 - **Pesi:** Φ_A = Flux(pos) + |Flux(neg)|, sulla scala HMI (Φ_MDI / 1,36).
 - **Modelli e procedura:** quelli del runner congelato (M0–M5, M2b, Mχ, griglia di τ, blocchi di 12 CR con guardia), con
   composizione: intercette ciclo × emisfero (6), pendenze di Joy per ciclo (3), log Φ; niente età (non c'è in ARISE).
   Livello regione (R1) primario; celle CR × emisfero con ≥ 3 regioni come replica (C2), se abbastanza numerose.
-- **Generatore (senza risposte osservate):** rumore di regione con deviazione standard funzione di Φ e componente di cella
-  AR(1), con ampiezze e persistenza prese dai controlli di riproduzione di C1 sull'HMI (R1: sd di cella 13,9, AR(1) 0,16) e
-  sensibilità a ×0,5 e ×2 e a φ = 0 e 0,4. Verità come nella tappa A: nulle M0, M1, M3 ℓ = 3, M5 κ = 3, 8; M2 a δ = 5, 10,
-  20, 30%, τ di riferimento dalla formula del runner.
+- **Generatore primario (senza risposte osservate):** parametrico, ancorato all'HMI di C1. Rumore di regione con
+  deviazione standard funzione di Φ e componente comune di cella AR(1), **calibrati insieme** così che la dispersione delle
+  medie di cella dei residui (13,9 in R1, che include già il rumore regionale mediato) e l'AR(1) di cella (0,16) siano
+  riprodotti sulle regioni ARISE dell'era HMI; sensibilità a ×0,5 e ×2 e a φ = 0 e 0,4. **Sensibilità:** il generatore
+  da letteratura della tappa A; un salto strumentale nella risposta al CR 2097 (scala ±10%, spostamento ±1 Mm); errore dei
+  predittori (AR(1) della tappa A, maggiore nell'era MDI); selezione per flusso (soglie di rilevazione diverse fra MDI e
+  HMI). Verità come nella tappa A, **identiche nei due disegni**: nulle M0, M1, M3 ℓ = 3, M5 κ = 3, 8; M2 a δ = 5, 10, 20,
+  30%, τ di riferimento dalla formula del runner.
 - **Uscite:** potenza di rilevazione, identificazione di τ (stessa definizione della tappa A), margini dichiarabili, per il
-  disegno a tre cicli e, con lo stesso generatore, per il solo HMI. **Il passo E-d si fa solo se la probabilità di
-  identificare τ a δ = 20% supera il 50%** (soglia da discutere); altrimenti E si chiude con «τ non identificabile anche
-  su tre cicli con questo disegno».
+  disegno a tre cicli e, con lo stesso generatore e le stesse verità, per il solo HMI. Soglie, copertura e falsi positivi
+  si verificano su repliche indipendenti da quelle di calibrazione.
+- **Regola per proseguire verso E-d:** il limite inferiore Wilson 95% della probabilità di **rilevazione con τ
+  identificato** a δ = 20% deve superare il 50%, con falsi positivi e copertura verificati. Altrimenti E si chiude con
+  «potenza insufficiente nelle condizioni simulate».
 - **Leva (solo predittori):** si riporta, per i due disegni, la dispersione di Ṫ entro classi di T e la correlazione fra T²
   e Ṫ² entro ciclo × emisfero.
 
@@ -72,11 +88,18 @@ Questo documento congela E-a ed E-b; E-c ed E-d avranno il loro testo prima di t
 - Script: `scripts/eq8_e_predictors.py` (E-a) e `scripts/eq8_e_power.py` (E-b), con selftest sintetici; prodotti in
   `results/EQ8_E/`.
 
-## 5. Punti aperti per la revisione
+## 5. E-c: omogeneità della risposta al cambio di strumento (da congelare prima di aprire valori MDI)
 
-1. Fattore 1,36 come raccordo primario, con controllo sulle 8 CR comuni: va bene, o meglio stimare il fattore sulla
-   sovrapposizione e tenere 1,36 come controllo?
-2. Generatore di E-b: parametrico dai controlli di C1 (proposto) o un generatore da letteratura come nella tappa A?
-3. Soglia di proseguimento verso E-d (identificazione di τ > 50% a δ = 20%).
-4. E-c (omogeneità della risposta al CR 2097): ARISE non ha sovrapposizione fra strumenti. Proposta: rieseguire il codice
-   ARISE di rilevazione sulle mappe MDI delle CR 2097–2104 e confrontare per le stesse regioni l'eᵢ MDI con quella HMI.
+ARISE non ha sovrapposizione fra strumenti. Si rieseguono entrambi i cataloghi sulle CR 2097–2104 con il codice ARISE e i
+**parametri nativi** di ciascuno strumento (MDI sulle mappe MDI, HMI sulle mappe HMI), forzando lo stesso strumento anche
+per le CR ±1 usate nella rimozione delle ricomparse. Si abbinano le regioni con l'abbinatore di P0 e si confronta per le
+stesse regioni l'eᵢ MDI con quella HMI. Da fissare prima: abbinamento, tolleranze su eᵢ (scala e spostamento), quota
+massima di regioni senza coppia. È il controllo della risposta che manca al raccordo dei predittori.
+
+## 6. Decisioni dalla revisione di Codex (15/12)
+
+1. Raccordo: 1,36 come riferimento esterno, verificato su proxy integrale e Ṫ nelle 8 CR comuni.
+2. Generatore: parametrico primario ancorato a C1 HMI; tappa A, salti strumentali, errore dei predittori e selezione per
+   flusso come sensibilità.
+3. Proseguimento: limite inferiore Wilson della rilevazione con τ identificato > 50% a δ = 20%.
+4. E-c con il confronto appaiato sulle CR comuni, definito prima.
