@@ -88,6 +88,8 @@ def instrument_series(instrument):
         path = (MDI_DIR / f"mdi.synoptic_mr_polfil_96m.{cr}.Br_polfil.fits" if instrument == "MDI"
                 else HMI_DIR / f"hmi.Synoptic_Mr.{cr}.fits")
         if not path.is_file():
+            if instrument == "MDI" and path.name in hashes:
+                raise ValueError(f"{path}: inventoried in the MDI audit but missing")
             rows += [dict(cr=cr, hemisphere=h, instrument=instrument, status="missing_map") for h in "NS"]
             continue
         image, header = map_image(path)
@@ -107,7 +109,7 @@ def instrument_series(instrument):
 
 def smooth(frame):
     """T = sqrt(A) per hemisphere and instrument; SG(7) value and derivative only where the whole window is one
-    instrument, consecutive CR and status ok."""
+    instrument, consecutive CR and status ok. The caller selects the rows first (primary eras, or the overlap)."""
     c0 = savgol_coeffs(WINDOW, 2, use="dot")
     c1 = savgol_coeffs(WINDOW, 2, deriv=1, delta=CARRINGTON_DAYS, use="dot")
     half = WINDOW // 2
@@ -126,53 +128,77 @@ def smooth(frame):
     return out
 
 
-def checks(frame):
-    mdi = frame[frame.instrument == "MDI"].set_index(["cr", "hemisphere"])
-    hmi = frame[frame.instrument == "HMI"].set_index(["cr", "hemisphere"])
-    common = [(c, h) for c in range(OVERLAP[0], OVERLAP[1] + 1) for h in "NS"
-              if (c, h) in mdi.index and (c, h) in hmi.index and mdi.loc[(c, h), "status"] == "ok" and hmi.loc[(c, h), "status"] == "ok"]
-    ratios = [mdi.loc[k, "A_hmi_g"] / hmi.loc[k, "A_hmi_g"] for k in common]
-    era = frame[(frame.instrument == "HMI") & (frame.cr >= SWITCH_CR)]
+def checks(raw, primary):
+    """Bridge on CR 2097-2104: all 16 amplitude ratios finite; dT/dt from windows entirely inside the overlap (centres
+    2100, 2101), compared in units of the dT/dt standard deviation of the HMI era of the primary series."""
+    overlap = raw[raw.cr.between(*OVERLAP)]
+    mdi = overlap[overlap.instrument == "MDI"].set_index(["cr", "hemisphere"])
+    hmi = overlap[overlap.instrument == "HMI"].set_index(["cr", "hemisphere"])
+    keys = [(c, h) for c in range(OVERLAP[0], OVERLAP[1] + 1) for h in "NS"]
+    ratios = [float(mdi.A_hmi_g.get(k, np.nan) / hmi.A_hmi_g.get(k, np.nan)) for k in keys]
+    finite = len(ratios) == 16 and all(np.isfinite(ratios))
+    med = float(np.median(ratios)) if finite else None
+    ratio_ok = bool(finite and RATIO_MEDIAN[0] <= med <= RATIO_MEDIAN[1] and all(RATIO_EACH[0] <= x <= RATIO_EACH[1] for x in ratios))
+    sm = smooth(overlap).set_index(["instrument", "cr", "hemisphere"])
+    era = primary[(primary.instrument == "HMI") & (primary.cr >= SWITCH_CR)]
     s_rate = float(era.Tdot_per_day.std(ddof=1))
-    rate = [dict(cr=k[0], hemisphere=k[1], mdi=float(mdi.loc[k, "Tdot_per_day"]), hmi=float(hmi.loc[k, "Tdot_per_day"]))
-            for k in common if np.isfinite(mdi.loc[k, "Tdot_per_day"]) and np.isfinite(hmi.loc[k, "Tdot_per_day"])]
-    for r in rate:
-        r["abs_diff_over_s"] = abs(r["mdi"] - r["hmi"]) / s_rate
-    med = float(np.median(ratios)) if ratios else None
-    ratio_ok = bool(ratios and RATIO_MEDIAN[0] <= med <= RATIO_MEDIAN[1] and all(RATIO_EACH[0] <= x <= RATIO_EACH[1] for x in ratios))
+    rate = []
+    for c, h in keys:
+        m, q = sm.Tdot_per_day.get(("MDI", c, h), np.nan), sm.Tdot_per_day.get(("HMI", c, h), np.nan)
+        if np.isfinite(m) and np.isfinite(q):
+            rate.append(dict(cr=c, hemisphere=h, mdi=float(m), hmi=float(q), abs_diff_over_s=abs(m - q) / s_rate))
     rate_ok = bool(len(rate) >= 2 and all(r["abs_diff_over_s"] <= RATE_TOL for r in rate))
-    return dict(common_cells=len(common), ratios=[float(x) for x in ratios], ratio_median=med, ratio_ok=ratio_ok,
-                s_rate_per_day=s_rate, rate_comparisons=rate, rate_ok=rate_ok, bridge_ok=ratio_ok and rate_ok)
+    return dict(ratios=ratios, ratios_all_finite=finite, ratio_median=med, ratio_ok=ratio_ok, s_rate_per_day=s_rate,
+                rate_comparisons=rate, rate_ok=rate_ok, bridge_ok=ratio_ok and rate_ok)
 
 
-def series(frame):
-    """Final series: MDI for CR <= 2096, HMI for CR >= 2097."""
-    keep = ((frame.instrument == "MDI") & (frame.cr < SWITCH_CR)) | ((frame.instrument == "HMI") & (frame.cr >= SWITCH_CR))
-    return frame[keep].sort_values(["cr", "hemisphere"]).reset_index(drop=True)
+def hmi_reproduction(raw):
+    """The HMI part must reproduce the frozen 'unmasked' proxy: unique keys, same set of valid cells, equal A after a CSV
+    round trip."""
+    import io
+    ref = pd.read_csv(HMI_REFERENCE)
+    ref = ref[ref.method == "unmasked"]
+    if ref.duplicated(["cr", "hemisphere"]).any():
+        return False
+    ref_ok = ref[ref.status == "ok"].set_index(["cr", "hemisphere"]).raw_activity_g
+    mine = raw[raw.instrument == "HMI"]
+    mine = pd.read_csv(io.StringIO(mine.to_csv(index=False)))  # round trip as written
+    if mine.duplicated(["cr", "hemisphere"]).any():
+        return False
+    mine_ok = mine[mine.status == "ok"].set_index(["cr", "hemisphere"]).A_native_g
+    same = set(ref_ok.index) == set(mine_ok.index)
+    return bool(same and np.allclose(mine_ok.loc[ref_ok.index].to_numpy(), ref_ok.to_numpy(), rtol=1e-12, atol=1e-12))
+
+
+def primary_series(raw):
+    """Eras chosen BEFORE the filter: MDI for CR <= 2096, HMI for CR >= 2097; then SG within each instrument."""
+    keep = ((raw.instrument == "MDI") & (raw.cr < SWITCH_CR)) | ((raw.instrument == "HMI") & (raw.cr >= SWITCH_CR))
+    return smooth(raw[keep]).sort_values(["cr", "hemisphere"]).reset_index(drop=True)
 
 
 def run():
     verify_receipt()
-    for k in ("PREDICTORS_MDI_HMI.csv", "E_A_CHECKS.json", "RUN_RECEIPT_E_A.json"):
+    products = ("PREDICTORS_MDI_HMI.csv", "PREDICTORS_BOTH_INSTRUMENTS.csv", "E_A_CHECKS.json", "RUN_RECEIPT_E_A.json")
+    for k in products:
         if (OUT / k).exists():
             raise SystemExit(f"E-a refused: {k} already exists")
-    frame = smooth(pd.concat([instrument_series("MDI"), instrument_series("HMI")], ignore_index=True))
-    # The HMI part must reproduce the frozen 'unmasked' activity of the HMI proxy exactly.
-    ref = pd.read_csv(HMI_REFERENCE)
-    ref = ref[(ref.method == "unmasked") & (ref.status == "ok")].set_index(["cr", "hemisphere"]).raw_activity_g
-    hmi = frame[(frame.instrument == "HMI") & (frame.status == "ok")].set_index(["cr", "hemisphere"]).A_native_g
-    both = hmi.index.intersection(ref.index)
-    reproduced = bool(len(both) > 0 and np.allclose(hmi[both], ref[both], rtol=1e-12, atol=1e-12))
-    out = dict(hmi_reproduces_frozen_proxy=reproduced, cells_compared=len(both), **checks(frame))
+    raw = pd.concat([instrument_series("MDI"), instrument_series("HMI")], ignore_index=True)
+    primary = primary_series(raw)
+    out = dict(hmi_reproduces_frozen_proxy=hmi_reproduction(raw), **checks(raw, primary))
+    usable = out["hmi_reproduces_frozen_proxy"] and out["bridge_ok"]
+    out["predictors_published"] = usable
     OUT.mkdir(parents=True, exist_ok=True)
-    series(frame).to_csv(OUT / "PREDICTORS_MDI_HMI.csv", index=False)
-    frame.to_csv(OUT / "PREDICTORS_BOTH_INSTRUMENTS.csv", index=False)
+    raw.to_csv(OUT / "PREDICTORS_BOTH_INSTRUMENTS.csv", index=False)
+    written = ["PREDICTORS_BOTH_INSTRUMENTS.csv", "E_A_CHECKS.json"]
+    if usable:  # the predictors are released only if both requirements hold; otherwise E stops for an amendment
+        primary.to_csv(OUT / "PREDICTORS_MDI_HMI.csv", index=False)
+        written.insert(0, "PREDICTORS_MDI_HMI.csv")
     (OUT / "E_A_CHECKS.json").write_text(json.dumps(out, indent=2) + "\n")
     with (OUT / "RUN_RECEIPT_E_A.json").open("x") as f:
-        json.dump(dict(freeze_receipt_sha256=sha(RECEIPT), products={k: sha(OUT / k) for k in
-                       ("PREDICTORS_MDI_HMI.csv", "PREDICTORS_BOTH_INSTRUMENTS.csv", "E_A_CHECKS.json")}), f, indent=2)
+        json.dump(dict(freeze_receipt_sha256=sha(RECEIPT), products={k: sha(OUT / k) for k in written}), f, indent=2)
         f.write("\n")
-    print(json.dumps({k: out[k] for k in ("hmi_reproduces_frozen_proxy", "ratio_median", "ratio_ok", "rate_ok", "bridge_ok")}))
+    print(json.dumps({k: out[k] for k in ("hmi_reproduces_frozen_proxy", "ratio_median", "ratio_ok", "rate_ok", "bridge_ok",
+                                          "predictors_published")}))
 
 
 def inputs():
@@ -221,6 +247,13 @@ def selftest():
     # sqrt before the filter: T = cr - 1900 exactly (quadratic SG reproduces a line), dT/dt = 1 / 27.2753 per day.
     row = s.set_index("cr").loc[1934]
     assert abs(row["T"] - 34) < 1e-9 and abs(row["Tdot_per_day"] - 1 / CARRINGTON_DAYS) < 1e-12
+    # Eras are selected before the filter: an HMI window never uses MDI rows and vice versa.
+    rows = [dict(cr=c, hemisphere="N", instrument=i, status="ok", A_hmi_g=float(c - 2000) ** 2)
+            for c in range(2090, 2110) for i in ("MDI", "HMI")]
+    prim = primary_series(pd.DataFrame(rows))
+    assert set(prim[prim.cr < SWITCH_CR].instrument) == {"MDI"} and set(prim[prim.cr >= SWITCH_CR].instrument) == {"HMI"}
+    smoothed = prim.dropna(subset=["T"]).cr.tolist()
+    assert 2096 not in smoothed and 2097 not in smoothed and 2093 in smoothed and 2100 in smoothed
     print("E-a self-test passed (synthetic only)")
 
 
