@@ -82,6 +82,10 @@ def verify_p0():
     for name, digest in run["products"].items():
         if P0.sha(P0.OUT / name) != digest:
             raise SystemExit(f"E1 refused: P0 product {name} differs from its run receipt")
+    frozen = json.loads(P0.RECEIPT.read_text())["sha256"]
+    for path in (P0.ARISE_MAIN, P0.YEATES, P0.CATALOG, P0.ROWS_R1, Path("scripts/eq8_arise_match_p0.py")):
+        if frozen.get(str(path)) != P0.sha(path):
+            raise SystemExit(f"E1 refused: {path} differs from the input frozen by P0")
 
 
 # ----------------------------------------------------------------------------- efficiencies
@@ -162,6 +166,9 @@ def bootstrap(df, statistic, k):
 
 
 def interval(values, level=.95):
+    """Percentile interval; None when the bootstrap has no valid replicate ('non valutabile')."""
+    if len(values) == 0:
+        return None
     a = (1 - level) / 2
     return np.quantile(values, [a, 1 - a], axis=0).tolist()
 
@@ -174,6 +181,8 @@ def dependence(df, e_other, absolute=False):
         u = np.abs(u)
     cells = pd.get_dummies(df.cycle.astype(str) + df.hemisphere).to_numpy(float)
     X = np.column_stack([df.abs_r7_std, df.t0_std, cells])
+    if np.linalg.matrix_rank(X) < X.shape[1]:
+        return np.full(2, np.nan)  # rank-deficient replicate: degenerate (Codex, 15/12)
     b, *_ = np.linalg.lstsq(X, u, rcond=None)
     return b[:2]
 
@@ -192,6 +201,7 @@ def build_pairs():
     df["e_A_map"] = efficiency(df.sigma, df.Di, phi_a, R_ARISE)
     df["e_A_bmr"] = efficiency(df.sigma, df.Di_bmr, phi_a, R_ARISE)
     y = read_yeates_values()
+    df["in_yeates"] = df.HARPNUM.isin(y.HARPNUM)
     df = df.merge(y, on="HARPNUM", how="left", validate="many_to_one")
     df["e_Y_map"] = efficiency(df.sigma, df.D_y, df.flux_y, R_YEATES)
     df["e_Y_bmr"] = efficiency(df.sigma, df.Dbmr_y, df.flux_y, R_YEATES)
@@ -202,26 +212,93 @@ def build_pairs():
     return df
 
 
+EXPECTED_CELLS = {"A": {"24N", "24S", "25N", "25S"}, "Y": {"24N", "24S"}}
+
+
 def subsets(df):
-    a = df[df["class"].eq("net")].copy()
-    y = df[df.cycle.eq(24) & df.D_y.notna()].copy()
-    for s in (a, y):
-        s["abs_r7_std"] = (s.R7.abs() - s.R7.abs().mean()) / s.R7.abs().std()
-        s["t0_std"] = (s.T0 - s.T0.mean()) / s.T0.std()
-    return {"A_map": a, "A_bmr": a, "Y_map": y, "Y_bmr": y}, int((df.cycle.eq(25) & df.D_y.notna()).sum())
+    """E1-A: R1 regions with a net P0 pair. E1-Y: R1 regions of cycle 24 whose HARPNUM is in Yeates 2020 (presence of
+    the key, not of the values). Efficiencies outside the admitted pairs are set to NaN for the export."""
+    a = df["class"].eq("net")
+    y = df.cycle.eq(24) & df.in_yeates
+    for c in ("e_A_map", "e_A_bmr"):
+        df[c] = df[c].where(a)
+    for c in ("e_Y_map", "e_Y_bmr"):
+        df[c] = df[c].where(y)
+    sets = {}
+    for name, mask in (("A_map", a), ("A_bmr", a), ("Y_map", y), ("Y_bmr", y)):
+        t = df[mask].copy()
+        t["abs_r7_std"] = (t.R7.abs() - t.R7.abs().mean()) / t.R7.abs().std()
+        t["t0_std"] = (t.T0 - t.T0.mean()) / t.T0.std()
+        sets[name] = t
+    return sets, int((df.cycle.eq(25) & df.in_yeates).sum())
 
 
-def sign_check(s, e, c):
+def sign_check(s, e, c, expected):
     out, verdicts = {}, []
-    for j, ((cycle, hemi), g) in enumerate(s.groupby(["cycle", "hemisphere"])):
+    groups = dict(list(s.groupby(s.cycle.astype(str) + s.hemisphere)))
+    for j, cell in enumerate(sorted(expected)):
+        g = groups.get(cell)
+        if g is None or len(g) < MIN_ROWS:
+            out[cell] = dict(n=0 if g is None else len(g), status="cella assente o troppo piccola")
+            verdicts.append("inconclusive")
+            continue
         zeros = int(((g[e] == 0) | (g.e_ours == 0)).sum())
-        point = sign_agreement(g, e, "e_ours")
         vals, deg = bootstrap(g.reset_index(drop=True), lambda x: sign_agreement(x, e, "e_ours"), 40 + 4 * c + j)
-        lo, hi = interval(vals) if len(vals) else (np.nan, np.nan)
-        out[f"{cycle}{hemi}"] = dict(n=len(g), zeros=zeros, agreement=point, interval=[lo, hi], degenerate=deg)
-        verdicts.append("pass" if lo > .5 else "fail" if hi < .5 else "inconclusive")
+        iv = interval(vals)
+        out[cell] = dict(n=len(g), zeros=zeros, agreement=sign_agreement(g, e, "e_ours"), interval=iv, degenerate=deg)
+        verdicts.append("inconclusive" if iv is None else "pass" if iv[0] > .5 else "fail" if iv[1] < .5 else "inconclusive")
+    extra = sorted(set(groups) - set(expected))
     status = "fallito" if "fail" in verdicts else "superato" if all(v == "pass" for v in verdicts) else "inconclusivo"
-    return dict(cells=out, status=status)
+    return dict(cells=out, unexpected_cells=extra, status=status)
+
+
+def compare(s, e, k, name):
+    rec = dict(n=len(s), sign=sign_check(s, e, k, EXPECTED_CELLS[name[0]]))
+    rho_vals, deg = bootstrap(s, lambda x: spearman(x, e, "e_ours"), k)
+    rec["spearman"] = dict(value=spearman(s, e, "e_ours"), interval=interval(rho_vals), degenerate=deg)
+    rec["sign_overall"] = sign_agreement(s, e, "e_ours")
+    rec["scale"] = dict(theil_sen=float(stats.theilslopes(s[e], s.e_ours)[0]),
+                        median_abs_ratio=float(s[e].abs().median() / s.e_ours.abs().median()))
+    iv = rec["spearman"]["interval"]
+    rec["concordance"] = ("non valutabile" if iv is None else "buona" if iv[0] >= .6 else "moderata" if iv[0] >= .3
+                          else "concordanza moderata non dimostrata")
+    b = dependence(s, e)
+    b_vals, deg_b = bootstrap(s, lambda x: dependence(x, e), 20 + k)
+    evaluable = bool(len(b_vals) > 2 and np.all(np.isfinite(b)))
+    W = p = None
+    if evaluable:
+        V = np.cov(b_vals.T)
+        evaluable = bool(np.all(np.isfinite(V)) and np.linalg.cond(V) <= 1e12)
+    if evaluable:
+        W = float(b @ np.linalg.solve(V, b))
+        centred = b_vals - b
+        W_star = np.einsum("ij,ij->i", centred, np.linalg.solve(V, centred.T).T)
+        p = float((W_star >= W).mean())
+    rec["dependence"] = dict(slopes={"abs_R7": float(b[0]), "T0": float(b[1])},
+                             intervals_97_5=None if not len(b_vals) else
+                             {"abs_R7": interval(b_vals[:, 0], .975), "T0": interval(b_vals[:, 1], .975)},
+                             wald=W, p=p, evaluable=evaluable, degenerate=deg_b)
+    if name == "A_map":
+        rec["dependence"]["reading"] = ("non valutabile" if not evaluable else
+                                        "discordanza associata a |Ṫ| o T rilevata" if p < .05 else "non rilevata")
+        w_vals, deg_w = bootstrap(s, lambda x: spearman(x, e, "e_ours", "weight_t0"), 30)
+        rec["spearman_weighted_t0"] = dict(value=spearman(s, e, "e_ours", "weight_t0"), interval=interval(w_vals),
+                                           degenerate=deg_w)
+    ba = dependence(s, e, absolute=True)
+    ba_vals, deg_a = bootstrap(s, lambda x: dependence(x, e, absolute=True), 60 + k)
+    rec["dependence_abs_u_descriptive"] = dict(slopes={"abs_R7": float(ba[0]), "T0": float(ba[1])},
+                                               intervals_95=None if not len(ba_vals) else
+                                               {"abs_R7": interval(ba_vals[:, 0]), "T0": interval(ba_vals[:, 1])},
+                                               degenerate=deg_a)
+    rec["terciles"] = {by: {str(t): spearman(g, e, "e_ours") for t, g in s.groupby(by, observed=True)}
+                       for by in ("r7_tercile", "t0_tercile")}
+    # A failed sign check withholds every reading of this comparison (the numbers stay, marked not interpretable).
+    rec["interpretable"] = rec["sign"]["status"] != "fallito"
+    if not rec["interpretable"]:
+        rec["concordance"] = "non interpretabile: convenzione da verificare"
+        if name == "A_map":
+            rec["dependence"]["reading"] = "non interpretabile: convenzione da verificare"
+    return rec
 
 
 def run():
@@ -240,44 +317,9 @@ def run():
                    comparisons={})
     for k, name in enumerate(COMPARISONS):
         s, e = sets[name], f"e_{name}"
+        missing = int((~np.isfinite(s[e])).sum())
         s = s[np.isfinite(s[e])].reset_index(drop=True)
-        rec = dict(n=len(s), sign=sign_check(s, e, k))
-        stop = rec["sign"]["status"] == "fallito"
-        rho_vals, deg = bootstrap(s, lambda x: spearman(x, e, "e_ours"), k)
-        rec["spearman"] = dict(value=spearman(s, e, "e_ours"), interval=interval(rho_vals), degenerate=deg)
-        rec["sign_overall"] = sign_agreement(s, e, "e_ours")
-        rec["scale"] = dict(theil_sen=float(stats.theilslopes(s[e], s.e_ours)[0]),
-                            median_abs_ratio=float(s[e].abs().median() / s.e_ours.abs().median()))
-        lo = rec["spearman"]["interval"][0]
-        rec["concordance"] = ("buona" if lo >= .6 else "moderata" if lo >= .3 else "concordanza moderata non dimostrata")
-        b = dependence(s, e)
-        b_vals, deg_b = bootstrap(s, lambda x: dependence(x, e), 20 + k)
-        V = np.cov(b_vals.T)
-        evaluable = bool(np.all(np.isfinite(V)) and np.linalg.cond(V) <= 1e12)
-        W = p = None
-        if evaluable:
-            W = float(b @ np.linalg.solve(V, b))
-            centred = b_vals - b
-            W_star = np.einsum("ij,ij->i", centred, np.linalg.solve(V, centred.T).T)
-            p = float((W_star >= W).mean())
-        rec["dependence"] = dict(slopes={"abs_R7": float(b[0]), "T0": float(b[1])},
-                                 intervals_97_5={"abs_R7": interval(b_vals[:, 0], .975), "T0": interval(b_vals[:, 1], .975)},
-                                 wald=W, p=p, evaluable=evaluable, degenerate=deg_b)
-        if name == "A_map":
-            rec["dependence"]["reading"] = ("non valutabile" if not evaluable else
-                                            "discordanza associata a |Ṫ| o T rilevata" if p < .05 else "non rilevata")
-            w_vals, deg_w = bootstrap(s, lambda x: spearman(x, e, "e_ours", "weight_t0"), 30)
-            rec["spearman_weighted_t0"] = dict(value=spearman(s, e, "e_ours", "weight_t0"), interval=interval(w_vals),
-                                               degenerate=deg_w)
-        ba = dependence(s, e, absolute=True)
-        ba_vals, deg_a = bootstrap(s, lambda x: dependence(x, e, absolute=True), 60 + k)
-        rec["dependence_abs_u_descriptive"] = dict(slopes={"abs_R7": float(ba[0]), "T0": float(ba[1])},
-                                                   intervals_95={"abs_R7": interval(ba_vals[:, 0]),
-                                                                 "T0": interval(ba_vals[:, 1])}, degenerate=deg_a)
-        rec["terciles"] = {by: {str(t): spearman(g, e, "e_ours") for t, g in s.groupby(by, observed=True)}
-                           for by in ("r7_tercile", "t0_tercile")}
-        rec["interpretable"] = not stop
-        summary["comparisons"][name] = rec
+        summary["comparisons"][name] = compare(s, e, k, name) | dict(missing_values=missing)
     summary["sensitivity"] = sensitivity(df)
     OUT.mkdir(parents=True, exist_ok=True)
     cols = ["HARPNUM", "T_REC", "cr", "cycle", "hemisphere", "T0", "R7", "class", "arise_CR", "arise_Label", "e_ours",
@@ -300,7 +342,7 @@ def sensitivity(df):
     arise_pos = P0.read_arise(P0.ARISE_MAIN)
     arise_pos = arise_pos[arise_pos.CR.between(*P0.CR_RANGE)].reset_index(drop=True)
     values = read_arise_values().set_index(["CR", "Label"])
-    r1 = df[["HARPNUM", "T_REC", "e_ours", "sigma"]]
+    r1 = df[["HARPNUM", "T_REC", "e_ours", "sigma", "cr"]]
     for theta in (3.0, 6.0):
         m = P0.match(ours, arise_pos, theta)
         net = np.flatnonzero(m["left_class"] == "net")
@@ -308,9 +350,12 @@ def sensitivity(df):
             CR=arise_pos.CR.to_numpy()[m["partner"][net]], Label=arise_pos.Label.to_numpy()[m["partner"][net]])
         s = pairs.merge(r1, on=["HARPNUM", "T_REC"]).join(values, on=["CR", "Label"])
         s["e_A_map"] = efficiency(s.sigma, s.Di, s.flux_pos + s.flux_neg.abs(), R_ARISE)
-        out[f"R1_theta_{theta:g}"] = dict(n=len(s), spearman=spearman(s, "e_A_map", "e_ours"))
+        s = s[np.isfinite(s.e_A_map)].reset_index(drop=True)
+        vals, deg = bootstrap(s, lambda x: spearman(x, "e_A_map", "e_ours"), 70 + int(theta))
+        out[f"R1_theta_{theta:g}"] = dict(n=len(s), spearman=spearman(s, "e_A_map", "e_ours"), interval=interval(vals),
+                                          degenerate=deg)
     cat = pd.read_csv(P0.CATALOG, usecols=["HARPNUM", "T_REC", "role", "valid_bl", "d_cm", "lat_mean_deg", "tilt_deg",
-                                           "hale_sign", "cycle"])
+                                           "hale_sign", "cycle", "CR"]).rename(columns={"CR": "cr"})
     cat = cat[cat.role.isin(["primary", "both"]) & cat.valid_bl.astype(bool) & cat.cycle.isin(CYCLE_SIGN)]
     lat = cat.lat_mean_deg.to_numpy()
     gamma = np.sign(lat) * np.degrees(np.arcsin(np.sin(np.radians(cat.tilt_deg.to_numpy()))))
@@ -318,8 +363,10 @@ def sensitivity(df):
     table = pd.read_csv(P0.OUT / "MATCH_TABLE_HARP.csv", usecols=["HARPNUM", "class", "arise_CR", "arise_Label"])
     s = cat.merge(table[table["class"] == "net"], on="HARPNUM").join(values, on=["arise_CR", "arise_Label"])
     s["e_A_map"] = efficiency(s.cycle.map(CYCLE_SIGN), s.Di, s.flux_pos + s.flux_neg.abs(), R_ARISE)
-    s = s[np.isfinite(s.e_A_map) & np.isfinite(s.e_ours)]
-    out["catalogue_valid_bl"] = dict(n=len(s), spearman=spearman(s, "e_A_map", "e_ours"))
+    s = s[np.isfinite(s.e_A_map) & np.isfinite(s.e_ours)].reset_index(drop=True)
+    vals, deg = bootstrap(s, lambda x: spearman(x, "e_A_map", "e_ours"), 80)
+    out["catalogue_valid_bl"] = dict(n=len(s), spearman=spearman(s, "e_A_map", "e_ours"), interval=interval(vals),
+                                     degenerate=deg)
     return out
 
 
@@ -447,6 +494,38 @@ def selftest():
     vals, deg = bootstrap(df.assign(e_ours=df.a, e_x=df.b), lambda s: spearman(s, "e_x", "e_ours"), 99)
     lo, hi = interval(vals)
     assert deg == 0 and lo < stats.spearmanr(df.a, df.b).statistic < hi
+    # Synthetic workbook: the extended reader returns columns A, B, G, H, K, L, N, P and ignores the others.
+    import tempfile
+    header = ["CR", "Label", "Lat(pos)", "Lon(pos)", "Lat(neg)", "Lon(neg)", "Lat(whole)", "Lon(whole)",
+              "Area(pos, μHem)", "Area(neg, μHem)", "Flux(pos, Mx)", "Flux(neg, Mx)", "Bmax(G)", "Di (G)", "Df(G)",
+              "Di_bmr(G)", "Df_bmr(G)"]
+    letters = [chr(ord("A") + i) for i in range(len(header))]
+    strings = ["note"] + header
+    rows = [f'<row r="1"><c r="A1" t="s"><v>0</v></c></row>',
+            '<row r="2">' + "".join(f'<c r="{l}2" t="s"><v>{i + 1}</v></c>' for i, l in enumerate(letters)) + "</row>"]
+    data = [[2200, 3, 1, 2, 3, 4, 15.5, 100.25, 9, 9, 2e21, -1.5e21, 999, 0.004, 99, 0.005, 99],
+            [2201, 1, 1, 2, 3, 4, -12.0, 7.5, 9, 9, 3e21, -3e21, 999, -0.002, 99, -0.001, 99]]
+    for r, values in enumerate(data, start=3):
+        rows.append(f'<row r="{r}">' + "".join(f'<c r="{l}{r}"><v>{v}</v></c>' for l, v in zip(letters, values)) + "</row>")
+    folder = Path(tempfile.mkdtemp(prefix="eq8_e1_xlsx_"))
+    path = folder / "synthetic.xlsx"
+    with zipfile.ZipFile(path, "w") as z:
+        z.writestr("xl/sharedStrings.xml", "<sst>" + "".join(f"<si><t>{x}</t></si>" for x in strings) + "</sst>")
+        z.writestr("xl/worksheets/sheet1.xml", "<worksheet><sheetData>" + "".join(rows) + "</sheetData></worksheet>")
+    a = read_arise_values(path)
+    assert list(a.columns) == ["CR", "Label", "lat", "lon", "flux_pos", "flux_neg", "Di", "Di_bmr"]
+    assert a.iloc[0].tolist() == [2200, 3, 15.5, 100.25, 2e21, -1.5e21, 0.004, 0.005]
+    pairs = pd.DataFrame(dict(arise_CR=[2201, 2200], arise_Label=[1, 3]))
+    joined = pairs.merge(a.rename(columns={"CR": "arise_CR", "Label": "arise_Label"}), on=["arise_CR", "arise_Label"],
+                         how="left", validate="many_to_one")
+    assert joined.Di.tolist() == [-0.002, 0.004]
+    path.unlink()
+    folder.rmdir()
+    # Rank-deficient design gives a degenerate dependence fit.
+    flat = pd.DataFrame(dict(e_ours=rng.normal(size=40), e_x=rng.normal(size=40), abs_r7_std=0.0,
+                             t0_std=rng.normal(size=40), cycle=24, hemisphere="N"))
+    assert np.isnan(dependence(flat, "e_x")).all()
+    assert interval(np.empty((0, 2))) is None
     print("E1 self-test passed (synthetic only)")
 
 

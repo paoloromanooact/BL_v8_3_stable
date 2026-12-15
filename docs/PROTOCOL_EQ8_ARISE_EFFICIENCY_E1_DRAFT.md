@@ -22,10 +22,12 @@ revisionati con codex». Segue il pilota P0 (`docs/PROTOCOL_EQ8_ARISE_MATCH_P0.m
 ## 1. Campioni
 
 - **E1-A (ARISE, primario).** Le regioni del campione R1 (`ROWS_R1_sqrt_masked.csv`) la cui HARP forma una coppia 1:1
-  **netta** in P0 a θ_max = 4° (`MATCH_TABLE_HARP.csv`, classe `net`): 1055. Sensibilità descrittive: coppie nette a 3° e
-  6° (stesso abbinatore congelato di P0, ricalcolato in memoria) e tutte le coppie nette del catalogo primario con
-  `valid_bl`.
-- **E1-Y (Yeates).** Regioni R1 con `cycle == 24` la cui HARPNUM compare in Yeates 2020 (chiave vera): 733. Le 6 regioni
+  **netta** in P0 a θ_max = 4° (`MATCH_TABLE_HARP.csv`, classe `net`): 1055. Sensibilità descrittive, solo ρ di ARISE
+  mappa con il suo intervallo bootstrap: coppie nette a 3° e 6° (stesso abbinatore congelato di P0, ricalcolato in
+  memoria) e tutte le coppie nette del catalogo primario con `valid_bl` (eᵢ ricalcolata con la formula di
+  `read_response`).
+- **E1-Y (Yeates).** Regioni R1 con `cycle == 24` la cui HARPNUM compare in Yeates 2020 (presenza della chiave, non dei
+  valori): 733. I valori mancanti o non finiti si contano per confronto. Le 6 regioni
   R1 del ciclo 25 presenti in Yeates si contano e non si analizzano.
 - **Unità di analisi.** La regione con il suo record primario, lo stesso della nostra eᵢ.
 
@@ -64,7 +66,8 @@ Tutte in Mm, positive per una regione normale (Hale e Joy):
    - **Fallito** («convenzione da verificare») se in almeno una cella il limite superiore è < 0,5: le statistiche di
      quel confronto non si interpretano. Il fallimento di un confronto secondario non blocca gli altri; quello di
      ARISE mappa (primario) toglie a E1 la lettura primaria.
-   - Altrimenti **inconclusivo**: le statistiche si riportano con questa qualifica.
+   - Altrimenti **inconclusivo**: le statistiche si riportano con questa qualifica. Una cella prevista assente o con
+     meno di 30 regioni rende il controllo inconclusivo; un bootstrap senza repliche valide dà «non valutabile».
 
 ## 4. Statistiche
 
@@ -90,7 +93,7 @@ Per ciascun confronto (A mappa primario; A bipolo, Y mappa, Y bipolo secondari) 
    descrittivo con la stessa regressione su |u|. Se la covarianza bootstrap delle pendenze è singolare (numero di
    condizione > 10¹²) o non finita, l'esito è «non valutabile».
 5. **Descrittivi (senza regola).** ρ entro i terzili di R7 con segno e di T0; pendenze per A bipolo e per Yeates;
-   stesse statistiche con le sensibilità del § 1.
+   per le sensibilità del § 1 solo ρ di ARISE mappa con intervallo.
 6. **Copertura (sensibilità di A).** Terzili di T0 sul perimetro R1 di P0, come in P0; peso = 1/copertura del terzile
    (0,634; 0,545; 0,528 a 4°, da `MATCH_SUMMARY.json`). ρ pesato = correlazione di Pearson pesata dei ranghi medi pesati.
    Il peso riequilibra solo la copertura marginale in T0.
@@ -110,7 +113,8 @@ Per ciascun confronto (A mappa primario; A bipolo, Y mappa, Y bipolo secondari) 
 
 - Semi: intervallo `37_500_000–37_509_999` (verificato libero il 15/12, da registrare al congelamento):
   default_rng(37_500_000 + 100·k): k = 0–3 ρ dei quattro confronti; 20–23 pendenze; 30 ρ pesato; 40 + 4·c + j segno
-  (confronto c, cella j); 60–63 regressione descrittiva su |u|.
+  (confronto c, cella j in ordine alfabetico fra quelle previste); 60–63 regressione descrittiva su |u|; 73 e 76
+  sensibilità a 3° e 6°; 80 coppie nette del catalogo.
 - Script: `scripts/eq8_arise_efficiency_e1.py` (selftest sintetico del § 3.1 e del bootstrap; lettore ARISE esteso alle
   colonne K, L, N, P; Yeates colonne 6, 8, 11), che legge le coppie dal prodotto congelato di P0 e verifica gli hash
   della sua ricevuta di corsa.
