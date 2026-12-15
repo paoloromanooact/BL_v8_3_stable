@@ -40,6 +40,7 @@ BELT = (60.0, 75.0)
 MIN_COVER = 0.95
 DBAR_MIN = 5              # valid maps out of 7 for Dbar (sensitivity: 7)
 LAG_PRIMARY, LAG_CHECK = 13, 26
+LAG_DESCRIPTIVE = 7       # half a year, exposed to B0: descriptive only
 BLOCK = 26
 BLOCK_SENS = (13, 39)
 N_BOOT = 2000
@@ -186,7 +187,10 @@ def cells(reg, act, db, lag):
             phi = float(win.phi_mx.sum())
             rows.append(dict(k=k, hemisphere=h, cycle=c, n_harp=len(win), phi_sum_mx=phi, T=t, abs_rate=rate,
                              d0_g=d0, d1_g=d1, yp=SIGN[c] * (d1 - d0) / phi * 1e22))
-    return pd.DataFrame(rows)
+    return pd.DataFrame(rows, columns=CELL_COLUMNS)
+
+
+CELL_COLUMNS = ["k", "hemisphere", "cycle", "n_harp", "phi_sum_mx", "T", "abs_rate", "d0_g", "d1_g", "yp"]
 
 
 # ----------------------------------------------------------------------------- fit and bootstrap
@@ -214,6 +218,14 @@ def gamma(df, y=None, equal=False):
     y = df.yp.to_numpy() if y is None else y
     M, _ = wls_map(design(df), weights(df, equal))
     return float(M[-1] @ y)
+
+
+def coefficients(df, with_rate=True, equal=False):
+    """Named WLS coefficients of M0 (with_rate=False) or M5 (groups absent from the sample omitted)."""
+    names = [f"alpha_{c}{h}" for c, h in GROUPS] + ["beta_T", "beta_T2"] + (["gamma_abs_rate"] if with_rate else [])
+    M, keep = wls_map(design(df, with_rate), weights(df, equal))
+    beta = M @ df.yp.to_numpy()
+    return dict(zip([n for n, k in zip(names, keep) if k], map(float, beta)))
 
 
 def m0_fit(df, equal=False):
@@ -267,7 +279,11 @@ def wilson(k, n, z=1.959964):
     return [float((c - r) / d), float((c + r) / d)]
 
 
+VERDICTS = ("resa minore associata a |Ṫ|", "resa maggiore associata a |Ṫ|", "indeciso")
+
+
 def verdict(ci13, gamma26):
+    """Lag 13: interval of gamma; lag 26: point estimate only (control required for the reduction verdict)."""
     if ci13[1] < 0 and gamma26 < 0:
         return "resa minore associata a |Ṫ|"
     if ci13[0] > 0:
@@ -309,14 +325,14 @@ def analysis(write=True):
         slope = truth * ybar / sd_rate          # same slope in gamma units injected at both lags
         rng = np.random.default_rng(SEED + 1000 * (slot + 1))
         mult = bartlett_multipliers(allk, rng, N_REP)            # shared by hemispheres and lags
-        counts = {}
+        counts = {v: 0 for v in VERDICTS}
         for r in range(N_REP):
             m_cr = pd.Series(mult[r], index=allk)
             ys = {lag: pred0[lag] + resid[lag] * m_cr.loc[data[lag].k].to_numpy() + slope * data[lag].abs_rate.to_numpy()
                   for lag in data}
             ci13 = interval([g @ ys[LAG_PRIMARY][idx] for g, idx in zip(maps[LAG_PRIMARY][0], sets[LAG_PRIMARY])])
             v = verdict(ci13, gamma(data[LAG_CHECK], ys[LAG_CHECK]))
-            counts[v] = counts.get(v, 0) + 1
+            counts[v] += 1
         power[f"{truth:+.2f}"] = {v: dict(n=c, frac=c / N_REP, wilson=wilson(c, N_REP)) for v, c in counts.items()}
     null = power[f"{0.0:+.2f}"]
     directional = sum(c["n"] for v, c in null.items() if v != "indeciso")
@@ -336,6 +352,12 @@ def analysis(write=True):
         out["gamma_star_13"] = g13 * sd_rate / ybar
         out["power_at_minus_20"] = power[f"{-0.20:+.2f}"]
     out["equal_weights"] = dict(gamma_13=gamma(df13, equal=True), gamma_26=gamma(df26, equal=True))
+    out["models"] = {str(l): dict(M0=coefficients(d, False), M5=coefficients(d, True)) for l, d in data.items()}
+    d7l = cells(reg, act, db, LAG_DESCRIPTIVE)
+    s7 = boot_sets(d7l.k.to_numpy(), BLOCK, N_BOOT, SEED + LAG_DESCRIPTIVE)
+    g7, _ = boot_maps(d7l, s7)
+    out["lag_7_descriptive"] = dict(n=len(d7l), gamma=gamma(d7l),
+                                    gamma_ci=interval([g @ d7l.yp.to_numpy()[idx] for g, idx in zip(g7, s7)]))
     sens = {}
     for L in BLOCK_SENS:
         s2 = boot_sets(df13.k.to_numpy(), L, N_BOOT, SEED + 100 + L)
@@ -350,12 +372,17 @@ def analysis(write=True):
     out["oob_descriptive"] = oob(df13, LAG_PRIMARY)
     wso_db = dbar(wso_moments(), DBAR_MIN)
     dw = cells(reg, act, wso_db, LAG_PRIMARY)
-    dh = df13.merge(dw[["k", "hemisphere"]], on=["k", "hemisphere"])
-    sw = boot_sets(dw.k.to_numpy(), BLOCK, N_BOOT, SEED + 200)
-    gw, _ = boot_maps(dw, sw)
-    out["wso_descriptive"] = dict(n=len(dw), gamma_13=gamma(dw),
-                                  gamma_13_ci=interval([g @ dw.yp.to_numpy()[idx] for g, idx in zip(gw, sw)]),
-                                  hmi_same_cells_gamma_13=gamma(dh) if len(dh) else None)
+    key = ["k", "hemisphere"]
+    both = dw[key].merge(df13[key], on=key)            # paired comparison on the intersection of cells
+    dw = dw.merge(both, on=key).sort_values(key).reset_index(drop=True)
+    dh = df13.merge(both, on=key).sort_values(key).reset_index(drop=True)
+    wso = {}
+    sw = boot_sets(dw.k.to_numpy(), BLOCK, N_BOOT, SEED + 200) if len(both) >= 20 else []  # same resamples for both
+    for name, d in (("wso", dw), ("hmi", dh)) if len(both) >= 20 else ():
+        gg, _ = boot_maps(d, sw)
+        wso[name] = dict(n=len(d), gamma_13=gamma(d), gamma_13_ci=interval([g @ d.yp.to_numpy()[idx]
+                                                                            for g, idx in zip(gg, sw)]))
+    out["wso_descriptive"] = wso or dict(n=len(both), note="fewer than 20 common cells: not fitted")
     if write:
         moments.to_csv(OUT / "POLAR_MOMENT_BY_CR.csv", index=False)
         pd.concat([d.assign(lag_cr=l) for l, d in data.items()]).to_csv(OUT / "YIELD_CELLS.csv", index=False)

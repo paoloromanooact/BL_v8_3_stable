@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """Equation (8), step E-a: activity amplitude T and rate dT/dt from MDI and HMI synoptic maps (no response, no SSN).
 
-Integral proxy per hemisphere (as the 'unmasked' branch of eq8_hmi_mask.py): A = sum |B| 1[|B| >= B_min] / N_finite over
-0-40 deg, B_min = 50 G on HMI and 50 x 1.36 G on MDI; MDI moved to the HMI scale with the ARISE factor (A / 1.36).
-T = sqrt(A) before the filter; Savitzky-Golay over 7 CR for T and dT/dt, each window inside one instrument without gaps.
+Amendment E-a2 (docs/PROTOCOL_EQ8_E_A2_AMENDMENT.md): threshold-free integral proxy per hemisphere,
+A = sum |B| / N_finite over 0-40 deg, on MDI and HMI; MDI moved to the HMI scale with the fixed factor k = 1.367 (A / k)
+before the square root. T = sqrt(A) before the filter; Savitzky-Golay over 7 CR for T and dT/dt, each window inside one
+instrument without gaps. The thresholded proxy of the original E-a (50 G HMI, 68 G MDI, factor 1.36) is a declared
+sensitivity, written but not used as primary.
 
 Run from the BL repository root.
   selftest                       synthetic checks only
@@ -24,6 +26,8 @@ import pandas as pd
 from scipy.signal import savgol_coeffs
 
 PROTOCOL = Path("docs/PROTOCOL_EQ8_E_ARISE_THREE_CYCLES.md")
+AMENDMENT = Path("docs/PROTOCOL_EQ8_E_A2_AMENDMENT.md")
+PILOT = Path("reviews/EQ8_E_A2_PILOTA_20261215/PREDICTORS_THRESHOLD_FREE_PILOT.csv")
 OUT = Path("results/EQ8_E")
 RECEIPT = OUT / "FREEZE_E_A.json"
 MDI_DIR = Path("/storage/shared/gianluca/MWO_project/sunpy/data")
@@ -33,8 +37,12 @@ HMI_REFERENCE = Path("results/EQ8_HMI/MASK/MASKED_ACTIVITY.csv")  # frozen HMI '
 MDI_CR = (1909, 2104)
 HMI_CR = (2096, 2316)
 SWITCH_CR = 2097
-FACTOR = 1.36
-FIELD_MIN_HMI = 50.0
+K_A2 = 1.367          # E-a2: fixed MDI -> HMI factor of the threshold-free proxy (pilot of 15 Dec)
+FACTOR = 1.36         # ARISE factor, thresholded sensitivity only
+FIELD_MIN_HMI = 50.0  # thresholded sensitivity only (E-a2 primary: no threshold)
+LEVEL_GROUPS = (1.7, 2.0)
+LEVEL_TOL = 0.10
+RHO_T, RHO_RATE = 0.95, 0.90
 LATITUDE_MAX = 40.0
 MIN_FINITE = 0.95
 LAT0_MIN = 60.0       # polar filling of the MDI maps starts at LAT0: the 0-40 deg band is the original Mr field
@@ -76,14 +84,16 @@ def map_image(path):
         return hdu.data, hdu.header
 
 
-def instrument_series(instrument):
+def instrument_series(instrument, thresholded=False):
+    """E-a2 primary: no threshold, MDI / K_A2. thresholded=True: original E-a proxy (50 G, 68 G, MDI / 1.36)."""
     rows = []
+    factor = FACTOR if thresholded else K_A2
     if instrument == "MDI":
-        lo, hi, field_min = *MDI_CR, FIELD_MIN_HMI * FACTOR
+        lo, hi, field_min = *MDI_CR, (FIELD_MIN_HMI * FACTOR if thresholded else 0.0)
         audit = pd.read_csv(MDI_AUDIT)
         hashes = dict(zip(audit["file"].astype(str), audit["sha256"].astype(str)))
     else:
-        lo, hi, field_min = *HMI_CR, FIELD_MIN_HMI
+        lo, hi, field_min = *HMI_CR, (FIELD_MIN_HMI if thresholded else 0.0)
     for cr in range(lo, hi + 1):
         path = (MDI_DIR / f"mdi.synoptic_mr_polfil_96m.{cr}.Br_polfil.fits" if instrument == "MDI"
                 else HMI_DIR / f"hmi.Synoptic_Mr.{cr}.fits")
@@ -103,7 +113,7 @@ def instrument_series(instrument):
         for h in "NS":
             a, cov = band_activity(image, header, h, field_min)
             rows.append(dict(cr=cr, hemisphere=h, instrument=instrument, status="ok" if a is not None else "low_coverage",
-                             coverage=cov, A_native_g=a, A_hmi_g=None if a is None else a / (FACTOR if instrument == "MDI" else 1)))
+                             coverage=cov, A_native_g=a, A_hmi_g=None if a is None else a / (factor if instrument == "MDI" else 1)))
     return pd.DataFrame(rows)
 
 
@@ -128,17 +138,37 @@ def smooth(frame):
     return out
 
 
-def checks(raw, primary):
-    """Bridge on CR 2097-2104: all 16 amplitude ratios finite; dT/dt from windows entirely inside the overlap (centres
-    2100, 2101), compared in units of the dT/dt standard deviation of the HMI era of the primary series."""
+def hmi_reproduction(raw):
+    """(a) The threshold-free HMI rows reproduce the E-a2 pilot CSV: unique (CR, hemisphere) keys, same keys and validity
+    states, exactly equal A_native in the valid cells after rereading both CSVs."""
+    import io
+    ref = pd.read_csv(PILOT)
+    ref = ref[ref.instrument == "HMI"]
+    mine = pd.read_csv(io.StringIO(raw[raw.instrument == "HMI"].to_csv(index=False)))  # round trip as written
+    if ref.duplicated(["cr", "hemisphere"]).any() or mine.duplicated(["cr", "hemisphere"]).any():
+        return False
+    ref, mine = ref.set_index(["cr", "hemisphere"]), mine.set_index(["cr", "hemisphere"])
+    if set(ref.index) != set(mine.index) or not (ref.status.loc[mine.index] == mine.status).all():
+        return False
+    ok = mine.index[mine.status == "ok"]
+    return bool(np.array_equal(mine.A_native_g.loc[ok].to_numpy(), ref.A_native_g.loc[ok].to_numpy()))
+
+
+def checks_a2(raw, thresholded_hmi, primary):
+    """(b) bridge on CR 2097-2104 with k fixed and (c) coherence with the frozen 'unmasked' proxy (E-a2 section 2)."""
+    from scipy.stats import spearmanr
     overlap = raw[raw.cr.between(*OVERLAP)]
-    mdi = overlap[overlap.instrument == "MDI"].set_index(["cr", "hemisphere"])
-    hmi = overlap[overlap.instrument == "HMI"].set_index(["cr", "hemisphere"])
+    mdi = overlap[overlap.instrument == "MDI"].set_index(["cr", "hemisphere"]).A_native_g
+    hmi = overlap[overlap.instrument == "HMI"].set_index(["cr", "hemisphere"]).A_native_g
     keys = [(c, h) for c in range(OVERLAP[0], OVERLAP[1] + 1) for h in "NS"]
-    ratios = [float(mdi.A_hmi_g.get(k, np.nan) / hmi.A_hmi_g.get(k, np.nan)) for k in keys]
-    finite = len(ratios) == 16 and all(np.isfinite(ratios))
-    med = float(np.median(ratios)) if finite else None
-    ratio_ok = bool(finite and RATIO_MEDIAN[0] <= med <= RATIO_MEDIAN[1] and all(RATIO_EACH[0] <= x <= RATIO_EACH[1] for x in ratios))
+    r = np.array([mdi.get(k, np.nan) / hmi.get(k, np.nan) for k in keys], float)
+    finite = len(r) == 16 and bool(np.isfinite(r).all())
+    level = thresholded_hmi.set_index(["cr", "hemisphere"]).A_native_g
+    lv = np.array([level.get(k, np.nan) for k in keys], float)
+    low, high = r[lv < LEVEL_GROUPS[0]], r[lv > LEVEL_GROUPS[1]]
+    gap = float(abs(np.median(low) - np.median(high)) / K_A2) if finite and len(low) and len(high) else None
+    amp_ok = bool(finite and all(RATIO_MEDIAN[0] <= x / K_A2 <= RATIO_MEDIAN[1] for x in r) and gap is not None
+                  and gap <= LEVEL_TOL)
     sm = smooth(overlap).set_index(["instrument", "cr", "hemisphere"])
     era = primary[(primary.instrument == "HMI") & (primary.cr >= SWITCH_CR)]
     s_rate = float(era.Tdot_per_day.std(ddof=1))
@@ -147,28 +177,22 @@ def checks(raw, primary):
         m, q = sm.Tdot_per_day.get(("MDI", c, h), np.nan), sm.Tdot_per_day.get(("HMI", c, h), np.nan)
         if np.isfinite(m) and np.isfinite(q):
             rate.append(dict(cr=c, hemisphere=h, mdi=float(m), hmi=float(q), abs_diff_over_s=abs(m - q) / s_rate))
-    rate_ok = bool(len(rate) >= 2 and all(r["abs_diff_over_s"] <= RATE_TOL for r in rate))
-    return dict(ratios=ratios, ratios_all_finite=finite, ratio_median=med, ratio_ok=ratio_ok, s_rate_per_day=s_rate,
-                rate_comparisons=rate, rate_ok=rate_ok, bridge_ok=ratio_ok and rate_ok)
-
-
-def hmi_reproduction(raw):
-    """The HMI part must reproduce the frozen 'unmasked' proxy: unique keys, same set of valid cells, equal A after a CSV
-    round trip."""
-    import io
+    rate_ok = bool(len(rate) >= 2 and all(x["abs_diff_over_s"] <= RATE_TOL for x in rate))
     ref = pd.read_csv(HMI_REFERENCE)
-    ref = ref[ref.method == "unmasked"]
-    if ref.duplicated(["cr", "hemisphere"]).any():
-        return False
-    ref_ok = ref[ref.status == "ok"].set_index(["cr", "hemisphere"]).raw_activity_g
-    mine = raw[raw.instrument == "HMI"]
-    mine = pd.read_csv(io.StringIO(mine.to_csv(index=False)))  # round trip as written
-    if mine.duplicated(["cr", "hemisphere"]).any():
-        return False
-    mine_ok = mine[mine.status == "ok"].set_index(["cr", "hemisphere"]).A_native_g
-    same = set(ref_ok.index) == set(mine_ok.index)
-    # Exact equality of the values reread from CSV, keys aligned (verified bit for bit on 15 Dec; Codex).
-    return bool(same and np.array_equal(mine_ok.loc[ref_ok.index].to_numpy(), ref_ok.to_numpy()))
+    ref = ref[(ref.method == "unmasked")].rename(columns={"raw_activity_g": "A_hmi_g"}).assign(instrument="HMI")
+    ref = smooth(ref[["cr", "hemisphere", "instrument", "status", "A_hmi_g"]]).set_index(["cr", "hemisphere"])
+    new = era.set_index(["cr", "hemisphere"])
+    coherence = {}
+    for h in "NS":
+        a, b = new.xs(h, level="hemisphere"), ref.xs(h, level="hemisphere")
+        j = [c for c in a.index.intersection(b.index) if np.isfinite(a["T"][c]) and np.isfinite(b["T"][c])]
+        coherence[h] = dict(n=len(j), rho_T=float(spearmanr(a["T"][j], b["T"][j])[0]),
+                            rho_Tdot=float(spearmanr(a["Tdot_per_day"][j], b["Tdot_per_day"][j])[0]))
+    coh_ok = all(v["rho_T"] >= RHO_T and v["rho_Tdot"] >= RHO_RATE for v in coherence.values())
+    return dict(k=K_A2, raw_ratios=r.tolist(), raw_ratio_median_diagnostic=float(np.median(r)) if finite else None,
+                ratios_over_k=(r / K_A2).tolist(), n_low=int(len(low)), n_high=int(len(high)), level_gap_over_k=gap,
+                amplitude_ok=amp_ok, s_rate_per_day=s_rate, rate_comparisons=rate, rate_ok=rate_ok,
+                coherence=coherence, coherence_ok=bool(coh_ok), bridge_ok=bool(amp_ok and rate_ok and coh_ok))
 
 
 def primary_series(raw):
@@ -196,17 +220,20 @@ def run():
             marker.write(pd.Timestamp.now(tz="Europe/Rome").isoformat() + "\n")
     except FileExistsError:
         raise SystemExit("E-a refused: a run was already started (RUN_STARTED_E_A)") from None
-    products = ("PREDICTORS_MDI_HMI.csv", "PREDICTORS_BOTH_INSTRUMENTS.csv", "E_A_CHECKS.json", "RUN_RECEIPT_E_A.json")
+    products = ("PREDICTORS_MDI_HMI.csv", "PREDICTORS_BOTH_INSTRUMENTS.csv", "PREDICTORS_THRESHOLDED_SENSITIVITY.csv",
+                "E_A_CHECKS.json", "RUN_RECEIPT_E_A.json")
     for k in products:
         if (OUT / k).exists():
             raise SystemExit(f"E-a refused: {k} already exists")
     raw = pd.concat([instrument_series("MDI"), instrument_series("HMI")], ignore_index=True)
+    thr = pd.concat([instrument_series("MDI", True), instrument_series("HMI", True)], ignore_index=True)
     primary = primary_series(raw)
-    out = dict(hmi_reproduces_frozen_proxy=hmi_reproduction(raw), **checks(raw, primary))
-    usable = out["hmi_reproduces_frozen_proxy"] and out["bridge_ok"]
+    out = dict(hmi_reproduces_pilot=hmi_reproduction(raw), **checks_a2(raw, thr[thr.instrument == "HMI"], primary))
+    usable = out["hmi_reproduces_pilot"] and out["bridge_ok"]
     out["predictors_published"] = usable
     raw.to_csv(OUT / "PREDICTORS_BOTH_INSTRUMENTS.csv", index=False)
-    written = ["PREDICTORS_BOTH_INSTRUMENTS.csv", "E_A_CHECKS.json"]
+    primary_series(thr).to_csv(OUT / "PREDICTORS_THRESHOLDED_SENSITIVITY.csv", index=False)
+    written = ["PREDICTORS_BOTH_INSTRUMENTS.csv", "PREDICTORS_THRESHOLDED_SENSITIVITY.csv", "E_A_CHECKS.json"]
     if usable:  # the predictors are released only if both requirements hold; otherwise E stops for an amendment
         primary.to_csv(OUT / "PREDICTORS_MDI_HMI.csv", index=False)
         written.insert(0, "PREDICTORS_MDI_HMI.csv")
@@ -214,20 +241,21 @@ def run():
     with (OUT / "RUN_RECEIPT_E_A.json").open("x") as f:
         json.dump(dict(freeze_receipt_sha256=sha(RECEIPT), products={k: sha(OUT / k) for k in written}), f, indent=2)
         f.write("\n")
-    print(json.dumps({k: out[k] for k in ("hmi_reproduces_frozen_proxy", "ratio_median", "ratio_ok", "rate_ok", "bridge_ok",
-                                          "predictors_published")}))
+    print(json.dumps({k: out[k] for k in ("hmi_reproduces_pilot", "level_gap_over_k", "amplitude_ok", "rate_ok",
+                                          "coherence_ok", "bridge_ok", "predictors_published")}))
 
 
 def inputs():
-    return {str(p): sha(p) for p in (PROTOCOL, Path(__file__).resolve().relative_to(Path.cwd()), MDI_AUDIT, HMI_REFERENCE)}
+    return {str(p): sha(p) for p in (PROTOCOL, AMENDMENT, Path(__file__).resolve().relative_to(Path.cwd()), MDI_AUDIT,
+                                     HMI_REFERENCE, PILOT)}
 
 
 def freeze(approval):
-    if not approval.strip() or not PROTOCOL.is_file():
+    if not approval.strip() or not PROTOCOL.is_file() or not AMENDMENT.is_file():
         raise SystemExit("E-a freeze requires the final protocol and Gianluca's written approval")
     OUT.mkdir(parents=True, exist_ok=True)
     with RECEIPT.open("x") as f:
-        json.dump(dict(stage="EQ8_E_A", approval=approval, sha256=inputs()), f, indent=2)
+        json.dump(dict(stage="EQ8_E_A2", approval=approval, sha256=inputs()), f, indent=2)
         f.write("\n")
 
 
@@ -235,7 +263,7 @@ def verify_receipt():
     if not RECEIPT.is_file():
         raise SystemExit("E-a refused: no freeze receipt")
     r = json.loads(RECEIPT.read_text())
-    if r.get("stage") != "EQ8_E_A" or not r.get("approval", "").strip() or r.get("sha256") != inputs():
+    if r.get("stage") != "EQ8_E_A2" or not r.get("approval", "").strip() or r.get("sha256") != inputs():
         raise SystemExit("E-a refused: receipt or fingerprints differ")
 
 
@@ -254,6 +282,9 @@ def selftest():
     image[north, 18] = np.nan                     # coverage 90 % < 95 %: no value
     assert band_activity(image, header, "N", 50.0)[0] is None
     assert band_activity(image, header, "S", 50.0)[0] == 0.0
+    image[north, 18:] = 0.0                       # threshold-free (E-a2): the 30 G column counts too
+    a, _ = band_activity(image, header, "N", 0.0)
+    assert abs(a - (100 * 5 + 30) / 20) < 1e-9
     # SG windows never cross a gap or the instrument switch.
     cr = np.arange(1930, 1950)
     f = pd.DataFrame(dict(cr=cr, hemisphere="N", instrument="MDI", status=np.where((cr >= 1938) & (cr <= 1940), "missing_map", "ok"),
