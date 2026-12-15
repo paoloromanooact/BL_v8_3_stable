@@ -125,5 +125,7 @@ protocollo proprio, con potenza.
 
 ## 8. Ordine
 
-1. Revisione di Codex di questo testo; poi script e selftest; revisione del codice.
+1. Revisione di Codex di questo testo; poi script e selftest; revisione del codice. Prova a secco (`dry-run`, 15/12) con valori **finti**
+   (flussi e dipoli casuali; da ARISE solo le colonne A, B, G, H tramite il lettore di P0, da Yeates solo HARPNUM): corsa
+   completa in una cartella temporanea rimossa, stampate solo le dimensioni (1939, 439 e 7 righe), circa 7 minuti.
 2. Via di Gianluca, congelamento con ricevuta, corsa (pochi minuti), riconteggio di Codex.

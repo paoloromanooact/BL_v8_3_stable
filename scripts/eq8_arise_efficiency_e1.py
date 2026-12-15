@@ -352,6 +352,40 @@ def verify_receipt():
     verify_p0()
 
 
+def dry_run():
+    """Code check before the freeze with FAKE values: ARISE keys from the P0 reader (columns A, B, G, H only) and Yeates
+    HARPNUM only, random fluxes and dipoles; full run in a removed temporary folder; only sizes are printed."""
+    import builtins
+    import shutil
+    import tempfile
+    global OUT, RECEIPT, verify_receipt, read_arise_values, read_yeates_values, print
+    rng = np.random.default_rng(12345)
+
+    def fake_arise(path=P0.ARISE_MAIN):
+        a = P0.read_arise(path)[["CR", "Label", "lat", "lon"]]
+        n = len(a)
+        return a.assign(flux_pos=rng.uniform(1e21, 1e22, n), flux_neg=-rng.uniform(1e21, 1e22, n),
+                        Di=rng.normal(0, 1e-3, n), Di_bmr=rng.normal(0, 1e-3, n))
+
+    def fake_yeates():
+        y = pd.read_csv(P0.YEATES, sep=r"\s+", skiprows=8, header=None, usecols=[0], names=["HARPNUM"])
+        n = len(y)
+        return y.assign(flux_y=rng.uniform(1e21, 1e22, n), D_y=rng.normal(0, 1e-3, n), Dbmr_y=rng.normal(0, 1e-3, n))
+
+    folder = Path(tempfile.mkdtemp(prefix="eq8_arise_e1_dry_"))
+    try:
+        OUT, RECEIPT = folder, Path(__file__)
+        verify_receipt = lambda: None  # noqa: E731
+        read_arise_values, read_yeates_values = fake_arise, fake_yeates
+        print = lambda *a, **k: None  # noqa: E731
+        run()
+        for k in ("E1_PAIRS.csv", "E1_SUMMARY.json", "RUN_RECEIPT_E1.json"):
+            f = folder / k
+            builtins.print(k, f.stat().st_size, "bytes", len(f.read_text().splitlines()), "lines")
+    finally:
+        shutil.rmtree(folder)
+
+
 # ----------------------------------------------------------------------------- selftest
 
 def synthetic_bipole(lat0, lon0, sep, tilt_poleward, lead_sign, sigma_deg=1.0, b0=1000.0):
@@ -418,11 +452,13 @@ def selftest():
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("mode", choices=("selftest", "freeze", "run"))
+    parser.add_argument("mode", choices=("selftest", "dry-run", "freeze", "run"))
     parser.add_argument("--approval", default="")
     args = parser.parse_args()
     if args.mode == "selftest":
         selftest()
+    elif args.mode == "dry-run":
+        dry_run()
     elif args.mode == "freeze":
         freeze(args.approval)
     else:
