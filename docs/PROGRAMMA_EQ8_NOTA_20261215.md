@@ -283,3 +283,8 @@ momento polare HMI); H8 venerdì 18/12, prima della tabella D. Il resto del § 1
 - Lettura: la forma 1 è compatibile con l'assenza di quenching d'ampiezza, ma i dati HMI non escludono un calo fino a
   circa il 30 % a T mediano (R1). Coerente con B («M1 non migliora su M0», potenza 19 % al 10 %). Riconteggio di Codex
   richiesto.
+- **Riconteggio di Codex: CONFERMO** (`reviews/REVISIONE_MUTUA_EQ8_20261216/RISPOSTA_CODEX_H3_RICONTEGGIO.txt`; controllo di
+  Claude concorde). **Riga «forma 1» della tabella D (testo di Codex):** «Post hoc su HMI, a T mediano il calo stimato è 0 %
+  in R1 (insieme 95 % [0 %; 35 %], limite superiore unilaterale 95 % del 30 %) e 17,2 % in C2 (insieme 95 % del calo
+  iniettato nelle regioni [0 %; 60 %] e limite unilaterale entrambi a fine griglia), con zero compatibile a entrambi i
+  livelli sotto il generatore C1.»
