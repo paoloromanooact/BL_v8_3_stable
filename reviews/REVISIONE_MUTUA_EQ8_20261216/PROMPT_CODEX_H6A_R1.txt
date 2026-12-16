@@ -1,0 +1,35 @@
+Regola permanente: non eseguire comandi Git né strumenti Git, nemmeno in sola lettura. Lavori solo su file e risultati locali.
+Rispondi in italiano, breve.
+
+Repository /home/gianluca/BL_v8_3_stable. Sessione autonoma della sera del 16/12 (compito: reviews/AUTONOMA_20261216_SERA/COMPITO.md,
+punto 1). Revisione (primo giro) del passo H6 con le aree (§ 8.3 della nota; programma § 9 riga H6 e § 14; decisioni di
+Gianluca: risposta = efficienza ARISE su MDI e HMI, CR 1909 → ottobre 2016, cicli 23–24; R1 HMI come controllo fedele alla
+nota). File: bozza docs/PROTOCOL_EQ8_H6_AREAS_DRAFT.md, script scripts/eq8_h6_areas.py (riusa eq8_hmi_r1.py, eq8_e_power.py,
+eq8_arise_efficiency_e1.py).
+
+Proposta in breve:
+- T = √(Ā/100 μHem) dalle aree giornaliere N/S (file MWO, sola lettura, impronta verificata), media per CR (giorno → CR dal
+  mezzogiorno UT), CR valida con ≥ 80 % di giorni (nessuna lacuna 1995–2016), solo CR intere prima del 1/11/2016 (ultima 2182),
+  SG 7 CR su finestre complete (centri 1898–2179), interpolazione del runner alla posizione X della regione.
+- Risposta: e^A col lettore e la formula di E1 (Di mappa, Φ nativo, σ₂₃ = −1, σ₂₄ = +1), letta solo dopo il congelamento e
+  dopo la scrittura delle soglie. Metadati, cicli, Φ (scala HMI per pesi), LevelE e C2 da E-b.
+- Disegni: mdi (CR ≤ 2096, primario confermativo; 1219 regioni R1, 190 celle C2), both (secondario, 2013/328), hmi_arise
+  (descrittivo, 794/138), r1_ours (nostra eᵢ ciclo 24 con T areale, controllo, 920/124). Conteggi dai soli metadati.
+- Statistiche: G₁ = 1 − OOB(M1)/OOB(M0); G₂ = min per omissione di 1 − OOB(M2)/OOB(M1); G₁₉ = min per omissione (E19 vs E18).
+- Generatore E-b congelato (μ₀, σ(Φ̃), cella AR(1)) senza risposte osservate; verità M0, M1 10 % a T mediano, M2 20 % e 30 %;
+  rumore ×1 e ×2; 500 repliche di calibrazione, 1000 di verifica. Soglia = q95 max su nulle e rumori; calibrato se ≤ 62/1000
+  rilevazioni sotto ogni nulla e rumore; riproduzione dei residui (sd di cella e AR(1) di M1) dentro la banda 2,5 % (×1) –
+  97,5 % (×2), altrimenti «non calibrato»; potenza adeguata se Wilson inf. ≥ 80 % (×1); verdetti con «non decidibile per
+  potenza» distinto da «non calibrato».
+- Costo ≈ 1,5 h su 14 processi (unità systemd). Semi 37_740_000–37_749_999 (liberi; nota: i semi di E-b 37_520_000–37_599_999
+  non risultano nel registro, li segnalo a parte).
+- Selftest superato; prova a secco breve (3 repliche per fase, risposta sintetica M0) in /tmp/H6_AREAS_DRY_SMOKE/ (log
+  /tmp/h6_dry_smoke.log).
+
+Controlla in particolare: (1) aderenza alla nota e alle decisioni (§ 8.3, test 1, due forme; primario sola era MDI come
+richiesto dal compito; dichiarazioni di cecità); (2) predittori dalle aree (unità, regole di CR, fine serie, SG, bordi);
+(3) risposta (lettore E1, Φ nativo nel rapporto, discontinuità 2097 non verificata perché E-c non è stato fatto: basta il
+primario MDI + sensibilità d'era?); (4) uso del generatore E-b tarato sui residui HMI per un'efficienza ARISE MDI forse più
+rumorosa (rumore ×2 nelle soglie + controllo di riproduzione: è sufficiente/sensato?); (5) statistiche, soglie, regola
+≤ 62/1000, potenza, verdetti; (6) codice (blocco della lettura di Di prima delle soglie, ricevuta, una sola corsa, semi).
+Puoi proporre alternative. Chiudi con ACCETTO oppure MODIFICO e i punti numerati.

@@ -90,6 +90,7 @@ dentro questa zona di selftest e senza sovrapposizioni con 36_461_000–36_461_0
 | 37_700_000–37_719_999 (riservata) | Equazione (8), passo H2, sorgente cumulata contro momento polare (`scripts/eq8_h2_cumulative_source.py`, `docs/PROTOCOL_EQ8_H2_CUMULATIVE_SOURCE.md`) | default_rng(37_700_000 + 10 000·(ciclo − 24) + 100·Δ + L), ciclo 24–25, Δ ∈ {7, 13, 26}, L ∈ {13, 26, 39} (massimo 37_712_639); bootstrap a blocchi circolari; selftest con semi locali fissi su dati sintetici | registrata al congelamento il 16 dicembre 2026, verificata libera |
 | 37_720_000–37_729_999 (riservata) | Equazione (8), passo H5, test 3 sui cataloghi di tilt MWO e DPD (`scripts/eq8_h5_tilt_catalogues.py`, `docs/PROTOCOL_EQ8_H5_TILT_CATALOGUES.md`) | default_rng(37_720_000 + 100·k), k = indice progressivo delle configurazioni (misura × variante, fase «all»; k < 100); bootstrap sulle SSE dei blocchi; selftest con semi locali fissi su dati sintetici | registrata al congelamento il 16 dicembre 2026, verificata libera |
 | 37_730_000–37_739_999 (riservata) | Equazione (8), passo H8, previsione 3, contributo dipolare firmato per BMR (`scripts/eq8_h8_per_bmr_contribution.py`, `docs/PROTOCOL_EQ8_H8_PER_BMR_CONTRIBUTION.md`) | default_rng(37_730_000 + 100·k), k = indice progressivo delle varianti (k < 100); bootstrap a blocchi di calendario; selftest con semi locali fissi su dati sintetici | registrata al congelamento il 16 dicembre 2026, verificata libera |
+| 37_740_000–37_749_999 (riservata) | Equazione (8), passo H6 con le aree (§ 8.3), efficienza ARISE MDI+HMI contro T dalle aree emisferiche (`scripts/eq8_h6_areas.py`, `docs/PROTOCOL_EQ8_H6_AREAS.md`) | default_rng(37_740_000 + r) calibrazione (r = 0–499), default_rng(37_741_000 + r) verifica (r = 0–999); prova a secco, timing e risposta sintetica 90_740_000 + scarti (fuori registro, solo /tmp) | registrata al congelamento il 16 dicembre 2026 sera, verificata libera |
 
 **Zone disponibili in questo intervallo:** 36_497_420–36_497_499, 36_498_800–36_498_899, 36_498_902–36_498_949,
 36_498_951–36_498_999. La base 36_473_000 è
@@ -114,3 +115,8 @@ però evitate d'ora in poi.
    prova breve G2 sia il seme della risposta G0 del driver.
 5. **Risolte il 27/11:** selftest del bridge spostato da 36_406_000/001 (risposte G1 del driver) a 36_411_99x;
    verifica appaiata spostata da 36_407_xxx (risposte G2) a 36_411_xxx.
+6. **E-b contro H3 (annotata il 16/12 sera, al congelamento di H6).** I semi di E-b (default_rng(37_520_000 + 100·k),
+   k = 0–799, `scripts/eq8_e_power.py`) non risultano registrati; la taratura k = 100–199 usa 37_530_000–37_539_900, che cade
+   nell'intervallo di H3 (37_530_000–37_539_999: 37_531_000 + j, 37_532_000–37_534_999, 37_535_000 + j, 37_536_000 + j,
+   37_537_000 + 100·k). Stessi interi in usi diversi (generatori diversi), nessun risultato cambia; da evitare d'ora in poi.
+   L'intervallo 37_520_000–37_599_999 va considerato occupato da E-b.
