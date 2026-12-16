@@ -480,3 +480,17 @@ rivedute da Codex (`reviews/REVISIONE_MUTUA_EQ8_20261216/RISPOSTA_CODEX_TABELLA_
 Codex): i test disponibili non consentono di scegliere tra le due forme dell'eq. (8); τ resta indeterminato.
 **Voci aperte:** test 5 e previsione 5 (**C esteso, giovedì 17/12**, dopo la decisione di Gianluca, con Codex, sulla risposta
 polare MDI: sinottiche MDI non riempite da JSOC, ≈ 4 GB, oppure WSO); § 8.3 (H6, aree e poi SSN, decisione di Gianluca).
+
+## 14. Decisioni di Gianluca (16/12 sera)
+
+- **C esteso:** risposta polare del ciclo 23 dalle sinottiche MDI non riempite `mdi.synoptic_Mr_96m` (export JSOC). Disegno
+  rivisto con Codex (MODIFICO, MODIFICO, ACCETTO al terzo giro):
+  `reviews/NOTE_CODEX/C_ESTESO_POLO_MDI_DECISIONE_20261216_PER_CODEX.txt` (REV. 2–3 vincolanti), commit 29a3151.
+- **H6 (§ 8.3), versione con le aree:** risposta = efficienza **ARISE su MDI e HMI** (non la sola R1 HMI), sul periodo coperto
+  dalle aree emisferiche (CR 1909 → ottobre 2016: cicli 23 e 24). L'efficienza ARISE dell'era MDI non è mai stata messa in
+  relazione con (T, Ṫ) (E-c ed E-d non fatti): risposta cieca, da dichiarare; disegno e predittori già informati (E-a2, E-b).
+  R1 HMI 2010–2016 come controllo fedele alla nota.
+- **H6, versione con SSN:** da fare dopo, come passo separato e dichiarato (eccezione alla regola «nessuna SSN» autorizzata da
+  Gianluca), con T_N e T_S del repository MWO (sola lettura), stessa risposta ARISE, periodo ARISE completo.
+- Ordine: C esteso (17/12) → H6 aree → H6 SSN, ciascuno con il ciclo consueto (revisione mutua fino ad ACCETTO, congelamento,
+  corsa, riconteggio di Codex, riga D).
