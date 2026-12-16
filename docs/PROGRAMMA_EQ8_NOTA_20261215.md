@@ -398,4 +398,46 @@ della copertura); WSO di controllo; nessuna inferenza (due cicli per emisfero).
     criterio fissato di quadratura approssimata (|Δ_q| ≤ 36,75 CR, massimo di attività interno alla finestra). Con il
     segno adottato per T, la correlazione descrittiva è massima a ritardi positivi di 48–89 CR, a fronte di 73,5 CR
     nominali per un quarto di ciclo. Esito post hoc riferito al momento polare di fascia.»
-- Prossimo: H5 (cataloghi di tilt, § 8.2) → H8 (previsione 3) → tabella D; C esteso giovedì 17/12.
+- Prossimo (allora): H5 (cataloghi di tilt, § 8.2) → H8 (previsione 3) → tabella D; C esteso giovedì 17/12.
+
+**H5 (16/12, sessione autonoma; congelato dopo ACCETTO di Codex al terzo giro; corsa 14376e2), § 8.2 e test 3 (§ 7.3,
+eq. 21) sui cataloghi di tilt, post hoc e descrittivo:** il catalogo di tilt magnetici MWO del progetto (T3 R4) e i tilt in
+luce bianca DPD degli stessi gruppi (`WL_TILTS.csv`), con i predittori magnetici E-a2 (MDI + HMI), CR 1916–2130 (1996–2012;
+1527 gruppi isolati, 1161 del ciclo 23 e 366 del 24; 1417 con tilt DPD; tabella completa 1717 gruppi fino a CR 2131).
+Statistica del test 3 di B (χ indica la derivata con segno di ciclo, χₛ = s_c Ṫ, s₂₃ = −1, s₂₄ = +1): G₃ = 1 −
+SSE(χ)/SSE(T), G₃′ = 1 − SSE(T + χ)/SSE(T) fuori blocco (12 CR, guardia 3, legge
+di Joy rifatta fuori blocco), intervalli bootstrap sulle SSE dei blocchi a fit fissati.
+- **Primari:** MWO G₃ = −0,0104 [−0,0231; +0,0013], G₃′ = −0,0017 [−0,0043; +0,0006]; DPD G₃ = +0,0015 [−0,0139;
+  +0,0149], G₃′ = −0,0037 [−0,0126; +0,0041]: **indeciso** per entrambe le misure. Il ramo d sin α H (per unità di
+  flusso): G₃ = +0,0024 [−0,0093; +0,0228], indeciso.
+- **Sensibilità:** G₃ indeciso in tutte le varianti di MWO e DPD (pesi uguali, era MDI, blocchi di 24 CR, sole Hale,
+  tabella completa, stessi gruppi a pesi uguali); G₃′ dà «SSE fuori blocco maggiore aggiungendo χ» (perdita predittiva
+  compatibile col nullo) in quattro varianti a pesi uguali e in DPD nell'era MDI. Nell'era MDI MWO e DPD perdono una riga
+  per mancanza di addestramento della legge di Joy (il contatore delle esclusioni riporta zero: dichiarato). La
+  sensibilità per epoca strumentale MWO non è valutabile (un'unica epoca, E8).
+- **Risposta secondaria Φ d sin α H (eq. 21, pesi uguali, sola configurazione primaria):** G₃ = +0,0033 [+0,0009;
+  +0,0081], cioè una riduzione descrittiva della SSE dello 0,33 % passando da T a χ; G₃′ = +0,0001 [−0,0014; +0,0018],
+  indeciso.
+- **Descrittivi:** massimo |r| = 0,0271 nelle correlazioni pubblicate dei residui di Joy con T e χ; per la risposta
+  secondaria Φ d sin α H, Spearman con χ è +0,0461 nel riconteggio;
+  pendenze di Joy non pesate (gradi, k in γ = k sin|λ|): MWO 18,6/21,7 (ciclo 23, N/S) e 20,4/16,8 (ciclo 24); DPD
+  25,5/27,8 e 23,9/33,3.
+- **Lettura (testo di Codex):** per i residui di Joy MWO e DPD il confronto predittivo fra T e χ resta indeciso, anche
+  nelle sensibilità. Nei confronti primari anche l'aggiunta di χ a T resta indecisa. Per la sola risposta secondaria
+  Φ d sin α H, a pesi uguali, sostituire T con χ riduce la SSE fuori blocco dello 0,33 % nel campione analizzato.
+  L'intervallo bootstrap descrittivo di G₃ è interamente positivo a fit fissati, mentre quello di G₃′ include zero. Il
+  confronto fra le due forme dell'eq. (8) resta aperto e τ resta indeterminato in H5.
+  Limiti: copertura MWO rada nel minimo 2008–2010, ciclo 24 solo fino al 2012, selezione dei gruppi misurabili dipendente
+  dall'attività, tilt già visti in T3, nessuna famiglia di regioni ricorrenti; Kodaikanal non è sul PC.
+- **Riconteggio di Codex: CORREGGO, accolto** (`reviews/REVISIONE_MUTUA_EQ8_20261216/RISPOSTA_CODEX_H5_RICONTEGGIO.txt`): 766
+  terne di SSE in 19 configurazioni e gli intervalli coi semi dichiarati riprodotti da un codice indipendente; impronte
+  concordi; precisati la CR 2131 della tabella completa, la riga persa nell'era MDI non contata, il G₃′ negativo anche in
+  DPD era MDI e lo Spearman di Φ d sin α H con χ, adottati sopra.
+- **Riga «§ 8.2 / test 3 sui cataloghi» della tabella D (testo definitivo di Codex, revisione del testo MODIFICO
+  recepita, `RISPOSTA_CODEX_H5_TESTO_FINALE*.txt`):** «§ 8.2 / test 3 (eq. 21) sui cataloghi. Analisi post hoc descrittiva,
+  1996–2012, con predittori magnetici E-a2. Per i residui di Joy MWO (1527 gruppi) e DPD (1417), G₃ è indeciso anche nelle
+  sensibilità. Nei primari vale −0,0104 [−0,0231; +0,0013] per MWO e +0,0015 [−0,0139; +0,0149] per DPD. Anche G₃′ è
+  indeciso nei primari. Per la risposta secondaria Φ d sin α H, a pesi uguali, G₃ = +0,0033 [+0,0009; +0,0081], pari a una
+  riduzione osservata della SSE fuori blocco dello 0,33 % sostituendo T con χ. L'intervallo è descrittivo, a fit fissati,
+  e G₃′ resta indeciso. Kodaikanal non disponibile localmente.»
+- Prossimo: H8 (previsione 3: contributo dipolare firmato per BMR) → tabella D; C esteso giovedì 17/12.

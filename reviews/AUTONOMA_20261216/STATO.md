@@ -15,3 +15,8 @@
   MODIFICO → ACCETTO. Esito: ciclo 24 il Nord inverte prima (−1,07 anni HMI, −1,18 WSO) ma l'ordine si rovescia con
   persistenza 26 CR; ciclo 25 ordine dipendente dallo strumento; previsione 4 non decidibile; T con segno
   approssimativamente in quadratura col momento di fascia (tutte le 54 righe). Prossimo: H5 (§ 8.2).
+- 16/12 13:21 compito 3b (H5, § 8.2 e test 3 sui cataloghi) chiuso: scoperto che il catalogo di tilt magnetici MWO
+  del progetto (T3 R4) con i tilt DPD degli stessi gruppi esiste già (programma §§ 9–11 corretti); H5 = test 3 (T contro χ)
+  su quei tilt coi predittori E-a2, 1996–2012. Protocollo MODIFICO ×2 → ACCETTO al terzo giro; congelato, corsa 14376e2;
+  riconteggio CORREGGO (dettagli) accolto; testo e riga D MODIFICO → ACCETTO. Esito: G₃ indeciso per MWO e DPD in tutte le
+  sensibilità; solo la risposta secondaria Φ d sin α H dà G₃ = +0,0033 [+0,0009; +0,0081] (0,33 %). Prossimo: H8.
