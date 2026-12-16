@@ -440,4 +440,34 @@ di Joy rifatta fuori blocco), intervalli bootstrap sulle SSE dei blocchi a fit f
   indeciso nei primari. Per la risposta secondaria Φ d sin α H, a pesi uguali, G₃ = +0,0033 [+0,0009; +0,0081], pari a una
   riduzione osservata della SSE fuori blocco dello 0,33 % sostituendo T con χ. L'intervallo è descrittivo, a fit fissati,
   e G₃′ resta indeciso. Kodaikanal non disponibile localmente.»
-- Prossimo: H8 (previsione 3: contributo dipolare firmato per BMR) → tabella D; C esteso giovedì 17/12.
+- Prossimo (allora): H8 (previsione 3: contributo dipolare firmato per BMR) → tabella D; C esteso giovedì 17/12.
+
+**H8 (16/12, sessione autonoma; congelato dopo ACCETTO di Codex al terzo giro; corsa avviata il 16/12 alle 13:31, commit 21ccd38), § 11 previsione 3, post hoc e
+descrittivo:** contributo dipolare firmato per HARP (proxy della BMR), y = Φ d cos λ sin α_Joy H non normalizzato
+(10³⁰ Mx cm), campione R1 HMI (2304 HARP; ciclo 24 dalle CR 2106–2230, senza l'avvio; ciclo 25 in corso, 2219–2309), OLS a
+pesi uguali con ciclo × emisfero + T + T² + γ_g |Ṫ| 1[crescita] + γ_d |Ṫ| 1[declino] (variante A, Ṫ con segno alla CR della
+regione); effetto E = γ·(q₇₅ − q₂₅) di |Ṫ| nella fase; intervalli bootstrap a blocchi di calendario di 26 CR, descrittivi e
+non calibrati: nessun verdetto.
+- **Primario** (ȳ = 13,43): E_g = −2,42 [−9,12; +5,17] e E_d = −3,45 [−7,98; +0,91] × 10³⁰ Mx cm per HARP: entrambe le fasi
+  con lo zero.
+- **Sensibilità:** entrambe le fasi con lo zero in tutte le dieci specifiche, il primario e nove sensibilità (indicatore di fase, log Φ, y winsorizzata,
+  catalogo SOURCES completo, maschera di T, predittore primario sulle 2119 HARP della maschera, blocchi di 13 e 39 CR, T
+  lineare). Con la maschera di T la stima della crescita
+  cambia segno (+1,00), e lo fa anche il predittore primario sulle stesse 2119 HARP (+0,90): il segno in crescita dipende
+  dal campione. Con blocchi di 39 CR il limite superiore del declino è +0,0004.
+- **Terzili e supporto:** in entrambe le fasi la media del quartile rapido è inferiore nei terzili estremi di T e superiore
+  in quello centrale; nel declino del Nord del ciclo 25 il quartile rapido poggia su 4 HARP della sola CR 2258.
+- **Lettura (testo di Codex):** le due stime puntuali primarie sono negative. Gli intervalli bootstrap descrittivi
+  comprendono zero in entrambe le fasi in tutte le specifiche. In crescita la stima diventa positiva già restringendo il
+  campione, a parità di predittore. H8 lascia aperta la previsione 3. τ resta non stimato.
+- **Riconteggio di Codex: CONFERMO** (`reviews/REVISIONE_MUTUA_EQ8_20261216/RISPOSTA_CODEX_H8_RICONTEGGIO.txt`): campioni,
+  coefficienti, effetti, intervalli col seme dichiarato (nel primario, 14 repliche con almeno un gruppo mancante, nessun
+  deficit di rango),
+  terzili e supporto riprodotti da un codice indipendente; impronte e ricevute concordi.
+- **Riga «§ 11 previsione 3» della tabella D (testo definitivo di Codex, revisione del testo MODIFICO recepita,
+  `RISPOSTA_CODEX_H8_TESTO_FINALE*.txt`):** «§ 11, previsione 3. Analisi post hoc descrittiva su 2304 HARP HMI del campione
+  R1, usate come proxy delle BMR. A T fissato nel modello, la variazione stimata del contributo dipolare firmato dal primo al
+  terzo quartile di |Ṫ| è −2,42 [−9,12; +5,17] in crescita e −3,45 [−7,98; +0,91] in declino, in 10³⁰ Mx cm per HARP. Gli
+  intervalli descrittivi, non calibrati, comprendono zero nel primario e nelle nove sensibilità. In crescita il segno cambia
+  restringendo il campione. Previsione 3 aperta.»
+- Prossimo: bozza della tabella D (una riga per ogni punto della nota), rivista da Codex; C esteso giovedì 17/12.

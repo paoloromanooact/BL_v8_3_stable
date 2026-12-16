@@ -20,3 +20,7 @@
   su quei tilt coi predittori E-a2, 1996–2012. Protocollo MODIFICO ×2 → ACCETTO al terzo giro; congelato, corsa 14376e2;
   riconteggio CORREGGO (dettagli) accolto; testo e riga D MODIFICO → ACCETTO. Esito: G₃ indeciso per MWO e DPD in tutte le
   sensibilità; solo la risposta secondaria Φ d sin α H dà G₃ = +0,0033 [+0,0009; +0,0081] (0,33 %). Prossimo: H8.
+- 16/12 13:36 compito 3c (H8, § 11 previsione 3) chiuso: protocollo MODIFICO ×2 → ACCETTO al terzo giro (letture
+  solo descrittive, nessun verdetto: intervalli non calibrati); congelato, corsa 21ccd38; riconteggio CONFERMO; testo e riga
+  D MODIFICO ×2 → ACCETTO. Esito: effetti interquartile −2,42 [−9,12; +5,17] (crescita) e −3,45 [−7,98; +0,91] (declino)
+  × 10³⁰ Mx cm per HARP; zero compreso in tutte le dieci specifiche; previsione 3 aperta. Prossimo: bozza della tabella D.
