@@ -1,0 +1,11 @@
+**MODIFICO** — H3, eq. (8), forma 1.
+
+1. **Metodo.** Terrei l’inversione come primaria, con il bootstrap a blocchi descrittivo. L’inversione tratta direttamente la massa a zero. Il bootstrap doppio aggiungerebbe costo senza risolvere la dipendenza dal generatore. Esplicitare lo scostamento dal programma e la natura post hoc della stima, condizionata al disegno HMI, ai residui C1 e al β profilato.
+
+2. **Inversione e copertura.** Pari merito inclusi in entrambe le code e rumore comune sulla griglia sono corretti. Userei il rango Monte Carlo `(1 + conteggio)/(N + 1)` per entrambe le code e per il limite unilaterale. Wilson richiede almeno **937/1.000**. Con copertura fissa del 95% la probabilità di passare è **97,2%** per controllo. Nel caso continuo, includendo la variabilità della griglia di riferimento, è **87,6%** con il codice attuale e **91,3%** con il rango corretto. Ricalibrare il gate per la regola congiunta e verificare anche la copertura del limite unilaterale.
+
+3. **Fit e bootstrap.** Confermo `G.draw(M0)` meno la media M0, l’aggregazione C2 e i pesi × conteggi. Ho riprodotto le medie C1 e i fit osservati. Uniformare la soglia del bordo, oggi `1e-8` nel testo del bootstrap e `<1e-6` nel codice. `xatol` è una tolleranza dell’ottimizzatore. In C2 la griglia parametrizza il calo **iniettato in R1**. Al 10% iniettato, il rifit C2 senza rumore restituisce circa il 7,5%.
+
+4. **Ricevute e semi.** Impronte C1, verifica del predecessore C e 7.991 repliche appaiate coerenti. La verifica completa si è fermata al riconteggio B, che richiede scrittura temporanea. Prima del via, salvare anche le repliche di copertura e conservare precisione sufficiente per ricontare i pari merito. Nessuna assegnazione concorrente trovata per `37_530_000–37_539_999` nei file locali e nel registro.
+
+5. **Lettura.** «Post hoc, forma 1 su HMI. A \(T\) mediano, il calo stimato è X%. Sotto il generatore C1, l’insieme di confidenza al 95% sulla griglia è […].» Aggiungere «zero compatibile» se incluso. Riportare separatamente il limite unilaterale, se calibrato. Gestire esplicitamente insieme vuoto, componenti disgiunte e griglia esaurita al 60%. B riguarda il guadagno predittivo fuori blocco. H3 lascia aperte la forma 2 e la stima di τ.

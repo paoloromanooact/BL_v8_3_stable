@@ -1,6 +1,8 @@
 # Equazione (8), passo H3 — forma 1: intervallo calibrato per a e per il calo d'efficienza a T mediano
 
-**BOZZA, non congelata.** Testo di Claude, 16/12/2026. Passo H3 del programma `docs/PROGRAMMA_EQ8_NOTA_20261215.md`
+**Congelato il 16/12/2026** (ricevuta `results/EQ8_HMI/H3_FORM1_INTERVAL/FREEZE_H3.json`) con il via permanente di Gianluca
+(15/12: «sì, via permanente dopo l'ACCETTO di Codex»); revisioni di Codex: MODIFICO, MODIFICO, ACCETTO al terzo giro
+(`reviews/REVISIONE_MUTUA_EQ8_20261216/`). Testo di Claude, 16/12/2026. Passo H3 del programma `docs/PROGRAMMA_EQ8_NOTA_20261215.md`
 (§ 9–10): «Rifit di M1 in ogni replica a blocchi, T mediano fissato, intervallo calibrato al bordo a = 0; a e calo
 percentuale come stime post hoc». Nota: `docs/sharp_bl_diagnostics.pdf`, eq. (1) e (8) forma 1. Congelamento dopo
 l'ACCETTO di Codex su protocollo e codice (via permanente di Gianluca, 15/12).
@@ -102,7 +104,7 @@ dal generatore. La stima è condizionata al disegno HMI, ai residui di C1 e al �
 
 ## 7. Semi
 
-Zona `37_530_000–37_539_999` (da verificare libera e registrare al congelamento in `docs/SEED_REGISTRY.md`):
+Zona `37_530_000–37_539_999` (verificata libera da Codex il 16/12, registrata al congelamento in `docs/SEED_REGISTRY.md`):
 - griglia (§ 3), insieme j = 0–999: seme del generatore 37_531_000 + j (stesso seme per tutti i Δ);
 - copertura (§ 4): 37_532_000 + j (Δ_vero = 0), 37_533_000 + j (0,10), 37_534_000 + j (0,20);
 - sensibilità (§ 5): 37_535_000 + j (moving_blocks), 37_536_000 + j (bandwidth 24);

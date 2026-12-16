@@ -1,0 +1,888 @@
+WARNING: This thread is configured to ask a human for approval. `codex exec` runs non-interactively and immediately rejects approval requests it receives.
+- To review requests yourself, run this turn from the TUI.
+- To change the thread's saved reviewer, pass `--config 'approvals_reviewer="auto_review"'` to `codex exec resume`.
+- To disable approval prompts for this and future turns, pass `--config 'approval_policy="never"'` to `codex exec resume`.
+OpenAI Codex v0.177.4
+--------
+workdir: /home/gianluca/BL_v8_3_stable
+model: gpt-6.2-sol
+provider: openai
+approval: on-request
+sandbox: read-only
+reasoning effort: medium
+reasoning summaries: none
+session id: 01a27e5c-5702-7ac0-9df6-5bbd13b0d626
+--------
+user
+Regola permanente: non eseguire comandi Git né strumenti Git, nemmeno in sola lettura. Lavori solo su file e risultati locali.
+Rispondi in italiano, molto breve.
+
+Repository /home/gianluca/BL_v8_3_stable. H3, terzo giro. I tuoi 3 punti (reviews/REVISIONE_MUTUA_EQ8_20261216/RISPOSTA_CODEX_H3_R2.txt)
+recepiti in docs/PROTOCOL_EQ8_H3_FORM1_INTERVAL_DRAFT.md (§ 4) e scripts/eq8_h3_form1_interval.py:
+1. copertura unilaterale: per ogni replica si calcola U pubblicato (massimo sulla griglia con p_≤ > 0,05, rango MC, intera
+   griglia primaria) e si conta U ≥ Δ_vero; il bilaterale conta Δ_vero dentro l'insieme pubblicato;
+2. reading_text: esiti bilaterale e unilaterale indipendenti; selftest con i due casi misti, griglia esaurita al 60 % e
+   insieme vuoto;
+3. testo della taratura corretto (0,869/0,898; unilaterale passa nel 5 %; ≥ 0,978 per i 12 senza indipendenza, tuo calcolo).
+Selftest e corsa a secco ridotta passati. Se ACCETTO, congelo (via permanente di Gianluca) e lancio la corsa (~3 min).
+Chiudi con ACCETTO oppure MODIFICO.
+
+codex
+Verifico i tre punti della revisione H3 sui file locali, senza usare Git.
+exec
+/bin/bash -lc 'cat reviews/REVISIONE_MUTUA_EQ8_20261216/RISPOSTA_CODEX_H3_R2.txt docs/PROTOCOL_EQ8_H3_FORM1_INTERVAL_DRAFT.md' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+H3, § 3 della nota, eq. (8) forma 1. Selftest superato. Confermo rango Monte Carlo, soglia al bordo, interpretazione C2 e salvataggio delle repliche a 17 cifre.
+
+1. **Copertura unilaterale.** Il codice controlla \(p_{\le}(\Delta_{\rm vero})>0{,}05\), mentre il limite pubblicato è il massimo sulla griglia. Ho riprodotto il caso in cui il punto vero al 10% è respinto ma il limite al 20% lo copre. Verificare direttamente \(U\ge\Delta_{\rm vero}\), oppure dichiarare il controllo puntuale come criterio conservativo.
+2. **Lettura.** Se fallisce il controllo bilaterale, `reading_text` omette anche il limite unilaterale che ha superato il proprio controllo. Rendere indipendenti i due esiti e aggiungere al selftest questo caso e quello del bordo al 60%.
+3. **Taratura del gate.** Con dispersione ×1,3 ho riprodotto copertura dell’86,9% per il bilaterale e dell’89,8% per l’unilaterale, che passa nel 5,1% delle simulazioni. Correggere «non passano mai». Nel riferimento continuo esatto, il limite inferiore per la probabilità di superare tutti e 12 i controlli è circa 0,978, senza assumere indipendenza.
+
+**MODIFICO**# Equazione (8), passo H3 — forma 1: intervallo calibrato per a e per il calo d'efficienza a T mediano
+
+**BOZZA, non congelata.** Testo di Claude, 16/12/2026. Passo H3 del programma `docs/PROGRAMMA_EQ8_NOTA_20261215.md`
+(§ 9–10): «Rifit di M1 in ogni replica a blocchi, T mediano fissato, intervallo calibrato al bordo a = 0; a e calo
+percentuale come stime post hoc». Nota: `docs/sharp_bl_diagnostics.pdf`, eq. (1) e (8) forma 1. Congelamento dopo
+l'ACCETTO di Codex su protocollo e codice (via permanente di Gianluca, 15/12).
+
+## 0. Stato e cecità
+
+**Post hoc, non cieco.** I fit osservati (variante A, T = √T_syn, w = 7) sono già stati letti il 14/12
+(`results/EQ8_HMI/R1/OBSERVED/OBSERVED.json`, `A_primary`): R1 a = 0 (al bordo), C2 a = 0,422. Il passo B (15/12) ha
+dato «M1 non migliora su M0» fuori blocco, con potenza al 10 % del 19 % (R1) e 8,5 % (C2). H3 non cambia dati,
+campioni, predittori o modello: aggiunge solo un intervallo per la grandezza di a, con una costruzione fissata prima del
+calcolo. Ogni esito porta il prefisso «post hoc».
+
+**Scostamento dichiarato dal programma** (Codex, 16/12: ACCETTO sul metodo). Il programma prevedeva «rifit di M1 in ogni
+replica a blocchi, intervallo calibrato al bordo a = 0». L'intervallo **primario** qui è l'inversione del test con il
+generatore di C1 (§ 3), che tratta direttamente la massa della stima in a = 0; il bootstrap a blocchi con rifit resta,
+ma **descrittivo** (§ 5), perché il percentile non è valido al bordo e il bootstrap doppio non toglierebbe la dipendenza
+dal generatore. La stima è condizionata al disegno HMI, ai residui di C1 e al β profilato.
+
+## 1. Dati e generatore
+
+- Righe e celle: `results/EQ8_HMI/R1/OBSERVED/ROWS_R1_sqrt_masked.csv` (1938 regioni), `ROWS_C2_sqrt_masked.csv` (255
+  celle), lette attraverso il disegno del runner (`eq8_hmi_r1.setup()`, scala `sqrt`), come in C1 e B; impronte
+  verificate contro la ricevuta C1 (`results/EQ8_HMI/R1/FREEZE_PROTOCOL_C1.json`).
+- Generatore: quello **congelato di C1** (`EmpiricalGenerator` di `scripts/eq8_hmi_protocolC1.py`, variante primaria:
+  rumore di cella con nucleo di 12 CR, componente entro cella con segno per famiglia, ricentrata), che C1 ha dichiarato
+  «calibrato» a R1 e C2. Nessuna nuova taratura.
+
+## 2. Grandezze
+
+- **a**: ampiezza di M1, ε = (C β)/(1 + a u), u = (T₀/T_SCALE)², fit sull'intero campione con `fit_denominator`
+  (0 ≤ a ≤ 100, β profilato, pesi Φ in R1, uguali in C2): la stessa funzione e gli stessi pesi di B.
+- **Δ, calo relativo d'efficienza a T mediano** rispetto al limite T → 0: Δ = a·u_med / (1 + a·u_med), con
+  u_med = (T_med/T_SCALE)², T_med = 2,2204 (fissato, `ref.T_med` di `A_primary`, mediana delle celle CR × emisfero di R1;
+  stesso riferimento della verità M1 di C1, dove Δ = 10 %). Δ ∈ [0; 0,98] per a ∈ [0; 100]. **Nella griglia del § 3, Δ è il calo iniettato nelle regioni (R1)**; a C2 la
+  risposta è l'aggregato per cella, e il rifit di C2 senza rumore a Δ = 10 % iniettato restituisce circa il 7,5 %
+  (Codex): l'intervallo di C2 riguarda quindi il calo iniettato in R1, non il Δ̂ stimato a C2, e si legge come tale. Relazione inversa
+  a = Δ / ((1 − Δ)·u_med). **Bordo:** un a stimato sotto 1e-6 (tolleranza dell'ottimizzatore, `xatol` 1e-6) conta come
+  a = 0, Δ̂ = 0, in modo che le stime al bordo siano uguali fra osservato e simulazioni (Δ con a = 1e-6 vale 5e-7); la
+  stessa soglia vale in ogni punto (§§ 3–5).
+- Osservati: Δ̂ e â a R1 (primario) e a C2 (replica), ricalcolati dallo script e confrontati con `OBSERVED.json`
+  (differenza relativa ≤ 1e-6 su a, o entrambi ≤ 1e-8; altrimenti la corsa si ferma).
+
+## 3. Intervallo primario: inversione del test con il generatore C1 (calibrato anche al bordo)
+
+- **Griglia:** Δ ∈ {0; 0,01; …; 0,60} (61 valori).
+- **Media vera a ogni Δ:** come in C1, denominatore vero 1 + a(Δ)·u sui predittori osservati, β fittato sulla risposta
+  osservata a denominatore fissato (`sse_for`), media = C β / denominatore (R1; C2 per aggregazione della risposta
+  simulata, `lv.aggregate`, come in C1).
+- **Simulazione:** N_SIM = 1000 insiemi di rumore della variante primaria, gli **stessi** per tutti i Δ (numeri
+  casuali comuni: cambia solo la media), semi al § 7. Per ogni insieme e Δ: fit di M1 a R1 e a C2 → Δ̂_sim.
+- **Insieme di confidenza al 95 %** (per livello), con il rango Monte Carlo (Codex): Δ vi appartiene se
+  p_≤(Δ) = (1 + #(Δ̂_sim ≤ Δ̂_oss))/(N + 1) > 0,025 **e** p_≥(Δ) = (1 + #(Δ̂_sim ≥ Δ̂_oss))/(N + 1) > 0,025. Gli uguali contano in entrambe (massa al bordo Δ̂ = 0 trattata a favore
+  dell'inclusione). Si riportano minimo e massimo dell'insieme sulla griglia, se è contiguo; se non lo è, l'elenco degli
+  intervalli (componenti disgiunte, dichiarate). Se l'insieme tocca 0,60: «limite superiore oltre la griglia». Se
+  l'insieme è vuoto: «insieme vuoto sulla griglia» (nessun Δ compatibile; si riporta senza altra lettura).
+- **Limite superiore unilaterale al 95 %:** il massimo Δ della griglia con p_≤(Δ) > 0,05 (stesso rango).
+- Gli stessi estremi si riportano anche come a, con la relazione del § 2.
+- **Errore Monte Carlo:** per ogni estremo si riporta p_≤ o p_≥ ai due punti di griglia adiacenti; se uno dei due dista
+  dalla soglia meno di 2 errori standard binomiali, l'estremo si marca «al limite Monte Carlo».
+
+## 4. Controllo della copertura (prima di leggere)
+
+- Insiemi di rumore **nuovi** (semi al § 7), 1000 per ciascun Δ_vero ∈ {0; 0,10; 0,20}; per ognuno si costruisce
+  l'insieme del § 3 usando le distribuzioni della griglia (già calcolate) e si conta se contiene Δ_vero (insieme
+  bilaterale: p_≤ e p_≥ di Δ_vero > 0,025) e se il limite unilaterale **pubblicato** U (massimo sulla griglia, § 3) lo
+  copre, U ≥ Δ_vero (Codex: non il controllo puntuale in Δ_vero).
+- **Regola, fissata per probabilità di superamento** (lezione di C; Codex): limite inferiore Wilson 95 % ≥ **0,90** in
+  ciascuno dei 12 controlli (2 livelli × 3 Δ_vero × bilaterale e unilaterale). Simulazione dello stimatore continuo con
+  calibrazione esatta, 1000 repliche di riferimento e 1000 nuove, rango Monte Carlo: ogni controllo passa con probabilità
+  0,997 (bilaterale) e 0,999 (unilaterale); i 12 insieme passano con probabilità ≥ 0,978 senza assumere indipendenza
+  (calcolo di Codex). Con dispersione sottostimata del 30 % (copertura vera 0,869 bilaterale, 0,898 unilaterale) il
+  controllo bilaterale non passa mai e l'unilaterale passa nel 5 % dei casi. Al bordo (Δ_vero = 0) la copertura può
+  superare il nominale: non è un difetto.
+- Se un controllo bilaterale fallisce a un livello, l'insieme di quel livello si riporta come «non calibrato» e non si
+  legge; se fallisce un controllo unilaterale, il limite unilaterale di quel livello non si legge. I due esiti sono
+  indipendenti: ciascuno si riporta se ha superato il proprio controllo.
+
+## 5. Sensibilità e intervallo descrittivo
+
+- **Sensibilità del generatore** (descrittiva, stessa costruzione del § 3, 1000 insiemi): variante C1
+  `cell_bootstrap: moving_blocks` (rumore di cella da blocchi mobili dei residui osservati) e variante `bandwidth: 24`.
+  Si riportano gli estremi accanto al primario, senza regola.
+- **Bootstrap a blocchi mobili** (richiesto dal programma; descrittivo): 12 CR consecutive sul calendario completo,
+  lacune comprese, Nord e Sud insieme (costruzione di E1 e di B), 2000 repliche; in ogni replica rifit di M1 con i pesi
+  moltiplicati per il numero di estrazioni di ogni riga (equivale a ripetere le righe); percentili 2,5 e 97,5 di Δ̂ e la
+  frazione di repliche al bordo (a < 1e-6, come al § 2). **Non è calibrato al bordo** (il percentile non è valido quando la stima ha
+  massa in a = 0); serve solo a mostrare la dispersione senza ipotesi sul generatore.
+
+## 6. Lettura (R1 primario, C2 replica; prefisso «post hoc»)
+
+- Si riportano: Δ̂, â, l'insieme al 95 %, il limite superiore unilaterale, il controllo di copertura, le sensibilità e
+  il bootstrap descrittivo.
+- Testo (Codex): «Post hoc, forma 1 su HMI. A T mediano il calo stimato è X %. Sotto il generatore C1, l'insieme di
+  confidenza al 95 % sulla griglia è [L; U]» (a C2: «del calo iniettato nelle regioni»), con «zero compatibile» se
+  l'insieme contiene 0; poi, se calibrato, «limite superiore unilaterale al 95 %: U₁». Insieme vuoto, componenti
+  disgiunte e griglia esaurita a 0,60 si scrivono esplicitamente.
+- B misura il guadagno predittivo fuori blocco, H3 la grandezza di a: la differenza si dichiara. H3 lascia aperte la
+  forma 2 e la stima di τ. Il confronto con la verità di C1 (Δ = 10 %) è descrittivo.
+
+## 7. Semi
+
+Zona `37_530_000–37_539_999` (da verificare libera e registrare al congelamento in `docs/SEED_REGISTRY.md`):
+- griglia (§ 3), insieme j = 0–999: seme del generatore 37_531_000 + j (stesso seme per tutti i Δ);
+- copertura (§ 4): 37_532_000 + j (Δ_vero = 0), 37_533_000 + j (0,10), 37_534_000 + j (0,20);
+- sensibilità (§ 5): 37_535_000 + j (moving_blocks), 37_536_000 + j (bandwidth 24);
+- bootstrap descrittivo: default_rng(37_537_000 + 100·k), k = 1 (R1), 2 (C2);
+- selftest: semi locali fissi su dati sintetici.
+
+## 8. Codice, prodotti, ordine
+
+- Script `scripts/eq8_h3_form1_interval.py`: `selftest` (sintetico: copertura dell'inversione su un modello con bordo,
+  equivalenza pesi-moltiplicità con righe ripetute, mappa Δ ↔ a), `freeze --approval`, `run` (una corsa; rifiutata se la
+  ricevuta, le impronte o il codice differiscono). Prodotti in `results/EQ8_HMI/H3_FORM1_INTERVAL/`: `H3_SUMMARY.json`,
+  `H3_GRID.csv` (Δ̂_sim per Δ e insieme di rumore, R1 e C2), `H3_COVERAGE.csv` (Δ̂ delle repliche di copertura), entrambi a
+  precisione piena (17 cifre) per ricontare i pari merito, ricevuta di corsa.
+- Costo stimato: 61 × 1000 fit per livello + 3000 + 2000 + 4000: alcuni minuti su più processi.
+- Ordine: revisione di Codex (protocollo, poi codice e selftest) → congelamento dopo ACCETTO → corsa → riconteggio di
+  Codex → riga «forma 1» della tabella D.
+
+exec
+/bin/bash -lc "rg -n 'def |coverage|reading_text|0\\.869|0\\.898|0\\.978' scripts/eq8_h3_form1_interval.py" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+6:calibrated also at the border a = 0; coverage checked on fresh noise before reading. Descriptive: two generator
+46:COVER_MIN = 0.90                      # Wilson lower bound, each of the 12 coverage checks (pass probability, sec. 4)
+53:def u_median(ref):
+57:def drop_of(a, um):
+62:def a_of(drop, um):
+66:def fit_a(y, lv, t2, counts=None):
+75:def confidence_set(sims, obs):
+84:def runs(mask, grid):
+96:def mc_flag(p, threshold, n):
+100:def read_set(sims, obs, grid=GRID):
+125:def _init():
+140:def noise(seed, variant):
+148:def grid_task(args):
+163:def cover_task(args):
+173:def observed_drops():
+187:def bootstrap(lvl, k):
+201:def pct(x):
+205:def reading_text(lvl, obs, p, calibrated, one_calibrated):
+227:def run(procs):
+271:        summary["levels"][lvl] = dict(observed=o, coverage=cov, calibrated=calibrated,
+273:                                      reading=reading_text(lvl, o, sets["primary"], calibrated, one_calibrated))
+291:def inputs():
+297:def freeze(approval):
+307:def verify_receipt():
+319:def selftest():
+339:    # 3. Test inversion with a border: estimator max(0, d + noise); coverage at 0 and 0.1, ties in favour at 0.
+358:    assert "vuoto" in reading_text("R1", dict(drop=.5), empty, True, True)
+361:    t = reading_text("C2", dict(drop=0.0), two, True, True)
+363:    t = reading_text("R1", dict(drop=0.0), two, False, True)
+365:    t = reading_text("R1", dict(drop=0.0), two, True, False)
+369:    t = reading_text("R1", dict(drop=.5), end, True, True)
+376:def main():
+
+exec
+/bin/bash -lc 'for f in docs/BL_WORK_PLAN.md docs/HANDOFF.md README.md docs/PROJECT_STATUS.md; do head -65 "$f"; done' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+# Piano comune Codex–Claude — sorgente BL e quenching
+
+## Punti fissi del lavoro — decisione corrente dell'utente
+
+**Due pilastri, fase attuale solo HMI.** Questo riquadro prevale sugli ordini storici conservati sotto.
+
+1. **Sorgente BL regione per regione:** P1 e il prodotto osservativo gia costruito. La sua verifica e ancora
+   un obiettivo: mappa–bipolo dentro lo stesso SFT; confronto con osservazioni successive e ripetibilita C;
+   quindi BT, confronto bayesiano dei trasporti con un modello d'errore esplicito. Non presentare i piloti
+   pianificati o i test sintetici come validazione gia ottenuta contro il Sole. Il rapporto con i precedenti
+   bibliografici va dichiarato come replica/estensione, con le differenze di metodo documentate.
+2. **Quenching del tilt:** BQ-HMI confronta la dipendenza dall'attivita; BQ-D studia termini e forme predefiniti
+   (lineare, saturante o altre motivate prima dei nuovi fit), senza trasformare un'associazione in una causa.
+
+**BQ-M e rinviato:** HMI+MWO/eventuale MDI e ponte DPD appartengono alla fase multi-strumento futura, non
+alla fase solo HMI. Gli esiti HMI/MWO/MDI precedenti restano conservati e non vengono riabilitati dal piano.
+L'eventuale sintesi futura sorgente→campo polare (voce P gia pianificata sotto) appartiene al pilastro BL;
+non e un terzo obiettivo operativo ne una ricostruzione del campo polare gia validata.
+
+**Assegnazioni:** Claude implementa e completa i test in corso; Codex rivede metodi/codice e prepara controlli
+indipendenti, senza duplicare il lavoro. BQ-HMI prioritario; C e chiusura SFT procedono in parallelo come
+prerequisiti di BT. BQ-D richiede una specifica propria, non parte con una ricerca libera di modelli.
+Nests sospesi finche l'utente non li riattiva; SINDy e S42 completamente separati.
+Ogni nuovo compito dichiara il pilastro servito, il contributo aggiunto e lo stato (proposta, sintetici,
+misura osservata, verifica). Questo piano non congela protocolli o autorizza nuove corse/acquisizioni.
+
+### Risultati sui dati e confronto con la letteratura — 2 dicembre
+
+- Dare priorità a risultati quantitativi sui dati HMI che rispondano alle domande del piano. Usare le regole già
+  congelate e fare i controlli che servono al risultato. Nei resoconti separare misure osservate, esiti sintetici
+  e lavoro preparatorio. Indicare per ogni misura il campione, l'effetto con l'incertezza e il prossimo esito atteso.
+- Per i confronti fra modelli, quando applicabile, riportare log-verosimiglianza massimizzata, numero di parametri
+  e differenza di BIC sugli stessi dati, con la penalità e le ipotesi dichiarate. Quando le condizioni del BIC
+  formale mancano, dichiarare la sensibilità euristica della penalizzazione. Per verificare la tenuta del
+  risultato affiancare diagnostica e, secondo la domanda, controlli sintetici mirati e previsione fuori campione.
+- Usare gli articoli primari già letti e verificare le definizioni negli articoli completi quando serve. Per ogni
+  confronto chiarire che cosa coincide con il lavoro precedente, quali dati e metodi differiscono e quale
+  miglioramento o nuovo risultato l'analisi può effettivamente fornire.
+
+### Priorità operativa BQ-HMI del 30 novembre
+
+1. Allineare la bozza BQ-HMI e congelare le regole prima di leggere i tilt osservati.
+2. Dopo la ricevuta, eseguire prima il confronto L1 M0/MQ sullo stesso campione, con verifiche
+   dell'ottimo e penalità prefissate, poi il fit bayesiano L2 sull'intero campione con diagnostica e
+   controllo predittivo P2. La prima stima di β è condizionata al modello senza Joy variabile.
+3. P1, identificabilità e validazione incrociata sono verifiche successive. Il confronto a 500
+   particelle serve alla validazione predittiva. Usare le finestre notturne per le campagne lunghe,
+   coordinandole con la corsa SFT sulle coppie di sviluppo.
+4. **Esito (30 novembre, sera):** quenching con l'attività emisferica non rilevato su HMI (L1 favorisce M0; L2
+   β = −2,44 [−5,88; +1,06]; P2 «modello non adeguato»). Nota: `docs/BQ_HMI_FIRST_RESULT_20261130.md`.
+5. **Aggiunte di Claude, concordate:** studio di potenza L1 sul disegno HMI (`docs/BQ_POWER_L1_SPEC_20261130.md`,
+   notte del 30 novembre dopo la coda BQ); in BQ-D il candidato D6, pavimento della dispersione del tilt in funzione
+   del flusso, nato dalla diagnosi dei residui HMI; BQ-D in due fasi (rilevazione, poi forma solo se rilevata).
+   Prossimo risultato sul quenching: BQ-D fase 1 su HMI, al via dell'utente.
+6. **Stato del vecchio S-ID (2 dicembre, ore 10:54):** i 13 processi del pilota del 27 novembre,
+   precedentemente sospesi, non risultano più presenti. Non è accertato come né quando siano terminati.
+   Le tre catene già salvate sono presenti e leggibili in `reviews/BQ_SIZING_PILOT_20261127/CHAINS/`.
+
+### Finestra di calcolo condivisa da Codex e Claude
+
+**Decisione dell'utente del 30 novembre 2026.** Eseguire le campagne di controllo e le simulazioni lunghe BL–HMI nella finestra **18:00–09:00, ora locale Europe/Rome**. La verifica BQ a 500 particelle rientra in questa regola. Tra le 09:00 e le 18:00 dare priorità ad analisi, preparazione e prove brevi utili già previste nella tabella di marcia.
+
+**Precisazione del 2 dicembre.** La finestra 18:00–09:00 resta la regola generale. Si può anticipare una corsa
+quando la macchina è libera, i lavori diurni prioritari sono coperti e l'anticipo non rallenta un'altra corsa
+o il lancio già assegnato alla sera. Salvare ogni unità completata e usare la stessa configurazione e cartella
+# Cold restart — SHARP BL
+
+## Ripresa — 11 dicembre 2026
+
+- **Equazione (8), fase osservativa HMI completata:** su 312 celle di 172 CR il contrasto è
+  −0,380 Mm [−1,294; +0,533], con guadagno MSE di 0,10% nei blocchi riservati. Esito indeciso.
+  Le sensitività e i controlli di leva sono nel [resoconto](EQ8_HMI_RESULTS.md), con il
+  [protocollo congelato](PROTOCOL_EQ8_HMI.md). La serie, i JSON e il riconteggio riguardano il
+  proxy magnetico HMI senza conteggi di macchie. Il test di resa polare resta distinto.
+  La [robustezza](EQ8_HMI_ROBUSTNESS.md) mostra un segno negativo in tutti i fit con un blocco omesso,
+  ma il guadagno predittivo complessivo dipende da CR 2280–2291.
+  Il [pilota A/B](EQ8_HMI_SPLIT_RESULTS.md) ha conservato 44 celle con derivate scarsamente concordi. Il fit di τ con questa separazione è fermo.
+  Il [pilota con maschere SHARP](EQ8_HMI_MASK_RESULTS.md) misura quanto proxy magnetico resta escludendo
+  le impronte delle regioni sorgente. L'efficienza resta definita dalle equazioni (9) e (13) della nota.
+  Il [confronto delle misure della nota](EQ8_HMI_SOURCES_RESULTS.md) aggiunge le due efficienze in area,
+  Joy, fase, asimmetria, resa polare e il fit fisico descrittivo. L'esito dell'equazione (8) resta aperto.
+  La [ricerca bibliografica](EQ8_BL_LITERATURE_AND_NEXT_TEST.md) confronta quenching algebrico, derivata
+  e ritardo, e propone il pilota sul campo azimutale HMI. Il controllo dei predittori non legge le efficienze.
+  Il [confronto fisico successivo](EQ8_HMI_PHYSICAL_LAG_RESULTS.md) mette a confronto le formule (1), (2) e
+  il ritardo sulle stesse 279 celle. Il segmento vettoriale Bp è stato verificato in JSOC e letto per CR 2284.
+  Il [pilota Bφ](EQ8_HMI_VECTOR_RESULTS.md) ha letto 99 mappe. Le derivate sono stabili nel ciclo 25;
+  il criterio di copertura fallisce per il segno del campo medio nel ciclo 24. Nessun fit su ε è stato avviato.
+  Il [controllo locale SHARP–sinottica](EQ8_HMI_VECTOR_ORIENTATION_RESULTS.md), concluso il 12 dicembre,
+  trova il verso atteso in 7/8 ritagli SHARP contro 4/8 sinottiche nel ciclo 24.
+  Il segno del campo medio resta instabile nel ciclo 24 anche correggendo il fondo.
+  La [calibrazione di potenza della forma dinamica](EQ8_HMI_POWER_RESULTS.md) del 12 dicembre
+  verifica il termine quadratico e il ritardo sul disegno HMI abbinato. La forma (2) resta
+  un'ipotesi da testare e il fit osservativo non identifica τ.
+  Il 13 dicembre: [bozza R1/C2](PROTOCOL_EQ8_HMI_R1_C2_DRAFT.md) a livello di regione e di cella, con sei modelli,
+  margini 5–30% e stima di τ; pilota P0 sui soli predittori (T giornaliera SHARP). Non congelata, nessuna risposta letta.
+  Rev. 2 dopo autorevisione e revisore indipendente (25 rilievi, [revisione](../reviews/EQ8_R1_C2_REVISIONE_20261213.md)):
+  scale fisiche, τ profilato in giorni, campione comune, errore nelle variabili, margini per inversione del test.
+- **Campo polare:** B1 numericamente valido. L'attribuzione della debolezza del Nord
+  cambia con il trasporto. [Disegno polare a più origini congelato](PROTOCOL_POLAR_MULTI_ORIGIN.md).
+  Restano runner, collaudo sul ciclo 24 e ricevuta di esecuzione per il ciclo 25.
+- **Tilt:** B4 ufficiale a 29/30. Il nuovo estimatore dà risultati preliminari
+  sul blocco 25 sintetico e D1 resta impreciso nel blocco 24.
+  [Risultati e ripresa per Claude](../reviews/NOTE_CODEX/ESITI_E_RIPRESA_PER_CLAUDE_20261211.md).
+
+## Regola operativa condivisa — CPU e banda di memoria
+
+**Finestra condivisa da Codex e Claude.** Di norma le campagne di controllo e le corse lunghe si eseguono dalle **18:00 alle 09:00** (ora locale Europe/Rome). Prima delle 18:00 hanno priorità analisi, preparazione e prove brevi già in tabella di marcia. Gli anticipi sono ammessi quando la macchina è libera e c’è margine per i lavori diurni e la coda serale. Il lavoro residuo riprende dai prodotti salvati nella finestra successiva. [Regola operativa nel piano comune](BL_WORK_PLAN.md#finestra-di-calcolo-condivisa-da-codex-e-claude)
+
+Dal 27 novembre 2026, Codex e Claude scelgono il parallelismo in base al
+lavoro completato per ora, misurato separatamente per ogni tipo di calcolo.
+Usare un thread numerico per processo: `OMP_NUM_THREADS=1`,
+`OPENBLAS_NUM_THREADS=1` e `MKL_NUM_THREADS=1`. Evitare che carichi pesanti
+si contendano la banda di memoria.
+
+- **SMC BQ L2/L3:** una corsa alla volta. Per la coda del weekend usare
+  `--procs 1` e per il preventivo usare i tempi in isolamento.
+- **Campionatore slice S-ID:** 12 processi a un thread, in isolamento, sulla
+  macchina provata. Se cambia il carico o la macchina, rimisurare la resa
+  prima di cambiare il numero di processi.
+
+## Ripresa operativa — 30 novembre 2026
+
+- **BQ-HMI:** il pilota del weekend si è fermato a 200 estrazioni di ψ per ESS dei pesi insufficiente in L2 e L3. La diagnostica L2 ha superato il gate per entrambi i modelli a 320 e 400. [Esiti, tempi e implicazioni](BQ_WEEKEND_PILOT_REPORT_20261130.md)
+- **Blocchi L2:** alle 09:41 il blocco 5 era in corso e due corse su quattro avevano superato i controlli. Il blocco 6 parte solo se passano tutte e quattro. Misurare il costo di ciascun blocco sulle corse effettive a chiusura.
+- **A macchina libera:** prova rapida, confronto 500/1.000 particelle, poi riscaldamento S-ID in una prova separata. I 13 processi del vecchio S-ID restano sospesi e le tre catene salvate si conservano. [Stato, ordine e semi delle prove](CODEX_NEXT_SESSION_20261130.md) · [Registro dei semi](SEED_REGISTRY.md)
+- **SFT osservativo:** da concordare la verifica delle quattro celle con i `T_OBS` degli header secondo la bozza, usando i soli metadati locali. [Perimetro della verifica](CODEX_NEXT_SESSION_20261130.md#sft-osservativo--verifica-di-copertura-da-concordare)
+
+## BQ-HMI — errore Monte Carlo del bridge
+
+Il bridge conserva i confini delle catene nella stima dell'ESS e della varianza
+# SHARP BL — sorgente Babcock–Leighton e quenching del tilt con HMI
+
+**Ultimo aggiornamento:** 11 dicembre 2026. Branch `v8.4-python-gianluca` (porting Python di Gianluca Santagati della
+pipeline SHARP BL v8.3 di Paolo Romano). Questo README spiega **che cosa abbiamo fatto, che cosa abbiamo ottenuto, come
+si confronta con la letteratura e che cosa si può migliorare**. La parte tecnica (installazione, avvio della pipeline,
+parametri) è in [docs/README_TECNICO.md](docs/README_TECNICO.md). Considerazioni e decisioni recenti dell'utente:
+[docs/RISULTATI_E_CONSIDERAZIONI.md](docs/RISULTATI_E_CONSIDERAZIONI.md). Piano operativo:
+[docs/BL_HMI_WORK_PLAN.md](docs/BL_HMI_WORK_PLAN.md); piano generale: [docs/BL_WORK_PLAN.md](docs/BL_WORK_PLAN.md);
+storia dettagliata: [docs/HANDOFF.md](docs/HANDOFF.md).
+
+**Come leggere i numeri.** Ogni risultato ha un'etichetta: *validato* (supera una validazione pre-registrata su
+simulazioni), *descrittivo* (stima con intervallo nominale, senza verdetto), *non rilevato*, *superato* (sostituito da
+un'analisi successiva). Un intervallo che contiene lo zero non è un limite all'effetto. Le fonti sono indicate con il
+file e il commit; i numeri sono quelli delle fonti (virgola decimale come nei documenti).
+
+---
+
+## 1. Domanda scientifica e organizzazione
+
+**Priorità dal 14 dicembre 2026: solo l'equazione (8) della [nota di aprile](docs/sharp_bl_diagnostics.pdf) (5 pagine).** Gli altri filoni (D3–D1, campo polare a più origini, seguiti di B1) sono in pausa. Si lavora con solo HMI, **senza SSN** (nemmeno come verifica). **Variante A, fedele alla nota:** T = √(proxy magnetico HMI), proporzionale a B_φ come T = √SSN nella nota; τ ha il significato della nota. **Variante B:** proxy HMI diretto (∝ B_φ²). **Tutti i test dell'equazione (8) fatti fino al 13/12 (primo test a celle, forme fisiche, potenza) usano la variante B**; la variante A si prepara con il protocollo R1/C2 rev. 3 ([bozza](docs/PROTOCOL_EQ8_HMI_R1_C2.md), [confronto con la nota](reviews/EQ8_NOTA_APRILE_CONFRONTO_20261214.md)), prima A e poi B, con revisione reciproca Claude–Codex.
+
+**Domanda centrale sul quenching (equazione 8).** A parità di ampiezza dell'attività, l'efficienza della sorgente
+Babcock–Leighton diminuisce quando l'attività cambia rapidamente? Il confronto è tra un modello dipendente dalla
+sola ampiezza, ε_BL = f(T), e un modello che usa anche il tasso di variazione, ε_BL = f(T, τ·dT/dt).
+L'efficienza ε_BL = S_BL / ΣΦ si calcola con le equazioni (9) e (13) della nota. La misuriamo dalle regioni SHARP
+separatamente per emisfero, su rotazioni di Carrington per allinearci alle sinottiche HMI. Per il confronto del progetto l'ampiezza di T e la sua
+derivata si stimano dalle immagini magnetiche HMI. Il primo proxy è il campo radiale non segnato nella fascia
+di attività, misurato dalle mappe sinottiche per emisfero. Il termine quadratico in τ·dT/dt dell'equazione 2
+predice una soppressione con la grandezza del tasso, sia in crescita sia in declino a pari ampiezza.
+[Nota scientifica di aprile 2026](docs/sharp_bl_diagnostics.pdf) · [Disegno e serie magnetica HMI](docs/EQ8_HMI_DESIGN.md)
+
+**Primo test osservativo dell'equazione (8), esito indeciso.** Su 312 celle di 172 rotazioni HMI, il contrasto tra
+tasso di variazione alto e basso è −0,380 Mm [−1,294; +0,533] a parità di ampiezza. Aggiungere il tasso riduce
+l'errore quadratico medio sui blocchi riservati dello 0,10% nel confronto principale. La verifica sintetica è
+superata. [Protocollo congelato](docs/PROTOCOL_EQ8_HMI.md) · [Risultati e riproduzione](docs/EQ8_HMI_RESULTS.md) · [Verifiche di robustezza](docs/EQ8_HMI_ROBUSTNESS.md) · [Pilota a settori complementari](docs/EQ8_HMI_SPLIT_RESULTS.md) · [Pilota con impronte SHARP mascherate](docs/EQ8_HMI_MASK_RESULTS.md) · [Efficienze e altre diagnostiche della nota](docs/EQ8_HMI_SOURCES_RESULTS.md) · [Letteratura e verifica proposta](docs/EQ8_BL_LITERATURE_AND_NEXT_TEST.md) · [Fit delle formule (1) e (2) e verifica JSOC](docs/EQ8_HMI_PHYSICAL_LAG_RESULTS.md) · [Pilota vettoriale Bφ](docs/EQ8_HMI_VECTOR_RESULTS.md)
+
+**Domanda generale** (obiettivi approvati il 25 novembre 2026 da utente, Paolo Romano e Alessandro Bonanno): quanta
+parte del campo polare osservato si spiega con la sorgente Babcock–Leighton (BL) misurata nelle regioni attive, con il
+suo eventuale quenching, e con quale errore?
+
+Nel piano i pilastri sono due (sorgente BL; quenching); qui il filone 3 (B1, B2, sintesi P) è separato per chiarezza ma
+appartiene al pilastro della sorgente BL. Tre filoni:
+
+| Filone | Domanda | Stato all’11 dicembre (in pausa dal 14/12, tranne l'equazione 8) |
+|---|---|---|
+| **1. Tilt e quenching** | L'attività riduce il tilt delle regioni bipolari? Da che cosa dipende il tilt? | Quenching con l'attività non rilevato (anche in MQ); tilt–flusso entro meno fra regioni +3,81° [+1,30; +6,33] (calibrato); Joy 25 − 24 +1,78° [−1,27; +4,61], concordanza L2 +0,32° e +0,50°; 3e −5,32° [−11,91; +1,27] (indeciso); 3f, con tutte le epoche e la posizione sul disco separata: nessun salto brusco al massimo di flusso (δ = −0,03° [−2,05; +1,77]). Campo locale (proxy ispirata a Jha, fit unico dell'8/12): quenching non rilevato, stima di segno opposto (+3,48° ± 1,39° a 16° fra 2 e 3,5 kG, descrittiva); calo del contrasto a ±50°: nessuna distorsione flusso × longitudine provata riproduce insieme contrasto e calo (3a-a), pendenza entro regione decrescente verso il bordo (3a-b, descrittivo); 3g (evoluzione graduale): non separabile con questo disegno, nessun fit osservato; confronto predittivo: B4 a 30 blocchi chiuso a 29/30, con il blocco 24 ancora fuori dai limiti; nessun confronto osservato D3–D1. |
+| **2. Sorgente BL e trasporto** (priorità dal 7/12) | Il bipolo rappresenta la mappa? Il trasporto superficiale (SFT) riproduce l'evoluzione osservata? | Mappa–bipolo chiuso (dipolo a 3 anni: mediana −0,7 %, per tipo di regione); verifica SFT completata su 48/48 coppie. Per i baricentri e il dipolo locale, BT favorisce persistenza e sola rotazione rispetto al trasporto di riferimento, su orizzonti di 1–4,5 giorni. |
+| **3. Dalla sorgente al campo polare (P)** | Le regioni misurate costruiscono il campo polare osservato? | B2: confronto con Wang su un punto per emisfero. B1: contributo di −0,105 G al riferimento, con segno sensibile al trasporto. Disegno a più origini congelato, verifica da eseguire. |
+
+Il [confronto con la letteratura](docs/LETTURA_LETTERATURA_QUADRO_20261210.md)
+riassume i tre filoni. La [nota dell’11 dicembre](reviews/NOTE_CODEX/ESITI_E_RIPRESA_PER_CLAUDE_20261211.md)
+riporta le prove sintetiche B4 e i prossimi passaggi della verifica polare.
+
+**Figure di sintesi (9/12):** `figures/RESULTS_20261209/` — verdetti BT, riepilogo SFT per grandezza, intervalli del tilt (dati in `data/*.csv`).
+
+**Fase attuale: HMI, con il ponte fra strumenti riaperto.** Il 7/12 sono state misurate 13 terne MWO–MDI–HMI del 2010 (MDI − HMI entro circa 1°); BQ-M completo (MWO 1974–2012 + MDI + HMI) dopo la verifica SFT.
+
+**Metodo di lavoro.** Le analisi con protocollo o ricevuta sono pre-registrate: protocollo scritto e congelato (SHA-256 e
+commit) prima di guardare i dati (le analisi successive non cieche sono dichiarate come tali), prove sintetiche prima delle stime, riconteggio indipendente degli output, revisione incrociata fra
+Codex e Claude, via esplicito dell'utente. Le analisi non cieche sono dichiarate.
+
+---
+
+## In una pagina: tutto quello che abbiamo fatto nel progetto
+
+# Stato del progetto
+
+## Punti fissi correnti — fase solo HMI
+
+- **Sorgente BL:** P1 gia prodotto; mappa–bipolo, C ed evoluzione osservata in preparazione/verifica;
+  BT successivo con modello d'errore. Nessuna nuova validazione contro il Sole gia ottenuta dai sintetici.
+- **Quenching:** BQ-HMI in preparazione e prove sintetiche; BQ-D successivo con specifica propria.
+- **Fuori dalla fase attuale:** BQ-M rinviato, nests sospesi; SINDy e S42 separati.
+- Claude completa implementazione/test; Codex revisioni e controlli indipendenti. Nessun nuovo carico pesante
+  mentre le prove in corso saturano la macchina. [Piano autorevole](BL_WORK_PLAN.md).
+
+Le priorita storiche sotto non prevalgono su questo riquadro.
+
+
+## Priorita correnti — 25 novembre 2026
+
+[Piano comune Codex–Claude](BL_WORK_PLAN.md), da leggere a ogni ripresa:
+
+1. **BQ-HMI:** confronto bayesiano del quenching, [bozza rev.1](PROTOCOL_BQ_HMI_DRAFT.md) pronta per revisione.
+2. **BQ-M:** estensione multi-strumento successiva a BQ-HMI, con identificabilita e confrontabilita da verificare.
+3. **C e SFT in parallelo:** [specifica C rev.2](SFT_HMI_REPEATABILITY_PLAN_DRAFT.md) per la ripetibilita e chiusura
+   del pilota mappa-bipolo; poi BT contro osservazioni successive. Nessuna sigma o posteriori reali gia stimati.
+4. **Nests:** conservati nel piano, ma lavoro sospeso su esplicita istruzione dell'utente.
+
+Inventario completato: [consegna SFT/HMI](BL_SFT_HMI_INVENTORY.md).
+Punto 1: protocollo congelato, emendamento numerico e correzioni del runner e
+del riconteggio richiesti in [revisione serale](SFT_Q4_EVENING_REVIEW_20261125.md).
+Punto 2: geometria rev.4 confermata; ripetibilita §7 attiva per decisione
+aggiornata dell'utente. Audit Codex T_OBS/header concluso: riserva conservativa
+di 86 coppie in 84 HARP; [rapporto](SFT_HMI_REPEATABILITY_METADATA_20261125.md).
+Specificare e congelare la misura prima dei pixel; nessun errore ancora
+stimato e nessuna corsa del pilota osservato.
+Il primo controlla l'approssimazione dentro il modello; il secondo il
+confronto con il Sole. Nessuno dei due piloti e ancora eseguito.
+
+**Aggiunte al piano dall'utente:** ranking bayesiano **BQ del quenching HMI**
+e **BT del trasporto superficiale HMI**. Specifiche e controlli propri da
+fissare; nessun calcolo bayesiano avviato. BT richiede criteri congelati prima
+della lettura della verifica osservativa. Le due priorita SFT restano attive.
+
+**Aggiunta successiva dell'utente:** active-region nests HMI, prima
+identificazione e contributo osservativo alla sorgente BL, poi analisi
+bayesiana delle dipendenze e del quenching. Voce N nel piano comune;
+nessun catalogo di nests gia costruito e nessuna nuova misura eseguita.
+Le candidate ricomparse P1e non sono una classificazione di nests.
+Inventario mirato concluso: 197 CSV, 8296 HARP; [consegna](HMI_NESTS_FEASIBILITY.md).
+[Note Finley e AIA/Solar Orbiter](HMI_NESTS_FINLEY_METHOD_NOTES.md), bozza metodologica
+N/bayesiana disponibile; nessun nest identificato o modello bayesiano adattato.
+
+La parte descrittiva del pilota MDI e conclusa. Q4 e eseguita, ricontata e
+letta; rapporto [MDI_PILOT_Q4_RESULTS.md](MDI_PILOT_Q4_RESULTS.md), formulazione
+rivista in aaf3d6f. Non rilanciarla. Catalogo MDI completo e nuovo T3 restano
+decisioni separate. Stato operativo e assegnazioni in [HANDOFF](HANDOFF.md).
+
+La tabella seguente conserva il quadro storico del 15 novembre; per lo stato
+operativo aggiornato usare il piano comune e [HANDOFF](HANDOFF.md).
+
+
+## Quadro storico del branch `v8.4-python-gianluca` (2026-11-15)
+
+Obiettivi: misurare un proxy osservativo della sorgente Babcock–Leighton dalle
+HARP HMI e studiarne il quenching rispetto all'attività solare. La priorità
+concordata è HMI; MDI/SMARP e l'esperimento di degradazione sono rinviati.
+
+| Livello | Stato attuale |
+
+exec
+/bin/bash -lc "sed -n '18,124p;148,187p;195,290p;319,410p' scripts/eq8_h3_form1_interval.py" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+import json
+from multiprocessing import Pool
+from pathlib import Path
+from types import SimpleNamespace
+import sys
+
+import numpy as np
+import pandas as pd
+
+sys.path.insert(0, str(Path("scripts").resolve()))
+import eq8_hmi_r1 as E  # noqa: E402
+import eq8_hmi_protocolC1 as C1  # noqa: E402  (frozen generator, its receipt)
+import eq8_arise_efficiency_e1 as E1  # noqa: E402  (moving-block bootstrap indices, BLOCK = 12)
+
+PROTOCOL = Path("docs/PROTOCOL_EQ8_H3_FORM1_INTERVAL.md")
+OUT = Path("results/EQ8_HMI/H3_FORM1_INTERVAL")
+RECEIPT = OUT / "FREEZE_H3.json"
+FIT = E.OUT / "OBSERVED" / "OBSERVED.json"
+LEVELS = ("R1", "C2")
+SEED = 37_530_000
+GRID = np.round(np.arange(0, 0.6001, 0.01), 2)
+N_SIM = 1000
+N_BOOT = 2000
+ALPHA2, ALPHA1 = 0.025, 0.05          # two-sided set, one-sided upper limit
+A_ZERO = 1e-6                         # a below the optimiser tolerance (xatol 1e-6) counts as the border: drop 0
+NOISE_SETS = {"primary": ({}, 37_531_000), "moving_blocks": ({"cell_bootstrap": "moving_blocks"}, 37_535_000),
+              "bandwidth_24": ({"bandwidth": 24}, 37_536_000)}
+COVERAGE = {0.0: 37_532_000, 0.10: 37_533_000, 0.20: 37_534_000}
+COVER_MIN = 0.90                      # Wilson lower bound, each of the 12 coverage checks (pass probability, sec. 4)
+M0_KEY = tuple({"kind": "M0"}.items())
+M1_KEY = tuple({"kind": "M1"}.items())
+
+
+# ----------------------------------------------------------------------------- quantities
+
+def u_median(ref):
+    return (ref["T_med"] / E.T_SCALE) ** 2
+
+
+def drop_of(a, um):
+    a = np.where(np.asarray(a, float) < A_ZERO, 0.0, a)
+    return a * um / (1 + a * um)
+
+
+def a_of(drop, um):
+    return drop / ((1 - drop) * um)
+
+
+def fit_a(y, lv, t2, counts=None):
+    """Amplitude a of M1 (0 <= a <= A_MAX, beta profiled) with the runner's fit_denominator; `counts` multiplies the
+    weights (a bootstrap row drawn k times enters with weight k w, the same as repeating it k times)."""
+    if counts is None:
+        return float(E.fit_denominator(t2[:, None], y, lv, np.ones(len(y), bool))[1][0])
+    view = SimpleNamespace(C=lv.C, sw=np.sqrt(lv.w * counts))
+    return float(E.fit_denominator(t2[:, None], y, view, counts > 0)[1][0])
+
+
+def confidence_set(sims, obs):
+    """sims: (n_grid, N) simulated drops; Monte Carlo rank (1 + count)/(N + 1) in both tails (Codex); ties count in both
+    tails (border mass in favour of inclusion)."""
+    n = sims.shape[1]
+    p_le = (1 + (sims <= obs).sum(axis=1)) / (n + 1)
+    p_ge = (1 + (sims >= obs).sum(axis=1)) / (n + 1)
+    return p_le, p_ge, (p_le > ALPHA2) & (p_ge > ALPHA2)
+
+
+def runs(mask, grid):
+    out, start = [], None
+    for i, m in enumerate(mask):
+        if m and start is None:
+            start = i
+        if (not m or i == len(mask) - 1) and start is not None:
+            end = i if m else i - 1
+            out.append([float(grid[start]), float(grid[end])])
+            start = None
+    return out
+
+
+def mc_flag(p, threshold, n):
+    return bool(abs(p - threshold) < 2 * np.sqrt(threshold * (1 - threshold) / n))
+
+
+def read_set(sims, obs, grid=GRID):
+    p_le, p_ge, inside = confidence_set(sims, obs)
+    n = sims.shape[1]
+    pieces = runs(inside, grid)
+    upper_ok = np.flatnonzero(p_le > ALPHA1)
+    upper = float(grid[upper_ok.max()]) if len(upper_ok) else None
+    flags = {}
+    for name, idx, p, thr in (("lower", np.flatnonzero(inside)[:1], p_ge, ALPHA2),
+                              ("upper", np.flatnonzero(inside)[-1:], p_le, ALPHA2),
+                              ("one_sided_upper", upper_ok[-1:], p_le, ALPHA1)):
+        if len(idx) == 0:
+            continue
+        near = [j for j in (idx[0] - 1, idx[0], idx[0] + 1) if 0 <= j < len(grid)]
+        flags[name] = dict(p_adjacent={f"{grid[j]:.2f}": float(p[j]) for j in near},
+                           monte_carlo_limit=any(mc_flag(p[j], thr, n) for j in near))
+    return dict(set=pieces, contiguous=len(pieces) == 1, contains_zero=bool(inside[0]),
+                beyond_grid=bool(inside[-1]), one_sided_upper=upper, one_sided_beyond_grid=bool(p_le[-1] > ALPHA1),
+                endpoints=flags)
+
+
+# ----------------------------------------------------------------------------- worker state
+
+STATE = {}
+
+
+def grid_task(args):
+    """Drops fitted at every grid point for one noise set (the same noise for every true drop)."""
+    name, j = args
+    variant, base = NOISE_SETS[name]
+    G, t2, um = STATE["G"], STATE["t2"], STATE["um"]
+    eps = noise(base + j, variant)
+    out = np.empty((len(GRID), 2))
+    for i in range(len(GRID)):
+        y1 = STATE["means"][i] + eps
+        for k, lvl in enumerate(LEVELS):
+            lv = G.levels[lvl]
+            out[i, k] = drop_of(fit_a(lv.aggregate(y1), lv, t2[lvl]), um)
+    return name, j, out
+
+
+def cover_task(args):
+    d, j = args
+    G, t2, um = STATE["G"], STATE["t2"], STATE["um"]
+    i = int(np.flatnonzero(np.isclose(GRID, d))[0])
+    y1 = STATE["means"][i] + noise(COVERAGE[d] + j, {})
+    return d, j, [float(drop_of(fit_a(G.levels[l].aggregate(y1), G.levels[l], t2[l]), um)) for l in LEVELS]
+
+
+# ----------------------------------------------------------------------------- run
+
+def observed_drops():
+    G, t2, um = STATE["G"], STATE["t2"], STATE["um"]
+    fit = json.loads(FIT.read_text())["A_primary"]
+    out = {}
+    for lvl in LEVELS:
+        lv = G.levels[lvl]
+        a = fit_a(lv.aggregate(G.observed), lv, t2[lvl])
+        a_ref = float(fit[lvl]["fit"]["a"])
+        if not (abs(a - a_ref) <= 1e-6 * max(abs(a_ref), 1e-300) or (a <= 1e-8 and a_ref <= 1e-8)):
+            raise SystemExit(f"H3 refused: observed a at {lvl} ({a}) differs from OBSERVED.json ({a_ref})")
+        out[lvl] = dict(a=a, drop=float(drop_of(a, um)))
+    return out
+
+
+def bootstrap(lvl, k):
+        drops.append(float(drop_of(fit_a(y, lv, t2[lvl], counts), um)))
+    drops = np.asarray(drops)
+    return dict(interval=np.quantile(drops, [.025, .975]).tolist(), at_border=float((drops == 0).mean()),  # a < A_ZERO
+                n=N_BOOT, status="descrittivo, non calibrato al bordo")
+
+
+def pct(x):
+    return f"{100 * x:.0f} %"
+
+
+def reading_text(lvl, obs, p, calibrated, one_calibrated):
+    """Reading of sec. 6 (Codex wording); empty set, disjoint pieces and the grid end are written out."""
+    head = f"post hoc, forma 1 su HMI ({lvl}). A T mediano il calo stimato è {pct(obs['drop'])}."
+    what = "del calo iniettato nelle regioni " if lvl == "C2" else ""
+    if not calibrated:                                    # the two outcomes are read independently (Codex)
+        body = " Insieme di confidenza non calibrato: non si legge."
+    elif not p["set"]:
+        body = f" Sotto il generatore C1 l'insieme di confidenza al 95 % {what}è vuoto sulla griglia."
+    else:
+        pieces = "; ".join(f"[{pct(a)}; {pct(b)}]" for a, b in p["set"])
+        body = (f" Sotto il generatore C1 l'insieme di confidenza al 95 % {what}sulla griglia è {pieces}"
+                + (" (componenti disgiunte)" if not p["contiguous"] else "")
+                + (", oltre la fine della griglia (60 %)" if p["beyond_grid"] else "")
+                + (", zero compatibile" if p["contains_zero"] else "") + ".")
+    if one_calibrated and p["one_sided_upper"] is not None:
+        up = "oltre la griglia (60 %)" if p["one_sided_beyond_grid"] else pct(p["one_sided_upper"])
+        body += f" Limite superiore unilaterale al 95 % {what}: {up}.".replace(" :", ":")
+    elif not one_calibrated:
+        body += " Limite unilaterale non calibrato: non si legge."
+    return head + body + " H3 lascia aperte la forma 2 e la stima di τ."
+
+
+def run(procs):
+    verify_receipt()
+    if (OUT / "RUN_RECEIPT_H3.json").exists():
+        raise SystemExit("H3 refused: one run only (run receipt present)")
+    _init()
+    G = STATE["G"]
+    # The grid mean at 10 % must be C1's M1 truth (same reference, same beta fit).
+    i10 = int(np.flatnonzero(np.isclose(GRID, 0.10))[0])
+    if not np.allclose(STATE["means"][i10], G.means[M1_KEY], rtol=1e-10, atol=1e-10):
+        raise SystemExit("H3 refused: the grid mean at 10 % differs from the C1 M1 truth")
+    obs = observed_drops()
+    sims = {n: np.empty((len(GRID), N_SIM, 2)) for n in NOISE_SETS}
+    cover = {d: np.empty((N_SIM, 2)) for d in COVERAGE}
+    tasks = [(n, j) for n in NOISE_SETS for j in range(N_SIM)]
+    with Pool(procs, initializer=_init) as pool:
+        for i, (name, j, out) in enumerate(pool.imap_unordered(grid_task, tasks, chunksize=4)):
+            sims[name][:, j, :] = out
+            if (i + 1) % 300 == 0:
+                print(f"H3 grid: {i + 1}/{len(tasks)}", flush=True)
+        for d, j, v in pool.imap_unordered(cover_task, [(d, j) for d in COVERAGE for j in range(N_SIM)], chunksize=20):
+            cover[d][j] = v
+    summary = dict(status="post hoc, non cieco", T_med=G.reference["T_med"], u_med=STATE["um"],
+                   grid=[float(GRID[0]), float(GRID[-1]), len(GRID)], n_sim=N_SIM, levels={})
+    for k, lvl in enumerate(LEVELS):
+        o = obs[lvl]
+        cov = {}
+        for d in COVERAGE:
+            i = int(np.flatnonzero(np.isclose(GRID, d))[0])
+            full = sims["primary"][:, :, k]
+            two = one = 0
+            for x in cover[d][:, k]:
+                p_le, _, inside = confidence_set(full, x)
+                two += bool(inside[i])                         # the true drop is in the published set
+                ok = np.flatnonzero(p_le > ALPHA1)
+                one += bool(len(ok) and GRID[ok.max()] >= d)   # the published one-sided limit U covers it (Codex)
+            cov[f"{d:.2f}"] = dict(n=N_SIM, two_sided=dict(k=two, rate=two / N_SIM, wilson=E.wilson(two, N_SIM)),
+                                   one_sided=dict(k=one, rate=one / N_SIM, wilson=E.wilson(one, N_SIM)))
+        calibrated = all(v["two_sided"]["wilson"][0] >= COVER_MIN for v in cov.values())
+        one_calibrated = all(v["one_sided"]["wilson"][0] >= COVER_MIN for v in cov.values())
+        sets = {n: read_set(sims[n][:, :, k], o["drop"]) for n in NOISE_SETS}
+        for s in sets.values():
+            s["set_a"] = [[float(a_of(x, STATE["um"])) for x in piece] for piece in s["set"]]
+            s["one_sided_upper_a"] = None if s["one_sided_upper"] is None else float(a_of(s["one_sided_upper"],
+                                                                                          STATE["um"]))
+        summary["levels"][lvl] = dict(observed=o, coverage=cov, calibrated=calibrated,
+                                      one_sided_calibrated=one_calibrated, sets=sets, bootstrap=bootstrap(lvl, k + 1),
+                                      reading=reading_text(lvl, o, sets["primary"], calibrated, one_calibrated))
+    OUT.mkdir(parents=True, exist_ok=True)
+    rows = [dict(noise_set=n, j=j, delta=float(GRID[i]), drop_R1=sims[n][i, j, 0], drop_C2=sims[n][i, j, 1])
+            for n in NOISE_SETS for i in range(len(GRID)) for j in range(N_SIM)]
+    pd.DataFrame(rows).to_csv(OUT / "H3_GRID.csv", index=False, float_format="%.17g")
+    pd.DataFrame([dict(delta_true=d, j=j, drop_R1=cover[d][j, 0], drop_C2=cover[d][j, 1])
+                  for d in COVERAGE for j in range(N_SIM)]).to_csv(OUT / "H3_COVERAGE.csv", index=False,
+                                                                    float_format="%.17g")
+    (OUT / "H3_SUMMARY.json").write_text(json.dumps(summary, indent=1, default=float, ensure_ascii=False) + "\n")
+    with (OUT / "RUN_RECEIPT_H3.json").open("x") as f:
+        json.dump(dict(freeze_receipt_sha256=E.sha(RECEIPT),
+                       products={p: E.sha(OUT / p) for p in ("H3_SUMMARY.json", "H3_GRID.csv", "H3_COVERAGE.csv")}), f, indent=2)
+        f.write("\n")
+    print(json.dumps({l: summary["levels"][l]["reading"] for l in LEVELS}, ensure_ascii=False, indent=1))
+
+
+# ----------------------------------------------------------------------------- receipt
+
+def selftest():
+    rng = np.random.default_rng(11)
+    # 1. Weights times counts = repeated rows (same a and beta).
+    n = 300
+    C = np.column_stack([np.ones(n), rng.normal(size=n)])
+    w = rng.uniform(.5, 2, n)
+    t2 = rng.uniform(0, 2, n)
+    y = (C @ np.array([10.0, 1.0])) / (1 + .3 * t2) + rng.normal(0, .5, n)
+    counts = rng.integers(0, 3, n).astype(float)
+    lv = SimpleNamespace(C=C, w=w, sw=np.sqrt(w))
+    a_counts = fit_a(y, lv, t2, counts)
+    rep = np.repeat(np.arange(n), counts.astype(int))
+    lv_rep = SimpleNamespace(C=C[rep], w=w[rep], sw=np.sqrt(w[rep]))
+    a_rep = fit_a(y[rep], lv_rep, t2[rep])
+    assert abs(a_counts - a_rep) < 1e-5, (a_counts, a_rep)
+    assert abs(a_counts - .3) < .2
+    # 2. Drop <-> a.
+    for d in (0.0, .05, .1, .3, .6):
+        assert abs(drop_of(a_of(d, .493), .493) - d) < 1e-12
+    assert drop_of(5e-7, .5) == 0.0 and drop_of(2e-6, .5) > 0
+    # 3. Test inversion with a border: estimator max(0, d + noise); coverage at 0 and 0.1, ties in favour at 0.
+    grid = np.round(np.arange(0, .6001, .01), 2)
+    sims = np.maximum(0, grid[:, None] + rng.normal(0, .05, (len(grid), 2000)))
+    for d in (0.0, .10):
+        i = int(np.flatnonzero(np.isclose(grid, d))[0])
+        new = np.maximum(0, d + rng.normal(0, .05, 2000))
+        cov = np.mean([confidence_set(sims[i:i + 1], x)[2][0] for x in new])
+        assert cov >= .93, (d, cov)
+    r = read_set(sims, 0.0, grid)
+    assert r["contains_zero"] and r["contiguous"] and .05 < r["one_sided_upper"] < .12
+    r = read_set(sims, .3, grid)
+    assert not r["contains_zero"] and r["set"][0][0] > .15 and r["set"][0][1] < .45
+    assert runs(np.array([1, 1, 0, 1, 0, 0, 1], bool), np.arange(7.0)) == [[0.0, 1.0], [3.0, 3.0], [6.0, 6.0]]
+    # Monte Carlo rank: an observation beyond every simulation still has p = 1/(N + 1), never 0.
+    p_le, p_ge, _ = confidence_set(np.zeros((1, 9)), 1.0)
+    assert abs(p_le[0] - 1.0) < 1e-12 and abs(p_ge[0] - 0.1) < 1e-12
+    # Reading: empty set and disjoint pieces are written out.
+    empty = dict(set=[], contiguous=False, beyond_grid=False, contains_zero=False, one_sided_upper=None,
+                 one_sided_beyond_grid=False)
+    assert "vuoto" in reading_text("R1", dict(drop=.5), empty, True, True)
+    two = dict(set=[[0.0, .05], [.08, .12]], contiguous=False, beyond_grid=False, contains_zero=True,
+               one_sided_upper=.12, one_sided_beyond_grid=False)
+    t = reading_text("C2", dict(drop=0.0), two, True, True)
+    assert "disgiunte" in t and "iniettato" in t and "zero compatibile" in t and "12 %" in t
+    t = reading_text("R1", dict(drop=0.0), two, False, True)
+    assert "Insieme di confidenza non calibrato" in t and "unilaterale al 95 %: 12 %" in t   # independent outcomes
+    t = reading_text("R1", dict(drop=0.0), two, True, False)
+    assert "zero compatibile" in t and "Limite unilaterale non calibrato" in t
+    end = dict(set=[[.3, .6]], contiguous=True, beyond_grid=True, contains_zero=False, one_sided_upper=.6,
+               one_sided_beyond_grid=True)
+    t = reading_text("R1", dict(drop=.5), end, True, True)
+    assert "oltre la fine della griglia (60 %)" in t and "unilaterale al 95 %: oltre la griglia (60 %)" in t
+    r = read_set(np.maximum(0, grid[:, None] + rng.normal(0, .01, (len(grid), 500))), .9, grid)
+    assert not r["set"] and r["one_sided_beyond_grid"]                     # observation beyond every grid point
+    print("H3 self-test passed (synthetic only)")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("mode", choices=("selftest", "freeze", "run"))
+    parser.add_argument("--approval", default="")
+    parser.add_argument("--procs", type=int, default=12)
+    args = parser.parse_args()
+    if args.mode == "selftest":
+        selftest()
+    elif args.mode == "freeze":
+        freeze(args.approval)
+    else:
+        run(args.procs)
+
+
+if __name__ == "__main__":
+    main()
+
+exec
+/bin/bash -lc "rg -n 'H3|"'^## (8|9|10|11)'"' docs/PROGRAMMA_EQ8_NOTA_20261215.md; ls -d .venv* venv* /tmp/*h3*" in /home/gianluca/BL_v8_3_stable
+ exited 2 in 0ms:
+105:## 8. Stato e programma al 15/12 sera (rivisto con Codex: MODIFICO recepito)
+161:## 9. Copertura completa della nota: ogni punto delle 5 pagine deve avere un risultato (15/12 sera; Codex MODIFICO recepito)
+171:| **H3** | Eq. (8) forma 1 | Rifit di M1 in ogni replica a blocchi, T mediano fissato, intervallo calibrato al bordo a = 0; a e calo percentuale come stime post hoc | fit osservati congelati |
+189:**Priorità (Codex):** lettura di E-b e C esteso; poi H3 → H4 → H2 → H1 → H5; H6 alla decisione di Gianluca. D può già
+197:## 10. Ordine e calendario aggiornati (15/12 sera, decisione di Gianluca)
+205:| 3 | H3 | forma 1: intervallo per a | fit congelati | 1,5 h + minuti | 16/12 |
+231:## 11. Copertura sezione per sezione della nota (15/12 sera; elenco completo in cima ad `AGENTS.md`)
+237:| § 3 eq. (5)–(8) | T magnetico HMI al posto di √SSN (scelta del progetto); **eq. (8), HMI variante A: B, post hoc, «M1 non migliora su M0»; C1, «dinamica non rilevata», τ non identificabile sulla griglia 0–3000 giorni** | E-b → E-c → E-d; H3; D |
+272:- Ordine confermato da Codex: H3 il 16/12 (bozza `docs/PROTOCOL_EQ8_H3_FORM1_INTERVAL_DRAFT.md`), poi H4 → H2 → H1;
+.venv
+ls: cannot access 'venv*': No such file or directory
+ls: cannot access '/tmp/*h3*': No such file or directory
+
+exec
+/bin/bash -lc 'PYTHONDONTWRITEBYTECODE=1 OPENBLAS_NUM_THREADS=1 python3 scripts/eq8_h3_form1_interval.py selftest' in /home/gianluca/BL_v8_3_stable
+ succeeded in 473ms:
+H3 self-test passed (synthetic only)
+
+exec
+/bin/bash -lc "sed -n '125,147p;291,318p' scripts/eq8_h3_form1_interval.py; rg -n 'git|def verify' scripts/eq8_hmi_protocolC1.py scripts/eq8_hmi_r1.py; rg -n '37_53|3753' docs/SEED_REGISTRY.md" in /home/gianluca/BL_v8_3_stable
+ exited 1 in 0ms:
+def _init():
+    C1.initialize()
+    G = C1.STATE
+    lv1 = G.levels["R1"]
+    t2 = {k: E.u_columns(G.predictors[k])[0][0] for k in LEVELS}
+    um = u_median(G.reference)
+    allrows = np.ones(len(G.observed), bool)
+    means = []
+    for d in GRID:
+        den = 1 + a_of(d, um) * t2["R1"]
+        _, beta = E.sse_for(den, G.observed, lv1, allrows)
+        means.append((lv1.C @ beta) / den)
+    STATE.update(G=G, t2=t2, um=um, means=np.asarray(means))
+
+
+def noise(seed, variant):
+    G = STATE["G"]
+    response, predictors = G.draw(dict(seed=seed, variant=variant, truth={"kind": "M0"}))
+    if predictors is not G.predictors:
+        raise RuntimeError("H3 noise sets must not change the predictors")
+    return response - G.means[M0_KEY]
+
+
+def inputs():
+    paths = (PROTOCOL, Path(__file__).resolve().relative_to(Path.cwd()), Path("scripts/eq8_hmi_r1.py"),
+             Path("scripts/eq8_hmi_protocolC1.py"), Path("scripts/eq8_arise_efficiency_e1.py"), FIT, C1.RECEIPT)
+    return {str(p): E.sha(p) for p in paths}
+
+
+def freeze(approval):
+    if not approval.strip() or not PROTOCOL.is_file():
+        raise SystemExit("H3 freeze requires the final protocol and the written approval")
+    C1.verify_receipt()
+    OUT.mkdir(parents=True, exist_ok=True)
+    with RECEIPT.open("x") as f:
+        json.dump(dict(stage="EQ8_H3", approval=approval, seed_base=SEED, sha256=inputs()), f, indent=2)
+        f.write("\n")
+
+
+def verify_receipt():
+    if not RECEIPT.is_file():
+        raise SystemExit("H3 refused: no freeze receipt")
+    r = json.loads(RECEIPT.read_text())
+    if r.get("stage") != "EQ8_H3" or not r.get("approval", "").strip() or r.get("seed_base") != SEED \
+            or r.get("sha256") != inputs():
+        raise SystemExit("H3 refused: receipt or fingerprints differ")
+    C1.verify_receipt()
+
+
+# ----------------------------------------------------------------------------- selftest
+
+scripts/eq8_hmi_r1.py:659:def verify_stage_a():
+scripts/eq8_hmi_protocolC1.py:88:def verify_protocol_c():
+scripts/eq8_hmi_protocolC1.py:107:def verify_receipt():
+scripts/eq8_hmi_protocolC1.py:147:def verify_cells(generator):
+
+exec
+/bin/bash -lc "PYTHONDONTWRITEBYTECODE=1 OPENBLAS_NUM_THREADS=1 python3 - <<'PY'
+import sys
+import numpy as np
+sys.path.insert(0, \"scripts\")
+import eq8_h3_form1_interval as h
+sims = np.full((len(h.GRID), 1000), 0.9)
+sims[h.GRID == .2] = .1
+p, _, inside = h.confidence_set(sims, .5)
+i = np.flatnonzero(h.GRID == .1)[0]
+assert p[i] <= .05 and not inside[i]
+assert h.read_set(sims, .5)[\"one_sided_upper\"] == .2
+print(\"Copertura di U verificata con punto vero escluso\")
+PY" in /home/gianluca/BL_v8_3_stable
+ succeeded in 424ms:
+Copertura di U verificata con punto vero escluso
+
+codex
+H3, § 3, eq. (8), forma 1. Verificati i tre rilievi, incluso il caso in cui il limite U copre il valore vero escluso dall’insieme bilaterale. Selftest superato.
+
+ACCETTO
+tokens used
+25,377
+H3, § 3, eq. (8), forma 1. Verificati i tre rilievi, incluso il caso in cui il limite U copre il valore vero escluso dall’insieme bilaterale. Selftest superato.
+
+ACCETTO
