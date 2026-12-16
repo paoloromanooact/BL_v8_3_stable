@@ -29,3 +29,12 @@
   0/100 sotto M1 al 10 %): esito atteso «non decisivo; non decidibile per potenza», dichiarato prima. Congelato lo stadio hmi
   (protocollo finale `docs/PROTOCOL_EQ8_A_BAYES.md`, semi 37_760_000–37_779_999 registrati; 37_750_000–37_759_999 prenotati
   per H6 SSN). La corsa A hmi (pochi minuti) parte a macchina libera, dopo H6 aree (in corsa, 550/1500 alle 20:30).
+- 21:00 **C esteso, audit cieco:** inventario verificato (unità `bl-fetch-mdi-unfilled` non attiva; PROVENANCE e SHA256SUMS
+  presenti; 193 file, CR 1938–1940 mancanti; `sha256sum -c` 193/193 OK). Script `scripts/c_ext_mdi_audit.py` rivisto da
+  Codex prima dell'esecuzione: MODIFICO ×3 → **ACCETTO** al quarto giro (`RISPOSTA_CODEX_CEXT_AUDIT_R1..R4.txt`). Eseguito
+  (nessun valore di B_r letto): identità della serie (DRMS_ID univoci `mdi.synoptic_Mr_96m:RECNUM:data`, INSTRUME MDI,
+  CONTENT «Carrington Synoptic Chart Of Mr Field», BUNIT Mx/cm^2, CALVER64 = 0 registrato senza dedurne la versione), nessuna
+  parola chiave di riempimento, griglia unica (fascia 60–75° = 71 righe per emisfero). Copertura f_cop ≥ 95 %: 179/193 mappe
+  per emisfero (le 14 non valide sono le lacune di osservazione già note in E-a: 1909–1910, 1937, 1941, 1944–1946, 1986,
+  2004–2005, 2011, 2015, 2052, 2086; copertura identica N/S). Ammissibilità per copertura polare: 151 centri per emisfero a
+  Δ = 13 (1912–2088), 128 a Δ = 26 (1948–2075), 128 comuni. Prodotti in `results/C_EXTENDED_MDI_AUDIT/`.

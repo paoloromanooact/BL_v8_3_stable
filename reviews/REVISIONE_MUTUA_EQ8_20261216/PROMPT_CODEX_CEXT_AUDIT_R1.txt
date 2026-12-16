@@ -1,0 +1,25 @@
+Regola permanente: non eseguire comandi Git né strumenti Git, nemmeno in sola lettura. Lavori solo su file e risultati locali.
+Rispondi in italiano, breve.
+
+Repository /home/gianluca/BL_v8_3_stable. Sessione autonoma della sera del 16/12, compito 4 (reviews/AUTONOMA_20261216_SERA/COMPITO.md):
+C esteso, SOLO audit cieco e protocollo (nessun congelamento né corsa). Revisione (primo giro) dello script di audit
+scripts/c_ext_mdi_audit.py PRIMA di eseguirlo (nota vincolante reviews/NOTE_CODEX/C_ESTESO_POLO_MDI_DECISIONE_20261216_PER_CODEX.txt,
+REV. 2–3: P1 e P2). NON eseguire `run` e non leggere valori di B_r; puoi eseguire `selftest` (crea solo file sintetici in /tmp).
+
+Inventario verificato: unità bl-fetch-mdi-unfilled non attiva; /storage/shared/gianluca/MDI_synoptic_Mr_unfilled/ con
+PROVENANCE.json (query mdi.synoptic_Mr_96m[1909-2104]{data}, 193 record, CR 1938–1940 mancanti) e SHA256SUMS; 193 file;
+`sha256sum -c` 193/193 OK (/tmp/mdi_unfilled_sha_check.txt).
+
+Lo script legge: inventario, SHA-256 contro SHA256SUMS, PROVENANCE, una lista bianca di parole chiave (identità della
+serie CONTENT/INSTRUME, CAR_ROT contro il nome, BUNIT, CALVER64, griglia CEA e coordinate, tempi; mai DATAMIN/DATAMAX/
+DATAMEAN/DATARMS ecc.), la presenza di parole chiave di riempimento polare (POLFIL, LAT0…), le righe della fascia 60–75° per
+emisfero dalla formula di eq8_c_test5.belt_moment, e dai dati SOLO la maschera np.isfinite nelle righe della fascia (frazione
+di pixel finiti per CR × emisfero, regola f_cop ≥ 95 %, e per riga). Scrive results/C_EXTENDED_MDI_AUDIT/ (AUDIT_FILES.csv,
+AUDIT_SUMMARY.json con conteggi di celle valide e centri ammissibili al primario k ≤ 2088 a Δ = 13 e k ≤ 2075 a Δ = 26,
+AUDIT_BELT_ROW_COVER.json, AUDIT_RECEIPT.json). Selftest: mappe sintetiche con valori sentinella; verifica che nessun valore
+dei dati né la parola chiave DATAMEAN compaiano negli output.
+
+Controlla: (1) cecità (nessun valore di B_r letto in statistiche, stampato o scritto; uso di hdu.section e della maschera);
+(2) completezza dell'audit rispetto a P1/REV. 2–3 (ID dei record, versione, CR mancanti, CAR_ROT, unità, coordinate della
+fascia, identità della serie); (3) robustezza (HDU compressi, BLANK/BZERO, griglia diversa); (4) cosa manca. Chiudi con
+ACCETTO oppure MODIFICO e i punti numerati.
