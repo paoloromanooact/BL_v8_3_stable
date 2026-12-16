@@ -65,15 +65,18 @@ dal generatore. La stima è condizionata al disegno HMI, ai residui di C1 e al �
 
 - Insiemi di rumore **nuovi** (semi al § 7), 1000 per ciascun Δ_vero ∈ {0; 0,10; 0,20}; per ognuno si costruisce
   l'insieme del § 3 usando le distribuzioni della griglia (già calcolate) e si conta se contiene Δ_vero (insieme
-  bilaterale: p_≤ e p_≥ di Δ_vero > 0,025) e se il limite unilaterale lo copre (p_≤ di Δ_vero > 0,05).
+  bilaterale: p_≤ e p_≥ di Δ_vero > 0,025) e se il limite unilaterale **pubblicato** U (massimo sulla griglia, § 3) lo
+  copre, U ≥ Δ_vero (Codex: non il controllo puntuale in Δ_vero).
 - **Regola, fissata per probabilità di superamento** (lezione di C; Codex): limite inferiore Wilson 95 % ≥ **0,90** in
   ciascuno dei 12 controlli (2 livelli × 3 Δ_vero × bilaterale e unilaterale). Simulazione dello stimatore continuo con
   calibrazione esatta, 1000 repliche di riferimento e 1000 nuove, rango Monte Carlo: ogni controllo passa con probabilità
-  0,997 (bilaterale) e 0,999 (unilaterale), i 12 insieme con 0,975 trattandoli come indipendenti (stima prudente); con
-  copertura vera 0,87 (dispersione sottostimata del 30 %) non passano mai. Al bordo (Δ_vero = 0) la copertura può
+  0,997 (bilaterale) e 0,999 (unilaterale); i 12 insieme passano con probabilità ≥ 0,978 senza assumere indipendenza
+  (calcolo di Codex). Con dispersione sottostimata del 30 % (copertura vera 0,869 bilaterale, 0,898 unilaterale) il
+  controllo bilaterale non passa mai e l'unilaterale passa nel 5 % dei casi. Al bordo (Δ_vero = 0) la copertura può
   superare il nominale: non è un difetto.
 - Se un controllo bilaterale fallisce a un livello, l'insieme di quel livello si riporta come «non calibrato» e non si
-  legge; se fallisce un controllo unilaterale, il limite unilaterale di quel livello non si legge.
+  legge; se fallisce un controllo unilaterale, il limite unilaterale di quel livello non si legge. I due esiti sono
+  indipendenti: ciascuno si riporta se ha superato il proprio controllo.
 
 ## 5. Sensibilità e intervallo descrittivo
 

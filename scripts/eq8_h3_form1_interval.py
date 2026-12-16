@@ -205,10 +205,10 @@ def pct(x):
 def reading_text(lvl, obs, p, calibrated, one_calibrated):
     """Reading of sec. 6 (Codex wording); empty set, disjoint pieces and the grid end are written out."""
     head = f"post hoc, forma 1 su HMI ({lvl}). A T mediano il calo stimato è {pct(obs['drop'])}."
-    if not calibrated:
-        return head + " Insieme di confidenza non calibrato: non si legge."
     what = "del calo iniettato nelle regioni " if lvl == "C2" else ""
-    if not p["set"]:
+    if not calibrated:                                    # the two outcomes are read independently (Codex)
+        body = " Insieme di confidenza non calibrato: non si legge."
+    elif not p["set"]:
         body = f" Sotto il generatore C1 l'insieme di confidenza al 95 % {what}è vuoto sulla griglia."
     else:
         pieces = "; ".join(f"[{pct(a)}; {pct(b)}]" for a, b in p["set"])
@@ -218,7 +218,7 @@ def reading_text(lvl, obs, p, calibrated, one_calibrated):
                 + (", zero compatibile" if p["contains_zero"] else "") + ".")
     if one_calibrated and p["one_sided_upper"] is not None:
         up = "oltre la griglia (60 %)" if p["one_sided_beyond_grid"] else pct(p["one_sided_upper"])
-        body += f" Limite superiore unilaterale al 95 %: {up}."
+        body += f" Limite superiore unilaterale al 95 % {what}: {up}.".replace(" :", ":")
     elif not one_calibrated:
         body += " Limite unilaterale non calibrato: non si legge."
     return head + body + " H3 lascia aperte la forma 2 e la stima di τ."
@@ -252,10 +252,13 @@ def run(procs):
         cov = {}
         for d in COVERAGE:
             i = int(np.flatnonzero(np.isclose(GRID, d))[0])
-            ref = sims["primary"][i, :, k][None, :]
-            tests = [confidence_set(ref, x) for x in cover[d][:, k]]
-            two = int(sum(t[2][0] for t in tests))
-            one = int(sum(t[0][0] > ALPHA1 for t in tests))
+            full = sims["primary"][:, :, k]
+            two = one = 0
+            for x in cover[d][:, k]:
+                p_le, _, inside = confidence_set(full, x)
+                two += bool(inside[i])                         # the true drop is in the published set
+                ok = np.flatnonzero(p_le > ALPHA1)
+                one += bool(len(ok) and GRID[ok.max()] >= d)   # the published one-sided limit U covers it (Codex)
             cov[f"{d:.2f}"] = dict(n=N_SIM, two_sided=dict(k=two, rate=two / N_SIM, wilson=E.wilson(two, N_SIM)),
                                    one_sided=dict(k=one, rate=one / N_SIM, wilson=E.wilson(one, N_SIM)))
         calibrated = all(v["two_sided"]["wilson"][0] >= COVER_MIN for v in cov.values())
@@ -357,7 +360,16 @@ def selftest():
                one_sided_upper=.12, one_sided_beyond_grid=False)
     t = reading_text("C2", dict(drop=0.0), two, True, True)
     assert "disgiunte" in t and "iniettato" in t and "zero compatibile" in t and "12 %" in t
-    assert "non calibrato" in reading_text("R1", dict(drop=0.0), two, False, True)
+    t = reading_text("R1", dict(drop=0.0), two, False, True)
+    assert "Insieme di confidenza non calibrato" in t and "unilaterale al 95 %: 12 %" in t   # independent outcomes
+    t = reading_text("R1", dict(drop=0.0), two, True, False)
+    assert "zero compatibile" in t and "Limite unilaterale non calibrato" in t
+    end = dict(set=[[.3, .6]], contiguous=True, beyond_grid=True, contains_zero=False, one_sided_upper=.6,
+               one_sided_beyond_grid=True)
+    t = reading_text("R1", dict(drop=.5), end, True, True)
+    assert "oltre la fine della griglia (60 %)" in t and "unilaterale al 95 %: oltre la griglia (60 %)" in t
+    r = read_set(np.maximum(0, grid[:, None] + rng.normal(0, .01, (len(grid), 500))), .9, grid)
+    assert not r["set"] and r["one_sided_beyond_grid"]                     # observation beyond every grid point
     print("H3 self-test passed (synthetic only)")
 
 
