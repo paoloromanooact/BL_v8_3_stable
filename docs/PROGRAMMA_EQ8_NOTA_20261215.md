@@ -356,4 +356,45 @@ lontane del ciclo); stabilità con omissione di 26 CR contigue.
   Omettendo 26 CR contigue, le rese spaziano da 0,066 a 0,143 al Nord e da 0,060 a 0,129 al Sud. A 26 CR le stime puntuali
   sono 0,075 e 0,094. Nel ciclo 25 parziale sono 0,065 e 0,072 a 13 CR. L'attribuzione causale resta aperta, con trasporto
   e sovrapposizione dei cicli non separati.»
-- Prossimo: H1 con H7 (inversione polare, quadratura di T col momento polare) → H5 → H8 → tabella D; C esteso giovedì 17/12.
+- Prossimo (allora): H1 con H7 (inversione polare, quadratura di T col momento polare) → H5 → H8 → tabella D; C esteso giovedì 17/12.
+
+**H1 + H7 (16/12, sessione autonoma; congelato e ricevuta dopo ACCETTO di Codex al quarto giro; corsa 727f185), § 7.4 /
+§ 11 previsione 4 (ramo inversione e accumulo) e § 6 eq. (15) (quadratura), post hoc e descrittivo:** momento polare HMI
+di fascia 60–75° (prodotto di C), media centrata su 13 CR, inversione persistente per 13 CR, finestre comuni a N, S,
+totale, HMI e WSO (ciclo 24: 2099–2227, chiusa dal confine magnetico dei cicli; ciclo 25: 2228–2313, chiusa dalla fine
+della copertura); WSO di controllo; nessuna inferenza (due cicli per emisfero).
+- **Inversione, ciclo 24:** HMI Nord 2012,69 (tre passaggi per lo zero), Sud 2013,76, totale 2013,47; N − S −14,4 CR
+  (−1,07 anni). WSO: 2012,40, 2013,58; N − S −1,18 anni. Con persistenza 26 CR il Nord passa a 2014,38 e N − S a +0,62
+  anni: l'ordine dipende dalla definizione, perché il Nord resta a lungo vicino a zero.
+- **Inversione, ciclo 25:** HMI Nord 2023,72, Sud 2023,90 (N − S −0,18 anni); WSO 2024,02 e 2023,74 (+0,28 anni): segno
+  opposto fra HMI e WSO, ordine emisferico non determinato.
+- **Accumulo e associazione (testo di Codex):** nel ciclo 24, il Sud raggiunge metà del proprio massimo a 2015,07 nel
+  primario HMI. Al Nord il massimo osservato cade a CR 2223, nelle ultime sei CR della finestra, e il t₅₀ resta
+  indeterminato. Il Nord raggiunge metà del proprio massimo più tardi del Sud di 1,67 anni in HMI con w = 7 e di 1,84 anni
+  nel primario WSO. L'associazione con la media di |Ṫ| prima dell'inversione, che include anche tratti di declino, varia
+  con il ciclo e con la definizione di inversione (ciclo 24: Nord 0,00385 contro Sud 0,00277 su 2100–2127; ciclo 25: Sud
+  circa 7 % sopra il Nord su 2228–2275; concordi/valutabili HMI 1/2 per l'inversione e 0/0 per l'accumulo, WSO 0/2 e 1/1).
+  La media di Ṫ con segno dà l'ordine emisferico opposto in entrambi i cicli. La previsione 4 resta non decidibile.
+- **H7, quadratura (§ 6):** fase inversione–massimo di T, Δ_q = t_r − k_max: primario +11,4 / −15,2 / −19,1 CR (N/S/totale,
+  ciclo 24) e −18,9 / −10,4 / −11,4 CR (ciclo 25); estremi sulle varianti −28,4 e +34,1 CR. Sul tratto osservato, tutte
+  le 54 righe soddisfano il criterio fissato di quadratura approssimata tra il proxy magnetico di attività e il momento
+  polare di fascia. Con la convenzione di segno adottata, la correlazione descrittiva è massima quando il proxy di attività
+  precede il momento di fascia di 48–89 CR (quadratura nominale 73,5 CR), con r(0) fra −0,052 e +0,116 (testo di Codex).
+- **Riconteggio di Codex: CORREGGO, accolto** (`reviews/REVISIONE_MUTUA_EQ8_20261216/RISPOSTA_CODEX_H1H7_RICONTEGGIO.txt`): 80
+  righe H1, 135 passaggi, 54 righe H7 e 5427 correlazioni riprodotti da un codice indipendente; impronte e ricevute
+  concordi; corretti gli intervalli complessivi di L* (48–89 CR, non 51–89) e di r(0) (−0,052…+0,116), adottati sopra.
+- **Righe per la tabella D (testo definitivo di Codex, revisione del testo MODIFICO recepita,
+  `RISPOSTA_CODEX_H1H7_TESTO_FINALE*.txt`):**
+  - *Test 4 / previsione 4, ramo inversione e accumulo:* «Analisi post hoc e descrittiva su HMI, fascia 60–75°, con WSO di
+    controllo. Nel ciclo 24 l'inversione al Nord precede quella al Sud di 1,07 anni in HMI e 1,18 in WSO nel primario. Con
+    persistenza di 26 CR l'ordine si rovescia in entrambe le serie. Nel ciclo 25 il ritardo Nord meno Sud è −0,18 anni in
+    HMI e +0,28 in WSO. Nel 24 il Nord raggiunge metà del proprio massimo 1,67 anni dopo il Sud in HMI con w = 7 e 1,84 anni
+    dopo nel primario WSO. Il confronto di accumulo resta indeterminato nel primario HMI. L'emisfero con |Ṫ| medio
+    maggiore inverte più tardi in 1 ciclo su 2 nel primario HMI e in 0 su 2 nel primario WSO. I risultati dipendono dalla
+    definizione di inversione e, con due soli cicli, lasciano la previsione 4 non decidibile.»
+  - *§ 6, eq. (15), quadratura:* «Sul tratto HMI osservato, inferiore a un ciclo magnetico, le inversioni del momento
+    polare di fascia 60–75° distano 10,45–19,13 CR dai massimi di attività nel primario. Tutte le 54 righe soddisfano il
+    criterio fissato di quadratura approssimata (|Δ_q| ≤ 36,75 CR, massimo di attività interno alla finestra). Con il
+    segno adottato per T, la correlazione descrittiva è massima a ritardi positivi di 48–89 CR, a fronte di 73,5 CR
+    nominali per un quarto di ciclo. Esito post hoc riferito al momento polare di fascia.»
+- Prossimo: H5 (cataloghi di tilt, § 8.2) → H8 (previsione 3) → tabella D; C esteso giovedì 17/12.
