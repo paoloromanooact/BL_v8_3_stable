@@ -470,4 +470,13 @@ non calibrati: nessun verdetto.
   terzo quartile di |Ṫ| è −2,42 [−9,12; +5,17] in crescita e −3,45 [−7,98; +0,91] in declino, in 10³⁰ Mx cm per HARP. Gli
   intervalli descrittivi, non calibrati, comprendono zero nel primario e nelle nove sensibilità. In crescita il segno cambia
   restringendo il campione. Previsione 3 aperta.»
-- Prossimo: bozza della tabella D (una riga per ogni punto della nota), rivista da Codex; C esteso giovedì 17/12.
+- Prossimo (allora): bozza della tabella D (una riga per ogni punto della nota), rivista da Codex; C esteso giovedì 17/12.
+
+## 13. Tabella D, bozza (16/12, sessione autonoma; Codex: MODIFICO, MODIFICO, ACCETTO al terzo giro)
+
+Bozza in `docs/TABELLA_D_EQ8_NOTA_BOZZA_20261216.md`: una riga per ogni punto della nota (§§ 1–12, elenco di `AGENTS.md`),
+con i testi già concordati di H3, E-b, H4, H2, H1 + H7, H5, H8 e le potenze del 15/12, e righe nuove per le altre voci,
+rivedute da Codex (`reviews/REVISIONE_MUTUA_EQ8_20261216/RISPOSTA_CODEX_TABELLA_D_R1..R3.txt`). Sintesi del § 12 (testo di
+Codex): i test disponibili non consentono di scegliere tra le due forme dell'eq. (8); τ resta indeterminato.
+**Voci aperte:** test 5 e previsione 5 (**C esteso, giovedì 17/12**, dopo la decisione di Gianluca, con Codex, sulla risposta
+polare MDI: sinottiche MDI non riempite da JSOC, ≈ 4 GB, oppure WSO); § 8.3 (H6, aree e poi SSN, decisione di Gianluca).
