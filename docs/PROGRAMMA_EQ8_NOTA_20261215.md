@@ -171,6 +171,7 @@ reciproca, riconteggio di Codex). Ordine dopo la lettura di E-b.
 | **H3** | Eq. (8) forma 1 | Rifit di M1 in ogni replica a blocchi, T mediano fissato, intervallo calibrato al bordo a = 0; a e calo percentuale come stime post hoc | fit osservati congelati |
 | **H4** | § 9.7 robustezza | Prima CR contro mese civile con la stessa definizione di sorgente e un predittore comparabile; il giornaliero SHARP come sensibilità separata del predittore, escludendo le famiglie della risposta; finestre SG confrontate in giorni; profilo a τ fissato | `EFFICIENCIES_BY_MONTH.csv`, `DAILY_SHARP/` (USFLUX aggregato) |
 | **H5** | § 8.2 cataloghi di tilt (Debrecen, Mount Wilson, Kodaikanal) | DPD/sDPD locali con una regola geometrica per il tilt e confronto dei residui di Joy sul periodo comune a E-a2; BARD (1996–2016) è il controllo magnetografico di § 8.1, non § 8.2; cataloghi di tilt MWO e Kodaikanal da verificare (sul PC ci sono solo prodotti polari) | DPD da verificare, BARD |
+| | *Aggiornamento del 16/12 (sessione autonoma, Codex MODIFICO recepito):* | sul PC c'è il catalogo di tilt magnetici MWO del progetto (T3 R4, `results/MWO_TILT_CATALOGUE_RELEASE/`, 1974–2012) con i tilt in luce bianca DPD degli stessi gruppi (`COMPARISONS/WL_TILTS.csv`, geometria sDPD già fissata in T3). H5 aggiunge il confronto predittivo T–χ del test 3 (eq. 21) su questi tilt coi predittori E-a2, come complemento descrittivo al test SHARP; Kodaikanal non è sul PC | catalogo MWO R4, E-a2 |
 | **H6** | § 8.3 serie emisferiche («hemispheric sunspot number or area series», T_N e T_S a bassa fedeltà) | Come dice la nota (decisione di Gianluca, 15/12: «attenerci alla nota pdf sempre»): (a) **aree emisferiche** giornaliere N/S (1874–2016, `SUNSPOT_AREA_HEMI` del repository MWO, solo lettura), aggregate per CR, T = √area; (b) **T_N, T_S del repository MWO** (`results/calibration/HEMISPHERIC_SERIES_BY_CR.csv`, b_N e b_S: aree 1874–1991, SILSO emisferica dal 1992) — **contiene SSN**. **Decisione di Gianluca (15/12 sera): «usa solo le aree, poi dopo anche SSN»**: prima H6 con le sole aree (a); dopo, come passo separato e dichiarato, anche la versione con SSN (b); stesso confronto ampiezza contro ampiezza + derivata della nota, limitato alla sovrapposizione con la risposta BL (HMI, ed E se superato) | repository MWO, solo lettura |
 
 **Priorità ai dati HMI (Gianluca, 15/12).** La nota costruisce la sorgente da SHARP (HMI); T nella nota è ±√SSN (§ 10.1), sostituita
@@ -207,7 +208,7 @@ con esito, potenza e limiti, anche quando l'esito è «non trattato» o «non de
 | 5 | H2 | § 10.6, § 8.4 | sorgente R1, momento polare HMI | 2 h + minuti | 16–17/12 |
 | 6 | H1 | test 4, previsione 4 | momento polare HMI, WSO | 2 h + minuti | 17/12 |
 | 7 | **C esteso** | test 5, previsione 5 | ⚠️ polo MDI: le sinottiche locali sono «polfil» (campo riempito sopra 60°): scaricare le MDI non riempite da JSOC (≈ 4 GB) oppure WSO come risposta polare del ciclo 23 — da decidere con Codex prima | 3–4 h + minuti | **giovedì 17/12** |
-| 8 | H5 | § 8.2 tilt | DPD e sDPD su /storage (18/11) | 3 h + minuti | 17–18/12 |
+| 8 | H5 | § 8.2 tilt; test 3 (eq. 21) sui cataloghi | catalogo di tilt magnetici MWO R4 con i tilt in luce bianca DPD degli stessi gruppi (`WL_TILTS.csv`), predittori E-a2 (aggiornato il 16/12) | 3 h + minuti | 16/12 (anticipato) |
 | 9 | H6, solo aree | § 8.3 | aree N/S fino a ottobre 2016 (sovrapposizione HMI 2010–2016) | 2 h + minuti | 18/12 |
 | 10 | H6 con SSN (dopo) | § 8.3 | T_N, T_S MWO | 1 h | 18/12 |
 | 11 | Tabella D | tutti i punti | — | 2–3 h | 18/12 |
@@ -240,7 +241,7 @@ con log e ripresa; l'esito del calcolo e quello della pubblicazione (commit, pus
 | § 4.3 eq. (12) | ε in area minima: ρ 0,865; contrasto ≈ 0 (SOURCES, descrittivo) | D |
 | § 5.1 eq. (13) | ε in flusso = risposta primaria di R1/C2 | D |
 | § 6 eq. (15)–(17) | T con segno per ciclo e Ṫ SG (variante A); **verifica di quadratura con il dipolo polare non fatta** | **H7** (nuovo) |
-| § 7.1–7.5 test 1–5 | vedi § 8 (test 5: C esteso giovedì 17/12). Test 3: il ramo alternativo Φᵢdᵢ sin αᵢ ha solo una diagnostica descrittiva normalizzata per flusso (SOURCES). Test 4: H1 copre l'inversione; il **ritardo nell'accumulo polare** va indicato esplicitamente | B, C1, C esteso, H1 |
+| § 7.1–7.5 test 1–5 | vedi § 8 (test 5: C esteso giovedì 17/12). Test 3: il ramo alternativo Φᵢdᵢ sin αᵢ ha solo una diagnostica descrittiva normalizzata per flusso (SOURCES); **H5 ripete il test 3 (T contro χ, anche col ramo Φ d sin α H) sui tilt MWO e DPD del § 8.2 coi predittori E-a2, 1996–2012** (aggiunto il 16/12). Test 4: H1 copre l'inversione; il **ritardo nell'accumulo polare** va indicato esplicitamente | B, C1, C esteso, H1, H5 |
 | § 8.1–8.4 | 8.1 E1, E-a2; 8.2 H5; 8.3 H6 (aree, poi SSN); 8.4 C, H2 | H2, H5, H6 |
 | § 9.1–9.7 | 9.1–9.6 applicate (passo CR ≈ mese); 9.7 robustezza | H4 |
 | § 10.1–10.6 | 10.1–10.5 svolti (A–C1); 10.6 | H2 |
