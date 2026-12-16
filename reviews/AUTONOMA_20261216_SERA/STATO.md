@@ -38,3 +38,8 @@
   per emisfero (le 14 non valide sono le lacune di osservazione già note in E-a: 1909–1910, 1937, 1941, 1944–1946, 1986,
   2004–2005, 2011, 2015, 2052, 2086; copertura identica N/S). Ammissibilità per copertura polare: 151 centri per emisfero a
   Δ = 13 (1912–2088), 128 a Δ = 26 (1948–2075), 128 comuni. Prodotti in `results/C_EXTENDED_MDI_AUDIT/`.
+- 20:54 (correzione: la voce precedente «21:00» era delle 20:48) **C esteso, bozza del protocollo**
+  `docs/PROTOCOL_EQ8_C_EXTENDED_DRAFT.md`: Codex MODIFICO (conteggi con k ≥ 1916: 81 N / 88 S a Δ = 13, 75 N / 82 S a Δ = 26;
+  raccordo con pendenza congiunta; semi per scenario; diagnostica del rumore) → MODIFICO (copertura, fattore 10²², sensibilità
+  MDI) → **ACCETTO** (`RISPOSTA_CODEX_CEXT_PROT_R1..R3.txt`). **Fermo qui per C esteso:** congelamento, codice
+  `scripts/eq8_c_extended.py`, pendenza del raccordo e corsa restano alla sessione con Gianluca. H6 aree in corsa (700/1500).
