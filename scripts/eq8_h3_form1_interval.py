@@ -43,7 +43,7 @@ A_ZERO = 1e-6                         # a below the optimiser tolerance (xatol 1
 NOISE_SETS = {"primary": ({}, 37_531_000), "moving_blocks": ({"cell_bootstrap": "moving_blocks"}, 37_535_000),
               "bandwidth_24": ({"bandwidth": 24}, 37_536_000)}
 COVERAGE = {0.0: 37_532_000, 0.10: 37_533_000, 0.20: 37_534_000}
-COVER_MIN = 0.92                      # Wilson lower bound of the coverage, every true drop and level
+COVER_MIN = 0.90                      # Wilson lower bound, each of the 12 coverage checks (pass probability, sec. 4)
 M0_KEY = tuple({"kind": "M0"}.items())
 M1_KEY = tuple({"kind": "M1"}.items())
 
@@ -73,9 +73,11 @@ def fit_a(y, lv, t2, counts=None):
 
 
 def confidence_set(sims, obs):
-    """sims: (n_grid, N) simulated drops; ties count in both tails (border mass in favour of inclusion)."""
-    p_le = (sims <= obs).mean(axis=1)
-    p_ge = (sims >= obs).mean(axis=1)
+    """sims: (n_grid, N) simulated drops; Monte Carlo rank (1 + count)/(N + 1) in both tails (Codex); ties count in both
+    tails (border mass in favour of inclusion)."""
+    n = sims.shape[1]
+    p_le = (1 + (sims <= obs).sum(axis=1)) / (n + 1)
+    p_ge = (1 + (sims >= obs).sum(axis=1)) / (n + 1)
     return p_le, p_ge, (p_le > ALPHA2) & (p_ge > ALPHA2)
 
 
@@ -192,8 +194,34 @@ def bootstrap(lvl, k):
         counts = np.bincount(E1.block_indices(lv.cr, rng), minlength=len(y)).astype(float)
         drops.append(float(drop_of(fit_a(y, lv, t2[lvl], counts), um)))
     drops = np.asarray(drops)
-    return dict(interval=np.quantile(drops, [.025, .975]).tolist(), at_border=float((drops == 0).mean()),
+    return dict(interval=np.quantile(drops, [.025, .975]).tolist(), at_border=float((drops == 0).mean()),  # a < A_ZERO
                 n=N_BOOT, status="descrittivo, non calibrato al bordo")
+
+
+def pct(x):
+    return f"{100 * x:.0f} %"
+
+
+def reading_text(lvl, obs, p, calibrated, one_calibrated):
+    """Reading of sec. 6 (Codex wording); empty set, disjoint pieces and the grid end are written out."""
+    head = f"post hoc, forma 1 su HMI ({lvl}). A T mediano il calo stimato è {pct(obs['drop'])}."
+    if not calibrated:
+        return head + " Insieme di confidenza non calibrato: non si legge."
+    what = "del calo iniettato nelle regioni " if lvl == "C2" else ""
+    if not p["set"]:
+        body = f" Sotto il generatore C1 l'insieme di confidenza al 95 % {what}è vuoto sulla griglia."
+    else:
+        pieces = "; ".join(f"[{pct(a)}; {pct(b)}]" for a, b in p["set"])
+        body = (f" Sotto il generatore C1 l'insieme di confidenza al 95 % {what}sulla griglia è {pieces}"
+                + (" (componenti disgiunte)" if not p["contiguous"] else "")
+                + (", oltre la fine della griglia (60 %)" if p["beyond_grid"] else "")
+                + (", zero compatibile" if p["contains_zero"] else "") + ".")
+    if one_calibrated and p["one_sided_upper"] is not None:
+        up = "oltre la griglia (60 %)" if p["one_sided_beyond_grid"] else pct(p["one_sided_upper"])
+        body += f" Limite superiore unilaterale al 95 %: {up}."
+    elif not one_calibrated:
+        body += " Limite unilaterale non calibrato: non si legge."
+    return head + body + " H3 lascia aperte la forma 2 e la stima di τ."
 
 
 def run(procs):
@@ -224,35 +252,33 @@ def run(procs):
         cov = {}
         for d in COVERAGE:
             i = int(np.flatnonzero(np.isclose(GRID, d))[0])
-            ref = sims["primary"][i, :, k]
-            c = int(sum(confidence_set(ref[None, :], x)[2][0] for x in cover[d][:, k]))
-            cov[f"{d:.2f}"] = dict(k=c, n=N_SIM, rate=c / N_SIM, wilson=E.wilson(c, N_SIM))
-        calibrated = all(v["wilson"][0] >= COVER_MIN for v in cov.values())
+            ref = sims["primary"][i, :, k][None, :]
+            tests = [confidence_set(ref, x) for x in cover[d][:, k]]
+            two = int(sum(t[2][0] for t in tests))
+            one = int(sum(t[0][0] > ALPHA1 for t in tests))
+            cov[f"{d:.2f}"] = dict(n=N_SIM, two_sided=dict(k=two, rate=two / N_SIM, wilson=E.wilson(two, N_SIM)),
+                                   one_sided=dict(k=one, rate=one / N_SIM, wilson=E.wilson(one, N_SIM)))
+        calibrated = all(v["two_sided"]["wilson"][0] >= COVER_MIN for v in cov.values())
+        one_calibrated = all(v["one_sided"]["wilson"][0] >= COVER_MIN for v in cov.values())
         sets = {n: read_set(sims[n][:, :, k], o["drop"]) for n in NOISE_SETS}
         for s in sets.values():
             s["set_a"] = [[float(a_of(x, STATE["um"])) for x in piece] for piece in s["set"]]
             s["one_sided_upper_a"] = None if s["one_sided_upper"] is None else float(a_of(s["one_sided_upper"],
                                                                                           STATE["um"]))
-        p = sets["primary"]
-        if not calibrated:
-            reading = "post hoc: intervallo non calibrato"
-        elif p["contains_zero"]:
-            up = "oltre la griglia" if p["one_sided_beyond_grid"] else f"{p['one_sided_upper']:.2f}"
-            reading = (f"post hoc: forma 1, calo d'ampiezza a T mediano compatibile con zero; calo oltre {up} escluso al "
-                       f"95 % nelle condizioni del generatore C1")
-        else:
-            reading = (f"post hoc: forma 1, calo d'ampiezza a T mediano fra {p['set'][0][0]:.2f} e "
-                       f"{p['set'][-1][1]:.2f}")
-        summary["levels"][lvl] = dict(observed=o, coverage=cov, calibrated=calibrated, sets=sets,
-                                      bootstrap=bootstrap(lvl, k + 1), reading=reading)
+        summary["levels"][lvl] = dict(observed=o, coverage=cov, calibrated=calibrated,
+                                      one_sided_calibrated=one_calibrated, sets=sets, bootstrap=bootstrap(lvl, k + 1),
+                                      reading=reading_text(lvl, o, sets["primary"], calibrated, one_calibrated))
     OUT.mkdir(parents=True, exist_ok=True)
     rows = [dict(noise_set=n, j=j, delta=float(GRID[i]), drop_R1=sims[n][i, j, 0], drop_C2=sims[n][i, j, 1])
             for n in NOISE_SETS for i in range(len(GRID)) for j in range(N_SIM)]
-    pd.DataFrame(rows).to_csv(OUT / "H3_GRID.csv", index=False, float_format="%.10g")
+    pd.DataFrame(rows).to_csv(OUT / "H3_GRID.csv", index=False, float_format="%.17g")
+    pd.DataFrame([dict(delta_true=d, j=j, drop_R1=cover[d][j, 0], drop_C2=cover[d][j, 1])
+                  for d in COVERAGE for j in range(N_SIM)]).to_csv(OUT / "H3_COVERAGE.csv", index=False,
+                                                                    float_format="%.17g")
     (OUT / "H3_SUMMARY.json").write_text(json.dumps(summary, indent=1, default=float, ensure_ascii=False) + "\n")
     with (OUT / "RUN_RECEIPT_H3.json").open("x") as f:
         json.dump(dict(freeze_receipt_sha256=E.sha(RECEIPT),
-                       products={p: E.sha(OUT / p) for p in ("H3_SUMMARY.json", "H3_GRID.csv")}), f, indent=2)
+                       products={p: E.sha(OUT / p) for p in ("H3_SUMMARY.json", "H3_GRID.csv", "H3_COVERAGE.csv")}), f, indent=2)
         f.write("\n")
     print(json.dumps({l: summary["levels"][l]["reading"] for l in LEVELS}, ensure_ascii=False, indent=1))
 
@@ -320,6 +346,18 @@ def selftest():
     r = read_set(sims, .3, grid)
     assert not r["contains_zero"] and r["set"][0][0] > .15 and r["set"][0][1] < .45
     assert runs(np.array([1, 1, 0, 1, 0, 0, 1], bool), np.arange(7.0)) == [[0.0, 1.0], [3.0, 3.0], [6.0, 6.0]]
+    # Monte Carlo rank: an observation beyond every simulation still has p = 1/(N + 1), never 0.
+    p_le, p_ge, _ = confidence_set(np.zeros((1, 9)), 1.0)
+    assert abs(p_le[0] - 1.0) < 1e-12 and abs(p_ge[0] - 0.1) < 1e-12
+    # Reading: empty set and disjoint pieces are written out.
+    empty = dict(set=[], contiguous=False, beyond_grid=False, contains_zero=False, one_sided_upper=None,
+                 one_sided_beyond_grid=False)
+    assert "vuoto" in reading_text("R1", dict(drop=.5), empty, True, True)
+    two = dict(set=[[0.0, .05], [.08, .12]], contiguous=False, beyond_grid=False, contains_zero=True,
+               one_sided_upper=.12, one_sided_beyond_grid=False)
+    t = reading_text("C2", dict(drop=0.0), two, True, True)
+    assert "disgiunte" in t and "iniettato" in t and "zero compatibile" in t and "12 %" in t
+    assert "non calibrato" in reading_text("R1", dict(drop=0.0), two, False, True)
     print("H3 self-test passed (synthetic only)")
 
 
