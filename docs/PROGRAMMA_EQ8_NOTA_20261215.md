@@ -288,3 +288,26 @@ momento polare HMI); H8 venerdì 18/12, prima della tabella D. Il resto del § 1
   in R1 (insieme 95 % [0 %; 35 %], limite superiore unilaterale 95 % del 30 %) e 17,2 % in C2 (insieme 95 % del calo
   iniettato nelle regioni [0 %; 60 %] e limite unilaterale entrambi a fine griglia), con zero compatibile a entrambi i
   livelli sotto il generatore C1.»
+
+**H4 (16/12; congelato 88fae31, ricevuta 92214d7, dopo ACCETTO di Codex al quarto giro; corsa 460cb13), § 9.7 della nota,
+post hoc e descrittivo:**
+- Finestra SG W = 3–15 CR (82–409 d; campione comune 1818/1938 regioni, 237 celle C2; con guardia del runner e con guardia
+  fissa 3 CR), mese civile (231 celle; stesse regioni CR/mese 1826), predittore giornaliero SHARP con le famiglie della
+  risposta escluse (1882/1938 righe; controllo T_syn sulle stesse righe), τ fissato sulla griglia 0–3000 d.
+- **Nessuna variante supera i riferimenti (non calibrati) di G₁, `detect` o `form2`.** G₁ < 0 in tutte le righe C2 (e ≤ 0
+  in R1): M1 non migliora su M0 fuori blocco in nessuna variante.
+- Calo di M1 a T mediano: **0 % in ogni riga R1**; in C2 7,8–33,6 % con T_syn (17,2 % primario, 33,6 % a W = 11), 0 % con
+  il predittore SHARP giornaliero e 0 % nel mese civile (2,5 % sulle stesse regioni CR/mese).
+- Mese civile: efficienze mensili concordi con `EFFICIENCIES_BY_MONTH.csv` (Spearman 0,9996, 231 celle).
+- **τ fissato.** R1: nessun guadagno robusto all'omissione di un blocco a nessun τ (G₂ complessivo ≤ 0,0008). C2: G₂ robusto
+  > 0 per τ ≥ 400 d, ma lì â = 0 sull'intero campione e nei fit di addestramento in 9/16 blocchi a 400 d, 14/16 a 600 d,
+  15/16 da 800 d: M2 tende a M0, e il suo vantaggio su M1 (a 1000 d 0,0157 complessivo, 0,0082 robusto) resta **inferiore**
+  a quello di M0 su M1 (0,0168 e 0,0094). Non è un segnale di dinamica (forma 2); τ resta non identificato.
+- **Riconteggio di Codex: CORREGGO, accolto** (`reviews/REVISIONE_MUTUA_EQ8_20261216/RISPOSTA_CODEX_H4_RICONTEGGIO.txt`): tutte
+  le 29 righe, ricevute e impronte (197 file SHARP) concordano; la correzione precisa la lettura di τ fissato in C2
+  (equivalenza con M0 non esatta blocco per blocco, ma M2 sempre sotto M0) e il calo 0 % col giornaliero, entrambi adottati
+  sopra. **Riga «§ 9.7 robustezza» della tabella D:** «Post hoc e descrittivo: cambiando finestra di lisciatura (82–409 d),
+  bin (CR o mese civile), predittore (T_syn o SHARP giornaliero senza le famiglie della risposta) e τ assunto, nessuna
+  variante supera i riferimenti di B e C1; M1 non migliora su M0 fuori blocco in nessuna variante, il calo è 0 % in R1 e
+  0–34 % in C2 a seconda delle scelte; a τ fissato nessun guadagno della forma 2 oltre M0.»
+- Prossimo: H2 → H1 → H5; C esteso giovedì 17/12.
