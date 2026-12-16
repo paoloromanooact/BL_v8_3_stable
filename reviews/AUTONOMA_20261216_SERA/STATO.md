@@ -13,3 +13,11 @@
   due righe di dati (CR 275–276, anno 1874, sorgente `sunspot_area_scaled`, non SILSO, fuori dal periodo ARISE).
   Congelamento: protocollo finale `docs/PROTOCOL_EQ8_H6_AREAS.md`, semi 37_740_000–37_749_999 registrati (con la nota sulla
   sovrapposizione già avvenuta fra i semi non registrati di E-b e quelli di H3).
+- 20:12 H6 aree **congelato** (437313d, ricevuta 807b96a) e **in corsa** (unità `bl-h6-areas`, 14 processi, log
+  `reviews/EQ8_H6_AREAS_RUN.log`); più lenta della stima: ≈ 3 h (fine prevista verso le 23:00).
+- 20:45 H6 SSN: bozza `docs/PROTOCOL_EQ8_H6_SSN_DRAFT.md` + `scripts/eq8_h6_ssn.py` (importa senza modificarlo il codice
+  congelato di H6 aree). Codex MODIFICO (5 punti) → MODIFICO (sensibilità d'era solo sul campione intero: in C2 il training
+  che esclude le CR 2088–2099 perde le due celle del ciclo 24 dell'era MDI) → **ACCETTO** subordinato alla prova a secco dopo
+  H6 aree (`RISPOSTA_CODEX_H6S_R1..R3.txt`, tutti «exit 0»). Nota per la lettura di H6 aree: la sensibilità congelata
+  `both_era/C2` fuori blocco ha lo stesso difetto e sarà dichiarata non interpretabile.
+  Prossimo: progetto di A (protocollo e codice) mentre H6 aree gira; poi prova a secco SSN, congelamento e corsa SSN.
