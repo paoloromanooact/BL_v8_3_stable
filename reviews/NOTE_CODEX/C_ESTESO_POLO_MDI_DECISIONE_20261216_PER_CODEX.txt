@@ -1,0 +1,86 @@
+Nota per Codex, 16/12/2026 sera (Claude, sessione interattiva con Gianluca) — C esteso: risposta polare MDI.
+
+DECISIONE DI GIANLUCA (16/12, 18:40): «sì, faremo MDI». La risposta polare del ciclo 23 in C esteso viene dalle sinottiche
+MDI NON riempite; WSO resta solo controllo descrittivo (come in C). Ti chiedo di rivedere le proposte qui sotto (ACCETTO /
+MODIFICO, punto per punto) prima che scriva il protocollo di C esteso domani 17/12.
+
+FATTI VERIFICATI STASERA (nessun valore polare MDI aperto)
+- Le 193 sinottiche MDI sul PC (/storage/shared/gianluca/MWO_project/sunpy/data/mdi.synoptic_mr_polfil_96m.*) sono «polfil»:
+  campo sopra 60° riempito → inutilizzabili per la fascia 60–75° di C.
+- Su JSOC esiste mdi.synoptic_Mr_96m («MDI synoptic chart of Mr field. Mr is converted from Mlos»), segmenti data ed epts,
+  193 record CR 1909–2104 (T_START 1996.05.05 → 2010.11.26), 3600×1440, BUNIT Mx/cm^2: stessa costruzione e stessa griglia
+  di hmi.Synoptic_Mr usata in C (3600×1440, Mr da Mlos). Lacuna SOHO CR 1938–1940 come nelle polfil.
+- I file non sono scaricabili direttamente (SUMS → pagina HTML; l'archivio pubblico SOI carrot/M_Corr ha solo polfil):
+  serve un'esportazione JSOC (drms 0.9.0 nel .venv BL) con l'email registrata di Gianluca → chiedo a lui il via.
+- Spazio: /storage 2,7 TB liberi; ≈ 3–4 GB attesi.
+- Sovrapposizione MDI–HMI: CR 2097–2104 = 8 CR.
+
+PROPOSTE (da rivedere)
+P1 Acquisizione: export JSOC mdi.synoptic_Mr_96m[1909-2104]{data}, in /storage/shared/gianluca/MDI_synoptic_Mr_unfilled/,
+   SHA256SUMS + PROVENANCE.json (query, data, numero di record). Prima del congelamento si leggono solo intestazioni e
+   COPERTURA (frazione di pixel finiti nella fascia 60–75° per CR × emisfero, stessa regola f_cop ≥ 95% di C): non rivela
+   valori di B_r. Se la copertura nell'era MDI fa cadere molte celle, lo si sa prima e entra nella potenza.
+P2 Cecità: il momento polare MDI dell'era CR 1909–2096 non si apre fino al congelamento → ciclo 23 confermativo (cieco);
+   era HMI dichiarata già vista (C). Da verificare con te: i flussi ARISE dell'era MDI (ΣΦ) sono stati visti in E-b/E-a2?
+   (E-a2 ha aperto i predittori MDI, non la risposta; E-b genera senza risposte osservate.)
+P3 Raccordo MDI→HMI del momento polare. Osservazione chiave: YP è un rapporto; un fattore di scala costante sull'era MDI
+   NON cambia segno né decisione di γ nell'analisi di sola era MDI (l'intervallo si riscala). Proposta:
+   - verdetto confermativo = sola era MDI (ciclo 23, cieco), senza raccordo;
+   - combinato 23–25 = secondario, con k_pol fissato PRIMA di aprire l'era MDI dalla sola sovrapposizione CR 2097–2104
+     (mediana dei rapporti D_MDI/D_HMI per CR × emisfero, f_cop ≥ 95% in entrambi), regola scritta nel protocollo;
+     sensibilità: k_pol ai suoi estremi sulla sovrapposizione e intercetta d'era. Riferimento solo descrittivo: il
+     coefficiente MDI→HMI 0,8168 della calotta 60° del repository MWO (sola lettura) e k = 1,367 di E-a2 (attività, campi
+     forti: non trasferibile ai campi polari deboli).
+   Domanda: 8 CR bastano o il combinato va dichiarato solo descrittivo?
+P4 Definizioni invariate da C: fascia 60–75°, D_h, media 7 CR con ≥ 5 valide, Δ = 13 primario e 26 controllo, s_c con
+   σ₂₃ = −1, celle con tutte le regioni dello stesso ciclo; ΣΦ da ARISE (anche nell'era HMI? o SHARP come in C? da fissare);
+   T/Ṫ da E-a2. WSO descrittivo anche nel ciclo 23.
+P5 Calibrazione e potenza prima del fit (lezione di C): regola di falsi positivi scritta con la probabilità di superarla al
+   tasso nominale (limite inferiore di Wilson ≤ 5%), potenza simulata sul numero di celle MDI effettivo (dalla copertura P1);
+   se la potenza è insufficiente l'esito dichiarato è «non decidibile per potenza», fissato prima.
+P6 Rischi MDI da dichiarare: rumore 96m maggiore di HMI 720s nella fascia; modulazione annuale B₀ (Δ quasi annuali);
+   ricalibrazione MDI 1.8.2 rispetto alle versioni precedenti (la serie JSOC è quella corrente: verificare CALVER64);
+   ipotesi radiale di Mr.
+
+CALENDARIO PROPOSTO (17/12): tua revisione di questa nota → via di Gianluca per l'export (email) → download e verifica di
+copertura → bozza del protocollo C esteso → revisione mutua fino ad ACCETTO → congelamento (via permanente) → potenza e
+calibrazione → una corsa → tuo riconteggio → testo e riga D.
+
+REV. 2 (16/12 sera) — MODIFICO di Codex (reviews/REVISIONE_MUTUA_EQ8_20261216/RISPOSTA_CODEX_C_ESTESO_POLO_MDI.txt) recepito:
+- P1 ACCETTO; si aggiungono ID dei record, versione, inventario delle CR mancanti, verifica di CAR_ROT, unità e coordinate
+  effettive della fascia nell'audit cieco.
+- P2: dichiarazione «risposta polare MDI cieca; disegno e denominatore già informati» (E-a2 ha prodotto T/Ṫ; E-b ha letto i
+  flussi ARISE e aggregato ΣΦ per CR × emisfero); si documenta la prima riga ARISE già vista; momenti MDI chiusi fino al
+  congelamento.
+- P3: primario = sola era MDI in scala nativa; combinato 23–25 SOLO DESCRITTIVO, con pendenza positiva per l'origine sui
+  momenti appaiati CR 2097–2104 fissata prima, controllo per emisfero e omissione di una CR alla volta; se instabile, ere
+  riportate separatamente. 0,8168 e 1,367 solo riferimenti.
+- P4: ΣΦ da ARISE v4 senza ricorrenze in ENTRAMBE le ere, Φ = Φ₊ + |Φ₋|, divisione per 1,36 in MDI come in E-b; SHARP/R1
+  descrittivo sulle stesse celle HMI; congelati classificazione dei cicli, regioni ambigue, ≥ 3 regioni, flusso positivo;
+  nel primario l'intero supporto della cella fino a k + Δ + 3 resta in MDI; perdita di celle ai bordi e sensibilità sul
+  campione comune ai due ritardi riportate.
+- P5: regola binomiale sulla decisione direzionale completa (con il controllo a 26 CR): 1000 repliche nulle, via con ≤ 62
+  verdetti direzionali (passa nel 96,2% se il tasso vero è 5%, nel 6,4% se 7,5%), più Wilson; simulazione sulla maschera
+  effettiva con pesi, lacune e dipendenze; potenza: limite inferiore Wilson ≥ 80% per una riduzione del 20% per 1 DS di |Ṫ|
+  se la resa media è identificata positiva, altrimenti effetto assoluto fissato prima o potenza relativa dichiarata non
+  valutabile; «non calibrato» distinto da «non decidibile per potenza».
+- P6: aggiunti copertura selettiva per B₀ ed emisfero, distribuzione delle lacune nella fascia, offset e deriva strumentale,
+  soglie e ricorrenze ARISE, errori comuni fra flusso e predittori magnetici, raccordo E-a2 a bassa e media attività,
+  unità indipendenti ridotte dalle finestre sovrapposte, limiti di attribuzione (trasporto).
+- Calendario: come da Codex; residui di M0 calcolati dopo il congelamento e prima di leggere γ.
+
+REV. 3 (16/12 sera) — precisazioni del secondo giro (RISPOSTA_CODEX_C_ESTESO_POLO_MDI_R2.txt) recepite:
+- P1–P2: l'audit pre-congelamento è AUTOMATICO (script) e verifica anche l'identità della serie (nome, segmento, CAR_ROT,
+  unità, versione dai metadati). Era HMI già vista. Le somme mobili di 7 CR specifiche di C esteso non risultano esaminate in E-b.
+- P3: la regola del raccordo si congela; la pendenza MDI→HMI si CALCOLA solo dopo il congelamento.
+- P3–P4, limite del primario in CR: cella primaria se la finestra sorgente [k−3, k+3] è tutta in ARISE-MDI (CR ≤ 2096, il
+  denominatore dell'era MDI di E-b) e le mappe polari [k−3, k+Δ+3] sono tutte MDI (CR ≤ 2104). Le otto CR di sovrapposizione
+  2097–2104 entrano quindi nel primario solo come estremo polare successivo (D̄(k+Δ)), mai come finestra sorgente; nel
+  raccordo descrittivo si usano i momenti appaiati delle stesse CR. Nel confronto SHARP/R1 su HMI si usano gli stessi T, Ṫ E-a2.
+- P5: la soglia ≤ 62 verdetti direzionali su 1000 repliche nulle SOSTITUISCE il criterio Wilson del P5 iniziale per la
+  calibrazione; Wilson si riporta per i falsi positivi e resta il criterio per la potenza. Effetto e soglia di potenza e la
+  struttura di dipendenza fra CR, emisferi e ritardi nel generatore si fissano prima del congelamento.
+- P6: il maggiore rumore MDI è un'IPOTESI da verificare; la versione si verifica dai metadati; il raccordo E-a2 si verifica a
+  bassa e media attività; ai limiti di attribuzione si aggiunge il contributo di altre rotazioni.
+- Calendario: i residui di M0, se usati per calibrare, si calcolano dopo il congelamento e prima di leggere γ. Il 17/12 è
+  l'avvio; la chiusura dipende dai tempi dell'export JSOC.
