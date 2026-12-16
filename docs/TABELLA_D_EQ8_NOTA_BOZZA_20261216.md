@@ -1,0 +1,128 @@
+# Tabella D — una riga per ogni punto della nota di aprile (bozza, 16/12/2026)
+
+**Bozza di Claude (sessione autonoma del 16/12/2026), da rivedere con Codex; le decisioni restano a Gianluca.** Riferimenti:
+nota `docs/sharp_bl_diagnostics.pdf`; programma `docs/PROGRAMMA_EQ8_NOTA_20261215.md` (§§ 8–12 e sezioni H3, H4, H2,
+H1 + H7, H5, H8 in fondo); elenco dei punti in cima ad `AGENTS.md`. Tutti gli esiti su dati osservati sono **post hoc**
+(dati HMI già visti) salvo dove indicato; nessuna SSN; T è il proxy magnetico HMI √T_syn (variante A) al posto di √SSN,
+per scelta del progetto. Colonna «Stato»: **concordato** = testo già rivisto da Codex nel passo indicato; **bozza** = testo
+nuovo di questa tabella, da rivedere; **aperto** = voce non ancora trattata (motivo indicato).
+
+Esiti possibili (§ 3 del programma): rilevato (con τ e intervallo), escluso oltre un margine, oppure non decidibile con
+questi dati (con la ragione).
+
+## § 1 Motivazione
+
+| Punto | Esito | Fonte | Stato |
+|---|---|---|---|
+| Eq. (1), quenching di sola ampiezza | Tradotta nella forma 1 dell'eq. (8), modello M1 ε = ε₀/(1 + aT²): vedi § 3, forma 1 | B, H3 | bozza |
+| Eq. (2), quenching dinamico con τ | Tradotta nella forma 2, modello M2 con τ profilato (0–3000 d): vedi § 3, forma 2 e τ | C1, E-b, H4 | bozza |
+
+## § 2 Quadro fisico
+
+| Punto | Esito | Fonte | Stato |
+|---|---|---|---|
+| Eq. (3), δDᵢ ∝ Φᵢ dᵢ cos λᵢ sin αᵢ (Joy) | Contributo per regione calcolato per ogni HARP (2485, P1/SOURCES), tilt SHARP convertito in convenzione di Joy firmata, fattore Hᵢ applicato una volta, filtro di bipolarità | SOURCES, R1 | bozza |
+| Eq. (4), χ = τ ∂ₜB_φ | Ṫ misurato (SG su 7 CR); la scala di χ (τ) non è identificata: vedi τ | C1, E-b | bozza |
+
+## § 3 Che cosa misurare
+
+| Punto | Esito | Fonte | Stato |
+|---|---|---|---|
+| Eq. (5), T | T = √T_syn magnetico HMI per emisfero (variante A; variante B = T_syn, descrittiva), al posto di √SSN | A | bozza |
+| Eq. (6), S_BL | S_BL per regione, per CR × emisfero e totale | SOURCES, P1 | bozza |
+| Eq. (7), ε_BL | eᵢ per regione (R1, 1938) e ε per CR × emisfero (C2, 255 celle) | R1, C2 | bozza |
+| **Eq. (8), forma 1** | «Post hoc su HMI, a T mediano il calo stimato è 0 % in R1 (insieme 95 % [0 %; 35 %], limite superiore unilaterale 95 % del 30 %) e 17,2 % in C2 (insieme 95 % del calo iniettato nelle regioni [0 %; 60 %] e limite unilaterale entrambi a fine griglia), con zero compatibile a entrambi i livelli sotto il generatore C1.» B: «M1 non migliora su M0» (G₁ R1 −0,00076, C2 −0,0171) | H3, B | concordato |
+| Forma 1, potenza (solo HMI, variante A) | «Al solo calo simulato del 10 % a T mediano, potenza 19 % R1 e 8,5 % C2; soglia dell'80 % non determinabile» | B (`B_SUMMARY.json`) | concordato (15/12) |
+| **Eq. (8), forma 2** | C1: «dinamica non rilevata»; τ non identificabile sulla griglia 0–3000 d; nessun margine dichiarabile (post hoc, ricalibrazione non cieca). δ̂ = 0 in R1 e C2 | C1 | bozza |
+| Forma 2, potenza (solo HMI) | «Dopo ricalibrazione C1 post hoc e non cieca, nessun δ della griglia 5–30 % raggiunge l'80 %; al 30 % potenza 77 % R1 e 60 % C2» (a δ = 10/20 %: 26,5/56,5 % R1, 18/43 % C2); τ identificato al più nel 7–8 % delle repliche, forma 2 dichiarabile al più nel 3 % | C1 (`SUMMARY_C1.json`) | concordato (15/12) |
+| **Stima di τ** | «La stima osservativa di τ resta indeterminata, con 1 rilevazione con τ identificato su 200 repliche ARISE MDI+HMI dei cicli 23–25 nel primario R1 a δ = 20 % (0,5 %, Wilson 95 % 0,088–2,777 %) e copertura di 3/4 fra le repliche con τ identificato (limite inferiore Wilson 30,06 %, soglia 80 %).» E-c ed E-d non si fanno | E-b | concordato |
+
+## § 4 Proxy di sorgente SHARP
+
+| Punto | Esito | Fonte | Stato |
+|---|---|---|---|
+| § 4.1, eq. (9)–(10), Σ Φ d cos λ sin α H per N, S, totale | Sorgente in flusso con Hᵢ per N, S e totale (SOURCES, R1/C2); è la sorgente usata da R1, C2, C, H2, H8 | SOURCES | bozza |
+| § 4.2, eq. (11), proxy in area | ε in area con separazione: ρ = 0,991 con ε in flusso; contrasto −0,410 [−1,395; +0,575] Mm (descrittivo) | SOURCES | bozza |
+| § 4.3, eq. (12), proxy minimo | ε in area minima: ρ = 0,865; contrasto ≈ 0 (descrittivo) | SOURCES | bozza |
+
+## § 5 Efficienza
+
+| Punto | Esito | Fonte | Stato |
+|---|---|---|---|
+| § 5.1, eq. (13), normalizzata in flusso | È la risposta primaria di R1 e C2 | R1, C2 | bozza |
+| § 5.2, eq. (14), normalizzata in area | Vedi § 4.2 (ρ 0,991 col flusso) | SOURCES | bozza |
+
+## § 6 Proxy di attività
+
+| Punto | Esito | Fonte | Stato |
+|---|---|---|---|
+| Eq. (15), T con segno per ciclo, in quadratura col dipolo | «Sul tratto HMI osservato, inferiore a un ciclo magnetico, le inversioni del momento polare di fascia 60–75° distano 10,45–19,13 CR dai massimi di attività nel primario. Tutte le 54 righe soddisfano il criterio fissato di quadratura approssimata (\|Δ_q\| ≤ 36,75 CR, massimo di attività interno alla finestra). Con il segno adottato per T, la correlazione descrittiva è massima a ritardi positivi di 48–89 CR, a fronte di 73,5 CR nominali per un quarto di ciclo. Esito post hoc riferito al momento polare di fascia.» | H7 | concordato |
+| Eq. (16), Ṫ | Ṫ per CR × emisfero con Savitzky–Golay (7 CR, quadratico) su T lisciato prima della derivata | A | bozza |
+| Eq. (17), χ = τṪ | La scala τ non è identificata (vedi τ); nei modelli lineari τ riscala soltanto i coefficienti di Ṫ | C1, E-b | bozza |
+
+## § 7 Test
+
+| Punto | Esito | Fonte | Stato |
+|---|---|---|---|
+| § 7.1, test 1, eq. (18) contro (19) | Sotto la soglia di C1 in R1 e C2 («dinamica non rilevata»); forma 1 di B: M1 non migliora su M0 | C1, B | bozza |
+| § 7.2, test 2, fasi (eq. 20) | Contrasto a pari T: D₂ = 2,38 [−2,25; +5,88] (R1) e 0,59 [−3,96; +4,84] (C2): indeciso (post hoc); tabella per fase × emisfero × ciclo descrittiva | B | bozza |
+| § 7.3, test 3, residui di Joy contro T o χ (eq. 21), SHARP | G₃ = −0,0014 [−0,0075; +0,0050]: indeciso; G₃′ = −0,0030 [−0,0059; −0,0009]: aggiungere χ a T peggiora l'errore fuori blocco (post hoc) | B | bozza |
+| § 7.3, test 3 sui cataloghi del § 8.2 | «§ 8.2 / test 3 (eq. 21) sui cataloghi. Analisi post hoc descrittiva, 1996–2012, con predittori magnetici E-a2. Per i residui di Joy MWO (1527 gruppi) e DPD (1417), G₃ è indeciso anche nelle sensibilità. Nei primari vale −0,0104 [−0,0231; +0,0013] per MWO e +0,0015 [−0,0139; +0,0149] per DPD. Anche G₃′ è indeciso nei primari. Per la risposta secondaria Φ d sin α H, a pesi uguali, G₃ = +0,0033 [+0,0009; +0,0081], pari a una riduzione osservata della SSE fuori blocco dello 0,33 % sostituendo T con χ. L'intervallo è descrittivo, a fit fissati, e G₃′ resta indeciso. Kodaikanal non disponibile localmente.» | H5 | concordato |
+| § 7.4, test 4, efficienza emisferica (eq. 22) | F₄ = 0,45 [0,37; 0,51] (R1, 56 concordi e 68 discordi) e 0,46 [0,38; 0,53] (C2): indeciso (post hoc) | B | bozza |
+| § 7.4, test 4, inversione e accumulo polare | «Analisi post hoc e descrittiva su HMI, fascia 60–75°, con WSO di controllo. Nel ciclo 24 l'inversione al Nord precede quella al Sud di 1,07 anni in HMI e 1,18 in WSO nel primario. Con persistenza di 26 CR l'ordine si rovescia in entrambe le serie. Nel ciclo 25 il ritardo Nord meno Sud è −0,18 anni in HMI e +0,28 in WSO. Nel 24 il Nord raggiunge metà del proprio massimo 1,67 anni dopo il Sud in HMI con w = 7 e 1,84 anni dopo nel primario WSO. Il confronto di accumulo resta indeterminato nel primario HMI. L'emisfero con \|Ṫ\| medio maggiore inverte più tardi in 1 ciclo su 2 nel primario HMI e in 0 su 2 nel primario WSO. I risultati dipendono dalla definizione di inversione e, con due soli cicli, lasciano la previsione 4 non decidibile.» | H1 | concordato |
+| § 7.5, test 5, resa polare (eq. 23, prima forma) | Solo HMI: non decidibile per mancata calibrazione (Wilson sup. 7,60 %, soglia 5 %); stima descrittiva γ₁₃ = +0,019 [−0,063; +0,181]. **C esteso (cicli 23–25) giovedì 17/12**, dopo la decisione di Gianluca sulla risposta polare MDI. Seconda forma (SSN) esclusa per scelta | C | aperto (C esteso) |
+
+## § 8 Dati complementari
+
+| Punto | Esito | Fonte | Stato |
+|---|---|---|---|
+| § 8.1, cataloghi BMR HMI/MDI | eᵢ concorda con ARISE (ρ 0,90 [0,88; 0,92]) e con Yeates (ρ 0,98), segni concordi in ogni cella, scala ≈ 1; nessuno spostamento sistematico dei ranghi associato a \|Ṫ\| o T (p 0,37); raccordo dei predittori MDI → HMI (k = 1,367), 1996–2026 | E1, E-a2 | bozza |
+| § 8.2, cataloghi di macchie e tilt | Catalogo di tilt magnetici MWO del progetto (T3 R4, 1974–2012) e tilt in luce bianca DPD degli stessi gruppi: vedi test 3 sui cataloghi (H5); T3: pendenza del coefficiente di Joy con l'ampiezza β₃ = −4,93 [−10,21; +0,34] (descrittivo). Kodaikanal non sul PC | H5, T3 | bozza |
+| § 8.3, serie emisferiche (aree, poi SSN) | Non trattato: H6 escluso da questa sessione per decisione di Gianluca («usa solo le aree, poi dopo anche SSN») | — | aperto (H6) |
+| § 8.4, campo radiale delle calotte polari | Momento polare HMI di fascia 60–75° (C), WSO come controllo; usato in C, H2, H1 + H7 | C, H2, H1 | bozza |
+
+## § 9 Scelte pratiche
+
+| Punto | Esito | Fonte | Stato |
+|---|---|---|---|
+| § 9.1, bin mensile | Passo di una CR (≈ mese); verifica sul mese civile in H4 (efficienze concordi, Spearman 0,9996) | A, H4 | bozza |
+| § 9.2, tilt in convenzione di Joy firmata | Applicata (SHARP 0–360° → Joy firmata) | SOURCES | bozza |
+| § 9.3, anti-Hale esplicite con Hᵢ | Applicata (Hᵢ = ±1, nessun valore assoluto) | SOURCES | bozza |
+| § 9.4, regioni non bipolari | Scartate con il filtro di bipolarità | P1, SOURCES | bozza |
+| § 9.5, lisciatura di T prima della derivata | Applicata (SG su 7 CR) | A | bozza |
+| § 9.6, Ṫ come nella ricostruzione SINDy | Savitzky–Golay, come nella nota | A | bozza |
+| § 9.7, robustezza a bin, finestra e τ | «§ 9.7 — Verifica post hoc e descrittiva su HMI con finestre SG di 82–409 d, bin CR o mese civile, predittore sinottico o SHARP giornaliero con esclusione delle famiglie della risposta, e τ fissato fra 0 e 3000 d. Nessuna variante supera i riferimenti di B e C1, calibrati solo per il primario. Fuori blocco M1 non migliora su M0. Il calo stimato a T mediano è 0 % in R1 e 0–33,6 % nelle analisi aggregate, incluso il mese civile. In C2, a τ fissato, M2 resta dietro M0 fuori blocco. τ non identificato.» | H4 | concordato |
+
+## § 10 Piano minimo
+
+| Punto | Esito | Fonte | Stato |
+|---|---|---|---|
+| § 10.1, T e χ mensili | T e Ṫ per CR × emisfero (variante A); χ a meno della scala τ | A | bozza |
+| § 10.2, S_BL | Vedi eq. (6), (9)–(10) | SOURCES | bozza |
+| § 10.3, ε_BL | Vedi eq. (7), (13) | R1, C2 | bozza |
+| § 10.4, regressioni T contro (T, χ) | Vedi test 1 e forme 1–2 | B, C1 | bozza |
+| § 10.5, N e S separati | M1 e M2 per emisfero: a = 0 in R1 in entrambi; test 4 indeciso | B | bozza |
+| § 10.6, sorgente cumulata contro calotte polari | «Confronto post hoc e descrittivo sul tratto del ciclo 24 coperto da HMI. A 13 CR, il rapporto tra variazione netta firmata del momento polare di fascia 60–75° e sorgente BL cumulata (eq. 9) è 0,098 al Nord [0,028; 0,158] e 0,101 al Sud [−0,193; 0,170], in G per 10³³ Mx cm. Gli intervalli bootstrap circolari sono non calibrati. Quello del Sud e quelli di N − S includono lo zero, anche confrontando gli emisferi sulle stesse CR per N − S. Omettendo 26 CR contigue, le rese spaziano da 0,066 a 0,143 al Nord e da 0,060 a 0,129 al Sud. A 26 CR le stime puntuali sono 0,075 e 0,094. Nel ciclo 25 parziale sono 0,065 e 0,072 a 13 CR. L'attribuzione causale resta aperta, con trasporto e sovrapposizione dei cicli non separati.» | H2 | concordato |
+
+## § 11 Previsioni falsificabili
+
+| Punto | Esito | Fonte | Stato |
+|---|---|---|---|
+| (1) ε_BL dipende più da χ che da T | Non rilevato: sotto soglia in C1 (R1 e C2); con potenza limitata (vedi forma 2) | C1 | bozza |
+| (2) a pari ampiezza, fasi a salita rapida con efficienza minore | Indeciso (test 2 di B) | B | bozza |
+| (3) contributo dipolare firmato per BMR ridotto nelle epoche rapide | «§ 11, previsione 3. Analisi post hoc descrittiva su 2304 HARP HMI del campione R1, usate come proxy delle BMR. A T fissato nel modello, la variazione stimata del contributo dipolare firmato dal primo al terzo quartile di \|Ṫ\| è −2,42 [−9,12; +5,17] in crescita e −3,45 [−7,98; +0,91] in declino, in 10³⁰ Mx cm per HARP. Gli intervalli descrittivi, non calibrati, comprendono zero nel primario e nelle nove sensibilità. In crescita il segno cambia restringendo il campione. Previsione 3 aperta.» Versione normalizzata per flusso (C1): dinamica non rilevata | H8, C1 | concordato |
+| (4) differenze emisferiche nella salita → efficienza e/o inversione | Efficienza: indeciso (test 4 di B); inversione e accumulo: non decidibile (H1, riga del test 4) | B, H1 | bozza |
+| (5) resa polare per flusso minore quando \|χ\| è grande | Solo HMI: non decidibile per mancata calibrazione (C); **C esteso giovedì 17/12** | C | aperto (C esteso) |
+
+## § 12 Sintesi
+
+| Punto | Esito | Fonte | Stato |
+|---|---|---|---|
+| Eq. (24), efficienza BL mensile; sola ampiezza contro dinamica | Efficienza mensile N, S e totale in `EFFICIENCIES_BY_MONTH.csv` (il confronto principale è per CR, C2; il mese civile concorda, H4). Confronto dei modelli: forma 1 compatibile con l'assenza di quenching d'ampiezza ma un calo fino a circa il 30 % non è escluso (H3); forma 2 non rilevata e τ indeterminato anche con ARISE MDI + HMI (C1, E-b); nessuna variante di robustezza cambia il quadro (H4). Con i dati disponibili la nota non permette di distinguere le due forme dell'eq. (8) | B, H3, C1, E-b, H4 | bozza |
+
+## Voci aperte e prossimi passi
+
+- **C esteso (giovedì 17/12):** test 5 e previsione 5 sui cicli 23–25; prima, decisione di Gianluca (con Codex) sulla
+  risposta polare MDI (sinottiche MDI non riempite da JSOC, ≈ 4 GB, oppure WSO).
+- **H6 (§ 8.3):** serie emisferiche, prima le sole aree, poi SSN, per decisione di Gianluca.
+- Le righe «bozza» vanno rilette con Codex; i numeri sono ripresi dai riepiloghi congelati citati in «Fonte».
