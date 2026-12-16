@@ -21,3 +21,11 @@
   H6 aree (`RISPOSTA_CODEX_H6S_R1..R3.txt`, tutti «exit 0»). Nota per la lettura di H6 aree: la sensibilità congelata
   `both_era/C2` fuori blocco ha lo stesso difetto e sarà dichiarata non interpretabile.
   Prossimo: progetto di A (protocollo e codice) mentre H6 aree gira; poi prova a secco SSN, congelamento e corsa SSN.
+- 20:39 (orario corretto: le due voci precedenti segnate «20:12» e «20:45» erano in realtà verso le 19:40 e le 19:57)
+  **A (confronto bayesiano), stadio hmi:** bozza `docs/PROTOCOL_EQ8_A_BAYES_DRAFT.md` + `scripts/eq8_a_bayes.py`; Codex
+  MODIFICO (5 punti: rumore fissato prima della risposta e calibrato con la stessa scelta, supporti esatti di τ, profilo
+  (a, b) con β profilato, letture, ricevute) → MODIFICO (4 punti) → **ACCETTO** (`RISPOSTA_CODEX_A_R1..R3.txt`, «exit 0»).
+  Prova a secco (100 repliche per verità): discriminazione bassa (BF₂₁ > 10 in 26/100 sotto M2 a δ = 20 %; BF₁₀ > 10 in
+  0/100 sotto M1 al 10 %): esito atteso «non decisivo; non decidibile per potenza», dichiarato prima. Congelato lo stadio hmi
+  (protocollo finale `docs/PROTOCOL_EQ8_A_BAYES.md`, semi 37_760_000–37_779_999 registrati; 37_750_000–37_759_999 prenotati
+  per H6 SSN). La corsa A hmi (pochi minuti) parte a macchina libera, dopo H6 aree (in corsa, 550/1500 alle 20:30).
