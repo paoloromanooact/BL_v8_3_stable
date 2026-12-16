@@ -256,3 +256,18 @@ pari T, distinguendo fasi di crescita e di declino rapidi; protocollo breve, dat
 
 **Calendario (aggiornamento del § 10, Codex MODIFICO recepito):** H7 si fa giovedì 17/12 insieme a H2 e H1 (stessi dati del
 momento polare HMI); H8 venerdì 18/12, prima della tabella D. Il resto del § 10 non cambia.
+
+## 12. Esito di E-b e chiusura di E (16/12 mattina; riconteggio di Codex: CONFERMO)
+
+- Corsa notturna E-b finita alle 09:56 del 16/12 (1600/1600 gruppi di repliche, commit 4fc11a5). Regola del § 3.5 del
+  protocollo E: rilevazione con τ identificato a δ = 20 % nel primario R1 a tre cicli **1/200 = 0,5 %** (Wilson 95 %
+  0,088–2,777 %) contro la soglia > 50 %; copertura di τ non superata in nessuna configurazione (primario: 3/4 fra le
+  repliche con τ identificato, Wilson inf. 30,06 %, soglia 80 %). Lettura: **«potenza insufficiente nelle condizioni
+  simulate»**; nessun margine dichiarabile. Riconteggio indipendente di Codex sulle 57 600 righe: CONFERMO
+  (`reviews/REVISIONE_MUTUA_EQ8_20261216/RISPOSTA_CODEX_EB_RICONTEGGIO.txt`); controllo di Claude concorde.
+- **E si chiude: E-c ed E-d non si fanno.** Anche con ARISE MDI+HMI sui cicli 23–25, τ non è identificabile con questi dati.
+- **Riga τ della tabella D (testo di Codex):** «La stima osservativa di τ resta indeterminata, con 1 rilevazione con τ
+  identificato su 200 repliche ARISE MDI+HMI dei cicli 23–25 nel primario R1 a δ = 20 % (0,5 %, Wilson 95 % 0,088–2,777 %)
+  e copertura di 3/4 fra le repliche con τ identificato (limite inferiore Wilson 30,06 %, soglia 80 %).»
+- Ordine confermato da Codex: H3 il 16/12 (bozza `docs/PROTOCOL_EQ8_H3_FORM1_INTERVAL_DRAFT.md`), poi H4 → H2 → H1;
+  C esteso giovedì 17/12.
