@@ -494,3 +494,8 @@ polare MDI: sinottiche MDI non riempite da JSOC, ≈ 4 GB, oppure WSO); § 8.3 (
   Gianluca), con T_N e T_S del repository MWO (sola lettura), stessa risposta ARISE, periodo ARISE completo.
 - Ordine: C esteso (17/12) → H6 aree → H6 SSN, ciascuno con il ciclo consueto (revisione mutua fino ad ACCETTO, congelamento,
   corsa, riconteggio di Codex, riga D).
+- **τ e confronto delle due forme (16/12 sera, Gianluca: «accetto il tuo consiglio»):** piano di
+  `reviews/NOTE_CODEX/TAU_E_FORME_EQ8_PROPOSTA_20261216_PER_CODEX.txt` (REV. 2–3, Codex ACCETTO). Ordine: C esteso → H6 aree →
+  H6 SSN → **A** (confronto bayesiano M0/M1/M2, prima post hoc su HMI, poi ARISE dopo H6 come secondaria) e **studio di potenza
+  di B** (linea di base lunga DPD 1974–2016; fit solo se τ risulta identificabile). C (resa polare su scala di ciclo) dopo;
+  D (fit di dinamo) rinviato.
