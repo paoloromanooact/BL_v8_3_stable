@@ -271,3 +271,15 @@ momento polare HMI); H8 venerdì 18/12, prima della tabella D. Il resto del § 1
   e copertura di 3/4 fra le repliche con τ identificato (limite inferiore Wilson 30,06 %, soglia 80 %).»
 - Ordine confermato da Codex: H3 il 16/12 (bozza `docs/PROTOCOL_EQ8_H3_FORM1_INTERVAL_DRAFT.md`), poi H4 → H2 → H1;
   C esteso giovedì 17/12.
+
+**H3 (16/12, 11:26–11:31; congelato 77682ed dopo ACCETTO di Codex al terzo giro), eq. (8) forma 1, post hoc:**
+- R1 (primario): calo stimato a T mediano 0 % (a = 0, al bordo); insieme di confidenza al 95 % sotto il generatore C1
+  **[0 %; 35 %], zero compatibile**; limite superiore unilaterale al 95 % **30 %** (estremi superiori al limite Monte Carlo,
+  ±1 punto di griglia). Sensibilità: blocchi mobili [0; 33 %] (U 27 %), nucleo 24 CR [0; 35 %] (U 30 %). Bootstrap a
+  blocchi descrittivo [0; 25 %], 67 % delle repliche al bordo.
+- C2 (replica, calo iniettato nelle regioni): calo stimato 17 %; insieme [0 %; ≥ 60 %], zero compatibile, oltre la griglia.
+- Controlli di copertura superati in tutti i 12 casi (bilaterale 0,975–0,988; unilaterale 1,000, prudente perché anche
+  con un calo vero del 20–30 % più del 5 % dei fit R1 cade al bordo a = 0: 14 % a Δ = 0,20, 5,3 % a 0,30).
+- Lettura: la forma 1 è compatibile con l'assenza di quenching d'ampiezza, ma i dati HMI non escludono un calo fino a
+  circa il 30 % a T mediano (R1). Coerente con B («M1 non migliora su M0», potenza 19 % al 10 %). Riconteggio di Codex
+  richiesto.
