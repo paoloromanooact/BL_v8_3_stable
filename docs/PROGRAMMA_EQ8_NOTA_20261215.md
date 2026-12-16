@@ -315,3 +315,45 @@ post hoc e descrittivo:**
   migliora su M0. Il calo stimato a T mediano è 0 % in R1 e 0–33,6 % nelle analisi aggregate, incluso il mese civile. In C2,
   a τ fissato, M2 resta dietro M0 fuori blocco. τ non identificato.»
 - Prossimo: H2 → H1 → H5; C esteso giovedì 17/12.
+
+**H2 (16/12, sessione autonoma; congelato fd05dc2, ricevuta 8c8910f, dopo ACCETTO di Codex al quarto giro; corsa c4b640c),
+§ 10.6 e § 8.4 della nota, post hoc e descrittivo:** sorgente BL firmata cumulata (eq. 9, `source_flux_mx_cm`) contro
+variazione successiva del momento polare HMI di fascia 60–75° (D̄, prodotto di C), per emisfero, ciclo 24 coperto da HMI
+(k0 = 2096; k_end 2226 N, 2230 S); ciclo 25 come descrizione parziale. Intervalli: bootstrap a blocchi circolari di
+calendario (controproposta di Claude, accolta da Codex), descrittivi e non calibrati (l'avvolgimento può accostare fasi
+lontane del ciclo); stabilità con omissione di 26 CR contigue.
+- **Ciclo 24, Δ = 13 CR:** resa cumulata finale Y_N = 0,098 [0,028; 0,158] e Y_S = 0,101 [−0,193; 0,170] G per 10³³ Mx cm
+  (ΔD̄ firmato 0,555 e 0,686 G su S = 5,63 e 6,81 × 10³³ Mx cm; flusso cumulato F = 6,589 e 7,079 × 10²⁴ Mx); omissione
+  di 26 CR: [0,066; 0,143] N, [0,060; 0,129] S.
+  Totale N + S 0,100 [0,051; 0,125]. N − S −0,002 [−0,115; 0,335] sui rispettivi tratti, +0,001 [−0,109; 0,400] sulle
+  stesse CR 2096–2226: le stime puntuali N − S sono vicine a zero; entrambi gli intervalli descrittivi sono ampi e
+  includono lo zero. Pendenza per l'origine 0,100 N e 0,111 S, R² 0,92 e
+  0,91 (cumulate autocorrelate, solo descrittivo). Riferimento non firmato Y^Φ 0,084 N, 0,097 S G per 10²⁴ Mx.
+- **Ritardi:** Δ = 26: 0,075 N, 0,094 S; al Sud l'accordo descrittivo fra le traiettorie cumulate è minore che a 13 CR
+  (R² = 0,22 rispetto a 0,91). Δ = 7: 0,118 N, 0,099 S.
+- **Sensibilità** (Δ = 13): senza cos λ 0,095/0,096; lo spostamento della finestra (inizio 2106) dà rese di 0,094 e 0,104
+  nel catalogo intero; sulla stessa finestra il campione comune di C dà 0,097 e 0,104; fine del ciclo 24 per
+  sovrapposizione (S 2216) 0,099 S; D̄ 7/7 0,098/0,101; blocchi di 13 e 39 CR: stesse stime, intervallo S [−0,006; 0,162]
+  e [−0,255; 0,171]. Nel ciclo 24 tutte le rese puntuali definite sono positive. Gli intervalli bootstrap disponibili al
+  Sud includono lo zero. Le rese dopo omissione restano positive, salvo al Sud con blocchi di 39 CR (minimo −0,015).
+- **Ciclo 25 (parziale, sovrapposto alla coda del 24):** Δ = 13, 0,065 N [−0,024; 0,188], 0,072 S [0,030; 0,198]; N − S
+  −0,007 [−0,082; 0,032]. Nel tratto parziale la stima puntuale della resa è più bassa al Nord. L'intervallo descrittivo
+  di N − S include lo zero. Resta aperta l'attribuzione del campo polare debole studiato da B1 al Nord, con bersaglio
+  principale CR 2308 (`reviews/NOTE_CODEX/B1_ESITO_PER_CLAUDE_20261210.md`).
+- **Lettura:** le variazioni polari nette, firmate per ciclo, hanno lo stesso segno delle rispettive sorgenti cumulate
+  nelle stime puntuali. Al Sud l'intervallo include lo zero. Post hoc, nessuna attribuzione causale, nessuna stima di τ
+  né dipendenza da T o χ (la previsione 5 resta a C esteso). Limiti: trasporto, regioni del ciclo 24 prima di maggio 2010
+  escluse, sovrapposizione col ciclo 25, momento di fascia ≠ dipolo assiale, un solo ciclo concluso, osservato da HMI a
+  partire da maggio 2010, dati già visti.
+- **Riconteggio di Codex: CONFERMO** (`reviews/REVISIONE_MUTUA_EQ8_20261216/RISPOSTA_CODEX_H2_RICONTEGGIO.txt`): tutte le
+  160 righe e i 420 punti delle cumulate riprodotti da un codice indipendente, 2000 repliche ricostruite col seme
+  dichiarato, impronte e ricevute concordi.
+- **Riga «§ 10.6 / § 8.4» della tabella D (testo definitivo di Codex, revisione del testo MODIFICO recepita,
+  `RISPOSTA_CODEX_H2_TESTO_FINALE*.txt`):** «Confronto post hoc e descrittivo sul tratto del ciclo 24 coperto da HMI. A 13
+  CR, il rapporto tra variazione netta firmata del momento polare di fascia 60–75° e sorgente BL cumulata (eq. 9) è 0,098
+  al Nord [0,028; 0,158] e 0,101 al Sud [−0,193; 0,170], in G per 10³³ Mx cm. Gli intervalli bootstrap circolari sono non
+  calibrati. Quello del Sud e quelli di N − S includono lo zero, anche confrontando gli emisferi sulle stesse CR per N − S.
+  Omettendo 26 CR contigue, le rese spaziano da 0,066 a 0,143 al Nord e da 0,060 a 0,129 al Sud. A 26 CR le stime puntuali
+  sono 0,075 e 0,094. Nel ciclo 25 parziale sono 0,065 e 0,072 a 13 CR. L'attribuzione causale resta aperta, con trasporto
+  e sovrapposizione dei cicli non separati.»
+- Prossimo: H1 con H7 (inversione polare, quadratura di T col momento polare) → H5 → H8 → tabella D; C esteso giovedì 17/12.
