@@ -552,3 +552,35 @@ Testo concordato: `reviews/NOTE_CODEX/PROGRAMMA_TAU_FORME_20261217_PER_CODEX.txt
   - Studio di potenza nella notte 18→19, dopo revisione, congelamento e prova dei tempi.
 - **P4.** Fit unico secondo la regola d'accesso, il 19, solo a verifiche concluse.
 - **Rinviati:** C lungo (resa polare su scala di ciclo) e D (fit di dinamo).
+
+## 17. Aggiunte del 17/12 pomeriggio (Codex e Claude; Gianluca: «aggiungile al programma»)
+
+- **Verifica HMI delle famiglie (priorità ora, post hoc, descrittiva).** Codex ha trovato una famiglia candidata presente sia
+  nell'addestramento sia nella verifica del blocco CR 2112–2123. Si rifà il confronto fuori blocco di R1 e C2 (variante A)
+  in due modi, riportando di quanto cambiano i guadagni rispetto agli esiti pubblicati:
+  - famiglie del blocco di verifica escluse dall'addestramento;
+  - ricomparse escluse del tutto (Codex: 1651 regioni su 1938, 244 celle su 255).
+
+  Non cambia gli esiti dichiarati della tappa B («non calibrato») e del protocollo C. Serve anche a collaudare la regola
+  delle famiglie per B1.
+- **Rotazioni HMI recuperabili (dopo, solo se utile).** Con la finestra a 7 CR il campione salirebbe da 1938 regioni su
+  179 CR a 2211 su 196. Prima si misura sui soli predittori se le rotazioni recuperate aggiungono casi a pari T con Ṫ
+  diverso. Solo in quel caso si fa un fit nuovo, dichiarato post hoc.
+- **B1 (MODIFICO R1 di Codex, sei punti; direzione concordata):**
+  - costo misurato: circa 230 s per replica a macchina carica, quindi 11 000 repliche non stanno in una notte;
+  - codice veloce, equivalente al runner fino all'errore numerico;
+  - **C2 come livello che governa i verdetti** (R1 a confronto, con meno repliche);
+  - famiglie del blocco di verifica escluse dall'addestramento anche in C2;
+  - leva ricalcolata sulle 574 celle del disegno B1;
+  - griglia del rumore (dispersione e autocorrelazione) fissata prima: ogni replica di verifica ristima il proprio rumore e
+    sceglie la soglia con la stessa regola usata sui dati; rumore osservato fuori griglia → decadono O2 e O3;
+  - gli altri punti di Codex: potenza al 5, 10, 20 e 30%; O1 su M2 contro M1 con M3 e M5, test generale con M4 a parte e
+    confronto M1–M0; rango delle intercette per ogni insieme di addestramento; selezione senza doppio conteggio; precisione
+    relativa di τ; slot e semi rinumerati; selftest a τ fisso con quenching al 5, 10 e 20%.
+- **Ordine:**
+  1. famiglie HMI;
+  2. riconteggio di H6 SSN, a fine corsa (verso le 14:30);
+  3. ARISE;
+  4. bozza e codice veloce di B1 il 18;
+  5. potenza nella notte 18→19 se il codice è pronto e accettato, altrimenti la notte dopo;
+  6. rotazioni HMI recuperate.
