@@ -1,6 +1,6 @@
 #!/bin/bash
 # Automatic chain of 17 Dec 2026 (Gianluca: "arma la catena automatica, e sempre revisionati mutuamente con codex"),
-# rev. 5 after Codex's four MODIFICO (RISPOSTA_CODEX_CATENA.txt, _R2.txt, _R3.txt, _R4.txt). Every step checks the previous one and stops
+# rev. 6 after Codex's five MODIFICO (RISPOSTA_CODEX_CATENA.txt, _R2 ... _R5.txt). Every step checks the previous one and stops
 # with "FERMA: ..." in catena.log otherwise:
 # 1) H6 SSN: unit finished (bus calls with timeout, 12 h limit checked first), EXIT 0 in the log, run receipt with the
 #    exact product set, matching product SHA-256 and matching freeze-receipt SHA-256;
@@ -32,12 +32,19 @@ accepted() {  # $1 = Codex answer, $2 = recount JSON, $3 = marker, $4 = expected
   # first non-empty line exactly "VERDETTO: ACCETTO"; no MODIFICO/RESPINGO anywhere; JSON object (no NaN/Infinity) with
   # tappa = $4, verdetto = "ACCETTO" and a non-empty object "confronto"
   [ -f "$3" ] && [ -s "$1" ] && [ -s "$2" ] && [ "$1" -nt "$3" ] && [ "$2" -nt "$3" ] || return 1
-  [ "$(grep -v '^[[:space:]]*$' "$1" | head -1 | tr -d '\r' | sed 's/[[:space:]]*$//')" = "VERDETTO: ACCETTO" ] || return 1
+  local first
+  first=$(grep -v '^[[:space:]]*$' "$1" | head -1)
+  [ "$first" = "VERDETTO: ACCETTO" ] || return 1          # literal match: no trailing space, no carriage return
   grep -q -E 'MODIFICO|RESPINGO' "$1" && return 1
   .venv/bin/python - "$2" "$4" <<'PY' 2>/dev/null
-import json, sys
+import json, math, sys
 def bad(c): raise ValueError(c)
-d = json.load(open(sys.argv[1]), parse_constant=bad)
+def num(t):
+    v = float(t)
+    if not math.isfinite(v):
+        raise ValueError(t)
+    return v
+d = json.load(open(sys.argv[1]), parse_constant=bad, parse_float=num)
 ok = (isinstance(d, dict) and d.get("tappa") == sys.argv[2] and d.get("verdetto") == "ACCETTO"
       and isinstance(d.get("confronto"), dict) and len(d["confronto"]) > 0)
 sys.exit(0 if ok else 1)
@@ -81,11 +88,10 @@ say "riconteggio Codex H6 SSN: ACCETTO"
 # freeze of stage arise, after H6 as the programme says (section 16, P1), with Gianluca's approval of 17 Dec.
 # A receipt that already exists (not made by this chain) stops the chain before the single run is consumed.
 [ -f results/EQ8_A_BAYES/ARISE/FREEZE_A.json ] && stop "ricevuta A arise già presente prima della catena: verificare a mano"
-if [ ! -f results/EQ8_A_BAYES/ARISE/FREEZE_A.json ]; then
-  .venv/bin/python scripts/eq8_a_bayes.py freeze --stage arise --approval "Gianluca, chat del 17 dicembre 2026: «va bene, arma la catena automatica, e sempre revisionati mutuamente con codex»; programma § 16, P1: stadio arise secondario e post hoc, congelamento proprio dopo H6, eccezione dichiarata alla regola (i) del § 16 (protocollo A già congelato con il generatore di E-b); prova a secco accettata da Codex (RISPOSTA_CODEX_CATENA.txt, punto 1)" \
-    > $D/freeze_arise.log 2>&1 || stop "congelamento A arise non riuscito"
-  say "A arise congelato"
-fi
+rm -f $D/freeze_arise.log
+.venv/bin/python scripts/eq8_a_bayes.py freeze --stage arise --approval "Gianluca, chat del 17 dicembre 2026: «va bene, arma la catena automatica, e sempre revisionati mutuamente con codex»; programma § 16, P1: stadio arise secondario e post hoc, congelamento proprio dopo H6, eccezione dichiarata alla regola (i) del § 16 (protocollo A già congelato con il generatore di E-b); prova a secco accettata da Codex (RISPOSTA_CODEX_CATENA.txt, punto 1)" \
+    > $D/freeze_arise.log 2>&1 || stop "congelamento A arise non riuscito"   # exclusive creation of the receipt
+say "A arise congelato"
 [ -f results/EQ8_A_BAYES/ARISE/FREEZE_A.json ] && [ -s $D/freeze_arise.log ] || stop "A arise non congelato o log del congelamento assente"
 .venv/bin/python -u scripts/eq8_a_bayes.py run --stage arise --procs 14 > reviews/EQ8_A_ARISE_RUN.log 2>&1 \
   || stop "A arise: errore della corsa"
