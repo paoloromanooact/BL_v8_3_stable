@@ -510,3 +510,45 @@ polare MDI: sinottiche MDI non riempite da JSOC, ≈ 4 GB, oppure WSO); § 8.3 (
   [−0,08; +0,34]; combinato 23–25 γ₁₃ = −0,04 [−0,17; +0,23]; resa media 0,0023 [0,0014; 0,0031] G per 10²² Mx; raccordo
   MDI → HMI k = 0,817, stabile.
 - Prossimo nell'ordine del § 14: H6 con SSN (eccezione dichiarata), poi A su ARISE e lo studio di potenza di B.
+
+## 16. Programma per τ e le due forme (17/12; Codex ACCETTO alla REV. 2; Gianluca: «ok va bene»)
+
+Testo concordato: `reviews/NOTE_CODEX/PROGRAMMA_TAU_FORME_20261217_PER_CODEX.txt` (REV. 2), revisioni di Codex in
+`reviews/REVISIONE_MUTUA_EQ8_20261217/RISPOSTA_CODEX_PROGRAMMA_R1.txt` (MODIFICO) e `…_R2.txt` (ACCETTO).
+
+**Obiettivi, in ordine di difficoltà**
+- **O1.** La derivata migliora la previsione dell'efficienza BL a pari T? Il criterio è il guadagno fuori blocco di M2 su M1,
+  calibrato anche contro il ritardo (M3) e la memoria (M5).
+- **O2.** Quanto vale il calo dinamico δ (dal 1° al 3° quartile di |Ṫ| a T mediano), oppure fino a quanto lo escludiamo? I
+  limiti vengono da test calibrati invertiti; «nessun margine dichiarabile» è un esito ammesso.
+- **O3.** Quanto vale τ, con il suo intervallo? Serve un limite inferiore di Wilson al 95% ≥ 80% per rilevazione e
+  identificazione congiunte, scenario per scenario, con copertura verificata. τ = √(b/a) si riporta solo con entrambi i
+  coefficienti vincolati e un intervallo chiuso lontano dai bordi della griglia.
+
+**Correzioni di metodo, per ogni passo nuovo**
+- **(i)** Il generatore usa i residui di M1 calcolati dopo il congelamento. Deve riprodurre dispersione, dipendenza temporale,
+  eteroschedasticità e selezione. Va verificato anche su statistiche diverse da quelle usate per tararlo.
+- **(ii)** Le soglie sono simulate, con repliche indipendenti per calibrazione e verifica. Ogni replica ripete l'intera
+  procedura, compresa la stima del rumore. «Non calibrato» resta distinto da «potenza insufficiente».
+
+**Accesso al fit (modifica del vincolo del § 14, approvata da Gianluca il 17/12)**
+- Il fit unico si fa se almeno uno fra O1 e O2 supera i propri criteri, fissati nel protocollo prima delle simulazioni.
+- La stima di τ è subordinata, separatamente, a O3.
+- Il riconteggio indipendente di Codex è obbligatorio.
+
+**Passi**
+- **P0.** H6 SSN (in corsa) e riconteggi di Codex di A-HMI e di H6 SSN.
+- **P1.** A, stadio `arise`: secondario e post hoc, con congelamento proprio dopo H6 e 5000 repliche. Dichiara l'eccezione
+  alla regola (i), perché il protocollo A è già congelato.
+- **P2.** Audit DPD, senza leggere ε:
+  - copertura geometrica distinta dal campione abbinato magneticamente (1974–2012);
+  - selezione per area e attività, ricomparse, discontinuità del 1988, leva residua di Ṫ² e blocchi equivalenti;
+  - H mancante tenuto separato da H = +1.
+- **P3.** Protocollo e codice B1 rivisti fino ad ACCETTO.
+  - Proxy (12)/(14), T dalle aree, modelli M0–M5 (M4 come controllo di asimmetria).
+  - Due serie di simulazioni: una a δ fissato (5, 10, 20, 30%) e una a τ fisico fissato (0,25, 0,5, 1, 2, 3, 5 anni).
+  - Quenching d'ampiezza del 10% a T mediano, con sensibilità al 5% e al 20%.
+  - Da congelare: criteri quantitativi di O1 e O2, regola d'accesso a P4, griglia di stima più ampia degli scenari.
+  - Studio di potenza nella notte 18→19, dopo revisione, congelamento e prova dei tempi.
+- **P4.** Fit unico secondo la regola d'accesso, il 19, solo a verifiche concluse.
+- **Rinviati:** C lungo (resa polare su scala di ciclo) e D (fit di dinamo).
