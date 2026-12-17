@@ -1,6 +1,6 @@
 #!/bin/bash
 # Automatic chain of 17 Dec 2026 (Gianluca: "arma la catena automatica, e sempre revisionati mutuamente con codex"),
-# rev. 3 after Codex's two MODIFICO (RISPOSTA_CODEX_CATENA.txt, _R2.txt). Every step checks the previous one and stops
+# rev. 4 after Codex's three MODIFICO (RISPOSTA_CODEX_CATENA.txt, _R2.txt, _R3.txt). Every step checks the previous one and stops
 # with "FERMA: ..." in catena.log otherwise:
 # 1) H6 SSN: unit finished (bus calls with timeout, 12 h limit checked first), EXIT 0 in the log, run receipt with the
 #    exact product set, matching product SHA-256 and matching freeze-receipt SHA-256;
@@ -30,27 +30,33 @@ PY
 
 accepted() {  # $1 = Codex answer, $2 = recount JSON, $3 = marker
   [ -f "$3" ] && [ -s "$1" ] && [ -s "$2" ] && [ "$1" -nt "$3" ] && [ "$2" -nt "$3" ] || return 1
-  grep -v '^[[:space:]]*$' "$1" | head -1 | grep -q -E '^[[:space:]]*(\*\*)?ACCETTO' || return 1
+  grep -v '^[[:space:]]*$' "$1" | head -1 | grep -q -E '^[[:space:]]*(\*\*)?ACCETTO([^[:alnum:]_]|$)' || return 1
   grep -q -E 'MODIFICO|RESPINGO' "$1" && return 1
-  .venv/bin/python -c 'import json,sys; json.load(open(sys.argv[1]))' "$2" 2>/dev/null
+  .venv/bin/python -c 'import json,sys
+def bad(c): raise ValueError(c)
+json.load(open(sys.argv[1]), parse_constant=bad)' "$2" 2>/dev/null
 }
 
-prop() { timeout 10 systemctl --user show -p "$1" --value bl-eq8-h6-ssn.service 2>/dev/null; }
+unit() {  # LoadState, ActiveState and Result of the H6 unit in ONE call (no unload between the reads)
+  local out
+  out=$(timeout 10 systemctl --user show -p LoadState -p ActiveState -p Result bl-eq8-h6-ssn.service 2>/dev/null) || return 1
+  load=$(sed -n 's/^LoadState=//p' <<< "$out"); st=$(sed -n 's/^ActiveState=//p' <<< "$out"); res=$(sed -n 's/^Result=//p' <<< "$out")
+  [ -n "$load" ] && [ -n "$st" ]
+}
 
 say "catena avviata"
 start=$(date +%s)
 while :; do
-  [ $(( $(date +%s) - start )) -gt 43200 ] && stop "H6 SSN non finito entro 12 ore"
-  load=$(prop LoadState) || stop "systemctl non risponde (LoadState)"
-  st=$(prop ActiveState) || stop "systemctl non risponde (ActiveState)"
+  [ $(( $(date +%s) - start )) -ge 43200 ] && stop "H6 SSN non finito entro 12 ore"
+  unit || stop "systemctl non risponde"
   # a transient unit that ends with success is unloaded (not-found); a failed one stays loaded as failed
   [ "$load" = "not-found" ] && break
   [ "$st" = "failed" ] && stop "unità H6 SSN fallita"
   [ "$st" = "inactive" ] && break
   sleep 60
 done
+[ $(( $(date +%s) - start )) -ge 43200 ] && stop "H6 SSN non finito entro 12 ore"
 if [ "$load" = "loaded" ]; then
-  res=$(prop Result) || stop "systemctl non risponde (Result)"
   [ "$res" = "success" ] || stop "unità H6 SSN non riuscita ($res)"
 fi
 tail -1 reviews/EQ8_H6_SSN_RUN.log | grep -q "^EXIT 0$" || stop "log H6 SSN senza EXIT 0"
@@ -65,6 +71,12 @@ codex exec -s workspace-write -C "$BL" --skip-git-repo-check -o $D/RISPOSTA_CODE
 accepted $D/RISPOSTA_CODEX_H6_SSN.txt $D/RICONTEGGIO_CODEX_H6_SSN.json $D/.t_h6 || stop "riconteggio H6 SSN senza ACCETTO esplicito o senza JSON nuovo e valido"
 say "riconteggio Codex H6 SSN: ACCETTO"
 
+# freeze of stage arise, after H6 as the programme says (section 16, P1), with Gianluca's approval of 17 Dec
+if [ ! -f results/EQ8_A_BAYES/ARISE/FREEZE_A.json ]; then
+  .venv/bin/python scripts/eq8_a_bayes.py freeze --stage arise --approval "Gianluca, chat del 17 dicembre 2026: «va bene, arma la catena automatica, e sempre revisionati mutuamente con codex»; programma § 16, P1: stadio arise secondario e post hoc, congelamento proprio dopo H6, eccezione dichiarata alla regola (i) del § 16 (protocollo A già congelato con il generatore di E-b); prova a secco accettata da Codex (RISPOSTA_CODEX_CATENA.txt, punto 1)" \
+    > $D/freeze_arise.log 2>&1 || stop "congelamento A arise non riuscito"
+  say "A arise congelato"
+fi
 [ -f results/EQ8_A_BAYES/ARISE/FREEZE_A.json ] || stop "A arise non congelato"
 .venv/bin/python -u scripts/eq8_a_bayes.py run --stage arise --procs 14 > reviews/EQ8_A_ARISE_RUN.log 2>&1 \
   || stop "A arise: errore della corsa"
@@ -79,7 +91,7 @@ codex exec -s workspace-write -C "$BL" --skip-git-repo-check -o $D/RISPOSTA_CODE
 accepted $D/RISPOSTA_CODEX_A_ARISE.txt $D/RICONTEGGIO_CODEX_A_ARISE.json $D/.t_a || stop "riconteggio A arise senza ACCETTO esplicito o senza JSON nuovo e valido"
 say "riconteggio Codex A arise: ACCETTO"
 
-PATHS="results/EQ8_HMI/H6_SSN reviews/EQ8_H6_SSN_RUN.log results/EQ8_A_BAYES/ARISE reviews/EQ8_A_ARISE_RUN.log
+PATHS="$D/freeze_arise.log results/EQ8_HMI/H6_SSN reviews/EQ8_H6_SSN_RUN.log results/EQ8_A_BAYES/ARISE reviews/EQ8_A_ARISE_RUN.log
   $D/RISPOSTA_CODEX_H6_SSN.txt $D/RICONTEGGIO_CODEX_H6_SSN.json $D/RISPOSTA_CODEX_A_ARISE.txt
   $D/RICONTEGGIO_CODEX_A_ARISE.json $D/codex_h6_ssn.log $D/codex_a_arise.log"
 git add $PATHS || stop "git add"
