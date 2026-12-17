@@ -13,7 +13,10 @@ S["gen"] = B.generator(B.synthetic_response(S), S)
 KEYS = ("O1", "detect_general", "form2", "s0", "pred1", "eq19", "m1_over_m0", "delta", "a")
 cases = [("C2", {"kind": "M1"}, 11), ("C2", {"kind": "M2", "delta": 0.2}, 12), ("C2", {"kind": "M2tau", "tau_yr": 3}, 13),
          ("C2", {"kind": "M5", "kappa": 3}, 14), ("C2", {"kind": "M2", "delta": 0.3}, 15), ("C2", {"kind": "M0"}, 16),
-         ("R1", {"kind": "M2", "delta": 0.2}, 17)]
+         ("R1", {"kind": "M2", "delta": 0.2}, 17),
+         # rev. 5 (Codex): strong effects, so that O1 / tau publication / form 2 (which uses M4) are exercised
+         ("C2", {"kind": "M2", "delta": 0.5}, 21), ("C2", {"kind": "M2tau", "tau_yr": 5, "amp": 0.2}, 22),
+         ("C2", {"kind": "M4_rise", "delta": 0.3}, 23), ("C2", {"kind": "M2tau", "tau_yr": 2, "amp": 0.2}, 24)]
 for level, truth, seed in cases:
     rng = np.random.default_rng(90_810_000 + seed)
     y = B.mean_for(truth, S["gen"], S) + B.noise(rng, S["gen"], S, B.CENTRAL, {})
@@ -33,5 +36,5 @@ for level, truth, seed in cases:
         row["decisions_equal"] = da == db
         row["decisions"] = da
         k = da["node"]
-        row["min_distance_to_threshold"] = min(abs(a[s] - ctx["thr"][k][s]) for s in ("O1", "detect_general", "m1_over_m0"))
+        row["min_distance_to_threshold"] = min(abs(a[s] - ctx["thr"][k][s]) for s in ("O1", "detect_general", "m1_over_m0", "form2"))
     print(json.dumps(row), flush=True)

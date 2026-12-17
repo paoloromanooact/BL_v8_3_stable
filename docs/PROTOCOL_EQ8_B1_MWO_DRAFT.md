@@ -5,6 +5,31 @@ Programma: `docs/PROGRAMMA_EQ8_NOTA_20261215.md` § 16, concordato con Codex (RE
 Audit preliminare: `results/EQ8_B0_AUDIT/README.md`. Codice: `scripts/eq8_b1_mwo.py` (da scrivere dopo l'ACCETTO su
 questa bozza). Il runner congelato `scripts/eq8_hmi_r1.py` fornisce modelli e procedura e si importa senza modifiche.
 
+## REV. 5 (17/12 sera) — MODIFICO di Codex sul pacchetto (quattro punti)
+
+1. **Adeguatezza indipendente dalla taratura.**
+   - Ogni replica registra la curtosi dei residui entro cella di M1 e l'autocorrelazione a 2 CR delle medie di cella,
+     oltre a dispersione e AR(1).
+   - Gli intervalli 2,5–97,5% vengono dalla verifica centrale del nullo M1.
+   - Se una delle quattro statistiche osservate cade fuori, il fit è «non calibrato» e non dà verdetti.
+2. **O3 e percorso osservato.**
+   - O3 comprende anche i sei scenari con quenching d'ampiezza al 5% e al 20% (slot 15–20).
+   - Il comando `fit` applica `decide()` al fit osservato, sceglie il limite di O2 con la regola monotona
+     (`o2_limit`) e pubblica τ solo se almeno uno scenario supera O3 e la decisione osservata è «pubblicabile».
+   - Ogni statistica osservata si calcola sia con il codice veloce sia con quello del runner; se una decisione differisce,
+     vale quella del runner.
+   - Le epoche entrano solo come sensibilità descrittiva.
+3. **Equivalenza delle decisioni.** Si aggiungono casi con effetti forti, perché O1, la pubblicabilità di τ e la forma 2
+   (che usa M4) siano effettivamente in gioco: δ = 50%, τ = 5 e 2 anni con ampiezza al 20%, M4 di sola crescita al 30%.
+   Esito nel log.
+4. **Semi.**
+   - Intervallo **37_900_000–37_999_999**, verificato libero il 17/12.
+   - Seme = 37_900_000 + 400·indice dello slot + (0 per la calibrazione | 200 per la verifica) + r.
+   - L'indice dello slot è lo slot stesso per gli slot < 100, altrimenti 60 + (slot − 100); il massimo è 148, quindi il
+     seme più alto è 37_959_599.
+   - Bootstrap della stabilità di O2: 37_999_000.
+   - Sostituisce lo schema 37_800_000 + 1000·slot della rev. 2, che usciva dall'intervallo.
+
 ## REV. 4 (17/12 sera) — MODIFICO di Codex sulla rev. 3 (tre punti)
 
 Dove contrasta con le revisioni precedenti, vale questa sezione.

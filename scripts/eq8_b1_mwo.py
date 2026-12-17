@@ -49,7 +49,12 @@ CYCLES = (21, 22, 23, 24)
 CR_FIRST_AREAS = 1590
 BLOCK_ORIGIN = 1640
 TAU_GRID = (0, 25, 50, 75, 100, 150, 200, 300, 400, 600, 800, 1000, 1200, 1600, 2000, 2400, 3000, 3650, 4400, 5500)
-SEED = 37_800_000
+SEED = 37_900_000          # rev. 5: seed = SEED + 400 * slot_index + (0 | 200) + r, slot_index <= 148; bootstrap 37_999_000
+SEED_BOOT_STAB = 37_999_000
+
+
+def slot_index(slot):
+    return slot if slot < 100 else 60 + (slot - 100)
 NULLS = [{"kind": "M0"}, {"kind": "M1"}, {"kind": "M3", "lag": 3}, {"kind": "M5", "kappa": 3}, {"kind": "M5", "kappa": 8}]
 DELTAS = (0.05, 0.10, 0.20, 0.30)
 TAUS_YR = (0.25, 0.5, 1, 2, 3, 5)
@@ -239,8 +244,33 @@ def scores(oob):
                 eq19=E.eq19_score(oob), m1_over_m0=min(g("M1", "M0", o) for o in om))
 
 
+def extra_stats(y, lv, P):
+    """Adequacy statistics NOT used to tune the generator (protocol § 4): kurtosis of the within-cell M1 residuals and
+    lag-2 autocorrelation of the cell-mean M1 residuals (mean of the two hemispheres)."""
+    s, params, beta, extra = E.fit_models(y, lv, P, np.ones(len(y), bool))["M1"]
+    r = y - (lv.C @ beta) / E.denominator("M1", params, extra, P)
+    key = pd.Series(lv.cr.astype(str)) + lv.hemisphere
+    df = pd.DataFrame({"k": key, "rw": r * lv.w, "w": lv.w, "cr": lv.cr, "h": lv.hemisphere})
+    cmean = key.map(df.groupby("k").rw.sum() / df.groupby("k").w.sum()).to_numpy()
+    within = r - cmean
+    kurt = None
+    if np.std(within) > 0:
+        z = (within - within.mean()) / within.std()
+        kurt = float(np.mean(z ** 4) - 3)
+    cm = df.assign(m=cmean).drop_duplicates("k")
+    ar2 = []
+    for h, g in cm.groupby("h"):
+        g = g.set_index("cr").m.sort_index()
+        a, b = g.reindex(g.index - 2).to_numpy(), g.to_numpy()
+        ok = np.isfinite(a) & np.isfinite(b)
+        if ok.sum() > 3:
+            ar2.append(float(np.corrcoef(a[ok], b[ok])[0, 1]))
+    return dict(kurtosis_within=kurt, ar2_cell=float(np.mean(ar2)) if ar2 else None)
+
+
 def procedure(y, lv, P, ref, masks, tau_true=None):
     r = E.procedure(y, lv, P, ref, with_cv=False, tau_true=tau_true)
+    r["extra"] = extra_stats(y, lv, P)
     r.update(scores(heldout(y, lv, P, masks)))
     r["margins"] = {str(k): v for k, v in r["margins"].items()}
     return r
@@ -369,7 +399,7 @@ def tasks():
         for r in range(n):
             lv = levels if (phase == "cal" and r < 99) or (phase == "ver" and r < 100) else ("C2",)
             yield dict(slot=slot, truth=truth, variant=variant, node=node, phase=phase, levels=lv,
-                       seed=SEED + 1000 * slot + off + r)
+                       seed=SEED + 400 * slot_index(slot) + off + r)
 
 
 def tau_true_of(truth, ref):
@@ -530,6 +560,15 @@ def summarize(out, level="C2"):
         table[slot] = row
     res = dict(level=level, thresholds={str(k): v for k, v in thr.items()}, node_centres={str(k): c.tolist() for k, c in centre.items()},
                scale=scale.tolist(), envelope=dict(lo=lo.tolist(), hi=hi.tolist()), table=table)
+    m1v = by.get((1, "ver"), [])
+    adeq = {}
+    for name, get in (("log_sd_cell", lambda x: stats_of(x)[0]), ("ar1_cell", lambda x: stats_of(x)[1]),
+                      ("kurtosis_within", lambda x: x["extra"]["kurtosis_within"]), ("ar2_cell", lambda x: x["extra"]["ar2_cell"])):
+        v = np.array([get(x) for x in m1v if get(x) is not None], float)
+        v = v[np.isfinite(v)]
+        if len(v):
+            adeq[name] = [float(np.quantile(v, 0.025, method="lower")), float(np.quantile(v, 0.975, method="higher")), int(len(v))]
+    res["adequacy_intervals"] = adeq
     if level == "C2":
         o1 = dict(false_positive_upper=[table[i]["O1"][2] for i in range(len(NULLS))], power_delta=
                   {str(d): table[5 + j]["O1"] for j, d in enumerate(DELTAS)}, corners={str(s): table[s]["O1"] for s in range(50, 58) if s in table})
@@ -538,7 +577,7 @@ def summarize(out, level="C2"):
         o1["pass"] = bool(all(u <= 0.10 for u in o1["false_positive_upper"]) and table[7]["O1"][1] >= 0.80
                           and len(corner_fp) == len(CORNERS) and all(u <= 0.10 for u in corner_fp))
         pairs = [("central", 1, 5)] + [(json.dumps(VARIANTS[k]), 23 + 5 * k, 24 + 5 * k) for k in range(len(VARIANTS))]
-        rng_b = np.random.default_rng(37_849_000)            # O2 stability: bootstrap of the central margin thresholds
+        rng_b = np.random.default_rng(SEED_BOOT_STAB)        # O2 stability: bootstrap of the central margin thresholds
         stab = {}
         for j, m in enumerate(DELTAS):
             cal = np.array([x["margins"][str(m)] for x in by.get((100 + 10 * CENTRAL + 5 + j, "cal"), [])])
@@ -555,7 +594,8 @@ def summarize(out, level="C2"):
                     false_exclusion_upper=dyn[f"excl_{m}"][2], exclusion_at_zero=m1[f"excl_{m}"][0],
                     ok=bool(dyn[f"excl_{m}"][2] <= 0.05 and m1[f"excl_{m}"][0] >= 0.80))
             o2[str(m)] = dict(checks=checks, declarable=bool(all(c and c["ok"] for c in checks.values())))
-        tau_slots = {**{5 + j: f"delta {d}" for j, d in enumerate(DELTAS)}, **{9 + j: f"tau {t} yr" for j, t in enumerate(TAUS_YR)}}
+        tau_slots = {**{5 + j: f"delta {d}" for j, d in enumerate(DELTAS)}, **{9 + j: f"tau {t} yr" for j, t in enumerate(TAUS_YR)},
+                     **{15 + j: f"tau {t} yr, amp {a:.0%}" for j, (a, t) in enumerate([(a, t) for a in (0.05, 0.20) for t in (1, 3, 5)])}}
         o3 = {}
         for s, lab in tau_slots.items():
             cov = table[s].get("coverage_among_published")
@@ -566,6 +606,86 @@ def summarize(out, level="C2"):
         res["fit_access"] = bool(o1["pass"] or res["O2"]["pass_"])
     (out / f"SUMMARY_B1_{level}.json").write_text(json.dumps(res, indent=1, default=float) + "\n")
     return res
+
+
+def ctx_of(summ):
+    return dict(thr={int(k): v for k, v in summ["thresholds"].items()}, centre={int(k): v for k, v in summ["node_centres"].items()},
+                scale=summ["scale"], lo=summ["envelope"]["lo"], hi=summ["envelope"]["hi"])
+
+
+def adequate(x, intervals):
+    """Observed residual statistics inside the 2.5-97.5 % intervals of the central M1 null verification (protocol § 4)."""
+    vals = dict(log_sd_cell=stats_of(x)[0], ar1_cell=stats_of(x)[1], kurtosis_within=x["extra"]["kurtosis_within"],
+                ar2_cell=x["extra"]["ar2_cell"])
+    out = {}
+    for k, (lo, hi, _) in intervals.items():
+        v = vals.get(k)
+        out[k] = dict(value=v, interval=[lo, hi], inside=bool(v is not None and np.isfinite(v) and lo <= v <= hi))
+    return out, bool(out and all(o["inside"] for o in out.values()))
+
+
+def o2_limit(declarable, excluded):
+    """Smallest declarable margin m* excluded together with every larger declarable margin; discordant -> none."""
+    dec = [m for m in DELTAS if declarable.get(str(m))]
+    for i, m in enumerate(dec):
+        if all(excluded[str(mm)] for mm in dec[i:]):
+            return m
+    return None
+
+
+def fit_observed():
+    """The single observed fit (programme § 16: only if O1 or O2 passed). C2 governs; R1 for comparison. Every decision
+    statistic is computed with the fast code and with the frozen runner's code; if a decision differs, the runner's holds."""
+    verify_receipt()
+    summ = {lv: json.loads((OUT / f"SUMMARY_B1_{lv}.json").read_text()) for lv in ("C2", "R1")}
+    if not summ["C2"].get("fit_access"):
+        raise SystemExit("B1 fit refused: neither O1 nor O2 passed (programme § 16)")
+    with (OUT / "FIT_STARTED").open("x") as fh:
+        fh.write(pd.Timestamp.now(tz="Europe/Rome").isoformat() + "\n")
+    setup()
+    y = response(S["regions"])
+    res = {}
+    for level in ("C2", "R1"):
+        lv, P = S["lv"][level], S["P"][level]
+        yy = lv.aggregate(y)
+        F.install(E)
+        xf = procedure(yy, lv, P, S["ref"], S["masks"][level])
+        F.uninstall(E)
+        xr = procedure(yy, lv, P, S["ref"], S["masks"][level])
+        F.install(E)
+        ctx = ctx_of(summ[level])
+        df, dr = decide(xf, ctx), decide(xr, ctx)
+        x, d = (xr, dr) if df != dr else (xf, df)
+        adeq, ok = adequate(x, summ[level].get("adequacy_intervals", {}))
+        out = dict(statistics={k: x[k] for k in ("O1", "detect_general", "form2", "s0", "pred1", "eq19", "m1_over_m0", "delta", "a", "tau")},
+                   margins=x["margins"], tau_profile=x["tau_profile"], decisions=d, fast_equals_runner=df == dr,
+                   adequacy=adeq, calibrated=ok)
+        if level == "C2":
+            s2 = summ["C2"]
+            if not ok:
+                out["reading"] = "non calibrato: nessun verdetto"
+            else:
+                out["O1"] = ("derivata utile (forma 2 meglio di forma 1, ritardo e memoria)" if d["O1"] else "derivata non rilevata") \
+                    if s2["O1"]["pass"] else "O1 insensibile"
+                declarable = {m: v["declarable"] for m, v in s2["O2"]["margins"].items()}
+                excluded = {str(m): d[f"excl_{m}"] for m in DELTAS}
+                lim = o2_limit(declarable, excluded) if s2["O2"]["pass_"] else None
+                out["O2"] = dict(declarable=declarable, excluded=excluded,
+                                 limit=(f"calo dinamico >= {lim:.0%} escluso" if lim is not None else "nessun limite dichiarabile"))
+                o3ok = [k for k, v in s2["O3"].items() if v["pass_"]]
+                out["O3"] = dict(scenarios_passing=o3ok, tau_published=bool(o3ok and d["published"]),
+                                 tau_days=x["tau"] if (o3ok and d["published"]) else None)
+                out["form2_claimable"] = bool(d["form2"] and s2["form2_specificity"]["claimable"])
+        res[level] = out
+    # descriptive sensitivity: composition with the epoch intercepts (C2)
+    lve = Level("C2", S["regions"], epochs=True)
+    res["C2_with_epochs_descriptive"] = {k: v for k, v in E.procedure(lve.aggregate(y), lve, lve.predictors(S["raw"]), S["ref"],
+                                                                        with_cv=False).items() if k in ("a", "tau", "delta", "s0")}
+    (OUT / "FIT_B1.json").write_text(json.dumps(res, indent=1, default=float, ensure_ascii=False) + "\n")
+    with (OUT / "FIT_RECEIPT_B1.json").open("x") as fh:
+        json.dump(dict(freeze_receipt_sha256=sha(RECEIPT), summaries={lv: sha(OUT / f"SUMMARY_B1_{lv}.json") for lv in summ},
+                       products={"FIT_B1.json": sha(OUT / "FIT_B1.json")}), fh, indent=1)
+    print(json.dumps({k: v.get("reading", v.get("O1")) for k, v in res.items() if isinstance(v, dict)}, ensure_ascii=False))
 
 
 # ----------------------------------------------------------------------------- freeze, selftest, main
@@ -636,13 +756,16 @@ def selftest():
     # sign per cycle in eq. 18-19: even cycles +1, odd -1
     Ts, _ = E.signed_columns(lv1, S_["P"]["R1"])
     assert np.all(np.sign(Ts[np.isin(lv1.cycle, (22, 24))]) >= 0) and np.all(np.sign(Ts[np.isin(lv1.cycle, (21, 23))]) <= 0)
+    assert o2_limit({"0.05": False, "0.1": True, "0.2": True, "0.3": True}, {"0.05": False, "0.1": False, "0.2": True, "0.3": True}) == 0.2
+    assert o2_limit({"0.05": False, "0.1": True, "0.2": True, "0.3": True}, {"0.05": False, "0.1": True, "0.2": True, "0.3": False}) is None
+    assert {slot_index(s_) for s_ in (0, 57, 100, 188)} == {0, 57, 60, 148} and SEED + 400 * 148 + 399 <= 37_999_999
     print("selftest ok", dict(regions=len(S_["regions"]), cells=len(lv["C2"].rows), families=int(S_["regions"].family.nunique()),
                               blocks={k: len(v) for k, v in S_["masks"].items()}))
 
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("stage", choices=("selftest", "timing", "dry", "freeze", "power", "summary"))
+    p.add_argument("stage", choices=("selftest", "timing", "dry", "freeze", "power", "summary", "fit"))
     p.add_argument("--approval", default="")
     p.add_argument("--out", default=None, help="dry: output directory (default /tmp/eq8_b1_dry); summary: replicates directory")
     p.add_argument("--procs", type=int, default=14)
@@ -680,6 +803,8 @@ def main():
             setup()
             np.savez(gen, **generator(response(S["regions"]), S))
         power(OUT, a.procs, gen)
+    elif a.stage == "fit":
+        fit_observed()
     else:
         out = Path(a.out) if a.out else OUT
         for level in ("C2", "R1"):
