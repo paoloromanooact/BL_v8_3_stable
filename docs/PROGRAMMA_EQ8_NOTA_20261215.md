@@ -584,3 +584,21 @@ Testo concordato: `reviews/NOTE_CODEX/PROGRAMMA_TAU_FORME_20261217_PER_CODEX.txt
   4. bozza e codice veloce di B1 il 18;
   5. potenza nella notte 18→19 se il codice è pronto e accettato, altrimenti la notte dopo;
   6. rotazioni HMI recuperate.
+
+## 18. Due passi nuovi su HMI (17/12; Gianluca: «sì aggiungile»; Codex d'accordo)
+
+- **Test 5 ricalibrato (subito, post hoc).** Si applica la correzione (ii) del § 16 alla resa polare:
+  - statistica fissata prima del ricalcolo, compreso il controllo a 26 rotazioni;
+  - soglie scelte e verificate su repliche distinte;
+  - statistiche rigenerate dai semi registrati, perché i file esistenti conservano solo i conteggi;
+  - potenza ricalcolata: il 54,1% vale per la regola precedente.
+
+  Si applica a C su solo HMI (20 falsi verdetti su 400, con una regola diversa) e a C esteso (174 su 1000 nel primario
+  MDI). È post hoc e dichiarato.
+- **Test prospettico HMI (dopo B1).** Si congelano prima:
+  - le due forme, con i coefficienti stimati sui dati attuali, e il riferimento a efficienza costante;
+  - l'istante entro cui i predittori devono essere disponibili;
+  - la regola delle verifiche semestrali o annuali.
+
+  Le regioni che emergeranno dal 2027, nel declino del ciclo 25, danno velocità diverse a pari attività; la leva
+  effettiva si misura sui periodi nuovi. È l'unico test di nuovo cieco su HMI.
