@@ -34,7 +34,7 @@ contro 5,5 in HMI. È una misura di quanto la leva residua di Ṫ² sia distribu
 
 ## Disponibilità dei tilt geometrici e ricomparse
 
-- **Tilt in luce bianca** sul campione isolato abbinato: lo stato è `ok` in 4694 righe su 5223, cioè l'87–94% per ciclo
+- **Tilt in luce bianca** sul campione isolato abbinato: lo stato è `ok` in 4694 righe su 5223, cioè l'86–94% per ciclo
   ed emisfero (si legge solo lo stato, non il valore).
 - **Ricomparse possibili con un nuovo numero:** il 48% delle regioni (44% nella tabella isolata) ha una regione nella CR
   precedente, nello stesso emisfero, con |Δlat| ≤ 5° e |ΔL| ≤ 15° (solo metadati). In B1 la dipendenza fra ricomparse va
