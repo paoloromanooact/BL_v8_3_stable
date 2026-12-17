@@ -1,6 +1,6 @@
 #!/bin/bash
 # Automatic chain of 17 Dec 2026 (Gianluca: "arma la catena automatica, e sempre revisionati mutuamente con codex"),
-# rev. 7 after Codex's six MODIFICO (RISPOSTA_CODEX_CATENA.txt, _R2 ... _R6.txt). Every step checks the previous one and stops
+# rev. 8 after Codex's seven MODIFICO (RISPOSTA_CODEX_CATENA.txt, _R2 ... _R7.txt). Every step checks the previous one and stops
 # with "FERMA: ..." in catena.log otherwise:
 # 1) H6 SSN: unit finished (bus calls with timeout, 12 h limit checked first), EXIT 0 in the log, run receipt with the
 #    exact product set, matching product SHA-256 and matching freeze-receipt SHA-256;
@@ -35,9 +35,8 @@ accepted() {  # $1 = Codex answer, $2 = recount JSON, $3 = marker, $4 = expected
   # first non-empty line exactly "VERDETTO: ACCETTO"; no MODIFICO/RESPINGO anywhere; JSON object (no NaN/Infinity) with
   # tappa = $4, verdetto = "ACCETTO" and a non-empty object "confronto"
   [ -f "$3" ] && [ -s "$1" ] && [ -s "$2" ] && [ "$1" -nt "$3" ] && [ "$2" -nt "$3" ] || return 1
-  local first
-  first=$(head -n 1 "$1")                                   # first PHYSICAL line
-  [ "$first" = "VERDETTO: ACCETTO" ] || return 1          # literal match: no blank line before, no space, no \r
+  # first physical line read in binary mode, compared byte by byte after removing only the final LF (NUL, CR, spaces fail)
+  .venv/bin/python -c 'import sys; sys.exit(0 if open(sys.argv[1], "rb").read().split(b"\n", 1)[0] == b"VERDETTO: ACCETTO" else 1)' "$1" || return 1
   grep -q -E 'MODIFICO|RESPINGO' "$1" && return 1
   .venv/bin/python - "$2" "$4" <<'PY' 2>/dev/null
 import json, math, sys
