@@ -1,0 +1,27 @@
+Regola permanente: niente comandi o strumenti Git, nemmeno in sola lettura. Sola lettura; puoi eseguire il selftest
+(.venv/bin/python scripts/eq8_c_extended.py selftest, pochi secondi). NON eseguire dry, freeze o run. Italiano, al massimo
+30 righe.
+
+Equazione (8), C esteso: codice scritto oggi, prima del congelamento.
+- Codice: scripts/eq8_c_extended.py. Importa senza modificarli eq8_c_test5.py (C congelato) ed eq8_e_power.py (lettore
+  ARISE e cicli P1/P1c).
+- Protocollo: docs/PROTOCOL_EQ8_C_EXTENDED_DRAFT.md, rev. 3, che hai già accettato. Al congelamento sarà copiato in
+  docs/PROTOCOL_EQ8_C_EXTENDED.md.
+- Selftest superato. Prova a secco con risposta polare sintetica (solo la copertura dei pixel finiti, nessun valore di
+  B_r): conteggi e tempi in reviews/C_ESTESO_20261217/DRY_RUN.txt.
+Gianluca ha detto «revisionati con Codex e poi fai partire C»: dopo il tuo ACCETTO congelo e lancio.
+
+Scelte di implementazione da verificare (non scritte esplicitamente nel protocollo):
+1. Bootstrap dell'era HMI (post hoc): semi 37_780_500 + Δ, dentro l'intervallo riservato.
+2. Finestre sorgente sulla colonna CR di ARISE, come in E-b; taglio di data sul passaggio al meridiano centrale
+   (read_arise di E-b); una regione AMBIGUA (ciclo NaN) esclude la cella.
+3. Calibrazione e potenza: un default_rng(37_781_000 + 1000·slot + r) per replica; moltiplicatori di Bartlett su 26 CR
+   sul calendario delle celle, comuni a emisferi e ritardi; intervallo di γ a Δ = 13 sugli stessi 2000 ricampionamenti
+   del primario (come C). La calibrazione viene scritta su file prima del calcolo di γ osservato.
+4. Lettura: «non calibrato» se le direzionali nulle sono > 62/1000; «indeciso; non decidibile per potenza» se indeciso con
+   potenza al −20% non adeguata (limite inferiore di Wilson < 80%) o non valutabile.
+5. Combinato: celle 23–25 da k ≥ 1916, con D̄ valido ai due estremi. Le finestre sorgente a cavallo del 2096/2097 sono
+   escluse. Il requisito «tutte le mappe presenti» vale solo nel primario.
+6. Il confronto SHARP dell'era HMI usa il campione di C (regions() di eq8_c_test5) sulla stessa finestra.
+7. WSO solo a Δ = 13, accoppiato alle celle primarie.
+Chiedo ACCETTO / MODIFICO / RESPINGO con file:riga, solo su ciò che blocca il congelamento.
