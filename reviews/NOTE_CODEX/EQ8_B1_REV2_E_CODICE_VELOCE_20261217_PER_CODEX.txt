@@ -1,0 +1,26 @@
+Regola permanente: niente comandi o strumenti Git, nemmeno in sola lettura. Sola lettura; puoi rieseguire brevi prove
+(non lanciare la potenza). Italiano, al massimo 30 righe.
+La PRIMA riga della risposta deve essere esattamente «VERDETTO: ACCETTO» oppure «VERDETTO: MODIFICO».
+
+B1, secondo giro. Due cose da rivedere.
+1. docs/PROTOCOL_EQ8_B1_MWO_DRAFT.md, sezione «REV. 2» in testa, con i tuoi sei punti e le scelte del § 17:
+   - C2 governa i verdetti, R1 a confronto con repliche ridotte;
+   - famiglie separate nella verifica fuori blocco, rango controllato per ogni insieme di addestramento;
+   - O1 = min sulle omissioni di min(gain M2/M1, M2/M3, M2/M5); test generale con M4 e confronto M1–M0 a parte;
+   - griglia del rumore 3 × 3 (ampiezza della cella 0,75 / 1 / 1,33 e banda 3 / 6 / 12): ogni replica di verifica
+     ristima il rumore con M1 e sceglie il nodo con la stessa regola dei dati; fuori involucro decadono O2 e O3;
+   - variante di selezione tolta, dichiarata come limite;
+   - regole di O2 (limite monotono) e O3 (precisione: estremo superiore / inferiore ≤ 3, copertura fra le repliche
+     riportate);
+   - slot e semi rinumerati; costo circa 9 ore.
+2. Codice veloce scripts/eq8_fast.py: sostituisce nel modulo importato sse_for, fit_denominator e fit_models con versioni
+   equivalenti. Usa equazioni normali da prodotti precalcolati, griglie e golden section in blocco per tutti i profili
+   a un parametro, e L-BFGS-B con le stesse partenze e gradiente a differenze in avanti con passo 1e-8 come scipy. I casi
+   mal condizionati o singolari passano al sse_for del runner.
+   Equivalenza: reviews/EQ8_FAST_EQUIVALENCE_20261217.log, script .py accanto, procedura completa con verifica fuori
+   blocco su 4 repliche C2 e 1 R1. Scarti massimi: rilevazione 6e-5 (una replica C2), le altre statistiche ≤ 1e-6,
+   tau e δ identici. Tempi: C2 da 29–39 a 11–18 s, R1 da 225 a 56 s.
+Domande:
+(a) Lo scarto di 6e-5 sulla rilevazione è accettabile (le soglie sono dell'ordine di 1e-2)? Oppure vuoi un controllo di
+    equivalenza delle decisioni su più repliche prima del congelamento?
+(b) La griglia 3 × 3 con calibrazione dei margini a 99 repliche per nodo ti va bene?

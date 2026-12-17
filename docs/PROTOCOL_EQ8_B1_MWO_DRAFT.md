@@ -5,6 +5,76 @@ Programma: `docs/PROGRAMMA_EQ8_NOTA_20261215.md` § 16, concordato con Codex (RE
 Audit preliminare: `results/EQ8_B0_AUDIT/README.md`. Codice: `scripts/eq8_b1_mwo.py` (da scrivere dopo l'ACCETTO su
 questa bozza). Il runner congelato `scripts/eq8_hmi_r1.py` fornisce modelli e procedura e si importa senza modifiche.
 
+## REV. 2 (17/12 pomeriggio) — MODIFICO R1 di Codex (sei punti) e scelte del § 17
+
+Dove contrasta con il testo sotto, vale questa sezione.
+
+1. **Livello che governa i verdetti: C2** (celle con almeno 3 regioni; 574 nel disegno B1).
+   - R1 si riporta a confronto, con 100 repliche per slot di verifica e soli scenari centrali.
+   - La leva su Ṫ² a pari T si ricalcola sulle 574 celle B1, sui soli predittori, prima del congelamento.
+2. **Famiglie separate nella verifica fuori blocco** (regola collaudata su HMI, § 17):
+   - in C2 si esclude dall'addestramento ogni cella che contiene una famiglia presente nel blocco di verifica;
+   - in R1 si escludono le regioni di quelle famiglie.
+
+   Rango e supporto delle intercette (ciclo × emisfero, epoche, Joy, log Φ) si verificano per ogni insieme di
+   addestramento sui soli predittori, prima del congelamento; i blocchi a rango incompleto si riportano.
+3. **O1 e altre statistiche**, tutte fuori blocco e calibrate come nel runner (massimo dei quantili 95% dei nulli):
+   - **O1 primario:** guadagno di M2 su M1, minimo sulle omissioni di un blocco, richiesto anche contro M3 e M5:
+     G_O1 = min sulle omissioni di min(gain(M2,M1), gain(M2,M3), gain(M2,M5));
+   - la statistica ereditata del runner (M2 **o M4** contro M1, M3, M5) si riporta a parte, come test di dipendenza
+     dinamica più generale;
+   - si riporta anche il confronto M1–M0 (guadagno della forma 1 sull'efficienza costante);
+   - potenza riportata a δ = 5, 10, 20 e 30%; il criterio di O1 resta a δ = 20%.
+
+   Il codice calcola queste statistiche dalle SSE fuori blocco per blocco (funzione propria con famiglie separate, sopra
+   i modelli del runner).
+4. **Rumore: griglia e ristima per replica.**
+   - Il generatore ha un parametro di ampiezza della componente di cella, s ∈ {0,75; 1; 1,33}, e uno di banda della sua
+     dipendenza, L ∈ {3; 6; 12} CR: 9 nodi, quello centrale (1; 6) è il generatore primario.
+   - Per ogni nodo si calibrano le soglie: nulli 5 × 199 repliche; margini 4 × 99 repliche.
+   - Sui dati e in ogni replica di verifica si ristima il rumore: deviazione standard e AR(1) dei residui medi di cella
+     di M1, con il fit M1 rifatto sulla replica. Si sceglie il nodo più vicino nello spazio (log sd, AR(1)) standardizzato
+     con la dispersione delle repliche centrali, e se ne usano le soglie: è la stessa regola sui dati e nelle repliche.
+   - Se il rumore osservato cade fuori dall'involucro dei nodi (oltre i quantili 2,5–97,5% dei nodi estremi), decadono
+     O2 e O3. O1 resta ammissibile solo se la verifica ai nodi di bordo lo conferma.
+5. **Selezione:** la variante con il ricampionamento dei gruppi DPD è **tolta**. Per i gruppi DPD non misurati non si
+   possono generare flusso, geometria e risposta senza ipotesi aggiuntive, e ricampionare i soli gruppi misurati
+   selezionerebbe due volte. La selezione per area, attività e periodo (B0) resta un **limite dichiarato**; si riportano
+   descrittivamente le stime per quartile di T e per periodo (prima e dopo il 1988).
+6. **O2 e O3, livello e regole.** Governa C2.
+   - **O2:** il limite superiore è il più piccolo margine dichiarabile m* tale che la soppressione è esclusa a m* e a
+     ogni margine dichiarabile più grande. Esiti discordanti, per esempio esclusa a 20% e non a 30%, si riportano senza
+     limite.
+   - **O3:** oltre alla regola congiunta (Wilson inferiore ≥ 80%) si chiede **precisione**: l'intervallo di τ, cioè
+     l'unione dei tratti sotto soglia, deve avere rapporto estremo superiore / inferiore ≤ 3. La copertura (≥ 90%) si
+     verifica fra le sole repliche in cui τ sarebbe riportato.
+7. **Scenari e semi rinumerati.**
+
+   | Slot | Contenuto |
+   |---|---|
+   | 0–4 | nulli |
+   | 5–8 | δ = 5, 10, 20, 30% |
+   | 9–14 | τ = 0,25, 0,5, 1, 2, 3, 5 anni, quenching d'ampiezza 10% |
+   | 15–20 | τ = 1, 3, 5 anni con quenching 5% e 20% (sei slot) |
+   | 21 | M4 di sola crescita |
+   | 22 | Mχ |
+   | 23–42 | varianti: blocchi, banda 3, banda 12, errore di T; ciascuna M1 + 4 margini |
+   | 100 + 10·k + j | calibrazione al nodo k = 0–8; j = 0–4 nulli, 5–8 margini |
+
+   - Semi: 37_800_000 + 1000·slot + r, con r = 0–198 per la calibrazione e 200 + r (r = 0–199) per la verifica.
+   - Il selftest verifica la generazione a τ fisso con quenching al 5, 10 e 20%.
+8. **Costo e codice veloce.**
+   - `scripts/eq8_fast.py` sostituisce, nel modulo importato e senza toccare il runner, sse_for, fit_denominator e
+     fit_models con versioni equivalenti: equazioni normali, griglie e affinamenti in blocco, stesso ottimizzatore per
+     M4 e M2b.
+   - Sul campione MWO: fit 5× più rapido in R1 e 1,8× in C2. Le SSE coincidono col runner entro 10⁻¹¹ e τ, ritardo e
+     memoria scelti sono gli stessi. L'equivalenza sulla procedura completa è nel log `reviews/EQ8_FAST_EQUIVALENCE_20261217.log`.
+   - Costo stimato (C2 circa 18 s, R1 circa 37 s per replica, 14 processi):
+     - calibrazione dei 9 nodi: circa 4,5 ore;
+     - verifica C2: circa 3,4 ore;
+     - R1 ridotto: circa 1 ora;
+     - totale circa 9 ore: notte 18→19 o 19→20.
+
 ## 0. Domanda, obiettivi, cecità
 
 - **Domanda (nota, eq. 8).** A parità di ampiezza dell'attività T, l'efficienza della sorgente BL cala quando T cambia in
