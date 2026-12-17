@@ -25,7 +25,7 @@ import eq8_h6_areas as H  # noqa: E402  (frozen H6-areas code: area series, CR o
 OUT = Path("results/EQ8_B0_AUDIT")
 CAT = Path("results/MWO_TILT_CATALOGUE_RELEASE")
 DPD = Path("/storage/shared/gianluca/SHARP_BL/external_DPD_20261118")
-READ_COLS = ["noaa", "day_utc", "cycle", "hemisphere", "dpd_lat_deg", "dpd_area_msh", "flux_window_mx",
+READ_COLS = ["noaa", "day_utc", "cycle", "hemisphere", "dpd_lat_deg", "dpd_carrington_lon_deg", "dpd_area_msh", "flux_window_mx",
              "separation_deg", "leading_polarity_sign", "hale_expected_sign"]
 BLOCK = 12
 CR_FIRST = 1590                              # before 1974 (CR ~1610) for the SG support
@@ -64,24 +64,38 @@ def dpd_groups():
     return d, g
 
 
-def leverage(cells, label):
-    """Share of the residual of Tdot^2 after cycle x hemisphere intercepts, T and T^2, by blocks of 12 CR."""
-    c = cells.dropna(subset=["T", "Tdot_per_day"]).copy()
+def leverage(rows, label, weight=None):
+    """Share of the residual of Tdot^2 after cycle x hemisphere intercepts, T and T^2 (weighted least squares with the
+    level's weights, Codex R1), by blocks of 12 CR; rows may be regions (own predictors) or cells."""
+    c = rows.dropna(subset=["T", "Tdot_per_day"]).copy()
     if len(c) < 20:
         return dict(label=label, n=len(c))
+    w = np.ones(len(c)) if weight is None else c[weight].to_numpy(float)
+    w = w / w.mean()
+    sw = np.sqrt(w)
     groups = [((c.cycle == k) & (c.hemisphere == h)).to_numpy(float) for k in sorted(c.cycle.unique()) for h in "NS"]
     X = np.column_stack(groups + [c["T"], c["T"] ** 2])
     X = X[:, np.abs(X).sum(0) > 0]
     y = c.Tdot_per_day.to_numpy() ** 2
-    r = y - X @ np.linalg.lstsq(X, y, rcond=None)[0]
-    w = c.get("weight", pd.Series(1.0, index=c.index)).to_numpy()
+    beta = np.linalg.lstsq(X * sw[:, None], y * sw, rcond=None)[0]
+    r = y - X @ beta
     share = pd.Series(w * r ** 2).groupby(((c.cr - c.cr.min()) // BLOCK).to_numpy()).sum()
     share = share / share.sum()
-    # residual variance of Tdot^2 relative to its total variance (how much rate variation survives at fixed T)
-    frac = float(np.average(r ** 2, weights=w) / np.average((y - np.average(y, weights=w)) ** 2, weights=w))
+    ybar = np.average(y, weights=w)
+    frac = float(np.average(r ** 2, weights=w) / np.average((y - ybar) ** 2, weights=w))
     return dict(label=label, n=len(c), n_cr=int(c.cr.nunique()), cycles=sorted(map(int, c.cycle.unique())),
                 block_equivalent=float(1 / (share @ share)), top_block_share=float(share.max()),
                 residual_fraction_of_rate2_variance=frac)
+
+
+def recurrences(c):
+    """Possible recurrences with a new number: a region with another region in the previous CR, same hemisphere,
+    |dlat| <= 5 deg and |dL| <= 15 deg (Carrington longitude of the DPD group). Metadata only."""
+    prev = c[["cr", "hemisphere", "dpd_lat_deg", "dpd_carrington_lon_deg"]].assign(cr=lambda d: d.cr + 1)
+    m = c.reset_index().merge(prev, on=["cr", "hemisphere"], suffixes=("", "_p"))
+    dl = np.abs((m.dpd_carrington_lon_deg - m.dpd_carrington_lon_deg_p + 180) % 360 - 180)
+    hit = m[(np.abs(m.dpd_lat_deg - m.dpd_lat_deg_p) <= 5) & (dl <= 15)]["index"].unique()
+    return dict(regions=len(c), possible_recurrences=int(len(hit)), fraction=float(len(hit) / len(c)))
 
 
 def main():
@@ -102,8 +116,9 @@ def main():
         cells = m.groupby(["cr", "hemisphere"]).agg(cycle=("cycle", lambda s: s.mode().iloc[0]), n=("noaa", "size"),
                                                     T=("T", "first"), Tdot_per_day=("Tdot_per_day", "first")).reset_index()
         cells_all[kind] = cells
-        res[f"leverage_{kind}_cells_1plus"] = leverage(cells.assign(weight=cells.n), f"MWO {kind}, regions (cell weight n)")
-        res[f"leverage_{kind}_cells_3plus"] = leverage(cells[cells.n >= 3], f"MWO {kind}, cells >= 3 regions")
+        res[f"leverage_{kind}_R1_regions"] = leverage(m, f"MWO {kind}, regions, flux weights", "flux_window_mx")
+        res[f"leverage_{kind}_C2_cells_3plus"] = leverage(cells[cells.n >= 3], f"MWO {kind}, cells >= 3 regions")
+        res[f"recurrences_{kind}"] = recurrences(c)
     pd.DataFrame(cov).to_csv(OUT / "COVERAGE_BY_CYCLE_HEMISPHERE.csv", index=False)
 
     # selection: measured fraction of DPD groups by activity level (T quartile) and by area class; DPD before/after 1988
@@ -129,16 +144,23 @@ def main():
     res["dpd_group_years"] = [int(dd.index.min()), int(dd.index.max())]
 
     # comparison: HMI R1 and ARISE predictors (no response used)
-    r1 = pd.read_csv("results/EQ8_HMI/R1/OBSERVED/ROWS_R1_sqrt_masked.csv", usecols=["cr", "hemisphere", "cycle", "T0", "R7"])
-    r1c = r1.groupby(["cr", "hemisphere"]).agg(cycle=("cycle", "first"), n=("T0", "size"), T=("T0", "first"),
-                                                Tdot_per_day=("R7", "first")).reset_index()
-    res["leverage_HMI_R1_regions"] = leverage(r1c.assign(weight=r1c.n), "HMI R1 (masked sqrt T_syn), regions")
-    res["leverage_HMI_C2_cells_3plus"] = leverage(r1c[r1c.n >= 3], "HMI cells >= 3 regions")
+    r1 = pd.read_csv("results/EQ8_HMI/R1/OBSERVED/ROWS_R1_sqrt_masked.csv",
+                     usecols=["cr", "hemisphere", "cycle", "weight", "T0", "R7"]).rename(columns={"T0": "T", "R7": "Tdot_per_day"})
+    c2 = pd.read_csv("results/EQ8_HMI/R1/OBSERVED/CELLS_DETAIL_C2_sqrt_masked.csv",
+                     usecols=["cr", "hemisphere", "cycle", "T0", "R7"]).rename(columns={"T0": "T", "R7": "Tdot_per_day"})
+    res["leverage_HMI_R1_regions"] = leverage(r1, "HMI R1 (masked sqrt T_syn), regions, own predictors, flux weights", "weight")
+    res["leverage_HMI_C2_cells"] = leverage(c2, "HMI C2 cells, own predictors")
+    # geometric (white-light) tilt availability on the matched isolated sample: status only, no tilt value
+    wl = pd.read_csv(CAT / "COMPARISONS/WL_TILTS.csv", usecols=["noaa", "day", "hemisphere", "wl_status"], dtype={"noaa": str})
+    iso = catalogue("ISOLATED")[["noaa", "cycle"]]
+    wl = wl.merge(iso, on="noaa", how="left")
+    res["wl_tilt_availability_isolated"] = {f"{int(cy)}{h}": dict(rows=len(g), ok=int((g.wl_status == "ok").sum()))
+                                            for (cy, h), g in wl.groupby(["cycle", "hemisphere"])}
     # same long-baseline cells restricted to the HMI-like span of two cycles, for a like-for-like scale
     allc = cells_all["ALL"]
     for cy in ((21, 22), (22, 23)):
-        sub = allc[allc.cycle.isin(cy)]
-        res[f"leverage_MWO_ALL_cycles_{cy[0]}_{cy[1]}"] = leverage(sub.assign(weight=sub.n), f"MWO ALL cycles {cy}")
+        sub = allc[allc.cycle.isin(cy) & (allc.n >= 3)]
+        res[f"leverage_MWO_ALL_C2_cycles_{cy[0]}_{cy[1]}"] = leverage(sub, f"MWO ALL cells >= 3, cycles {cy}")
     (OUT / "AUDIT_B0.json").write_text(json.dumps(res, indent=2) + "\n")
     print(json.dumps(res, indent=1))
 
