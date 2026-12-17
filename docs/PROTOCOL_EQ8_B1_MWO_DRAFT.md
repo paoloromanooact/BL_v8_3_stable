@@ -5,6 +5,63 @@ Programma: `docs/PROGRAMMA_EQ8_NOTA_20261215.md` § 16, concordato con Codex (RE
 Audit preliminare: `results/EQ8_B0_AUDIT/README.md`. Codice: `scripts/eq8_b1_mwo.py` (da scrivere dopo l'ACCETTO su
 questa bozza). Il runner congelato `scripts/eq8_hmi_r1.py` fornisce modelli e procedura e si importa senza modifiche.
 
+## REV. 4 (17/12 sera) — MODIFICO di Codex sulla rev. 3 (tre punti)
+
+Dove contrasta con le revisioni precedenti, vale questa sezione.
+
+1. **Rumore entro cella ricentrato.** Dopo i segni di Rademacher per famiglia, la componente regionale si ricentra per
+   cella con i pesi di flusso. Così non rientra nella media di cella, che è già simulata dalla componente di cella: è la
+   stessa correzione di C1. Il selftest verifica che, con componente di cella nulla, la media pesata di ogni cella sia
+   zero entro 10⁻⁹.
+2. **Griglia e verdetti.**
+   - **Regola di bordo operativa:** O1 passa solo se, oltre ai criteri centrali, nei quattro nodi d'angolo il limite
+     superiore di Wilson dei falsi positivi di M1 è ≤ 10%.
+   - **Margini tarati all'1%:** soglia al quantile 99% (`method="higher"`) su 199 repliche per margine e per nodo. È
+     coerente con la regola di al più 3 false esclusioni su 200: con il 5% nominale passerebbe solo nello 0,9% dei casi.
+   - **Stabilità di O2:** si riporta l'intervallo bootstrap 5–95% delle soglie centrali (500 ricampionamenti, seme
+     37_849_000).
+3. **Codice veloce e segni.**
+   - **Equivalenza delle decisioni** sul percorso B1, con le soglie applicate (`reviews/EQ8_B1_EQUIVALENZA_DECISIONI.py`
+     e il suo log): nodo scelto, O1, margini, τ identificato e pubblicabile devono coincidere fra codice veloce e
+     runner.
+   - **Segno per ciclo nelle eq. (18)–(19):** +1 per i cicli pari (22, 24), −1 per i dispari (21, 23). La funzione del
+     runner, che dà +1 solo al 24, è sostituita nel modulo importato.
+- **Costo aggiornato:** calibrazione 9 nodi × 9 verità × 199 ≈ 16 100 repliche C2; verifica ≈ 8 600; R1 centrale ≈ 1 800
+  (99 per soglia, 100 per verifica). Circa 6–7 ore su 14 processi.
+
+## REV. 3 (17/12) — MODIFICO di Codex sulla rev. 2 (tre punti)
+
+Dove contrasta con la rev. 2 o con il testo sotto, vale questa sezione.
+
+1. **Composizione senza intercette d'epoca nel primario.**
+   - Con guardia e famiglie separate, C2 scende a rango 18/19 nei blocchi CR 1892–1903 e 1904–1915.
+   - Senza epoche il rango è pieno (13/13) in tutti i 37 blocchi C2 e i 41 R1.
+   - Le epoche E2–E8 restano solo come sensibilità descrittiva sul fit osservato.
+2. **Equivalenza delle decisioni.** Prima del congelamento si confrontano codice veloce e runner sul percorso B1 completo
+   (famiglie separate, statistiche O1–O3), su repliche mirate vicine alle soglie. Le decisioni devono coincidere. Esito
+   in `reviews/EQ8_B1_EQUIVALENZA_DECISIONI.log`. `scripts/eq8_fast.py` entra nella ricevuta di congelamento.
+3. **Griglia del rumore, regole esatte.**
+   - **Nodi:** k = 3·i + j, con ampiezza s_i ∈ {0,75; 1; 1,33} e banda L_j ∈ {3; 6; 12} CR. Il nodo centrale è k = 4.
+   - **Centro di un nodo:** mediana di (ln sd_cell, AR(1)_cell) dei residui di M1, ristimati nelle repliche di
+     calibrazione del nullo M1 di quel nodo.
+   - **Distanza:** euclidea sulle due coordinate, ciascuna divisa per la deviazione standard delle repliche di
+     calibrazione M1 del nodo centrale.
+   - **Involucro:** per ciascuna coordinata, fra il quantile 2,5% del nodo più basso e il 97,5% del più alto
+     (`numpy.quantile`, lower e higher).
+   - **Verifiche indipendenti a bordi e angoli:** nei quattro nodi d'angolo (k = 0, 2, 6, 8) si verificano M1 e δ = 20%,
+     con 200 repliche ciascuno; il nodo è scelto con la stessa regola dei dati.
+   - **O2:** limite superiore di Wilson della falsa esclusione ≤ 5%, cioè al più 3 false esclusioni su 200.
+   - **O3:** il denominatore della copertura è il numero di repliche in cui τ sarebbe pubblicato dopo tutti i criteri:
+     rilevazione O1, τ identificato, precisione e nodo nell'involucro. Si riporta.
+   - **Slot:**
+     - 0–8 verifica centrale (nulli e δ);
+     - 9–22 come nella rev. 2;
+     - 23–32 varianti (blocchi, errore di T; banda e ampiezza sono ora nella griglia);
+     - 50–57 angoli;
+     - 100 + 10·k + j calibrazione al nodo k.
+   - **R1:** soglie calibrate al solo nodo centrale (99 repliche per nullo e per margine), verifica 100 repliche negli
+     slot 0–8.
+
 ## REV. 2 (17/12 pomeriggio) — MODIFICO R1 di Codex (sei punti) e scelte del § 17
 
 Dove contrasta con il testo sotto, vale questa sezione.
