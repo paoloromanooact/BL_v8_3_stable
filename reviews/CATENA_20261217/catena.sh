@@ -1,6 +1,6 @@
 #!/bin/bash
 # Automatic chain of 17 Dec 2026 (Gianluca: "arma la catena automatica, e sempre revisionati mutuamente con codex"),
-# rev. 4 after Codex's three MODIFICO (RISPOSTA_CODEX_CATENA.txt, _R2.txt, _R3.txt). Every step checks the previous one and stops
+# rev. 5 after Codex's four MODIFICO (RISPOSTA_CODEX_CATENA.txt, _R2.txt, _R3.txt, _R4.txt). Every step checks the previous one and stops
 # with "FERMA: ..." in catena.log otherwise:
 # 1) H6 SSN: unit finished (bus calls with timeout, 12 h limit checked first), EXIT 0 in the log, run receipt with the
 #    exact product set, matching product SHA-256 and matching freeze-receipt SHA-256;
@@ -28,13 +28,20 @@ sys.exit(0 if ok else 1)
 PY
 }
 
-accepted() {  # $1 = Codex answer, $2 = recount JSON, $3 = marker
+accepted() {  # $1 = Codex answer, $2 = recount JSON, $3 = marker, $4 = expected "tappa"
+  # first non-empty line exactly "VERDETTO: ACCETTO"; no MODIFICO/RESPINGO anywhere; JSON object (no NaN/Infinity) with
+  # tappa = $4, verdetto = "ACCETTO" and a non-empty object "confronto"
   [ -f "$3" ] && [ -s "$1" ] && [ -s "$2" ] && [ "$1" -nt "$3" ] && [ "$2" -nt "$3" ] || return 1
-  grep -v '^[[:space:]]*$' "$1" | head -1 | grep -q -E '^[[:space:]]*(\*\*)?ACCETTO([^[:alnum:]_]|$)' || return 1
+  [ "$(grep -v '^[[:space:]]*$' "$1" | head -1 | tr -d '\r' | sed 's/[[:space:]]*$//')" = "VERDETTO: ACCETTO" ] || return 1
   grep -q -E 'MODIFICO|RESPINGO' "$1" && return 1
-  .venv/bin/python -c 'import json,sys
+  .venv/bin/python - "$2" "$4" <<'PY' 2>/dev/null
+import json, sys
 def bad(c): raise ValueError(c)
-json.load(open(sys.argv[1]), parse_constant=bad)' "$2" 2>/dev/null
+d = json.load(open(sys.argv[1]), parse_constant=bad)
+ok = (isinstance(d, dict) and d.get("tappa") == sys.argv[2] and d.get("verdetto") == "ACCETTO"
+      and isinstance(d.get("confronto"), dict) and len(d["confronto"]) > 0)
+sys.exit(0 if ok else 1)
+PY
 }
 
 unit() {  # LoadState, ActiveState and Result of the H6 unit in ONE call (no unload between the reads)
@@ -68,16 +75,18 @@ touch $D/.t_h6 || stop "marcatore H6 non creato"
 sleep 1
 codex exec -s workspace-write -C "$BL" --skip-git-repo-check -o $D/RISPOSTA_CODEX_H6_SSN.txt - \
   < reviews/NOTE_CODEX/EQ8_H6_SSN_RICONTEGGIO_20261217_PER_CODEX.txt > $D/codex_h6_ssn.log 2>&1 || stop "codex H6 SSN: errore"
-accepted $D/RISPOSTA_CODEX_H6_SSN.txt $D/RICONTEGGIO_CODEX_H6_SSN.json $D/.t_h6 || stop "riconteggio H6 SSN senza ACCETTO esplicito o senza JSON nuovo e valido"
+accepted $D/RISPOSTA_CODEX_H6_SSN.txt $D/RICONTEGGIO_CODEX_H6_SSN.json $D/.t_h6 "H6 SSN" || stop "riconteggio H6 SSN senza ACCETTO esplicito o senza JSON nuovo e valido"
 say "riconteggio Codex H6 SSN: ACCETTO"
 
-# freeze of stage arise, after H6 as the programme says (section 16, P1), with Gianluca's approval of 17 Dec
+# freeze of stage arise, after H6 as the programme says (section 16, P1), with Gianluca's approval of 17 Dec.
+# A receipt that already exists (not made by this chain) stops the chain before the single run is consumed.
+[ -f results/EQ8_A_BAYES/ARISE/FREEZE_A.json ] && stop "ricevuta A arise già presente prima della catena: verificare a mano"
 if [ ! -f results/EQ8_A_BAYES/ARISE/FREEZE_A.json ]; then
   .venv/bin/python scripts/eq8_a_bayes.py freeze --stage arise --approval "Gianluca, chat del 17 dicembre 2026: «va bene, arma la catena automatica, e sempre revisionati mutuamente con codex»; programma § 16, P1: stadio arise secondario e post hoc, congelamento proprio dopo H6, eccezione dichiarata alla regola (i) del § 16 (protocollo A già congelato con il generatore di E-b); prova a secco accettata da Codex (RISPOSTA_CODEX_CATENA.txt, punto 1)" \
     > $D/freeze_arise.log 2>&1 || stop "congelamento A arise non riuscito"
   say "A arise congelato"
 fi
-[ -f results/EQ8_A_BAYES/ARISE/FREEZE_A.json ] || stop "A arise non congelato"
+[ -f results/EQ8_A_BAYES/ARISE/FREEZE_A.json ] && [ -s $D/freeze_arise.log ] || stop "A arise non congelato o log del congelamento assente"
 .venv/bin/python -u scripts/eq8_a_bayes.py run --stage arise --procs 14 > reviews/EQ8_A_ARISE_RUN.log 2>&1 \
   || stop "A arise: errore della corsa"
 receipt_ok results/EQ8_A_BAYES/ARISE/RUN_RECEIPT_A.json results/EQ8_A_BAYES/ARISE/FREEZE_A.json \
@@ -88,7 +97,7 @@ touch $D/.t_a || stop "marcatore A non creato"
 sleep 1
 codex exec -s workspace-write -C "$BL" --skip-git-repo-check -o $D/RISPOSTA_CODEX_A_ARISE.txt - \
   < reviews/NOTE_CODEX/EQ8_A_ARISE_RICONTEGGIO_20261217_PER_CODEX.txt > $D/codex_a_arise.log 2>&1 || stop "codex A arise: errore"
-accepted $D/RISPOSTA_CODEX_A_ARISE.txt $D/RICONTEGGIO_CODEX_A_ARISE.json $D/.t_a || stop "riconteggio A arise senza ACCETTO esplicito o senza JSON nuovo e valido"
+accepted $D/RISPOSTA_CODEX_A_ARISE.txt $D/RICONTEGGIO_CODEX_A_ARISE.json $D/.t_a "A arise" || stop "riconteggio A arise senza ACCETTO esplicito o senza JSON nuovo e valido"
 say "riconteggio Codex A arise: ACCETTO"
 
 PATHS="$D/freeze_arise.log results/EQ8_HMI/H6_SSN reviews/EQ8_H6_SSN_RUN.log results/EQ8_A_BAYES/ARISE reviews/EQ8_A_ARISE_RUN.log
