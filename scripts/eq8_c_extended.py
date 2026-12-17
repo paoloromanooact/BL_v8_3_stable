@@ -307,13 +307,35 @@ def combined(m_mdi, m_hmi, k_bridge, f, pred, lag):
 
 
 def sharp_sum(df):
-    """SHARP Phi over the same window and hemisphere (step C sample), for the HMI-era descriptive comparison."""
+    """SHARP Phi over the same window and hemisphere (step C sample, C's rule: >= 3 HARP of one cycle), NaN when the
+    rule fails or the SHARP cycle differs from the ARISE cycle (the yield sign comes from the cycle)."""
     reg = C5.regions()
     out = []
-    for k, h in zip(df.k, df.hemisphere):
+    for k, h, c in zip(df.k, df.hemisphere, df.cycle):
         w = reg[(reg.hemisphere == h) & reg.cr.between(k - HALF, k + HALF)]
-        out.append(float(w.phi_mx.sum()) if len(w) >= MIN_REGIONS else np.nan)
+        ok = len(w) >= MIN_REGIONS and w.cycle.nunique() == 1 and int(w.cycle.iloc[0]) == int(c)
+        out.append(float(w.phi_mx.sum()) if ok else np.nan)
     return np.array(out)
+
+
+def oob(df, lag):
+    """Descriptive out-of-block error, M5 against M0 (as step C): blocks of 26 CR; training cells within lag + 6 CR of
+    a block's edges excluded."""
+    if len(df) < 20:
+        return dict(note="fewer than 20 cells")
+    y, w, k = df.yp.to_numpy(), weights(df), df.k.to_numpy()
+    sse = {"M0": 0.0, "M5": 0.0}
+    for start in range(int(k.min()), int(k.max()) + 1, BLOCK):
+        test = (k >= start) & (k < start + BLOCK)
+        train = (k < start - (lag + 6)) | (k >= start + BLOCK + lag + 6)
+        if not test.any() or train.sum() < 20:
+            continue
+        for name, rate in (("M0", False), ("M5", True)):
+            X = design(df, rate)[0]
+            M, keep = C5.wls_map(X[train], w[train])
+            pred = X[test][:, keep] @ (M @ y[train])
+            sse[name] += float(np.sum(w[test] * (y[test] - pred) ** 2))
+    return dict(sse=sse, relative_change=(sse["M5"] - sse["M0"]) / sse["M0"] if sse["M0"] else None)
 
 
 # ----------------------------------------------------------------------------- the analysis
@@ -348,6 +370,7 @@ def analysis(out_dir, synthetic=None):
     if cal["weighted_mean_yield_13_ci"][0] > 0:
         res["primary"]["gamma_star_13"] = g13 * cal["sd_abs_rate_13"] / cal["weighted_mean_yield_13"]
     res["models"] = {str(l): dict(M0=coefficients(d, False), M5=coefficients(d, True)) for l, d in data.items()}
+    res["oob_descriptive_13"] = oob(df13, LAG_PRIMARY)
 
     # sensitivities of the primary
     sens = {}
@@ -374,10 +397,15 @@ def analysis(out_dir, synthetic=None):
     for lag in (LAG_PRIMARY, LAG_CHECK):
         dh = cells(f, pred, db_hmi, lag, (SWITCH + HALF, HMI_RANGE[1]), (24, 25))
         hmi[str(lag)] = gamma_with_ci(dh, SEED_HMI + lag)
+        hmi[str(lag)]["oob_descriptive"] = oob(dh, lag)
         if lag == LAG_PRIMARY and len(dh) >= 10:
             s = sharp_sum(dh)
-            ds = dh.assign(phi_sum_mx=s, yp=dh.yp * dh.phi_sum_mx / s).dropna(subset=["phi_sum_mx"]).reset_index(drop=True)
-            hmi["13_sharp_descriptive"] = dict(n=len(ds), gamma=gamma(ds) if len(ds) >= 10 else None)
+            ok = np.isfinite(s)
+            da = dh[ok].reset_index(drop=True)                       # same subset for ARISE and SHARP
+            ds = da.assign(phi_sum_mx=s[ok], yp=da.yp * da.phi_sum_mx / s[ok])
+            hmi["13_same_subset_descriptive"] = dict(n=int(ok.sum()), n_all=len(dh),
+                                                     arise=gamma_with_ci(da, SEED_HMI + 100 + lag),
+                                                     sharp=gamma_with_ci(ds, SEED_HMI + 100 + lag))
     res["hmi_era_post_hoc"] = hmi
 
     # bridge and combined 23-25 (descriptive)
@@ -395,13 +423,15 @@ def analysis(out_dir, synthetic=None):
         both = dw[key].merge(df13[key], on=key)
         dw = dw.merge(both, on=key).sort_values(key).reset_index(drop=True)
         dm = df13.merge(both, on=key).sort_values(key).reset_index(drop=True)
-        if len(both) >= 20:
+        span = int(both.k.max() - both.k.min() + 1) if len(both) else 0
+        if len(both) >= 20 and span >= BLOCK:          # as step C: >= 20 paired cells over >= 26 CR
             sw = C5.boot_sets(dw.k.to_numpy(), BLOCK, N_BOOT, SEED_BOOT + 300 + LAG_PRIMARY)
             res["wso_descriptive"] = {n: dict(n=len(d), gamma_13=gamma(d), gamma_13_ci=ci_gamma(d, d.yp.to_numpy(),
                                                                                               boot_maps(d, sw)[0], sw))
                                       for n, d in (("wso", dw), ("mdi", dm))}
         else:
-            res["wso_descriptive"] = dict(n=len(both), note="fewer than 20 common cells: not fitted")
+            res["wso_descriptive"] = dict(n=len(both), calendar_span_cr=span,
+                                          note="fewer than 20 common cells or calendar shorter than 26 CR: not fitted")
     pd.concat([d.assign(lag_cr=l) for l, d in data.items()]).to_csv(out_dir / "YIELD_CELLS_PRIMARY.csv", index=False)
     res["seconds"] = round(time.time() - t0, 1)
     (out_dir / "FIT_C_EXTENDED.json").write_text(json.dumps(res, indent=2, default=float, ensure_ascii=False) + "\n")
@@ -472,7 +502,8 @@ def dry(out_dir):
     res = analysis(out_dir, synthetic)
     print(json.dumps(dict(n_cells=res["n_cells"], seconds=res["seconds"], calibrated=res["calibration"]["calibrated"],
                           null_directional=res["calibration"]["null_directional"], bridge=res["bridge"]["stable"],
-                          hmi={k: v.get("n") for k, v in res["hmi_era_post_hoc"].items()}), indent=1, default=float))
+                          hmi={k: v.get("n") for k, v in res["hmi_era_post_hoc"].items()},
+                          oob=res["oob_descriptive_13"]), indent=1, default=float))
 
 
 def selftest():

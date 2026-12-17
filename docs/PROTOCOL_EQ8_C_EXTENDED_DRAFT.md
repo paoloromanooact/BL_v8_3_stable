@@ -100,6 +100,12 @@ finestra sorgente, resa, modelli M0 e M5, pesi, bootstrap, regole di lettura, ve
 - **Sensibilità che si applicano al primario MDI:** blocchi L = 13 e 39; D̄ con sette mappe valide a entrambi gli estremi;
   pesi uguali; campione comune ai due ritardi. **Non si applica** la sensibilità di C con T mascherato HMI (il primario usa i
   predittori E-a2, senza maschera SHARP nell'era MDI).
+- **Confronto fuori blocco M0–M5 (descrittivo, come C):** blocchi di 26 CR; esclusi dall'addestramento i centri entro
+  Δ + 6 CR dai bordi del blocco; nel primario e nell'era HMI.
+- **Confronto SHARP dell'era HMI (descrittivo):** ARISE e SHARP sullo stesso sottoinsieme di celle; nella finestra SHARP
+  almeno 3 HARP di un solo ciclo, uguale a quello ARISE (il segno della resa viene dal ciclo).
+- **WSO (descrittivo):** fit solo con almeno 20 celle appaiate e almeno 26 CR di estensione, come C; altrimenti si
+  riportano numerosità ed estensione.
 - **Letture** (§ 5 di C): «resa minore associata a |Ṫ|» se il limite superiore di γ a Δ = 13 < 0 **e** la stima puntuale a
   Δ = 26 < 0; «resa maggiore associata a |Ṫ|» se il limite inferiore a Δ = 13 > 0; altrimenti «indeciso».
 
@@ -135,7 +141,9 @@ finestra sorgente, resa, modelli M0 e M5, pesi, bootstrap, regole di lettura, ve
   osservati di M0, che lo incorporano.
 - **Offset e deriva strumentale:** un offset costante del campo si elide nella differenza D̄(k + Δ) − D̄(k) solo se le mappe
   valide delle due finestre lo condividono (la cancellazione dipende dalla maschera); una deriva no.
-  **Versione di calibrazione MDI:** CALVER64 = 0, da documentare (§ 2).
+  **Versione di calibrazione MDI:** CALVER64 = 0 in tutti i record coincide con il valore di default della parola chiave
+  nella descrizione JSOC della serie (verifica del 17/12, `reviews/C_ESTESO_20261217/CALVER64_JSOC.txt`): la versione resta
+  indeterminata e si dichiara.
 - **Ipotesi radiale di Mr** (Mr = Mlos / cos ρ): degrada alle alte latitudini; stessa costruzione in MDI e HMI.
 - **Errori comuni fra flusso e predittori:** ΣΦ (ARISE) e T, Ṫ (E-a2) vengono dagli stessi magnetogrammi MDI: errori di
   scala o di soglia comuni possono indurre associazioni; il raccordo E-a2 (k = 1,367) va verificato a bassa e media attività.
@@ -150,7 +158,8 @@ finestra sorgente, resa, modelli M0 e M5, pesi, bootstrap, regole di lettura, ve
 
 - Semi: intervallo nuovo **37_780_000–37_789_999** (verificato libero il 16/12; da registrare al congelamento): bootstrap
   primario default_rng(37_780_000 + Δ) (Δ = 7, 13, 26), sensibilità L = 13 e 39 default_rng(37_780_100 + Δ) e
-  default_rng(37_780_200 + Δ), WSO 37_780_300 + Δ, combinato 37_780_400 + Δ; calibrazione e potenza
+  default_rng(37_780_200 + Δ), WSO 37_780_300 + Δ, combinato 37_780_400 + Δ, era HMI post hoc 37_780_500 + Δ,
+  confronto ARISE–SHARP sullo stesso sottoinsieme 37_780_600 + Δ (aggiunti nella revisione del codice, 17/12); calibrazione e potenza
   default_rng(37_781_000 + 1000·slot + r): slot 0 nulla (r = 0–999), slot 1 −20 % (r = 0–999), slot 2–4 −10 %, −30 %, −50 %
   (r = 0–399).
 - Codice: `scripts/eq8_c_extended.py` (da scrivere sulla base di `eq8_c_test5.py`, con il momento MDI da `belt_moment` sulle
