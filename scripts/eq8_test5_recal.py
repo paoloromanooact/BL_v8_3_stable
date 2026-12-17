@@ -163,9 +163,17 @@ def inputs():
             C5.RECEIPT, CE.RECEIPT]
 
 
+def verify_inputs():
+    """Every input of C and C extended (maps, catalogues, predictors, ARISE, WSO, audit) against their own freeze
+    receipts (Codex, review of the code): an input changed since those freezes stops the step."""
+    C5.verify_receipt()
+    CE.verify_receipt()
+
+
 def freeze(approval):
     if not approval.strip() or not PROTOCOL.is_file():
         raise SystemExit("freeze requires the final protocol and an approval")
+    verify_inputs()
     OUT.mkdir(parents=True, exist_ok=True)
     with RECEIPT.open("x") as fh:
         json.dump(dict(stage="EQ8_TEST5_RECAL", approval=approval, seeds=SEEDS, sha256={str(p): sha(p) for p in inputs()}),
@@ -177,6 +185,7 @@ def run():
     r = json.loads(RECEIPT.read_text())
     if r.get("stage") != "EQ8_TEST5_RECAL" or r.get("sha256") != {str(p): sha(p) for p in inputs()}:
         raise SystemExit("refused: receipt or fingerprints differ")
+    verify_inputs()
     with (OUT / "RUN_STARTED").open("x") as fh:
         fh.write(pd.Timestamp.now(tz="Europe/Rome").isoformat() + "\n")
     res = {k: analyse(f()) for k, f in (("C", design_C), ("CE", design_CE))}
