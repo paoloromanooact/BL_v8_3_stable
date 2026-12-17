@@ -1,0 +1,1541 @@
+WARNING: This thread is configured to ask a human for approval. `codex exec` runs non-interactively and immediately rejects approval requests it receives.
+- To review requests yourself, run this turn from the TUI.
+- To change the thread's saved reviewer, pass `--config 'approvals_reviewer="auto_review"'` to `codex exec resume`.
+- To disable approval prompts for this and future turns, pass `--config 'approval_policy="never"'` to `codex exec resume`.
+OpenAI Codex v0.178.0
+--------
+workdir: /home/gianluca/BL_v8_3_stable
+model: gpt-6.2-sol
+provider: openai
+approval: on-request
+sandbox: read-only
+reasoning effort: medium
+reasoning summaries: none
+session id: 01a28356-f0cd-7011-b481-d16156cf6dba
+--------
+user
+Regola permanente: niente comandi o strumenti Git, nemmeno in sola lettura. Sola lettura; puoi eseguire il selftest.
+NON eseguire dry, freeze o run. Italiano, al massimo 20 righe.
+
+C esteso, secondo giro sul codice. Ho applicato i tuoi quattro punti (RISPOSTA_CODEX_CEXT_CODICE_R1.txt):
+1. sharp_sum applica la regola di C (almeno 3 HARP di un solo ciclo) e richiede che il ciclo SHARP coincida con quello
+   ARISE. ARISE e SHARP sono stimati sullo stesso sottoinsieme (340 celle su 356 nella prova a secco, a Δ = 13). Semi
+   37_780_600 + Δ, aggiunti nella bozza al § 7.
+2. WSO: condizione congiunta, almeno 20 celle appaiate e almeno 26 CR. Altrimenti si riportano numerosità ed estensione.
+3. Confronto fuori blocco M0–M5 descrittivo, come C, nel primario e nell'era HMI (funzione oob, design per ciclo ×
+   emisfero), scritto nella bozza al § 4.
+4. CALVER64: verifica documentale JSOC in reviews/C_ESTESO_20261217/CALVER64_JSOC.txt. Il valore 0 è il default della
+   parola chiave, quindi la versione resta indeterminata. Lo dichiara la bozza al § 6.
+Selftest superato. La seconda prova a secco è in reviews/C_ESTESO_20261217/DRY_RUN.txt, con gli stessi conteggi.
+Chiedo ACCETTO / MODIFICO / RESPINGO. Se ACCETTO, congelo con il via di Gianluca e lancio la corsa unica.
+
+codex
+Verifico il codice e gli esiti già registrati per C esteso, che riguarda il pilastro della sorgente BL. Il riesame è in sola lettura.
+exec
+/bin/bash -lc 'cat docs/BL_WORK_PLAN.md' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+# Piano comune Codex–Claude — sorgente BL e quenching
+
+## Punti fissi del lavoro — decisione corrente dell'utente
+
+**Due pilastri, fase attuale solo HMI.** Questo riquadro prevale sugli ordini storici conservati sotto.
+
+1. **Sorgente BL regione per regione:** P1 e il prodotto osservativo gia costruito. La sua verifica e ancora
+   un obiettivo: mappa–bipolo dentro lo stesso SFT; confronto con osservazioni successive e ripetibilita C;
+   quindi BT, confronto bayesiano dei trasporti con un modello d'errore esplicito. Non presentare i piloti
+   pianificati o i test sintetici come validazione gia ottenuta contro il Sole. Il rapporto con i precedenti
+   bibliografici va dichiarato come replica/estensione, con le differenze di metodo documentate.
+2. **Quenching del tilt:** BQ-HMI confronta la dipendenza dall'attivita; BQ-D studia termini e forme predefiniti
+   (lineare, saturante o altre motivate prima dei nuovi fit), senza trasformare un'associazione in una causa.
+
+**BQ-M e rinviato:** HMI+MWO/eventuale MDI e ponte DPD appartengono alla fase multi-strumento futura, non
+alla fase solo HMI. Gli esiti HMI/MWO/MDI precedenti restano conservati e non vengono riabilitati dal piano.
+L'eventuale sintesi futura sorgente→campo polare (voce P gia pianificata sotto) appartiene al pilastro BL;
+non e un terzo obiettivo operativo ne una ricostruzione del campo polare gia validata.
+
+**Assegnazioni:** Claude implementa e completa i test in corso; Codex rivede metodi/codice e prepara controlli
+indipendenti, senza duplicare il lavoro. BQ-HMI prioritario; C e chiusura SFT procedono in parallelo come
+prerequisiti di BT. BQ-D richiede una specifica propria, non parte con una ricerca libera di modelli.
+Nests sospesi finche l'utente non li riattiva; SINDy e S42 completamente separati.
+Ogni nuovo compito dichiara il pilastro servito, il contributo aggiunto e lo stato (proposta, sintetici,
+misura osservata, verifica). Questo piano non congela protocolli o autorizza nuove corse/acquisizioni.
+
+### Risultati sui dati e confronto con la letteratura — 2 dicembre
+
+- Dare priorità a risultati quantitativi sui dati HMI che rispondano alle domande del piano. Usare le regole già
+  congelate e fare i controlli che servono al risultato. Nei resoconti separare misure osservate, esiti sintetici
+  e lavoro preparatorio. Indicare per ogni misura il campione, l'effetto con l'incertezza e il prossimo esito atteso.
+- Per i confronti fra modelli, quando applicabile, riportare log-verosimiglianza massimizzata, numero di parametri
+  e differenza di BIC sugli stessi dati, con la penalità e le ipotesi dichiarate. Quando le condizioni del BIC
+  formale mancano, dichiarare la sensibilità euristica della penalizzazione. Per verificare la tenuta del
+  risultato affiancare diagnostica e, secondo la domanda, controlli sintetici mirati e previsione fuori campione.
+- Usare gli articoli primari già letti e verificare le definizioni negli articoli completi quando serve. Per ogni
+  confronto chiarire che cosa coincide con il lavoro precedente, quali dati e metodi differiscono e quale
+  miglioramento o nuovo risultato l'analisi può effettivamente fornire.
+
+### Priorità operativa BQ-HMI del 30 novembre
+
+1. Allineare la bozza BQ-HMI e congelare le regole prima di leggere i tilt osservati.
+2. Dopo la ricevuta, eseguire prima il confronto L1 M0/MQ sullo stesso campione, con verifiche
+   dell'ottimo e penalità prefissate, poi il fit bayesiano L2 sull'intero campione con diagnostica e
+   controllo predittivo P2. La prima stima di β è condizionata al modello senza Joy variabile.
+3. P1, identificabilità e validazione incrociata sono verifiche successive. Il confronto a 500
+   particelle serve alla validazione predittiva. Usare le finestre notturne per le campagne lunghe,
+   coordinandole con la corsa SFT sulle coppie di sviluppo.
+4. **Esito (30 novembre, sera):** quenching con l'attività emisferica non rilevato su HMI (L1 favorisce M0; L2
+   β = −2,44 [−5,88; +1,06]; P2 «modello non adeguato»). Nota: `docs/BQ_HMI_FIRST_RESULT_20261130.md`.
+5. **Aggiunte di Claude, concordate:** studio di potenza L1 sul disegno HMI (`docs/BQ_POWER_L1_SPEC_20261130.md`,
+   notte del 30 novembre dopo la coda BQ); in BQ-D il candidato D6, pavimento della dispersione del tilt in funzione
+   del flusso, nato dalla diagnosi dei residui HMI; BQ-D in due fasi (rilevazione, poi forma solo se rilevata).
+   Prossimo risultato sul quenching: BQ-D fase 1 su HMI, al via dell'utente.
+6. **Stato del vecchio S-ID (2 dicembre, ore 10:54):** i 13 processi del pilota del 27 novembre,
+   precedentemente sospesi, non risultano più presenti. Non è accertato come né quando siano terminati.
+   Le tre catene già salvate sono presenti e leggibili in `reviews/BQ_SIZING_PILOT_20261127/CHAINS/`.
+
+### Finestra di calcolo condivisa da Codex e Claude
+
+**Decisione dell'utente del 30 novembre 2026.** Eseguire le campagne di controllo e le simulazioni lunghe BL–HMI nella finestra **18:00–09:00, ora locale Europe/Rome**. La verifica BQ a 500 particelle rientra in questa regola. Tra le 09:00 e le 18:00 dare priorità ad analisi, preparazione e prove brevi utili già previste nella tabella di marcia.
+
+**Precisazione del 2 dicembre.** La finestra 18:00–09:00 resta la regola generale. Si può anticipare una corsa
+quando la macchina è libera, i lavori diurni prioritari sono coperti e l'anticipo non rallenta un'altra corsa
+o il lancio già assegnato alla sera. Salvare ogni unità completata e usare la stessa configurazione e cartella
+alla ripresa. Per ogni anticipo fissare la fine in tempo per la coda successiva.
+
+Se una campagna richiede più di una notte, salvare i risultati delle corse concluse e proseguire dalle 18:00 nella finestra successiva. Per le singole corse interrotte usare la ripresa prevista dal driver oppure rilanciarle con la stessa configurazione. Impostare la scadenza alle 09:00 e usare i costi misurati per decidere quali corse avviare nella finestra residua.
+
+La verifica BQ a 500 particelle del 30 novembre, partita alle 15:11, è stata sospesa alle 16:10 su indicazione dell'utente, con ripresa programmata alle 18:00. Escludere la sospensione dalle misure di costo.
+
+## Quadro esteso precedente e cronologia (subordinato ai punti fissi sopra)
+
+**Domanda complessiva:** la sorgente Babcock–Leighton misurata nelle regioni attive, con il suo quenching, costruisce il
+campo polare osservato, ed entro quale errore?
+
+1. **Sorgente BL**, misurata regione per regione (P1) e verificata:
+   - nel modello di trasporto: pilota mappa–bipolo, replica ed estensione di Yeates 2020 e Wang, Jiang & Wang 2021;
+   - contro il Sole osservato: pilota dell'evoluzione e ripetibilità C;
+   - in forma bayesiana con un modello d'errore: BT.
+2. **Quenching del tilt:**
+   - BQ: c'è dipendenza dall'attività?
+   - BQ-D: da quali termini dipende e con quale forma (lineare, saturante, altre fissate prima).
+3. **Sintesi P**, centrale: il bilancio sorgente → campo polare.
+
+**FASE ATTUALE: SOLO HMI** (decisione dell'utente del 25 novembre). Ordine:
+1. BQ-HMI;
+2. BQ-D su HMI;
+3. piloti SFT e ripetibilità C, prerequisiti di BT;
+4. BT;
+5. P su HMI (cicli 24–25).
+
+BQ-M (MWO, MDI, DPD) e il prolungamento di P su più cicli sono RINVIATI a dopo la fase HMI. I nests restano sospesi
+in fondo. Le sezioni qui sotto conservano la storia delle decisioni: dove contraddicono questo riquadro, vale il
+riquadro.
+
+
+**Priorita permanenti concordate dall'utente il 25 novembre 2026:**
+1. **Confrontare mappa magnetica HMI e bipolo del proxy, facendoli evolvere nello stesso modello SFT.**
+2. **Confrontare l'evoluzione simulata con osservazioni successive, separate dai dati usati per scegliere i parametri.**
+
+Questi sono esattamente i punti 1 e 2 indicati dall'utente. Tenerli in primo
+piano in HANDOFF e nelle riprese di entrambe le sessioni. Ogni nuova attivita
+deve dichiarare a quale obiettivo serve e che cosa aggiunge. Questo e un
+piano di lavoro, **non un protocollo congelato**; non autorizza nuovi download
+ne anticipa scelte scientifiche ancora da fissare.
+
+**Voci aggiunte dall'utente il 25 novembre 2026:** ranking bayesiano del
+quenching su HMI (BQ) e del trasporto superficiale su HMI (BT). Sono due
+confronti distinti, da specificare e congelare; non sono ancora eseguiti.
+La preparazione metodologica puo procedere in parallelo, senza ritardare le
+priorita 1 e 2. Il ranking BT usa la verifica osservativa del punto 2 e
+richiede scelte congelate prima di accedere ai suoi esiti di verifica.
+
+**Ulteriore voce approvata dall'utente:** active-region nests su HMI (N),
+prima identificazione e controllo delle emersioni/ricomparse, poi contributo
+alla sorgente BL e analisi bayesiana collegata a BQ/BT. Nessun catalogo di
+nests o risultato bayesiano e gia disponibile. I due piloti SFT restano le
+priorita operative; la specifica N si prepara senza duplicarne il lavoro.
+
+**Decisione piu recente dell'utente (25 novembre, pomeriggio): il lavoro bayesiano passa PRIMA di tutto, i nests
+DOPO tutto.** Ordine complessivo:
+1. BQ su HMI (§3), che non dipende dai piloti SFT;
+2. BQ multi-strumento su piu cicli (§3bis), e BQ-D sui termini da cui dipende il quenching (§3ter);
+3. prerequisiti di BT: chiusura del pilota mappa–bipolo (A1 in revisione), ripetibilita (§7) e pilota
+   dell'evoluzione osservata. Servono perche BT ne usa la macchina e la verifica;
+4. BT (§4);
+4bis. voce futura P (§4bis): dalla sorgente BL al campo polare, con un protocollo proprio;
+5. **nests (§5) alla fine di tutto**: identificazione, poi effetto di gruppo in BQ/BT. Fino ad allora BQ e BT
+   dichiarano non modellata la dipendenza fra membri di uno stesso nest.
+
+Le priorita SFT 1 e 2 qui sopra restano nel piano, ma vengono dopo BQ e BQ-M.
+
+## Due obiettivi del progetto di Paolo
+
+- **Sorgente Babcock–Leighton:** interpretare e verificare il proxy misurato
+  sulle regioni, il contributo al dipolo e il rapporto con l'evoluzione.
+- **Quenching del tilt:** studiare la dipendenza dall'attivita con incertezze
+  e controlli adeguati. HMI, MWO e MDI forniscono misure con limiti distinti.
+
+Questo repository e il progetto BL. MWO/SINDy e un progetto distinto; S42
+resta fuori da questo piano. Non trasferire automaticamente serie, risultati
+o interpretazioni da quel progetto.
+
+## 1. Priorita: controllo mappa–bipolo nel modello di trasporto
+
+**Domanda:** quanto cambia il dipolo futuro se la regione osservata viene
+sostituita dalla rappresentazione bipolare ricavata dagli ingredienti del
+nostro proxy? Il confronto controlla l'approssimazione **dentro il modello**.
+Non e da solo una validazione contro l'evoluzione del Sole.
+
+### Passi e prodotti
+
+- [x] Inventario del codice SFT riusabile: versione, licenza, geometria,
+      trasporto, diffusione, ingresso delle mappe e requisiti di calcolo.
+      Inventario dei FITS HMI gia locali e degli istanti disponibili, senza
+      promettere che siano sufficienti per tutti i confronti.
+- [ ] Specifica del piccolo pilota HMI prima di scegliere i casi: campione
+      con regioni semplici e complesse, copertura di latitudine e dimensione;
+      numerosita e regola di estrazione da fissare prima della lettura degli
+      esiti. Nessuna esclusione perche il risultato e scomodo.
+- [ ] Fissare le due rappresentazioni: mappa osservata e bipolo derivato da
+      flusso, separazione, tilt, polarita e posizione P1. Definire anche
+      estensione e forma delle polarita: quei soli scalari non determinano
+      univocamente una mappa bipolare. Dichiarare bilanciamento di flusso,
+      fondo, dominio e conversioni di unita; non equiparare S_BL (Mx cm)
+      al dipolo assiale (G).
+- [ ] Fissare inserimento e istante iniziale: flusso preesistente, parti di
+      regione, HARP multiregione e ricomparse. Il catalogo al meridiano non
+      e automaticamente un elenco di nuove emersioni da aggiungere al Sole.
+- [ ] Congelare protocollo del pilota e criteri di lettura. Stessi parametri
+      di trasporto, dominio e fondo per le due rappresentazioni; niente
+      ottimizzazione per farle concordare nel risultato finale.
+- [ ] Implementare e verificare su casi sintetici indipendenti: unita,
+      segni, rimappatura con flusso controllato, conservazione/bilancio del
+      flusso secondo il modello, dipolo iniziale e limiti analitici.
+- [ ] Eseguire solo dopo revisione. Conservare prima della lettura,
+      ricontare e scrivere il rapporto del pilota.
+
+**Uscita minima per regione:** identificazione e morfologia, Phi, posizione,
+separazione e tilt, dipolo iniziale delle due mappe, D(t) a tempi fissati,
+differenza e incertezza/sensibilita ai trasporti. Per dipoli prossimi a zero
+riportare differenze assolute; non rapporti instabili senza avvertenza.
+Le prove istantanee gia fatte su D/D_bal e sul proxy compatto sono input
+del disegno: non ripeterle come se fossero una nuova verifica evolutiva.
+
+## 2. Priorita: controllo contro l'evoluzione osservata
+
+**Domanda:** il modello inizializzato con le osservazioni riproduce
+l'evoluzione successiva, su dati non usati per scegliere i suoi parametri?
+Usa la preparazione del punto 1; i controlli di disponibilita dei dati possono
+procedere insieme, prima di nuove misure.
+
+### Passi e prodotti
+
+- [ ] Definire osservabili e orizzonti: evoluzione locale nei primi giorni;
+      eventuale controllo del dipolo globale su periodi piu lunghi come
+      estensione distinta. Un buon accordo locale non valida il campo polare.
+- [ ] Definire separazione tra dati di sviluppo/calibrazione e verifica,
+      finestre temporali, campo di vista, dominio geometrico e cause di
+      perdita. Non assimilare le osservazioni future che si vogliono usare
+      come verifica e poi presentarle come previsione indipendente.
+- [ ] Definire nuove emersioni durante il confronto e trattamento del flusso
+      gia presente/ricomparso. Per il confronto globale occorre tener conto
+      delle altre sorgenti; non attribuire direttamente tutta la variazione
+      osservata del dipolo a una sola regione.
+- [ ] Fissare prima errori osservativi, metriche, controlli di riferimento
+      e criteri di lettura. Distinguere errore di rappresentazione della
+      regione, ipotesi di trasporto e nuova emergenza non modellata.
+- [ ] Protocollo, codice e riconteggio indipendente rivisti, poi esecuzione,
+      conservazione, controllo e rapporto.
+
+**Uscita minima:** curve simulate e osservate agli stessi istanti, copertura
+ed esclusioni, errori con le unita fisiche appropriate e sensibilita ai
+parametri. L'interpretazione dell'ampiezza della sorgente e condizionata a
+questi controlli; una correlazione da sola non e una calibrazione.
+
+### §7 attivo: ripetibilita e modello dell'incertezza HMI
+
+**Decisione piu recente dell'utente (25 novembre): affrontare l'errore per
+il confronto bayesiano; non rinviarlo dichiarandolo gia non stimato.**
+La precedente proposta di rinvio e superata.
+
+- [x] Audit indipendente Codex dei tempi T_OBS, header, geometria e
+      sovrapposizione con il bacino del pilota: 296 coppie reali entro 2 h;
+      riserva conservativa di 86 coppie/84 HARP con area geometrica sufficiente.
+      [Rapporto](SFT_HMI_REPEATABILITY_METADATA_20261125.md).
+- [ ] Completare e congelare la [specifica della misura](SFT_HMI_REPEATABILITY_PLAN_DRAFT.md),
+      con campione, qualita, famiglie e separazione dal campione di verifica,
+      osservabili e codice/riconteggio verificati prima dei pixel.
+- [ ] Misurare e ricontare la distribuzione delle differenze ravvicinate;
+      preservare gli output prima della lettura e documentare copertura,
+      dipendenze e limiti di trasferimento al confronto a 1–4,5 giorni.
+- [ ] Integrare l'informazione disponibile nella likelihood BT e, dove
+      pertinente, BQ, distinguendo ripetibilita, errore strumentale, dispersione
+      intrinseca, correlazione temporale e discrepanza del modello. Non
+      identificarli automaticamente con un'unica sigma.
+
+Codex ha svolto l'audit; Claude continua A1 e le correzioni del punto 1.
+Il §7 e il congelamento del pilota osservativo si chiudono usando questa
+consegna, senza duplicare l'audit. Nessuna scala di errore e ancora misurata.
+
+## 3. BQ — ranking bayesiano del quenching su HMI
+
+**Obiettivo servito:** quenching del tilt. **Domanda iniziale:** sugli stessi
+record HMI di T3, quanto i dati distinguono un modello senza dipendenza del
+coefficiente di Joy dall'attivita da un modello che la ammette?
+
+**Ambito iniziale delimitato:** HMI da solo, T3 dentro il ciclo. T5, latitudine,
+confronti fra cicli e fusione MDI/MWO non entrano automaticamente in questa
+analisi. I risultati HMI sono gia noti: il nuovo protocollo dichiara il
+carattere non cieco e conserva gli esiti precedenti.
+
+- [ ] Scrivere una specifica separata: stesso campione, osservabile, pesi e
+      selezione per tutti i modelli; differenze di popolazione o di bersaglio
+      non si confondono con differenze di adeguatezza.
+- [ ] Definire un modello con pendenza di attivita nulla e un modello con
+      pendenza libera, ammettendo entrambi i segni; eventuale legge fisica di
+      quenching come candidato ulteriore solo se fissata nella specifica.
+      Conservare termini di Joy, ciclo ed emisfero coerenti con la domanda.
+- [ ] Specificare likelihood, dipendenza temporale per CR, relazione della
+      dispersione con le caratteristiche delle regioni, prior proprie e
+      sensibilita alle prior. I generatori usati nelle validazioni precedenti
+      non sono gia modelli bayesiani adattati ai dati.
+- [ ] Fissare controlli sintetici, diagnostica del calcolo e controlli
+      predittivi. Se la correlazione temporale non e descritta adeguatamente,
+      una graduatoria relativa non certifica nessun candidato.
+- [ ] Distinguere tre prodotti: distribuzione della pendenza e probabilita
+      che sia negativa o oltre una soglia fisica fissata prima; confronto
+      predittivo su blocchi temporali/famiglie; eventuali Bayes factor e
+      probabilita dei modelli con prior di modello dichiarate. I pesi
+      predittivi non sono probabilita che un modello sia fisicamente vero.
+- [ ] Protocollo e codice rivisti prima della corsa; output conservati,
+      riconteggio e rapporto con incertezza del ranking e possibilita di
+      modelli non distinguibili. Nessun verdetto promesso e nessuna conversione
+      degli intervalli storici in evidenza bayesiana senza nuova inferenza.
+
+**Uscita:** rapporto bayesiano HMI separato, con posteriori, adeguatezza,
+sensibilita e confronto relativo. Non modifica T3/T5 precedenti e non elimina
+il limite informativo dei dati o i problemi strumentali delle altre serie.
+
+**BIC aggiunto come controllo secondario:** [bozza BQ rev.2, §6bis](PROTOCOL_BQ_HMI_DRAFT.md).
+Richiede ML con effetti casuali integrati, parametri contati esplicitamente e
+una giustificazione della penalita per dati dipendenti. Cambiare n da regioni
+a CR senza derivazione e solo sensibilita euristica, non un secondo BIC validato.
+Nessun BIC reale e stato calcolato; confronto predittivo e sensibilita delle
+evidenze restano separati. Nests ancora sospesi.
+
+## 3ter. BQ-D — da quali termini dipende il quenching (dopo BQ-HMI; in parallelo con BQ-M dove servono più cicli)
+
+**Aggiunta dell'utente il 25 novembre 2026:** il quenching è centrale quanto la sorgente, e serve capire da quali
+termini dipende. Obiettivo servito: quenching del tilt, e quindi anche la sorgente BL (voce P).
+
+**Domanda.** Fra un numero limitato di dipendenze fissate prima, quali descrivono e prevedono meglio la variazione del
+coefficiente di Joy?
+- **attività globale dentro il ciclo** (emisferica, come in T3 e BQ-HMI);
+- **forza del ciclo** (coefficiente contro ampiezza, alla Jiao et al. 2021): richiede più cicli, quindi BQ-M;
+- **flusso della regione** (quenching locale, come Q3);
+- **latitudine e fase**: termine separato dal quenching di latitudine (T4), da non confondere;
+- **attività locale** (regioni vicine, complessi; più avanti nests): solo quando i raggruppamenti saranno definiti.
+
+**Forme funzionali candidate** (proposta da completare nella specifica; altre forme e termini si possono aggiungere,
+ma solo prima del congelamento):
+- **lineare** nel termine X: k_eff = k₀ + β X (forma di T3 e BQ-HMI);
+- **saturante algebrica:** k_eff = k₀ / (1 + (X/X_q)²). È la forma usata nei modelli BL, ed è la stessa famiglia della
+  saturazione discussa nel progetto MWO/SINDy separato. Di là si prende solo la FORMA, mai coefficienti, prior o la
+  serie SIGNED: lo vietano le regole di separazione;
+- **esponenziale:** k_eff = k₀ exp(−X/X_q);
+- **legge di potenza o a soglia,** se motivate da letteratura o teoria e fissate prima;
+- **combinazioni** di due termini (per esempio attività globale più flusso della regione) solo se elencate nella
+  specifica, con una prova sintetica che mostri se i due termini si separano.
+
+Per ogni forma: prior propria sui parametri (X_q > 0, scale dichiarate), stessa base del modello. Nel limite di
+attività piccola la forma lineare e quelle saturanti coincidono: la differenza è informata solo dalle regioni ad alta
+attività (blocco 8 di BQ-HMI, picchi dei cicli in BQ-M), e la potenza va stimata sui sintetici prima dei dati.
+
+**Regole.**
+- I candidati sono pochi, elencati nella specifica prima di qualunque fit, ciascuno con la propria prior e la stessa
+  base (k_(c,h), u, famiglie). Si confrontano anche le combinazioni previste, non tutte quelle possibili. Niente
+  ricerca della combinazione migliore a posteriori.
+- È non cieco rispetto a T3, Q1–Q3 e T4 già noti: va dichiarato.
+- Si confrontano predizione a blocchi, evidenza dove affidabile e BIC secondario, come in BQ-HMI. Contano anche
+  l'identificabilità reciproca dei termini (attività e fase sono correlate nel ciclo; il flusso della regione cresce
+  con l'attività) e prove sintetiche con un termine vero alla volta, come nel pilota β contro v.
+- Esito possibile: dati compatibili con più dipendenze, senza graduatoria netta.
+
+**Uscita:** rapporto separato. Dove i dati lo permettono, i termini scelti entrano nel bilancio della voce P.
+
+**Assegnazione proposta:** Codex scrive la specifica dopo il congelamento di BQ-HMI; Claude estende il codice BQ (i
+regressori sono colonne in più della stessa struttura) e le prove sintetiche.
+
+## 3bis. BQ-M — quenching bayesiano su piu strumenti e piu cicli
+
+**Aggiunta approvata dall'utente il 25 novembre 2026.** Obiettivo servito: quenching del tilt.
+
+**Domanda.** Combinando HMI (cicli 24–25), MWO 1974–2012 (cicli 20–24) e, se costruito, il catalogo MDI completo
+(ciclo 23), quanto i dati distinguono un coefficiente di Joy che non dipende dall'attivita da uno che ne dipende?
+Si considerano sia la dipendenza dentro il ciclo (T3) sia quella fra cicli (coefficiente contro ampiezza del ciclo,
+come Jiao et al. 2021).
+
+**Punto di partenza (non cieco).** Le stime separate sono gia note:
+- HMI: −3,59° [−10,58; +3,41], «non deciso»;
+- MWO R4: −4,93° [−10,21; +0,34], descrittivo;
+- per MWO, la pendenza dello scarto MWO − luce bianca e −3,18° [−8,77; +2,40] (S2).
+
+Il protocollo lo dichiara. Non si sommano ne si mediano gli intervalli gia pubblicati: serve una nuova inferenza
+sui record.
+
+**Come si combinano i dati: verosimiglianza congiunta, non somma dei cataloghi.**
+- Parametri fisici **comuni**: coefficiente di Joy e sua dipendenza dall'attivita. Termini di ciclo, emisfero e
+  fase restano coerenti con BQ-HMI.
+- Parametri **per strumento**: scala e offset del tilt, errore di misura, eventuale dipendenza dell'errore dal
+  flusso.
+  - Per MWO, un termine di deriva con l'attivita, stimato attraverso il ponte con la luce bianca DPD sulle stesse
+    regioni. Senza ponte non si separa dal quenching, e la specifica deve dichiararlo.
+- **Stessa regione misurata da piu strumenti** (HMI–MWO 2010–2012, MDI–MWO 1996–2010, MDI–HMI 2010–2011): due misure
+  dello stesso tilt latente, non due regioni. Si usano per stimare scale ed errori relativi e non contano due volte
+  come informazione sul quenching.
+- **Indice di attivita** con una definizione unica su tutto il periodo, fissata nella specifica. Unita e
+  normalizzazione restano comuni a tutti gli strumenti.
+- **Dipendenze**: correlazione temporale per CR, famiglie e ricomparse. I nests (§5) arrivano alla fine del
+  piano; prima di allora la loro dipendenza e dichiarata non modellata. Le regioni non si trattano come repliche
+  indipendenti.
+
+**Passi.**
+- [ ] Prerequisito: BQ-HMI specificato, congelato e funzionante sui sintetici. BQ-M ne estende il modello e non ne
+      cambia le scelte a posteriori.
+- [ ] Inventario dei record sovrapposti fra strumenti e del ponte DPD luce bianca (bozza T3-DPD esistente). Decidere
+      se il catalogo MDI completo entra o resta fuori.
+- [ ] Specifica separata:
+  - likelihood congiunta, prior di scala/offset/deriva e loro sensibilita;
+  - controlli sintetici con quenching noto e deriva strumentale nota, per verificare che i due si separino;
+  - controlli predittivi per strumento e per ciclo;
+  - confronto con e senza dipendenza fra cicli.
+- [ ] Prodotti:
+  - distribuzione della pendenza comune e probabilita che sia negativa;
+  - contributo di ciascuno strumento (analisi lasciandone fuori uno);
+  - confronto predittivo per blocchi di tempo o cicli.
+- [ ] Riconteggio indipendente e rapporto separato. Nessun verdetto promesso: con circa cinque cicli la parte fra
+      cicli resta debole, e se la deriva di MWO non si identifica il guadagno si riduce.
+
+**Uscita:** rapporto bayesiano multi-strumento, distinto da BQ-HMI. Non modifica T3 HMI, T3 MWO o Q4 MDI.
+
+**Assegnazione proposta:** Codex estende la specifica BQ; Claude prepara inventario delle sovrapposizioni e codice
+dopo il congelamento, con revisione incrociata.
+
+## 4. BT — ranking bayesiano del trasporto superficiale su HMI
+
+[Bozza BT rev.1](PROTOCOL_BT_HMI_DRAFT.md) preparata da Codex: domanda, candidati, errore iniziale/finale, discrepanza, separazione sviluppo/verifica e scelte ancora aperte. Non congelata; nessun codice o fit. Non cambia la priorita BQ o le corse dei piloti.
+
+**Obiettivo servito:** sorgente BL. **Domanda:** quali modelli descrivono meglio
+le osservazioni successive delle stesse regioni, agli stessi istanti e sullo
+stesso dominio? Candidati iniziali: persistenza, sola rotazione differenziale,
+SFT completo. Varianti mappa/bipolo restano confronti di rappresentazione,
+identificate separatamente dalle varianti del trasporto.
+
+- [ ] Usare disponibilita e preparazione del pilota osservativo; conservare
+      i suoi limiti di selezione (controllo scelto al massimo USFLUX) e la
+      separazione sviluppo/verifica per componenti e famiglie.
+- [ ] Scrivere un protocollo distinto o un emendamento esplicito prima della
+      lettura della verifica. Definire gli osservabili effettivamente messi
+      in likelihood e la loro dipendenza: non trattare come indipendenti
+      pixel, dipolo, flussi e centroidi derivati dalla stessa mappa.
+- [ ] Definire una distribuzione probabilistica di errori e discrepanze per
+      tutti i candidati: le simulazioni deterministiche non bastano a
+      calcolare un Bayes factor. La ripetibilita osservata comprende evoluzione
+      reale e non e automaticamente rumore strumentale.
+- [ ] Fissare prior e parametri del confronto senza adattarli alla verifica;
+      i parametri fisici congelati dei piloti SFT restano invariati. Eventuali
+      nuovi fit fisici richiedono una specifica esplicita separata.
+- [ ] Verificare numerica e modello probabilistico sui sintetici, poi
+      confronto predittivo sui casi esclusi dallo sviluppo, rispettando
+      dipendenze temporali e spaziali. Definire prima il trattamento di
+      valori mancanti, fallimenti, denominatori e casi non valutabili.
+- [ ] Riportare punteggi predittivi e loro incertezza; eventuali Bayes factor
+      solo con evidenze/prior ben definite e sensibilita conservate. Tutti i
+      modelli possono risultare inadeguati; nessun vincitore obbligatorio.
+
+**Uscita:** graduatoria relativa e incertezza sull'evoluzione locale a pochi
+giorni. Non identifica da sola la causa dei residui, non misura soltanto nuova
+emersione e non valida il contributo finale al campo polare globale.
+
+## 4bis. P — dalla sorgente BL al campo polare (voce FUTURA, dopo BQ/BT; nessun lavoro ora)
+
+**Aggiunta dall'utente il 25 novembre 2026 come voce futura.** Obiettivo servito: sorgente BL.
+
+**Domanda.** La somma delle sorgenti BL misurate regione per regione (P1, eventualmente con il trasporto SFT dei
+piloti) riproduce la variazione del campo polare osservato ciclo per ciclo ed emisfero per emisfero?
+
+**Perché dopo BQ/BT.** Il passaggio dalla sorgente al dipolo richiede il modello di trasporto e il suo errore. Il
+pilota mappa–bipolo, il pilota osservativo e BT servono prima.
+
+**Regole di separazione fra progetti** (questo piano, «Due obiettivi»):
+- la serie polare viene dal progetto distinto MWO-HMI-MDI (POLOIDAL_SERIES, scala HMI). Si usa come dato esterno con
+  versione e SHA dichiarati, senza modificarla né ricalibrarla da qui;
+- nessun trasferimento automatico di risultati o interpretazioni, in nessuna delle due direzioni. Nessun uso della
+  serie toroidale SIGNED di quel progetto per scegliere o adattare qualcosa;
+- non cieco: entrambe le serie sono note. Serve un protocollo proprio, rivisto e congelato prima del confronto, con
+  le scelte (finestre per ciclo, normalizzazioni, trattamento delle regioni non misurate e del flusso fuori dalle
+  HARP) fissate prima.
+
+**Limiti già noti da dichiarare:**
+- P1 misura vicino al meridiano centrale e copre solo le regioni HARP selezionate;
+- l'ampiezza della sorgente non ha una calibrazione esterna (rapporto con BARD-HMI circa 1,67);
+- HMI copre circa un ciclo e mezzo; un confronto su più cicli richiede MWO e MDI (cataloghi di BQ-M).
+
+**Letteratura (25 novembre, livello abstract):** [nota](LITERATURE_BL_SOURCE_TO_POLAR_FIELD_20261125.md).
+- La domanda non è nuova: SFT con regioni assimilate per HMI; SFT con tilt in luce bianca per i cicli 15–21; database
+  MDI+HMI per i cicli 23–25; bipolo contro mappa con una sovrastima di circa il 24 % (Yeates 2020).
+- Un nostro contributo avrebbe senso solo con un modello d'errore esplicito e un confronto pre-registrato, con i tilt
+  magnetici MWO multi-ciclo e la serie polare omogenea con incertezze.
+- Il pilota mappa–bipolo va presentato come replica ed estensione di Yeates (2020) e Wang, Jiang & Wang (2021).
+
+**Assegnazione:** da decidere quando BQ/BT saranno chiusi.
+
+## 5. N — active-region nests HMI, poi confronto bayesiano
+
+**Obiettivi serviti:** sorgente BL e quenching. **Domanda:** quali emersioni
+sono raggruppate nello spazio e nel tempo, quale contributo osservativo
+producono e quanto la loro dipendenza cambia l'inferenza sul quenching?
+
+Un nest non coincide con una HARP complessa, con una famiglia di candidate
+ricomparse P1e o con una longitudine attiva assunta a priori. Occorre
+separare nuova emersione, campo persistente e osservazioni ripetute: P1
+misura vicino al meridiano, non identifica automaticamente l'emersione.
+
+### Prima: identificazione e caratterizzazione
+
+**Prima consegna Codex completata:** [inventario HMI](HMI_NESTS_FEASIBILITY.md),
+197 CSV orari, 8296 HARP; nessun nest identificato. [Note Finley](HMI_NESTS_FINLEY_METHOD_NOTES.md)
+e [bozza metodologica N/bayesiana](PROTOCOL_HMI_NESTS_BAYES_DRAFT.md) pronte
+per la revisione incrociata. AIA e Solar Orbiter/EUI/PHI sono annotati come
+estensione per morfologia e continuita, soprattutto sul lato nascosto;
+non sono dati gia acquisiti o un prerequisito assoluto per candidati HMI.
+
+
+- [x] Inventario mirato dei metadati HMI/NOAA e dei tempi locali: 1300060
+      record canonici, 8296 HARP, nessuna keyword di emersione nei CSV.
+      Sono una base per candidati, non una certificazione di nuove emersioni.
+      Primo avvistamento e passaggio al meridiano non diventano date di
+      emersione per convenzione implicita; selftest 7/7, input con SHA.
+- [ ] Specifica autonoma, dichiarando risultati P1/P1e e morfologia gia noti:
+      coordinate nel sistema rotante, intervalli spaziali e temporali,
+      eventuale deriva longitudinale, gestione di famiglie, associazioni
+      ambigue e buchi osservativi. Soglie fissate prima delle nuove letture;
+      non sceglierle massimizzando quenching o contributo BL.
+- [ ] Prove su sequenze sintetiche con nests noti e senza nesting; controllo
+      delle associazioni casuali rispettando andamento del ciclo, latitudini
+      e disponibilita. La sola vicinanza non certifica identita o causalita.
+- [ ] Catalogo verificato dei nests candidati, appartenenza dei record e
+      incertezza/ambiguita dell'associazione, durata e copertura. Distinguere
+      eventi nuovi da record ripetuti e documentare le perdite.
+- [ ] Quantificare tilt, flusso e proxy BL dei membri e del gruppo con
+      popolazione esplicita. Non sommare come nuove sorgenti misure ripetute
+      di flusso persistente; se le nuove emersioni non sono ricostruibili,
+      limitarsi ai contributi osservativi definiti, senza bilancio cumulato
+      di emersione o campo polare finale.
+
+- [ ] Inventariare separatamente AIA 304 Å e Solar Orbiter/EUI/PHI per
+      epoche di interesse, prima di una eventuale acquisizione. La vista
+      terrestre AIA da sola non ricostruisce il lato nascosto; i candidati
+      HMI restano utilizzabili con limiti osservativi dichiarati.
+
+### Poi: analisi bayesiana delle dipendenze e dei contributi
+
+- [ ] Integrare in BQ, con protocollo proprio, modelli senza/con dipendenza
+      fra membri del nest: effetti gerarchici o correlazioni da definire,
+      controllando contemporaneamente ciclo, emisfero, attivita e tempo.
+      Verificare identificabilita e incertezza delle appartenenze, senza
+      assumere ogni regione come replica indipendente.
+- [ ] Confrontare modelli sugli stessi dati e sullo stesso bersaglio:
+      adeguatezza, sensibilita alle prior, distribuzione della pendenza e
+      prestazioni predittive; eventuali Bayes factor con prior proprie.
+      Riportare anche modelli non distinguibili, senza promettere un verdetto.
+- [ ] Per BT e per la calibrazione della ripetibilita, evitare membri dello
+      stesso nest fra sviluppo/calibrazione e verifica, quando le etichette
+      siano disponibili e affidabili. Definire il raggruppamento prima di
+      leggere la verifica; nuove regole richiedono un nuovo protocollo o
+      emendamento, mai una modifica silenziosa ai piloti congelati.
+- [ ] Valutare il contributo dei nests nel trasporto solo con tempi e flussi
+      nuovi definiti. Nel modello lineare a coefficienti assialsimmetrici
+      il solo raggruppamento in longitudine non cambia il dipolo assiale:
+      non attribuire al nesting un effetto fisico che il modello non contiene.
+
+**Uscite:** catalogo di associazioni e rapporto descrittivo prima, rapporto
+bayesiano poi. Le famiglie P1e e i controlli morfologici gia eseguiti sono
+input, non un'analisi di nesting gia conclusa. L'audit §7 (riserva di 86
+coppie) verifica famiglie note e sovrapposizioni, non l'indipendenza da nests
+ancora da identificare; resta una disponibilita preliminare.
+
+**Assegnazione:** Codex prepara inventario mirato e specifica metodologica N
+insieme a BQ/BT; Claude continua A1 e i piloti SFT, poi revisione incrociata.
+Nessuna acquisizione aggiuntiva o nuova misura avviata da questo piano.
+
+## Divisione del lavoro senza duplicazioni
+
+| Passo | Claude | Codex | Stato |
+|---|---|---|---|
+| Inventario SFT e dati HMI | Usa la consegna per preparare le specifiche; non duplicare l'inventario | Inventario assunto su richiesta dell'utente e completato: codice, versioni, licenze, dati e limiti | completato da Codex, 25 novembre; [consegna](BL_SFT_HMI_INVENTORY.md) |
+| Specifica del pilota mappa–bipolo | Prepara emendamento numerico e corregge runner/riconteggio | Rivede chiusura dei rilievi aaf3d6f | protocollo congelato; corsa osservata bloccata, SFT_Q4_EVENING_REVIEW_20261125.md |
+| Specifica osservativa | Usa audit Codex per recepire §7 e completare la specifica, senza duplicare il controllo | Audit T_OBS/header completato; specifica della misura e revisione del codice | §7 attivo su richiesta utente; nessun errore ancora stimato, nessun pilota avviato |
+| Implementazione | Corregge moduli e prepara runner/rilettori | Riferimenti matematici indipendenti pronti, 20/20, generazione riproducibile | sviluppo sintetico, niente piloti |
+| Risultati | Corsa autorizzata, conservazione, riconteggio e prima bozza del rapporto | Revisione di ricevute, risultati e formulazioni | dopo protocolli e codice |
+| BQ e BT: specifiche bayesiane | Completa i due piloti SFT; non avvia fit bayesiani senza specifica condivisa | Prepara le proposte metodologiche BQ/BT e le prove indipendenti; consegna per revisione incrociata | aggiunti al piano, nessun calcolo bayesiano avviato |
+| N: nests HMI e integrazione bayesiana | Prosegue A1/piloti; rivede la bozza N e le prove prima delle misure | Inventario concluso, note Finley e bozza N/bayesiana consegnate | solo metadati; nessun nest identificato e nessun ranking avviato |
+
+Ogni passaggio riporta commit, prodotto concreto e prossimo passo. Claude
+non deve riscrivere gli oracoli di Codex; Codex non deve implementare un
+secondo runner al posto di quello assegnato a Claude. I risultati condivisi
+sono nei file del repository, non soltanto nei messaggi di chat.
+
+## Linee distinte da mantenere visibili
+
+| Linea | Stato verificato il 25 novembre | Prossimo passo |
+|---|---|---|
+| MDI Q4: precisione prospettica T3 | Corsa dab5a33, ricevuta 8924285 21/21, audit 9/9; rapporto rivisto in aaf3d6f | Decisione sul catalogo MDI successiva e distinta; nessun rilancio Q4 |
+| Catalogo MDI completo / nuovo T3 | Non avviato | Decisione successiva a Q4 e protocollo proprio; nessun verdetto anticipato |
+| T5 su HMI | Descrittivo; sviluppo metodologico distinto | Eventuale progetto delimitato per incertezza temporale, solo con specifica e validazione nuove; non e automaticamente risolto dai punti 1–2 |
+| T3 MWO | Analisi prevista conclusa come descrittiva | Nessuna sottrazione automatica di S2; eventuali controlli magnetici con MDI sotto specifica separata |
+| Serie BL MDI/MWO/HMI | Nessuna unione diretta approvata | Confrontabilita di misura e flussi, popolazione e definizioni prima di qualunque raccordo |
+
+Q4 e conclusa e il rapporto descrittivo e stato rivisto in aaf3d6f.
+Le note storiche in HANDOFF che dicono «corsa non avviata» o «risultati non
+letti» descrivono stati precedenti. Questo piano non modifica Q4, i suoi
+output o le regole congelate.
+
+## Ripresa di ogni sessione
+
+1. Leggere questo piano e la sezione corrente di HANDOFF, poi verificare Git.
+2. Dichiarare quale voce viene affrontata e controllare cosa sta facendo
+   l'altro agente prima di modificare file condivisi.
+3. Aggiornare stati e prossimo passo conservando il richiamo alle priorita
+   1 e 2 sopra la cronologia. Non archiviarle sotto una nuova nota Q4/MDI.
+
+**Inventario completato da Codex:** [consegna e fotografia dei dati](BL_SFT_HMI_INVENTORY.md).
+**Prossimo lavoro:** Claude chiude i rilievi del punto 1 e il prerequisito
+residuo del punto 2; Codex rivede le chiusure e prepara le specifiche BQ/BT e N.
+Il ranking BT si definisce prima di leggere la verifica osservativa; BQ e
+un'analisi separata, non cieca sui risultati HMI precedenti. Nessuna nuova
+corsa o acquisizione e stata lanciata per aggiornare questa lista.
+
+## Fonti di metodo gia consultate
+
+- Yeates, *How good is the bipolar approximation of active regions for surface flux transport?*: https://arxiv.org/abs/2008.03203
+- Gottschling e colleghi, *Testing solar surface flux transport models in the first days after active region emergence*: https://arxiv.org/abs/2111.01896
+- Yeates e colleghi, *Surface Flux Transport on the Sun*: https://arxiv.org/abs/2303.01209
+
+exec
+/bin/bash -lc "rg --files | rg -i 'c_esteso|cext|programma_eq8|sharp_bl_diagnostics|handoff|project_status|README'" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+README.md
+README_V84.md
+reviews/C_ESTESO_20261217/fetch_mdi.err
+reviews/C_ESTESO_20261217/DRY_RUN.txt
+reviews/C_ESTESO_20261217/CALVER64_JSOC.txt
+reviews/C_ESTESO_20261217/fetch_mdi.log
+reviews/QUEUE_20261201/assistant_resume/README.md
+literature/README.md
+README_V8_2_SSW.txt
+results/MWO_TILT_CATALOGUE_DEPOSIT_V1/README.md
+results/MWO_TILT_CATALOGUE_DEPOSIT_V1/README_RELEASE_SHORT.md
+results/MWO_TILT_CATALOGUE_RELEASE/README.md
+results/T3_MWO_S2_DIAGNOSIS_R4_ATTEMPT1_REFUSED/README.md
+reviews/A1_FREEZE_PREP_20261127/README.md
+results/MDI_PILOT_L2_METADATA_RECOUNT_ATTEMPT1_FAILED/README.md
+reviews/REVISIONE_MUTUA_EQ8_20261216/RISPOSTA_CODEX_CEXT_AUDIT_R3.txt
+reviews/REVISIONE_MUTUA_EQ8_20261216/codex_exec_cext_audit_r3.log
+reviews/REVISIONE_MUTUA_EQ8_20261216/codex_exec_c_esteso_polo_mdi_r3.log
+reviews/REVISIONE_MUTUA_EQ8_20261216/codex_exec_cext_prot_r3.log
+reviews/REVISIONE_MUTUA_EQ8_20261216/PROMPT_CODEX_CEXT_PROT_R2.txt
+reviews/REVISIONE_MUTUA_EQ8_20261216/RISPOSTA_CODEX_CEXT_PROT_R3.txt
+reviews/REVISIONE_MUTUA_EQ8_20261216/PROMPT_CODEX_CEXT_AUDIT_R3.txt
+reviews/REVISIONE_MUTUA_EQ8_20261216/codex_exec_c_esteso_polo_mdi.log
+reviews/REVISIONE_MUTUA_EQ8_20261216/codex_exec_cext_prot_r1.log
+reviews/REVISIONE_MUTUA_EQ8_20261216/RISPOSTA_CODEX_CEXT_AUDIT_R4.txt
+reviews/REVISIONE_MUTUA_EQ8_20261216/codex_exec_cext_audit_r4.log
+reviews/REVISIONE_MUTUA_EQ8_20261216/PROMPT_CODEX_CEXT_AUDIT_R4.txt
+reviews/REVISIONE_MUTUA_EQ8_20261216/PROMPT_CODEX_CEXT_AUDIT_R1.txt
+reviews/REVISIONE_MUTUA_EQ8_20261216/PROMPT_CODEX_CEXT_PROT_R3.txt
+reviews/REVISIONE_MUTUA_EQ8_20261216/PROMPT_CODEX_C_ESTESO_POLO_MDI_R2.txt
+reviews/REVISIONE_MUTUA_EQ8_20261216/RISPOSTA_CODEX_C_ESTESO_POLO_MDI_R3.txt
+reviews/REVISIONE_MUTUA_EQ8_20261216/RISPOSTA_CODEX_CEXT_AUDIT_R2.txt
+reviews/REVISIONE_MUTUA_EQ8_20261216/codex_exec_c_esteso_polo_mdi_r2.log
+reviews/REVISIONE_MUTUA_EQ8_20261216/RISPOSTA_CODEX_C_ESTESO_POLO_MDI.txt
+reviews/REVISIONE_MUTUA_EQ8_20261216/RISPOSTA_CODEX_CEXT_AUDIT_R1.txt
+reviews/REVISIONE_MUTUA_EQ8_20261216/RISPOSTA_CODEX_CEXT_PROT_R1.txt
+reviews/REVISIONE_MUTUA_EQ8_20261216/PROMPT_CODEX_CEXT_PROT_R1.txt
+reviews/REVISIONE_MUTUA_EQ8_20261216/codex_exec_cext_audit_r2.log
+reviews/REVISIONE_MUTUA_EQ8_20261216/PROMPT_CODEX_CEXT_AUDIT_R2.txt
+reviews/REVISIONE_MUTUA_EQ8_20261216/PROMPT_CODEX_C_ESTESO_POLO_MDI.txt
+reviews/REVISIONE_MUTUA_EQ8_20261216/PROMPT_CODEX_C_ESTESO_POLO_MDI_R3.txt
+reviews/REVISIONE_MUTUA_EQ8_20261216/RISPOSTA_CODEX_C_ESTESO_POLO_MDI_R2.txt
+reviews/REVISIONE_MUTUA_EQ8_20261216/codex_exec_cext_audit_r1.log
+reviews/REVISIONE_MUTUA_EQ8_20261216/RISPOSTA_CODEX_CEXT_PROT_R2.txt
+reviews/REVISIONE_MUTUA_EQ8_20261216/codex_exec_cext_prot_r2.log
+reviews/BL_HANDOFF_CODEX_20261205/tilt_giornaliero/PROTOCOLLO.md
+results/T3_MWO_SDPD_ACQUISITION/README.md
+reviews/BL_HANDOFF_CODEX_20261205/tilt_giornaliero/risultati/EPOCHS.csv
+reviews/BL_HANDOFF_CODEX_20261205/tilt_giornaliero/risultati/EPOCHS_META.json
+reviews/BL_HANDOFF_CODEX_20261205/tilt_giornaliero/risultati/RESULT.json
+reviews/BL_HANDOFF_CODEX_20261205/tilt_giornaliero/risultati/EXCLUSIONS_BY_HARP.csv
+reviews/BL_HANDOFF_CODEX_20261205/tilt_giornaliero/risultati/CALIBRATION.csv
+results/MWO_PILOT_FLUX_DIAGNOSIS/README.md
+reviews/BL_HANDOFF_CODEX_20261205/supporto_giornaliero/proiezione.py
+reviews/BL_HANDOFF_CODEX_20261205/supporto_giornaliero/supporto_p1.py
+reviews/BL_HANDOFF_CODEX_20261205/supporto_giornaliero/SUPPORTO_PER_HARP.csv
+reviews/BL_HANDOFF_CODEX_20261205/supporto_giornaliero/SUPPORTO_P1.json
+reviews/BL_HANDOFF_CODEX_20261205/supporto_giornaliero/PROIEZIONE.json
+results/DOMINANT_TRIAL_2HARP/README.md
+reviews/BL_HANDOFF_CODEX_20261205/stato_weekend/sft_resume/LOG.txt
+reviews/BL_HANDOFF_CODEX_20261205/stato_weekend/MAPPA_BIPOLO_PRONTA.json
+reviews/BL_HANDOFF_CODEX_20261205/stato_weekend/PROGRAMMA_4_7_DICEMBRE.md
+reviews/BL_HANDOFF_CODEX_20261205/stato_weekend/JOY_ROBUSTEZZA.log
+reviews/BL_HANDOFF_CODEX_20261205/stato_weekend/MAPPA_BIPOLO_ATTESA.log
+reviews/BL_HANDOFF_CODEX_20261205/REVISIONE_CLAUDE_20261206.txt
+reviews/BL_HANDOFF_CODEX_20261205/CONTRASTI_E_SUPPORTO.png
+reviews/BL_HANDOFF_CODEX_20261205/quenching/CODE_PER_FLUSSO.md
+reviews/BL_HANDOFF_CODEX_20261205/quenching/DIAGNOSI_HMI.md
+reviews/BL_HANDOFF_CODEX_20261205/figura.py
+reviews/BL_HANDOFF_CODEX_20261205/sensibilita_pilota/PILOTA_MAPPE_MANCANTI.csv
+reviews/BL_HANDOFF_CODEX_20261205/sensibilita_pilota/PILOTA_MAPPE_SHA256.csv
+reviews/BL_HANDOFF_CODEX_20261205/sensibilita_pilota/NOTA_PILOTA_12H.md
+reviews/BL_HANDOFF_CODEX_20261205/sensibilita_pilota/pilota_12h.py
+reviews/BL_HANDOFF_CODEX_20261205/sensibilita_pilota/PILOTA_SELEZIONE.csv
+reviews/BL_HANDOFF_CODEX_20261205/sensibilita_pilota/PILOTA_FLUSSI.csv
+reviews/BL_HANDOFF_CODEX_20261205/sensibilita_pilota/PILOTA_RISULTATO.json
+reviews/BL_HANDOFF_CODEX_20261205/sensibilita_pilota/PILOTA_SUPPORTO.csv
+reviews/BL_HANDOFF_CODEX_20261205/sensibilita_pilota/PROTOCOLLO.sha256
+reviews/BL_HANDOFF_CODEX_20261205/sensibilita_pilota/PROTOCOLLO_ESPLORATIVO.md
+reviews/BL_HANDOFF_CODEX_20261205/sensibilita_pilota/sensibilita.py
+reviews/BL_HANDOFF_CODEX_20261205/sensibilita_pilota/NOTA_SENSIBILITA.md
+reviews/BL_HANDOFF_CODEX_20261205/sensibilita_pilota/SENSIBILITA.json
+reviews/BL_HANDOFF_CODEX_20261205/RISPOSTA_CODEX_20261206.txt
+results/T3_MWO_CATALOGUE_FAILED_RUNS/README.txt
+reviews/BL_HANDOFF_CODEX_20261205/sft/INGRESSI.csv
+reviews/BL_HANDOFF_CODEX_20261205/sft/DOMINIO_BORDO_CAMPO_DEBOLE.csv
+reviews/BL_HANDOFF_CODEX_20261205/sft/RAPPORTO_SFT_SVILUPPO.md
+reviews/BL_HANDOFF_CODEX_20261205/sft/REGISTRO_SCELTE_SFT_BOZZA.md
+reviews/BL_HANDOFF_CODEX_20261205/sft/ESECUZIONE.csv
+reviews/BL_HANDOFF_CODEX_20261205/sft/CONVERGENZA.csv
+docs/MWO_TILT_CATALOGUE_README.md
+docs/SFT_OBSERVED_VERIFY_HANDOFF_20261202.md
+docs/PROJECT_STATUS.md
+reviews/BL_HANDOFF_CODEX_20261205/fit_12h/BOOTSTRAP_CONTRASTI.csv
+reviews/BL_HANDOFF_CODEX_20261205/fit_12h/RISULTATO_FIT.json
+reviews/BL_HANDOFF_CODEX_20261205/fit_12h/DISEGNO_FIT.md
+reviews/BL_HANDOFF_CODEX_20261205/fit_12h/fit.py
+reviews/BL_HANDOFF_CODEX_20261205/fit_12h/EPOCHE_TILT.csv
+docs/README_TECNICO.md
+docs/sharp_bl_diagnostics.pdf
+reviews/BL_HANDOFF_CODEX_20261205/campione_12h/MAPPE_MANCANTI.csv
+reviews/BL_HANDOFF_CODEX_20261205/campione_12h/CENSIMENTO.json
+reviews/BL_HANDOFF_CODEX_20261205/campione_12h/DOWNLOAD_RESIDUI.csv
+reviews/BL_HANDOFF_CODEX_20261205/campione_12h/SUPPORTO_P1.csv
+reviews/BL_HANDOFF_CODEX_20261205/campione_12h/DISEGNO.md
+reviews/BL_HANDOFF_CODEX_20261205/campione_12h/NOTA_RISULTATO.md
+reviews/BL_HANDOFF_CODEX_20261205/campione_12h/scarica.py
+reviews/BL_HANDOFF_CODEX_20261205/campione_12h/DISEGNO.sha256
+reviews/BL_HANDOFF_CODEX_20261205/campione_12h/RISULTATO.json
+reviews/BL_HANDOFF_CODEX_20261205/campione_12h/FLUSSI_P1.csv
+reviews/BL_HANDOFF_CODEX_20261205/campione_12h/misura.py
+reviews/BL_HANDOFF_CODEX_20261205/campione_12h/EPOCHE.csv
+reviews/BL_HANDOFF_CODEX_20261205/campione_12h/REGIONI.csv
+reviews/BL_HANDOFF_CODEX_20261205/campione_12h/MAPPE_SHA256.csv
+reviews/BL_HANDOFF_CODEX_20261205/campione_12h/estrai.py
+reviews/BL_HANDOFF_CODEX_20261205/CONSEGNA_CODEX_20261205.md
+reviews/BL_HANDOFF_CODEX_20261205/SHA256SUMS
+reviews/REVISIONE_MUTUA_EQ8_20261217/codex_exec_cext_codice_r1.log
+reviews/REVISIONE_MUTUA_EQ8_20261217/RISPOSTA_CODEX_CEXT_CODICE_R2.txt
+reviews/REVISIONE_MUTUA_EQ8_20261217/codex_exec_cext_codice_r2.log
+reviews/REVISIONE_MUTUA_EQ8_20261217/RISPOSTA_CODEX_CEXT_CODICE_R1.txt
+reviews/BL_HANDOFF_CODEX_20261205/indicatori_12h/RISULTATO.json
+reviews/NOTE_CODEX/C_ESTESO_POLO_MDI_DECISIONE_20261216_PER_CODEX.txt
+docs/PROGRAMMA_EQ8_NOTA_20261215.md
+reviews/BL_HANDOFF_CODEX_20261205/indicatori_12h/DISEGNO.md
+reviews/BL_HANDOFF_CODEX_20261205/indicatori_12h/indicatori.py
+reviews/BL_HANDOFF_CODEX_20261205/indicatori_12h/INDICATORI_PER_HARP.csv
+reviews/NOTE_CODEX/EQ8_C_ESTESO_CODICE_20261217_PER_CODEX.txt
+reviews/NOTE_CODEX/EQ8_C_ESTESO_CODICE_R2_20261217_PER_CODEX.txt
+docs/HANDOFF.md
+docs/BL_HANDOFF_CODEX_CLAUDE_20261201.md
+results/T3_MWO_VALIDATION_R2_ABORTED/README.md
+docs/T5_ORACLE_POSTCHECK_README.md
+docs/MWO_TILT_CATALOGUE_README_DRAFT.md
+reviews/REVISIONE_MUTUA_EQ8_20261215/PROGRAMMA_EQ8_15_DIC_SERA.md
+
+exec
+/bin/bash -lc "rg -n 'C esteso|C_ESTESO|ARISE' docs/{HANDOFF,PROJECT_STATUS,PROGRAMMA_EQ8_NOTA_20261215}.md README.md; cat reviews/REVISIONE_MUTUA_EQ8_20261217/RISPOSTA_CODEX_CEXT_CODICE_R1.txt reviews/NOTE_CODEX/EQ8_C_ESTESO_CODICE_R2_20261217_PER_CODEX.txt" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+README.md:143:**Da migliorare:** calibrazione dell'ampiezza (rapporto 1,67 con BARD; ARISE moltiplica i flussi HMI per 1,36); manifesto
+README.md:144:SHA di tutte le tabelle; lettura mirata delle dominanti negli altri gruppi (24N, 24S, 25N). ARISE usa 1,36 per portare
+docs/HANDOFF.md:11:- **Aperti:** C esteso giovedì 17/12 (prima decidere con Codex la risposta polare MDI); H6 alla decisione di Gianluca.
+docs/HANDOFF.md:523:- Verificati i tre semi; DOI ARISE forniti. Serve il testo finale prima del congelamento, senza allargare il pilota.
+docs/HANDOFF.md:531:- Precedente pubblico ARISE individuato; nessun suo dato scaricato. Nota bibliografica e limiti nella revisione.
+docs/PROGRAMMA_EQ8_NOTA_20261215.md:40:| § 8.1 catalogo BMR alternativo | ARISE: abbinamento P0 fattibile; E1 congelato e corso (riconteggio di Codex: CONFERMO) | eᵢ concorda con ARISE (ρ 0,90 [0,88; 0,92]) e con Yeates (ρ 0,98), segni concordi in ogni cella, scala ≈ 1; nessuno spostamento sistematico dei ranghi associato a \|Ṫ\| o T (p 0,37). Riguarda le differenze fra procedure: un artefatto comune alle misure HMI resta fuori dalla portata del confronto | ottenuto |
+docs/PROGRAMMA_EQ8_NOTA_20261215.md:57:| E (facoltativo, dopo D) | Se E1 concorda e Gianluca approva: risposta ARISE su MDI + HMI (cicli 23–25). Serve un protocollo proprio, un ponte magnetico MDI–HMI per T e Ṫ senza SSN, verifiche di comparabilità e potenza prima del fit; la maggiore escursione di Ṫ è da verificare | forma 2, § 8.1 | da decidere |
+docs/PROGRAMMA_EQ8_NOTA_20261215.md:73:   MDI–HMI per T e Ṫ senza SSN, piano di potenza su τ con i cicli 23–25 (ARISE su MDI + HMI, misura confermata da E1).
+docs/PROGRAMMA_EQ8_NOTA_20261215.md:86:| ARISE v4.0 (MDI + HMI) | `/storage/shared/gianluca/ARISE/` | CR 1909–2303 | eᵢ su tre cicli (E) |
+docs/PROGRAMMA_EQ8_NOTA_20261215.md:95:SSN. Ordine invariato A → B → C → D; E-a in parallelo, fit ARISE dopo D (Codex: ACCETTO l'ordine).
+docs/PROGRAMMA_EQ8_NOTA_20261215.md:113:| Eq. (8) forma 2 (eq. 2, 4, 17; τ) | C1: «dinamica non rilevata», τ non identificabile, nessun margine dichiarabile (post hoc) | **E-b** (notte 15→16, automatica): potenza su τ con ARISE MDI+HMI, cicli 23–25 |
+docs/PROGRAMMA_EQ8_NOTA_20261215.md:118:| Test 5, resa polare (eq. 23, prima forma) | C (solo HMI): non decidibile per mancata calibrazione (Wilson sup. 7,60%, soglia 5%; regola quasi insuperabile); stima descrittiva γ₁₃ = +0,019 [−0,063; +0,181] | **C esteso** (16/12): cicli 23–25 con momento polare MDI, flussi ARISE, T/Ṫ di E-a2; regola di calibrazione corretta scritta prima; era MDI confermativa (mai vista), era HMI dichiarata già vista |
+docs/PROGRAMMA_EQ8_NOTA_20261215.md:119:| § 8.1 cataloghi BMR HMI/MDI | E1: concordanza su HMI (ARISE ρ 0,90, Yeates 0,98 con la nostra eᵢ); E-a2: raccordo dei predittori MDI→HMI (k = 1,367), 1996–2026 | E-b, E-c, E-d |
+docs/PROGRAMMA_EQ8_NOTA_20261215.md:125:| § 11 previsione 5 | non decidibile per mancata calibrazione (solo HMI) | C esteso |
+docs/PROGRAMMA_EQ8_NOTA_20261215.md:133:3. 16/12: **C esteso** (test 5 su tre cicli): protocollo, codice, revisione, congelamento, corsa, riconteggio.
+docs/PROGRAMMA_EQ8_NOTA_20261215.md:153:identificabile con i dati disponibili (HMI e MDI/ARISE)», con le potenze. (b) Rifare C sugli stessi dati HMI con la regola
+docs/PROGRAMMA_EQ8_NOTA_20261215.md:154:corretta non aggiunge nulla (post hoc, esito atteso «indeciso»): si fa solo dentro C esteso. (c) **Lezione di metodo**
+docs/PROGRAMMA_EQ8_NOTA_20261215.md:170:| **H2** | § 10.6; § 8.4 | Sorgente cumulata firmata contro variazione del momento polare nei due emisferi, sul tratto del ciclo 24 coperto da HMI dal 2010; origine, ritardo e lacune fissati prima; esito descrittivo per § 10.6 (B1 copriva solo il Nord 2025–26). La previsione 5 resta al test di resa condizionato a T (C esteso) | sorgente R1 HMI, momento polare HMI |
+docs/PROGRAMMA_EQ8_NOTA_20261215.md:190:**Priorità (Codex):** lettura di E-b e C esteso; poi H3 → H4 → H2 → H1 → H5; H6 alla decisione di Gianluca. D può già
+docs/PROGRAMMA_EQ8_NOTA_20261215.md:200:«C esteso lo faremo giovedì (17/12) e devi ricordarmelo; prima puoi fare gli altri H.»
+docs/PROGRAMMA_EQ8_NOTA_20261215.md:210:| 7 | **C esteso** | test 5, previsione 5 | ⚠️ polo MDI: le sinottiche locali sono «polfil» (campo riempito sopra 60°): scaricare le MDI non riempite da JSOC (≈ 4 GB) oppure WSO come risposta polare del ciclo 23 — da decidere con Codex prima | 3–4 h + minuti | **giovedì 17/12** |
+docs/PROGRAMMA_EQ8_NOTA_20261215.md:219:per i congelamenti (finché Gianluca non dà un via permanente) e le decisioni vere (polo MDI di C esteso, E-d, esiti che
+docs/PROGRAMMA_EQ8_NOTA_20261215.md:224:17/12; C esteso quel giorno, con promemoria al mattino. Il 16, con E-c, servono 6,5–8,5 h di lavoro fino a H4, più il calcolo;
+docs/PROGRAMMA_EQ8_NOTA_20261215.md:225:l'ora di fine di E-b (05:00) è indicativa. C esteso: prima del via scegliere fra MDI non riempite e WSO verificando copertura e
+docs/PROGRAMMA_EQ8_NOTA_20261215.md:230:**Via permanente (Gianluca, 15/12 sera): «sì, via permanente dopo l'ACCETTO di Codex».** Ogni passo del programma si congela e si esegue senza chiedere appena la revisione di Codex di protocollo e codice termina con ACCETTO (mai su MODIFICO). Restano a Gianluca le decisioni vere: risposta polare MDI di C esteso, E-d, esiti che cambiano il programma, eccezioni alle regole (es. SSN).
+docs/PROGRAMMA_EQ8_NOTA_20261215.md:244:| § 7.1–7.5 test 1–5 | vedi § 8 (test 5: C esteso giovedì 17/12). Test 3: il ramo alternativo Φᵢdᵢ sin αᵢ ha solo una diagnostica descrittiva normalizzata per flusso (SOURCES); **H5 ripete il test 3 (T contro χ, anche col ramo Φ d sin α H) sui tilt MWO e DPD del § 8.2 coi predittori E-a2, 1996–2012** (aggiunto il 16/12). Test 4: H1 copre l'inversione; il **ritardo nell'accumulo polare** va indicato esplicitamente | B, C1, C esteso, H1, H5 |
+docs/PROGRAMMA_EQ8_NOTA_20261215.md:269:- **E si chiude: E-c ed E-d non si fanno.** Anche con ARISE MDI+HMI sui cicli 23–25, τ non è identificabile con questi dati.
+docs/PROGRAMMA_EQ8_NOTA_20261215.md:271:  identificato su 200 repliche ARISE MDI+HMI dei cicli 23–25 nel primario R1 a δ = 20 % (0,5 %, Wilson 95 % 0,088–2,777 %)
+docs/PROGRAMMA_EQ8_NOTA_20261215.md:274:  C esteso giovedì 17/12.
+docs/PROGRAMMA_EQ8_NOTA_20261215.md:318:- Prossimo: H2 → H1 → H5; C esteso giovedì 17/12.
+docs/PROGRAMMA_EQ8_NOTA_20261215.md:346:  né dipendenza da T o χ (la previsione 5 resta a C esteso). Limiti: trasporto, regioni del ciclo 24 prima di maggio 2010
+docs/PROGRAMMA_EQ8_NOTA_20261215.md:360:- Prossimo (allora): H1 con H7 (inversione polare, quadratura di T col momento polare) → H5 → H8 → tabella D; C esteso giovedì 17/12.
+docs/PROGRAMMA_EQ8_NOTA_20261215.md:401:- Prossimo (allora): H5 (cataloghi di tilt, § 8.2) → H8 (previsione 3) → tabella D; C esteso giovedì 17/12.
+docs/PROGRAMMA_EQ8_NOTA_20261215.md:443:- Prossimo (allora): H8 (previsione 3: contributo dipolare firmato per BMR) → tabella D; C esteso giovedì 17/12.
+docs/PROGRAMMA_EQ8_NOTA_20261215.md:473:- Prossimo (allora): bozza della tabella D (una riga per ogni punto della nota), rivista da Codex; C esteso giovedì 17/12.
+docs/PROGRAMMA_EQ8_NOTA_20261215.md:481:**Voci aperte:** test 5 e previsione 5 (**C esteso, giovedì 17/12**, dopo la decisione di Gianluca, con Codex, sulla risposta
+docs/PROGRAMMA_EQ8_NOTA_20261215.md:486:- **C esteso:** risposta polare del ciclo 23 dalle sinottiche MDI non riempite `mdi.synoptic_Mr_96m` (export JSOC). Disegno
+docs/PROGRAMMA_EQ8_NOTA_20261215.md:488:  `reviews/NOTE_CODEX/C_ESTESO_POLO_MDI_DECISIONE_20261216_PER_CODEX.txt` (REV. 2–3 vincolanti), commit 29a3151.
+docs/PROGRAMMA_EQ8_NOTA_20261215.md:489:- **H6 (§ 8.3), versione con le aree:** risposta = efficienza **ARISE su MDI e HMI** (non la sola R1 HMI), sul periodo coperto
+docs/PROGRAMMA_EQ8_NOTA_20261215.md:490:  dalle aree emisferiche (CR 1909 → ottobre 2016: cicli 23 e 24). L'efficienza ARISE dell'era MDI non è mai stata messa in
+docs/PROGRAMMA_EQ8_NOTA_20261215.md:494:  Gianluca), con T_N e T_S del repository MWO (sola lettura), stessa risposta ARISE, periodo ARISE completo.
+docs/PROGRAMMA_EQ8_NOTA_20261215.md:495:- Ordine: C esteso (17/12) → H6 aree → H6 SSN, ciascuno con il ciclo consueto (revisione mutua fino ad ACCETTO, congelamento,
+docs/PROGRAMMA_EQ8_NOTA_20261215.md:498:  `reviews/NOTE_CODEX/TAU_E_FORME_EQ8_PROPOSTA_20261216_PER_CODEX.txt` (REV. 2–3, Codex ACCETTO). Ordine: C esteso → H6 aree →
+docs/PROGRAMMA_EQ8_NOTA_20261215.md:499:  H6 SSN → **A** (confronto bayesiano M0/M1/M2, prima post hoc su HMI, poi ARISE dopo H6 come secondaria) e **studio di potenza
+**MODIFICO** — C esteso, test 5 della nota (§ 7.5, eq. 23). Prima del congelamento:
+
+1. **Confronto SHARP–ARISE.** Il codice stima γ ARISE su tutte le celle HMI disponibili e γ SHARP sul sottoinsieme con copertura SHARP. La prova registrata conta 356 contro 340 celle a Δ = 13. Riporta entrambi i fit sullo stesso sottoinsieme. Applica anche la regola di C sul ciclo unico nella finestra SHARP e verifica che coincida con quello ARISE, perché il segno della resa è ereditato da ARISE. [Runner](/home/gianluca/BL_v8_3_stable/scripts/eq8_c_extended.py:309) · [Confronto HMI](/home/gianluca/BL_v8_3_stable/scripts/eq8_c_extended.py:374) · [Protocollo C](/home/gianluca/BL_v8_3_stable/docs/PROTOCOL_EQ8_C_TEST5_POLAR_YIELD.md:32)
+2. **WSO.** Ripristina la condizione congiunta di almeno 20 celle appaiate e almeno 26 CR di estensione. Riporta numerosità ed estensione anche quando salti il fit. [Runner](/home/gianluca/BL_v8_3_stable/scripts/eq8_c_extended.py:398) · [Protocollo C](/home/gianluca/BL_v8_3_stable/docs/PROTOCOL_EQ8_C_TEST5_POLAR_YIELD.md:95)
+3. **Confronto fuori blocco.** La rev. 3 eredita da C il confronto descrittivo dell’errore predittivo M0–M5, assente dal runner. Ripristinalo oppure esplicita nella rev. 3 che C esteso lo omette. [Rev. 3](/home/gianluca/BL_v8_3_stable/docs/PROTOCOL_EQ8_C_EXTENDED_DRAFT.md:10) · [Protocollo C](/home/gianluca/BL_v8_3_stable/docs/PROTOCOL_EQ8_C_TEST5_POLAR_YIELD.md:57)
+4. **Calibrazione strumentale MDI.** La rev. 3 richiede una verifica documentale JSOC prima del congelamento. Registra la fonte e l’esito, anche se la versione resta indeterminata. L’audit registra `CALVER64 = 0`. [Rev. 3](/home/gianluca/BL_v8_3_stable/docs/PROTOCOL_EQ8_C_EXTENDED_DRAFT.md:53)
+
+Selftest superato. Ho operato in sola lettura.Regola permanente: niente comandi o strumenti Git, nemmeno in sola lettura. Sola lettura; puoi eseguire il selftest.
+NON eseguire dry, freeze o run. Italiano, al massimo 20 righe.
+
+C esteso, secondo giro sul codice. Ho applicato i tuoi quattro punti (RISPOSTA_CODEX_CEXT_CODICE_R1.txt):
+1. sharp_sum applica la regola di C (almeno 3 HARP di un solo ciclo) e richiede che il ciclo SHARP coincida con quello
+   ARISE. ARISE e SHARP sono stimati sullo stesso sottoinsieme (340 celle su 356 nella prova a secco, a Δ = 13). Semi
+   37_780_600 + Δ, aggiunti nella bozza al § 7.
+2. WSO: condizione congiunta, almeno 20 celle appaiate e almeno 26 CR. Altrimenti si riportano numerosità ed estensione.
+3. Confronto fuori blocco M0–M5 descrittivo, come C, nel primario e nell'era HMI (funzione oob, design per ciclo ×
+   emisfero), scritto nella bozza al § 4.
+4. CALVER64: verifica documentale JSOC in reviews/C_ESTESO_20261217/CALVER64_JSOC.txt. Il valore 0 è il default della
+   parola chiave, quindi la versione resta indeterminata. Lo dichiara la bozza al § 6.
+Selftest superato. La seconda prova a secco è in reviews/C_ESTESO_20261217/DRY_RUN.txt, con gli stessi conteggi.
+Chiedo ACCETTO / MODIFICO / RESPINGO. Se ACCETTO, congelo con il via di Gianluca e lancio la corsa unica.
+
+exec
+/bin/bash -lc "rg --files --hidden -g '"'!.git'"' | rg -i 'arise|protocol.*esteso|eq8_c_' | head -80; cat reviews/C_ESTESO_20261217/{DRY_RUN,CALVER64_JSOC}.txt" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+literature/NOTE_LETTURA_20261214/WangJiangLuo_ARISE_v4.md
+scripts/eq8_c_test5.py
+scripts/eq8_arise_match_p0.py
+scripts/eq8_arise_efficiency_e1.py
+scripts/eq8_c_extended.py
+reviews/EQ8_ARISE_E1_RUN.log
+reviews/EQ8_ARISE_P0_RUN.log
+docs/PROTOCOL_EQ8_C_EXTENDED_DRAFT.md
+docs/PROTOCOL_EQ8_E_ARISE_THREE_CYCLES_DRAFT.md
+docs/PROTOCOL_EQ8_C_TEST5_POLAR_YIELD.md
+docs/PROTOCOL_EQ8_E_ARISE_THREE_CYCLES.md
+docs/PROTOCOL_EQ8_C_TEST5_POLAR_YIELD_DRAFT.md
+docs/PROTOCOL_EQ8_ARISE_MATCH_P0.md
+docs/PROTOCOL_EQ8_ARISE_EFFICIENCY_E1.md
+reviews/EQ8_C_TEST5_RUN.log
+results/EQ8_HMI/ARISE_P0/MATCH_TABLE_ARISE.csv
+results/EQ8_HMI/ARISE_P0/RUN_STARTED_P0
+results/EQ8_HMI/ARISE_P0/YEATES_PHASE0.csv
+results/EQ8_HMI/ARISE_P0/FREEZE_P0.json
+results/EQ8_HMI/ARISE_P0/RUN_RECEIPT_P0.json
+results/EQ8_HMI/ARISE_P0/MATCH_SUMMARY.json
+results/EQ8_HMI/ARISE_P0/MATCH_TABLE_HARP.csv
+results/EQ8_HMI/ARISE_E1/RUN_RECEIPT_E1.json
+results/EQ8_HMI/ARISE_E1/E1_PAIRS.csv
+results/EQ8_HMI/ARISE_E1/E1_SUMMARY.json
+results/EQ8_HMI/ARISE_E1/RUN_STARTED_E1
+results/EQ8_HMI/ARISE_E1/FREEZE_E1.json
+reviews/NOTE_CODEX/EQ8_C_E_A2_ESITI_20261215_PER_CODEX.txt
+reviews/NOTE_CODEX/EQ8_C_ESTESO_CODICE_R2_20261217_PER_CODEX.txt
+reviews/NOTE_CODEX/EQ8_C_ESTESO_CODICE_20261217_PER_CODEX.txt
+reviews/NOTE_CODEX/EQ8_C_E_A2_PRONTI_20261215_PER_CODEX.txt
+Prova a secco di scripts/eq8_c_extended.py (17/12/2026), risposta polare sintetica: si legge solo la copertura dei pixel finiti delle mappe MDI e HMI, mai i valori di B_r. Uscite in /tmp/claude-1004/-home-gianluca-MWO-HMI-MDI-Polar-Flux-Signed-Sunspots/330653e6-2f25-40c6-8ed4-73b7d9610b7f/scratchpad/cext_dry (fuori da results/).
+Conteggi del primario: coincidono con il riconteggio di Codex nel protocollo (Δ = 13: 81 Nord, 88 Sud; Δ = 26: 75 Nord, 82 Sud).
+Le direzionali nulle 85/1000 riguardano la risposta sintetica (rumore iid sul momento), non i dati: valore puramente informativo.
+
+{
+ "n_cells": {
+  "13": {
+   "total": 169,
+   "S": 88,
+   "N": 81
+  },
+  "26": {
+   "total": 157,
+   "S": 82,
+   "N": 75
+  }
+ },
+ "seconds": 43.1,
+ "calibrated": false,
+ "null_directional": {
+  "count": 85,
+  "n": 1000,
+  "wilson": [
+   0.06926331842733556,
+   0.1039128911655905
+  ]
+ },
+ "bridge": true,
+ "hmi": {
+  "13": 356,
+  "13_sharp_descriptive": 340,
+  "26": 330
+ }
+}
+
+Seconda prova a secco dopo la revisione R1 di Codex (17/12):
+{
+ "n_cells": {
+  "13": {
+   "total": 169,
+   "S": 88,
+   "N": 81
+  },
+  "26": {
+   "total": 157,
+   "S": 82,
+   "N": 75
+  }
+ },
+ "seconds": 16.2,
+ "calibrated": false,
+ "null_directional": {
+  "count": 85,
+  "n": 1000,
+  "wilson": [
+   0.06926331842733556,
+   0.1039128911655905
+  ]
+ },
+ "bridge": true,
+ "hmi": {
+  "13": 356,
+  "13_same_subset_descriptive": 340,
+  "26": 330
+ },
+ "oob": {
+  "sse": {
+   "M0": 0.14400443245748612,
+   "M5": 0.14306407941283444
+  },
+  "relative_change": -0.006530028476236611
+ }
+}
+Verifica documentale della versione di calibrazione MDI (17/12/2026, prima del congelamento di C esteso; nessun valore di B_r letto).
+Fonte: descrizione della serie JSOC mdi.synoptic_Mr_96m via drms (jsoc_info, Client().info), interrogata il 17/12/2026.
+- Nota della serie: «MDI synoptic chart of Mr field. Mr is converted from Mlos».
+- CALVER64: tipo longlong, nota «Calibration Version», valore di default 0x0000000000000000.
+- Esito: il valore CALVER64 = 0 registrato dall'audit in tutti i 193 record coincide con il valore di default della parola
+  chiave. Dai metadati JSOC non si ricava quale versione di calibrazione MDI sia stata usata: la versione resta
+  INDETERMINATA e si dichiara come tale (rischio del § 6 del protocollo: offset e deriva strumentale non esclusi).
+
+exec
+/bin/bash -lc "nl -ba scripts/eq8_c_extended.py | sed -n '220,525p'" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+   220	# ----------------------------------------------------------------------------- calibration and power (section 5)
+   221	
+   222	def calibration(data, maps, sets):
+   223	    """Generator conditional on the design: M0 prediction + observed M0 residual x m_i (Bartlett, 26 CR, shared by
+   224	    hemispheres and lags). gamma never enters. Directional decision of section 4 (with the lag-26 control)."""
+   225	    pred0 = {lag: m0_fit(data[lag]) for lag in data}
+   226	    resid = {lag: data[lag].yp.to_numpy() - pred0[lag] for lag in data}
+   227	    allk = np.arange(min(d.k.min() for d in data.values()), max(d.k.max() for d in data.values()) + 1)
+   228	    df13 = data[LAG_PRIMARY]
+   229	    w13 = weights(df13)
+   230	    ybar = float(np.sum(w13 * df13.yp) / w13.sum())
+   231	    ci_mean = C5.interval([m @ df13.yp.to_numpy()[idx] for m, idx in zip(maps[LAG_PRIMARY][1], sets[LAG_PRIMARY])])
+   232	    sd_rate = float(df13.abs_rate.std(ddof=1))
+   233	    slots = [(0, 0.0, N_NULL)] + (POWER if ci_mean[0] > 0 else [])
+   234	    res = {}
+   235	    for slot, truth, n in slots:
+   236	        slope = truth * ybar / sd_rate
+   237	        counts = {v: 0 for v in C5.VERDICTS}
+   238	        for r in range(n):
+   239	            rng = np.random.default_rng(SEED_GEN + 1000 * slot + r)
+   240	            m_cr = pd.Series(C5.bartlett_multipliers(allk, rng, 1)[0], index=allk)
+   241	            ys = {lag: pred0[lag] + resid[lag] * m_cr.loc[data[lag].k].to_numpy() + slope * data[lag].abs_rate.to_numpy()
+   242	                  for lag in data}
+   243	            ci13 = ci_gamma(df13, ys[LAG_PRIMARY], maps[LAG_PRIMARY][0], sets[LAG_PRIMARY])
+   244	            counts[C5.verdict(ci13, gamma(data[LAG_CHECK], ys[LAG_CHECK]))] += 1
+   245	        res[f"{truth:+.2f}"] = dict(n=n, **{v: dict(count=c, frac=c / n, wilson=C5.wilson(c, n)) for v, c in counts.items()})
+   246	    null = res["+0.00"]
+   247	    directional = sum(null[v]["count"] for v in C5.VERDICTS if v != "indeciso")
+   248	    out = dict(null_directional=dict(count=directional, n=N_NULL, wilson=C5.wilson(directional, N_NULL)),
+   249	               calibrated=bool(directional <= NULL_MAX), weighted_mean_yield_13=ybar, weighted_mean_yield_13_ci=ci_mean,
+   250	               sd_abs_rate_13=sd_rate, simulated=res)
+   251	    if ci_mean[0] > 0 and "-0.20" in res:
+   252	        p20 = res["-0.20"]["resa minore associata a |Ṫ|"]
+   253	        out["power_minus_20"] = dict(frac=p20["frac"], wilson=p20["wilson"], adequate=bool(p20["wilson"][0] >= 0.80))
+   254	    else:
+   255	        out["power_minus_20"] = dict(note="non valutabile: resa media non identificata positiva", adequate=False)
+   256	    return out
+   257	
+   258	
+   259	def reading(cal, ci13, g26):
+   260	    if not cal["calibrated"]:
+   261	        return "non calibrato"
+   262	    v = C5.verdict(ci13, g26)
+   263	    if v == "indeciso" and not cal["power_minus_20"]["adequate"]:
+   264	        return "indeciso; non decidibile per potenza"
+   265	    return v
+   266	
+   267	
+   268	# ----------------------------------------------------------------------------- descriptive parts
+   269	
+   270	def noise_diagnostics(m_mdi, m_hmi):
+   271	    """SD of consecutive-CR differences of D per instrument and hemisphere (includes solar evolution)."""
+   272	    out = {}
+   273	    for name, m, lo, hi in (("MDI_1909_2096", m_mdi, 1909, 2096), ("HMI_from_2097", m_hmi, 2097, 2316),
+   274	                            ("MDI_2097_2104", m_mdi, 2097, 2104), ("HMI_2097_2104", m_hmi, 2097, 2104)):
+   275	        for h in "NS":
+   276	            d = m[(m.hemisphere == h) & m.cr.between(lo, hi)].set_index("cr").D_g.reindex(range(lo, hi + 1))
+   277	            dd = d.diff().dropna()
+   278	            out[f"{name}_{h}"] = dict(n=int(len(dd)), sd_diff_g=float(dd.std(ddof=1)) if len(dd) > 1 else None)
+   279	    return out
+   280	
+   281	
+   282	def bridge(m_mdi, m_hmi):
+   283	    """Positive through-origin slope HMI = k MDI on paired 2097-2104 moments (both cover >= 95 %); stability rule."""
+   284	    a = m_mdi[m_mdi.cr.between(2097, 2104)].set_index(["cr", "hemisphere"]).D_g
+   285	    b = m_hmi[m_hmi.cr.between(2097, 2104)].set_index(["cr", "hemisphere"]).D_g
+   286	    p = pd.concat([a.rename("mdi"), b.rename("hmi")], axis=1).dropna().reset_index()
+   287	
+   288	    def slope(q):
+   289	        den = float(np.sum(q.mdi ** 2))
+   290	        return float(np.sum(q.mdi * q.hmi) / den) if len(q) and den > 0 else None
+   291	
+   292	    k = slope(p)
+   293	    others = {f"hemisphere_{h}": slope(p[p.hemisphere == h]) for h in "NS"}
+   294	    others.update({f"omit_{c}": slope(p[p.cr != c]) for c in sorted(p.cr.unique())})
+   295	    usable = k is not None and k > 0 and all(v is not None and v > 0 for v in others.values())
+   296	    stable = usable and all(abs(v / k - 1) <= BRIDGE_TOL for v in others.values())
+   297	    return dict(n_pairs=int(len(p)), k_joint=k, others=others, usable=bool(usable), stable=bool(stable))
+   298	
+   299	
+   300	def combined(m_mdi, m_hmi, k_bridge, f, pred, lag):
+   301	    m = pd.concat([m_mdi[m_mdi.cr <= SWITCH - 1].assign(D_g=lambda d: d.D_g * k_bridge),
+   302	                   m_hmi[m_hmi.cr >= SWITCH]])
+   303	    db = dbar(m, DBAR_MIN)
+   304	    df = cells(f, pred, db, lag, (K_MIN, HMI_RANGE[1]), (23, 24, 25))
+   305	    straddle = (df.k - HALF <= SWITCH - 1) & (df.k + HALF >= SWITCH)
+   306	    return df[~straddle].reset_index(drop=True)
+   307	
+   308	
+   309	def sharp_sum(df):
+   310	    """SHARP Phi over the same window and hemisphere (step C sample, C's rule: >= 3 HARP of one cycle), NaN when the
+   311	    rule fails or the SHARP cycle differs from the ARISE cycle (the yield sign comes from the cycle)."""
+   312	    reg = C5.regions()
+   313	    out = []
+   314	    for k, h, c in zip(df.k, df.hemisphere, df.cycle):
+   315	        w = reg[(reg.hemisphere == h) & reg.cr.between(k - HALF, k + HALF)]
+   316	        ok = len(w) >= MIN_REGIONS and w.cycle.nunique() == 1 and int(w.cycle.iloc[0]) == int(c)
+   317	        out.append(float(w.phi_mx.sum()) if ok else np.nan)
+   318	    return np.array(out)
+   319	
+   320	
+   321	def oob(df, lag):
+   322	    """Descriptive out-of-block error, M5 against M0 (as step C): blocks of 26 CR; training cells within lag + 6 CR of
+   323	    a block's edges excluded."""
+   324	    if len(df) < 20:
+   325	        return dict(note="fewer than 20 cells")
+   326	    y, w, k = df.yp.to_numpy(), weights(df), df.k.to_numpy()
+   327	    sse = {"M0": 0.0, "M5": 0.0}
+   328	    for start in range(int(k.min()), int(k.max()) + 1, BLOCK):
+   329	        test = (k >= start) & (k < start + BLOCK)
+   330	        train = (k < start - (lag + 6)) | (k >= start + BLOCK + lag + 6)
+   331	        if not test.any() or train.sum() < 20:
+   332	            continue
+   333	        for name, rate in (("M0", False), ("M5", True)):
+   334	            X = design(df, rate)[0]
+   335	            M, keep = C5.wls_map(X[train], w[train])
+   336	            pred = X[test][:, keep] @ (M @ y[train])
+   337	            sse[name] += float(np.sum(w[test] * (y[test] - pred) ** 2))
+   338	    return dict(sse=sse, relative_change=(sse["M5"] - sse["M0"]) / sse["M0"] if sse["M0"] else None)
+   339	
+   340	
+   341	# ----------------------------------------------------------------------------- the analysis
+   342	
+   343	def analysis(out_dir, synthetic=None):
+   344	    t0 = time.time()
+   345	    out_dir.mkdir(parents=True, exist_ok=True)
+   346	    f, pred = arise(), predictors()
+   347	    m_mdi, m_hmi = mdi_moments(synthetic), hmi_moments(synthetic)
+   348	    present_mdi = set(m_mdi[m_mdi.present].cr)
+   349	    db_mdi = dbar(m_mdi, DBAR_MIN)
+   350	    res = dict(noise_diagnostics=noise_diagnostics(m_mdi, m_hmi))
+   351	    m_mdi.to_csv(out_dir / "POLAR_MOMENT_MDI_BY_CR.csv", index=False)
+   352	
+   353	    # primary: cells, bootstrap sets, M0 residuals, calibration and power, written BEFORE gamma is computed
+   354	    data = {lag: primary_cells(f, pred, db_mdi, present_mdi, lag) for lag in (LAG_PRIMARY, LAG_CHECK)}
+   355	    sets = {lag: C5.boot_sets(data[lag].k.to_numpy(), BLOCK, N_BOOT, SEED_BOOT + lag) for lag in data}
+   356	    maps = {lag: boot_maps(data[lag], sets[lag]) for lag in data}
+   357	    res["n_cells"] = {str(l): {"total": len(d), **d.hemisphere.value_counts().to_dict()} for l, d in data.items()}
+   358	    cal = calibration(data, maps, sets)
+   359	    (out_dir / "CALIBRATION_C_EXTENDED.json").write_text(json.dumps(cal, indent=2, default=float) + "\n")
+   360	    res["calibration"] = cal
+   361	
+   362	    # the single observed fit (primary)
+   363	    df13, df26 = data[LAG_PRIMARY], data[LAG_CHECK]
+   364	    g13 = gamma(df13)
+   365	    ci13 = ci_gamma(df13, df13.yp.to_numpy(), maps[LAG_PRIMARY][0], sets[LAG_PRIMARY])
+   366	    g26 = gamma(df26)
+   367	    ci26 = ci_gamma(df26, df26.yp.to_numpy(), maps[LAG_CHECK][0], sets[LAG_CHECK])
+   368	    res["primary"] = dict(gamma_13=g13, gamma_13_ci=ci13, gamma_26=g26, gamma_26_ci_descriptive=ci26,
+   369	                          reading=reading(cal, ci13, g26))
+   370	    if cal["weighted_mean_yield_13_ci"][0] > 0:
+   371	        res["primary"]["gamma_star_13"] = g13 * cal["sd_abs_rate_13"] / cal["weighted_mean_yield_13"]
+   372	    res["models"] = {str(l): dict(M0=coefficients(d, False), M5=coefficients(d, True)) for l, d in data.items()}
+   373	    res["oob_descriptive_13"] = oob(df13, LAG_PRIMARY)
+   374	
+   375	    # sensitivities of the primary
+   376	    sens = {}
+   377	    for i, L in enumerate(BLOCK_SENS):           # seeds 37_780_100 + Delta (L 13) and 37_780_200 + Delta (L 39)
+   378	        s_L = C5.boot_sets(df13.k.to_numpy(), L, N_BOOT, SEED_BOOT + 100 * (i + 1) + LAG_PRIMARY)
+   379	        sens[f"block_{L}"] = dict(gamma_13_ci=ci_gamma(df13, df13.yp.to_numpy(), boot_maps(df13, s_L)[0], s_L))
+   380	    db7 = dbar(m_mdi, 7)
+   381	    d7 = {lag: primary_cells(f, pred, db7, present_mdi, lag) for lag in (LAG_PRIMARY, LAG_CHECK)}
+   382	    sens["dbar_seven_valid"] = dict(n=len(d7[LAG_PRIMARY]), gamma_13=gamma(d7[LAG_PRIMARY]) if len(d7[LAG_PRIMARY]) > 10 else None,
+   383	                                    gamma_26=gamma(d7[LAG_CHECK]) if len(d7[LAG_CHECK]) > 10 else None)
+   384	    sens["equal_weights"] = dict(gamma_13=gamma(df13, equal=True), gamma_26=gamma(df26, equal=True))
+   385	    key = ["k", "hemisphere"]
+   386	    common = df13[key].merge(df26[key], on=key)
+   387	    c13 = df13.merge(common, on=key).sort_values(key).reset_index(drop=True)
+   388	    c26 = df26.merge(common, on=key).sort_values(key).reset_index(drop=True)
+   389	    sens["common_sample"] = dict(n=len(common), gamma_13=gamma(c13), gamma_26=gamma(c26))
+   390	    res["sensitivities"] = sens
+   391	    d7l = primary_cells(f, pred, db_mdi, present_mdi, 7)
+   392	    res["lag_7_descriptive"] = gamma_with_ci(d7l, SEED_BOOT + 7)
+   393	
+   394	    # HMI era, post hoc (ARISE; SHARP descriptive on the same cells)
+   395	    hmi = {}
+   396	    db_hmi = dbar(m_hmi, DBAR_MIN)
+   397	    for lag in (LAG_PRIMARY, LAG_CHECK):
+   398	        dh = cells(f, pred, db_hmi, lag, (SWITCH + HALF, HMI_RANGE[1]), (24, 25))
+   399	        hmi[str(lag)] = gamma_with_ci(dh, SEED_HMI + lag)
+   400	        hmi[str(lag)]["oob_descriptive"] = oob(dh, lag)
+   401	        if lag == LAG_PRIMARY and len(dh) >= 10:
+   402	            s = sharp_sum(dh)
+   403	            ok = np.isfinite(s)
+   404	            da = dh[ok].reset_index(drop=True)                       # same subset for ARISE and SHARP
+   405	            ds = da.assign(phi_sum_mx=s[ok], yp=da.yp * da.phi_sum_mx / s[ok])
+   406	            hmi["13_same_subset_descriptive"] = dict(n=int(ok.sum()), n_all=len(dh),
+   407	                                                     arise=gamma_with_ci(da, SEED_HMI + 100 + lag),
+   408	                                                     sharp=gamma_with_ci(ds, SEED_HMI + 100 + lag))
+   409	    res["hmi_era_post_hoc"] = hmi
+   410	
+   411	    # bridge and combined 23-25 (descriptive)
+   412	    br = bridge(m_mdi, m_hmi)
+   413	    res["bridge"] = br
+   414	    if br["stable"]:
+   415	        res["combined_descriptive"] = {str(lag): gamma_with_ci(combined(m_mdi, m_hmi, br["k_joint"], f, pred, lag),
+   416	                                                               SEED_BOOT + 400 + lag) for lag in (LAG_PRIMARY, LAG_CHECK)}
+   417	    else:
+   418	        res["combined_descriptive"] = dict(note="raccordo instabile o non usabile: le ere si riportano separatamente")
+   419	
+   420	    # WSO (descriptive): paired with the primary cells at lag 13
+   421	    if synthetic is None:
+   422	        dw = cells(f, pred, dbar(C5.wso_moments(), DBAR_MIN), LAG_PRIMARY, (K_MIN, SWITCH - 1 - HALF), (23,))
+   423	        both = dw[key].merge(df13[key], on=key)
+   424	        dw = dw.merge(both, on=key).sort_values(key).reset_index(drop=True)
+   425	        dm = df13.merge(both, on=key).sort_values(key).reset_index(drop=True)
+   426	        span = int(both.k.max() - both.k.min() + 1) if len(both) else 0
+   427	        if len(both) >= 20 and span >= BLOCK:          # as step C: >= 20 paired cells over >= 26 CR
+   428	            sw = C5.boot_sets(dw.k.to_numpy(), BLOCK, N_BOOT, SEED_BOOT + 300 + LAG_PRIMARY)
+   429	            res["wso_descriptive"] = {n: dict(n=len(d), gamma_13=gamma(d), gamma_13_ci=ci_gamma(d, d.yp.to_numpy(),
+   430	                                                                                              boot_maps(d, sw)[0], sw))
+   431	                                      for n, d in (("wso", dw), ("mdi", dm))}
+   432	        else:
+   433	            res["wso_descriptive"] = dict(n=len(both), calendar_span_cr=span,
+   434	                                          note="fewer than 20 common cells or calendar shorter than 26 CR: not fitted")
+   435	    pd.concat([d.assign(lag_cr=l) for l, d in data.items()]).to_csv(out_dir / "YIELD_CELLS_PRIMARY.csv", index=False)
+   436	    res["seconds"] = round(time.time() - t0, 1)
+   437	    (out_dir / "FIT_C_EXTENDED.json").write_text(json.dumps(res, indent=2, default=float, ensure_ascii=False) + "\n")
+   438	    return res
+   439	
+   440	
+   441	# ----------------------------------------------------------------------------- freeze, run, dry, selftest
+   442	
+   443	def inputs():
+   444	    me = Path(__file__).resolve().relative_to(Path.cwd())
+   445	    paths = [PROTOCOL, me, Path("scripts/eq8_c_test5.py"), Path("scripts/eq8_e_power.py"), EB.ARISE, PREDICTORS,
+   446	             C5.CATALOG, C5.COMMON, C5.WSO, MDI_MAPS / "SHA256SUMS", MDI_MAPS / "PROVENANCE.json"]
+   447	    paths += sorted(AUDIT.glob("*"))
+   448	    out = {str(p): C5.sha(p) for p in paths}
+   449	    out.update({p.name: C5.sha(p) for p in sorted(MDI_MAPS.glob("mdi.synoptic_mr_96m.*.fits"))})
+   450	    out.update({p.name: C5.sha(p) for p in sorted(C5.MAPS.glob("hmi.Synoptic_Mr.[0-9]*.fits"))})
+   451	    return out
+   452	
+   453	
+   454	def freeze(approval):
+   455	    if not approval.strip() or not PROTOCOL.is_file():
+   456	        raise SystemExit("C extended freeze requires the final protocol and Gianluca's approval")
+   457	    OUT.mkdir(parents=True, exist_ok=True)
+   458	    with RECEIPT.open("x") as fh:
+   459	        json.dump(dict(stage="EQ8_C_EXTENDED", approval=approval, seeds=dict(boot=SEED_BOOT, hmi=SEED_HMI, gen=SEED_GEN),
+   460	                       sha256=inputs()), fh, indent=2, ensure_ascii=False)
+   461	        fh.write("\n")
+   462	
+   463	
+   464	def verify_receipt():
+   465	    if not RECEIPT.is_file():
+   466	        raise SystemExit("C extended refused: no freeze receipt")
+   467	    r = json.loads(RECEIPT.read_text())
+   468	    if r.get("stage") != "EQ8_C_EXTENDED" or not str(r.get("approval", "")).strip() \
+   469	            or r.get("seeds") != dict(boot=SEED_BOOT, hmi=SEED_HMI, gen=SEED_GEN) or r.get("sha256") != inputs():
+   470	        raise SystemExit("C extended refused: receipt or fingerprints differ")
+   471	
+   472	
+   473	def run():
+   474	    verify_receipt()
+   475	    try:
+   476	        with (OUT / "RUN_STARTED").open("x") as fh:
+   477	            fh.write(pd.Timestamp.now(tz="Europe/Rome").isoformat() + "\n")
+   478	    except FileExistsError:
+   479	        raise SystemExit("C extended refused: a run was already started") from None
+   480	    res = analysis(OUT)
+   481	    products = ["POLAR_MOMENT_MDI_BY_CR.csv", "CALIBRATION_C_EXTENDED.json", "YIELD_CELLS_PRIMARY.csv",
+   482	                "FIT_C_EXTENDED.json"]
+   483	    with (OUT / "RUN_RECEIPT_C_EXTENDED.json").open("x") as fh:
+   484	        json.dump(dict(freeze_receipt_sha256=C5.sha(RECEIPT), products={p: C5.sha(OUT / p) for p in products}), fh,
+   485	                  indent=2)
+   486	        fh.write("\n")
+   487	    print(json.dumps(dict(n_cells=res["n_cells"], primary=res["primary"],
+   488	                          calibrated=res["calibration"]["calibrated"]), indent=1, default=float, ensure_ascii=False))
+   489	
+   490	
+   491	def dry(out_dir):
+   492	    """Design counts and timing with a synthetic polar response: B_r values are never used (finite cover only)."""
+   493	    rng = np.random.default_rng(1)
+   494	    noise = {}
+   495	
+   496	    def synthetic(cr, h):
+   497	        key = (cr, h)
+   498	        if key not in noise:
+   499	            noise[key] = (1 if h == "N" else -1) * (0.5 - 0.004 * (cr - 1909)) + 0.05 * rng.standard_normal()
+   500	        return noise[key]
+   501	
+   502	    res = analysis(out_dir, synthetic)
+   503	    print(json.dumps(dict(n_cells=res["n_cells"], seconds=res["seconds"], calibrated=res["calibration"]["calibrated"],
+   504	                          null_directional=res["calibration"]["null_directional"], bridge=res["bridge"]["stable"],
+   505	                          hmi={k: v.get("n") for k, v in res["hmi_era_post_hoc"].items()},
+   506	                          oob=res["oob_descriptive_13"]), indent=1, default=float))
+   507	
+   508	
+   509	def selftest():
+   510	    rng = np.random.default_rng(5)
+   511	    # 1. design: one intercept per (cycle, hemisphere) present; gamma recovered
+   512	    n = 320
+   513	    k = np.repeat(np.arange(1920, 2080), 2)
+   514	    df = pd.DataFrame(dict(k=k, hemisphere=np.tile(["N", "S"], 160), cycle=23, T=rng.uniform(1.5, 3, n),
+   515	                           abs_rate=rng.uniform(0, 0.003, n), phi_sum_mx=rng.uniform(1e22, 5e22, n)))
+   516	    df["yp"] = 1 + 0.2 * df["T"] - 0.05 * df["T"] ** 2 - 100 * df.abs_rate + rng.normal(0, 0.02, n)
+   517	    X, names = design(df)
+   518	    assert names[:2] == ["alpha_23N", "alpha_23S"] and X.shape[1] == 5
+   519	    assert abs(gamma(df) + 100) < 15, gamma(df)
+   520	    # 2. cells: cycle sign of cycle 23 is negative; ambiguous or mixed windows excluded; presence over [k-3, k+lag+3]
+   521	    f = pd.DataFrame(dict(CR=[1950] * 3 + [1951] * 3, hemisphere="N", cycle=[23, 23, 23, 23, np.nan, 23],
+   522	                          phi=[1e21] * 6))
+   523	    pred = {h: pd.DataFrame({"T": [2.0], "Tdot_per_day": [-0.001]}, index=[1951]) for h in "NS"}
+   524	    db = {h: pd.Series({1951: 1.0, 1964: 0.4}) for h in "NS"}
+   525	    assert cells(f, pred, db, 13, (1951, 1951), (23,)).empty                       # ambiguous region in the window
+
+exec
+/bin/bash -lc "cat docs/PROTOCOL_EQ8_C_EXTENDED_DRAFT.md; rg -n 'def |26 CR|fuori blocco' scripts/eq8_c_test5.py docs/PROTOCOL_EQ8_C_TEST5_POLAR_YIELD.md; head -25 docs/HANDOFF.md; head -25 docs/PROJECT_STATUS.md; head -20 README.md; ls -d .venv*" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+# Equazione (8), passo C esteso — test 5 della nota (resa polare, eq. 23, prima forma) sui cicli 23–25, polo MDI non riempito
+
+**Bozza di Claude (sessione autonoma del 16/12/2026 sera), rev. 2 dopo il MODIFICO del primo giro di Codex
+(`reviews/REVISIONE_MUTUA_EQ8_20261216/RISPOSTA_CODEX_CEXT_PROT_R1.txt`, quattro punti recepiti) e rev. 3 dopo il MODIFICO
+del secondo giro (`RISPOSTA_CODEX_CEXT_PROT_R2.txt`: copertura, fattore 10²² e sensibilità MDI, diagnostica del rumore). NON si congela e NON si
+esegue in questa sessione:** congelamento, calcolo della pendenza del raccordo e corsa restano alla sessione di Gianluca con
+Claude (compito `reviews/AUTONOMA_20261216_SERA/COMPITO.md`, punto 4). Decisione di Gianluca (16/12, 18:40): «sì, faremo
+MDI» (programma `docs/PROGRAMMA_EQ8_NOTA_20261215.md` § 14). Disegno vincolante: `reviews/NOTE_CODEX/C_ESTESO_POLO_MDI_DECISIONE_
+20261216_PER_CODEX.txt`, REV. 2–3 (Codex ACCETTO). Protocollo di partenza: `docs/PROTOCOL_EQ8_C_TEST5_POLAR_YIELD.md` (C, solo
+HMI, congelato il 15/12): **tutto ciò che qui non è detto diversamente è identico a C** (momento di fascia, media mobile,
+finestra sorgente, resa, modelli M0 e M5, pesi, bootstrap, regole di lettura, verifiche esterne).
+
+## 0. Punto della nota, domanda, cecità
+
+- **Punto della nota.** § 7.5, test 5 (eq. 23, prima forma: resa polare normalizzata in flusso); § 11, previsione 5 («resa
+  polare per flusso emerso minore quando |χ| è grande»); § 8.4 (serie del campo radiale delle calotte). Ramo SSN della (23)
+  escluso per scelta. Finché τ resta indeterminato la variabile veloce è |Ṫ| (non |χ| = τ|Ṫ|).
+- **Domanda.** A pari ampiezza T, ciclo ed emisfero, la resa YP = s_c [D̄_h(k + Δ) − D̄_h(k)] / ΣΦ_{k,h} · 10²² (G per
+  10²² Mx, come in C) diminuisce quando |Ṫ| è
+  grande (segno di γ in M5)?
+- **Cecità (dichiarazioni obbligatorie, nota REV. 2–3, P2).**
+  - Il **momento polare MDI** (CR 1909–2104, sinottiche `mdi.synoptic_Mr_96m` non riempite) **resta cieco fino al
+    congelamento**: l'audit (§ 2) ha letto solo intestazioni e maschera dei pixel finiti; nessun valore di B_r è stato letto.
+    Il ciclo 23 (era MDI) è quindi **confermativo**.
+  - **Disegno e denominatore sono già informati:** E-a2 ha prodotto T e Ṫ MDI+HMI; E-b ha letto i flussi ARISE e aggregato ΣΦ
+    per CR × emisfero; la prima riga ARISE (CR 1909) è stata vista il 15/12; le somme mobili di 7 CR specifiche di C esteso
+    non risultano esaminate in E-b. L'efficienza ARISE dell'era MDI è stata aperta in H6 aree (16/12 sera): non entra in C
+    esteso (che usa ΣΦ, non l'efficienza), ma si dichiara.
+  - **Era HMI già vista** (C, H1, H2): ogni lettura che la include è post hoc.
+
+## 1. Dati
+
+- **Polo MDI:** `/storage/shared/gianluca/MDI_synoptic_Mr_unfilled/` (export JSOC `JSOC_20261216_008825_X_IN`,
+  `mdi.synoptic_Mr_96m[1909-2104]{data}`, 193 record, CR 1938–1940 mancanti per la perdita di SOHO; `PROVENANCE.json`,
+  `SHA256SUMS`; impronte dell'audit). Stessa griglia CEA in seno di latitudine 3600 × 1440 e stessa unità (Mx/cm²) di
+  `hmi.Synoptic_Mr` usata in C.
+- **Polo HMI:** come C (`hmi.Synoptic_Mr`, CR ≥ 2097 nel disegno; sovrapposizione 2097–2104 solo per il raccordo descrittivo).
+- **Sorgente (P4):** ΣΦ da **ARISE v4 senza ricorrenze in entrambe le ere** (`database_remove_repeat_ARs.xlsx`, colonne di
+  metadati del lettore di E-b), Φ = Φ₊ + |Φ₋|, **/1,36 nell'era MDI** come in E-b (scala HMI); data dal passaggio al meridiano
+  centrale, regioni con data ≥ 1996-08-01; cicli con la regola P1/P1c di E-b (nessuna regione ambigua nel catalogo: se ce ne
+  fossero, la cella che le contiene è esclusa). SHARP/R1 come confronto descrittivo sulle stesse celle HMI.
+- **Predittori:** T e Ṫ di E-a2 (`results/EQ8_E/PREDICTORS_MDI_HMI.csv`) al centro k della finestra, emisfero h, come in
+  E-b; mancanti dove la finestra SG di E-a2 non è completa.
+- **WSO:** verifica descrittiva come in C (§ 7 di C), anche nel ciclo 23.
+
+## 2. Audit cieco del polo MDI (eseguito il 16/12 sera, prima di questa bozza)
+
+`scripts/c_ext_mdi_audit.py` (rivisto da Codex: MODIFICO ×3, ACCETTO), prodotti in `results/C_EXTENDED_MDI_AUDIT/`
+(commit 8ec51e0):
+- identità: 193 DRMS_ID univoci `mdi.synoptic_Mr_96m:<RECNUM>:data`, INSTRUME = MDI, CONTENT «Carrington Synoptic Chart Of
+  Mr Field», BUNIT Mx/cm², CAR_ROT = nome del file, concordanza con PROVENANCE di CAR_ROT, T_START, T_STOP, CALVER64, BUNIT,
+  CONTENT; hash 193/193; nessuna parola chiave di riempimento polare;
+- **versione:** CALVER64 = 0 in tutti i record; **la versione di calibrazione non si deduce da questo valore** (P6: da
+  verificare con la documentazione JSOC prima del congelamento, senza aprire valori);
+- griglia unica: fascia 60–75° = 71 righe per emisfero (|μ| fra sin 60° e sin 75°);
+- **copertura f_cop ≥ 95 %: 179/193 mappe per emisfero**; non valide 1909, 1910, 1937, 1941, 1944–1946, 1986, 2004, 2005, 2011,
+  2015, 2052, 2086 (le stesse lacune osservative di E-a nella fascia 0–40°);
+  **copertura quasi identica fra Nord e Sud** (differenze minime in due CR, 1986 e 2005, che lasciano invariate validità e ammissibilità in entrambi gli
+  emisferi): le
+  lacune sono temporali (giorni senza osservazioni), non selettive per emisfero nella fascia; B₀ può comunque modificare la
+  visibilità effettiva e il rumore (§ 6);
+- **ammissibilità per copertura polare** (tutte le mappe presenti su [k − 3, k + Δ + 3], ≥ 5 valide in ciascuna finestra di
+  7 CR della differenza): 151 centri per emisfero a Δ = 13 (k 1912–2088), 128 a Δ = 26 (k 1948–2075), 128 comuni ai due
+  ritardi.
+
+## 3. Disegni
+
+- **Primario confermativo (P3, REV. 3): sola era MDI, scala nativa, ciclo 23.** Cella primaria (k, h) se: la finestra
+  sorgente [k − 3, k + 3] è tutta in ARISE-MDI e dopo il taglio di data (**1916 ≤ k**, cioè k − 3 ≥ 1913, prima CR completa
+  dopo il 1996-08-01; **k + 3 ≤ 2096**); le mappe polari [k − 3, k + Δ + 3] sono tutte MDI e presenti (k ≤ 2088 a Δ = 13,
+  k ≤ 2075 a Δ = 26; § 2); ≥ 3 regioni ARISE nella finestra, tutte del **ciclo 23**, Φ > 0; D̄ valido ai due estremi (5 su 7);
+  T e Ṫ E-a2 finiti in k. **Segno di ciclo s₂₃ = −1** (il ciclo 23 costruisce un dipolo negativo, come il 25; s₂₄ = +1).
+  Le otto CR di sovrapposizione 2097–2104 entrano nel primario solo come estremo polare successivo (D̄(k + Δ)), mai come
+  finestra sorgente. **Conteggi dai soli metadati (riconteggio di Codex con k ≥ 1916): a Δ = 13 81 celle Nord e 88 Sud del
+  ciclo 23; a Δ = 26 75 Nord e 82 Sud, tutte comprese fra quelle a Δ = 13** (più 7 celle Nord del ciclo 24 a Δ = 13
+  nell'era MDI, escluse dal primario). I conteggi esatti si riportano nella corsa con la perdita ai bordi; **sensibilità:**
+  fit sul campione comune ai due ritardi.
+- **Perché solo il ciclo 23 nel primario:** le celle del ciclo 24 nell'era MDI sono 7 (Nord, a ridosso del 2088): l'intercetta
+  24N di M0 sarebbe stimata quasi solo da loro (stesso problema di rango trovato in H6). Restano nel combinato.
+- **Scala nativa:** YP è un rapporto; un fattore di scala costante sull'era MDI non cambia segno né decisione su γ (l'intervallo
+  si riscala): nessun raccordo nel primario.
+- **Era HMI (post hoc):** come C, con ΣΦ ARISE (e SHARP/R1 descrittivo sulle stesse celle), predittori E-a2 HMI.
+- **Combinato 23–25: SOLO DESCRITTIVO.** Raccordo MDI → HMI del momento polare con una pendenza positiva per l'origine sui
+  momenti appaiati delle CR 2097–2104 (stesse CR, f_cop ≥ 95 % in entrambi gli strumenti, per emisfero e insieme), **regola
+  fissata ora, pendenza calcolata solo dopo il congelamento**. Riferimento: la **pendenza congiunta** (N e S insieme). Il
+  raccordo è «instabile» se la pendenza di un emisfero o quella dopo l'omissione di una qualunque CR differisce dalla
+  congiunta di più del 20 % (|kᵢ/k − 1| > 0,2); se una stima richiesta è indefinita o non positiva, il raccordo non si usa.
+  Instabile o non usato → le ere si riportano separatamente. **Serie combinata:** momento MDI × k per CR ≤ 2096, HMI per
+  CR ≥ 2097 (scelta delle ere prima della media mobile, come E-a); le finestre di D̄ possono contenere mappe dei due strumenti
+  (raccordate); **le finestre sorgente a cavallo del cambio (k − 3 ≤ 2096 < k + 3) sono escluse** (ARISE MDI e HMI non si
+  mescolano in ΣΦ). Riferimenti solo descrittivi: 0,8168 (calotta 60°, repository MWO) e
+  k = 1,367 (E-a2, attività): non trasferibili.
+
+## 4. Modelli, statistica, letture (come C, salvo la regola di calibrazione)
+
+- M0: YP = α_h + β₁T + β₂T² (nel primario un solo ciclo: intercette per emisfero); M5: M0 + γ|Ṫ|; minimi quadrati pesati con
+  w = ΣΦ / media(ΣΦ), pesi uguali accanto. **Statistica primaria: segno di γ a Δ = 13**, con il controllo a Δ = 26 (stima
+  puntuale dello stesso segno). Bootstrap a blocchi mobili di L = 26 CR sul calendario completo, N e S insieme, 2000
+  ricampionamenti; Δ = 7 solo descrittivo.
+- **Sensibilità che si applicano al primario MDI:** blocchi L = 13 e 39; D̄ con sette mappe valide a entrambi gli estremi;
+  pesi uguali; campione comune ai due ritardi. **Non si applica** la sensibilità di C con T mascherato HMI (il primario usa i
+  predittori E-a2, senza maschera SHARP nell'era MDI).
+- **Confronto fuori blocco M0–M5 (descrittivo, come C):** blocchi di 26 CR; esclusi dall'addestramento i centri entro
+  Δ + 6 CR dai bordi del blocco; nel primario e nell'era HMI.
+- **Confronto SHARP dell'era HMI (descrittivo):** ARISE e SHARP sullo stesso sottoinsieme di celle; nella finestra SHARP
+  almeno 3 HARP di un solo ciclo, uguale a quello ARISE (il segno della resa viene dal ciclo).
+- **WSO (descrittivo):** fit solo con almeno 20 celle appaiate e almeno 26 CR di estensione, come C; altrimenti si
+  riportano numerosità ed estensione.
+- **Letture** (§ 5 di C): «resa minore associata a |Ṫ|» se il limite superiore di γ a Δ = 13 < 0 **e** la stima puntuale a
+  Δ = 26 < 0; «resa maggiore associata a |Ṫ|» se il limite inferiore a Δ = 13 > 0; altrimenti «indeciso».
+
+## 5. Calibrazione e potenza (lezione di C: regole scritte con la probabilità al tasso nominale; prima della lettura di γ)
+
+- **Generatore condizionato al disegno, come C:** YP_syn = predizione di M0 + residuo osservato di M0 della stessa cella × m_i,
+  m_i = Σ_{a=0}^{25} z_{i−a} / √26 con z normali indipendenti per CR di calendario, **lo stesso m_i per entrambi gli emisferi e
+  i due ritardi** (struttura di dipendenza fra CR, emisferi e ritardi fissata ora); lacune e pesi della maschera effettiva. I
+  residui di M0 si calcolano **dopo il congelamento e prima di leggere γ** (REV. 3); γ non entra nel generatore.
+- **Calibrazione (P5, REV. 3):** 1000 repliche nulle (γ = 0); si applica la **decisione direzionale completa** del § 4
+  (compreso il controllo a Δ = 26); **calibrato se i verdetti direzionali sono ≤ 62 su 1000** (la regola passa nel 96,2 % dei
+  casi se il tasso vero è 5 %, nel 6,4 % se è 7,5 %); Wilson 95 % dei falsi positivi riportato. Altrimenti «non calibrato»,
+  nessun verdetto. Questa regola **sostituisce** quella di C (limite superiore di Wilson ≤ 5 %, che falliva anche a tasso
+  nominale).
+- **Potenza (soglia fissata ora):** se l'intervallo della media pesata della resa a Δ = 13 è interamente positivo (resa media
+  identificata), potenza = frazione di verdetti «resa minore» su 1000 repliche con γ*_vero = −20 % per 1 DS di |Ṫ|
+  (pendenza iniettata a entrambi i ritardi); **adeguata se il limite inferiore di Wilson è ≥ 80 %**; −10 %, −30 %, −50 % a 400
+  repliche, descrittive. Se la resa media non è identificata positiva, la potenza relativa è dichiarata **«non valutabile»**.
+  **La potenza qualifica gli esiti «indeciso»** (non cambia un verdetto direzionale).
+- **Diagnostica del rumore (dopo il congelamento, controllo descrittivo dell'ipotesi sul rumore):** per strumento ed
+  emisfero, deviazione standard delle differenze fra CR consecutive di D_h (MDI 1909–2096, HMI dal 2097, e le due serie sulle
+  CR 2097–2104). Misura la variabilità a breve termine, che comprende anche l'evoluzione solare (non solo il rumore
+  strumentale); non cambia regole.
+- **Esiti distinti:** «non calibrato» (falsi positivi oltre la regola) ≠ «non decidibile per potenza» (indeciso con potenza
+  non adeguata o non valutabile) ≠ «indeciso» con potenza adeguata.
+
+## 6. Rischi e limiti dichiarati prima (P6, REV. 2–3)
+
+- **B₀ e copertura selettiva per emisfero:** nell'era MDI la copertura della fascia 60–75° è quasi identica fra N e S (§ 2), ma
+  l'angolo B₀ modula ogni anno la visibilità delle calotte e il rumore di proiezione; Δ = 13 e 26 CR sono quasi annuali e
+  attenuano la modulazione nella differenza, non la annullano.
+- **Rumore MDI 96m maggiore di HMI 720s nella fascia: ipotesi da verificare** (non assunta); la calibrazione usa i residui
+  osservati di M0, che lo incorporano.
+- **Offset e deriva strumentale:** un offset costante del campo si elide nella differenza D̄(k + Δ) − D̄(k) solo se le mappe
+  valide delle due finestre lo condividono (la cancellazione dipende dalla maschera); una deriva no.
+  **Versione di calibrazione MDI:** CALVER64 = 0 in tutti i record coincide con il valore di default della parola chiave
+  nella descrizione JSOC della serie (verifica del 17/12, `reviews/C_ESTESO_20261217/CALVER64_JSOC.txt`): la versione resta
+  indeterminata e si dichiara.
+- **Ipotesi radiale di Mr** (Mr = Mlos / cos ρ): degrada alle alte latitudini; stessa costruzione in MDI e HMI.
+- **Errori comuni fra flusso e predittori:** ΣΦ (ARISE) e T, Ṫ (E-a2) vengono dagli stessi magnetogrammi MDI: errori di
+  scala o di soglia comuni possono indurre associazioni; il raccordo E-a2 (k = 1,367) va verificato a bassa e media attività.
+- **Soglie e ricorrenze ARISE:** il catalogo senza ricorrenze cambia ΣΦ rispetto al flusso emerso totale.
+- **Finestre sovrapposte:** ~85 celle per emisfero valgono poche unità indipendenti (≈ 1 per 20 CR); potenza attesa bassa.
+  Celle vicine riusano le stesse mappe polari: il generatore (moltiplicatori comuni su 26 CR) **approssima** questa
+  dipendenza, non la riproduce esattamente.
+- **Limiti di attribuzione:** la variazione polare include trasporto, contributi di altre rotazioni e la coda del ciclo
+  precedente; il test non attribuisce causalmente ΔD alle regioni della finestra.
+
+## 7. Semi, codice, prodotti, ordine
+
+- Semi: intervallo nuovo **37_780_000–37_789_999** (verificato libero il 16/12; da registrare al congelamento): bootstrap
+  primario default_rng(37_780_000 + Δ) (Δ = 7, 13, 26), sensibilità L = 13 e 39 default_rng(37_780_100 + Δ) e
+  default_rng(37_780_200 + Δ), WSO 37_780_300 + Δ, combinato 37_780_400 + Δ, era HMI post hoc 37_780_500 + Δ,
+  confronto ARISE–SHARP sullo stesso sottoinsieme 37_780_600 + Δ (aggiunti nella revisione del codice, 17/12); calibrazione e potenza
+  default_rng(37_781_000 + 1000·slot + r): slot 0 nulla (r = 0–999), slot 1 −20 % (r = 0–999), slot 2–4 −10 %, −30 %, −50 %
+  (r = 0–399).
+- Codice: `scripts/eq8_c_extended.py` (da scrivere sulla base di `eq8_c_test5.py`, con il momento MDI da `belt_moment` sulle
+  mappe non riempite, ΣΦ ARISE, predittori E-a2 e la nuova regola di calibrazione), con selftest e prova a secco su risposta
+  sintetica fuori da `results/`; rivisto da Codex prima del congelamento.
+- **Ordine (sessione con Gianluca):** revisione di Codex di questa bozza e del codice fino ad ACCETTO → congelamento (via di
+  Gianluca; ricevuta con SHA-256 di protocollo, codice, mappe MDI e HMI, ARISE, predittori, audit; semi registrati) → residui di
+  M0 → calibrazione e potenza → una corsa (lettura di γ) → pendenza del raccordo e combinato descrittivo → riconteggio di
+  Codex → testo e righe D (§ 7.5, § 11 previsione 5) rivisti da Codex.
+docs/PROTOCOL_EQ8_C_TEST5_POLAR_YIELD.md:36:  **Δ = 26 CR** (anch'esso quasi annuale) è il **controllo richiesto per il verdetto di riduzione** (§ 5). Δ = 7 CR solo descrittivo (mezzo anno, esposto a B₀): γ e intervallo, nessuna lettura.
+docs/PROTOCOL_EQ8_C_TEST5_POLAR_YIELD.md:51:- **Intervalli**: si estraggono con rimpiazzo blocchi mobili di L = 26 CR consecutive dal calendario completo, lacune
+docs/PROTOCOL_EQ8_C_TEST5_POLAR_YIELD.md:57:- Descrittivo, accanto: errore fuori blocco M5 contro M0 (blocchi di 26 CR, SSE pesata con w); dal training si escludono
+docs/PROTOCOL_EQ8_C_TEST5_POLAR_YIELD.md:95:  Confronto appaiato sull'intersezione delle celle WSO e HMI (almeno 20 celle su un calendario di almeno 26 CR, altrimenti
+scripts/eq8_c_test5.py:54:def sha(path):
+scripts/eq8_c_test5.py:64:def sg(values, deriv):
+scripts/eq8_c_test5.py:76:def activity(method="unmasked"):
+scripts/eq8_c_test5.py:89:def regions():
+scripts/eq8_c_test5.py:101:def belt_moment(image, header, hemisphere):
+scripts/eq8_c_test5.py:118:def polar_moments():
+scripts/eq8_c_test5.py:135:def wso_moments():
+scripts/eq8_c_test5.py:152:def wso_cr(m):
+scripts/eq8_c_test5.py:158:def dbar(moments, min_valid):
+scripts/eq8_c_test5.py:173:def cells(reg, act, db, lag):
+scripts/eq8_c_test5.py:198:def design(df, with_rate=True):
+scripts/eq8_c_test5.py:206:def weights(df, equal=False):
+scripts/eq8_c_test5.py:210:def wls_map(X, w):
+scripts/eq8_c_test5.py:217:def gamma(df, y=None, equal=False):
+scripts/eq8_c_test5.py:223:def coefficients(df, with_rate=True, equal=False):
+scripts/eq8_c_test5.py:231:def m0_fit(df, equal=False):
+scripts/eq8_c_test5.py:238:def boot_sets(k, block, n, seed):
+scripts/eq8_c_test5.py:256:def boot_maps(df, sets, equal=False):
+scripts/eq8_c_test5.py:267:def interval(values):
+scripts/eq8_c_test5.py:272:def wilson(k, n, z=1.959964):
+scripts/eq8_c_test5.py:285:def verdict(ci13, gamma26):
+scripts/eq8_c_test5.py:294:def bartlett_multipliers(crs, rng, n):
+scripts/eq8_c_test5.py:303:def analysis(write=True):
+scripts/eq8_c_test5.py:382:    fit_wso = len(both) >= 20 and span >= BLOCK      # at least 20 common cells over a calendar of at least 26 CR
+scripts/eq8_c_test5.py:389:                                         note="fewer than 20 common cells or calendar shorter than 26 CR: not fitted")
+scripts/eq8_c_test5.py:398:def oob(df, lag):
+scripts/eq8_c_test5.py:399:    """Descriptive out-of-block error, M5 against M0: blocks of 26 CR; training cells within lag + 6 CR of a block's
+scripts/eq8_c_test5.py:420:def inputs():
+scripts/eq8_c_test5.py:427:def freeze(approval):
+scripts/eq8_c_test5.py:436:def verify_receipt():
+scripts/eq8_c_test5.py:445:def run():
+scripts/eq8_c_test5.py:461:def selftest():
+scripts/eq8_c_test5.py:506:def main():
+# Cold restart — SHARP BL
+
+## Ripresa — 16 dicembre 2026, sessione autonoma (programma degli H, revisione mutua con Codex)
+
+- Chiusi in giornata, ciascuno con protocollo congelato dopo l'ACCETTO di Codex, una corsa, riconteggio indipendente di
+  Codex e testo/riga D rivisti da Codex: **H4** (testo finale), **H2** (§ 10.6/§ 8.4), **H1 + H7** (test 4/previsione 4,
+  inversione e accumulo; § 6 quadratura), **H5** (§ 8.2, test 3 sui tilt MWO e DPD del catalogo T3 R4, che esiste già sul
+  PC: il programma è stato corretto), **H8** (previsione 3). Sezioni in fondo a `docs/PROGRAMMA_EQ8_NOTA_20261215.md`.
+- **Tabella D, bozza** rivista da Codex: `docs/TABELLA_D_EQ8_NOTA_BOZZA_20261216.md`. Esito d'insieme: nessuna delle due
+  forme dell'eq. (8) si distingue con questi dati; τ indeterminato.
+- **Aperti:** C esteso giovedì 17/12 (prima decidere con Codex la risposta polare MDI); H6 alla decisione di Gianluca.
+- Stato dettagliato: `reviews/AUTONOMA_20261216/STATO.md`; nota per Codex: `reviews/NOTE_CODEX/EQ8_H_PROGRAMMA_CHIUSO_20261216_PER_CODEX.txt`.
+
+## Ripresa — 11 dicembre 2026
+
+- **Equazione (8), fase osservativa HMI completata:** su 312 celle di 172 CR il contrasto è
+  −0,380 Mm [−1,294; +0,533], con guadagno MSE di 0,10% nei blocchi riservati. Esito indeciso.
+  Le sensitività e i controlli di leva sono nel [resoconto](EQ8_HMI_RESULTS.md), con il
+  [protocollo congelato](PROTOCOL_EQ8_HMI.md). La serie, i JSON e il riconteggio riguardano il
+  proxy magnetico HMI senza conteggi di macchie. Il test di resa polare resta distinto.
+  La [robustezza](EQ8_HMI_ROBUSTNESS.md) mostra un segno negativo in tutti i fit con un blocco omesso,
+  ma il guadagno predittivo complessivo dipende da CR 2280–2291.
+  Il [pilota A/B](EQ8_HMI_SPLIT_RESULTS.md) ha conservato 44 celle con derivate scarsamente concordi. Il fit di τ con questa separazione è fermo.
+  Il [pilota con maschere SHARP](EQ8_HMI_MASK_RESULTS.md) misura quanto proxy magnetico resta escludendo
+  le impronte delle regioni sorgente. L'efficienza resta definita dalle equazioni (9) e (13) della nota.
+# Stato del progetto
+
+## Punti fissi correnti — fase solo HMI
+
+- **Sorgente BL:** P1 gia prodotto; mappa–bipolo, C ed evoluzione osservata in preparazione/verifica;
+  BT successivo con modello d'errore. Nessuna nuova validazione contro il Sole gia ottenuta dai sintetici.
+- **Quenching:** BQ-HMI in preparazione e prove sintetiche; BQ-D successivo con specifica propria.
+- **Fuori dalla fase attuale:** BQ-M rinviato, nests sospesi; SINDy e S42 separati.
+- Claude completa implementazione/test; Codex revisioni e controlli indipendenti. Nessun nuovo carico pesante
+  mentre le prove in corso saturano la macchina. [Piano autorevole](BL_WORK_PLAN.md).
+
+Le priorita storiche sotto non prevalgono su questo riquadro.
+
+
+## Priorita correnti — 25 novembre 2026
+
+[Piano comune Codex–Claude](BL_WORK_PLAN.md), da leggere a ogni ripresa:
+
+1. **BQ-HMI:** confronto bayesiano del quenching, [bozza rev.1](PROTOCOL_BQ_HMI_DRAFT.md) pronta per revisione.
+2. **BQ-M:** estensione multi-strumento successiva a BQ-HMI, con identificabilita e confrontabilita da verificare.
+3. **C e SFT in parallelo:** [specifica C rev.2](SFT_HMI_REPEATABILITY_PLAN_DRAFT.md) per la ripetibilita e chiusura
+   del pilota mappa-bipolo; poi BT contro osservazioni successive. Nessuna sigma o posteriori reali gia stimati.
+4. **Nests:** conservati nel piano, ma lavoro sospeso su esplicita istruzione dell'utente.
+
+Inventario completato: [consegna SFT/HMI](BL_SFT_HMI_INVENTORY.md).
+# SHARP BL — sorgente Babcock–Leighton e quenching del tilt con HMI
+
+**Ultimo aggiornamento:** 11 dicembre 2026. Branch `v8.4-python-gianluca` (porting Python di Gianluca Santagati della
+pipeline SHARP BL v8.3 di Paolo Romano). Questo README spiega **che cosa abbiamo fatto, che cosa abbiamo ottenuto, come
+si confronta con la letteratura e che cosa si può migliorare**. La parte tecnica (installazione, avvio della pipeline,
+parametri) è in [docs/README_TECNICO.md](docs/README_TECNICO.md). Considerazioni e decisioni recenti dell'utente:
+[docs/RISULTATI_E_CONSIDERAZIONI.md](docs/RISULTATI_E_CONSIDERAZIONI.md). Piano operativo:
+[docs/BL_HMI_WORK_PLAN.md](docs/BL_HMI_WORK_PLAN.md); piano generale: [docs/BL_WORK_PLAN.md](docs/BL_WORK_PLAN.md);
+storia dettagliata: [docs/HANDOFF.md](docs/HANDOFF.md).
+
+**Come leggere i numeri.** Ogni risultato ha un'etichetta: *validato* (supera una validazione pre-registrata su
+simulazioni), *descrittivo* (stima con intervallo nominale, senza verdetto), *non rilevato*, *superato* (sostituito da
+un'analisi successiva). Un intervallo che contiene lo zero non è un limite all'effetto. Le fonti sono indicate con il
+file e il commit; i numeri sono quelli delle fonti (virgola decimale come nei documenti).
+
+---
+
+## 1. Domanda scientifica e organizzazione
+
+**Priorità dal 14 dicembre 2026: solo l'equazione (8) della [nota di aprile](docs/sharp_bl_diagnostics.pdf) (5 pagine).** Gli altri filoni (D3–D1, campo polare a più origini, seguiti di B1) sono in pausa. Si lavora con solo HMI, **senza SSN** (nemmeno come verifica). **Variante A, fedele alla nota:** T = √(proxy magnetico HMI), proporzionale a B_φ come T = √SSN nella nota; τ ha il significato della nota. **Variante B:** proxy HMI diretto (∝ B_φ²). **Tutti i test dell'equazione (8) fatti fino al 13/12 (primo test a celle, forme fisiche, potenza) usano la variante B**; la variante A si prepara con il protocollo R1/C2 rev. 3 ([bozza](docs/PROTOCOL_EQ8_HMI_R1_C2.md), [confronto con la nota](reviews/EQ8_NOTA_APRILE_CONFRONTO_20261214.md)), prima A e poi B, con revisione reciproca Claude–Codex.
+.venv
+
+ERROR: Reconnecting... 2/5
+ERROR: Reconnecting... 3/5
