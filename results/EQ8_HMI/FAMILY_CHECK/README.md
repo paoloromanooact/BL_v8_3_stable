@@ -7,7 +7,7 @@ non cambiano: tappa B «non calibrato», protocollo C «dinamica non rilevata».
 ## Famiglie separate fra addestramento e verifica
 
 Su tutti i blocchi la regola toglie dall'addestramento **una sola riga**: una regione in R1 e una cella in C2, entrambe
-nel blocco 1 (CR 2112–2123). È la famiglia trovata da Codex.
+quando si verifica il blocco 1 (CR 2112–2123): la HARP 1979 alla CR 2127 in R1 e la cella CR 2127 Nord in C2, entrambe della famiglia 1662. È la famiglia trovata da Codex.
 
 Le statistiche fuori blocco cambiano al più di 5 × 10⁻⁵:
 
