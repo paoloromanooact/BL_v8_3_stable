@@ -25,6 +25,8 @@ import eq8_c_test5 as C5  # noqa: E402
 import eq8_c_extended as CE  # noqa: E402
 
 PROTOCOL = Path("docs/PROTOCOL_EQ8_TEST5_RECAL.md")
+EB_RECEIPT = Path("results/EQ8_E/POWER_E_B/FREEZE_E_B.json")
+CYCLE_BOUNDARY = Path("python/sharpbl/cycle_boundary.py")
 OUT = Path("results/EQ8_TEST5_RECAL")
 RECEIPT = OUT / "FREEZE_TEST5_RECAL.json"
 N_CAL = N_VER = 1000
@@ -160,7 +162,7 @@ def analyse(D, yp=None):
 
 def inputs():
     return [PROTOCOL, Path("scripts/eq8_test5_recal.py"), Path("scripts/eq8_c_test5.py"), Path("scripts/eq8_c_extended.py"),
-            C5.RECEIPT, CE.RECEIPT]
+            C5.RECEIPT, CE.RECEIPT, EB_RECEIPT, CYCLE_BOUNDARY]
 
 
 def verify_inputs():
@@ -168,6 +170,10 @@ def verify_inputs():
     receipts (Codex, review of the code): an input changed since those freezes stops the step."""
     C5.verify_receipt()
     CE.verify_receipt()
+    # the ARISE cycle assignment (python/sharpbl/cycle_boundary.py) against the E-b freeze receipt (Codex, round 2)
+    eb = json.loads(EB_RECEIPT.read_text())["sha256"]
+    if eb.get(str(CYCLE_BOUNDARY)) != sha(CYCLE_BOUNDARY):
+        raise SystemExit("refused: cycle_boundary.py differs from the E-b freeze receipt")
 
 
 def freeze(approval):
