@@ -499,3 +499,14 @@ polare MDI: sinottiche MDI non riempite da JSOC, ≈ 4 GB, oppure WSO); § 8.3 (
   H6 SSN → **A** (confronto bayesiano M0/M1/M2, prima post hoc su HMI, poi ARISE dopo H6 come secondaria) e **studio di potenza
   di B** (linea di base lunga DPD 1974–2016; fit solo se τ risulta identificabile). C (resa polare su scala di ciclo) dopo;
   D (fit di dinamo) rinviato.
+
+## 15. C esteso eseguito (17/12; Codex: ACCETTO al riconteggio)
+
+- Congelato con il via di Gianluca dopo l'ACCETTO di Codex su protocollo e codice (`docs/PROTOCOL_EQ8_C_EXTENDED.md`,
+  ricevuta `results/EQ8_C_EXTENDED/FREEZE_C_EXTENDED.json`, 428 impronte); corsa unica alle 10:40.
+- **Esito: «non calibrato»** (direzionali nulle 174/1000 contro il limite di 62; riconteggio indipendente di Codex identico,
+  `reviews/REVISIONE_MUTUA_EQ8_20261217/RICONTEGGIO_CODEX_C_ESTESO.json`). Nessun verdetto sul test 5.
+- Descrittivo: ciclo 23 (MDI) γ₁₃ = −0,19 [−0,32; +0,50] (γ* −16% per DS di |Ṫ|), potenza al −20% 54%; era HMI γ₁₃ = +0,03
+  [−0,08; +0,34]; combinato 23–25 γ₁₃ = −0,04 [−0,17; +0,23]; resa media 0,0023 [0,0014; 0,0031] G per 10²² Mx; raccordo
+  MDI → HMI k = 0,817, stabile.
+- Prossimo nell'ordine del § 14: H6 con SSN (eccezione dichiarata), poi A su ARISE e lo studio di potenza di B.
