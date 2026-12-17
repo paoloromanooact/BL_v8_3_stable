@@ -1,0 +1,28 @@
+Regola permanente: niente comandi o strumenti Git, nemmeno in sola lettura. Sola lettura; puoi rieseguire il selftest.
+Italiano, al massimo 30 righe. La PRIMA riga della risposta deve essere esattamente «VERDETTO: ACCETTO» oppure
+«VERDETTO: MODIFICO».
+
+B1, pacchetto per il congelamento (rev. 4 recepita):
+- protocollo docs/PROTOCOL_EQ8_B1_MWO_DRAFT.md (REV. 4 in testa, poi REV. 3 e REV. 2);
+- codice scripts/eq8_b1_mwo.py e scripts/eq8_fast.py.
+Contenuti:
+1. Rumore entro cella ricentrato per cella con i pesi di flusso, dopo i segni per famiglia. Il selftest verifica che,
+   con u nulla, la media di cella sia 0 entro 1e-9.
+2. Regola di bordo: O1 richiede anche falsi positivi con Wilson superiore ≤ 10% nei 4 angoli.
+3. Margini tarati all'1% (quantile 0,99 higher, 199 repliche per margine e nodo); stabilità di O2 con bootstrap delle
+   soglie centrali.
+4. Segno per ciclo nelle eq. 18–19: pari +1, dispari −1 (signed_columns sostituita nel modulo importato).
+5. Regola dei verdetti in decide(), applicata allo stesso modo alle repliche e al fit osservato.
+Prove:
+- selftest superato;
+- prova a secco completa (244 compiti, 2 repliche per scenario, risposta sintetica): reviews/EQ8_B1_DRY_20261217.log,
+  riepilogo reviews/EQ8_B1_DRY_SUMMARY_C2_20261217.json;
+- equivalenza delle decisioni con le soglie applicate (nodo, O1, margini, τ identificato e pubblicabile), con
+  reviews/EQ8_B1_EQUIVALENZA_DECISIONI.py e .log: decisioni identiche in 6/6 casi C2. Statistiche O1, forma 2, margini e
+  profili di τ entro 1e-6; τ identico anche in R1.
+  Unica eccezione: la statistica generale con M4 (detect_general) differisce di 2,7e-3 in un caso, perché l'L-BFGS-B a
+  tre parametri di M4 converge a ottimi locali vicini. È una statistica descrittiva riportata a parte, e nessuna
+  decisione O1–O3 la usa.
+- Costo: circa 6–7 ore su 14 processi.
+Chiedo ACCETTO / MODIFICO. Con ACCETTO congelo (via permanente) e lancio lo studio di potenza stanotte, dopo la catena
+automatica.

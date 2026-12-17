@@ -644,7 +644,7 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("stage", choices=("selftest", "timing", "dry", "freeze", "power", "summary"))
     p.add_argument("--approval", default="")
-    p.add_argument("--out", default="/tmp/eq8_b1_dry")
+    p.add_argument("--out", default=None, help="dry: output directory (default /tmp/eq8_b1_dry); summary: replicates directory")
     p.add_argument("--procs", type=int, default=14)
     p.add_argument("--limit", type=int)
     a = p.parse_args()
@@ -662,7 +662,7 @@ def main():
             n[t["levels"]] = n.get(t["levels"], 0) + 1
         print("tasks by levels:", {"+".join(k): v for k, v in n.items()})
     elif a.stage == "dry":
-        out = Path(a.out)
+        out = Path(a.out or "/tmp/eq8_b1_dry")
         if out.resolve().is_relative_to(Path("results").resolve()):
             raise SystemExit("dry run must be written outside results/")
         out.mkdir(parents=True, exist_ok=True)
@@ -681,7 +681,7 @@ def main():
             np.savez(gen, **generator(response(S["regions"]), S))
         power(OUT, a.procs, gen)
     else:
-        out = Path(a.out) if a.out != "/tmp/eq8_b1_dry" else OUT
+        out = Path(a.out) if a.out else OUT
         for level in ("C2", "R1"):
             s = summarize(out, level)
             print(level, json.dumps({k: s[k] for k in ("O1", "O2", "O3", "fit_access") if k in s}, default=float)[:3000])
