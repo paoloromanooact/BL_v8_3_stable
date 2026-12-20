@@ -17,6 +17,7 @@
 # rev. 4 after Codex's third MODIFICO: explicit parser token for the fit decision, overflow refused; the original
 # summary, manifest and fit fingerprints are kept in memory and every later check compares against them.
 # rev. 5 after Codex's fourth MODIFICO: fit fingerprints fixed before the receipt check, which uses the same contents.
+# rev. 6 after Codex's fifth MODIFICO: the fit receipt is read once and parsed from the fingerprinted bytes.
 BL=/home/gianluca/BL_v8_3_stable; cd "$BL" || exit 1
 D=reviews/CATENA_20261220; LOG=$D/catena.log
 exec 9>"$D/catena.lock" || { echo "lock non creato" >&2; exit 1; }
@@ -155,15 +156,18 @@ import hashlib, json, sys
 from pathlib import Path
 o = Path("results/EQ8_B1_MWO")
 h = lambda p: hashlib.sha256(p.read_bytes()).hexdigest()
-r = json.loads((o / "FIT_RECEIPT_B1.json").read_text())
+raw = (o / "FIT_RECEIPT_B1.json").read_bytes()  # read once: the parsed receipt is exactly the fingerprinted bytes
+if hashlib.sha256(raw).hexdigest() != sys.argv[4]:
+    sys.exit(1)
+fit_raw = (o / "FIT_B1.json").read_bytes()
+r = json.loads(raw)
 ok = (r.get("freeze_receipt_sha256") == h(o / "FREEZE_B1.json")
       and r.get("summaries") == {lv: h(o / f"SUMMARY_B1_{lv}.json") for lv in ("C2", "R1")}
       and r.get("summaries") == {Path(p).name.split("_")[-1].split(".")[0]: d
                                  for d, p in (l.split() for l in open("reviews/CATENA_20261220/summaries.sha256"))}
       and r.get("summaries") == {"C2": sys.argv[1], "R1": sys.argv[2]}
-      and h(o / "FIT_RECEIPT_B1.json") == sys.argv[4]
-      and r.get("products") == {"FIT_B1.json": sys.argv[3]}
-      and r.get("products") == {"FIT_B1.json": h(o / "FIT_B1.json")})
+      and hashlib.sha256(fit_raw).hexdigest() == sys.argv[3]
+      and r.get("products") == {"FIT_B1.json": sys.argv[3]})
 sys.exit(0 if ok else 1)
 PY
   same results/EQ8_B1_MWO/FIT_STARTED "$H_STA" || stop "FIT_STARTED cambiato durante la verifica della ricevuta"
