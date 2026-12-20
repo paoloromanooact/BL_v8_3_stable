@@ -1,0 +1,121 @@
+#!/bin/bash
+# Automatic chain of 20 Dec 2026 for step B1 (programme §§ 16-17; permanent go after Codex's ACCETTO; Gianluca:
+# "sempre revisionati mutuamente con codex"). Built on the chain of 17 Dec (rev. 8, Codex ACCETTO): same helpers, same
+# stop rules. Steps, each checking the previous one:
+# 1) power unit bl-eq8-b1-potenza finished with EXIT 0 and every expected replicate present (24 319 seeds, no duplicates);
+# 2) summaries C2 and R1 (scripts/eq8_b1_mwo.py summary);
+# 3) Codex recount of the summaries: explicit "VERDETTO: ACCETTO" and a fresh valid JSON with tappa "B1 riepilogo";
+# 4) only if the C2 summary gives fit_access = true: the single observed fit (fit), then Codex recount of the fit with
+#    tappa "B1 fit"; otherwise the chain records "fit non ammesso" and goes to publication;
+# 5) commit limited to the authorised paths, push; catena.log not committed.
+BL=/home/gianluca/BL_v8_3_stable; cd "$BL" || exit 1
+D=reviews/CATENA_20261220; LOG=$D/catena.log
+exec 9>"$D/catena.lock" || { echo "lock non creato" >&2; exit 1; }
+flock -n 9 || { echo "$(date -Is) un'altra istanza della catena è attiva: uscita" >&2; exit 1; }
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
+say() { echo "$(date -Is) $*" >> "$LOG"; }
+stop() { say "FERMA: $*"; exit 1; }
+
+receipt_ok() {  # $1 = run receipt, $2 = freeze receipt, $3... = expected products (exact set)
+  .venv/bin/python - "$@" <<'PY'
+import hashlib, json, sys
+from pathlib import Path
+r, fz, want = Path(sys.argv[1]), Path(sys.argv[2]), set(sys.argv[3:])
+h = lambda p: hashlib.sha256(p.read_bytes()).hexdigest()
+rec = json.loads(r.read_text())
+ok = (set(rec["products"]) == want and rec.get("freeze_receipt_sha256") == h(fz)
+      and all(h(r.parent / p) == v for p, v in rec["products"].items()))
+sys.exit(0 if ok else 1)
+PY
+}
+
+accepted() {  # $1 = Codex answer, $2 = recount JSON, $3 = marker, $4 = expected "tappa"
+  # first non-empty line exactly "VERDETTO: ACCETTO"; no MODIFICO/RESPINGO anywhere; JSON object (no NaN/Infinity) with
+  # tappa = $4, verdetto = "ACCETTO" and a non-empty object "confronto"
+  [ -f "$3" ] && [ -s "$1" ] && [ -s "$2" ] && [ "$1" -nt "$3" ] && [ "$2" -nt "$3" ] || return 1
+  # first physical line read in binary mode, compared byte by byte after removing only the final LF (NUL, CR, spaces fail)
+  .venv/bin/python -c 'import sys; sys.exit(0 if open(sys.argv[1], "rb").read().split(b"\n", 1)[0] == b"VERDETTO: ACCETTO" else 1)' "$1" || return 1
+  grep -q -E 'MODIFICO|RESPINGO' "$1" && return 1
+  .venv/bin/python - "$2" "$4" <<'PY' 2>/dev/null
+import json, math, sys
+def bad(c): raise ValueError(c)
+def num(t):
+    v = float(t)
+    if not math.isfinite(v):
+        raise ValueError(t)
+    return v
+d = json.load(open(sys.argv[1]), parse_constant=bad, parse_float=num)
+ok = (isinstance(d, dict) and d.get("tappa") == sys.argv[2] and d.get("verdetto") == "ACCETTO"
+      and isinstance(d.get("confronto"), dict) and len(d["confronto"]) > 0)
+sys.exit(0 if ok else 1)
+PY
+}
+
+unit() {
+  local out
+  out=$(timeout 10 systemctl --user show -p LoadState -p ActiveState -p Result bl-eq8-b1-potenza.service 2>/dev/null) || return 1
+  load=$(sed -n 's/^LoadState=//p' <<< "$out"); st=$(sed -n 's/^ActiveState=//p' <<< "$out"); res=$(sed -n 's/^Result=//p' <<< "$out")
+  [ -n "$load" ] && [ -n "$st" ]
+}
+
+say "catena B1 avviata"
+start=$(date +%s)
+while :; do
+  [ $(( $(date +%s) - start )) -ge 86400 ] && stop "potenza B1 non finita entro 24 ore"
+  unit || stop "systemctl non risponde"
+  [ "$load" = "not-found" ] && break
+  [ "$st" = "failed" ] && stop "unità potenza B1 fallita"
+  [ "$st" = "inactive" ] && break
+  sleep 120
+done
+[ $(( $(date +%s) - start )) -ge 86400 ] && stop "potenza B1 non finita entro 24 ore"
+if [ "$load" = "loaded" ]; then [ "$res" = "success" ] || stop "unità potenza B1 non riuscita ($res)"; fi
+tail -1 reviews/EQ8_B1_POWER_RUN.log | grep -q "^EXIT 0$" || stop "log potenza B1 senza EXIT 0"
+.venv/bin/python - <<'PY' || stop "repliche B1 incomplete o duplicate"
+import json, sys
+sys.path.insert(0, "scripts")
+import eq8_b1_mwo as B
+want = {t["seed"] for t in B.tasks()}
+got = [json.loads(l)["seed"] for l in open("results/EQ8_B1_MWO/REPLICATES_B1.jsonl")]
+sys.exit(0 if set(got) == want and len(got) == len(want) else 1)
+PY
+say "potenza B1 finita e completa"
+
+.venv/bin/python scripts/eq8_b1_mwo.py summary > $D/summary.log 2>&1 || stop "riepilogo B1 non riuscito"
+[ -s results/EQ8_B1_MWO/SUMMARY_B1_C2.json ] && [ -s results/EQ8_B1_MWO/SUMMARY_B1_R1.json ] || stop "riepiloghi B1 assenti"
+say "riepiloghi B1 scritti"
+
+touch $D/.t_s || stop "marcatore riepilogo non creato"
+sleep 1
+codex exec -s workspace-write -C "$BL" --skip-git-repo-check -o $D/RISPOSTA_CODEX_B1_RIEPILOGO.txt - \
+  < reviews/NOTE_CODEX/EQ8_B1_RIEPILOGO_RICONTEGGIO_20261220_PER_CODEX.txt > $D/codex_riepilogo.log 2>&1 || stop "codex riepilogo: errore"
+accepted $D/RISPOSTA_CODEX_B1_RIEPILOGO.txt $D/RICONTEGGIO_CODEX_B1_RIEPILOGO.json $D/.t_s "B1 riepilogo" || stop "riconteggio riepilogo senza ACCETTO esplicito o senza JSON nuovo e valido"
+say "riconteggio Codex riepilogo B1: ACCETTO"
+
+FITPATHS=""
+if .venv/bin/python -c 'import json,sys; sys.exit(0 if json.load(open("results/EQ8_B1_MWO/SUMMARY_B1_C2.json")).get("fit_access") is True else 1)'; then
+  .venv/bin/python -u scripts/eq8_b1_mwo.py fit > reviews/EQ8_B1_FIT_RUN.log 2>&1 || stop "fit B1 non riuscito"
+  [ -s results/EQ8_B1_MWO/FIT_B1.json ] && [ -s results/EQ8_B1_MWO/FIT_RECEIPT_B1.json ] || stop "prodotti del fit B1 assenti"
+  say "fit B1 eseguito"
+  touch $D/.t_f || stop "marcatore fit non creato"
+  sleep 1
+  codex exec -s workspace-write -C "$BL" --skip-git-repo-check -o $D/RISPOSTA_CODEX_B1_FIT.txt - \
+    < reviews/NOTE_CODEX/EQ8_B1_FIT_RICONTEGGIO_20261220_PER_CODEX.txt > $D/codex_fit.log 2>&1 || stop "codex fit: errore"
+  accepted $D/RISPOSTA_CODEX_B1_FIT.txt $D/RICONTEGGIO_CODEX_B1_FIT.json $D/.t_f "B1 fit" || stop "riconteggio fit senza ACCETTO esplicito o senza JSON nuovo e valido"
+  say "riconteggio Codex fit B1: ACCETTO"
+  FITPATHS="reviews/EQ8_B1_FIT_RUN.log $D/RISPOSTA_CODEX_B1_FIT.txt $D/RICONTEGGIO_CODEX_B1_FIT.json $D/codex_fit.log"
+else
+  say "fit B1 non ammesso: né O1 né O2 superati (programma § 16)"
+fi
+
+# the replicates (tens of MB) are published compressed; the uncompressed file stays local (git-ignored)
+gzip -k -n -f results/EQ8_B1_MWO/REPLICATES_B1.jsonl || stop "compressione delle repliche non riuscita"
+B1FILES=$(ls results/EQ8_B1_MWO/*.json results/EQ8_B1_MWO/*.npz results/EQ8_B1_MWO/REPLICATES_B1.jsonl.gz results/EQ8_B1_MWO/*STARTED 2>/dev/null)
+PATHS="$B1FILES reviews/EQ8_B1_POWER_RUN.log $D/summary.log $D/RISPOSTA_CODEX_B1_RIEPILOGO.txt
+  $D/RICONTEGGIO_CODEX_B1_RIEPILOGO.json $D/codex_riepilogo.log $FITPATHS"
+git add $PATHS || stop "git add"
+git commit -q -m "Automatic chain of 20 Dec: B1 power study (24 319 replicates), summaries with Codex's recount (ACCETTO), observed fit if admitted with Codex's recount; to be read and documented by Claude
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>" -- $PATHS || stop "git commit"
+git push -q || stop "git push"
+say "commit e push riusciti; catena B1 finita"
