@@ -1,0 +1,23 @@
+VERDETTO: ACCETTO
+**(a) Eq. (8), entrambe le forme e τ, § 7.1.** La Rev. 2 recepisce tutti e otto i punti. L’ACCETTO riguarda la preparazione dello studio sintetico del 21/12.
+Prima del congelamento osservativo, allineare i §§ 1–6 ereditati alla Rev. 2, soprattutto il verdetto «per qualche δ». Esplicitare quote di α, prior, intercette del ciclo 26 e disponibilità dei dati a ogni verifica.
+Una CR completa entra alla prima verifica annuale in cui i predittori congelati sono disponibili, anche la mappa n+4 se richiesta. Registrare la previsione prima di aprire ε. Le semestrali restano descrittive.
+
+**(b) Generatore.** Importare da E-b (`eq8_e_power.py`) `mean_signal`, `sigma_of`, `recentre`, `ar1_unit`. Un adattatore HMI usa residui M1 dello storico ammesso, Φ HMI, una griglia CR estesa e un effetto di famiglia come in A.
+Usare A per la quadratura e B1 per i controlli di adeguatezza/O3. In ogni replica rigenerare anche lo storico di addestramento e ristimare sotto M1 il rumore con la stessa regola. Verificare su blocchi storici riservati curtosi entro cella e autocorrelazione a 2 CR.
+**Rapporto.** Per ciascun modello valutare ℓₖ = log Z(storico ∪ nuovo fino a k) − log Z(storico). Confronto primario ℓ₂−ℓ₁, con M0 come riferimento e specificità verificata sotto M3/M4/M5.
+Integrare β con prior gaussiani propri comuni e includere le intercette 26 con incertezza prefissata. Conservare la ponderazione Φ nello stimando. Mantenere la covarianza per emisfero, CR e famiglia nella densità congiunta.
+**Griglia A.** c = 0, 0,02, …, 0,80 e 31 nodi in log₁₀ τ tra 0,05 e 10 anni più gli estremi esatti dei prior. Primario c uniforme in [0; 0,5] e τ log-uniforme in [0,1; 5] anni. Trapezi in log-spazio.
+Usare a = c/[(1−c)T²_med] e b = a(365,25 τ)², con T sulla scala di A e Ṫ al giorno. M1 ha b=0. Riutilizzare il nodo c=0. Raddoppiare la risoluzione su un pannello di prova, con tolleranza proposta di 0,05 in log₁₀ del rapporto.
+Precalcolare sbiancamento e prodotti del disegno per nodo di rumore e verifica su profili fissati. Usare somme incrementali dopo sbiancamento in ordine temporale e aggiornamenti gaussiani di piccola dimensione. Ristimare e assegnare il nodo in ogni replica.
+**Profilo.** Traslare di +128 CR il conteggio HMI selezionabile per R1, con media centrata di 13 CR. Massimi del proxy magnetico mascherato liscio alle CR 2151 e 2279. Proseguire con la ripresa storica del 25 come analogo del 26.
+Medie attese per CR, per anno di chiusura 2027–2034, pari a 2,71 · 1,32 · 0,98 · 3,99 · 10,80 · 17,40 · 18,71 · 18,15. Conteggi prima del ritardo delle mappe. Usare le intensità per CR e composizione/famiglie da blocchi HMI di fase corrispondente.
+Stress predefiniti con fase ±13 CR, selezione per flusso e errore correlato su T prima della SG. Riportare conteggi effettivi e leva di Ṫ² a pari T. Applicare gli stessi ritardi e filtri a tutte le repliche.
+**Repliche e α proposti.** 4095 per calibrazione e 4096 indipendenti per verifica per ogni nullo centrale (M0, M1, M3, M4, M5 con κ=3 e 8). 2048 per verifica a ciascun δ del 10, 20 e 30%, con riferimento fissato sullo storico.
+O1 α₁=0,04, Aₖ=0,04(k/8)². Soglia comune per anno sul caso nullo peggiore, contando i primi attraversamenti cumulati sulle otto verifiche. In calibrazione imporre (1 + attraversamenti)/4096 ≤ 0,8Aₖ.
+Verificare il limite superiore di Wilson del falso verdetto cumulato a otto anni ≤ α₁ per ciascun nullo. Riservare 0,01 a O2, alla verifica finale, per test invertiti calibrati su δ≥m (5, 10, 20 e 30%, quota 0,0025 ciascuno). O3 resta subordinato a O1 e ai criteri B1.
+**Prove.** Verosimiglianza costante → rapporto 1 e prior di τ recuperato. b=0 → stessa previsione di M1 a parametri comuni. Calcolo rapido uguale al gaussiano diretto su un caso con famiglia e AR(1) fra storico e futuro.
+Verificare prima attraversamento, parità alla soglia e rinvio per mappa tardiva. Con M2 forte e rumore ridotto attendersi O1. Con a=0, b=0 o intervallo di τ a bordo attendersi O3 bloccato. Wilson inferiore <80% a δ=20% a otto anni → monitoraggio descrittivo.
+**Involucro B1.** Per una coordinata usare nodi [1,2,2,3], [−5,4,4,11], [5,6,6,7]. Dai centri mediani e quantili `lower/higher` attendersi [1,7], contro [−5,11] prendendo tutti i quantili.
+Parità dei centri → indice minore. Bordi 1 e 7 inclusi. Valori 0 e 8 fuori con l’involucro del testo. Fuori involucro o con diagnostiche mancanti → non calibrato, senza verdetto prospettico.
+**Notte.** Cronometrare 64 traiettorie complete dopo il precalcolo, fino a 14 processi e un thread BLAS ciascuno. Dare precedenza a O1 R1 e alla verifica, poi agli stress e a C2/O2/O3. Congelare il piano entro 7 ore stimate, con checkpoint e arresto a 8 ore. Una verifica incompleta resta non calibrata.

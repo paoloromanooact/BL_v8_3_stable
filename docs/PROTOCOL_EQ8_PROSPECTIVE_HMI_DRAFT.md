@@ -28,7 +28,8 @@ Questa sezione prevale sul testo della rev. 1 che segue.
    - Spesa tardiva A_k = α₁ (k/8)² per O1, entro un α familiare del 5% (proposto).
    - Le quote per gli altri verdetti si fissano prima; il primo attraversamento si calibra sull'intera sequenza.
    - Le verifiche semestrali sono solo descrittive.
-   - Calendario, quote di α e disegno **restano da approvare da Gianluca**.
+   - **Approvati da Gianluca il 20/12 sera** («io sì approvo»): calendario a otto verifiche annuali fino al 31/12/2034, α
+     familiare del 5%, R1 primario. Le quote di α per gli altri verdetti restano da fissare nel protocollo prima del congelamento.
 5. **Esecuzione.** Timer annuale con riconteggio indipendente di Codex prima di ogni verdetto, come nelle catene.
 6. **Predittori.** Campione, maschere, famiglie, versioni delle mappe e disponibilità effettiva dei predittori sono fissati
    prima.
@@ -50,6 +51,8 @@ Questa sezione prevale sul testo della rev. 1 che segue.
 1. codice dello studio di orizzonte e prova breve;
 2. corsa notturna;
 3. decisione sul congelamento osservativo, con Gianluca.
+
+Gianluca, 20/12 sera: «procedi domani con lo studio di orizzonte» (21/12).
 
 ---
 
