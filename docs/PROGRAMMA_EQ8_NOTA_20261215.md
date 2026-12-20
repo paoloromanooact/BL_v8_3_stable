@@ -627,3 +627,53 @@ Testo concordato: `reviews/NOTE_CODEX/PROGRAMMA_TAU_FORME_20261217_PER_CODEX.txt
   Il criterio di specificità della forma 2 è superato nella simulazione, sotto M4 di sola crescita. È una proprietà del
   disegno, non un'affermazione sui dati. Non è una prova di assenza dell'effetto.
 - **Passo successivo previsto dal § 18:** il test prospettico HMI, da congelare prima. La decisione spetta a Gianluca.
+
+## 20. Esiti del 16–17/12 documentati il 20/12 (fonte: i riconteggi indipendenti di Codex)
+
+- **H6 con le aree** (§ 8.3). Congelamento `437313d`, corsa `a811810`. Riconteggio di Codex in
+  `reviews/REVISIONE_MUTUA_EQ8_20261216/RISPOSTA_CODEX_H6A_RICONTEGGIO.txt`: tre dettagli del resoconto corretti, verdetto
+  confermato per tutte le 24 statistiche.
+  - Disegni: `mdi/R1` è il primario confermativo, sul solo ciclo 23; `both` è secondario; `hmi_arise` e `r1_ours` sono
+    post hoc.
+  - Esito: **«non calibrato» in tutti gli otto disegni e livelli**, perché il generatore non riproduce i residui.
+    - In cinque casi l'AR(1) dei residui di cella è sotto l'inviluppo. Fra questi c'è il primario `mdi/R1`: 0,0070
+      contro [0,042; 0,279].
+    - Negli altri tre casi fallisce almeno una misura di dispersione.
+  - Potenza massima: 26,2%, nel secondario `both/R1` (G₂).
+  - Nessun verdetto sulle forme.
+  - Le impronte delle tre dipendenze omesse dalla ricevuta sono registrate da Codex.
+- **H6 con SSN** (eccezione dichiarata e autorizzata da Gianluca, § 14; passo interamente post hoc). Congelamento `860699b`, catena `258d89a`, riconteggio di Codex ACCETTO.
+  - **Tutti i 18 verdetti sono «non calibrato».**
+  - Nel confronto primario post hoc `both/R1`, G₂ vale −0,236%, con soglia +0,076%.
+  - Le due forme e τ restano indeterminate.
+- **A, stadio `hmi`** (post hoc). Congelamento `6dc63aa`, corsa `6c73c12`, riconteggio di Codex ACCETTO `75b52f8`.
+
+  | Campione | log₁₀ BF₂₁ | log₁₀ BF₁₀ | Wilson inferiore, potenza BF₂₁ |
+  |---|---:|---:|---:|
+  | R1 | −0,026 | −0,051 | 25,6% |
+  | C2 | −0,037 | +0,042 | 22,6% |
+
+  - Lettura: «evidenza simile sotto i prior scelti, non decisiva, non decidibile per potenza».
+  - Falsi favori al massimo 26 su 1000 (limite 62).
+  - **τ indeterminato:** l'insieme Δlog L ≤ 3 contiene b = 0. Le mediane posteriori sono 0,61 anni (R1) e 0,57 (C2),
+    contro 0,71 del prior.
+- **A, stadio `arise`** (secondario e post hoc, eccezione del § 16(i)). Catena `258d89a`, riconteggio di Codex ACCETTO.
+
+  | Campione | log₁₀ BF₂₁ | log₁₀ BF₁₀ | Wilson inferiore, potenza BF₂₁ |
+  |---|---:|---:|---:|
+  | R1, 2176 regioni | +0,008 | −0,288 | 36,7% |
+  | C2, 351 celle | +0,139 | +0,241 | 23,3% |
+
+  - Falsi favori al massimo 15 su 1000. La lettura è la stessa dello stadio `hmi`.
+  - **τ indeterminato.** I quantili posteriori 5–50–95% sono (0,12; 0,69; 3,49) anni in R1 e (0,13; 1,06; 3,93) in C2,
+    contro (0,12; 0,71; 4,11) del prior. L'insieme Δlog L ≤ 3 interseca entrambi gli assi.
+- **Test 5 ricalibrato** (§ 18, post hoc). Congelamento `1e1ef11`, corsa `9f8b5f8`, riconteggio di Codex ACCETTO `eb4e110`.
+  - **Calibrazione superata:** 46 e 42 verdetti direzionali nulli su 1000.
+  - **C (HMI):** γ₁₃ = +0,019 e γ₂₆ = +0,089, quindi **indeciso**. Potenza 69% al −20% (Wilson [64,3%; 73,3%]) e 92,75% al
+    −30%.
+  - **C esteso (MDI, ciclo 23):** γ₁₃ = −0,192 e γ₂₆ = −0,122, quindi **indeciso, non decidibile per potenza**: 25,9% al
+    −20%.
+- **Sintesi al 20/12.** Nessun passo, B1 compreso (§ 19), distingue le due forme dell'eq. (8) o identifica τ.
+  - Le ragioni sono due: potenza insufficiente, oppure generatore non calibrato sui residui (H6).
+  - Sono tutti esiti di non decidibilità, non prove di assenza dell'effetto.
+  - Resta, nel § 18, il test prospettico HMI.
