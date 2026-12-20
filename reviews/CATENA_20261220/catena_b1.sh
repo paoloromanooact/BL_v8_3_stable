@@ -14,6 +14,8 @@
 # rev. 3 after Codex's second MODIFICO: exit 0 -> fit, 1 -> skip, anything else -> stop (duplicate keys and NaN refused);
 # pre-existing fit products checked at start; summary SHA-256 fixed right after the summary, checked before the fit,
 # against the fit receipt and again before publication; every listed path checked before the commit.
+# rev. 4 after Codex's third MODIFICO: explicit parser token for the fit decision, overflow refused; the original
+# summary, manifest and fit fingerprints are kept in memory and every later check compares against them.
 BL=/home/gianluca/BL_v8_3_stable; cd "$BL" || exit 1
 D=reviews/CATENA_20261220; LOG=$D/catena.log
 exec 9>"$D/catena.lock" || { echo "lock non creato" >&2; exit 1; }
@@ -64,6 +66,13 @@ unit() {
   [ -n "$load" ] && [ -n "$st" ]
 }
 
+same() {  # file, expected sha256 held in memory
+  [ -n "$2" ] && [ "$(sha256sum < "$1" | cut -d' ' -f1)" = "$2" ]
+}
+sums_intact() {
+  same results/EQ8_B1_MWO/SUMMARY_B1_C2.json "$H_C2" && same results/EQ8_B1_MWO/SUMMARY_B1_R1.json "$H_R1" \
+    && same $D/summaries.sha256 "$H_MAN"
+}
 say "catena B1 avviata"
 for f in FIT_B1.json FIT_RECEIPT_B1.json FIT_STARTED; do
   [ -e results/EQ8_B1_MWO/$f ] && stop "prodotto del fit già presente all'avvio della catena: $f"
@@ -94,6 +103,10 @@ say "potenza B1 finita e completa"
 [ -s results/EQ8_B1_MWO/SUMMARY_B1_C2.json ] && [ -s results/EQ8_B1_MWO/SUMMARY_B1_R1.json ] || stop "riepiloghi B1 assenti"
 sha256sum results/EQ8_B1_MWO/SUMMARY_B1_C2.json results/EQ8_B1_MWO/SUMMARY_B1_R1.json > $D/summaries.sha256 \
   || stop "impronte dei riepiloghi non scritte"
+H_C2=$(sha256sum < results/EQ8_B1_MWO/SUMMARY_B1_C2.json | cut -d' ' -f1)
+H_R1=$(sha256sum < results/EQ8_B1_MWO/SUMMARY_B1_R1.json | cut -d' ' -f1)
+H_MAN=$(sha256sum < $D/summaries.sha256 | cut -d' ' -f1)
+[ ${#H_C2} -eq 64 ] && [ ${#H_R1} -eq 64 ] && [ ${#H_MAN} -eq 64 ] || stop "impronte originali non calcolate"
 say "riepiloghi B1 scritti e impronte fissate"
 
 touch $D/.t_s || stop "marcatore riepilogo non creato"
@@ -104,9 +117,9 @@ accepted $D/RISPOSTA_CODEX_B1_RIEPILOGO.txt $D/RICONTEGGIO_CODEX_B1_RIEPILOGO.js
 say "riconteggio Codex riepilogo B1: ACCETTO"
 
 FITPATHS=""
-sha256sum -c --quiet $D/summaries.sha256 || stop "riepiloghi cambiati dopo il riconteggio"
-.venv/bin/python -c '
-import json, sys
+sums_intact || stop "riepiloghi o manifesto cambiati dopo il riconteggio"
+FA=$(.venv/bin/python -c '
+import json, math, sys
 def pairs(kv):
     keys = [k for k, _ in kv]
     if len(keys) != len(set(keys)):
@@ -114,17 +127,23 @@ def pairs(kv):
     return dict(kv)
 def bad(c):
     raise ValueError(c)
+def flt(t):
+    x = float(t)
+    if not math.isfinite(x):
+        raise ValueError(t)
+    return x
 try:
-    v = json.load(open("results/EQ8_B1_MWO/SUMMARY_B1_C2.json"), object_pairs_hook=pairs, parse_constant=bad)["fit_access"]
+    v = json.load(open("results/EQ8_B1_MWO/SUMMARY_B1_C2.json"), object_pairs_hook=pairs, parse_constant=bad,
+                  parse_float=flt)["fit_access"]
 except Exception:
     sys.exit(2)
-sys.exit(0 if v is True else 1 if v is False else 2)'
-FA=$?
-[ $FA -eq 0 ] || [ $FA -eq 1 ] || stop "fit_access assente, duplicato o malformato nel riepilogo C2 (codice $FA)"
-if [ $FA -eq 0 ]; then
+print("FIT_SI" if v is True else "FIT_NO" if v is False else "FIT_MALFORMATO")') || stop "lettura di fit_access non riuscita"
+[ "$FA" = "FIT_SI" ] || [ "$FA" = "FIT_NO" ] || stop "fit_access assente, duplicato o malformato nel riepilogo C2 ($FA)"
+if [ "$FA" = "FIT_SI" ]; then
   .venv/bin/python -u scripts/eq8_b1_mwo.py fit > reviews/EQ8_B1_FIT_RUN.log 2>&1 || stop "fit B1 non riuscito"
   [ -s results/EQ8_B1_MWO/FIT_B1.json ] && [ -s results/EQ8_B1_MWO/FIT_RECEIPT_B1.json ] || stop "prodotti del fit B1 assenti"
-  .venv/bin/python - <<'PY' || stop "ricevuta del fit non coerente con congelamento, riepiloghi o FIT_B1.json"
+  sums_intact || stop "riepiloghi o manifesto cambiati prima del confronto con la ricevuta del fit"
+  .venv/bin/python - "$H_C2" "$H_R1" <<'PY' || stop "ricevuta del fit non coerente con congelamento, riepiloghi o FIT_B1.json"
 import hashlib, json, sys
 from pathlib import Path
 o = Path("results/EQ8_B1_MWO")
@@ -134,9 +153,13 @@ ok = (r.get("freeze_receipt_sha256") == h(o / "FREEZE_B1.json")
       and r.get("summaries") == {lv: h(o / f"SUMMARY_B1_{lv}.json") for lv in ("C2", "R1")}
       and r.get("summaries") == {Path(p).name.split("_")[-1].split(".")[0]: d
                                  for d, p in (l.split() for l in open("reviews/CATENA_20261220/summaries.sha256"))}
+      and r.get("summaries") == {"C2": sys.argv[1], "R1": sys.argv[2]}
       and r.get("products") == {"FIT_B1.json": h(o / "FIT_B1.json")})
 sys.exit(0 if ok else 1)
 PY
+  H_FIT=$(sha256sum < results/EQ8_B1_MWO/FIT_B1.json | cut -d' ' -f1)
+  H_REC=$(sha256sum < results/EQ8_B1_MWO/FIT_RECEIPT_B1.json | cut -d' ' -f1)
+  H_STA=$(sha256sum < results/EQ8_B1_MWO/FIT_STARTED | cut -d' ' -f1)
   say "fit B1 eseguito e ricevuta verificata"
   touch $D/.t_f || stop "marcatore fit non creato"
   sleep 1
@@ -154,7 +177,11 @@ fi
 gzip -k -n -f results/EQ8_B1_MWO/REPLICATES_B1.jsonl || stop "compressione delle repliche non riuscita"
 B1FILES="results/EQ8_B1_MWO/FREEZE_B1.json results/EQ8_B1_MWO/GENERATOR_B1.npz results/EQ8_B1_MWO/SUMMARY_B1_C2.json
   results/EQ8_B1_MWO/SUMMARY_B1_R1.json results/EQ8_B1_MWO/REPLICATES_B1.jsonl.gz"
-sha256sum -c --quiet $D/summaries.sha256 || stop "riepiloghi cambiati prima della pubblicazione"
+sums_intact || stop "riepiloghi o manifesto cambiati prima della pubblicazione"
+if [ "$FA" = "FIT_SI" ]; then
+  same results/EQ8_B1_MWO/FIT_B1.json "$H_FIT" && same results/EQ8_B1_MWO/FIT_RECEIPT_B1.json "$H_REC" \
+    && same results/EQ8_B1_MWO/FIT_STARTED "$H_STA" || stop "prodotti del fit cambiati durante il riconteggio"
+fi
 PATHS="$B1FILES reviews/EQ8_B1_POWER_RUN.log $D/summary.log $D/RISPOSTA_CODEX_B1_RIEPILOGO.txt
   $D/RICONTEGGIO_CODEX_B1_RIEPILOGO.json $D/codex_riepilogo.log $D/summaries.sha256 $FITPATHS"
 for f in $PATHS; do [ -s "$f" ] || stop "percorso da pubblicare assente o vuoto: $f"; done
