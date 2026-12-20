@@ -5,6 +5,20 @@ Programma: `docs/PROGRAMMA_EQ8_NOTA_20261215.md` § 16, concordato con Codex (RE
 Audit preliminare: `results/EQ8_B0_AUDIT/README.md`. Codice: `scripts/eq8_b1_mwo.py` (da scrivere dopo l'ACCETTO su
 questa bozza). Il runner congelato `scripts/eq8_hmi_r1.py` fornisce modelli e procedura e si importa senza modifiche.
 
+## REV. 6 (17/12 sera) — MODIFICO di Codex sulla rev. 5 (tre punti)
+
+1. **Curtosi entro cella anche in C2.**
+   - In C2 si calcola sulle risposte regionali dei membri delle celle, togliendo la media di cella pesata per Φ, sia nelle
+     repliche sia nel fit.
+   - Il fit è calibrato solo se **tutti e quattro** i controlli sono presenti e dentro gli intervalli.
+   - La precedenza del runner vale anche per l'esito di adeguatezza.
+2. **O3, vincolo d'intervallo.**
+   - τ si pubblica solo se il τ osservato cade fra il minimo e il massimo dei τ veri degli scenari che superano O3, oltre
+     alle condizioni già fissate.
+   - Si riporta l'insieme di confidenza di τ (tratti della griglia sotto soglia, in giorni).
+3. **Equivalenza degli esiti positivi.** Si aggiungono casi sintetici a rumore ridotto (× 0,25, dichiarato e usato solo
+   per questa prova), perché pubblicabilità di τ e forma 2 risultino positive e se ne verifichi la concordanza.
+
 ## REV. 5 (17/12 sera) — MODIFICO di Codex sul pacchetto (quattro punti)
 
 1. **Adeguatezza indipendente dalla taratura.**

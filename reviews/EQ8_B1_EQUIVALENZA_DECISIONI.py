@@ -16,15 +16,20 @@ cases = [("C2", {"kind": "M1"}, 11), ("C2", {"kind": "M2", "delta": 0.2}, 12), (
          ("R1", {"kind": "M2", "delta": 0.2}, 17),
          # rev. 5 (Codex): strong effects, so that O1 / tau publication / form 2 (which uses M4) are exercised
          ("C2", {"kind": "M2", "delta": 0.5}, 21), ("C2", {"kind": "M2tau", "tau_yr": 5, "amp": 0.2}, 22),
-         ("C2", {"kind": "M4_rise", "delta": 0.3}, 23), ("C2", {"kind": "M2tau", "tau_yr": 2, "amp": 0.2}, 24)]
+         ("C2", {"kind": "M4_rise", "delta": 0.3}, 23), ("C2", {"kind": "M2tau", "tau_yr": 2, "amp": 0.2}, 24),
+         # rev. 6 (Codex): reduced noise (x 0.25, declared, synthetic only) so that tau publication and form 2 are positive
+         ("C2", {"kind": "M2tau", "tau_yr": 2, "amp": 0.2, "noise": 0.25}, 31), ("C2", {"kind": "M2", "delta": 0.5, "noise": 0.25}, 32),
+         ("C2", {"kind": "M2tau", "tau_yr": 5, "amp": 0.2, "noise": 0.25}, 33), ("C2", {"kind": "M2", "delta": 0.3, "noise": 0.25}, 34)]
 for level, truth, seed in cases:
     rng = np.random.default_rng(90_810_000 + seed)
-    y = B.mean_for(truth, S["gen"], S) + B.noise(rng, S["gen"], S, B.CENTRAL, {})
+    t = {k: v for k, v in truth.items() if k != "noise"}
+    y = B.mean_for(t, S["gen"], S) + truth.get("noise", 1.0) * B.noise(rng, S["gen"], S, B.CENTRAL, {})
+    truth = t
     lv, P = S["lv"][level], S["P"][level]
     yy = lv.aggregate(y)
     tt = B.tau_true_of(truth, S["ref"])
-    F.uninstall(E); t = time.time(); a = B.procedure(yy, lv, P, S["ref"], S["masks"][level], tt); ta = time.time() - t
-    F.install(E); t = time.time(); b = B.procedure(yy, lv, P, S["ref"], S["masks"][level], tt); tb = time.time() - t
+    F.uninstall(E); t0 = time.time(); a = B.procedure(yy, lv, P, S["ref"], S["masks"][level], tt, y); ta = time.time() - t0
+    F.install(E); t0 = time.time(); b = B.procedure(yy, lv, P, S["ref"], S["masks"][level], tt, y); tb = time.time() - t0
     row = dict(level=level, truth=truth, t_runner=round(ta, 1), t_fast=round(tb, 1),
                diffs={k: float(abs(a[k] - b[k])) for k in KEYS}, tau=[a["tau"], b["tau"]],
                margins=max(abs(a["margins"][m] - b["margins"][m]) for m in a["margins"]),

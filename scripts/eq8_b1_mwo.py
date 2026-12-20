@@ -244,7 +244,7 @@ def scores(oob):
                 eq19=E.eq19_score(oob), m1_over_m0=min(g("M1", "M0", o) for o in om))
 
 
-def extra_stats(y, lv, P):
+def extra_stats(y, lv, P, y_reg=None):
     """Adequacy statistics NOT used to tune the generator (protocol § 4): kurtosis of the within-cell M1 residuals and
     lag-2 autocorrelation of the cell-mean M1 residuals (mean of the two hemispheres)."""
     s, params, beta, extra = E.fit_models(y, lv, P, np.ones(len(y), bool))["M1"]
@@ -252,7 +252,16 @@ def extra_stats(y, lv, P):
     key = pd.Series(lv.cr.astype(str)) + lv.hemisphere
     df = pd.DataFrame({"k": key, "rw": r * lv.w, "w": lv.w, "cr": lv.cr, "h": lv.hemisphere})
     cmean = key.map(df.groupby("k").rw.sum() / df.groupby("k").w.sum()).to_numpy()
-    within = r - cmean
+    if lv.kind == "R1":
+        within = r - cmean
+    else:
+        # C2 has one value per cell: the within-cell part is taken from the regional responses of the cell's members
+        # (flux-weighted cell mean removed), as in the R1 statistic
+        reg = lv.regions.loc[lv.reg_index]
+        e = y_reg[lv.reg_index]
+        w = reg.flux_window_mx.to_numpy()
+        cm = np.bincount(lv.member, weights=w * e, minlength=len(lv.rows)) / np.bincount(lv.member, weights=w, minlength=len(lv.rows))
+        within = e - cm[lv.member]
     kurt = None
     if np.std(within) > 0:
         z = (within - within.mean()) / within.std()
@@ -268,9 +277,9 @@ def extra_stats(y, lv, P):
     return dict(kurtosis_within=kurt, ar2_cell=float(np.mean(ar2)) if ar2 else None)
 
 
-def procedure(y, lv, P, ref, masks, tau_true=None):
+def procedure(y, lv, P, ref, masks, tau_true=None, y_reg=None):
     r = E.procedure(y, lv, P, ref, with_cv=False, tau_true=tau_true)
-    r["extra"] = extra_stats(y, lv, P)
+    r["extra"] = extra_stats(y, lv, P, y_reg)
     r.update(scores(heldout(y, lv, P, masks)))
     r["margins"] = {str(k): v for k, v in r["margins"].items()}
     return r
@@ -423,7 +432,7 @@ def one(t):
         lv, P = S["lv"], S["P"]
     for level in t["levels"]:
         yy = lv[level].aggregate(y)
-        out[level] = procedure(yy, lv[level], P[level], S["ref"], S["masks"][level], tau_true_of(t["truth"], S["ref"]))
+        out[level] = procedure(yy, lv[level], P[level], S["ref"], S["masks"][level], tau_true_of(t["truth"], S["ref"]), y)
     return out
 
 
@@ -608,6 +617,29 @@ def summarize(out, level="C2"):
     return res
 
 
+def tau_segments(prof, t):
+    segs, cur = [], None
+    for i, ok in enumerate(np.asarray(prof) <= t):
+        if ok and cur is None:
+            cur = [i, i]
+        elif ok:
+            cur[1] = i
+        elif cur is not None:
+            segs.append(cur)
+            cur = None
+    if cur is not None:
+        segs.append(cur)
+    return segs
+
+
+def S_true_tau(label):
+    """True tau (days) of an O3 scenario label ("delta 0.2", "tau 3 yr", "tau 3 yr, amp 20%")."""
+    if label.startswith("delta"):
+        d = float(label.split()[1])
+        return E.tau_for(d, a1_for(0.10, S["ref"]), S["ref"])
+    return float(label.split()[1]) * 365.25
+
+
 def ctx_of(summ):
     return dict(thr={int(k): v for k, v in summ["thresholds"].items()}, centre={int(k): v for k, v in summ["node_centres"].items()},
                 scale=summ["scale"], lo=summ["envelope"]["lo"], hi=summ["envelope"]["hi"])
@@ -621,7 +653,8 @@ def adequate(x, intervals):
     for k, (lo, hi, _) in intervals.items():
         v = vals.get(k)
         out[k] = dict(value=v, interval=[lo, hi], inside=bool(v is not None and np.isfinite(v) and lo <= v <= hi))
-    return out, bool(out and all(o["inside"] for o in out.values()))
+    need = ("log_sd_cell", "ar1_cell", "kurtosis_within", "ar2_cell")
+    return out, bool(all(k in out and out[k]["inside"] for k in need))
 
 
 def o2_limit(declarable, excluded):
@@ -649,17 +682,20 @@ def fit_observed():
         lv, P = S["lv"][level], S["P"][level]
         yy = lv.aggregate(y)
         F.install(E)
-        xf = procedure(yy, lv, P, S["ref"], S["masks"][level])
+        xf = procedure(yy, lv, P, S["ref"], S["masks"][level], None, y)
         F.uninstall(E)
-        xr = procedure(yy, lv, P, S["ref"], S["masks"][level])
+        xr = procedure(yy, lv, P, S["ref"], S["masks"][level], None, y)
         F.install(E)
         ctx = ctx_of(summ[level])
+        intervals = summ[level].get("adequacy_intervals", {})
         df, dr = decide(xf, ctx), decide(xr, ctx)
-        x, d = (xr, dr) if df != dr else (xf, df)
-        adeq, ok = adequate(x, summ[level].get("adequacy_intervals", {}))
+        af, okf = adequate(xf, intervals)
+        ar_, okr = adequate(xr, intervals)
+        same = df == dr and okf == okr
+        x, d, adeq, ok = (xf, df, af, okf) if same else (xr, dr, ar_, okr)       # the runner holds if anything differs
         out = dict(statistics={k: x[k] for k in ("O1", "detect_general", "form2", "s0", "pred1", "eq19", "m1_over_m0", "delta", "a", "tau")},
                    margins=x["margins"], tau_profile=x["tau_profile"], decisions=d, fast_equals_runner=df == dr,
-                   adequacy=adeq, calibrated=ok)
+                   adequacy=adeq, calibrated=ok, fast_equals_runner_all=same)
         if level == "C2":
             s2 = summ["C2"]
             if not ok:
@@ -673,8 +709,16 @@ def fit_observed():
                 out["O2"] = dict(declarable=declarable, excluded=excluded,
                                  limit=(f"calo dinamico >= {lim:.0%} escluso" if lim is not None else "nessun limite dichiarabile"))
                 o3ok = [k for k, v in s2["O3"].items() if v["pass_"]]
-                out["O3"] = dict(scenarios_passing=o3ok, tau_published=bool(o3ok and d["published"]),
-                                 tau_days=x["tau"] if (o3ok and d["published"]) else None)
+                k = d["node"]
+                segs = tau_segments(x["tau_profile"], ctx["thr"][k]["tau"])
+                tset = [[TAU_GRID[a], TAU_GRID[b]] for a, b in segs]
+                # rev. 6 (Codex): tau is published only inside the range of true tau of the scenarios that pass O3
+                rng_ok = [S_true_tau(lab) for lab in o3ok]
+                inside_rng = bool(rng_ok and min(rng_ok) <= x["tau"] <= max(rng_ok))
+                pub = bool(o3ok and d["published"] and inside_rng)
+                out["O3"] = dict(scenarios_passing=o3ok, passing_true_tau_days=rng_ok, tau_published=pub,
+                                 tau_days=x["tau"] if pub else None, tau_confidence_set_days=tset if pub else None,
+                                 note=None if pub else "τ non pubblicato: O3 non superato, τ fuori dagli scenari che lo superano, o decisione non pubblicabile")
                 out["form2_claimable"] = bool(d["form2"] and s2["form2_specificity"]["claimable"])
         res[level] = out
     # descriptive sensitivity: composition with the epoch intercepts (C2)
