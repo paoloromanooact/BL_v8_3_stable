@@ -1,0 +1,47 @@
+Regola permanente: niente comandi o strumenti Git, nemmeno in sola lettura. Puoi leggere e calcolare; scrivi solo in
+reviews/REVISIONE_MUTUA_EQ8_20261220/. Italiano, al massimo 30 righe. Prima riga: «VERDETTO: ACCETTO» o «VERDETTO: MODIFICO».
+
+B1 — deviazione sull'involucro dopo il tuo MODIFICO al riconteggio (reviews/CATENA_20261220/RISPOSTA_CODEX_B1_RIEPILOGO.txt).
+Revisione mutua: io ho rivisto il tuo riconteggio, tu rivedi la mia verifica e la mia proposta.
+
+1. MIA REVISIONE DEL TUO RICONTEGGIO: confermato.
+   - Ho riapplicato il summarize congelato (scripts/eq8_b1_mwo.py, sha 0369cc28…, identico alla ricevuta) cambiando SOLO le
+     righe 546–547: per ciascuna coordinata, quantile 2,5% (lower) del nodo con centro minimo e 97,5% (higher) del nodo
+     con centro massimo. Script: /tmp/claude-1004/-home-gianluca-MWO-HMI-MDI-Polar-Flux-Signed-Sunspots/df639f8f-37fa-458b-8d9e-f30a26d3f901/scratchpad/b1env/check.py; uscita SUMMARY_B1_C2.json nella stessa cartella.
+   - Nodi estremi: ln sd 1 e 6, AR(1) 6 e 5. Involucro lo = [1,96473; −0,04606], hi = [2,86566; 0,21919], uguale al tuo.
+   - Cambi di decisione, slot per slot: inside −50, excl_0.1 −1, excl_0.2 −5, excl_0.3 −11, published −2 (slot 53).
+     Coincide con il tuo JSON.
+   - Nessun cambio negli slot che entrano nei criteri O2 (1, 5–8, 23–32): in 31–32 cambia solo inside. O1 non dipende
+     dall'involucro. O3: massimo di pubblicazione 17,5% con entrambe le regole. fit_access = false con entrambe.
+
+2. ROBUSTEZZA ALL'INTERPRETAZIONE di «nodo più basso/più alto» (nei nodi 0–2 i centri di ln sd differiscono di 0,001–0,013).
+   L'involucro del codice è l'unione: contiene qualunque involucro scelto con qualunque lettura del testo. In decide(),
+   inside entra solo in AND (excl_m e published). Quindi, restringendo l'involucro:
+   - exclusion_at_zero di O2 può solo scendere, e già col codice è al massimo 0,72 < 0,80;
+   - published di O3 può solo scendere, e già col codice è al massimo 0,175 < 0,80;
+   - O1 resta invariato.
+   Ne segue che fit_access = false per OGNI lettura del testo. Controlla l'argomento.
+
+3. PROPOSTA (nessun dato nuovo, nessun fit):
+   a) Deviazione registrata in docs/EQ8_B1_DEVIAZIONE_INVOLUCRO_20261220.md. Il protocollo non si tocca.
+      - Testo (rev. 3) e codice congelato differiscono sull'involucro; la svista è passata in revisione a entrambi.
+      - Lettura primaria: quella del testo pre-registrato, con i nodi estremi per centro.
+      - Il riepilogo depositato (codice, impronte in summaries.sha256) resta intatto e si riporta accanto.
+      - Si riportano le differenze slot per slot e l'argomento del punto 2.
+      - Impronte: REPLICATES_B1.jsonl bd6a7998…, SUMMARY_B1_C2 233f6c7d…, SUMMARY_B1_R1 5fee9016….
+   b) Lo script di verifica va in scripts/eq8_b1_envelope_text.py e scrive
+      results/EQ8_B1_MWO/SUMMARY_B1_C2_ENVELOPE_TEXT.json. Non tocca il codice congelato.
+   c) Esito B1 (C2 governa):
+      - O1 non superato (potenza 45,5% a δ = 20%);
+      - O2 nessun margine dichiarabile;
+      - O3 nessuno scenario;
+      - specificità della forma 2 superata, ma senza fit non c'è alcuna affermazione sui dati;
+      - fit_access = false, quindi il fit osservativo non si esegue e la catena resta ferma.
+      La catena si è fermata correttamente: non la riavvio.
+   d) Dopo il tuo ACCETTO: commit di riepiloghi, GENERATOR_B1.npz, cartella CATENA_20261220 (log, tuo riconteggio),
+      deviazione e script; poi documentazione di B1 nei risultati e nella tabella D.
+   Formulazione: «con Mount Wilson 1976–2012 e questo disegno τ e le due forme non sono distinguibili (potenza
+   insufficiente)». Nessuna lettura di assenza dell'effetto.
+
+Domande: (i) l'argomento del punto 2 regge? (ii) va bene che la lettura primaria sia il testo (più stretto) e non il
+codice congelato? (iii) manca qualcosa nella deviazione o nel commit?

@@ -1,0 +1,2755 @@
+WARNING: This thread is configured to ask a human for approval. `codex exec` runs non-interactively and immediately rejects approval requests it receives.
+- To review requests yourself, run this turn from the TUI.
+- To change the thread's saved reviewer, pass `--config 'approvals_reviewer="auto_review"'` to `codex exec resume`.
+- To disable approval prompts for this and future turns, pass `--config 'approval_policy="never"'` to `codex exec resume`.
+OpenAI Codex v0.178.0
+--------
+workdir: /home/gianluca/BL_v8_3_stable
+model: gpt-6.2-sol
+provider: openai
+approval: on-request
+sandbox: workspace-write [workdir, /tmp, $TMPDIR]
+reasoning effort: high
+reasoning summaries: none
+session id: 01a293d4-2990-7560-bf08-b6f575b7d429
+--------
+user
+Regola permanente: niente comandi o strumenti Git, nemmeno in sola lettura. Puoi leggere e calcolare; scrivi solo in
+reviews/CATENA_20261220/. Italiano, al massimo 25 righe. (Nota lanciata in automatico dalla catena B1.)
+
+B1, studio di potenza finito (results/EQ8_B1_MWO/REPLICATES_B1.jsonl, 24 319 repliche; riepiloghi SUMMARY_B1_C2.json e
+SUMMARY_B1_R1.json; protocollo docs/PROTOCOL_EQ8_B1_MWO.md, rev. 7; codice scripts/eq8_b1_mwo.py).
+Chiedo un riconteggio indipendente dalle repliche, con codice tuo:
+- soglie per nodo (nulli al 95%, margini al 99%, τ);
+- centri, scala e involucro della griglia;
+- tabella di verifica con la scelta del nodo per replica;
+- criteri O1 (con gli angoli), O2 (margini dichiarabili e stabilità), O3 (anche gli scenari 15–20);
+- specificità della forma 2;
+- intervalli di adeguatezza;
+- fit_access.
+
+FORMATO OBBLIGATORIO (la catena lo verifica e si ferma altrimenti):
+- la PRIMA riga della risposta deve essere esattamente «VERDETTO: ACCETTO» oppure «VERDETTO: MODIFICO»; non usare le
+  parole MODIFICO o RESPINGO altrove se il verdetto è ACCETTO;
+- il JSON reviews/CATENA_20261220/RICONTEGGIO_CODEX_B1_RIEPILOGO.json deve essere un oggetto con "tappa":
+  "B1 riepilogo", "verdetto": "ACCETTO" o "MODIFICO" e "confronto" (oggetto non vuoto con le grandezze ricalcolate e lo
+  scarto dai valori depositati). Niente NaN o Infinity (usa null).
+
+codex
+Leggo il piano e il protocollo B1, poi ricostruisco i conteggi dalle repliche con codice indipendente. Salverò il confronto nella cartella della catena.
+exec
+/bin/bash -lc "sed -n '1,150p' docs/BL_WORK_PLAN.md; sed -n '1,110p' docs/HANDOFF.md; sed -n '1,85p' README.md; sed -n '1,90p' docs/PROJECT_STATUS.md" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+# Piano comune Codex–Claude — sorgente BL e quenching
+
+## Punti fissi del lavoro — decisione corrente dell'utente
+
+**Due pilastri, fase attuale solo HMI.** Questo riquadro prevale sugli ordini storici conservati sotto.
+
+1. **Sorgente BL regione per regione:** P1 e il prodotto osservativo gia costruito. La sua verifica e ancora
+   un obiettivo: mappa–bipolo dentro lo stesso SFT; confronto con osservazioni successive e ripetibilita C;
+   quindi BT, confronto bayesiano dei trasporti con un modello d'errore esplicito. Non presentare i piloti
+   pianificati o i test sintetici come validazione gia ottenuta contro il Sole. Il rapporto con i precedenti
+   bibliografici va dichiarato come replica/estensione, con le differenze di metodo documentate.
+2. **Quenching del tilt:** BQ-HMI confronta la dipendenza dall'attivita; BQ-D studia termini e forme predefiniti
+   (lineare, saturante o altre motivate prima dei nuovi fit), senza trasformare un'associazione in una causa.
+
+**BQ-M e rinviato:** HMI+MWO/eventuale MDI e ponte DPD appartengono alla fase multi-strumento futura, non
+alla fase solo HMI. Gli esiti HMI/MWO/MDI precedenti restano conservati e non vengono riabilitati dal piano.
+L'eventuale sintesi futura sorgente→campo polare (voce P gia pianificata sotto) appartiene al pilastro BL;
+non e un terzo obiettivo operativo ne una ricostruzione del campo polare gia validata.
+
+**Assegnazioni:** Claude implementa e completa i test in corso; Codex rivede metodi/codice e prepara controlli
+indipendenti, senza duplicare il lavoro. BQ-HMI prioritario; C e chiusura SFT procedono in parallelo come
+prerequisiti di BT. BQ-D richiede una specifica propria, non parte con una ricerca libera di modelli.
+Nests sospesi finche l'utente non li riattiva; SINDy e S42 completamente separati.
+Ogni nuovo compito dichiara il pilastro servito, il contributo aggiunto e lo stato (proposta, sintetici,
+misura osservata, verifica). Questo piano non congela protocolli o autorizza nuove corse/acquisizioni.
+
+### Risultati sui dati e confronto con la letteratura — 2 dicembre
+
+- Dare priorità a risultati quantitativi sui dati HMI che rispondano alle domande del piano. Usare le regole già
+  congelate e fare i controlli che servono al risultato. Nei resoconti separare misure osservate, esiti sintetici
+  e lavoro preparatorio. Indicare per ogni misura il campione, l'effetto con l'incertezza e il prossimo esito atteso.
+- Per i confronti fra modelli, quando applicabile, riportare log-verosimiglianza massimizzata, numero di parametri
+  e differenza di BIC sugli stessi dati, con la penalità e le ipotesi dichiarate. Quando le condizioni del BIC
+  formale mancano, dichiarare la sensibilità euristica della penalizzazione. Per verificare la tenuta del
+  risultato affiancare diagnostica e, secondo la domanda, controlli sintetici mirati e previsione fuori campione.
+- Usare gli articoli primari già letti e verificare le definizioni negli articoli completi quando serve. Per ogni
+  confronto chiarire che cosa coincide con il lavoro precedente, quali dati e metodi differiscono e quale
+  miglioramento o nuovo risultato l'analisi può effettivamente fornire.
+
+### Priorità operativa BQ-HMI del 30 novembre
+
+1. Allineare la bozza BQ-HMI e congelare le regole prima di leggere i tilt osservati.
+2. Dopo la ricevuta, eseguire prima il confronto L1 M0/MQ sullo stesso campione, con verifiche
+   dell'ottimo e penalità prefissate, poi il fit bayesiano L2 sull'intero campione con diagnostica e
+   controllo predittivo P2. La prima stima di β è condizionata al modello senza Joy variabile.
+3. P1, identificabilità e validazione incrociata sono verifiche successive. Il confronto a 500
+   particelle serve alla validazione predittiva. Usare le finestre notturne per le campagne lunghe,
+   coordinandole con la corsa SFT sulle coppie di sviluppo.
+4. **Esito (30 novembre, sera):** quenching con l'attività emisferica non rilevato su HMI (L1 favorisce M0; L2
+   β = −2,44 [−5,88; +1,06]; P2 «modello non adeguato»). Nota: `docs/BQ_HMI_FIRST_RESULT_20261130.md`.
+5. **Aggiunte di Claude, concordate:** studio di potenza L1 sul disegno HMI (`docs/BQ_POWER_L1_SPEC_20261130.md`,
+   notte del 30 novembre dopo la coda BQ); in BQ-D il candidato D6, pavimento della dispersione del tilt in funzione
+   del flusso, nato dalla diagnosi dei residui HMI; BQ-D in due fasi (rilevazione, poi forma solo se rilevata).
+   Prossimo risultato sul quenching: BQ-D fase 1 su HMI, al via dell'utente.
+6. **Stato del vecchio S-ID (2 dicembre, ore 10:54):** i 13 processi del pilota del 27 novembre,
+   precedentemente sospesi, non risultano più presenti. Non è accertato come né quando siano terminati.
+   Le tre catene già salvate sono presenti e leggibili in `reviews/BQ_SIZING_PILOT_20261127/CHAINS/`.
+
+### Finestra di calcolo condivisa da Codex e Claude
+
+**Decisione dell'utente del 30 novembre 2026.** Eseguire le campagne di controllo e le simulazioni lunghe BL–HMI nella finestra **18:00–09:00, ora locale Europe/Rome**. La verifica BQ a 500 particelle rientra in questa regola. Tra le 09:00 e le 18:00 dare priorità ad analisi, preparazione e prove brevi utili già previste nella tabella di marcia.
+
+**Precisazione del 2 dicembre.** La finestra 18:00–09:00 resta la regola generale. Si può anticipare una corsa
+quando la macchina è libera, i lavori diurni prioritari sono coperti e l'anticipo non rallenta un'altra corsa
+o il lancio già assegnato alla sera. Salvare ogni unità completata e usare la stessa configurazione e cartella
+alla ripresa. Per ogni anticipo fissare la fine in tempo per la coda successiva.
+
+Se una campagna richiede più di una notte, salvare i risultati delle corse concluse e proseguire dalle 18:00 nella finestra successiva. Per le singole corse interrotte usare la ripresa prevista dal driver oppure rilanciarle con la stessa configurazione. Impostare la scadenza alle 09:00 e usare i costi misurati per decidere quali corse avviare nella finestra residua.
+
+La verifica BQ a 500 particelle del 30 novembre, partita alle 15:11, è stata sospesa alle 16:10 su indicazione dell'utente, con ripresa programmata alle 18:00. Escludere la sospensione dalle misure di costo.
+
+## Quadro esteso precedente e cronologia (subordinato ai punti fissi sopra)
+
+**Domanda complessiva:** la sorgente Babcock–Leighton misurata nelle regioni attive, con il suo quenching, costruisce il
+campo polare osservato, ed entro quale errore?
+
+1. **Sorgente BL**, misurata regione per regione (P1) e verificata:
+   - nel modello di trasporto: pilota mappa–bipolo, replica ed estensione di Yeates 2020 e Wang, Jiang & Wang 2021;
+   - contro il Sole osservato: pilota dell'evoluzione e ripetibilità C;
+   - in forma bayesiana con un modello d'errore: BT.
+2. **Quenching del tilt:**
+   - BQ: c'è dipendenza dall'attività?
+   - BQ-D: da quali termini dipende e con quale forma (lineare, saturante, altre fissate prima).
+3. **Sintesi P**, centrale: il bilancio sorgente → campo polare.
+
+**FASE ATTUALE: SOLO HMI** (decisione dell'utente del 25 novembre). Ordine:
+1. BQ-HMI;
+2. BQ-D su HMI;
+3. piloti SFT e ripetibilità C, prerequisiti di BT;
+4. BT;
+5. P su HMI (cicli 24–25).
+
+BQ-M (MWO, MDI, DPD) e il prolungamento di P su più cicli sono RINVIATI a dopo la fase HMI. I nests restano sospesi
+in fondo. Le sezioni qui sotto conservano la storia delle decisioni: dove contraddicono questo riquadro, vale il
+riquadro.
+
+
+**Priorita permanenti concordate dall'utente il 25 novembre 2026:**
+1. **Confrontare mappa magnetica HMI e bipolo del proxy, facendoli evolvere nello stesso modello SFT.**
+2. **Confrontare l'evoluzione simulata con osservazioni successive, separate dai dati usati per scegliere i parametri.**
+
+Questi sono esattamente i punti 1 e 2 indicati dall'utente. Tenerli in primo
+piano in HANDOFF e nelle riprese di entrambe le sessioni. Ogni nuova attivita
+deve dichiarare a quale obiettivo serve e che cosa aggiunge. Questo e un
+piano di lavoro, **non un protocollo congelato**; non autorizza nuovi download
+ne anticipa scelte scientifiche ancora da fissare.
+
+**Voci aggiunte dall'utente il 25 novembre 2026:** ranking bayesiano del
+quenching su HMI (BQ) e del trasporto superficiale su HMI (BT). Sono due
+confronti distinti, da specificare e congelare; non sono ancora eseguiti.
+La preparazione metodologica puo procedere in parallelo, senza ritardare le
+priorita 1 e 2. Il ranking BT usa la verifica osservativa del punto 2 e
+richiede scelte congelate prima di accedere ai suoi esiti di verifica.
+
+**Ulteriore voce approvata dall'utente:** active-region nests su HMI (N),
+prima identificazione e controllo delle emersioni/ricomparse, poi contributo
+alla sorgente BL e analisi bayesiana collegata a BQ/BT. Nessun catalogo di
+nests o risultato bayesiano e gia disponibile. I due piloti SFT restano le
+priorita operative; la specifica N si prepara senza duplicarne il lavoro.
+
+**Decisione piu recente dell'utente (25 novembre, pomeriggio): il lavoro bayesiano passa PRIMA di tutto, i nests
+DOPO tutto.** Ordine complessivo:
+1. BQ su HMI (§3), che non dipende dai piloti SFT;
+2. BQ multi-strumento su piu cicli (§3bis), e BQ-D sui termini da cui dipende il quenching (§3ter);
+3. prerequisiti di BT: chiusura del pilota mappa–bipolo (A1 in revisione), ripetibilita (§7) e pilota
+   dell'evoluzione osservata. Servono perche BT ne usa la macchina e la verifica;
+4. BT (§4);
+4bis. voce futura P (§4bis): dalla sorgente BL al campo polare, con un protocollo proprio;
+5. **nests (§5) alla fine di tutto**: identificazione, poi effetto di gruppo in BQ/BT. Fino ad allora BQ e BT
+   dichiarano non modellata la dipendenza fra membri di uno stesso nest.
+
+Le priorita SFT 1 e 2 qui sopra restano nel piano, ma vengono dopo BQ e BQ-M.
+
+## Due obiettivi del progetto di Paolo
+
+- **Sorgente Babcock–Leighton:** interpretare e verificare il proxy misurato
+  sulle regioni, il contributo al dipolo e il rapporto con l'evoluzione.
+- **Quenching del tilt:** studiare la dipendenza dall'attivita con incertezze
+  e controlli adeguati. HMI, MWO e MDI forniscono misure con limiti distinti.
+
+Questo repository e il progetto BL. MWO/SINDy e un progetto distinto; S42
+resta fuori da questo piano. Non trasferire automaticamente serie, risultati
+o interpretazioni da quel progetto.
+
+## 1. Priorita: controllo mappa–bipolo nel modello di trasporto
+
+**Domanda:** quanto cambia il dipolo futuro se la regione osservata viene
+sostituita dalla rappresentazione bipolare ricavata dagli ingredienti del
+nostro proxy? Il confronto controlla l'approssimazione **dentro il modello**.
+Non e da solo una validazione contro l'evoluzione del Sole.
+# Cold restart — SHARP BL
+
+## Ripresa — 16 dicembre 2026, sessione autonoma (programma degli H, revisione mutua con Codex)
+
+- Chiusi in giornata, ciascuno con protocollo congelato dopo l'ACCETTO di Codex, una corsa, riconteggio indipendente di
+  Codex e testo/riga D rivisti da Codex: **H4** (testo finale), **H2** (§ 10.6/§ 8.4), **H1 + H7** (test 4/previsione 4,
+  inversione e accumulo; § 6 quadratura), **H5** (§ 8.2, test 3 sui tilt MWO e DPD del catalogo T3 R4, che esiste già sul
+  PC: il programma è stato corretto), **H8** (previsione 3). Sezioni in fondo a `docs/PROGRAMMA_EQ8_NOTA_20261215.md`.
+- **Tabella D, bozza** rivista da Codex: `docs/TABELLA_D_EQ8_NOTA_BOZZA_20261216.md`. Esito d'insieme: nessuna delle due
+  forme dell'eq. (8) si distingue con questi dati; τ indeterminato.
+- **Aperti:** C esteso giovedì 17/12 (prima decidere con Codex la risposta polare MDI); H6 alla decisione di Gianluca.
+- Stato dettagliato: `reviews/AUTONOMA_20261216/STATO.md`; nota per Codex: `reviews/NOTE_CODEX/EQ8_H_PROGRAMMA_CHIUSO_20261216_PER_CODEX.txt`.
+
+## Ripresa — 11 dicembre 2026
+
+- **Equazione (8), fase osservativa HMI completata:** su 312 celle di 172 CR il contrasto è
+  −0,380 Mm [−1,294; +0,533], con guadagno MSE di 0,10% nei blocchi riservati. Esito indeciso.
+  Le sensitività e i controlli di leva sono nel [resoconto](EQ8_HMI_RESULTS.md), con il
+  [protocollo congelato](PROTOCOL_EQ8_HMI.md). La serie, i JSON e il riconteggio riguardano il
+  proxy magnetico HMI senza conteggi di macchie. Il test di resa polare resta distinto.
+  La [robustezza](EQ8_HMI_ROBUSTNESS.md) mostra un segno negativo in tutti i fit con un blocco omesso,
+  ma il guadagno predittivo complessivo dipende da CR 2280–2291.
+  Il [pilota A/B](EQ8_HMI_SPLIT_RESULTS.md) ha conservato 44 celle con derivate scarsamente concordi. Il fit di τ con questa separazione è fermo.
+  Il [pilota con maschere SHARP](EQ8_HMI_MASK_RESULTS.md) misura quanto proxy magnetico resta escludendo
+  le impronte delle regioni sorgente. L'efficienza resta definita dalle equazioni (9) e (13) della nota.
+  Il [confronto delle misure della nota](EQ8_HMI_SOURCES_RESULTS.md) aggiunge le due efficienze in area,
+  Joy, fase, asimmetria, resa polare e il fit fisico descrittivo. L'esito dell'equazione (8) resta aperto.
+  La [ricerca bibliografica](EQ8_BL_LITERATURE_AND_NEXT_TEST.md) confronta quenching algebrico, derivata
+  e ritardo, e propone il pilota sul campo azimutale HMI. Il controllo dei predittori non legge le efficienze.
+  Il [confronto fisico successivo](EQ8_HMI_PHYSICAL_LAG_RESULTS.md) mette a confronto le formule (1), (2) e
+  il ritardo sulle stesse 279 celle. Il segmento vettoriale Bp è stato verificato in JSOC e letto per CR 2284.
+  Il [pilota Bφ](EQ8_HMI_VECTOR_RESULTS.md) ha letto 99 mappe. Le derivate sono stabili nel ciclo 25;
+  il criterio di copertura fallisce per il segno del campo medio nel ciclo 24. Nessun fit su ε è stato avviato.
+  Il [controllo locale SHARP–sinottica](EQ8_HMI_VECTOR_ORIENTATION_RESULTS.md), concluso il 12 dicembre,
+  trova il verso atteso in 7/8 ritagli SHARP contro 4/8 sinottiche nel ciclo 24.
+  Il segno del campo medio resta instabile nel ciclo 24 anche correggendo il fondo.
+  La [calibrazione di potenza della forma dinamica](EQ8_HMI_POWER_RESULTS.md) del 12 dicembre
+  verifica il termine quadratico e il ritardo sul disegno HMI abbinato. La forma (2) resta
+  un'ipotesi da testare e il fit osservativo non identifica τ.
+  Il 13 dicembre: [bozza R1/C2](PROTOCOL_EQ8_HMI_R1_C2_DRAFT.md) a livello di regione e di cella, con sei modelli,
+  margini 5–30% e stima di τ; pilota P0 sui soli predittori (T giornaliera SHARP). Non congelata, nessuna risposta letta.
+  Rev. 2 dopo autorevisione e revisore indipendente (25 rilievi, [revisione](../reviews/EQ8_R1_C2_REVISIONE_20261213.md)):
+  scale fisiche, τ profilato in giorni, campione comune, errore nelle variabili, margini per inversione del test.
+- **Campo polare:** B1 numericamente valido. L'attribuzione della debolezza del Nord
+  cambia con il trasporto. [Disegno polare a più origini congelato](PROTOCOL_POLAR_MULTI_ORIGIN.md).
+  Restano runner, collaudo sul ciclo 24 e ricevuta di esecuzione per il ciclo 25.
+- **Tilt:** B4 ufficiale a 29/30. Il nuovo estimatore dà risultati preliminari
+  sul blocco 25 sintetico e D1 resta impreciso nel blocco 24.
+  [Risultati e ripresa per Claude](../reviews/NOTE_CODEX/ESITI_E_RIPRESA_PER_CLAUDE_20261211.md).
+
+## Regola operativa condivisa — CPU e banda di memoria
+
+**Finestra condivisa da Codex e Claude.** Di norma le campagne di controllo e le corse lunghe si eseguono dalle **18:00 alle 09:00** (ora locale Europe/Rome). Prima delle 18:00 hanno priorità analisi, preparazione e prove brevi già in tabella di marcia. Gli anticipi sono ammessi quando la macchina è libera e c’è margine per i lavori diurni e la coda serale. Il lavoro residuo riprende dai prodotti salvati nella finestra successiva. [Regola operativa nel piano comune](BL_WORK_PLAN.md#finestra-di-calcolo-condivisa-da-codex-e-claude)
+
+Dal 27 novembre 2026, Codex e Claude scelgono il parallelismo in base al
+lavoro completato per ora, misurato separatamente per ogni tipo di calcolo.
+Usare un thread numerico per processo: `OMP_NUM_THREADS=1`,
+`OPENBLAS_NUM_THREADS=1` e `MKL_NUM_THREADS=1`. Evitare che carichi pesanti
+si contendano la banda di memoria.
+
+- **SMC BQ L2/L3:** una corsa alla volta. Per la coda del weekend usare
+  `--procs 1` e per il preventivo usare i tempi in isolamento.
+- **Campionatore slice S-ID:** 12 processi a un thread, in isolamento, sulla
+  macchina provata. Se cambia il carico o la macchina, rimisurare la resa
+  prima di cambiare il numero di processi.
+
+## Ripresa operativa — 30 novembre 2026
+
+- **BQ-HMI:** il pilota del weekend si è fermato a 200 estrazioni di ψ per ESS dei pesi insufficiente in L2 e L3. La diagnostica L2 ha superato il gate per entrambi i modelli a 320 e 400. [Esiti, tempi e implicazioni](BQ_WEEKEND_PILOT_REPORT_20261130.md)
+- **Blocchi L2:** alle 09:41 il blocco 5 era in corso e due corse su quattro avevano superato i controlli. Il blocco 6 parte solo se passano tutte e quattro. Misurare il costo di ciascun blocco sulle corse effettive a chiusura.
+- **A macchina libera:** prova rapida, confronto 500/1.000 particelle, poi riscaldamento S-ID in una prova separata. I 13 processi del vecchio S-ID restano sospesi e le tre catene salvate si conservano. [Stato, ordine e semi delle prove](CODEX_NEXT_SESSION_20261130.md) · [Registro dei semi](SEED_REGISTRY.md)
+- **SFT osservativo:** da concordare la verifica delle quattro celle con i `T_OBS` degli header secondo la bozza, usando i soli metadati locali. [Perimetro della verifica](CODEX_NEXT_SESSION_20261130.md#sft-osservativo--verifica-di-copertura-da-concordare)
+
+## BQ-HMI — errore Monte Carlo del bridge
+
+Il bridge conserva i confini delle catene nella stima dell'ESS e della varianza
+della media posteriore. Il selftest sintetico verifica l'invarianza a una
+permutazione delle catene. Rimane da integrare il MCSE appaiato della differenza
+bridge–Savage–Dickey e da valutare l'adattamento della proposta.
+
+## BT: prima bozza di specifica, sola documentazione
+
+[BT-HMI rev.1](PROTOCOL_BT_HMI_DRAFT.md): persistenza, rotazione e SFT; dipolo/posizioni come osservabili da finalizzare, errore delle due mappe e discrepanza separati, selezione del controllo al massimo USFLUX e non cecita esplicite. Se la verifica del pilota viene gia letta, non puo diventare nuovamente cieca per BT. Sei scelte ancora aperte; nessun congelamento, codice o fit. Codex ha preparato il testo senza calcoli; Claude resta sui test BQ/A1/C. Riepilogo della prossima sessione aggiornato.
+
+
+## Ripresa della prossima sessione
+
+Per lo stato corrente leggere la [ripresa del 30 novembre](CODEX_NEXT_SESSION_20261130.md).
+Il [riepilogo operativo del 25 novembre](CODEX_NEXT_SESSION_20261125.md) documenta lo stato precedente: contiene obiettivi fissi, stato delle prove da confermare, rilievi C, decisioni BQ e sequenza da seguire. La bozza BT rev.1 e ora disponibile, non congelata: vedi PROTOCOL_BT_HMI_DRAFT.md. Verificare Git e la consegna finale di Claude prima di dichiarare approvati test o corse.
+
+
+## C: revisione preliminare del runner di lavoro (Codex)
+
+- [Rilievi e regressioni richieste](C_REPEATABILITY_PRELIMINARY_CODE_REVIEW_20261125.md), versioni identificate da SHA: copertura finita/geometrica, bilanciamento su C_fin, leading al taglio e con polarita mancanti, bootstrap con meno di 10 componenti valutabili, C_rot e validita dello stencil.
+- Lettura statica, nessun rilancio del selftest lungo e nessun pixel osservato; file di Claude non modificati. Non e l'approvazione del runner definitivo.
+- **Riconteggio C ancora da scrivere**, come precisato dall'utente. Prima della misura: correzioni, runner operativo, riconteggio indipendente e revisione/freeze. 82 coppie restano disponibilita metadata, non stima di sigma.
+- Claude completa A1/BQ in corso e poi integra i rilievi; Codex rivede il pacchetto committato. Nessun carico pesante aggiunto, nests fermi.
+
+
+## Punti fissi del lavoro — decisione corrente dell'utente
+
+**Due pilastri, fase attuale solo HMI.** Questo riquadro prevale sugli ordini storici conservati sotto.
+
+1. **Sorgente BL regione per regione:** P1 e il prodotto osservativo gia costruito. La sua verifica e ancora
+   un obiettivo: mappa–bipolo dentro lo stesso SFT; confronto con osservazioni successive e ripetibilita C;
+   quindi BT, confronto bayesiano dei trasporti con un modello d'errore esplicito. Non presentare i piloti
+   pianificati o i test sintetici come validazione gia ottenuta contro il Sole. Il rapporto con i precedenti
+   bibliografici va dichiarato come replica/estensione, con le differenze di metodo documentate.
+2. **Quenching del tilt:** BQ-HMI confronta la dipendenza dall'attivita; BQ-D studia termini e forme predefiniti
+   (lineare, saturante o altre motivate prima dei nuovi fit), senza trasformare un'associazione in una causa.
+# SHARP BL — sorgente Babcock–Leighton e quenching del tilt con HMI
+
+**Ultimo aggiornamento:** 11 dicembre 2026. Branch `v8.4-python-gianluca` (porting Python di Gianluca Santagati della
+pipeline SHARP BL v8.3 di Paolo Romano). Questo README spiega **che cosa abbiamo fatto, che cosa abbiamo ottenuto, come
+si confronta con la letteratura e che cosa si può migliorare**. La parte tecnica (installazione, avvio della pipeline,
+parametri) è in [docs/README_TECNICO.md](docs/README_TECNICO.md). Considerazioni e decisioni recenti dell'utente:
+[docs/RISULTATI_E_CONSIDERAZIONI.md](docs/RISULTATI_E_CONSIDERAZIONI.md). Piano operativo:
+[docs/BL_HMI_WORK_PLAN.md](docs/BL_HMI_WORK_PLAN.md); piano generale: [docs/BL_WORK_PLAN.md](docs/BL_WORK_PLAN.md);
+storia dettagliata: [docs/HANDOFF.md](docs/HANDOFF.md).
+
+**Come leggere i numeri.** Ogni risultato ha un'etichetta: *validato* (supera una validazione pre-registrata su
+simulazioni), *descrittivo* (stima con intervallo nominale, senza verdetto), *non rilevato*, *superato* (sostituito da
+un'analisi successiva). Un intervallo che contiene lo zero non è un limite all'effetto. Le fonti sono indicate con il
+file e il commit; i numeri sono quelli delle fonti (virgola decimale come nei documenti).
+
+---
+
+## 1. Domanda scientifica e organizzazione
+
+**Priorità dal 14 dicembre 2026: solo l'equazione (8) della [nota di aprile](docs/sharp_bl_diagnostics.pdf) (5 pagine).** Gli altri filoni (D3–D1, campo polare a più origini, seguiti di B1) sono in pausa. Si lavora con solo HMI, **senza SSN** (nemmeno come verifica). **Variante A, fedele alla nota:** T = √(proxy magnetico HMI), proporzionale a B_φ come T = √SSN nella nota; τ ha il significato della nota. **Variante B:** proxy HMI diretto (∝ B_φ²). **Tutti i test dell'equazione (8) fatti fino al 13/12 (primo test a celle, forme fisiche, potenza) usano la variante B**; la variante A si prepara con il protocollo R1/C2 rev. 3 ([bozza](docs/PROTOCOL_EQ8_HMI_R1_C2.md), [confronto con la nota](reviews/EQ8_NOTA_APRILE_CONFRONTO_20261214.md)), prima A e poi B, con revisione reciproca Claude–Codex.
+
+**Domanda centrale sul quenching (equazione 8).** A parità di ampiezza dell'attività, l'efficienza della sorgente
+Babcock–Leighton diminuisce quando l'attività cambia rapidamente? Il confronto è tra un modello dipendente dalla
+sola ampiezza, ε_BL = f(T), e un modello che usa anche il tasso di variazione, ε_BL = f(T, τ·dT/dt).
+L'efficienza ε_BL = S_BL / ΣΦ si calcola con le equazioni (9) e (13) della nota. La misuriamo dalle regioni SHARP
+separatamente per emisfero, su rotazioni di Carrington per allinearci alle sinottiche HMI. Per il confronto del progetto l'ampiezza di T e la sua
+derivata si stimano dalle immagini magnetiche HMI. Il primo proxy è il campo radiale non segnato nella fascia
+di attività, misurato dalle mappe sinottiche per emisfero. Il termine quadratico in τ·dT/dt dell'equazione 2
+predice una soppressione con la grandezza del tasso, sia in crescita sia in declino a pari ampiezza.
+[Nota scientifica di aprile 2026](docs/sharp_bl_diagnostics.pdf) · [Disegno e serie magnetica HMI](docs/EQ8_HMI_DESIGN.md)
+
+**Primo test osservativo dell'equazione (8), esito indeciso.** Su 312 celle di 172 rotazioni HMI, il contrasto tra
+tasso di variazione alto e basso è −0,380 Mm [−1,294; +0,533] a parità di ampiezza. Aggiungere il tasso riduce
+l'errore quadratico medio sui blocchi riservati dello 0,10% nel confronto principale. La verifica sintetica è
+superata. [Protocollo congelato](docs/PROTOCOL_EQ8_HMI.md) · [Risultati e riproduzione](docs/EQ8_HMI_RESULTS.md) · [Verifiche di robustezza](docs/EQ8_HMI_ROBUSTNESS.md) · [Pilota a settori complementari](docs/EQ8_HMI_SPLIT_RESULTS.md) · [Pilota con impronte SHARP mascherate](docs/EQ8_HMI_MASK_RESULTS.md) · [Efficienze e altre diagnostiche della nota](docs/EQ8_HMI_SOURCES_RESULTS.md) · [Letteratura e verifica proposta](docs/EQ8_BL_LITERATURE_AND_NEXT_TEST.md) · [Fit delle formule (1) e (2) e verifica JSOC](docs/EQ8_HMI_PHYSICAL_LAG_RESULTS.md) · [Pilota vettoriale Bφ](docs/EQ8_HMI_VECTOR_RESULTS.md)
+
+**Domanda generale** (obiettivi approvati il 25 novembre 2026 da utente, Paolo Romano e Alessandro Bonanno): quanta
+parte del campo polare osservato si spiega con la sorgente Babcock–Leighton (BL) misurata nelle regioni attive, con il
+suo eventuale quenching, e con quale errore?
+
+Nel piano i pilastri sono due (sorgente BL; quenching); qui il filone 3 (B1, B2, sintesi P) è separato per chiarezza ma
+appartiene al pilastro della sorgente BL. Tre filoni:
+
+| Filone | Domanda | Stato all’11 dicembre (in pausa dal 14/12, tranne l'equazione 8) |
+|---|---|---|
+| **1. Tilt e quenching** | L'attività riduce il tilt delle regioni bipolari? Da che cosa dipende il tilt? | Quenching con l'attività non rilevato (anche in MQ); tilt–flusso entro meno fra regioni +3,81° [+1,30; +6,33] (calibrato); Joy 25 − 24 +1,78° [−1,27; +4,61], concordanza L2 +0,32° e +0,50°; 3e −5,32° [−11,91; +1,27] (indeciso); 3f, con tutte le epoche e la posizione sul disco separata: nessun salto brusco al massimo di flusso (δ = −0,03° [−2,05; +1,77]). Campo locale (proxy ispirata a Jha, fit unico dell'8/12): quenching non rilevato, stima di segno opposto (+3,48° ± 1,39° a 16° fra 2 e 3,5 kG, descrittiva); calo del contrasto a ±50°: nessuna distorsione flusso × longitudine provata riproduce insieme contrasto e calo (3a-a), pendenza entro regione decrescente verso il bordo (3a-b, descrittivo); 3g (evoluzione graduale): non separabile con questo disegno, nessun fit osservato; confronto predittivo: B4 a 30 blocchi chiuso a 29/30, con il blocco 24 ancora fuori dai limiti; nessun confronto osservato D3–D1. |
+| **2. Sorgente BL e trasporto** (priorità dal 7/12) | Il bipolo rappresenta la mappa? Il trasporto superficiale (SFT) riproduce l'evoluzione osservata? | Mappa–bipolo chiuso (dipolo a 3 anni: mediana −0,7 %, per tipo di regione); verifica SFT completata su 48/48 coppie. Per i baricentri e il dipolo locale, BT favorisce persistenza e sola rotazione rispetto al trasporto di riferimento, su orizzonti di 1–4,5 giorni. |
+| **3. Dalla sorgente al campo polare (P)** | Le regioni misurate costruiscono il campo polare osservato? | B2: confronto con Wang su un punto per emisfero. B1: contributo di −0,105 G al riferimento, con segno sensibile al trasporto. Disegno a più origini congelato, verifica da eseguire. |
+
+Il [confronto con la letteratura](docs/LETTURA_LETTERATURA_QUADRO_20261210.md)
+riassume i tre filoni. La [nota dell’11 dicembre](reviews/NOTE_CODEX/ESITI_E_RIPRESA_PER_CLAUDE_20261211.md)
+riporta le prove sintetiche B4 e i prossimi passaggi della verifica polare.
+
+**Figure di sintesi (9/12):** `figures/RESULTS_20261209/` — verdetti BT, riepilogo SFT per grandezza, intervalli del tilt (dati in `data/*.csv`).
+
+**Fase attuale: HMI, con il ponte fra strumenti riaperto.** Il 7/12 sono state misurate 13 terne MWO–MDI–HMI del 2010 (MDI − HMI entro circa 1°); BQ-M completo (MWO 1974–2012 + MDI + HMI) dopo la verifica SFT.
+
+**Metodo di lavoro.** Le analisi con protocollo o ricevuta sono pre-registrate: protocollo scritto e congelato (SHA-256 e
+commit) prima di guardare i dati (le analisi successive non cieche sono dichiarate come tali), prove sintetiche prima delle stime, riconteggio indipendente degli output, revisione incrociata fra
+Codex e Claude, via esplicito dell'utente. Le analisi non cieche sono dichiarate.
+
+---
+
+## In una pagina: tutto quello che abbiamo fatto nel progetto
+
+Ogni riga è un pezzo di lavoro concluso o in corso, con la regola di lettura fissata prima. Etichette: **ottenuto**
+(risultato con regola fissata prima), **descrittivo**, **non rilevato**, **indeciso** (intervallo che contiene lo zero o
+segnale dipendente dalle scelte), **in corso**, **da fare**. Confronto con la letteratura e novità:
+[docs/ARTICOLO_RISULTATI_E_NOVITA_20261207.md](docs/ARTICOLO_RISULTATI_E_NOVITA_20261207.md).
+
+| Filone | Lavoro | Domanda | Risultato chiave | Stato | Dove |
+|---|---|---|---|---|---|
+| Misura | **Catalogo P1** (porting Python della v8.3 di Paolo Romano) | S_BL, dipolo, tilt, flusso per ogni HARP SHARP 2010–2026 | 14195 record di 7133 HARP; campione S 2485 primari | ottenuto | §2 |
+| Misura | **P3, confronto con BARD** | Geometria e convenzioni corrette? | Tilt: distanza assiale mediana 3,4°; leading 97,1 %; ampiezze non calibrate (rapporto flussi 1,67) | ottenuto | §2.1 |
+| Misura | **Controlli** (dominanti, morfologia, sensibilità, riproducibilità) | Errori di misura? | Nessun errore macroscopico; il 10 % delle regioni porta il 62–72 % di Σ\|S_BL\| | descrittivo | §2.2 |
+| 1 Tilt | **P2, T0–T5** e **P2f** (T3 validato) | Il tilt cala con l'attività? | T1 Joy γ0 = 24,1°; T3 β = −3,59 [−10,58; +3,41] | non rilevato | §3.1–3.2 |
+| 1 Tilt | **Q1–Q3** | Joy fra cicli, latitudine, flusso | Q1 +3,27° (validazione non superata) | descrittivo | §3.3 |
+| 1 Tilt | **BQ-HMI** (bayesiano, L1/L2, HN20) e **MQ** | Quenching con l'attività emisferica | Contrasto a 16° −0,65° [−1,63; +0,34]; MQ β = −2,25 [−6,6; +2,1]; BIC: M0 favorito | non rilevato, con bassa sensibilità agli effetti moderati | §3.4, §3.6 |
+| 1 Tilt | **BQ-D** (R1–R5, appendice A, A3, R4) | Da che cosa dipende il tilt? | A 16° un flusso dieci volte maggiore va con **+2,18 ± 0,95°** a parità di attività (R2); selezione BIC indecisa (R4: 9/20 inconclusivi); A3 senza verdetto | associazione ottenuta; BIC indeciso | §3.5, §3.6 |
+| 1 Tilt | **Tilt–flusso giornaliero** (entro contro fra regioni) | Il tilt cresce con il flusso dentro la stessa regione? | **+3,81° [+1,30; +6,33]** entro ±40° (calibrato); a ±50° +1,55°; il calo non è riprodotto dalle distorsioni flusso × longitudine provate (3a-a) | ottenuto (causa del calo aperta) | §3.6 |
+| 1 Tilt | **Joy 24–25** (protocollo congelato) + **concordanza L2/MQ** | Il ciclo 25 ha una legge di Joy diversa? | +1,78° [−1,27; +4,61]; L2 +0,32° e +0,50° | ottenuto: compatibile con zero | §3.6 |
+| 1 Tilt | **3e** (emendamento E1) | Tilt dopo meno prima del massimo, a parità di flusso | −5,32° [−11,91; +1,27] (copertura misurata 93,8 %); con i pesi di flusso +3,09° | indeciso | §3.6 |
+| 1 Tilt | **Campo locale** (proxy ispirata a Jha) | La pendenza di Joy cala con il campo massimo? | R3 e R4 non rilevati; stima di segno opposto: +3,48° ± 1,39° a 16° fra 2 e 3,5 kG, stesso segno in tutte le 5 sensibilità (direzione non pre-registrata: descrittiva) | ottenuto: quenching locale non rilevato | §3.6 |
+| 1 Tilt | **Previsione fuori campione** (D3 contro D1, 30 blocchi) | Il flusso migliora la previsione del tilt? | B4 ufficiale a 29/30. Nel blocco 24 sintetico, il nuovo stimatore a 1.024 particelle dà MCSE preliminare 0,557 nat per D1 e 0,093 per D3 | collaudo da completare; potenza e D3–D1 osservato in attesa | §3.6 |
+| 2 Sorgente | **Ripetibilità C** | Quanto cambiano le misure in 1–2 ore? | ΔD/S_D 0,0088; tilt 3,13° grezzo | ottenuto | §4 |
+# Stato del progetto
+
+## Punti fissi correnti — fase solo HMI
+
+- **Sorgente BL:** P1 gia prodotto; mappa–bipolo, C ed evoluzione osservata in preparazione/verifica;
+  BT successivo con modello d'errore. Nessuna nuova validazione contro il Sole gia ottenuta dai sintetici.
+- **Quenching:** BQ-HMI in preparazione e prove sintetiche; BQ-D successivo con specifica propria.
+- **Fuori dalla fase attuale:** BQ-M rinviato, nests sospesi; SINDy e S42 separati.
+- Claude completa implementazione/test; Codex revisioni e controlli indipendenti. Nessun nuovo carico pesante
+  mentre le prove in corso saturano la macchina. [Piano autorevole](BL_WORK_PLAN.md).
+
+Le priorita storiche sotto non prevalgono su questo riquadro.
+
+
+## Priorita correnti — 25 novembre 2026
+
+[Piano comune Codex–Claude](BL_WORK_PLAN.md), da leggere a ogni ripresa:
+
+1. **BQ-HMI:** confronto bayesiano del quenching, [bozza rev.1](PROTOCOL_BQ_HMI_DRAFT.md) pronta per revisione.
+2. **BQ-M:** estensione multi-strumento successiva a BQ-HMI, con identificabilita e confrontabilita da verificare.
+3. **C e SFT in parallelo:** [specifica C rev.2](SFT_HMI_REPEATABILITY_PLAN_DRAFT.md) per la ripetibilita e chiusura
+   del pilota mappa-bipolo; poi BT contro osservazioni successive. Nessuna sigma o posteriori reali gia stimati.
+4. **Nests:** conservati nel piano, ma lavoro sospeso su esplicita istruzione dell'utente.
+
+Inventario completato: [consegna SFT/HMI](BL_SFT_HMI_INVENTORY.md).
+Punto 1: protocollo congelato, emendamento numerico e correzioni del runner e
+del riconteggio richiesti in [revisione serale](SFT_Q4_EVENING_REVIEW_20261125.md).
+Punto 2: geometria rev.4 confermata; ripetibilita §7 attiva per decisione
+aggiornata dell'utente. Audit Codex T_OBS/header concluso: riserva conservativa
+di 86 coppie in 84 HARP; [rapporto](SFT_HMI_REPEATABILITY_METADATA_20261125.md).
+Specificare e congelare la misura prima dei pixel; nessun errore ancora
+stimato e nessuna corsa del pilota osservato.
+Il primo controlla l'approssimazione dentro il modello; il secondo il
+confronto con il Sole. Nessuno dei due piloti e ancora eseguito.
+
+**Aggiunte al piano dall'utente:** ranking bayesiano **BQ del quenching HMI**
+e **BT del trasporto superficiale HMI**. Specifiche e controlli propri da
+fissare; nessun calcolo bayesiano avviato. BT richiede criteri congelati prima
+della lettura della verifica osservativa. Le due priorita SFT restano attive.
+
+**Aggiunta successiva dell'utente:** active-region nests HMI, prima
+identificazione e contributo osservativo alla sorgente BL, poi analisi
+bayesiana delle dipendenze e del quenching. Voce N nel piano comune;
+nessun catalogo di nests gia costruito e nessuna nuova misura eseguita.
+Le candidate ricomparse P1e non sono una classificazione di nests.
+Inventario mirato concluso: 197 CSV, 8296 HARP; [consegna](HMI_NESTS_FEASIBILITY.md).
+[Note Finley e AIA/Solar Orbiter](HMI_NESTS_FINLEY_METHOD_NOTES.md), bozza metodologica
+N/bayesiana disponibile; nessun nest identificato o modello bayesiano adattato.
+
+La parte descrittiva del pilota MDI e conclusa. Q4 e eseguita, ricontata e
+letta; rapporto [MDI_PILOT_Q4_RESULTS.md](MDI_PILOT_Q4_RESULTS.md), formulazione
+rivista in aaf3d6f. Non rilanciarla. Catalogo MDI completo e nuovo T3 restano
+decisioni separate. Stato operativo e assegnazioni in [HANDOFF](HANDOFF.md).
+
+La tabella seguente conserva il quadro storico del 15 novembre; per lo stato
+operativo aggiornato usare il piano comune e [HANDOFF](HANDOFF.md).
+
+
+## Quadro storico del branch `v8.4-python-gianluca` (2026-11-15)
+
+Obiettivi: misurare un proxy osservativo della sorgente Babcock–Leighton dalle
+HARP HMI e studiarne il quenching rispetto all'attività solare. La priorità
+concordata è HMI; MDI/SMARP e l'esperimento di degradazione sono rinviati.
+
+| Livello | Stato attuale |
+|---|---|
+| Elaborazione P1 | completa: 14195 record, 7133 HARP (2010-05 → 2026-09); una misura per HARP, non necessariamente per regione fisica |
+| Controlli interni e BARD | controlli interni superati; accordo BARD su geometria e convenzioni nel campione confrontato |
+| Ampiezza della sorgente | senza validazione esterna equivalente: rapporto dei flussi nostro/BARD-HMI circa 1,67, non una calibrazione |
+| Diagnosi P2d/P2e | svolte le analisi A–D; hanno motivato lo sviluppo della procedura M, senza riabilitare i verdetti delle procedure storiche |
+| Quenching del tilt, P2f T3 | criteri di validazione superati negli scenari provati; applicazione unica: −3,59° per unità di attività, intervallo nominale 97,5% [−10,58°; +3,41°], **non deciso**; nessun effetto della griglia escluso. Potenza 4,55–11,10 % a −0,2·γ0 nei generatori della validazione, non sul processo reale |
+| Efficienza della sorgente, T5 | **non validato** per il fallimento sui salti di livello; resta descrittivo |
+| Diagnosi T5-D1 | esecuzione unica su 74000 righe sintetiche salvate; 201 controlli superati. Carenza di scala nello scenario 7; seguita da T5-D2 |
+| Diagnosi T5-D2 | controlli oracolo su 32000 cataloghi sintetici, verificatore separato 54/54. Nello scenario 7 sotto nulla (salti di 20 CR), con la componente temporale vera R ≈ 0,98 e falsi 1,90–1,94 %, sotto il nominale (conservativo); con la sola varianza individuale vera cambiamenti piccoli. In questa diagnosi e in questi cataloghi è compatibile con un ruolo principale della componente temporale, senza causa unica né metodo correttivo. SE di A2/A3/A2p ricalcolati in modo indipendente entro le dipendenze condivise dichiarate (superato; A1a/A1b no). Revisione incrociata Codex di fase 2, non cieca. Diagnosi sintetica: nulla è trasferito ai dati reali |
+| HARP dominanti | 120 controllate numericamente; 30 schede 25S esaminate, nessun errore macroscopico riconosciuto; interpretazione del tilt più debole nei complessi. Vale per le HARP esaminate, non per l'intero catalogo |
+| Morfologia HMI A2 | completata: 90 nuove letture, 30 doppie; accordo primario 24/30, C 23/27 casi entrambi valutabili; condizioni operative per la sola proposta di uno studio distinto su S soddisfatte |
+| Riproducibilità fase 1 | cinque CSV delle figure P1 rigenerati byte-identici, condizionatamente agli input distribuiti; non verifica tutta la catena |
+
+La misura è al record selezionato vicino al meridiano centrale, non
+necessariamente all'emersione; S_BL non è il campo polare dopo il trasporto.
+Il controllo numerico e la classificazione morfologica rispondono a domande
+separate. Le classi complesse non autorizzano esclusioni a posteriori.
+
+Quadro operativo: [misura HMI](HMI_MEASUREMENT_ASSESSMENT.md),
+[quenching e sensibilità](HMI_QUENCHING_SYNTHESIS.md),
+[risultati del controllo morfologico](MORPHOLOGY_RESULTS.md).
+Il controllo morfologico è concluso, senza classi concordate o modifiche
+alla serie. Il passo consentito è proporre un piano separato su S, non
+avviarlo automaticamente. Resta distinto il percorso T5: D1 ha motivato il piano
+[T5-D2](PROTOCOL_T5_ORACLE.md), con A1, eseguito, verificato e interpretato
+
+exec
+/bin/bash -lc "ls -l results/EQ8_B1_MWO reviews/CATENA_20261220; wc -l docs/PROTOCOL_EQ8_B1_MWO.md scripts/eq8_b1_mwo.py; rg -n '"'^#|''^def '"' docs/PROTOCOL_EQ8_B1_MWO.md scripts/eq8_b1_mwo.py" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+results/EQ8_B1_MWO:
+total 38468
+-rw-rw-r-- 1 gianluca gianluca     1437 Dec 20 09:08 FREEZE_B1.json
+-rw-rw-r-- 1 gianluca gianluca   139460 Dec 20 09:09 GENERATOR_B1.npz
+-rw-rw-r-- 1 gianluca gianluca 39175022 Dec 20 15:20 REPLICATES_B1.jsonl
+-rw-rw-r-- 1 gianluca gianluca    48161 Dec 20 15:21 SUMMARY_B1_C2.json
+-rw-rw-r-- 1 gianluca gianluca     8358 Dec 20 15:21 SUMMARY_B1_R1.json
+
+reviews/CATENA_20261220:
+total 32
+-rw-rw-r-- 1 gianluca gianluca     0 Dec 20 15:21 RISPOSTA_CODEX_B1_RIEPILOGO.txt
+-rw-rw-r-- 1 gianluca gianluca     0 Dec 20 09:21 catena.lock
+-rw-rw-r-- 1 gianluca gianluca   166 Dec 20 15:21 catena.log
+-rw-rw-r-- 1 gianluca gianluca 12349 Dec 20 09:20 catena_b1.sh
+-rw-rw-r-- 1 gianluca gianluca  2288 Dec 20 15:21 codex_riepilogo.log
+-rw-rw-r-- 1 gianluca gianluca   208 Dec 20 15:21 summaries.sha256
+-rw-rw-r-- 1 gianluca gianluca  3010 Dec 20 15:21 summary.log
+  332 docs/PROTOCOL_EQ8_B1_MWO.md
+  869 scripts/eq8_b1_mwo.py
+ 1201 total
+docs/PROTOCOL_EQ8_B1_MWO.md:1:# Equazione (8), passo B1 — studio di potenza e regole del fit sul catalogo magnetico Mount Wilson 1974–2012
+docs/PROTOCOL_EQ8_B1_MWO.md:12:## REV. 7 (20/12) — MODIFICO di Codex sulla rev. 6 (precedenza del runner su tutto l'esito)
+docs/PROTOCOL_EQ8_B1_MWO.md:22:## REV. 6 (17/12 sera) — MODIFICO di Codex sulla rev. 5 (tre punti)
+docs/PROTOCOL_EQ8_B1_MWO.md:36:## REV. 5 (17/12 sera) — MODIFICO di Codex sul pacchetto (quattro punti)
+docs/PROTOCOL_EQ8_B1_MWO.md:61:## REV. 4 (17/12 sera) — MODIFICO di Codex sulla rev. 3 (tre punti)
+docs/PROTOCOL_EQ8_B1_MWO.md:85:## REV. 3 (17/12) — MODIFICO di Codex sulla rev. 2 (tre punti)
+docs/PROTOCOL_EQ8_B1_MWO.md:118:## REV. 2 (17/12 pomeriggio) — MODIFICO R1 di Codex (sei punti) e scelte del § 17
+docs/PROTOCOL_EQ8_B1_MWO.md:188:## 0. Domanda, obiettivi, cecità
+docs/PROTOCOL_EQ8_B1_MWO.md:205:## 1. Dati e risposta
+docs/PROTOCOL_EQ8_B1_MWO.md:226:## 2. Predittori e composizione
+docs/PROTOCOL_EQ8_B1_MWO.md:246:## 3. Modelli, statistiche, griglie
+docs/PROTOCOL_EQ8_B1_MWO.md:260:## 4. Generatore (correzione (i) del § 16)
+docs/PROTOCOL_EQ8_B1_MWO.md:284:## 5. Scenari (due serie distinte)
+docs/PROTOCOL_EQ8_B1_MWO.md:299:## 6. Criteri degli obiettivi e accesso al fit (§ 16)
+docs/PROTOCOL_EQ8_B1_MWO.md:319:## 7. Semi, costi, prodotti, ordine
+scripts/eq8_b1_mwo.py:1:#!/usr/bin/env python3
+scripts/eq8_b1_mwo.py:56:def slot_index(slot):
+scripts/eq8_b1_mwo.py:68:def signed_columns(lv, P):
+scripts/eq8_b1_mwo.py:81:def sha(path):
+scripts/eq8_b1_mwo.py:85:# ----------------------------------------------------------------------------- inputs
+scripts/eq8_b1_mwo.py:87:def area_raw():
+scripts/eq8_b1_mwo.py:98:def families(c):
+scripts/eq8_b1_mwo.py:121:def sample(path=CAT):
+scripts/eq8_b1_mwo.py:134:def response(c, path=CAT):
+scripts/eq8_b1_mwo.py:143:# ----------------------------------------------------------------------------- levels
+scripts/eq8_b1_mwo.py:206:# ----------------------------------------------------------------------------- out-of-block verification (families separated)
+scripts/eq8_b1_mwo.py:211:def train_masks(lv):
+scripts/eq8_b1_mwo.py:223:def heldout(y, lv, P, masks):
+scripts/eq8_b1_mwo.py:239:def scores(oob):
+scripts/eq8_b1_mwo.py:247:def extra_stats(y, lv, P, y_reg=None):
+scripts/eq8_b1_mwo.py:280:def procedure(y, lv, P, ref, masks, tau_true=None, y_reg=None):
+scripts/eq8_b1_mwo.py:288:# ----------------------------------------------------------------------------- setup and generator
+scripts/eq8_b1_mwo.py:293:def setup(path=CAT):
+scripts/eq8_b1_mwo.py:308:def a1_for(q, ref):
+scripts/eq8_b1_mwo.py:312:def truth_D(truth, P, ref):
+scripts/eq8_b1_mwo.py:319:def generator(y_obs, S_):
+scripts/eq8_b1_mwo.py:329:def mean_for(truth, gen, S_):
+scripts/eq8_b1_mwo.py:336:def bartlett(rng, n, band):
+scripts/eq8_b1_mwo.py:342:def noise(rng, gen, S_, node, variant):
+scripts/eq8_b1_mwo.py:368:def t_error_raw(rng, raw):
+scripts/eq8_b1_mwo.py:376:# ----------------------------------------------------------------------------- scenarios and replicates
+scripts/eq8_b1_mwo.py:378:def scenarios():
+scripts/eq8_b1_mwo.py:405:def tasks():
+scripts/eq8_b1_mwo.py:414:def tau_true_of(truth, ref):
+scripts/eq8_b1_mwo.py:422:def one(t):
+scripts/eq8_b1_mwo.py:439:def _init(path, gen_file):
+scripts/eq8_b1_mwo.py:446:def power(out, procs, gen_file, limit=None, path=CAT):
+scripts/eq8_b1_mwo.py:472:# ----------------------------------------------------------------------------- summary (rev. 2-3 rules)
+scripts/eq8_b1_mwo.py:474:def q95(v):
+scripts/eq8_b1_mwo.py:481:def q_margin(v):
+scripts/eq8_b1_mwo.py:485:def stats_of(x):
+scripts/eq8_b1_mwo.py:490:def decide(x, ctx):
+scripts/eq8_b1_mwo.py:523:def summarize(out, level="C2"):
+scripts/eq8_b1_mwo.py:620:def tau_segments(prof, t):
+scripts/eq8_b1_mwo.py:635:def S_true_tau(label):
+scripts/eq8_b1_mwo.py:643:def ctx_of(summ):
+scripts/eq8_b1_mwo.py:648:def adequate(x, intervals):
+scripts/eq8_b1_mwo.py:660:def o2_limit(declarable, excluded):
+scripts/eq8_b1_mwo.py:669:def outcome(x, ctx, intervals, s2=None):
+scripts/eq8_b1_mwo.py:699:def fit_observed():
+scripts/eq8_b1_mwo.py:737:def _decl(o):
+scripts/eq8_b1_mwo.py:744:# ----------------------------------------------------------------------------- freeze, selftest, main
+scripts/eq8_b1_mwo.py:746:def inputs():
+scripts/eq8_b1_mwo.py:752:def freeze(approval):
+scripts/eq8_b1_mwo.py:762:def verify_receipt():
+scripts/eq8_b1_mwo.py:771:def synthetic_response(S_, seed=90_800_000):
+scripts/eq8_b1_mwo.py:778:def selftest():
+scripts/eq8_b1_mwo.py:819:def main():
+
+exec
+/bin/bash -lc 'cat docs/PROTOCOL_EQ8_B1_MWO.md' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+# Equazione (8), passo B1 — studio di potenza e regole del fit sul catalogo magnetico Mount Wilson 1974–2012
+
+**CONGELATO il 20/12/2026** con il via permanente di Gianluca (programma § 10), dopo l'ACCETTO di Codex sulla rev. 7
+(`reviews/REVISIONE_MUTUA_EQ8_20261217/RISPOSTA_CODEX_B1_REV7.txt`). Copia della bozza; valgono le revisioni in testa
+(REV. 7 → REV. 2), che prevalgono sul testo originale sotto.
+
+Bozza di Claude del 17/12/2026, scritta prima di leggere qualunque efficienza del campione MWO in relazione a (T, Ṫ).
+Programma: `docs/PROGRAMMA_EQ8_NOTA_20261215.md` § 16, concordato con Codex (REV. 2) e approvato da Gianluca il 17/12.
+Audit preliminare: `results/EQ8_B0_AUDIT/README.md`. Codice: `scripts/eq8_b1_mwo.py` (da scrivere dopo l'ACCETTO su
+questa bozza). Il runner congelato `scripts/eq8_hmi_r1.py` fornisce modelli e procedura e si importa senza modifiche.
+
+## REV. 7 (20/12) — MODIFICO di Codex sulla rev. 6 (precedenza del runner su tutto l'esito)
+
+- La precedenza del runner vale per **tutto ciò che il fit dichiara**: verdetti, adeguatezza, limite di O2, decisione O3
+  finale (vincolo d'intervallo compreso), τ riportato e insieme di confidenza. `outcome()` calcola l'esito completo
+  dalle statistiche del codice veloce e da quelle del runner; se la parte dichiarata differisce in qualunque voce, vale
+  quella del runner.
+- Equivalenza: aggiunti casi sintetici con O3 pubblicabile (sommario sintetico con scenari superati, involucro aperto,
+  rumore × 0,25). In 2 casi su 3 τ è pubblicato: τ = 600 giorni e insieme [400; 1000] giorni, identici fra codice
+  veloce e runner. Nei 3 casi O1, O2, O3 e forma 2 coincidono (log, blocco «outcome»).
+
+## REV. 6 (17/12 sera) — MODIFICO di Codex sulla rev. 5 (tre punti)
+
+1. **Curtosi entro cella anche in C2.**
+   - In C2 si calcola sulle risposte regionali dei membri delle celle, togliendo la media di cella pesata per Φ, sia nelle
+     repliche sia nel fit.
+   - Il fit è calibrato solo se **tutti e quattro** i controlli sono presenti e dentro gli intervalli.
+   - La precedenza del runner vale anche per l'esito di adeguatezza.
+2. **O3, vincolo d'intervallo.**
+   - τ si pubblica solo se il τ osservato cade fra il minimo e il massimo dei τ veri degli scenari che superano O3, oltre
+     alle condizioni già fissate.
+   - Si riporta l'insieme di confidenza di τ (tratti della griglia sotto soglia, in giorni).
+3. **Equivalenza degli esiti positivi.** Si aggiungono casi sintetici a rumore ridotto (× 0,25, dichiarato e usato solo
+   per questa prova), perché pubblicabilità di τ e forma 2 risultino positive e se ne verifichi la concordanza.
+
+## REV. 5 (17/12 sera) — MODIFICO di Codex sul pacchetto (quattro punti)
+
+1. **Adeguatezza indipendente dalla taratura.**
+   - Ogni replica registra la curtosi dei residui entro cella di M1 e l'autocorrelazione a 2 CR delle medie di cella,
+     oltre a dispersione e AR(1).
+   - Gli intervalli 2,5–97,5% vengono dalla verifica centrale del nullo M1.
+   - Se una delle quattro statistiche osservate cade fuori, il fit è «non calibrato» e non dà verdetti.
+2. **O3 e percorso osservato.**
+   - O3 comprende anche i sei scenari con quenching d'ampiezza al 5% e al 20% (slot 15–20).
+   - Il comando `fit` applica `decide()` al fit osservato, sceglie il limite di O2 con la regola monotona
+     (`o2_limit`) e pubblica τ solo se almeno uno scenario supera O3 e la decisione osservata è «pubblicabile».
+   - Ogni statistica osservata si calcola sia con il codice veloce sia con quello del runner; se una decisione differisce,
+     vale quella del runner.
+   - Le epoche entrano solo come sensibilità descrittiva.
+3. **Equivalenza delle decisioni.** Si aggiungono casi con effetti forti, perché O1, la pubblicabilità di τ e la forma 2
+   (che usa M4) siano effettivamente in gioco: δ = 50%, τ = 5 e 2 anni con ampiezza al 20%, M4 di sola crescita al 30%.
+   Esito nel log.
+4. **Semi.**
+   - Intervallo **37_900_000–37_999_999**, verificato libero il 17/12.
+   - Seme = 37_900_000 + 400·indice dello slot + (0 per la calibrazione | 200 per la verifica) + r.
+   - L'indice dello slot è lo slot stesso per gli slot < 100, altrimenti 60 + (slot − 100); il massimo è 148, quindi il
+     seme più alto è 37_959_599.
+   - Bootstrap della stabilità di O2: 37_999_000.
+   - Sostituisce lo schema 37_800_000 + 1000·slot della rev. 2, che usciva dall'intervallo.
+
+## REV. 4 (17/12 sera) — MODIFICO di Codex sulla rev. 3 (tre punti)
+
+Dove contrasta con le revisioni precedenti, vale questa sezione.
+
+1. **Rumore entro cella ricentrato.** Dopo i segni di Rademacher per famiglia, la componente regionale si ricentra per
+   cella con i pesi di flusso. Così non rientra nella media di cella, che è già simulata dalla componente di cella: è la
+   stessa correzione di C1. Il selftest verifica che, con componente di cella nulla, la media pesata di ogni cella sia
+   zero entro 10⁻⁹.
+2. **Griglia e verdetti.**
+   - **Regola di bordo operativa:** O1 passa solo se, oltre ai criteri centrali, nei quattro nodi d'angolo il limite
+     superiore di Wilson dei falsi positivi di M1 è ≤ 10%.
+   - **Margini tarati all'1%:** soglia al quantile 99% (`method="higher"`) su 199 repliche per margine e per nodo. È
+     coerente con la regola di al più 3 false esclusioni su 200: con il 5% nominale passerebbe solo nello 0,9% dei casi.
+   - **Stabilità di O2:** si riporta l'intervallo bootstrap 5–95% delle soglie centrali (500 ricampionamenti, seme
+     37_849_000).
+3. **Codice veloce e segni.**
+   - **Equivalenza delle decisioni** sul percorso B1, con le soglie applicate (`reviews/EQ8_B1_EQUIVALENZA_DECISIONI.py`
+     e il suo log): nodo scelto, O1, margini, τ identificato e pubblicabile devono coincidere fra codice veloce e
+     runner.
+   - **Segno per ciclo nelle eq. (18)–(19):** +1 per i cicli pari (22, 24), −1 per i dispari (21, 23). La funzione del
+     runner, che dà +1 solo al 24, è sostituita nel modulo importato.
+- **Costo aggiornato:** calibrazione 9 nodi × 9 verità × 199 ≈ 16 100 repliche C2; verifica ≈ 8 600; R1 centrale ≈ 1 800
+  (99 per soglia, 100 per verifica). Circa 6–7 ore su 14 processi.
+
+## REV. 3 (17/12) — MODIFICO di Codex sulla rev. 2 (tre punti)
+
+Dove contrasta con la rev. 2 o con il testo sotto, vale questa sezione.
+
+1. **Composizione senza intercette d'epoca nel primario.**
+   - Con guardia e famiglie separate, C2 scende a rango 18/19 nei blocchi CR 1892–1903 e 1904–1915.
+   - Senza epoche il rango è pieno (13/13) in tutti i 37 blocchi C2 e i 41 R1.
+   - Le epoche E2–E8 restano solo come sensibilità descrittiva sul fit osservato.
+2. **Equivalenza delle decisioni.** Prima del congelamento si confrontano codice veloce e runner sul percorso B1 completo
+   (famiglie separate, statistiche O1–O3), su repliche mirate vicine alle soglie. Le decisioni devono coincidere. Esito
+   in `reviews/EQ8_B1_EQUIVALENZA_DECISIONI.log`. `scripts/eq8_fast.py` entra nella ricevuta di congelamento.
+3. **Griglia del rumore, regole esatte.**
+   - **Nodi:** k = 3·i + j, con ampiezza s_i ∈ {0,75; 1; 1,33} e banda L_j ∈ {3; 6; 12} CR. Il nodo centrale è k = 4.
+   - **Centro di un nodo:** mediana di (ln sd_cell, AR(1)_cell) dei residui di M1, ristimati nelle repliche di
+     calibrazione del nullo M1 di quel nodo.
+   - **Distanza:** euclidea sulle due coordinate, ciascuna divisa per la deviazione standard delle repliche di
+     calibrazione M1 del nodo centrale.
+   - **Involucro:** per ciascuna coordinata, fra il quantile 2,5% del nodo più basso e il 97,5% del più alto
+     (`numpy.quantile`, lower e higher).
+   - **Verifiche indipendenti a bordi e angoli:** nei quattro nodi d'angolo (k = 0, 2, 6, 8) si verificano M1 e δ = 20%,
+     con 200 repliche ciascuno; il nodo è scelto con la stessa regola dei dati.
+   - **O2:** limite superiore di Wilson della falsa esclusione ≤ 5%, cioè al più 3 false esclusioni su 200.
+   - **O3:** il denominatore della copertura è il numero di repliche in cui τ sarebbe pubblicato dopo tutti i criteri:
+     rilevazione O1, τ identificato, precisione e nodo nell'involucro. Si riporta.
+   - **Slot:**
+     - 0–8 verifica centrale (nulli e δ);
+     - 9–22 come nella rev. 2;
+     - 23–32 varianti (blocchi, errore di T; banda e ampiezza sono ora nella griglia);
+     - 50–57 angoli;
+     - 100 + 10·k + j calibrazione al nodo k.
+   - **R1:** soglie calibrate al solo nodo centrale (99 repliche per nullo e per margine), verifica 100 repliche negli
+     slot 0–8.
+
+## REV. 2 (17/12 pomeriggio) — MODIFICO R1 di Codex (sei punti) e scelte del § 17
+
+Dove contrasta con il testo sotto, vale questa sezione.
+
+1. **Livello che governa i verdetti: C2** (celle con almeno 3 regioni; 574 nel disegno B1).
+   - R1 si riporta a confronto, con 100 repliche per slot di verifica e soli scenari centrali.
+   - La leva su Ṫ² a pari T si ricalcola sulle 574 celle B1, sui soli predittori, prima del congelamento.
+2. **Famiglie separate nella verifica fuori blocco** (regola collaudata su HMI, § 17):
+   - in C2 si esclude dall'addestramento ogni cella che contiene una famiglia presente nel blocco di verifica;
+   - in R1 si escludono le regioni di quelle famiglie.
+
+   Rango e supporto delle intercette (ciclo × emisfero, epoche, Joy, log Φ) si verificano per ogni insieme di
+   addestramento sui soli predittori, prima del congelamento; i blocchi a rango incompleto si riportano.
+3. **O1 e altre statistiche**, tutte fuori blocco e calibrate come nel runner (massimo dei quantili 95% dei nulli):
+   - **O1 primario:** guadagno di M2 su M1, minimo sulle omissioni di un blocco, richiesto anche contro M3 e M5:
+     G_O1 = min sulle omissioni di min(gain(M2,M1), gain(M2,M3), gain(M2,M5));
+   - la statistica ereditata del runner (M2 **o M4** contro M1, M3, M5) si riporta a parte, come test di dipendenza
+     dinamica più generale;
+   - si riporta anche il confronto M1–M0 (guadagno della forma 1 sull'efficienza costante);
+   - potenza riportata a δ = 5, 10, 20 e 30%; il criterio di O1 resta a δ = 20%.
+
+   Il codice calcola queste statistiche dalle SSE fuori blocco per blocco (funzione propria con famiglie separate, sopra
+   i modelli del runner).
+4. **Rumore: griglia e ristima per replica.**
+   - Il generatore ha un parametro di ampiezza della componente di cella, s ∈ {0,75; 1; 1,33}, e uno di banda della sua
+     dipendenza, L ∈ {3; 6; 12} CR: 9 nodi, quello centrale (1; 6) è il generatore primario.
+   - Per ogni nodo si calibrano le soglie: nulli 5 × 199 repliche; margini 4 × 99 repliche.
+   - Sui dati e in ogni replica di verifica si ristima il rumore: deviazione standard e AR(1) dei residui medi di cella
+     di M1, con il fit M1 rifatto sulla replica. Si sceglie il nodo più vicino nello spazio (log sd, AR(1)) standardizzato
+     con la dispersione delle repliche centrali, e se ne usano le soglie: è la stessa regola sui dati e nelle repliche.
+   - Se il rumore osservato cade fuori dall'involucro dei nodi (oltre i quantili 2,5–97,5% dei nodi estremi), decadono
+     O2 e O3. O1 resta ammissibile solo se la verifica ai nodi di bordo lo conferma.
+5. **Selezione:** la variante con il ricampionamento dei gruppi DPD è **tolta**. Per i gruppi DPD non misurati non si
+   possono generare flusso, geometria e risposta senza ipotesi aggiuntive, e ricampionare i soli gruppi misurati
+   selezionerebbe due volte. La selezione per area, attività e periodo (B0) resta un **limite dichiarato**; si riportano
+   descrittivamente le stime per quartile di T e per periodo (prima e dopo il 1988).
+6. **O2 e O3, livello e regole.** Governa C2.
+   - **O2:** il limite superiore è il più piccolo margine dichiarabile m* tale che la soppressione è esclusa a m* e a
+     ogni margine dichiarabile più grande. Esiti discordanti, per esempio esclusa a 20% e non a 30%, si riportano senza
+     limite.
+   - **O3:** oltre alla regola congiunta (Wilson inferiore ≥ 80%) si chiede **precisione**: l'intervallo di τ, cioè
+     l'unione dei tratti sotto soglia, deve avere rapporto estremo superiore / inferiore ≤ 3. La copertura (≥ 90%) si
+     verifica fra le sole repliche in cui τ sarebbe riportato.
+7. **Scenari e semi rinumerati.**
+
+   | Slot | Contenuto |
+   |---|---|
+   | 0–4 | nulli |
+   | 5–8 | δ = 5, 10, 20, 30% |
+   | 9–14 | τ = 0,25, 0,5, 1, 2, 3, 5 anni, quenching d'ampiezza 10% |
+   | 15–20 | τ = 1, 3, 5 anni con quenching 5% e 20% (sei slot) |
+   | 21 | M4 di sola crescita |
+   | 22 | Mχ |
+   | 23–42 | varianti: blocchi, banda 3, banda 12, errore di T; ciascuna M1 + 4 margini |
+   | 100 + 10·k + j | calibrazione al nodo k = 0–8; j = 0–4 nulli, 5–8 margini |
+
+   - Semi: 37_800_000 + 1000·slot + r, con r = 0–198 per la calibrazione e 200 + r (r = 0–199) per la verifica.
+   - Il selftest verifica la generazione a τ fisso con quenching al 5, 10 e 20%.
+8. **Costo e codice veloce.**
+   - `scripts/eq8_fast.py` sostituisce, nel modulo importato e senza toccare il runner, sse_for, fit_denominator e
+     fit_models con versioni equivalenti: equazioni normali, griglie e affinamenti in blocco, stesso ottimizzatore per
+     M4 e M2b.
+   - Sul campione MWO: fit 5× più rapido in R1 e 1,8× in C2. Le SSE coincidono col runner entro 10⁻¹¹ e τ, ritardo e
+     memoria scelti sono gli stessi. L'equivalenza sulla procedura completa è nel log `reviews/EQ8_FAST_EQUIVALENCE_20261217.log`.
+   - Costo stimato (C2 circa 18 s, R1 circa 37 s per replica, 14 processi):
+     - calibrazione dei 9 nodi: circa 4,5 ore;
+     - verifica C2: circa 3,4 ore;
+     - R1 ridotto: circa 1 ora;
+     - totale circa 9 ore: notte 18→19 o 19→20.
+
+## 0. Domanda, obiettivi, cecità
+
+- **Domanda (nota, eq. 8).** A parità di ampiezza dell'attività T, l'efficienza della sorgente BL cala quando T cambia in
+  fretta? Si confrontano due forme:
+  - **forma 1 (M1):** ε ∝ 1/(1 + aT²);
+  - **forma 2 (M2):** ε ∝ 1/(1 + a(T² + τ²Ṫ²)).
+- **Obiettivi** (§ 16), con criteri quantitativi fissati qui, prima delle simulazioni:
+  - **O1.** Rilevazione fuori blocco calibrata: M2 o M4 battono M1, M3 e M5, anche omettendo a turno ogni blocco.
+  - **O2.** Calo dinamico δ: limite superiore calibrato, per inversione dei test ai margini 5, 10, 20 e 30%.
+  - **O3.** τ con intervallo affidabile.
+- **Cecità.**
+  - Il catalogo MWO è stato costruito per T3. Il suo tilt è stato usato per confronti fra cicli (legge di Joy per ciclo,
+    `JOY_BY_CYCLE.csv`) e per i confronti con DPD.
+  - Non è mai stato messo in relazione con T e Ṫ dalle aree. La relazione efficienza–(T, Ṫ) è quindi **cieca** fino al
+    congelamento, mentre la legge di Joy per ciclo è nota. Lo si dichiara.
+  - L'audit B0 ha letto solo metadati e presenza della polarità.
+
+## 1. Dati e risposta
+
+- **Campione primario.** Catalogo MWO tabella `ALL` (5942 regioni), dal 1976-03 (inizio del ciclo 21) al 2012-12. Le 162
+  regioni del ciclo 20 (1974–1976) sono escluse dal primario: coprono una sola fase.
+- **Sensibilità:** tabella `ISOLATED` (5223 regioni).
+- **Risposta per regione (R1), eq. (9)/(13) della nota:**
+  - eᵢ = dᵢ cos λᵢ sin γᵢ Hᵢ, in Mm;
+  - dᵢ = `separation_deg` × π R☉ / 180, con R☉ = 696 Mm;
+  - λᵢ = `lat_flux_weighted_deg`;
+  - γᵢ = `joy_gamma_deg`;
+  - Hᵢ = `leading_polarity_sign` × `hale_expected_sign`;
+  - peso Φᵢ = `flux_window_mx` / media.
+
+  «H mancante» resta separato da H = +1: le righe senza H sono escluse dal primario e contate (nel catalogo sono zero).
+- **Celle (C2):** CR × emisfero con almeno 3 regioni valide; εcella = Σ Φᵢ eᵢ / Σ Φᵢ, con pari peso per cella.
+- **Riscontri:**
+  - proxy in area (12)/(14), Σ Aᵢ cos λᵢ sin γᵢ Hᵢ / Σ Aᵢ, con l'area DPD;
+  - tilt in luce bianca DPD (`WL_TILTS.csv`) sul campione isolato abbinato. È descrittivo e non entra nelle decisioni.
+- **Modifica rispetto al § 16:** la risposta primaria è l'efficienza magnetica (9)/(13), non il proxy in area (12)/(14),
+  che resta un riscontro. Il catalogo magnetico ha flusso e polarità per ogni regione.
+
+## 2. Predittori e composizione
+
+- **T e Ṫ dalle aree emisferiche giornaliere** (nessuna SSN), come in H6 aree:
+  - T = √(A/100), con A in microemisferi;
+  - Savitzky–Golay quadratico su 7 CR complete;
+  - Ṫ al giorno;
+  - valore all'istante della regione per interpolazione fra centri di CR (funzione `predictors` di H6).
+- **τ** in giorni nel fit, riportato in anni (÷ 365,25).
+- **Segno di ciclo:** s = +1 per i cicli pari e −1 per i dispari. Serve solo per le colonne firmate del test 1 della nota
+  (eq. 18–19), come in R1.
+- **Composizione:**
+  - intercette ciclo × emisfero (cicli 21–24);
+  - **intercette di epoca strumentale MWO** E2–E8. Sui soli predittori il rango è pieno (19 colonne) e la leva residua
+    di Ṫ² resta 0,911 contro 0,916, cioè 13,3 contro 13,2 blocchi equivalenti;
+  - pendenza di Joy per ciclo, su |λ| − 15;
+  - log Φ.
+
+  Non c'è un termine di età, perché il catalogo non la fornisce.
+- **Sensibilità:** senza le intercette di epoca; tabella `ISOLATED`.
+
+## 3. Modelli, statistiche, griglie
+
+- **Modelli e statistiche** come nella tappa A di R1: M0, M1, M2 (τ profilato), M2b, M3 (ritardo ℓ = 0–6), M4 (salita
+  e discesa separate, controllo di asimmetria), M5 (memoria κ = 1, 2, 3, 5, 8) e Mχ. Le statistiche sono rilevazione,
+  forma (2), s₀, test 1 (eq. 19 contro 18), previsione 1, margini, profilo di τ.
+- **Blocchi:** 12 CR con origine alla CR 1640 (inizio 1976). La guardia è di 3 CR.
+- **Famiglie per l'esclusione in addestramento:** catene di ricomparsa ricostruite con la regola di B0: stessa emisfero,
+  CR consecutive, |Δlat| ≤ 5°, |ΔL| ≤ 15°.
+- **Griglia di stima di τ** più ampia degli scenari fisici simulati: 0, 25, 50, 75, 100, 150, 200, 300, 400, 600, 800,
+  1000, 1200, 1600, 2000, 2400, 3000, 3650, 4400 e 5500 giorni, cioè fino a circa 15 anni.
+- **Scale fisse:** T/√10 e tasso/0,01 per giorno, come la variante A di R1.
+- **δ:** riduzione relativa fra il 1° e il 3° quartile di |Ṫ| a T mediano, con quartili e mediana dalla serie
+  CR × emisfero del campione primario.
+
+## 4. Generatore (correzione (i) del § 16)
+
+- **Media sotto la verità K:**
+  - D_K è il denominatore del runner (`truth_denominator`), valutato sui predittori osservati;
+  - β_K si stima sui dati osservati con D_K fissato;
+  - μ_K = C β_K / D_K.
+- **Rumore:** residui di M1 sui dati osservati, calcolati dopo il congelamento e prima di qualunque statistica.
+  - Si scompongono in componente di cella u_c (media pesata per Φ) e componente entro cella εᵢ.
+  - **Primario: bootstrap selvaggio dipendente.** u*_c = u_c · W_h(t), con un processo gaussiano per emisfero con nucleo
+    di Bartlett di banda 6 CR. ε*ᵢ = εᵢ · vᵢ, con Rademacher condivisi per famiglia.
+  - **Varianti:** blocchi mobili di 6 CR (ricentrati); bande 3 e 12; errore di T (AR(1) sull'area, ampiezza dal rumore
+    giornaliero delle aree); **selezione**.
+- **Variante di selezione:**
+  - P(misura | area, T, periodo) si stima con una regressione logistica su tutti i gruppi DPD 1976–2012;
+  - in ogni replica si ricampiona l'insieme misurato con quelle probabilità, una sola volta, e poi si applica la soglia di
+    C2;
+  - frazioni misurate e celle superstiti si verificano su blocchi riservati.
+- **Controllo di adeguatezza prefissato (correzione (ii)):**
+  - nelle repliche di verifica della nulla M1, deviazione standard e AR(1) dei residui medi di cella devono contenere i
+    valori osservati fra il 2,5° e il 97,5° percentile (`numpy.quantile`, lower e higher);
+  - si verificano anche due statistiche **non** usate per tarare il generatore: la curtosi dei residui entro cella e
+    l'autocorrelazione a 2 CR;
+  - se un controllo fallisce, il livello è «non calibrato» e non emette verdetti, distinto da «potenza insufficiente».
+
+## 5. Scenari (due serie distinte)
+
+| Slot | Verità | Fasi |
+|---|---|---|
+| 0–4 | nulle M0, M1, M3 ℓ = 3, M5 κ = 3, M5 κ = 8 | calibrazione 199 + verifica 200 |
+| 5–8 | serie δ: M2 con δ = 5, 10, 20, 30% (a₁ dà il 10% a T mediano) | calibrazione 199 + verifica 200 |
+| 9–14 | serie τ: M2 con τ = 0,25, 0,5, 1, 2, 3, 5 anni (a₁ al 10%) | verifica 200 |
+| 15 | M4 di sola crescita, δ = 20% (specificità della forma 2) | verifica 200 |
+| 16 | Mχ di solo tasso, δ = 20% | verifica 200 |
+| 17–19 | serie τ con a₁ al 5% e al 20%: τ = 1, 3 e 5 anni | verifica 200 |
+| 20– | varianti del generatore (blocchi, bande 3 e 12, errore di T, selezione): M1 più M2 ai 4 margini | verifica 200 |
+
+Soglie: massimo dei quantili 95% dei cinque nulli; soglie dei margini sotto δ = m; soglia di τ dalle verità dinamiche
+calibrate. Sono le regole del runner.
+
+## 6. Criteri degli obiettivi e accesso al fit (§ 16)
+
+- **O1 superato** se:
+  - nella verifica dei cinque nulli il limite superiore di Wilson dei falsi positivi è ≤ 10% in ciascuno;
+  - a δ = 20% il limite inferiore di Wilson della potenza di rilevazione è ≥ 80% al centro.
+
+  Altrimenti O1 è «insensibile».
+- **O2 superato** se almeno un margine è dichiarabile. La regola della tappa A vale al centro e in ogni variante: limite
+  superiore di Wilson della falsa esclusione ≤ 5% ed esclusione a δ = 0 ≥ 80%.
+- **O3 superato per uno scenario** se:
+  - il limite inferiore di Wilson al 95% della probabilità congiunta di rilevazione e τ identificato è ≥ 80%;
+  - la copertura del τ vero è ≥ 90%.
+
+  τ si riporta solo nell'intervallo di scenari che superano O3; il valore osservato deve dare un insieme chiuso lontano
+  dai bordi della griglia con a > 0 e b = aτ² vincolati.
+- **Specificità:** la forma (2) è dichiarabile solo se il limite superiore di Wilson di P(forma 2 | M4 di sola crescita)
+  è ≤ 10%.
+- **Accesso al fit:** un solo fit, se passa almeno uno fra O1 e O2. Si riportano solo gli esiti degli obiettivi superati.
+  La stima di τ è subordinata separatamente a O3. Il riconteggio indipendente di Codex è obbligatorio.
+
+## 7. Semi, costi, prodotti, ordine
+
+- **Semi:** intervallo `37_800_000–37_849_999`, da verificare libero e registrare al congelamento. Seme =
+  37_800_000 + 1000·slot + r (calibrazione) oppure + 200 + r (verifica); r = 0–199; varianti dallo slot 20.
+- **Costo stimato:** circa 15 s per replica R1 + C2 su 5942 regioni (da misurare con `timing`). Con circa 7000 repliche
+  e 14 processi servono circa 2–2,5 ore, nella notte 18→19.
+- **Prodotti:** `results/EQ8_B1_MWO/` (repliche, META, riepiloghi R1 e C2, ricevuta).
+- **Ordine:**
+  1. revisione di Codex della bozza fino ad ACCETTO;
+  2. codice con selftest e prova a secco (risposta sintetica, fuori da `results/`);
+  3. revisione del codice;
+  4. prova dei tempi, congelamento (via di Gianluca) e potenza di notte;
+  5. riepilogo e lettura dei criteri O1–O3;
+  6. se O1 o O2 passa, fit unico il 19 e riconteggio di Codex.
+
+exec
+/bin/bash -lc "sed -n '29,85p;247,287p;376,438p;472,698p' scripts/eq8_b1_mwo.py; rg -n 'RICONTEGGIO|fit_access|VERDETTO' reviews/CATENA_20261220/catena_b1.sh; head -c 3600 results/EQ8_B1_MWO/REPLICATES_B1.jsonl" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+
+import numpy as np
+import pandas as pd
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import eq8_hmi_r1 as E  # noqa: E402  (frozen runner)
+import eq8_h6_areas as H  # noqa: E402  (frozen H6 areas: area aggregation per CR)
+import eq8_fast as F  # noqa: E402  (equivalent fast fitting)
+
+PROTOCOL = Path("docs/PROTOCOL_EQ8_B1_MWO.md")
+OUT = Path("results/EQ8_B1_MWO")
+RECEIPT = OUT / "FREEZE_B1.json"
+CAT = Path("results/MWO_TILT_CATALOGUE_RELEASE/MWO_TILT_CATALOGUE_ALL_1974_2012.csv")
+CAT_ISO = Path("results/MWO_TILT_CATALOGUE_RELEASE/MWO_TILT_CATALOGUE_ISOLATED_1974_2012.csv")
+META_COLS = ["noaa", "mwo_time_utc", "epoch", "cycle", "lat_flux_weighted_deg", "dpd_lat_deg", "dpd_carrington_lon_deg",
+             "dpd_area_msh", "flux_window_mx"]
+RESPONSE_COLS = ["separation_deg", "joy_gamma_deg", "leading_polarity_sign", "hale_expected_sign"]
+R_SUN_MM = 696.0
+START = pd.Timestamp("1976-03-01")
+CYCLES = (21, 22, 23, 24)
+CR_FIRST_AREAS = 1590
+BLOCK_ORIGIN = 1640
+TAU_GRID = (0, 25, 50, 75, 100, 150, 200, 300, 400, 600, 800, 1000, 1200, 1600, 2000, 2400, 3000, 3650, 4400, 5500)
+SEED = 37_900_000          # rev. 5: seed = SEED + 400 * slot_index + (0 | 200) + r, slot_index <= 148; bootstrap 37_999_000
+SEED_BOOT_STAB = 37_999_000
+
+
+def slot_index(slot):
+    return slot if slot < 100 else 60 + (slot - 100)
+NULLS = [{"kind": "M0"}, {"kind": "M1"}, {"kind": "M3", "lag": 3}, {"kind": "M5", "kappa": 3}, {"kind": "M5", "kappa": 8}]
+DELTAS = (0.05, 0.10, 0.20, 0.30)
+TAUS_YR = (0.25, 0.5, 1, 2, 3, 5)
+AMPS, BANDS = (0.75, 1.0, 1.33), (3, 6, 12)
+NODES = [(a, b) for a in AMPS for b in BANDS]           # k = 3 i + j; central k = 4
+CENTRAL = 4
+CORNERS = (0, 2, 6, 8)
+VARIANTS = [{"boot": "blocks"}, {"t_error": True}]
+PRECISION = 3.0
+
+def signed_columns(lv, P):
+    """Note eq. 15-17 on cycles 21-24: s = +1 for even cycles, -1 for odd ones (the runner's rule is +1 only for 24)."""
+    s = np.where(np.asarray(lv.cycle) % 2 == 0, 1.0, -1.0)
+    return s * P["T0"].to_numpy() / E.T_SCALE, s * P[f"R{E.W}"].to_numpy() / E.RATE_SCALE
+
+
+E.set_scale("sqrt")
+E.signed_columns = signed_columns
+E.BLOCK_ORIGIN = BLOCK_ORIGIN
+E.TAU_GRID = TAU_GRID
+F.install(E)
+
+
+def sha(path):
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+# ----------------------------------------------------------------------------- inputs
+def extra_stats(y, lv, P, y_reg=None):
+    """Adequacy statistics NOT used to tune the generator (protocol § 4): kurtosis of the within-cell M1 residuals and
+    lag-2 autocorrelation of the cell-mean M1 residuals (mean of the two hemispheres)."""
+    s, params, beta, extra = E.fit_models(y, lv, P, np.ones(len(y), bool))["M1"]
+    r = y - (lv.C @ beta) / E.denominator("M1", params, extra, P)
+    key = pd.Series(lv.cr.astype(str)) + lv.hemisphere
+    df = pd.DataFrame({"k": key, "rw": r * lv.w, "w": lv.w, "cr": lv.cr, "h": lv.hemisphere})
+    cmean = key.map(df.groupby("k").rw.sum() / df.groupby("k").w.sum()).to_numpy()
+    if lv.kind == "R1":
+        within = r - cmean
+    else:
+        # C2 has one value per cell: the within-cell part is taken from the regional responses of the cell's members
+        # (flux-weighted cell mean removed), as in the R1 statistic
+        reg = lv.regions.loc[lv.reg_index]
+        e = y_reg[lv.reg_index]
+        w = reg.flux_window_mx.to_numpy()
+        cm = np.bincount(lv.member, weights=w * e, minlength=len(lv.rows)) / np.bincount(lv.member, weights=w, minlength=len(lv.rows))
+        within = e - cm[lv.member]
+    kurt = None
+    if np.std(within) > 0:
+        z = (within - within.mean()) / within.std()
+        kurt = float(np.mean(z ** 4) - 3)
+    cm = df.assign(m=cmean).drop_duplicates("k")
+    ar2 = []
+    for h, g in cm.groupby("h"):
+        g = g.set_index("cr").m.sort_index()
+        a, b = g.reindex(g.index - 2).to_numpy(), g.to_numpy()
+        ok = np.isfinite(a) & np.isfinite(b)
+        if ok.sum() > 3:
+            ar2.append(float(np.corrcoef(a[ok], b[ok])[0, 1]))
+    return dict(kurtosis_within=kurt, ar2_cell=float(np.mean(ar2)) if ar2 else None)
+
+
+def procedure(y, lv, P, ref, masks, tau_true=None, y_reg=None):
+    r = E.procedure(y, lv, P, ref, with_cv=False, tau_true=tau_true)
+    r["extra"] = extra_stats(y, lv, P, y_reg)
+    r.update(scores(heldout(y, lv, P, masks)))
+    r["margins"] = {str(k): v for k, v in r["margins"].items()}
+    return r
+
+
+# ----------------------------------------------------------------------------- scenarios and replicates
+
+def scenarios():
+    """(slot, truth, variant, node, phase, n, levels)."""
+    out = []
+    dyn = [{"kind": "M2", "delta": d} for d in DELTAS]
+    for i, t in enumerate(NULLS + dyn):                                  # 0-8 central verification
+        out.append((i, t, {}, CENTRAL, "ver", 200, ("C2", "R1")))
+    for j, ty in enumerate(TAUS_YR):                                     # 9-14
+        out.append((9 + j, {"kind": "M2tau", "tau_yr": ty}, {}, CENTRAL, "ver", 200, ("C2",)))
+    for j, (amp, ty) in enumerate([(a, t) for a in (0.05, 0.20) for t in (1, 3, 5)]):   # 15-20
+        out.append((15 + j, {"kind": "M2tau", "tau_yr": ty, "amp": amp}, {}, CENTRAL, "ver", 200, ("C2",)))
+    out.append((21, {"kind": "M4_rise", "delta": 0.2}, {}, CENTRAL, "ver", 200, ("C2",)))
+    out.append((22, {"kind": "M2_rate_only", "delta": 0.2}, {}, CENTRAL, "ver", 200, ("C2",)))
+    for k, v in enumerate(VARIANTS):                                     # 23-32
+        out.append((23 + 5 * k, {"kind": "M1"}, v, CENTRAL, "ver", 200, ("C2",)))
+        for j, d in enumerate(DELTAS):
+            out.append((24 + 5 * k + j, {"kind": "M2", "delta": d}, v, CENTRAL, "ver", 200, ("C2",)))
+    for c_i, node in enumerate(CORNERS):                                 # 50-57
+        out.append((50 + 2 * c_i, {"kind": "M1"}, {}, node, "ver", 200, ("C2",)))
+        out.append((51 + 2 * c_i, {"kind": "M2", "delta": 0.20}, {}, node, "ver", 200, ("C2",)))
+    for node in range(len(NODES)):                                       # 100 + 10 k + j calibration
+        for j, t in enumerate(NULLS + dyn):
+            n = 199
+            levels = ("C2", "R1") if node == CENTRAL else ("C2",)
+            out.append((100 + 10 * node + j, t, {}, node, "cal", n, levels))
+    return out
+
+
+def tasks():
+    for slot, truth, variant, node, phase, n, levels in scenarios():
+        off = 0 if phase == "cal" else 200
+        for r in range(n):
+            lv = levels if (phase == "cal" and r < 99) or (phase == "ver" and r < 100) else ("C2",)
+            yield dict(slot=slot, truth=truth, variant=variant, node=node, phase=phase, levels=lv,
+                       seed=SEED + 400 * slot_index(slot) + off + r)
+
+
+def tau_true_of(truth, ref):
+    if truth["kind"] == "M2":
+        return E.tau_for(truth["delta"], a1_for(0.10, ref), ref)
+    if truth["kind"] == "M2tau":
+        return truth["tau_yr"] * 365.25
+    return None
+
+
+def one(t):
+    rng = np.random.default_rng(t["seed"])
+    gen = S["gen"]
+    y = mean_for(t["truth"], gen, S) + noise(rng, gen, S, t["node"], t["variant"])
+    out = dict(slot=t["slot"], phase=t["phase"], seed=t["seed"], node=t["node"], truth=t["truth"], variant=t["variant"])
+    if t["variant"].get("t_error"):
+        raw = t_error_raw(rng, S["raw"])
+        lv = S["lv"]
+        P = {k: v.predictors(raw) for k, v in lv.items()}
+    else:
+        lv, P = S["lv"], S["P"]
+    for level in t["levels"]:
+        yy = lv[level].aggregate(y)
+        out[level] = procedure(yy, lv[level], P[level], S["ref"], S["masks"][level], tau_true_of(t["truth"], S["ref"]), y)
+    return out
+
+
+# ----------------------------------------------------------------------------- summary (rev. 2-3 rules)
+
+def q95(v):
+    return float(np.quantile(np.asarray(v, float), 0.95, method="higher"))
+
+
+MARGIN_Q = 0.99   # rev. 4: false-exclusion calibration at 1 %, coherent with the rule <= 3 false exclusions in 200
+
+
+def q_margin(v):
+    return float(np.quantile(np.asarray(v, float), MARGIN_Q, method="higher"))
+
+
+def stats_of(x):
+    sd, ar = x["adequacy"]["M1"]["sd_cell"], x["adequacy"]["M1"]["ar1_cell"]
+    return np.log(sd), (np.nan if ar is None else ar)
+
+
+def decide(x, ctx):
+    """Verdicts of one replicate (or of the observed fit) with node-dependent thresholds (rev. 3-4)."""
+    thr, centre, scale, lo, hi = ctx["thr"], ctx["centre"], ctx["scale"], np.asarray(ctx["lo"]), np.asarray(ctx["hi"])
+    z = np.array(stats_of(x))
+    inside = bool(np.all(np.isfinite(z)) and np.all(z >= lo) and np.all(z <= hi))
+    dist = {k: np.nansum(((z - np.asarray(c)) / np.asarray(scale)) ** 2) for k, c in centre.items()}
+    k = min(dist, key=dist.get)
+    t = thr[k]
+    segs, cur = [], None
+    for i, ok in enumerate(np.asarray(x["tau_profile"]) <= t["tau"]):
+        if ok and cur is None:
+            cur = [i, i]
+        elif ok:
+            cur[1] = i
+        elif cur is not None:
+            segs.append(cur)
+            cur = None
+    if cur is not None:
+        segs.append(cur)
+    n = len(x["tau_profile"])
+    idf = bool(x["tau_defined"] and segs and all(s_[0] > 0 and s_[1] < n - 1 for s_ in segs))
+    prec = bool(idf and TAU_GRID[segs[-1][1]] / max(TAU_GRID[segs[0][0]], 1) <= PRECISION)
+    o1 = x["O1"] > t["O1"]
+    v = dict(node=k, inside=inside, O1=o1, detect_general=x["detect_general"] > t["detect_general"],
+             m1_over_m0=x["m1_over_m0"] > t["m1_over_m0"], identified=idf, published=bool(o1 and idf and prec and inside),
+             form2=bool(o1 and x["form2"] > t["form2"] and x["s0"] > t["s0"] and idf))
+    if "tau_true_profile" in x:
+        v["covered"] = bool(x["tau_true_profile"] <= t["tau"])
+    for m in DELTAS:
+        v[f"excl_{m}"] = bool(inside and x["margins"][str(m)] > t["margin"][str(m)] and x["delta"] < m)
+    return v
+
+
+def summarize(out, level="C2"):
+    rows = [json.loads(l) for l in (out / "REPLICATES_B1.jsonl").read_text().splitlines()]
+    by = {}
+    for r in rows:
+        if level in r:
+            by.setdefault((r["slot"], r["phase"]), []).append(r[level])
+    nodes = range(len(NODES)) if level == "C2" else (CENTRAL,)
+    stats = ("O1", "detect_general", "form2", "s0", "pred1", "eq19", "m1_over_m0")
+    thr, centre = {}, {}
+    for k in nodes:
+        nul = [by.get((100 + 10 * k + j, "cal"), []) for j in range(len(NULLS))]
+        if not all(nul):
+            continue
+        thr[k] = {s: max(E.TIE, max(q95([x[s] for x in xs]) for xs in nul)) for s in stats}
+        thr[k]["margin"] = {str(m): q_margin([x["margins"][str(m)] for x in by.get((100 + 10 * k + 5 + j, "cal"), [])])
+                            for j, m in enumerate(DELTAS) if by.get((100 + 10 * k + 5 + j, "cal"))}
+        dyn = [x for j in range(len(DELTAS)) for x in by.get((100 + 10 * k + 5 + j, "cal"), [])]
+        thr[k]["tau"] = q95([x["tau_true_profile"] for x in dyn]) if dyn else None
+        st = np.array([stats_of(x) for x in nul[1]])
+        centre[k] = np.nanmedian(st, axis=0)
+    st_c = np.array([stats_of(x) for x in by[(100 + 10 * CENTRAL + 1, "cal")]])
+    scale = np.nanstd(st_c, axis=0, ddof=1)
+    allst = {k: np.array([stats_of(x) for x in by[(100 + 10 * k + 1, "cal")]]) for k in centre}
+    lo = np.array([min(np.nanquantile(a[:, i], 0.025, method="lower") for a in allst.values()) for i in range(2)])
+    hi = np.array([max(np.nanquantile(a[:, i], 0.975, method="higher") for a in allst.values()) for i in range(2)])
+
+    ctx = dict(thr=thr, centre=centre, scale=scale, lo=lo, hi=hi)
+    verdicts = lambda x: decide(x, ctx)  # noqa: E731
+
+    table = {}
+    for (slot, phase), xs in sorted(by.items()):
+        if phase != "ver":
+            continue
+        vs = [verdicts(x) for x in xs]
+        n = len(vs)
+        row = dict(n=n, inside=sum(v["inside"] for v in vs) / n)
+        for key in ("O1", "detect_general", "m1_over_m0", "identified", "published", "form2"):
+            c = sum(v[key] for v in vs)
+            row[key] = [c / n, *E.wilson(c, n)]
+        for m in DELTAS:
+            c = sum(v[f"excl_{m}"] for v in vs)
+            row[f"excl_{m}"] = [c / n, *E.wilson(c, n)]
+        pub = [v for v in vs if v["published"]]
+        if pub and "covered" in pub[0]:
+            c = sum(v["covered"] for v in pub)
+            row["coverage_among_published"] = [c / len(pub), *E.wilson(c, len(pub)), len(pub)]
+        table[slot] = row
+    res = dict(level=level, thresholds={str(k): v for k, v in thr.items()}, node_centres={str(k): c.tolist() for k, c in centre.items()},
+               scale=scale.tolist(), envelope=dict(lo=lo.tolist(), hi=hi.tolist()), table=table)
+    m1v = by.get((1, "ver"), [])
+    adeq = {}
+    for name, get in (("log_sd_cell", lambda x: stats_of(x)[0]), ("ar1_cell", lambda x: stats_of(x)[1]),
+                      ("kurtosis_within", lambda x: x["extra"]["kurtosis_within"]), ("ar2_cell", lambda x: x["extra"]["ar2_cell"])):
+        v = np.array([get(x) for x in m1v if get(x) is not None], float)
+        v = v[np.isfinite(v)]
+        if len(v):
+            adeq[name] = [float(np.quantile(v, 0.025, method="lower")), float(np.quantile(v, 0.975, method="higher")), int(len(v))]
+    res["adequacy_intervals"] = adeq
+    if level == "C2":
+        o1 = dict(false_positive_upper=[table[i]["O1"][2] for i in range(len(NULLS))], power_delta=
+                  {str(d): table[5 + j]["O1"] for j, d in enumerate(DELTAS)}, corners={str(s): table[s]["O1"] for s in range(50, 58) if s in table})
+        corner_fp = [table[50 + 2 * c]["O1"][2] for c in range(len(CORNERS)) if 50 + 2 * c in table]
+        o1["corner_false_positive_upper"] = corner_fp
+        o1["pass"] = bool(all(u <= 0.10 for u in o1["false_positive_upper"]) and table[7]["O1"][1] >= 0.80
+                          and len(corner_fp) == len(CORNERS) and all(u <= 0.10 for u in corner_fp))
+        pairs = [("central", 1, 5)] + [(json.dumps(VARIANTS[k]), 23 + 5 * k, 24 + 5 * k) for k in range(len(VARIANTS))]
+        rng_b = np.random.default_rng(SEED_BOOT_STAB)        # O2 stability: bootstrap of the central margin thresholds
+        stab = {}
+        for j, m in enumerate(DELTAS):
+            cal = np.array([x["margins"][str(m)] for x in by.get((100 + 10 * CENTRAL + 5 + j, "cal"), [])])
+            if len(cal):
+                bt = [q_margin(rng_b.choice(cal, len(cal))) for _ in range(500)]
+                stab[str(m)] = dict(threshold=q_margin(cal), bootstrap_q05_q95=np.quantile(bt, [0.05, 0.95]).tolist())
+        res["O2_threshold_stability"] = stab
+        o2 = {}
+        for j, m in enumerate(DELTAS):
+            checks = {}
+            for name, s_m1, s0 in pairs:
+                dyn, m1 = table.get(s0 + j), table.get(s_m1)
+                checks[name] = None if dyn is None or m1 is None else dict(
+                    false_exclusion_upper=dyn[f"excl_{m}"][2], exclusion_at_zero=m1[f"excl_{m}"][0],
+                    ok=bool(dyn[f"excl_{m}"][2] <= 0.05 and m1[f"excl_{m}"][0] >= 0.80))
+            o2[str(m)] = dict(checks=checks, declarable=bool(all(c and c["ok"] for c in checks.values())))
+        tau_slots = {**{5 + j: f"delta {d}" for j, d in enumerate(DELTAS)}, **{9 + j: f"tau {t} yr" for j, t in enumerate(TAUS_YR)},
+                     **{15 + j: f"tau {t} yr, amp {a:.0%}" for j, (a, t) in enumerate([(a, t) for a in (0.05, 0.20) for t in (1, 3, 5)])}}
+        o3 = {}
+        for s, lab in tau_slots.items():
+            cov = table[s].get("coverage_among_published")
+            o3[lab] = dict(published=table[s]["published"], coverage_among_published=cov,
+                           pass_=bool(table[s]["published"][1] >= 0.80 and cov is not None and cov[0] >= 0.90))
+        res.update(O1=o1, O2=dict(margins=o2, pass_=any(v["declarable"] for v in o2.values())), O3=o3,
+                   form2_specificity=dict(under_M4_rise=table[21]["form2"], claimable=bool(table[21]["form2"][2] <= 0.10)))
+        res["fit_access"] = bool(o1["pass"] or res["O2"]["pass_"])
+    (out / f"SUMMARY_B1_{level}.json").write_text(json.dumps(res, indent=1, default=float) + "\n")
+    return res
+
+
+def tau_segments(prof, t):
+    segs, cur = [], None
+    for i, ok in enumerate(np.asarray(prof) <= t):
+        if ok and cur is None:
+            cur = [i, i]
+        elif ok:
+            cur[1] = i
+        elif cur is not None:
+            segs.append(cur)
+            cur = None
+    if cur is not None:
+        segs.append(cur)
+    return segs
+
+
+def S_true_tau(label):
+    """True tau (days) of an O3 scenario label ("delta 0.2", "tau 3 yr", "tau 3 yr, amp 20%")."""
+    if label.startswith("delta"):
+        d = float(label.split()[1])
+        return E.tau_for(d, a1_for(0.10, S["ref"]), S["ref"])
+    return float(label.split()[1]) * 365.25
+
+
+def ctx_of(summ):
+    return dict(thr={int(k): v for k, v in summ["thresholds"].items()}, centre={int(k): v for k, v in summ["node_centres"].items()},
+                scale=summ["scale"], lo=summ["envelope"]["lo"], hi=summ["envelope"]["hi"])
+
+
+def adequate(x, intervals):
+    """Observed residual statistics inside the 2.5-97.5 % intervals of the central M1 null verification (protocol § 4)."""
+    vals = dict(log_sd_cell=stats_of(x)[0], ar1_cell=stats_of(x)[1], kurtosis_within=x["extra"]["kurtosis_within"],
+                ar2_cell=x["extra"]["ar2_cell"])
+    out = {}
+    for k, (lo, hi, _) in intervals.items():
+        v = vals.get(k)
+        out[k] = dict(value=v, interval=[lo, hi], inside=bool(v is not None and np.isfinite(v) and lo <= v <= hi))
+    need = ("log_sd_cell", "ar1_cell", "kurtosis_within", "ar2_cell")
+    return out, bool(all(k in out and out[k]["inside"] for k in need))
+
+
+def o2_limit(declarable, excluded):
+    """Smallest declarable margin m* excluded together with every larger declarable margin; discordant -> none."""
+    dec = [m for m in DELTAS if declarable.get(str(m))]
+    for i, m in enumerate(dec):
+        if all(excluded[str(mm)] for mm in dec[i:]):
+            return m
+    return None
+
+
+def outcome(x, ctx, intervals, s2=None):
+    """Everything the observed fit declares for one level, from one set of statistics (fast or runner code)."""
+    d = decide(x, ctx)
+    adeq, ok = adequate(x, intervals) if intervals is not None else ({}, True)   # None: adequacy skipped (tests only)
+    out = dict(decisions=d, adequacy=adeq, calibrated=ok)
+    if s2 is None:
+        return out
+    if not ok:
+        out["reading"] = "non calibrato: nessun verdetto"
+        return out
+    out["O1"] = ("derivata utile (forma 2 meglio di forma 1, ritardo e memoria)" if d["O1"] else "derivata non rilevata") \
+        if s2["O1"]["pass"] else "O1 insensibile"
+    declarable = {m: v["declarable"] for m, v in s2["O2"]["margins"].items()}
+    excluded = {str(m): d[f"excl_{m}"] for m in DELTAS}
+    lim = o2_limit(declarable, excluded) if s2["O2"]["pass_"] else None
+    out["O2"] = dict(declarable=declarable, excluded=excluded,
+                     limit=(f"calo dinamico >= {lim:.0%} escluso" if lim is not None else "nessun limite dichiarabile"))
+    o3ok = [k for k, v in s2["O3"].items() if v["pass_"]]
+    segs = tau_segments(x["tau_profile"], ctx["thr"][d["node"]]["tau"])
+    rng_ok = [S_true_tau(lab) for lab in o3ok]
+    inside_rng = bool(rng_ok and min(rng_ok) <= x["tau"] <= max(rng_ok))
+    pub = bool(o3ok and d["published"] and inside_rng)
+    out["O3"] = dict(scenarios_passing=o3ok, passing_true_tau_days=rng_ok, tau_published=pub,
+                     tau_days=x["tau"] if pub else None,
+                     tau_confidence_set_days=[[TAU_GRID[a], TAU_GRID[b]] for a, b in segs] if pub else None,
+                     note=None if pub else "τ non pubblicato: O3 non superato, τ fuori dagli scenari che lo superano, o decisione non pubblicabile")
+    out["form2_claimable"] = bool(d["form2"] and s2["form2_specificity"]["claimable"])
+    return out
+
+
+7:# 3) Codex recount of the summaries: explicit "VERDETTO: ACCETTO" and a fresh valid JSON with tappa "B1 riepilogo";
+8:# 4) only if the C2 summary gives fit_access = true: the single observed fit (fit), then Codex recount of the fit with
+11:# rev. 2 after Codex's MODIFICO: stop on an unreadable or malformed fit_access (fit skipped only on an explicit false);
+43:  # first non-empty line exactly "VERDETTO: ACCETTO"; no MODIFICO/RESPINGO anywhere; JSON object (no NaN/Infinity) with
+47:  .venv/bin/python -c 'import sys; sys.exit(0 if open(sys.argv[1], "rb").read().split(b"\n", 1)[0] == b"VERDETTO: ACCETTO" else 1)' "$1" || return 1
+117:  < reviews/NOTE_CODEX/EQ8_B1_RIEPILOGO_RICONTEGGIO_20261220_PER_CODEX.txt > $D/codex_riepilogo.log 2>&1 || stop "codex riepilogo: errore"
+118:accepted $D/RISPOSTA_CODEX_B1_RIEPILOGO.txt $D/RICONTEGGIO_CODEX_B1_RIEPILOGO.json $D/.t_s "B1 riepilogo" || stop "riconteggio riepilogo senza ACCETTO esplicito o senza JSON nuovo e valido"
+139:                  parse_float=flt)["fit_access"]
+142:print("FIT_SI" if v is True else "FIT_NO" if v is False else "FIT_MALFORMATO")') || stop "lettura di fit_access non riuscita"
+143:[ "$FA" = "FIT_SI" ] || [ "$FA" = "FIT_NO" ] || stop "fit_access assente, duplicato o malformato nel riepilogo C2 ($FA)"
+178:    < reviews/NOTE_CODEX/EQ8_B1_FIT_RICONTEGGIO_20261220_PER_CODEX.txt > $D/codex_fit.log 2>&1 || stop "codex fit: errore"
+179:  accepted $D/RISPOSTA_CODEX_B1_FIT.txt $D/RICONTEGGIO_CODEX_B1_FIT.json $D/.t_f "B1 fit" || stop "riconteggio fit senza ACCETTO esplicito o senza JSON nuovo e valido"
+182:    reviews/EQ8_B1_FIT_RUN.log $D/RISPOSTA_CODEX_B1_FIT.txt $D/RICONTEGGIO_CODEX_B1_FIT.json $D/codex_fit.log"
+197:  $D/RICONTEGGIO_CODEX_B1_RIEPILOGO.json $D/codex_riepilogo.log $D/summaries.sha256 $FITPATHS"
+{"slot": 0, "phase": "ver", "seed": 37900202, "node": 4, "truth": {"kind": "M0"}, "variant": {}, "C2": {"sse": {"M0": 62687.116932230914, "M1": 62687.11693223106, "M2": 62687.11693223106, "M2b": 62687.116932230914, "Mchi": 62687.11693223106, "M3": 62687.11693223106, "M4": 62686.62881096024, "M5": 62687.11693223106}, "a": 0.0, "tau": 0, "tau_defined": false, "tau_profile": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "delta": 0.0, "s0": 0.0, "margins": {"0.05": 0.003353961904589678, "0.1": 0.0078026874456024594, "0.2": 0.018462266190123953, "0.3": 0.03075619496630578}, "lag": 0, "kappa": 1, "adequacy": {"M1": {"sd_cell": 10.459521988636462, "ar1_cell": 0.03574968335723998}, "M2": {"sd_cell": 10.459521988636462, "ar1_cell": 0.03574968335723998}}, "extra": {"kurtosis_within": 1.6238998172963361, "ar2_cell": -0.0398199143757386}, "O1": 0.0, "detect_general": 0.0, "form2": 0.0, "pred1": 0.0, "eq19": -0.0024587905900987916, "m1_over_m0": 4.440892098500626e-15}, "R1": {"sse": {"M0": 3090746.9981231624, "M1": 3090746.9981231634, "M2": 3090746.9981231634, "M2b": 3090746.9981231624, "Mchi": 3090746.9981231634, "M3": 3090286.480897207, "M4": 3090746.9981231624, "M5": 3090746.9981231634}, "a": 0.0, "tau": 0, "tau_defined": false, "tau_profile": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "delta": 0.0, "s0": 0.0, "margins": {"0.05": 0.0005498597105403811, "0.1": 0.001341786086043889, "0.2": 0.0033424820456347693, "0.3": 0.005757934717169809}, "lag": 6, "kappa": 1, "adequacy": {"M1": {"sd_cell": 13.315464426748187, "ar1_cell": 0.042305556598231486}, "M2": {"sd_cell": 13.315464426748187, "ar1_cell": 0.042305556598231486}}, "extra": {"kurtosis_within": 1.8316980174694022, "ar2_cell": 0.035911941428329985}, "O1": -0.00010735565620656473, "detect_general": -0.00010735565620656473, "form2": -0.00010735565620656473, "pred1": -0.00010994457655910672, "eq19": -0.0011297897240687416, "m1_over_m0": 3.3306690738754696e-16}}
+{"slot": 0, "phase": "ver", "seed": 37900200, "node": 4, "truth": {"kind": "M0"}, "variant": {}, "C2": {"sse": {"M0": 80083.66326698658, "M1": 80082.8903218217, "M2": 80082.8903218217, "M2b": 80082.89032189825, "Mchi": 80083.66326698699, "M3": 79531.94340375466, "M4": 80082.89032189825, "M5": 79922.62688084021}, "a": 0.016454111623932503, "tau": 0, "tau_defined": false, "tau_profile": [0.0, 3.708450957769237e-06, 9.438838933195779e-06, 9.65181404141067e-06, 9.65181404141067e-06, 9.65181404141067e-06, 9.65181404141067e-06, 9.65181404141067e-06, 9.65181404141067e-06, 9.65181404141067e-06, 9.65181404141067e-06, 9.65181404141067e-06, 9.65181404141067e-06, 9.65181404141067e-06, 9.65181404141067e-06, 9.65181404141067e-06, 9.65181404141067e-06, 9.65181404141067e-06, 9.65181404141067e-06, 9.65181404141067e-06], "delta": 0.0, "s0": 0.0, "margins": {"0.05": 0.0064022006147461214, "0.1": 0.013723544983260895, "0.2": 0.029484598772094136, "0.3": 0.04626102248533316}, "lag": 4, "kappa": 8, "adequacy": {"M1": {"sd_cell": 11.822043578463981, "ar1_cell": 0.14941608042658366}, "M2": {"sd_cell": 11.822043578463981, "ar1_cell": 0.14941608042658366}}, "extra": {"kurtosis_within": 1.570529343064515, "ar2_cell": 0.019594176553556733}, "O1": -0.008343966105305745, "detect_general": -0.008343937908283028, "form2": -0.008343966105305745, "pred1": 0.004373156371281883, "eq19": -0.0071321707464866435, "m1_over_m0": -0.006382173413614467}, "R1": {"sse": {"M0": 3266752.7266418245, "M1": 3266752.726641833, "M2": 3266473.444148842, "M2b": 3266471.220146365,
+exec
+/bin/bash -lc "sed -n '284,332p' docs/PROTOCOL_EQ8_B1_MWO.md; sed -n '25,81p;239,287p;376,405p' scripts/eq8_b1_mwo.py; rg -n '"'^TIE|def wilson'"' scripts/eq8_hmi_r1.py; sed -n '36,67p;109,125p' reviews/CATENA_20261220/catena_b1.sh; cat reviews/NOTE_CODEX/EQ8_B1_RIEPILOGO_RICONTEGGIO_20261220_PER_CODEX.txt" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+## 5. Scenari (due serie distinte)
+
+| Slot | Verità | Fasi |
+|---|---|---|
+| 0–4 | nulle M0, M1, M3 ℓ = 3, M5 κ = 3, M5 κ = 8 | calibrazione 199 + verifica 200 |
+| 5–8 | serie δ: M2 con δ = 5, 10, 20, 30% (a₁ dà il 10% a T mediano) | calibrazione 199 + verifica 200 |
+| 9–14 | serie τ: M2 con τ = 0,25, 0,5, 1, 2, 3, 5 anni (a₁ al 10%) | verifica 200 |
+| 15 | M4 di sola crescita, δ = 20% (specificità della forma 2) | verifica 200 |
+| 16 | Mχ di solo tasso, δ = 20% | verifica 200 |
+| 17–19 | serie τ con a₁ al 5% e al 20%: τ = 1, 3 e 5 anni | verifica 200 |
+| 20– | varianti del generatore (blocchi, bande 3 e 12, errore di T, selezione): M1 più M2 ai 4 margini | verifica 200 |
+
+Soglie: massimo dei quantili 95% dei cinque nulli; soglie dei margini sotto δ = m; soglia di τ dalle verità dinamiche
+calibrate. Sono le regole del runner.
+
+## 6. Criteri degli obiettivi e accesso al fit (§ 16)
+
+- **O1 superato** se:
+  - nella verifica dei cinque nulli il limite superiore di Wilson dei falsi positivi è ≤ 10% in ciascuno;
+  - a δ = 20% il limite inferiore di Wilson della potenza di rilevazione è ≥ 80% al centro.
+
+  Altrimenti O1 è «insensibile».
+- **O2 superato** se almeno un margine è dichiarabile. La regola della tappa A vale al centro e in ogni variante: limite
+  superiore di Wilson della falsa esclusione ≤ 5% ed esclusione a δ = 0 ≥ 80%.
+- **O3 superato per uno scenario** se:
+  - il limite inferiore di Wilson al 95% della probabilità congiunta di rilevazione e τ identificato è ≥ 80%;
+  - la copertura del τ vero è ≥ 90%.
+
+  τ si riporta solo nell'intervallo di scenari che superano O3; il valore osservato deve dare un insieme chiuso lontano
+  dai bordi della griglia con a > 0 e b = aτ² vincolati.
+- **Specificità:** la forma (2) è dichiarabile solo se il limite superiore di Wilson di P(forma 2 | M4 di sola crescita)
+  è ≤ 10%.
+- **Accesso al fit:** un solo fit, se passa almeno uno fra O1 e O2. Si riportano solo gli esiti degli obiettivi superati.
+  La stima di τ è subordinata separatamente a O3. Il riconteggio indipendente di Codex è obbligatorio.
+
+## 7. Semi, costi, prodotti, ordine
+
+- **Semi:** intervallo `37_800_000–37_849_999`, da verificare libero e registrare al congelamento. Seme =
+  37_800_000 + 1000·slot + r (calibrazione) oppure + 200 + r (verifica); r = 0–199; varianti dallo slot 20.
+- **Costo stimato:** circa 15 s per replica R1 + C2 su 5942 regioni (da misurare con `timing`). Con circa 7000 repliche
+  e 14 processi servono circa 2–2,5 ore, nella notte 18→19.
+- **Prodotti:** `results/EQ8_B1_MWO/` (repliche, META, riepiloghi R1 e C2, ricevuta).
+- **Ordine:**
+  1. revisione di Codex della bozza fino ad ACCETTO;
+  2. codice con selftest e prova a secco (risposta sintetica, fuori da `results/`);
+  3. revisione del codice;
+  4. prova dei tempi, congelamento (via di Gianluca) e potenza di notte;
+  5. riepilogo e lettura dei criteri O1–O3;
+  6. se O1 o O2 passa, fit unico il 19 e riconteggio di Codex.
+import sys
+import time
+from multiprocessing import Pool
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import eq8_hmi_r1 as E  # noqa: E402  (frozen runner)
+import eq8_h6_areas as H  # noqa: E402  (frozen H6 areas: area aggregation per CR)
+import eq8_fast as F  # noqa: E402  (equivalent fast fitting)
+
+PROTOCOL = Path("docs/PROTOCOL_EQ8_B1_MWO.md")
+OUT = Path("results/EQ8_B1_MWO")
+RECEIPT = OUT / "FREEZE_B1.json"
+CAT = Path("results/MWO_TILT_CATALOGUE_RELEASE/MWO_TILT_CATALOGUE_ALL_1974_2012.csv")
+CAT_ISO = Path("results/MWO_TILT_CATALOGUE_RELEASE/MWO_TILT_CATALOGUE_ISOLATED_1974_2012.csv")
+META_COLS = ["noaa", "mwo_time_utc", "epoch", "cycle", "lat_flux_weighted_deg", "dpd_lat_deg", "dpd_carrington_lon_deg",
+             "dpd_area_msh", "flux_window_mx"]
+RESPONSE_COLS = ["separation_deg", "joy_gamma_deg", "leading_polarity_sign", "hale_expected_sign"]
+R_SUN_MM = 696.0
+START = pd.Timestamp("1976-03-01")
+CYCLES = (21, 22, 23, 24)
+CR_FIRST_AREAS = 1590
+BLOCK_ORIGIN = 1640
+TAU_GRID = (0, 25, 50, 75, 100, 150, 200, 300, 400, 600, 800, 1000, 1200, 1600, 2000, 2400, 3000, 3650, 4400, 5500)
+SEED = 37_900_000          # rev. 5: seed = SEED + 400 * slot_index + (0 | 200) + r, slot_index <= 148; bootstrap 37_999_000
+SEED_BOOT_STAB = 37_999_000
+
+
+def slot_index(slot):
+    return slot if slot < 100 else 60 + (slot - 100)
+NULLS = [{"kind": "M0"}, {"kind": "M1"}, {"kind": "M3", "lag": 3}, {"kind": "M5", "kappa": 3}, {"kind": "M5", "kappa": 8}]
+DELTAS = (0.05, 0.10, 0.20, 0.30)
+TAUS_YR = (0.25, 0.5, 1, 2, 3, 5)
+AMPS, BANDS = (0.75, 1.0, 1.33), (3, 6, 12)
+NODES = [(a, b) for a in AMPS for b in BANDS]           # k = 3 i + j; central k = 4
+CENTRAL = 4
+CORNERS = (0, 2, 6, 8)
+VARIANTS = [{"boot": "blocks"}, {"t_error": True}]
+PRECISION = 3.0
+
+def signed_columns(lv, P):
+    """Note eq. 15-17 on cycles 21-24: s = +1 for even cycles, -1 for odd ones (the runner's rule is +1 only for 24)."""
+    s = np.where(np.asarray(lv.cycle) % 2 == 0, 1.0, -1.0)
+    return s * P["T0"].to_numpy() / E.T_SCALE, s * P[f"R{E.W}"].to_numpy() / E.RATE_SCALE
+
+
+E.set_scale("sqrt")
+E.signed_columns = signed_columns
+E.BLOCK_ORIGIN = BLOCK_ORIGIN
+E.TAU_GRID = TAU_GRID
+F.install(E)
+
+
+def sha(path):
+def scores(oob):
+    om = [None] + sorted(oob["M1"])
+    g = lambda a, b, o: E.gain(oob, a, b, o)  # noqa: E731
+    return dict(O1=min(min(g("M2", "M1", o), g("M2", "M3", o), g("M2", "M5", o)) for o in om),
+                detect_general=E.detection_score(oob), form2=E.form2_score(oob), pred1=E.pred1_score(oob),
+                eq19=E.eq19_score(oob), m1_over_m0=min(g("M1", "M0", o) for o in om))
+
+
+def extra_stats(y, lv, P, y_reg=None):
+    """Adequacy statistics NOT used to tune the generator (protocol § 4): kurtosis of the within-cell M1 residuals and
+    lag-2 autocorrelation of the cell-mean M1 residuals (mean of the two hemispheres)."""
+    s, params, beta, extra = E.fit_models(y, lv, P, np.ones(len(y), bool))["M1"]
+    r = y - (lv.C @ beta) / E.denominator("M1", params, extra, P)
+    key = pd.Series(lv.cr.astype(str)) + lv.hemisphere
+    df = pd.DataFrame({"k": key, "rw": r * lv.w, "w": lv.w, "cr": lv.cr, "h": lv.hemisphere})
+    cmean = key.map(df.groupby("k").rw.sum() / df.groupby("k").w.sum()).to_numpy()
+    if lv.kind == "R1":
+        within = r - cmean
+    else:
+        # C2 has one value per cell: the within-cell part is taken from the regional responses of the cell's members
+        # (flux-weighted cell mean removed), as in the R1 statistic
+        reg = lv.regions.loc[lv.reg_index]
+        e = y_reg[lv.reg_index]
+        w = reg.flux_window_mx.to_numpy()
+        cm = np.bincount(lv.member, weights=w * e, minlength=len(lv.rows)) / np.bincount(lv.member, weights=w, minlength=len(lv.rows))
+        within = e - cm[lv.member]
+    kurt = None
+    if np.std(within) > 0:
+        z = (within - within.mean()) / within.std()
+        kurt = float(np.mean(z ** 4) - 3)
+    cm = df.assign(m=cmean).drop_duplicates("k")
+    ar2 = []
+    for h, g in cm.groupby("h"):
+        g = g.set_index("cr").m.sort_index()
+        a, b = g.reindex(g.index - 2).to_numpy(), g.to_numpy()
+        ok = np.isfinite(a) & np.isfinite(b)
+        if ok.sum() > 3:
+            ar2.append(float(np.corrcoef(a[ok], b[ok])[0, 1]))
+    return dict(kurtosis_within=kurt, ar2_cell=float(np.mean(ar2)) if ar2 else None)
+
+
+def procedure(y, lv, P, ref, masks, tau_true=None, y_reg=None):
+    r = E.procedure(y, lv, P, ref, with_cv=False, tau_true=tau_true)
+    r["extra"] = extra_stats(y, lv, P, y_reg)
+    r.update(scores(heldout(y, lv, P, masks)))
+    r["margins"] = {str(k): v for k, v in r["margins"].items()}
+    return r
+
+
+# ----------------------------------------------------------------------------- scenarios and replicates
+
+def scenarios():
+    """(slot, truth, variant, node, phase, n, levels)."""
+    out = []
+    dyn = [{"kind": "M2", "delta": d} for d in DELTAS]
+    for i, t in enumerate(NULLS + dyn):                                  # 0-8 central verification
+        out.append((i, t, {}, CENTRAL, "ver", 200, ("C2", "R1")))
+    for j, ty in enumerate(TAUS_YR):                                     # 9-14
+        out.append((9 + j, {"kind": "M2tau", "tau_yr": ty}, {}, CENTRAL, "ver", 200, ("C2",)))
+    for j, (amp, ty) in enumerate([(a, t) for a in (0.05, 0.20) for t in (1, 3, 5)]):   # 15-20
+        out.append((15 + j, {"kind": "M2tau", "tau_yr": ty, "amp": amp}, {}, CENTRAL, "ver", 200, ("C2",)))
+    out.append((21, {"kind": "M4_rise", "delta": 0.2}, {}, CENTRAL, "ver", 200, ("C2",)))
+    out.append((22, {"kind": "M2_rate_only", "delta": 0.2}, {}, CENTRAL, "ver", 200, ("C2",)))
+    for k, v in enumerate(VARIANTS):                                     # 23-32
+        out.append((23 + 5 * k, {"kind": "M1"}, v, CENTRAL, "ver", 200, ("C2",)))
+        for j, d in enumerate(DELTAS):
+            out.append((24 + 5 * k + j, {"kind": "M2", "delta": d}, v, CENTRAL, "ver", 200, ("C2",)))
+    for c_i, node in enumerate(CORNERS):                                 # 50-57
+        out.append((50 + 2 * c_i, {"kind": "M1"}, {}, node, "ver", 200, ("C2",)))
+        out.append((51 + 2 * c_i, {"kind": "M2", "delta": 0.20}, {}, node, "ver", 200, ("C2",)))
+    for node in range(len(NODES)):                                       # 100 + 10 k + j calibration
+        for j, t in enumerate(NULLS + dyn):
+            n = 199
+            levels = ("C2", "R1") if node == CENTRAL else ("C2",)
+            out.append((100 + 10 * node + j, t, {}, node, "cal", n, levels))
+    return out
+
+
+def tasks():
+727:def wilson(k, n, z=1.959964):
+ok = (set(rec["products"]) == want and rec.get("freeze_receipt_sha256") == h(fz)
+      and all(h(r.parent / p) == v for p, v in rec["products"].items()))
+sys.exit(0 if ok else 1)
+PY
+}
+
+accepted() {  # $1 = Codex answer, $2 = recount JSON, $3 = marker, $4 = expected "tappa"
+  # first non-empty line exactly "VERDETTO: ACCETTO"; no MODIFICO/RESPINGO anywhere; JSON object (no NaN/Infinity) with
+  # tappa = $4, verdetto = "ACCETTO" and a non-empty object "confronto"
+  [ -f "$3" ] && [ -s "$1" ] && [ -s "$2" ] && [ "$1" -nt "$3" ] && [ "$2" -nt "$3" ] || return 1
+  # first physical line read in binary mode, compared byte by byte after removing only the final LF (NUL, CR, spaces fail)
+  .venv/bin/python -c 'import sys; sys.exit(0 if open(sys.argv[1], "rb").read().split(b"\n", 1)[0] == b"VERDETTO: ACCETTO" else 1)' "$1" || return 1
+  grep -q -E 'MODIFICO|RESPINGO' "$1" && return 1
+  .venv/bin/python - "$2" "$4" <<'PY' 2>/dev/null
+import json, math, sys
+def bad(c): raise ValueError(c)
+def num(t):
+    v = float(t)
+    if not math.isfinite(v):
+        raise ValueError(t)
+    return v
+d = json.load(open(sys.argv[1]), parse_constant=bad, parse_float=num)
+ok = (isinstance(d, dict) and d.get("tappa") == sys.argv[2] and d.get("verdetto") == "ACCETTO"
+      and isinstance(d.get("confronto"), dict) and len(d["confronto"]) > 0)
+sys.exit(0 if ok else 1)
+PY
+}
+
+unit() {
+  local out
+  out=$(timeout 10 systemctl --user show -p LoadState -p ActiveState -p Result bl-eq8-b1-potenza.service 2>/dev/null) || return 1
+  load=$(sed -n 's/^LoadState=//p' <<< "$out"); st=$(sed -n 's/^ActiveState=//p' <<< "$out"); res=$(sed -n 's/^Result=//p' <<< "$out")
+H_R1=$(sha256sum < results/EQ8_B1_MWO/SUMMARY_B1_R1.json | cut -d' ' -f1)
+H_MAN=$(sha256sum < $D/summaries.sha256 | cut -d' ' -f1)
+[ ${#H_C2} -eq 64 ] && [ ${#H_R1} -eq 64 ] && [ ${#H_MAN} -eq 64 ] || stop "impronte originali non calcolate"
+say "riepiloghi B1 scritti e impronte fissate"
+
+touch $D/.t_s || stop "marcatore riepilogo non creato"
+sleep 1
+codex exec -s workspace-write -C "$BL" --skip-git-repo-check -o $D/RISPOSTA_CODEX_B1_RIEPILOGO.txt - \
+  < reviews/NOTE_CODEX/EQ8_B1_RIEPILOGO_RICONTEGGIO_20261220_PER_CODEX.txt > $D/codex_riepilogo.log 2>&1 || stop "codex riepilogo: errore"
+accepted $D/RISPOSTA_CODEX_B1_RIEPILOGO.txt $D/RICONTEGGIO_CODEX_B1_RIEPILOGO.json $D/.t_s "B1 riepilogo" || stop "riconteggio riepilogo senza ACCETTO esplicito o senza JSON nuovo e valido"
+say "riconteggio Codex riepilogo B1: ACCETTO"
+
+FITPATHS=""
+sums_intact || stop "riepiloghi o manifesto cambiati dopo il riconteggio"
+FA=$(.venv/bin/python -c '
+import json, math, sys
+def pairs(kv):
+Regola permanente: niente comandi o strumenti Git, nemmeno in sola lettura. Puoi leggere e calcolare; scrivi solo in
+reviews/CATENA_20261220/. Italiano, al massimo 25 righe. (Nota lanciata in automatico dalla catena B1.)
+
+B1, studio di potenza finito (results/EQ8_B1_MWO/REPLICATES_B1.jsonl, 24 319 repliche; riepiloghi SUMMARY_B1_C2.json e
+SUMMARY_B1_R1.json; protocollo docs/PROTOCOL_EQ8_B1_MWO.md, rev. 7; codice scripts/eq8_b1_mwo.py).
+Chiedo un riconteggio indipendente dalle repliche, con codice tuo:
+- soglie per nodo (nulli al 95%, margini al 99%, τ);
+- centri, scala e involucro della griglia;
+- tabella di verifica con la scelta del nodo per replica;
+- criteri O1 (con gli angoli), O2 (margini dichiarabili e stabilità), O3 (anche gli scenari 15–20);
+- specificità della forma 2;
+- intervalli di adeguatezza;
+- fit_access.
+
+FORMATO OBBLIGATORIO (la catena lo verifica e si ferma altrimenti):
+- la PRIMA riga della risposta deve essere esattamente «VERDETTO: ACCETTO» oppure «VERDETTO: MODIFICO»; non usare le
+  parole MODIFICO o RESPINGO altrove se il verdetto è ACCETTO;
+- il JSON reviews/CATENA_20261220/RICONTEGGIO_CODEX_B1_RIEPILOGO.json deve essere un oggetto con "tappa":
+  "B1 riepilogo", "verdetto": "ACCETTO" o "MODIFICO" e "confronto" (oggetto non vuoto con le grandezze ricalcolate e lo
+  scarto dai valori depositati). Niente NaN o Infinity (usa null).
+
+exec
+/bin/bash -lc ".venv/bin/python -B - <<'PY'
+import json
+from pathlib import Path
+for p in Path('results/EQ8_B1_MWO').glob('SUMMARY*'):
+ d=json.loads(p.read_text());print(p, list(d));print('table', list(d['table']));
+ for k in ('thresholds','node_centres','scale','envelope','adequacy_intervals','O1','O2','O3','O2_threshold_stability','form2_specificity','fit_access'):
+  if k in d: print(k, d[k] if k"'!='"'thresholds' else d[k]['4'])
+ for s in ('1','7','15','21','50'):
+  if s in d['table']: print(s,d['table'][s])
+PY" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+results/EQ8_B1_MWO/SUMMARY_B1_C2.json ['level', 'thresholds', 'node_centres', 'scale', 'envelope', 'table', 'adequacy_intervals', 'O2_threshold_stability', 'O1', 'O2', 'O3', 'form2_specificity', 'fit_access']
+table ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', '21', '22', '23', '24', '25', '26', '27', '28', '29', '30', '31', '32', '50', '51', '52', '53', '54', '55', '56', '57']
+thresholds {'O1': 1e-08, 'detect_general': 0.00041896772065652677, 'form2': 1e-08, 's0': 0.009517983286612243, 'pred1': 0.011828000193235488, 'eq19': 0.0003779818730217377, 'm1_over_m0': 0.006443889632643973, 'margin': {'0.05': 0.010922152874859661, '0.1': 0.011258341256753669, '0.2': 0.012293403430294851, '0.3': 0.01275182958306158}, 'tau': 0.008174883453684398}
+node_centres {'0': [2.1344619146998847, 0.08136072172344394], '1': [2.1210701557237672, 0.09894547317653948], '2': [2.121765781206185, 0.11214975698110798], '3': [2.423085844657502, 0.07696530402152539], '4': [2.4250185390125223, 0.1029930712905596], '5': [2.433838315372732, 0.11309103285369401], '6': [2.712758825290945, 0.06962233383933164], '7': [2.7069992751984104, 0.0960022013066168], '8': [2.7030759149797126, 0.10880636540745875]}
+scale [0.07584238044211103, 0.05879749579267295]
+envelope {'lo': [1.8779604711641138, -0.046058512019298975], 'hi': [2.898288416589045, 0.22355703856051876]}
+adequacy_intervals {'log_sd_cell': [2.2567114333663345, 2.5635905554866567, 200], 'ar1_cell': [-0.012925139699460873, 0.20270037012424416, 200], 'kurtosis_within': [1.4869129368115361, 1.7694387385430863, 200], 'ar2_cell': [-0.11234257189983145, 0.09665788131271488, 200]}
+O1 {'false_positive_upper': [0.043165729115389295, 0.035721762026734716, 0.06389429280963374, 0.035721762026734716, 0.05717834075165468], 'power_delta': {'0.05': [0.07, 0.04215217166140097, 0.11405480927390715], '0.1': [0.195, 0.1460552050050192, 0.2554404442630482], '0.2': [0.455, 0.3874821925827814, 0.5242138868174252], '0.3': [0.66, 0.5918849547167886, 0.7220845407491434]}, 'corners': {'50': [0.02, 0.007804426362159347, 0.05028708724004507], '51': [0.705, 0.638412854206739, 0.7638605618589861], '52': [0.055, 0.03098534156570805, 0.09578699916966894], '53': [0.67, 0.6021668471867697, 0.7314257417457829], '54': [0.045, 0.02385254288504434, 0.08329670438371192], '55': [0.28, 0.2223688973234035, 0.3459230464109402], '56': [0.045, 0.02385254288504434, 0.08329670438371192], '57': [0.285, 0.22695002962622268, 0.3511534608414313]}, 'corner_false_positive_upper': [0.05028708724004507, 0.09578699916966894, 0.08329670438371192, 0.08329670438371192], 'pass': False}
+O2 {'margins': {'0.05': {'checks': {'central': {'false_exclusion_upper': 0.018845326668962936, 'exclusion_at_zero': 0.005, 'ok': False}, '{"boot": "blocks"}': {'false_exclusion_upper': 0.018845326668962936, 'exclusion_at_zero': 0.035, 'ok': False}, '{"t_error": true}': {'false_exclusion_upper': 0.018845326668962936, 'exclusion_at_zero': 0.0, 'ok': False}}, 'declarable': False}, '0.1': {'checks': {'central': {'false_exclusion_upper': 0.018845326668962936, 'exclusion_at_zero': 0.075, 'ok': False}, '{"boot": "blocks"}': {'false_exclusion_upper': 0.018845326668962936, 'exclusion_at_zero': 0.09, 'ok': False}, '{"t_error": true}': {'false_exclusion_upper': 0.018845326668962936, 'exclusion_at_zero': 0.07, 'ok': False}}, 'declarable': False}, '0.2': {'checks': {'central': {'false_exclusion_upper': 0.018845326668962936, 'exclusion_at_zero': 0.445, 'ok': False}, '{"boot": "blocks"}': {'false_exclusion_upper': 0.035721762026734716, 'exclusion_at_zero': 0.425, 'ok': False}, '{"t_error": true}': {'false_exclusion_upper': 0.02777370469642793, 'exclusion_at_zero': 0.42, 'ok': False}}, 'declarable': False}, '0.3': {'checks': {'central': {'false_exclusion_upper': 0.043165729115389295, 'exclusion_at_zero': 0.72, 'ok': False}, '{"boot": "blocks"}': {'false_exclusion_upper': 0.02777370469642793, 'exclusion_at_zero': 0.635, 'ok': False}, '{"t_error": true}': {'false_exclusion_upper': 0.035721762026734716, 'exclusion_at_zero': 0.695, 'ok': False}}, 'declarable': False}}, 'pass_': False}
+O3 {'delta 0.05': {'published': [0.0, 0.0, 0.018845326668962936], 'coverage_among_published': None, 'pass_': False}, 'delta 0.1': {'published': [0.005, 0.0008831687058453754, 0.02777370469642793], 'coverage_among_published': [1.0, 0.2065493117918027, 1.0, 1], 'pass_': False}, 'delta 0.2': {'published': [0.05, 0.027382645473457017, 0.08957814852860962], 'coverage_among_published': [0.8, 0.4901624691221323, 0.9433178490622331, 10], 'pass_': False}, 'delta 0.3': {'published': [0.03, 0.013820314259191425, 0.06389429280963374], 'coverage_among_published': [0.6666666666666666, 0.29999331299474324, 0.9032285897864654, 6], 'pass_': False}, 'tau 0.25 yr': {'published': [0.0, 0.0, 0.018845326668962936], 'coverage_among_published': None, 'pass_': False}, 'tau 0.5 yr': {'published': [0.0, 0.0, 0.018845326668962936], 'coverage_among_published': None, 'pass_': False}, 'tau 1 yr': {'published': [0.0, 0.0, 0.018845326668962936], 'coverage_among_published': None, 'pass_': False}, 'tau 2 yr': {'published': [0.03, 0.013820314259191425, 0.06389429280963374], 'coverage_among_published': [0.8333333333333334, 0.4364971749742326, 0.969946630588185, 6], 'pass_': False}, 'tau 3 yr': {'published': [0.045, 0.02385254288504434, 0.08329670438371192], 'coverage_among_published': [0.4444444444444444, 0.18877851977054566, 0.7333487081991259, 9], 'pass_': False}, 'tau 5 yr': {'published': [0.085, 0.05374574998400461, 0.13189587115123463], 'coverage_among_published': [0.23529411764705882, 0.09555044255436917, 0.4726179831177426, 17], 'pass_': False}, 'tau 1 yr, amp 5%': {'published': [0.005, 0.0008831687058453754, 0.02777370469642793], 'coverage_among_published': [1.0, 0.2065493117918027, 1.0, 1], 'pass_': False}, 'tau 3 yr, amp 5%': {'published': [0.015, 0.005114237753504752, 0.043165729115389295], 'coverage_among_published': [0.0, 0.0, 0.5614970356393196, 3], 'pass_': False}, 'tau 5 yr, amp 5%': {'published': [0.05, 0.027382645473457017, 0.08957814852860962], 'coverage_among_published': [0.0, 0.0, 0.2775328030260577, 10], 'pass_': False}, 'tau 1 yr, amp 20%': {'published': [0.06, 0.034652194106514544, 0.10193169336217284], 'coverage_among_published': [1.0, 0.7575059904469021, 1.0, 12], 'pass_': False}, 'tau 3 yr, amp 20%': {'published': [0.175, 0.1286051503455461, 0.23364431198927976], 'coverage_among_published': [0.6571428571428571, 0.4915194938408475, 0.7916830509867624, 35], 'pass_': False}, 'tau 5 yr, amp 20%': {'published': [0.165, 0.11996855297651626, 0.22265781589168893], 'coverage_among_published': [0.3939393939393939, 0.24683107337806381, 0.5631655930798483, 33], 'pass_': False}}
+O2_threshold_stability {'0.05': {'threshold': 0.010922152874859661, 'bootstrap_q05_q95': [0.008805724259516774, 0.011510810878908345]}, '0.1': {'threshold': 0.011258341256753669, 'bootstrap_q05_q95': [0.009373481569197185, 0.012304091857775113]}, '0.2': {'threshold': 0.012293403430294851, 'bootstrap_q05_q95': [0.008801701015048617, 0.019607473993395713]}, '0.3': {'threshold': 0.01275182958306158, 'bootstrap_q05_q95': [0.010131839696290312, 0.014506125895603076]}}
+form2_specificity {'under_M4_rise': [0.025, 0.010724719583860124, 0.05717834075165468], 'claimable': True}
+fit_access False
+1 {'n': 200, 'inside': 0.98, 'O1': [0.01, 0.00274665810884896, 0.035721762026734716], 'detect_general': [0.0, 0.0, 0.018845326668962936], 'm1_over_m0': [0.035, 0.01705554191525804, 0.07047061188687749], 'identified': [0.0, 0.0, 0.018845326668962936], 'published': [0.0, 0.0, 0.018845326668962936], 'form2': [0.0, 0.0, 0.018845326668962936], 'excl_0.05': [0.005, 0.0008831687058453754, 0.02777370469642793], 'excl_0.1': [0.075, 0.04597491700833055, 0.12004361066028794], 'excl_0.2': [0.445, 0.37780600951740406, 0.5142669764161818], 'excl_0.3': [0.72, 0.6540769535890598, 0.7776311026765965]}
+7 {'n': 200, 'inside': 0.97, 'O1': [0.455, 0.3874821925827814, 0.5242138868174252], 'detect_general': [0.46, 0.39233051748177505, 0.529177108651742], 'm1_over_m0': [0.045, 0.02385254288504434, 0.08329670438371192], 'identified': [0.16, 0.11567412001614788, 0.2171407021187469], 'published': [0.05, 0.027382645473457017, 0.08957814852860962], 'form2': [0.075, 0.04597491700833055, 0.12004361066028794], 'excl_0.05': [0.0, 0.0, 0.018845326668962936], 'excl_0.1': [0.0, 0.0, 0.018845326668962936], 'excl_0.2': [0.0, 0.0, 0.018845326668962936], 'excl_0.3': [0.05, 0.027382645473457017, 0.08957814852860962], 'coverage_among_published': [0.8, 0.4901624691221323, 0.9433178490622331, 10]}
+15 {'n': 200, 'inside': 0.99, 'O1': [0.135, 0.09446570427968658, 0.18929138418865638], 'detect_general': [0.13, 0.09028202253521181, 0.18366351919982074], 'm1_over_m0': [0.01, 0.00274665810884896, 0.035721762026734716], 'identified': [0.015, 0.005114237753504752, 0.043165729115389295], 'published': [0.005, 0.0008831687058453754, 0.02777370469642793], 'form2': [0.01, 0.00274665810884896, 0.035721762026734716], 'excl_0.05': [0.0, 0.0, 0.018845326668962936], 'excl_0.1': [0.015, 0.005114237753504752, 0.043165729115389295], 'excl_0.2': [0.2, 0.15045200891679145, 0.2608551870845863], 'excl_0.3': [0.465, 0.3971856410502652, 0.5341335318165621], 'coverage_among_published': [1.0, 0.2065493117918027, 1.0, 1]}
+21 {'n': 200, 'inside': 0.975, 'O1': [0.18, 0.13294625827141177, 0.2391147507967245], 'detect_general': [0.345, 0.2825979433061415, 0.4132441079612369], 'm1_over_m0': [0.04, 0.020405631961019504, 0.0769320685744264], 'identified': [0.08, 0.049840585704871626, 0.12598948869705723], 'published': [0.0, 0.0, 0.018845326668962936], 'form2': [0.025, 0.010724719583860124, 0.05717834075165468], 'excl_0.05': [0.0, 0.0, 0.018845326668962936], 'excl_0.1': [0.005, 0.0008831687058453754, 0.02777370469642793], 'excl_0.2': [0.095, 0.061663102507449205, 0.14360161209441075], 'excl_0.3': [0.275, 0.21779700288091797, 0.3406833941201153]}
+50 {'n': 200, 'inside': 0.99, 'O1': [0.02, 0.007804426362159347, 0.05028708724004507], 'detect_general': [0.045, 0.02385254288504434, 0.08329670438371192], 'm1_over_m0': [0.04, 0.020405631961019504, 0.0769320685744264], 'identified': [0.005, 0.0008831687058453754, 0.02777370469642793], 'published': [0.0, 0.0, 0.018845326668962936], 'form2': [0.0, 0.0, 0.018845326668962936], 'excl_0.05': [0.065, 0.0383763544916145, 0.10801907971038324], 'excl_0.1': [0.2, 0.15045200891679145, 0.2608551870845863], 'excl_0.2': [0.625, 0.5561430364380053, 0.689145631894754], 'excl_0.3': [0.965, 0.9295293881131225, 0.9829444580847418]}
+results/EQ8_B1_MWO/SUMMARY_B1_R1.json ['level', 'thresholds', 'node_centres', 'scale', 'envelope', 'table', 'adequacy_intervals']
+table ['0', '1', '2', '3', '4', '5', '6', '7', '8']
+thresholds {'O1': 1e-08, 'detect_general': 6.246802479736857e-06, 'form2': 1e-08, 's0': 0.0012813920926395448, 'pred1': 0.0005547412754000058, 'eq19': 0.0006978011831721975, 'm1_over_m0': 0.002905479482281037, 'margin': {'0.05': 0.0029476009762359986, '0.1': 0.0018711839950222913, '0.2': 0.002000900413765023, '0.3': 0.0020541411900729055}, 'tau': 0.0018624058183973225}
+node_centres {'4': [2.641334146229282, 0.08561088019966905]}
+scale [0.0779133346256646, 0.052284002261802326]
+envelope {'lo': [2.520355705721598, -0.02137452559690398], 'hi': [2.7878700353024732, 0.1663734350418139]}
+adequacy_intervals {'log_sd_cell': [2.4997576222734152, 2.8029491917165643, 100], 'ar1_cell': [-0.02454162168380218, 0.19641005241228213, 100], 'kurtosis_within': [1.6375462591343872, 1.9235694341471605, 100], 'ar2_cell': [-0.05207651459787215, 0.13202929062658242, 100]}
+1 {'n': 100, 'inside': 0.85, 'O1': [0.02, 0.0055019675006616475, 0.07001179131757478], 'detect_general': [0.02, 0.0055019675006616475, 0.07001179131757478], 'm1_over_m0': [0.05, 0.021543679017992173, 0.1117504698741045], 'identified': [0.0, 0.0, 0.03699349876899627], 'published': [0.0, 0.0, 0.03699349876899627], 'form2': [0.0, 0.0, 0.03699349876899627], 'excl_0.05': [0.0, 0.0, 0.03699349876899627], 'excl_0.1': [0.12, 0.06999406407369686, 0.19812099499074032], 'excl_0.2': [0.39, 0.3001687394111505, 0.48796983031802876], 'excl_0.3': [0.77, 0.6784561689907251, 0.841567341674017]}
+7 {'n': 100, 'inside': 0.8, 'O1': [0.63, 0.5322052950281534, 0.7181763952919077], 'detect_general': [0.63, 0.5322052950281534, 0.7181763952919077], 'm1_over_m0': [0.08, 0.04109346127318457, 0.1499810776927723], 'identified': [0.03, 0.010254523944281516, 0.08451936489857499], 'published': [0.0, 0.0, 0.03699349876899627], 'form2': [0.02, 0.0055019675006616475, 0.07001179131757478], 'excl_0.05': [0.0, 0.0, 0.03699349876899627], 'excl_0.1': [0.0, 0.0, 0.03699349876899627], 'excl_0.2': [0.0, 0.0, 0.03699349876899627], 'excl_0.3': [0.07, 0.0343192608798127, 0.13749514806152413]}
+
+exec
+/bin/bash -lc "rg -n 'TIE|def form2_score|def procedure|tau_defined|tau_true_profile' scripts/eq8_hmi_r1.py; sed -n '717,742p' scripts/eq8_hmi_r1.py; rg -n '"'^##|B1|eq'"\\. \\(8\\)' docs/PROGRAMMA_EQ8_NOTA_20261215.md | tail -65; ls -la reviews/CATENA_20261220" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+58:A_MAX, BORDER, TIE = 100.0, 1e-8, 1e-8
+264:    best = min(prof, key=lambda p: (p[1] * (1 - TIE), p[0]))
+265:    best = min([p for p in prof if p[1] <= best[1] * (1 + TIE)], key=lambda p: p[0])
+371:def form2_score(oob):
+425:def procedure(y, lv, P, ref, with_cv=True, tau_true=None):
+433:               tau_defined=bool(a2 > BORDER and tau > 0),
+444:        res["tau_true_profile"] = (st - prof.min()) / prof.min()  # same grid minimum as the reported set (Codex)
+763:    thr = {s: max(TIE, max(per_null[s])) for s in stats}
+764:    thr["pooled_reference"] = {s: max(TIE, q95([r[s] for r in cal_null])) for s in stats}
+767:    thr["tau"] = q95([r["tau_true_profile"] for j in range(len(MARGINS)) for r in by.get((5 + j, "cal"), [])])
+772:        identified = bool(r["tau_defined"] and not inside[0] and not inside[-1])
+777:        if "tau_true_profile" in r:
+778:            v["covered"] = r["tau_true_profile"] <= thr["tau"]
+    t0 = time.time()
+    with Pool(procs, initializer=_init) as pool, path.open("a") as fh:
+        for i, r in enumerate(pool.imap_unordered(_run, todo, chunksize=2)):
+            fh.write(json.dumps(r, default=float) + "\n")
+            fh.flush()
+            if (i + 1) % 100 == 0:
+                print(f"{level}: {i + 1}/{len(todo)} in {time.time() - t0:.0f} s", flush=True)
+    print(f"{level}: finished in {time.time() - t0:.0f} s", flush=True)
+
+
+def wilson(k, n, z=1.959964):
+    if n == 0:
+        return [None, None]
+    p = k / n
+    c = (p + z * z / (2 * n)) / (1 + z * z / n)
+    h = z * np.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / (1 + z * z / n)
+    return [float(c - h), float(c + h)]
+
+
+def q95(v):
+    return float(np.quantile(np.asarray(v, float), 0.95, method="higher"))
+
+
+def summarize(level, out, allow_incomplete=False):
+    rows = [json.loads(l) for l in (out / f"REPLICATES_{level}_{SCALE}.jsonl").read_text().splitlines()]
+    by = {}
+9:## 1. Che cosa chiede la nota
+25:## 2. Stato, voce per voce (variante A, HMI 2010–2026)
+38:| § 10.6 sorgente cumulata contro calotte polari | (filone B1, in pausa) | — | **da fare**, riga distinta dal test 5 |
+43:## 3. Obiettivo
+45:Per ciascuna delle due forme dell'eq. (8), per i test 1–5 e per le previsioni 1–5, una riga di esito con la regola
+49:## 4. Programma
+56:| D | Tabella finale dell'eq. (8) e della nota: una riga per voce (§ 3) | tutte | dopo B e C |
+62:## 5. τ (domanda di Gianluca, 15/12; Codex: ACCETTO A → B → C → D)
+76:## 6. Dati disponibili sul PC (ricerca del 15/12, su richiesta di Gianluca: «i dati MDI li abbiamo già tutti»)
+97:## 7. Stato al 15/12 pomeriggio
+105:## 8. Stato e programma al 15/12 sera (rivisto con Codex: MODIFICO recepito)
+120:| § 8.4 calotte polari; § 10.6 | B1 copre solo il Nord 2025–26, segno sensibile al trasporto; confronto cumulato ancora da fare | riga distinta in D |
+161:## 9. Copertura completa della nota: ogni punto delle 5 pagine deve avere un risultato (15/12 sera; Codex MODIFICO recepito)
+170:| **H2** | § 10.6; § 8.4 | Sorgente cumulata firmata contro variazione del momento polare nei due emisferi, sul tratto del ciclo 24 coperto da HMI dal 2010; origine, ritardo e lacune fissati prima; esito descrittivo per § 10.6 (B1 copriva solo il Nord 2025–26). La previsione 5 resta al test di resa condizionato a T (C esteso) | sorgente R1 HMI, momento polare HMI |
+193:Gli altri punti sono coperti in § 8: eq. (8) forme 1–2, test 1–5, § 8.1, § 8.4/§ 10.6 (con H2), § 9.1–9.6 (scelte di
+198:## 10. Ordine e calendario aggiornati (15/12 sera, decisione di Gianluca)
+232:## 11. Copertura sezione per sezione della nota (15/12 sera; elenco completo in cima ad `AGENTS.md`)
+236:| § 1 eq. (1)–(2) | forme di quenching tradotte nelle due forme dell'eq. (8) | D |
+238:| § 3 eq. (5)–(8) | T magnetico HMI al posto di √SSN (scelta del progetto); **eq. (8), HMI variante A: B, post hoc, «M1 non migliora su M0»; C1, «dinamica non rilevata», τ non identificabile sulla griglia 0–3000 giorni** | E-b → E-c → E-d; H3; D |
+261:## 12. Esito di E-b e chiusura di E (16/12 mattina; riconteggio di Codex: CONFERMO)
+276:**H3 (16/12, 11:26–11:31; congelato 77682ed dopo ACCETTO di Codex al terzo giro), eq. (8) forma 1, post hoc:**
+342:  di N − S include lo zero. Resta aperta l'attribuzione del campo polare debole studiato da B1 al Nord, con bersaglio
+343:  principale CR 2308 (`reviews/NOTE_CODEX/B1_ESITO_PER_CLAUDE_20261210.md`).
+429:  confronto fra le due forme dell'eq. (8) resta aperto e τ resta indeterminato in H5.
+475:## 13. Tabella D, bozza (16/12, sessione autonoma; Codex: MODIFICO, MODIFICO, ACCETTO al terzo giro)
+480:Codex): i test disponibili non consentono di scegliere tra le due forme dell'eq. (8); τ resta indeterminato.
+484:## 14. Decisioni di Gianluca (16/12 sera)
+503:## 15. C esteso eseguito (17/12; Codex: ACCETTO al riconteggio)
+514:## 16. Programma per τ e le due forme (17/12; Codex ACCETTO alla REV. 2; Gianluca: «ok va bene»)
+547:- **P3.** Protocollo e codice B1 rivisti fino ad ACCETTO.
+556:## 17. Aggiunte del 17/12 pomeriggio (Codex e Claude; Gianluca: «aggiungile al programma»)
+565:  delle famiglie per B1.
+569:- **B1 (MODIFICO R1 di Codex, sei punti; direzione concordata):**
+574:  - leva ricalcolata sulle 574 celle del disegno B1;
+584:  4. bozza e codice veloce di B1 il 18;
+588:## 18. Due passi nuovi su HMI (17/12; Gianluca: «sì aggiungile»; Codex d'accordo)
+598:- **Test prospettico HMI (dopo B1).** Si congelano prima:
+total 176
+drwxrwxr-x   2 gianluca gianluca   4096 Dec 20 15:21 .
+drwxrwxr-x 207 gianluca gianluca  20480 Dec 20 09:10 ..
+-rw-rw-r--   1 gianluca gianluca      0 Dec 20 15:21 .t_s
+-rw-rw-r--   1 gianluca gianluca      0 Dec 20 15:21 RISPOSTA_CODEX_B1_RIEPILOGO.txt
+-rw-rw-r--   1 gianluca gianluca      0 Dec 20 09:21 catena.lock
+-rw-rw-r--   1 gianluca gianluca    166 Dec 20 15:21 catena.log
+-rw-rw-r--   1 gianluca gianluca  12349 Dec 20 09:20 catena_b1.sh
+-rw-rw-r--   1 gianluca gianluca 122880 Dec 20 15:21 codex_riepilogo.log
+-rw-rw-r--   1 gianluca gianluca    208 Dec 20 15:21 summaries.sha256
+-rw-rw-r--   1 gianluca gianluca   3010 Dec 20 15:21 summary.log
+
+exec
+/bin/bash -lc ".venv/bin/python -B - <<'PY'
+import json, collections, math
+import numpy as np
+p='results/EQ8_B1_MWO/REPLICATES_B1.jsonl'
+c=collections.defaultdict(list); missing=collections.Counter(); counts=collections.Counter()
+for l in open(p):
+ r=json.loads(l)
+ for lv in ('C2','R1'):
+  if lv not in r: continue
+  counts[lv,r['phase']]+=1;x=r[lv];a=x['adequacy']['M1'];
+  for k,v in (a|x['extra']).items():
+   if v is None or not math.isfinite(v): missing[lv,r['phase'],k]+=1
+  if lv=='C2' and r['phase']=='cal' and r['slot']%10==1: c[r['node']].append([math.log(a['sd_cell']),a['ar1_cell']])
+print(counts,missing)
+for k in sorted(c): print(k,np.median(c[k],axis=0), np.quantile(c[k],.025,axis=0,method='lower'),np.quantile(c[k],.975,axis=0,method='higher'))
+PY" in /home/gianluca/BL_v8_3_stable
+ succeeded in 447ms:
+Counter({('C2', 'cal'): 16119, ('C2', 'ver'): 8200, ('R1', 'ver'): 900, ('R1', 'cal'): 891}) Counter()
+0 [2.13446191 0.08136072] [ 2.00094035 -0.01604979] [2.24965503 0.21006105]
+1 [2.12107016 0.09894547] [ 1.96473125 -0.01068658] [2.25846035 0.2121174 ]
+2 [2.12176578 0.11214976] [ 1.87796047 -0.01785693] [2.30378799 0.22220215]
+3 [2.42308584 0.0769653 ] [ 2.2935227  -0.02210135] [2.56039717 0.18333286]
+4 [2.42501854 0.10299307] [ 2.27167952 -0.00513289] [2.5720202  0.22355704]
+5 [2.43383832 0.11309103] [2.24429213 0.01457359] [2.59973624 0.21919107]
+6 [2.71275883 0.06962233] [ 2.56512576 -0.04605851] [2.8656571  0.19709409]
+7 [2.70699928 0.0960022 ] [ 2.54709947e+00 -4.22960399e-04] [2.84222059 0.18896777]
+8 [2.70307591 0.10880637] [ 2.50389718 -0.01873533] [2.89828842 0.21323396]
+
+exec
+/bin/bash -lc "cat reviews/REVISIONE_MUTUA_EQ8_20261217/RISPOSTA_CODEX_B1_REV7.txt; rg -n -i 'involucro' reviews -g '*B1*' -g '"'!CATENA_20261220/**'"' --max-count 4" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+VERDETTO: ACCETTO
+
+Per l’eq. (8), il test § 7.1 e la stima di τ, la rev. 7 dà precedenza al runner per ogni divergenza nell’esito dichiarato, inclusi adeguatezza, limite O2, vincolo d’intervallo O3, τ e insieme di confidenza. [Codice](/home/gianluca/BL_v8_3_stable/scripts/eq8_b1_mwo.py:669)
+
+Nei tre casi sintetici coincidono O1, O2, O3 e forma 2. Nei due casi con τ pubblicabile, entrambi restituiscono 600 giorni e lo stesso insieme di confidenza, da 400 a 1000 giorni. [Log](/home/gianluca/BL_v8_3_stable/reviews/EQ8_B1_EQUIVALENZA_DECISIONI.log:18)
+
+Selftest rieseguito e superato su 5.780 regioni e 574 celle. Ho verificato in memoria anche che il confronto rilevi differenze nel limite O2, nell’adeguatezza, nella pubblicabilità di τ e nei suoi estremi di confidenza.reviews/NOTE_CODEX/EQ8_B1_REV7_20261220_PER_CODEX.txt:9:involucro aperto, rumore × 0,25. τ è pubblicato in 2 casi su 3, con 600 giorni e insieme [400; 1000] identici fra le due
+reviews/NOTE_CODEX/EQ8_B1_REV2_E_CODICE_VELOCE_20261217_PER_CODEX.txt:11:     ristima il rumore con M1 e sceglie il nodo con la stessa regola dei dati; fuori involucro decadono O2 e O3;
+reviews/NOTE_CODEX/EQ8_B1_RIEPILOGO_RICONTEGGIO_20261220_PER_CODEX.txt:8:- centri, scala e involucro della griglia;
+reviews/NOTE_CODEX/EQ8_B1_REV6_PACCHETTO_20261220_PER_CODEX.txt:12:   forma 2 positiva in 1. La pubblicazione di τ resta falsa: i casi a rumore ridotto cadono fuori dall'involucro della
+reviews/REVISIONE_MUTUA_EQ8_20261217/RISPOSTA_CODEX_B1_REV6.txt:7:Prima del congelamento, applica la precedenza del runner anche alla decisione O3 finale e al relativo insieme di confidenza. `fast_equals_runner_all` confronta gli esiti prima del controllo `S_true_tau` e del calcolo dei segmenti. Ho verificato in memoria che profili distanti appena 2×10⁻¹³ possono dare lo stesso `decide()` ma segmenti e pubblicabilità finale diversi. Aggiungi un caso sintetico con O3 pubblicabile dentro l’involucro e confronta anche il τ riportato e i segmenti. [Fit osservato](/home/gianluca/BL_v8_3_stable/scripts/eq8_b1_mwo.py:689)
+reviews/REVISIONE_MUTUA_EQ8_20261217/RISPOSTA_CODEX_B1_REV2.txt:9:3. **(b) Griglia del rumore.** Sì alla 3 × 3 e a 99 repliche di calibrazione per margine e nodo. Fissate come si ricavano i centri dei nodi e l’involucro, e quali verifiche indipendenti coprono bordi e angoli. Per O2 mantengo il limite superiore di Wilson ≤ 5%, pari ad al massimo 3 false esclusioni su 200. Per O3 va riportato il denominatore della copertura dopo tutti i criteri che determinano se τ viene pubblicato. [Regole REV. 2](/home/gianluca/BL_v8_3_stable/docs/PROTOCOL_EQ8_B1_MWO_DRAFT.md:31)
+
+exec
+/bin/bash -lc "rg -n -i 'involucro|envelop' reviews/REVISIONE_MUTUA_EQ8_20261217 docs/PROGRAMMA_EQ8_NOTA_20261215.md reviews/NOTE_CODEX -g '*B1*' -g '*20261217*'; sed -n '514,555p' docs/PROGRAMMA_EQ8_NOTA_20261215.md; sed -n '362,381p;422,447p' scripts/eq8_hmi_r1.py; sed -n '1,45p' README_V84.md; head -25 docs/PROTOCOL_P1_SBL_SERIES.md; head -25 docs/PROTOCOL_P2_QUENCHING.md" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+reviews/NOTE_CODEX/EQ8_B1_REV7_20261220_PER_CODEX.txt:9:involucro aperto, rumore × 0,25. τ è pubblicato in 2 casi su 3, con 600 giorni e insieme [400; 1000] identici fra le due
+reviews/NOTE_CODEX/EQ8_B1_RIEPILOGO_RICONTEGGIO_20261220_PER_CODEX.txt:8:- centri, scala e involucro della griglia;
+reviews/REVISIONE_MUTUA_EQ8_20261217/RISPOSTA_CODEX_B1_REV6.txt:7:Prima del congelamento, applica la precedenza del runner anche alla decisione O3 finale e al relativo insieme di confidenza. `fast_equals_runner_all` confronta gli esiti prima del controllo `S_true_tau` e del calcolo dei segmenti. Ho verificato in memoria che profili distanti appena 2×10⁻¹³ possono dare lo stesso `decide()` ma segmenti e pubblicabilità finale diversi. Aggiungi un caso sintetico con O3 pubblicabile dentro l’involucro e confronta anche il τ riportato e i segmenti. [Fit osservato](/home/gianluca/BL_v8_3_stable/scripts/eq8_b1_mwo.py:689)
+reviews/NOTE_CODEX/EQ8_B1_REV6_PACCHETTO_20261220_PER_CODEX.txt:12:   forma 2 positiva in 1. La pubblicazione di τ resta falsa: i casi a rumore ridotto cadono fuori dall'involucro della
+reviews/NOTE_CODEX/EQ8_B1_REV2_E_CODICE_VELOCE_20261217_PER_CODEX.txt:11:     ristima il rumore con M1 e sceglie il nodo con la stessa regola dei dati; fuori involucro decadono O2 e O3;
+reviews/REVISIONE_MUTUA_EQ8_20261217/RISPOSTA_CODEX_B1_REV2.txt:9:3. **(b) Griglia del rumore.** Sì alla 3 × 3 e a 99 repliche di calibrazione per margine e nodo. Fissate come si ricavano i centri dei nodi e l’involucro, e quali verifiche indipendenti coprono bordi e angoli. Per O2 mantengo il limite superiore di Wilson ≤ 5%, pari ad al massimo 3 false esclusioni su 200. Per O3 va riportato il denominatore della copertura dopo tutti i criteri che determinano se τ viene pubblicato. [Regole REV. 2](/home/gianluca/BL_v8_3_stable/docs/PROTOCOL_EQ8_B1_MWO_DRAFT.md:31)
+## 16. Programma per τ e le due forme (17/12; Codex ACCETTO alla REV. 2; Gianluca: «ok va bene»)
+
+Testo concordato: `reviews/NOTE_CODEX/PROGRAMMA_TAU_FORME_20261217_PER_CODEX.txt` (REV. 2), revisioni di Codex in
+`reviews/REVISIONE_MUTUA_EQ8_20261217/RISPOSTA_CODEX_PROGRAMMA_R1.txt` (MODIFICO) e `…_R2.txt` (ACCETTO).
+
+**Obiettivi, in ordine di difficoltà**
+- **O1.** La derivata migliora la previsione dell'efficienza BL a pari T? Il criterio è il guadagno fuori blocco di M2 su M1,
+  calibrato anche contro il ritardo (M3) e la memoria (M5).
+- **O2.** Quanto vale il calo dinamico δ (dal 1° al 3° quartile di |Ṫ| a T mediano), oppure fino a quanto lo escludiamo? I
+  limiti vengono da test calibrati invertiti; «nessun margine dichiarabile» è un esito ammesso.
+- **O3.** Quanto vale τ, con il suo intervallo? Serve un limite inferiore di Wilson al 95% ≥ 80% per rilevazione e
+  identificazione congiunte, scenario per scenario, con copertura verificata. τ = √(b/a) si riporta solo con entrambi i
+  coefficienti vincolati e un intervallo chiuso lontano dai bordi della griglia.
+
+**Correzioni di metodo, per ogni passo nuovo**
+- **(i)** Il generatore usa i residui di M1 calcolati dopo il congelamento. Deve riprodurre dispersione, dipendenza temporale,
+  eteroschedasticità e selezione. Va verificato anche su statistiche diverse da quelle usate per tararlo.
+- **(ii)** Le soglie sono simulate, con repliche indipendenti per calibrazione e verifica. Ogni replica ripete l'intera
+  procedura, compresa la stima del rumore. «Non calibrato» resta distinto da «potenza insufficiente».
+
+**Accesso al fit (modifica del vincolo del § 14, approvata da Gianluca il 17/12)**
+- Il fit unico si fa se almeno uno fra O1 e O2 supera i propri criteri, fissati nel protocollo prima delle simulazioni.
+- La stima di τ è subordinata, separatamente, a O3.
+- Il riconteggio indipendente di Codex è obbligatorio.
+
+**Passi**
+- **P0.** H6 SSN (in corsa) e riconteggi di Codex di A-HMI e di H6 SSN.
+- **P1.** A, stadio `arise`: secondario e post hoc, con congelamento proprio dopo H6 e 5000 repliche. Dichiara l'eccezione
+  alla regola (i), perché il protocollo A è già congelato.
+- **P2.** Audit DPD, senza leggere ε:
+  - copertura geometrica distinta dal campione abbinato magneticamente (1974–2012);
+  - selezione per area e attività, ricomparse, discontinuità del 1988, leva residua di Ṫ² e blocchi equivalenti;
+  - H mancante tenuto separato da H = +1.
+- **P3.** Protocollo e codice B1 rivisti fino ad ACCETTO.
+  - Proxy (12)/(14), T dalle aree, modelli M0–M5 (M4 come controllo di asimmetria).
+  - Due serie di simulazioni: una a δ fissato (5, 10, 20, 30%) e una a τ fisico fissato (0,25, 0,5, 1, 2, 3, 5 anni).
+  - Quenching d'ampiezza del 10% a T mediano, con sensibilità al 5% e al 20%.
+  - Da congelare: criteri quantitativi di O1 e O2, regola d'accesso a P4, griglia di stima più ampia degli scenari.
+  - Studio di potenza nella notte 18→19, dopo revisione, congelamento e prova dei tempi.
+- **P4.** Fit unico secondo la regola d'accesso, il 19, solo a verifiche concluse.
+- **Rinviati:** C lungo (resa polare su scala di ciclo) e D (fit di dinamo).
+
+    return min(gain(oob, "Mchi", "M1", o) for o in blocks)
+
+
+def eq19_score(oob):
+    """Note test 1: Eq. 19 against Eq. 18 out of block, robust to single-block omission."""
+    blocks = [None] + list(oob["E18"].keys())
+    return min(gain(oob, "E19", "E18", o) for o in blocks)
+
+
+def form2_score(oob):
+    blocks = [None] + list(oob["M1"].keys())
+    return min(gain(oob, "M2", c, o) for c in ("M1", "M3", "M4", "M5") for o in blocks)
+
+
+def delta_of(a, tau, ref):
+    """delta = 1 - D(T_med, |rate| Q1) / D(T_med, |rate| Q3) for form (2)."""
+    u1 = (ref["T_med"] / T_SCALE) ** 2 + (tau * ref["q1"] / T_SCALE) ** 2
+    u3 = (ref["T_med"] / T_SCALE) ** 2 + (tau * ref["q3"] / T_SCALE) ** 2
+    return 1 - (1 + a * u1) / (1 + a * u3)
+
+    return dict(sd_cell=float(cm.m.std(ddof=1)), ar1_cell=float(np.mean(ar)) if ar else None)
+
+
+def procedure(y, lv, P, ref, with_cv=True, tau_true=None):
+    """Full procedure on one response vector: fits, tau profile, delta, margins, out-of-block scores."""
+    mask = np.ones(len(y), bool)
+    fits = fit_models(y, lv, P, mask)
+    s2, c2, _, ex2 = fits["M2"]
+    a2, tau = float(c2[0]), ex2["tau"]
+    prof = np.array([p[1] for p in ex2["profile"]])
+    res = dict(sse={k: v[0] for k, v in fits.items()}, a=a2, tau=tau,
+               tau_defined=bool(a2 > BORDER and tau > 0),
+               tau_profile=((prof - prof.min()) / prof.min()).tolist(),
+               delta=float(delta_of(a2, tau, ref)),
+               s0=(fits["M1"][0] - s2) / s2,
+               margins=margin_stats(y, lv, P, fits, ref),
+               lag=fits["M3"][3]["lag"], kappa=fits["M5"][3]["kappa"],
+               adequacy={k: adequacy_stats(y, lv, P, fits, k) for k in ("M1", "M2")})
+    if tau_true is not None:
+        t2, rate = u_columns(P)
+        st = fit_denominator(tau_u(t2[0], rate, tau_true)[:, None], y, lv, mask)[0]
+        res["tau_true"] = tau_true
+        res["tau_true_profile"] = (st - prof.min()) / prof.min()  # same grid minimum as the reported set (Codex)
+    if with_cv:
+        oob = heldout(y, lv, P)
+        res["detect"] = detection_score(oob)
+# SHARP BL — v8.4 (Python), branch `v8.4-python-gianluca`
+
+> **Priorita comuni Codex–Claude:** [piano di lavoro](docs/BL_WORK_PLAN.md).
+> **1.** Evoluzione della mappa HMI contro il bipolo del proxy nello stesso SFT.
+> **2.** Confronto con osservazioni successive, separate dallo sviluppo del modello.
+> Stato delle altre linee e prossimi passi: [HANDOFF](docs/HANDOFF.md).
+
+Questo branch porta in Python la pipeline SHARP BL v8.3 di Paolo Romano,
+corregge geometria, maschera e assegnazione del ciclo, e la estende da un
+singolo istante a una **serie di tutta l'era HMI (2010–2026), con una misura
+per HARP**.
+
+**Obiettivo scientifico.** Costruire una serie osservativa della sorgente
+Babcock–Leighton (S_BL) e studiarne il **quenching**: verificare come tilt,
+latitudine ed efficienza della sorgente variano rispetto all'attività.
+Misura HMI: [valutazione](docs/HMI_MEASUREMENT_ASSESSMENT.md) e
+[sintesi storica sul quenching](docs/HMI_QUENCHING_SYNTHESIS.md). Le priorita
+operative e lo stato MDI aggiornato sono nel [piano comune](docs/BL_WORK_PLAN.md).
+
+Note sulle definizioni:
+- *Una misura per HARP* non equivale necessariamente a una misura per regione
+  fisica: una regione può ricomparire con una nuova HARP (ricomparse candidate,
+  protocollo P1e) e una HARP può essere complessa o contenere più regioni NOAA.
+- *S_BL* è un proxy della sorgente BL **misurato all'istante del record
+  selezionato** (il primario è il più vicino al meridiano centrale, non
+  necessariamente all'emersione). Non misura
+  direttamente quanto campo polare resterà al ciclo successivo: in mezzo
+  intervengono evoluzione, cancellazione e trasporto superficiale. Lo stesso
+  vale per il contributo al dipolo assiale D e D_bal.
+
+Il codice IDL v8.3 (`idl/`, `scripts/`) non è modificato e resta come
+riferimento; `main` non è toccato da questo branch.
+
+## Cosa cambia rispetto alla v8.3
+
+| | v8.3 (IDL) | v8.4 (Python) |
+|---|---|---|
+| Coordinate | latitudine da sin(CRVAL2) + (j − CRPIX2)·Δμ, distanze in pixel con scala unica | longitudine e latitudine dalla WCS completa (le mappe SHARP CEA sono **oblique**, centrate sulla patch); centroidi, d e tilt **sulla sfera** |
+| Maschera | bitmap ≥ 1 (include pixel **esterni** alla HARP) | **bitmap ≥ 33** (solo pixel interni) |
+| Soglia | 1000 G nella routine, 100 G nel launcher | **100 G** ovunque |
+| Ciclo | dalla sola data (ciclo 25 da 2019-12) | dalla data, ma **dalla latitudine** nelle finestre di sovrapposizione 2010–2011 e 2017–2021 (mistura di gaussiane, mai dalle polarità) |
+| Campione | tutte le HARP di un istante | **un record per HARP**, il più vicino al meridiano centrale (\|lon\| ≤ 30°, QUALITY = 0) |
+| Grandezze | S_BL = hale_sign · Φ · d · cos λ · sin α | la stessa S_BL, più il contributo al dipolo assiale D e D_bal (indipendenti da Hale e ciclo) |
+
+Effetto sul caso di prova 2024-05-08 03:12 TAI (tabella `output/test_20240508_compare.csv`,
+# Protocollo P1 — Serie S_BL per regione e per rotazione di Carrington (v8.4)
+
+Stato: **congelato il 2026-11-03**, prima della selezione dei record, dello
+scaricamento dei FITS e di qualunque calcolo della serie. Dopo il congelamento
+questo file non si modifica: ogni cambiamento di regola richiede un nuovo
+protocollo (P1b, P2, …). Lo script che esegue P1 registra lo SHA-256 di questo
+file in ogni output.
+
+## 0. Cosa è già stato visto (protocollo non del tutto cieco)
+
+- Il caso di prova di Paolo Romano (2024-05-08 03:12 TAI, 13 HARP), con il
+  metodo v8.3 e con quello v8.4: tabella in `output/test_20240508_compare.csv`.
+  Su questo caso è stata scelta la bitmap ≥ 33 (§3).
+- I metadati SHARP (keyword) di tutte le HARP 2010-05 → 2014-01: posizioni,
+  flusso, QUALITY, numero di regioni NOAA. **Nessuna polarità, nessun tilt,
+  nessun S_BL** della serie è stato calcolato o guardato.
+
+## 1. Scopo
+
+Produrre, per l'era HMI (2010-05 → ultimo mese disponibile su JSOC):
+1. un catalogo con **una misura per HARP** della sorgente Babcock–Leighton;
+2. le somme per rotazione di Carrington (CR) e per emisfero.
+
+P1 produce solo la serie. I test del quenching sono in un protocollo
+successivo (P2), scritto e congelato prima di guardare la serie.
+# Protocollo P2 — Test osservativi del quenching Babcock–Leighton (v8.4)
+
+Stato: **congelato il 2026-11-03** (commit), **prima** di calcolare
+la serie P1. Dopo il congelamento questo file non si modifica: ogni
+cambiamento richiede un nuovo protocollo (P2b, …). Lo script che esegue P2
+registra lo SHA-256 di questo file e di `PROTOCOL_P1_SBL_SERIES.md` in ogni
+output.
+
+## 0. Cosa è già stato visto
+
+- Il caso di prova 2024-05-08 (13 HARP), metodi v8.3 e v8.4.
+- I metadati SHARP (posizioni, flusso, QUALITY, numero NOAA) e il numero di
+  macchie emisferico SILSO. **Nessun tilt, polarità o S_BL della serie** è
+  stato calcolato o guardato quando questo protocollo è stato scritto.
+
+## 1. Domande
+
+Con le sole regioni dell'era HMI (cicli 24 e 25):
+- **Q1, quenching del tilt (TQ):** il coefficiente di Joy diminuisce quando
+  l'attività è più alta?
+- **Q2, quenching in latitudine (LQ):** a parità di fase del ciclo, le
+  regioni emergono a latitudini più alte quando l'attività è più alta?
+- **Q3, efficienza della sorgente:** il contributo al dipolo per unità di
+  flusso emerso diminuisce quando l'attività è più alta?
+
+
+codex
+Ho verificato la copertura di semi e scenari. Per l’involucro confronterò i quantili dei nodi con centro estremo, come indica la rev. 3, con gli estremi fra tutti i quantili usati nel riepilogo.
+apply patch
+patch: completed
+/home/gianluca/BL_v8_3_stable/reviews/CATENA_20261220/riconteggio_b1.py
+diff --git a/reviews/CATENA_20261220/riconteggio_b1.py b/reviews/CATENA_20261220/riconteggio_b1.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..de0d9a5381ad5b908d8ce233edcf127614a3274c
+--- /dev/null
++++ b/reviews/CATENA_20261220/riconteggio_b1.py
+@@ -0,0 +1,327 @@
++#!/usr/bin/env python3
++"""Riconteggio della campagna B1 a partire dalle statistiche salvate."""
++
++import csv
++import hashlib
++import json
++import math
++import statistics
++from collections import Counter, defaultdict
++from pathlib import Path
++
++import numpy as np
++
++
++ROOT = Path(__file__).resolve().parents[2]
++SOURCE = ROOT / "results/EQ8_B1_MWO"
++DEST = Path(__file__).resolve().parent
++MARGINS = (0.05, 0.1, 0.2, 0.3)
++YEARS = (0.25, 0.5, 1, 2, 3, 5)
++TAU = (0, 25, 50, 75, 100, 150, 200, 300, 400, 600, 800, 1000, 1200,
++       1600, 2000, 2400, 3000, 3650, 4400, 5500)
++SCORES = ("O1", "detect_general", "form2", "s0", "pred1", "eq19", "m1_over_m0")
++RESIDUALS = ("log_sd_cell", "ar1_cell", "kurtosis_within", "ar2_cell")
++NULLS = ({"kind": "M0"}, {"kind": "M1"}, {"kind": "M3", "lag": 3},
++         {"kind": "M5", "kappa": 3}, {"kind": "M5", "kappa": 8})
++M2 = tuple({"kind": "M2", "delta": m} for m in MARGINS)
++VARIANTS = ((23, {"boot": "blocks"}), (28, {"t_error": True}))
++TAU_SCENARIOS = {
++    **{5 + i: (f"delta {m}", truth) for i, (m, truth) in enumerate(zip(MARGINS, M2))},
++    **{9 + i: (f"tau {y} yr", {"kind": "M2tau", "tau_yr": y})
++       for i, y in enumerate(YEARS)},
++    **{15 + i: (f"tau {y} yr, amp {a:.0%}", {"kind": "M2tau", "tau_yr": y, "amp": a})
++       for i, (a, y) in enumerate((a, y) for a in (0.05, 0.2) for y in (1, 3, 5))},
++}
++
++
++def scenario_map():
++    cases = {i: (4, truth, {}) for i, truth in enumerate(NULLS + M2)}
++    for slot in range(9, 21):
++        cases[slot] = (4, TAU_SCENARIOS[slot][1], {})
++    cases[21] = (4, {"kind": "M4_rise", "delta": 0.2}, {})
++    cases[22] = (4, {"kind": "M2_rate_only", "delta": 0.2}, {})
++    for slot, variant in VARIANTS:
++        for offset, truth in enumerate((NULLS[1],) + M2):
++            cases[slot + offset] = (4, truth, variant)
++    for i, node in enumerate((0, 2, 6, 8)):
++        cases[50 + 2 * i] = (node, NULLS[1], {})
++        cases[51 + 2 * i] = (node, M2[2], {})
++    for node in range(9):
++        for offset, truth in enumerate(NULLS + M2):
++            cases[100 + 10 * node + offset] = (node, truth, {})
++    return cases
++
++
++def load_replicates():
++    buckets = {level: defaultdict(list) for level in ("C2", "R1")}
++    cases = scenario_map()
++    seen = defaultdict(set)
++    digest = hashlib.sha256()
++    with (SOURCE / "REPLICATES_B1.jsonl").open("rb") as stream:
++        for line in stream:
++            digest.update(line)
++            row = json.loads(line)
++            slot, seed = row["slot"], row["seed"]
++            calibration = slot >= 100
++            phase = "cal" if calibration else "ver"
++            index = slot - 40 if calibration else slot
++            replica = seed - (37_900_000 + 400 * index + (0 if calibration else 200))
++            r1 = (140 <= slot <= 148 and replica < 99) if calibration else (slot < 9 and replica < 100)
++            if (not 0 <= replica < (199 if calibration else 200)
++                    or replica in seen[slot] or phase != row["phase"]
++                    or (row["node"], row["truth"], row["variant"]) != cases[slot]
++                    or ("R1" in row) != r1):
++                raise ValueError(f"Metadati incompatibili per slot {slot}, seme {seed}")
++            seen[slot].add(replica)
++            for level in ("C2", "R1") if r1 else ("C2",):
++                stat = row[level]
++                if len(stat["tau_profile"]) != len(TAU):
++                    raise ValueError(f"Profilo di τ incompleto per {level}, seme {seed}")
++                if (("tau_true_profile" in stat)
++                        != (row["truth"]["kind"] in {"M2", "M2tau"})):
++                    raise ValueError(f"Profilo al τ vero incompatibile per {level}, seme {seed}")
++                buckets[level][slot].append((seed, stat))
++    for slot in cases:
++        if len(seen[slot]) != (199 if slot >= 100 else 200):
++            raise ValueError(f"Slot {slot} incompleto")
++    return buckets, digest.hexdigest()
++
++
++def order_stat(values, q, upper=True):
++    ordered = sorted(values)
++    rank = q * (len(ordered) - 1)
++    return ordered[math.ceil(rank) if upper else math.floor(rank)]
++
++
++def residuals(stat):
++    m1 = stat["adequacy"]["M1"]
++    return (math.log(m1["sd_cell"]), m1["ar1_cell"],
++            stat["extra"]["kurtosis_within"], stat["extra"]["ar2_cell"])
++
++
++def calibrate(buckets):
++    cutoffs, coordinates, tails = {}, {}, {}
++    for slot in sorted(buckets):
++        if slot < 100 or slot % 10:
++            continue
++        node = str((slot - 100) // 10)
++        null_samples = [[stat for _, stat in buckets[i]] for i in range(slot, slot + 5)]
++        dynamic = {str(m): [stat for _, stat in buckets[slot + 5 + i]]
++                   for i, m in enumerate(MARGINS)}
++        cuts = {name: max(1e-8, *(order_stat((r[name] for r in sample), 0.95)
++                                  for sample in null_samples)) for name in SCORES}
++        cuts["margin"] = {m: order_stat((r["margins"][m] for r in sample), 0.99)
++                          for m, sample in dynamic.items()}
++        cuts["tau"] = order_stat((r["tau_true_profile"] for sample in dynamic.values()
++                                  for r in sample), 0.95)
++        cutoffs[node] = cuts
++        axes = list(zip(*(residuals(stat)[:2] for stat in null_samples[1])))
++        coordinates[node] = [statistics.median(axis) for axis in axes]
++        tails[node] = [(order_stat(axis, 0.025, False), order_stat(axis, 0.975))
++                       for axis in axes]
++        if node == "4":
++            scale = [statistics.stdev(axis) for axis in axes]
++    return cutoffs, coordinates, scale, tails
++
++
++def envelopes(coordinates, tails):
++    limits = {}
++    for bound, extreme, i in (("lo", min, 0), ("hi", max, 1)):
++        limits[bound] = [tails[extreme(coordinates, key=lambda node: coordinates[node][axis])][axis][i]
++                         for axis in range(2)]
++    union = {"lo": [min(t[axis][0] for t in tails.values()) for axis in range(2)],
++             "hi": [max(t[axis][1] for t in tails.values()) for axis in range(2)]}
++    return limits, union
++
++
++def classify(stat, cuts, centres, scale, limits, union):
++    point = residuals(stat)[:2]
++    distances = {node: sum(((z - c) / s) ** 2 for z, c, s in zip(point, centre, scale))
++                 for node, centre in centres.items()}
++    node = min(distances, key=distances.get)
++    t = cuts[node]
++    accepted_tau = [tau for tau, v in zip(TAU, stat["tau_profile"]) if v <= t["tau"]]
++    identified = bool(stat["tau_defined"] and accepted_tau
++                      and 0 < accepted_tau[0] and accepted_tau[-1] < TAU[-1])
++    detected = stat["O1"] > t["O1"]
++    precise = identified and accepted_tau[-1] <= 3 * accepted_tau[0]
++    base = {name: stat[name] > t[name] for name in ("O1", "detect_general", "m1_over_m0")}
++    base.update(identified=identified,
++                form2=detected and identified and all(stat[s] > t[s] for s in ("form2", "s0")))
++    true_profile = stat.get("tau_true_profile")
++    covered = None if true_profile is None else true_profile <= t["tau"]
++    decisions = []
++    for bounds in (limits, union):
++        inside = all(lo <= value <= hi for value, lo, hi in zip(point, bounds["lo"], bounds["hi"]))
++        decision = dict(base, inside=inside, published=bool(detected and precise and inside))
++        for m in MARGINS:
++            key = str(m)
++            decision[f"excl_{key}"] = inside and stat["delta"] < m and stat["margins"][key] > t["margin"][key]
++        decisions.append(decision)
++    return node, point, covered, *decisions
++
++
++def rate(k, n):
++    p = k / n
++    z = 1.959964
++    denominator = n + z * z
++    centre = (k + z * z / 2) / denominator
++    radius = z * math.sqrt(k * (1 - p) + z * z / 4) / denominator
++    return [p, centre - radius, centre + radius]
++
++
++def aggregate(decisions):
++    count = Counter()
++    for covered, flags in decisions:
++        count.update(name for name, flag in flags.items() if flag)
++        if covered is not None and flags["published"]:
++            count.update({"tau_evaluable": 1, "tau_covered": int(covered)})
++    n = len(decisions)
++    row = {name: rate(count[name], n) for name in decisions[0][1] if name != "inside"}
++    row.update(n=n, inside=count["inside"] / n)
++    if count["tau_evaluable"]:
++        total = count["tau_evaluable"]
++        row["coverage_among_published"] = [*rate(count["tau_covered"], total), total]
++    return row
++
++
++def objectives(table, buckets):
++    null_upper = [table[str(slot)]["O1"][2] for slot in range(5)]
++    corners = {str(slot): table[str(slot)]["O1"] for slot in range(50, 58)}
++    corner_upper = [corners[str(slot)][2] for slot in range(50, 58, 2)]
++    powers = {str(m): table[str(5 + i)]["O1"] for i, m in enumerate(MARGINS)}
++    o1 = dict(false_positive_upper=null_upper, power_delta=powers, corners=corners,
++              corner_false_positive_upper=corner_upper)
++    o1["pass"] = max(null_upper + corner_upper) <= 0.1 and powers["0.2"][1] >= 0.8
++    o2, stability = {}, {}
++    rng = np.random.default_rng(37_999_000)
++    for i, m in enumerate(MARGINS):
++        key = str(m)
++        # L'ordine di deposito fissa l'associazione fra indici casuali e valori.
++        values = np.asarray([stat["margins"][key] for _, stat in buckets[145 + i]])
++        samples = values[rng.integers(len(values), size=(500, len(values)))]
++        rank = math.ceil(0.99 * (len(values) - 1))
++        boot = np.sort(samples, axis=1)[:, rank]
++        stability[key] = dict(threshold=order_stat(values, 0.99),
++                              bootstrap_q05_q95=np.quantile(boot, (0.05, 0.95)).tolist())
++        checks = {}
++        for slot, variant in ((1, {}), *VARIANTS):
++            observed = table[str(slot)][f"excl_{key}"][0]
++            upper = table[str(slot + 1 + i)][f"excl_{key}"][2] if slot != 1 else table[str(5 + i)][f"excl_{key}"][2]
++            checks[json.dumps(variant) if variant else "central"] = dict(
++                false_exclusion_upper=upper, exclusion_at_zero=observed,
++                ok=upper <= 0.05 and observed >= 0.8)
++        o2[key] = dict(checks=checks, declarable=all(check["ok"] for check in checks.values()))
++    any_margin = any(m["declarable"] for m in o2.values())
++    o3 = {}
++    for slot, (label, _) in TAU_SCENARIOS.items():
++        row = table[str(slot)]
++        published = row["published"]
++        coverage = row.get("coverage_among_published")
++        o3[label] = dict(published=published, coverage_among_published=coverage,
++                         pass_=published[1] >= 0.8 and coverage is not None and coverage[0] >= 0.9)
++    sp = table["21"]["form2"]
++    return dict(O1=o1, O2=dict(margins=o2, pass_=any_margin), O2_threshold_stability=stability,
++                O3=o3, form2_specificity=dict(under_M4_rise=sp, claimable=sp[2] <= 0.1),
++                fit_access=o1["pass"] or any_margin)
++
++
++def recount(level, buckets, writer):
++    cuts, centres, scale, tails = calibrate(buckets)
++    limits, union = envelopes(centres, tails)
++    tables = ({}, {})
++    switches, node_counts = Counter(), {}
++    for slot in sorted(s for s in buckets if s < 100):
++        groups = ([], [])
++        counts = Counter()
++        for seed, stat in sorted(buckets[slot]):
++            node, point, covered, literal, wide = classify(stat, cuts, centres, scale, limits, union)
++            counts[node] += 1
++            switches.update(flag for flag in literal if literal[flag] != wide[flag])
++            writer.writerow(dict(livello=level, slot=slot, seme=seed, nodo_generatore=scenario_map()[slot][0],
++                                 nodo_scelto=node, log_sd_cell=point[0], ar1_cell=point[1],
++                                 dentro_involucro=literal["inside"], dentro_involucro_depositato=wide["inside"],
++                                 O1=literal["O1"], tau_identificato=literal["identified"],
++                                 tau_pubblicabile=literal["published"], tau_coperto=covered,
++                                 forma2=literal["form2"],
++                                 **{f"excl_{m}": literal[f"excl_{m}"] for m in MARGINS}))
++            for group, flags in zip(groups, (literal, wide)):
++                group.append((covered, flags))
++        for table, group in zip(tables, groups):
++            table[str(slot)] = aggregate(group)
++        node_counts[str(slot)] = dict(sorted(counts.items()))
++    intervals = {}
++    for name, axis in zip(RESIDUALS, zip(*(residuals(stat) for _, stat in buckets[1]))):
++        values = [v for v in axis if v is not None and math.isfinite(v)]
++        intervals[name] = [order_stat(values, 0.025, False), order_stat(values, 0.975), len(values)]
++    output = []
++    for envelope, table in zip((limits, union), tables):
++        summary = dict(level=level, thresholds=cuts, node_centres=centres, scale=scale,
++                       envelope=envelope, table=table, adequacy_intervals=intervals)
++        if level == "C2":
++            summary.update(objectives(table, buckets))
++        output.append(summary)
++    return *output, dict(nodi_per_slot=node_counts, decisioni_che_cambiano=dict(switches),
++                         quantili_per_nodo=tails)
++
++
++def compare(recalculated, deposited):
++    differences = {}
++    maximum = 0.0
++    leaves = 0
++
++    def visit(a, b, path):
++        nonlocal maximum, leaves
++        if isinstance(a, dict) and isinstance(b, dict):
++            for key in sorted(a.keys() | b.keys()):
++                visit(a.get(key), b.get(key), f"{path}/{key}")
++        elif isinstance(a, list) and isinstance(b, list) and len(a) == len(b):
++            for index, (x, y) in enumerate(zip(a, b)):
++                visit(x, y, f"{path}/{index}")
++        else:
++            leaves += 1
++            if type(a) in (float, int) and type(b) in (float, int):
++                delta = float(a - b)
++                maximum = max(maximum, abs(delta))
++                if abs(delta) > 1e-12:
++                    differences[path] = dict(ricalcolato=a, depositato=b, scarto=delta)
++            elif type(a) is not type(b) or a != b:
++                differences[path] = dict(ricalcolato=a, depositato=b, scarto=None)
++
++    visit(recalculated, deposited, "")
++    return dict(valori_confrontati=leaves, scarto_assoluto_massimo=maximum,
++                differenze_oltre_tolleranza=differences)
++
++
++def main():
++    buckets, sha = load_replicates()
++    comparison = {}
++    columns = ["livello", "slot", "seme", "nodo_generatore", "nodo_scelto", "log_sd_cell", "ar1_cell",
++               "dentro_involucro", "dentro_involucro_depositato", "O1", "tau_identificato",
++               "tau_pubblicabile", "tau_coperto", "forma2", *(f"excl_{m}" for m in MARGINS)]
++    with (DEST / "VERIFICA_CODEX_B1_REPLICHE.csv").open("w", newline="") as stream:
++        writer = csv.DictWriter(stream, columns)
++        writer.writeheader()
++        for level, sample in buckets.items():
++            literal, union, audit = recount(level, sample, writer)
++            deposited = json.loads((SOURCE / f"SUMMARY_B1_{level}.json").read_text())
++            comparison[level] = dict(ricalcolato=literal, scarto=compare(literal, deposited),
++                                     involucro_come_depositato=union["envelope"],
++                                     scarto_con_involucro_come_depositato=compare(union, deposited),
++                                     repliche_calibrazione=sum(len(v) for s, v in sample.items() if s >= 100),
++                                     repliche_verifica=sum(len(v) for s, v in sample.items() if s < 100),
++                                     **audit)
++    different = any(result["scarto"]["differenze_oltre_tolleranza"] for result in comparison.values())
++    output = dict(tappa="B1 riepilogo", verdetto="MODIFICO" if different else "ACCETTO",
++                  confronto=comparison, sha256_repliche=sha,
++                  involucro_protocollo="Quantili dei nodi con centro minimo e massimo per coordinata (rev. 3).",
++                  involucro_depositato="Minimo dei quantili inferiori e massimo dei quantili superiori fra tutti i nodi.",
++                  tolleranza_assoluta=1e-12)
++    path = DEST / "RICONTEGGIO_CODEX_B1_RIEPILOGO.json"
++    temporary = path.with_suffix(".json.tmp")
++    temporary.write_text(json.dumps(output, indent=2, ensure_ascii=False, allow_nan=False) + "\n")
++    temporary.replace(path)
++
++
++if __name__ == "__main__":
++    main()
+
+exec
+/bin/bash -lc '.venv/bin/python -B reviews/CATENA_20261220/riconteggio_b1.py' in /home/gianluca/BL_v8_3_stable
+ succeeded in 1187ms:
+exec
+/bin/bash -lc 'wc -l reviews/CATENA_20261220/VERIFICA_CODEX_B1_REPLICHE.csv; sha256sum -c reviews/CATENA_20261220/summaries.sha256; tail -12 reviews/CATENA_20261220/catena.log' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+9101 reviews/CATENA_20261220/VERIFICA_CODEX_B1_REPLICHE.csv
+results/EQ8_B1_MWO/SUMMARY_B1_C2.json: OK
+results/EQ8_B1_MWO/SUMMARY_B1_R1.json: OK
+2026-12-20T09:21:14+01:00 catena B1 avviata
+2026-12-20T15:21:20+01:00 potenza B1 finita e completa
+2026-12-20T15:21:23+01:00 riepiloghi B1 scritti e impronte fissate
+
+exec
+/bin/bash -lc ".venv/bin/python -B - <<'PY'
+import json
+from pathlib import Path
+p=Path('reviews/CATENA_20261220/RICONTEGGIO_CODEX_B1_RIEPILOGO.json')
+d=json.loads(p.read_bytes()); print(d['verdetto']);
+for level,c in d['confronto'].items():
+ print(level,c['repliche_calibrazione'],c['repliche_verifica']);
+ for key in ('scarto','scarto_con_involucro_come_depositato'):
+  x=c[key]; print(key,x['valori_confrontati'],x['scarto_assoluto_massimo'],len(x['differenze_oltre_tolleranza']));print(list(x['differenze_oltre_tolleranza'].items())[:18]);
+ print(c['ricalcolato']['envelope'],c['involucro_come_depositato'],c['decisioni_che_cambiano']);
+ print('C2 O3',[(k,v['published'][0], v['coverage_among_published']) for k,v in c['ricalcolato'].get('O3',{}).items() if v['published'][0]]);
+ print('fit_access',c['ricalcolato'].get('fit_access'))
+PY" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+MODIFICO
+C2 16119 8200
+scarto 1753 2.0 71
+[('/O2_threshold_stability/0.05/threshold', {'ricalcolato': 0.010922152874859661, 'depositato': 0.010922152874859661, 'scarto': None}), ('/O2_threshold_stability/0.1/threshold', {'ricalcolato': 0.011258341256753669, 'depositato': 0.011258341256753669, 'scarto': None}), ('/O2_threshold_stability/0.2/threshold', {'ricalcolato': 0.012293403430294851, 'depositato': 0.012293403430294851, 'scarto': None}), ('/O2_threshold_stability/0.3/threshold', {'ricalcolato': 0.01275182958306158, 'depositato': 0.01275182958306158, 'scarto': None}), ('/envelope/hi/0', {'ricalcolato': 2.8656571029622686, 'depositato': 2.898288416589045, 'scarto': -0.032631313626776404}), ('/envelope/hi/1', {'ricalcolato': 0.21919106677568234, 'depositato': 0.22355703856051876, 'scarto': -0.004365971784836414}), ('/envelope/lo/0', {'ricalcolato': 1.9647312462939959, 'depositato': 1.8779604711641138, 'scarto': 0.08677077512988207}), ('/table/12/inside', {'ricalcolato': 0.975, 'depositato': 0.98, 'scarto': -0.0050000000000000044}), ('/table/13/inside', {'ricalcolato': 0.97, 'depositato': 0.975, 'scarto': -0.0050000000000000044}), ('/table/16/inside', {'ricalcolato': 0.98, 'depositato': 0.985, 'scarto': -0.0050000000000000044}), ('/table/17/inside', {'ricalcolato': 0.955, 'depositato': 0.97, 'scarto': -0.015000000000000013}), ('/table/19/inside', {'ricalcolato': 0.98, 'depositato': 0.985, 'scarto': -0.0050000000000000044}), ('/table/2/inside', {'ricalcolato': 0.98, 'depositato': 0.985, 'scarto': -0.0050000000000000044}), ('/table/20/inside', {'ricalcolato': 0.895, 'depositato': 0.91, 'scarto': -0.015000000000000013}), ('/table/22/inside', {'ricalcolato': 0.99, 'depositato': 0.995, 'scarto': -0.0050000000000000044}), ('/table/3/excl_0.2/0', {'ricalcolato': 0.445, 'depositato': 0.45, 'scarto': -0.0050000000000000044}), ('/table/3/excl_0.2/1', {'ricalcolato': 0.37780600951740406, 'depositato': 0.38264068350836655, 'scarto': -0.00483467399096249}), ('/table/3/excl_0.2/2', {'ricalcolato': 0.5142669764161819, 'depositato': 0.5192438491585296, 'scarto': -0.004976872742347704})]
+scarto_con_involucro_come_depositato 1753 2.220446049250313e-16 4
+[('/O2_threshold_stability/0.05/threshold', {'ricalcolato': 0.010922152874859661, 'depositato': 0.010922152874859661, 'scarto': None}), ('/O2_threshold_stability/0.1/threshold', {'ricalcolato': 0.011258341256753669, 'depositato': 0.011258341256753669, 'scarto': None}), ('/O2_threshold_stability/0.2/threshold', {'ricalcolato': 0.012293403430294851, 'depositato': 0.012293403430294851, 'scarto': None}), ('/O2_threshold_stability/0.3/threshold', {'ricalcolato': 0.01275182958306158, 'depositato': 0.01275182958306158, 'scarto': None})]
+{'lo': [1.9647312462939959, -0.046058512019298975], 'hi': [2.8656571029622686, 0.21919106677568234]} {'lo': [1.8779604711641138, -0.046058512019298975], 'hi': [2.898288416589045, 0.22355703856051876]} {'inside': 50, 'excl_0.2': 5, 'excl_0.3': 11, 'excl_0.1': 1, 'published': 2}
+C2 O3 [('delta 0.1', 0.005, [1.0, 0.2065493117918027, 1.0, 1]), ('delta 0.2', 0.05, [0.8, 0.49016246912213224, 0.9433178490622331, 10]), ('delta 0.3', 0.03, [0.6666666666666666, 0.2999933129947433, 0.9032285897864655, 6]), ('tau 2 yr', 0.03, [0.8333333333333334, 0.4364971749742327, 0.9699466305881851, 6]), ('tau 3 yr', 0.045, [0.4444444444444444, 0.1887785197705456, 0.7333487081991259, 9]), ('tau 5 yr', 0.085, [0.23529411764705882, 0.09555044255436917, 0.4726179831177426, 17]), ('tau 1 yr, amp 5%', 0.005, [1.0, 0.2065493117918027, 1.0, 1]), ('tau 3 yr, amp 5%', 0.015, [0.0, 0.0, 0.5614970356393196, 3]), ('tau 5 yr, amp 5%', 0.05, [0.0, 0.0, 0.27753280302605776, 10]), ('tau 1 yr, amp 20%', 0.06, [1.0, 0.7575059904469021, 1.0, 12]), ('tau 3 yr, amp 20%', 0.175, [0.6571428571428571, 0.4915194938408475, 0.7916830509867624, 35]), ('tau 5 yr, amp 20%', 0.165, [0.3939393939393939, 0.24683107337806384, 0.5631655930798483, 33])]
+fit_access False
+R1 891 900
+scarto 325 2.220446049250313e-16 0
+[]
+scarto_con_involucro_come_depositato 325 2.220446049250313e-16 0
+[]
+{'lo': [2.520355705721598, -0.02137452559690398], 'hi': [2.7878700353024732, 0.1663734350418139]} {'lo': [2.520355705721598, -0.02137452559690398], 'hi': [2.7878700353024732, 0.1663734350418139]} {}
+C2 O3 []
+fit_access None
+
+apply patch
+patch: completed
+/home/gianluca/BL_v8_3_stable/reviews/CATENA_20261220/riconteggio_b1.py
+diff --git a/reviews/CATENA_20261220/riconteggio_b1.py b/reviews/CATENA_20261220/riconteggio_b1.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..2907749f75f69607ae10df0042ad7dd769215221
+--- /dev/null
++++ b/reviews/CATENA_20261220/riconteggio_b1.py
+@@ -0,0 +1,341 @@
++#!/usr/bin/env python3
++"""Riconteggio della campagna B1 a partire dalle statistiche salvate."""
++
++import csv
++import hashlib
++import json
++import math
++import statistics
++from collections import Counter, defaultdict
++from pathlib import Path
++
++import numpy as np
++
++
++ROOT = Path(__file__).resolve().parents[2]
++SOURCE = ROOT / "results/EQ8_B1_MWO"
++DEST = Path(__file__).resolve().parent
++MARGINS = (0.05, 0.1, 0.2, 0.3)
++YEARS = (0.25, 0.5, 1, 2, 3, 5)
++TAU = (0, 25, 50, 75, 100, 150, 200, 300, 400, 600, 800, 1000, 1200,
++       1600, 2000, 2400, 3000, 3650, 4400, 5500)
++SCORES = ("O1", "detect_general", "form2", "s0", "pred1", "eq19", "m1_over_m0")
++RESIDUALS = ("log_sd_cell", "ar1_cell", "kurtosis_within", "ar2_cell")
++NULLS = ({"kind": "M0"}, {"kind": "M1"}, {"kind": "M3", "lag": 3},
++         {"kind": "M5", "kappa": 3}, {"kind": "M5", "kappa": 8})
++M2 = tuple({"kind": "M2", "delta": m} for m in MARGINS)
++VARIANTS = ((23, {"boot": "blocks"}), (28, {"t_error": True}))
++TAU_SCENARIOS = {
++    **{5 + i: (f"delta {m}", truth) for i, (m, truth) in enumerate(zip(MARGINS, M2))},
++    **{9 + i: (f"tau {y} yr", {"kind": "M2tau", "tau_yr": y})
++       for i, y in enumerate(YEARS)},
++    **{15 + i: (f"tau {y} yr, amp {a:.0%}", {"kind": "M2tau", "tau_yr": y, "amp": a})
++       for i, (a, y) in enumerate((a, y) for a in (0.05, 0.2) for y in (1, 3, 5))},
++}
++
++
++def scenario_map():
++    cases = {i: (4, truth, {}) for i, truth in enumerate(NULLS + M2)}
++    for slot in range(9, 21):
++        cases[slot] = (4, TAU_SCENARIOS[slot][1], {})
++    cases[21] = (4, {"kind": "M4_rise", "delta": 0.2}, {})
++    cases[22] = (4, {"kind": "M2_rate_only", "delta": 0.2}, {})
++    for slot, variant in VARIANTS:
++        for offset, truth in enumerate((NULLS[1],) + M2):
++            cases[slot + offset] = (4, truth, variant)
++    for i, node in enumerate((0, 2, 6, 8)):
++        cases[50 + 2 * i] = (node, NULLS[1], {})
++        cases[51 + 2 * i] = (node, M2[2], {})
++    for node in range(9):
++        for offset, truth in enumerate(NULLS + M2):
++            cases[100 + 10 * node + offset] = (node, truth, {})
++    return cases
++
++
++def load_replicates():
++    buckets = {level: defaultdict(list) for level in ("C2", "R1")}
++    cases = scenario_map()
++    seen = defaultdict(set)
++    digest = hashlib.sha256()
++    with (SOURCE / "REPLICATES_B1.jsonl").open("rb") as stream:
++        for line in stream:
++            digest.update(line)
++            row = json.loads(line)
++            slot, seed = row["slot"], row["seed"]
++            calibration = slot >= 100
++            phase = "cal" if calibration else "ver"
++            index = slot - 40 if calibration else slot
++            replica = seed - (37_900_000 + 400 * index + (0 if calibration else 200))
++            r1 = (140 <= slot <= 148 and replica < 99) if calibration else (slot < 9 and replica < 100)
++            if (not 0 <= replica < (199 if calibration else 200)
++                    or replica in seen[slot] or phase != row["phase"]
++                    or (row["node"], row["truth"], row["variant"]) != cases[slot]
++                    or ("R1" in row) != r1):
++                raise ValueError(f"Metadati incompatibili per slot {slot}, seme {seed}")
++            seen[slot].add(replica)
++            for level in ("C2", "R1") if r1 else ("C2",):
++                stat = row[level]
++                if len(stat["tau_profile"]) != len(TAU):
++                    raise ValueError(f"Profilo di τ incompleto per {level}, seme {seed}")
++                if (("tau_true_profile" in stat)
++                        != (row["truth"]["kind"] in {"M2", "M2tau"})):
++                    raise ValueError(f"Profilo al τ vero incompatibile per {level}, seme {seed}")
++                buckets[level][slot].append((seed, stat))
++    for slot in cases:
++        if len(seen[slot]) != (199 if slot >= 100 else 200):
++            raise ValueError(f"Slot {slot} incompleto")
++    return buckets, digest.hexdigest()
++
++
++def order_stat(values, q, upper=True):
++    ordered = sorted(values)
++    rank = q * (len(ordered) - 1)
++    return ordered[math.ceil(rank) if upper else math.floor(rank)]
++
++
++def residuals(stat):
++    m1 = stat["adequacy"]["M1"]
++    return (math.log(m1["sd_cell"]), m1["ar1_cell"],
++            stat["extra"]["kurtosis_within"], stat["extra"]["ar2_cell"])
++
++
++def calibrate(buckets):
++    cutoffs, coordinates, tails = {}, {}, {}
++    for slot in sorted(buckets):
++        if slot < 100 or slot % 10:
++            continue
++        node = str((slot - 100) // 10)
++        null_samples = [[stat for _, stat in buckets[i]] for i in range(slot, slot + 5)]
++        dynamic = {str(m): [stat for _, stat in buckets[slot + 5 + i]]
++                   for i, m in enumerate(MARGINS)}
++        cuts = {name: max(1e-8, *(order_stat((r[name] for r in sample), 0.95)
++                                  for sample in null_samples)) for name in SCORES}
++        cuts["margin"] = {m: order_stat((r["margins"][m] for r in sample), 0.99)
++                          for m, sample in dynamic.items()}
++        cuts["tau"] = order_stat((r["tau_true_profile"] for sample in dynamic.values()
++                                  for r in sample), 0.95)
++        cutoffs[node] = cuts
++        axes = list(zip(*(residuals(stat)[:2] for stat in null_samples[1])))
++        coordinates[node] = [statistics.median(axis) for axis in axes]
++        tails[node] = [(order_stat(axis, 0.025, False), order_stat(axis, 0.975))
++                       for axis in axes]
++        if node == "4":
++            scale = [statistics.stdev(axis) for axis in axes]
++    return cutoffs, coordinates, scale, tails
++
++
++def envelopes(coordinates, tails):
++    limits = {}
++    for bound, extreme, i in (("lo", min, 0), ("hi", max, 1)):
++        limits[bound] = [tails[extreme(coordinates, key=lambda node: coordinates[node][axis])][axis][i]
++                         for axis in range(2)]
++    union = {"lo": [min(t[axis][0] for t in tails.values()) for axis in range(2)],
++             "hi": [max(t[axis][1] for t in tails.values()) for axis in range(2)]}
++    return limits, union
++
++
++def classify(stat, cuts, centres, scale, limits, union):
++    point = residuals(stat)[:2]
++    distances = {node: sum(((z - c) / s) ** 2 for z, c, s in zip(point, centre, scale))
++                 for node, centre in centres.items()}
++    node = min(distances, key=distances.get)
++    t = cuts[node]
++    accepted_tau = [tau for tau, v in zip(TAU, stat["tau_profile"]) if v <= t["tau"]]
++    identified = bool(stat["tau_defined"] and accepted_tau
++                      and 0 < accepted_tau[0] and accepted_tau[-1] < TAU[-1])
++    detected = stat["O1"] > t["O1"]
++    precise = identified and accepted_tau[-1] <= 3 * accepted_tau[0]
++    base = {name: stat[name] > t[name] for name in ("O1", "detect_general", "m1_over_m0")}
++    base.update(identified=identified,
++                form2=detected and identified and all(stat[s] > t[s] for s in ("form2", "s0")))
++    true_profile = stat.get("tau_true_profile")
++    covered = None if true_profile is None else true_profile <= t["tau"]
++    decisions = []
++    for bounds in (limits, union):
++        inside = all(lo <= value <= hi for value, lo, hi in zip(point, bounds["lo"], bounds["hi"]))
++        decision = dict(base, inside=inside, published=bool(detected and precise and inside))
++        for m in MARGINS:
++            key = str(m)
++            decision[f"excl_{key}"] = inside and stat["delta"] < m and stat["margins"][key] > t["margin"][key]
++        decisions.append(decision)
++    return node, point, covered, *decisions
++
++
++def rate(k, n):
++    p = k / n
++    z = 1.959964
++    denominator = n + z * z
++    centre = (k + z * z / 2) / denominator
++    radius = z * math.sqrt(k * (1 - p) + z * z / 4) / denominator
++    return [p, centre - radius, centre + radius]
++
++
++def aggregate(decisions):
++    count = Counter()
++    for covered, flags in decisions:
++        count.update(name for name, flag in flags.items() if flag)
++        if covered is not None and flags["published"]:
++            count.update({"tau_evaluable": 1, "tau_covered": int(covered)})
++    n = len(decisions)
++    row = {name: rate(count[name], n) for name in decisions[0][1] if name != "inside"}
++    row.update(n=n, inside=count["inside"] / n)
++    if count["tau_evaluable"]:
++        total = count["tau_evaluable"]
++        row["coverage_among_published"] = [*rate(count["tau_covered"], total), total]
++    return row
++
++
++def objectives(table, buckets):
++    null_upper = [table[str(slot)]["O1"][2] for slot in range(5)]
++    corners = {str(slot): table[str(slot)]["O1"] for slot in range(50, 58)}
++    corner_upper = [corners[str(slot)][2] for slot in range(50, 58, 2)]
++    powers = {str(m): table[str(5 + i)]["O1"] for i, m in enumerate(MARGINS)}
++    o1 = dict(false_positive_upper=null_upper, power_delta=powers, corners=corners,
++              corner_false_positive_upper=corner_upper)
++    o1["pass"] = max(null_upper + corner_upper) <= 0.1 and powers["0.2"][1] >= 0.8
++    o2, stability = {}, {}
++    rng = np.random.default_rng(37_999_000)
++    for i, m in enumerate(MARGINS):
++        key = str(m)
++        # L'ordine di deposito fissa l'associazione fra indici casuali e valori.
++        values = np.asarray([stat["margins"][key] for _, stat in buckets[145 + i]])
++        samples = values[rng.integers(len(values), size=(500, len(values)))]
++        rank = math.ceil(0.99 * (len(values) - 1))
++        boot = np.sort(samples, axis=1)[:, rank]
++        stability[key] = dict(threshold=order_stat(values, 0.99),
++                              bootstrap_q05_q95=np.quantile(boot, (0.05, 0.95)).tolist())
++        checks = {}
++        pairs = [(1, 5, {})] + [(slot, slot + 1, variant) for slot, variant in VARIANTS]
++        for slot, dynamic_start, variant in pairs:
++            observed = table[str(slot)][f"excl_{key}"][0]
++            upper = table[str(dynamic_start + i)][f"excl_{key}"][2]
++            checks[json.dumps(variant) if variant else "central"] = dict(
++                false_exclusion_upper=upper, exclusion_at_zero=observed,
++                ok=upper <= 0.05 and observed >= 0.8)
++        o2[key] = dict(checks=checks, declarable=all(check["ok"] for check in checks.values()))
++    any_margin = any(m["declarable"] for m in o2.values())
++    o3 = {}
++    for slot, (label, _) in TAU_SCENARIOS.items():
++        row = table[str(slot)]
++        published = row["published"]
++        coverage = row.get("coverage_among_published")
++        o3[label] = dict(published=published, coverage_among_published=coverage,
++                         pass_=published[1] >= 0.8 and coverage is not None and coverage[0] >= 0.9)
++    sp = table["21"]["form2"]
++    return dict(O1=o1, O2=dict(margins=o2, pass_=any_margin), O2_threshold_stability=stability,
++                O3=o3, form2_specificity=dict(under_M4_rise=sp, claimable=sp[2] <= 0.1),
++                fit_access=o1["pass"] or any_margin)
++
++
++def recount(level, buckets, writer):
++    cuts, centres, scale, tails = calibrate(buckets)
++    limits, union = envelopes(centres, tails)
++    cases = scenario_map()
++    tables = ({}, {})
++    switches, node_counts = Counter(), {}
++    for slot in sorted(s for s in buckets if s < 100):
++        groups = ([], [])
++        counts = Counter()
++        for seed, stat in sorted(buckets[slot]):
++            node, point, covered, literal, wide = classify(stat, cuts, centres, scale, limits, union)
++            counts[node] += 1
++            switches.update(flag for flag in literal if literal[flag] != wide[flag])
++            writer.writerow(dict(livello=level, slot=slot, seme=seed, nodo_generatore=cases[slot][0],
++                                 nodo_scelto=node, log_sd_cell=point[0], ar1_cell=point[1],
++                                 dentro_involucro=literal["inside"], dentro_involucro_depositato=wide["inside"],
++                                 O1=literal["O1"], tau_identificato=literal["identified"],
++                                 tau_pubblicabile=literal["published"], tau_coperto=covered,
++                                 forma2=literal["form2"],
++                                 **{f"excl_{m}": literal[f"excl_{m}"] for m in MARGINS}))
++            for group, flags in zip(groups, (literal, wide)):
++                group.append((covered, flags))
++        for table, group in zip(tables, groups):
++            table[str(slot)] = aggregate(group)
++        node_counts[str(slot)] = dict(sorted(counts.items()))
++    intervals = {}
++    for name, axis in zip(RESIDUALS, zip(*(residuals(stat) for _, stat in buckets[1]))):
++        values = [v for v in axis if v is not None and math.isfinite(v)]
++        intervals[name] = [order_stat(values, 0.025, False), order_stat(values, 0.975), len(values)]
++    output = []
++    for envelope, table in zip((limits, union), tables):
++        summary = dict(level=level, thresholds=cuts, node_centres=centres, scale=scale,
++                       envelope=envelope, table=table, adequacy_intervals=intervals)
++        if level == "C2":
++            summary.update(objectives(table, buckets))
++        output.append(summary)
++    audit = dict(nodi_per_slot=node_counts, decisioni_che_cambiano=dict(switches),
++                 quantili_per_nodo=tails)
++    return output[0], output[1], audit
++
++
++def compare(recalculated, deposited):
++    differences = {}
++    maximum = 0.0
++    leaves = 0
++
++    def visit(a, b, path):
++        nonlocal maximum, leaves
++        if isinstance(a, dict) and isinstance(b, dict):
++            for key in sorted(a.keys() | b.keys()):
++                field = f"{path}/{key}"
++                if key in a and key in b:
++                    visit(a[key], b[key], field)
++                else:
++                    differences[field] = dict(ricalcolato=a.get(key), depositato=b.get(key),
++                                              presente_in_ricalcolo=key in a,
++                                              presente_in_deposito=key in b, scarto=None)
++        elif isinstance(a, list) and isinstance(b, list) and len(a) == len(b):
++            for index, (x, y) in enumerate(zip(a, b)):
++                visit(x, y, f"{path}/{index}")
++        else:
++            leaves += 1
++            if (isinstance(a, (float, int, np.floating, np.integer)) and not isinstance(a, bool)
++                    and isinstance(b, (float, int)) and not isinstance(b, bool)):
++                delta = float(a - b)
++                maximum = max(maximum, abs(delta))
++                if abs(delta) > 1e-12:
++                    differences[path] = dict(ricalcolato=a, depositato=b, scarto=delta)
++            elif type(a) is not type(b) or a != b:
++                differences[path] = dict(ricalcolato=a, depositato=b, scarto=None)
++
++    visit(recalculated, deposited, "")
++    return dict(valori_confrontati=leaves, scarto_assoluto_massimo=maximum,
++                differenze_oltre_tolleranza=differences)
++
++
++def main():
++    buckets, sha = load_replicates()
++    comparison = {}
++    columns = ["livello", "slot", "seme", "nodo_generatore", "nodo_scelto", "log_sd_cell", "ar1_cell",
++               "dentro_involucro", "dentro_involucro_depositato", "O1", "tau_identificato",
++               "tau_pubblicabile", "tau_coperto", "forma2", *(f"excl_{m}" for m in MARGINS)]
++    with (DEST / "VERIFICA_CODEX_B1_REPLICHE.csv").open("w", newline="") as stream:
++        writer = csv.DictWriter(stream, columns)
++        writer.writeheader()
++        for level, sample in buckets.items():
++            literal, union, audit = recount(level, sample, writer)
++            deposited = json.loads((SOURCE / f"SUMMARY_B1_{level}.json").read_text())
++            comparison[level] = dict(ricalcolato=literal, scarto=compare(literal, deposited),
++                                     involucro_come_depositato=union["envelope"],
++                                     scarto_con_involucro_come_depositato=compare(union, deposited),
++                                     repliche_calibrazione=sum(len(v) for s, v in sample.items() if s >= 100),
++                                     repliche_verifica=sum(len(v) for s, v in sample.items() if s < 100),
++                                     **audit)
++    different = any(result["scarto"]["differenze_oltre_tolleranza"] for result in comparison.values())
++    output = dict(tappa="B1 riepilogo", verdetto="MODIFICO" if different else "ACCETTO",
++                  confronto=comparison, sha256_repliche=sha,
++                  nodi_rumore={str(3 * i + j): [amplitude, bandwidth]
++                               for i, amplitude in enumerate((0.75, 1, 1.33))
++                               for j, bandwidth in enumerate((3, 6, 12))},
++                  griglia_tau_giorni=TAU,
++                  involucro_protocollo="Quantili dei nodi con centro minimo e massimo per coordinata (rev. 3).",
++                  involucro_depositato="Minimo dei quantili inferiori e massimo dei quantili superiori fra tutti i nodi.",
++                  tolleranza_assoluta=1e-12)
++    path = DEST / "RICONTEGGIO_CODEX_B1_RIEPILOGO.json"
++    temporary = path.with_suffix(".json.tmp")
++    temporary.write_text(json.dumps(output, indent=2, ensure_ascii=False, allow_nan=False) + "\n")
++    temporary.replace(path)
++
++
++if __name__ == "__main__":
++    main()
+
+exec
+/bin/bash -lc ".venv/bin/python -B reviews/CATENA_20261220/riconteggio_b1.py && .venv/bin/python -B - <<'PY'
+import csv, json, math
+from collections import Counter
+from pathlib import Path
+folder = Path(\"reviews/CATENA_20261220\")
+def bad(s):
+    raise ValueError(s)
+def finite(s):
+    v = float(s)
+    if not math.isfinite(v):
+        bad(s)
+    return v
+d = json.loads((folder / \"RICONTEGGIO_CODEX_B1_RIEPILOGO.json\").read_bytes(),
+               parse_constant=bad, parse_float=finite)
+assert d[\"tappa\"] == \"B1 riepilogo\" and d[\"verdetto\"] == \"MODIFICO\" and d[\"confronto\"]
+c, r = (d[\"confronto\"][level] for level in (\"C2\", \"R1\"))
+assert c[\"repliche_calibrazione\"] + c[\"repliche_verifica\"] == 24319
+assert r[\"repliche_calibrazione\"] == 891 and r[\"repliche_verifica\"] == 900
+assert not r[\"scarto\"][\"differenze_oltre_tolleranza\"]
+assert all(not x[\"scarto_con_involucro_come_depositato\"][\"differenze_oltre_tolleranza\"] for x in (c,r))
+s = c[\"ricalcolato\"]
+assert len(s[\"O3\"]) == 16 and not any(x[\"pass_\"] for x in s[\"O3\"].values())
+assert s[\"fit_access\"] is False and not s[\"O1\"][\"pass\"] and not s[\"O2\"][\"pass_\"]
+assert s[\"form2_specificity\"][\"claimable\"] is True
+with (folder / \"VERIFICA_CODEX_B1_REPLICHE.csv\").open(newline=\"\") as f:
+    rows = list(csv.DictReader(f))
+assert len(rows) == len({(x[\"livello\"],x[\"seme\"]) for x in rows}) == 9100
+counts = Counter((x[\"livello\"],x[\"slot\"],x[\"nodo_scelto\"]) for x in rows)
+for lv, result in d[\"confronto\"].items():
+    assert all(counts[lv, slot, node] == n for slot, nodes in result[\"nodi_per_slot\"].items() for node,n in nodes.items())
+assert sum(x[\"dentro_involucro\"] "'!= x["dentro_involucro_depositato"] for x in rows) == 50
+print("Massimo scarto con formula depositata",c["scarto_con_involucro_come_depositato"]["scarto_assoluto_massimo"])
+print("Decisioni per replica",c["decisioni_che_cambiano"])
+print("O1", s["O1"]["power_delta"]["0.2"], s["O1"]["corner_false_positive_upper"])
+print("O2 a 30%", s["O2"]["margins"]["0.3"])
+print("O3 slot 15–20", [s["table"][str(i)]["published"][0] for i in range(15,21)])
+print("Specificità",s["form2_specificity"])
+print("Scarti",len(c["scarto"]["differenze_oltre_tolleranza"]))
+PY' in /home/gianluca/BL_v8_3_stable
+ succeeded in 1074ms:
+Massimo scarto con formula depositata 2.220446049250313e-16
+Decisioni per replica {'inside': 50, 'excl_0.2': 5, 'excl_0.3': 11, 'excl_0.1': 1, 'published': 2}
+O1 [0.455, 0.3874821925827814, 0.5242138868174253] [0.05028708724004507, 0.09578699916966896, 0.08329670438371192, 0.08329670438371192]
+O2 a 30% {'checks': {'central': {'false_exclusion_upper': 0.043165729115389295, 'exclusion_at_zero': 0.72, 'ok': False}, '{"boot": "blocks"}': {'false_exclusion_upper': 0.027773704696427932, 'exclusion_at_zero': 0.635, 'ok': False}, '{"t_error": true}': {'false_exclusion_upper': 0.03572176202673472, 'exclusion_at_zero': 0.695, 'ok': False}}, 'declarable': False}
+O3 slot 15–20 [0.005, 0.015, 0.05, 0.06, 0.175, 0.165]
+Specificità {'under_M4_rise': [0.025, 0.01072471958386012, 0.05717834075165466], 'claimable': True}
+Scarti 67
+
+codex
+VERDETTO: MODIFICO
+
+Ho ricontato 24.319 repliche sintetiche per l’eq. (8), il test § 7.1 e la stima di τ. Soglie per nodo, centri, scale, stabilità O2 e intervalli di adeguatezza coincidono con i depositi entro l’arrotondamento numerico.
+
+La rev. 3 indica i quantili dei nodi con centro estremo per ciascuna coordinata. Il riepilogo C2 prende invece gli estremi fra i quantili di tutti i nodi. Applicando la rev. 3, 50 repliche C2 escono dall’involucro, cambiano 17 decisioni di esclusione O2 e 2 decisioni di pubblicabilità di τ. Con la formula depositata riproduco entrambi i riepiloghi con scarto massimo di 2,22 × 10⁻¹⁶.
+
+- **O1:** nulli centrali e angoli entro il 10%. A δ = 20% la potenza è 45,5%, con limite inferiore di Wilson del 38,75% contro l’80% richiesto.
+- **O2:** nessun margine dichiarabile. Anche al 30%, l’esclusione sotto M1 è 72% al centro, 63,5% con blocchi e 69,5% con errore su T.
+- **O3:** nessuno dei 16 scenari supera il criterio, inclusi gli slot 15–20. La frequenza massima di pubblicabilità di τ è 17,5%.
+- **Specificità della forma 2:** criterio superato, con 5 positivi su 200 sotto M4 di sola crescita e limite superiore di Wilson del 5,72%.
+- **Accesso al fit osservativo:** `fit_access = false` con entrambe le formule dell’involucro.
+
+[Riconteggio JSON](/home/gianluca/BL_v8_3_stable/reviews/CATENA_20261220/RICONTEGGIO_CODEX_B1_RIEPILOGO.json) · [Tabella con i nodi scelti per replica](/home/gianluca/BL_v8_3_stable/reviews/CATENA_20261220/VERIFICA_CODEX_B1_REPLICHE.csv) · [Codice indipendente](/home/gianluca/BL_v8_3_stable/reviews/CATENA_20261220/riconteggio_b1.py)
+tokens used
+72,636
+VERDETTO: MODIFICO
+
+Ho ricontato 24.319 repliche sintetiche per l’eq. (8), il test § 7.1 e la stima di τ. Soglie per nodo, centri, scale, stabilità O2 e intervalli di adeguatezza coincidono con i depositi entro l’arrotondamento numerico.
+
+La rev. 3 indica i quantili dei nodi con centro estremo per ciascuna coordinata. Il riepilogo C2 prende invece gli estremi fra i quantili di tutti i nodi. Applicando la rev. 3, 50 repliche C2 escono dall’involucro, cambiano 17 decisioni di esclusione O2 e 2 decisioni di pubblicabilità di τ. Con la formula depositata riproduco entrambi i riepiloghi con scarto massimo di 2,22 × 10⁻¹⁶.
+
+- **O1:** nulli centrali e angoli entro il 10%. A δ = 20% la potenza è 45,5%, con limite inferiore di Wilson del 38,75% contro l’80% richiesto.
+- **O2:** nessun margine dichiarabile. Anche al 30%, l’esclusione sotto M1 è 72% al centro, 63,5% con blocchi e 69,5% con errore su T.
+- **O3:** nessuno dei 16 scenari supera il criterio, inclusi gli slot 15–20. La frequenza massima di pubblicabilità di τ è 17,5%.
+- **Specificità della forma 2:** criterio superato, con 5 positivi su 200 sotto M4 di sola crescita e limite superiore di Wilson del 5,72%.
+- **Accesso al fit osservativo:** `fit_access = false` con entrambe le formule dell’involucro.
+
+[Riconteggio JSON](/home/gianluca/BL_v8_3_stable/reviews/CATENA_20261220/RICONTEGGIO_CODEX_B1_RIEPILOGO.json) · [Tabella con i nodi scelti per replica](/home/gianluca/BL_v8_3_stable/reviews/CATENA_20261220/VERIFICA_CODEX_B1_REPLICHE.csv) · [Codice indipendente](/home/gianluca/BL_v8_3_stable/reviews/CATENA_20261220/riconteggio_b1.py)
