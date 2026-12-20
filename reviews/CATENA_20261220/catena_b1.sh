@@ -11,6 +11,9 @@
 # rev. 2 after Codex's MODIFICO: stop on an unreadable or malformed fit_access (fit skipped only on an explicit false);
 # fit receipt checked against the freeze receipt, FIT_B1.json and the two recounted summaries; products listed
 # explicitly, fit files added only after the ACCETTO of their recount; pre-existing fit files stop the chain.
+# rev. 3 after Codex's second MODIFICO: exit 0 -> fit, 1 -> skip, anything else -> stop (duplicate keys and NaN refused);
+# pre-existing fit products checked at start; summary SHA-256 fixed right after the summary, checked before the fit,
+# against the fit receipt and again before publication; every listed path checked before the commit.
 BL=/home/gianluca/BL_v8_3_stable; cd "$BL" || exit 1
 D=reviews/CATENA_20261220; LOG=$D/catena.log
 exec 9>"$D/catena.lock" || { echo "lock non creato" >&2; exit 1; }
@@ -62,6 +65,9 @@ unit() {
 }
 
 say "catena B1 avviata"
+for f in FIT_B1.json FIT_RECEIPT_B1.json FIT_STARTED; do
+  [ -e results/EQ8_B1_MWO/$f ] && stop "prodotto del fit già presente all'avvio della catena: $f"
+done
 start=$(date +%s)
 while :; do
   [ $(( $(date +%s) - start )) -ge 86400 ] && stop "potenza B1 non finita entro 24 ore"
@@ -86,7 +92,9 @@ say "potenza B1 finita e completa"
 
 .venv/bin/python scripts/eq8_b1_mwo.py summary > $D/summary.log 2>&1 || stop "riepilogo B1 non riuscito"
 [ -s results/EQ8_B1_MWO/SUMMARY_B1_C2.json ] && [ -s results/EQ8_B1_MWO/SUMMARY_B1_R1.json ] || stop "riepiloghi B1 assenti"
-say "riepiloghi B1 scritti"
+sha256sum results/EQ8_B1_MWO/SUMMARY_B1_C2.json results/EQ8_B1_MWO/SUMMARY_B1_R1.json > $D/summaries.sha256 \
+  || stop "impronte dei riepiloghi non scritte"
+say "riepiloghi B1 scritti e impronte fissate"
 
 touch $D/.t_s || stop "marcatore riepilogo non creato"
 sleep 1
@@ -96,19 +104,24 @@ accepted $D/RISPOSTA_CODEX_B1_RIEPILOGO.txt $D/RICONTEGGIO_CODEX_B1_RIEPILOGO.js
 say "riconteggio Codex riepilogo B1: ACCETTO"
 
 FITPATHS=""
+sha256sum -c --quiet $D/summaries.sha256 || stop "riepiloghi cambiati dopo il riconteggio"
 .venv/bin/python -c '
 import json, sys
+def pairs(kv):
+    keys = [k for k, _ in kv]
+    if len(keys) != len(set(keys)):
+        raise ValueError("duplicate key")
+    return dict(kv)
+def bad(c):
+    raise ValueError(c)
 try:
-    v = json.load(open("results/EQ8_B1_MWO/SUMMARY_B1_C2.json"))["fit_access"]
+    v = json.load(open("results/EQ8_B1_MWO/SUMMARY_B1_C2.json"), object_pairs_hook=pairs, parse_constant=bad)["fit_access"]
 except Exception:
     sys.exit(2)
 sys.exit(0 if v is True else 1 if v is False else 2)'
 FA=$?
-[ $FA -eq 2 ] && stop "fit_access assente o malformato nel riepilogo C2"
+[ $FA -eq 0 ] || [ $FA -eq 1 ] || stop "fit_access assente, duplicato o malformato nel riepilogo C2 (codice $FA)"
 if [ $FA -eq 0 ]; then
-  for f in FIT_B1.json FIT_RECEIPT_B1.json FIT_STARTED; do
-    [ -e results/EQ8_B1_MWO/$f ] && stop "prodotto del fit già presente prima della catena: $f"
-  done
   .venv/bin/python -u scripts/eq8_b1_mwo.py fit > reviews/EQ8_B1_FIT_RUN.log 2>&1 || stop "fit B1 non riuscito"
   [ -s results/EQ8_B1_MWO/FIT_B1.json ] && [ -s results/EQ8_B1_MWO/FIT_RECEIPT_B1.json ] || stop "prodotti del fit B1 assenti"
   .venv/bin/python - <<'PY' || stop "ricevuta del fit non coerente con congelamento, riepiloghi o FIT_B1.json"
@@ -119,6 +132,8 @@ h = lambda p: hashlib.sha256(p.read_bytes()).hexdigest()
 r = json.loads((o / "FIT_RECEIPT_B1.json").read_text())
 ok = (r.get("freeze_receipt_sha256") == h(o / "FREEZE_B1.json")
       and r.get("summaries") == {lv: h(o / f"SUMMARY_B1_{lv}.json") for lv in ("C2", "R1")}
+      and r.get("summaries") == {Path(p).name.split("_")[-1].split(".")[0]: d
+                                 for d, p in (l.split() for l in open("reviews/CATENA_20261220/summaries.sha256"))}
       and r.get("products") == {"FIT_B1.json": h(o / "FIT_B1.json")})
 sys.exit(0 if ok else 1)
 PY
@@ -139,9 +154,10 @@ fi
 gzip -k -n -f results/EQ8_B1_MWO/REPLICATES_B1.jsonl || stop "compressione delle repliche non riuscita"
 B1FILES="results/EQ8_B1_MWO/FREEZE_B1.json results/EQ8_B1_MWO/GENERATOR_B1.npz results/EQ8_B1_MWO/SUMMARY_B1_C2.json
   results/EQ8_B1_MWO/SUMMARY_B1_R1.json results/EQ8_B1_MWO/REPLICATES_B1.jsonl.gz"
-for f in $B1FILES; do [ -s "$f" ] || stop "prodotto atteso assente: $f"; done
+sha256sum -c --quiet $D/summaries.sha256 || stop "riepiloghi cambiati prima della pubblicazione"
 PATHS="$B1FILES reviews/EQ8_B1_POWER_RUN.log $D/summary.log $D/RISPOSTA_CODEX_B1_RIEPILOGO.txt
-  $D/RICONTEGGIO_CODEX_B1_RIEPILOGO.json $D/codex_riepilogo.log $FITPATHS"
+  $D/RICONTEGGIO_CODEX_B1_RIEPILOGO.json $D/codex_riepilogo.log $D/summaries.sha256 $FITPATHS"
+for f in $PATHS; do [ -s "$f" ] || stop "percorso da pubblicare assente o vuoto: $f"; done
 git add $PATHS || stop "git add"
 git commit -q -m "Automatic chain of 20 Dec: B1 power study (24 319 replicates), summaries with Codex's recount (ACCETTO), observed fit if admitted with Codex's recount; to be read and documented by Claude
 
