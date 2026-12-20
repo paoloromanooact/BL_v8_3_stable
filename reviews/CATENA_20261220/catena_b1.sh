@@ -16,6 +16,7 @@
 # against the fit receipt and again before publication; every listed path checked before the commit.
 # rev. 4 after Codex's third MODIFICO: explicit parser token for the fit decision, overflow refused; the original
 # summary, manifest and fit fingerprints are kept in memory and every later check compares against them.
+# rev. 5 after Codex's fourth MODIFICO: fit fingerprints fixed before the receipt check, which uses the same contents.
 BL=/home/gianluca/BL_v8_3_stable; cd "$BL" || exit 1
 D=reviews/CATENA_20261220; LOG=$D/catena.log
 exec 9>"$D/catena.lock" || { echo "lock non creato" >&2; exit 1; }
@@ -141,9 +142,15 @@ print("FIT_SI" if v is True else "FIT_NO" if v is False else "FIT_MALFORMATO")')
 [ "$FA" = "FIT_SI" ] || [ "$FA" = "FIT_NO" ] || stop "fit_access assente, duplicato o malformato nel riepilogo C2 ($FA)"
 if [ "$FA" = "FIT_SI" ]; then
   .venv/bin/python -u scripts/eq8_b1_mwo.py fit > reviews/EQ8_B1_FIT_RUN.log 2>&1 || stop "fit B1 non riuscito"
-  [ -s results/EQ8_B1_MWO/FIT_B1.json ] && [ -s results/EQ8_B1_MWO/FIT_RECEIPT_B1.json ] || stop "prodotti del fit B1 assenti"
+  [ -s results/EQ8_B1_MWO/FIT_B1.json ] && [ -s results/EQ8_B1_MWO/FIT_RECEIPT_B1.json ] && [ -s results/EQ8_B1_MWO/FIT_STARTED ] \
+    || stop "prodotti del fit B1 assenti"
+  # fingerprints fixed first: the receipt check and the recount both work on these exact contents
+  H_FIT=$(sha256sum < results/EQ8_B1_MWO/FIT_B1.json | cut -d' ' -f1)
+  H_REC=$(sha256sum < results/EQ8_B1_MWO/FIT_RECEIPT_B1.json | cut -d' ' -f1)
+  H_STA=$(sha256sum < results/EQ8_B1_MWO/FIT_STARTED | cut -d' ' -f1)
+  [ ${#H_FIT} -eq 64 ] && [ ${#H_REC} -eq 64 ] && [ ${#H_STA} -eq 64 ] || stop "impronte del fit non calcolate"
   sums_intact || stop "riepiloghi o manifesto cambiati prima del confronto con la ricevuta del fit"
-  .venv/bin/python - "$H_C2" "$H_R1" <<'PY' || stop "ricevuta del fit non coerente con congelamento, riepiloghi o FIT_B1.json"
+  .venv/bin/python - "$H_C2" "$H_R1" "$H_FIT" "$H_REC" <<'PY' || stop "ricevuta del fit non coerente con congelamento, riepiloghi o FIT_B1.json"
 import hashlib, json, sys
 from pathlib import Path
 o = Path("results/EQ8_B1_MWO")
@@ -154,12 +161,12 @@ ok = (r.get("freeze_receipt_sha256") == h(o / "FREEZE_B1.json")
       and r.get("summaries") == {Path(p).name.split("_")[-1].split(".")[0]: d
                                  for d, p in (l.split() for l in open("reviews/CATENA_20261220/summaries.sha256"))}
       and r.get("summaries") == {"C2": sys.argv[1], "R1": sys.argv[2]}
+      and h(o / "FIT_RECEIPT_B1.json") == sys.argv[4]
+      and r.get("products") == {"FIT_B1.json": sys.argv[3]}
       and r.get("products") == {"FIT_B1.json": h(o / "FIT_B1.json")})
 sys.exit(0 if ok else 1)
 PY
-  H_FIT=$(sha256sum < results/EQ8_B1_MWO/FIT_B1.json | cut -d' ' -f1)
-  H_REC=$(sha256sum < results/EQ8_B1_MWO/FIT_RECEIPT_B1.json | cut -d' ' -f1)
-  H_STA=$(sha256sum < results/EQ8_B1_MWO/FIT_STARTED | cut -d' ' -f1)
+  same results/EQ8_B1_MWO/FIT_STARTED "$H_STA" || stop "FIT_STARTED cambiato durante la verifica della ricevuta"
   say "fit B1 eseguito e ricevuta verificata"
   touch $D/.t_f || stop "marcatore fit non creato"
   sleep 1
