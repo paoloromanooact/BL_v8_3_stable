@@ -8,6 +8,9 @@
 # 4) only if the C2 summary gives fit_access = true: the single observed fit (fit), then Codex recount of the fit with
 #    tappa "B1 fit"; otherwise the chain records "fit non ammesso" and goes to publication;
 # 5) commit limited to the authorised paths, push; catena.log not committed.
+# rev. 2 after Codex's MODIFICO: stop on an unreadable or malformed fit_access (fit skipped only on an explicit false);
+# fit receipt checked against the freeze receipt, FIT_B1.json and the two recounted summaries; products listed
+# explicitly, fit files added only after the ACCETTO of their recount; pre-existing fit files stop the chain.
 BL=/home/gianluca/BL_v8_3_stable; cd "$BL" || exit 1
 D=reviews/CATENA_20261220; LOG=$D/catena.log
 exec 9>"$D/catena.lock" || { echo "lock non creato" >&2; exit 1; }
@@ -93,24 +96,50 @@ accepted $D/RISPOSTA_CODEX_B1_RIEPILOGO.txt $D/RICONTEGGIO_CODEX_B1_RIEPILOGO.js
 say "riconteggio Codex riepilogo B1: ACCETTO"
 
 FITPATHS=""
-if .venv/bin/python -c 'import json,sys; sys.exit(0 if json.load(open("results/EQ8_B1_MWO/SUMMARY_B1_C2.json")).get("fit_access") is True else 1)'; then
+.venv/bin/python -c '
+import json, sys
+try:
+    v = json.load(open("results/EQ8_B1_MWO/SUMMARY_B1_C2.json"))["fit_access"]
+except Exception:
+    sys.exit(2)
+sys.exit(0 if v is True else 1 if v is False else 2)'
+FA=$?
+[ $FA -eq 2 ] && stop "fit_access assente o malformato nel riepilogo C2"
+if [ $FA -eq 0 ]; then
+  for f in FIT_B1.json FIT_RECEIPT_B1.json FIT_STARTED; do
+    [ -e results/EQ8_B1_MWO/$f ] && stop "prodotto del fit già presente prima della catena: $f"
+  done
   .venv/bin/python -u scripts/eq8_b1_mwo.py fit > reviews/EQ8_B1_FIT_RUN.log 2>&1 || stop "fit B1 non riuscito"
   [ -s results/EQ8_B1_MWO/FIT_B1.json ] && [ -s results/EQ8_B1_MWO/FIT_RECEIPT_B1.json ] || stop "prodotti del fit B1 assenti"
-  say "fit B1 eseguito"
+  .venv/bin/python - <<'PY' || stop "ricevuta del fit non coerente con congelamento, riepiloghi o FIT_B1.json"
+import hashlib, json, sys
+from pathlib import Path
+o = Path("results/EQ8_B1_MWO")
+h = lambda p: hashlib.sha256(p.read_bytes()).hexdigest()
+r = json.loads((o / "FIT_RECEIPT_B1.json").read_text())
+ok = (r.get("freeze_receipt_sha256") == h(o / "FREEZE_B1.json")
+      and r.get("summaries") == {lv: h(o / f"SUMMARY_B1_{lv}.json") for lv in ("C2", "R1")}
+      and r.get("products") == {"FIT_B1.json": h(o / "FIT_B1.json")})
+sys.exit(0 if ok else 1)
+PY
+  say "fit B1 eseguito e ricevuta verificata"
   touch $D/.t_f || stop "marcatore fit non creato"
   sleep 1
   codex exec -s workspace-write -C "$BL" --skip-git-repo-check -o $D/RISPOSTA_CODEX_B1_FIT.txt - \
     < reviews/NOTE_CODEX/EQ8_B1_FIT_RICONTEGGIO_20261220_PER_CODEX.txt > $D/codex_fit.log 2>&1 || stop "codex fit: errore"
   accepted $D/RISPOSTA_CODEX_B1_FIT.txt $D/RICONTEGGIO_CODEX_B1_FIT.json $D/.t_f "B1 fit" || stop "riconteggio fit senza ACCETTO esplicito o senza JSON nuovo e valido"
   say "riconteggio Codex fit B1: ACCETTO"
-  FITPATHS="reviews/EQ8_B1_FIT_RUN.log $D/RISPOSTA_CODEX_B1_FIT.txt $D/RICONTEGGIO_CODEX_B1_FIT.json $D/codex_fit.log"
+  FITPATHS="results/EQ8_B1_MWO/FIT_B1.json results/EQ8_B1_MWO/FIT_RECEIPT_B1.json results/EQ8_B1_MWO/FIT_STARTED
+    reviews/EQ8_B1_FIT_RUN.log $D/RISPOSTA_CODEX_B1_FIT.txt $D/RICONTEGGIO_CODEX_B1_FIT.json $D/codex_fit.log"
 else
   say "fit B1 non ammesso: né O1 né O2 superati (programma § 16)"
 fi
 
 # the replicates (tens of MB) are published compressed; the uncompressed file stays local (git-ignored)
 gzip -k -n -f results/EQ8_B1_MWO/REPLICATES_B1.jsonl || stop "compressione delle repliche non riuscita"
-B1FILES=$(ls results/EQ8_B1_MWO/*.json results/EQ8_B1_MWO/*.npz results/EQ8_B1_MWO/REPLICATES_B1.jsonl.gz results/EQ8_B1_MWO/*STARTED 2>/dev/null)
+B1FILES="results/EQ8_B1_MWO/FREEZE_B1.json results/EQ8_B1_MWO/GENERATOR_B1.npz results/EQ8_B1_MWO/SUMMARY_B1_C2.json
+  results/EQ8_B1_MWO/SUMMARY_B1_R1.json results/EQ8_B1_MWO/REPLICATES_B1.jsonl.gz"
+for f in $B1FILES; do [ -s "$f" ] || stop "prodotto atteso assente: $f"; done
 PATHS="$B1FILES reviews/EQ8_B1_POWER_RUN.log $D/summary.log $D/RISPOSTA_CODEX_B1_RIEPILOGO.txt
   $D/RICONTEGGIO_CODEX_B1_RIEPILOGO.json $D/codex_riepilogo.log $FITPATHS"
 git add $PATHS || stop "git add"
