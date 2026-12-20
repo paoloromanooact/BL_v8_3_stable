@@ -602,3 +602,28 @@ Testo concordato: `reviews/NOTE_CODEX/PROGRAMMA_TAU_FORME_20261217_PER_CODEX.txt
 
   Le regioni che emergeranno dal 2027, nel declino del ciclo 25, danno velocità diverse a pari attività; la leva
   effettiva si misura sui periodi nuovi. È l'unico test di nuovo cieco su HMI.
+
+## 19. B1 eseguito (20/12; Codex: MODIFICO al riconteggio, poi ACCETTO in due giri sulla deviazione)
+
+- **Corsa.**
+  - Congelamento: `2354810`, ricevuta `a4da212`.
+  - Catena automatica: `reviews/CATENA_20261220/`, potenza dalle 09:21 alle 15:21, 24 319 repliche.
+  - La catena si è fermata al riconteggio di Codex (MODIFICO), prima della lettura automatica di `fit_access`.
+- **Deviazione registrata** (`docs/EQ8_B1_DEVIAZIONE_INVOLUCRO_20261220.md`, commit `410d205`).
+  - L'involucro della griglia del rumore nel codice congelato è il rettangolo dei quantili di tutti i nodi. Il testo
+    della rev. 3 usa invece i nodi con centro estremo.
+  - Lettura primaria: il testo (`SUMMARY_B1_C2_ENVELOPE_TEXT.json`). La scelta dei nodi con centro estremo è stata
+    esplicitata dopo la corsa. Il riepilogo depositato resta intatto.
+  - Nelle repliche simulate di verifica: 50 repliche in meno dentro l'involucro, 17 esiti di esclusione in meno e 2
+    repliche in meno con `published = true`. I conteggi che determinano O2 coincidono e nessun criterio cambia.
+  - `fit_access = false` per ogni lettura del testo che scelga i quantili dei nodi, a soglie e assegnazioni fisse.
+- **Esito** (C2 governa; formulazione concordata con Codex). B1 lascia indeterminati il confronto fra le due forme
+  dell'eq. (8) e τ. Sul disegno C2 Mount Wilson 1976–2012:
+  - potenza sintetica 45,5% al 20% di soppressione, contro l'80% richiesto;
+  - nessun margine dichiarabile;
+  - nessuno dei 16 scenari consente di pubblicare una stima di τ;
+  - il fit osservativo P4 resta chiuso.
+
+  Il criterio di specificità della forma 2 è superato nella simulazione, sotto M4 di sola crescita. È una proprietà del
+  disegno, non un'affermazione sui dati. Non è una prova di assenza dell'effetto.
+- **Passo successivo previsto dal § 18:** il test prospettico HMI, da congelare prima. La decisione spetta a Gianluca.
