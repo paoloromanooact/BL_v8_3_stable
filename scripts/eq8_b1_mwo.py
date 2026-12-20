@@ -666,9 +666,40 @@ def o2_limit(declarable, excluded):
     return None
 
 
+def outcome(x, ctx, intervals, s2=None):
+    """Everything the observed fit declares for one level, from one set of statistics (fast or runner code)."""
+    d = decide(x, ctx)
+    adeq, ok = adequate(x, intervals) if intervals is not None else ({}, True)   # None: adequacy skipped (tests only)
+    out = dict(decisions=d, adequacy=adeq, calibrated=ok)
+    if s2 is None:
+        return out
+    if not ok:
+        out["reading"] = "non calibrato: nessun verdetto"
+        return out
+    out["O1"] = ("derivata utile (forma 2 meglio di forma 1, ritardo e memoria)" if d["O1"] else "derivata non rilevata") \
+        if s2["O1"]["pass"] else "O1 insensibile"
+    declarable = {m: v["declarable"] for m, v in s2["O2"]["margins"].items()}
+    excluded = {str(m): d[f"excl_{m}"] for m in DELTAS}
+    lim = o2_limit(declarable, excluded) if s2["O2"]["pass_"] else None
+    out["O2"] = dict(declarable=declarable, excluded=excluded,
+                     limit=(f"calo dinamico >= {lim:.0%} escluso" if lim is not None else "nessun limite dichiarabile"))
+    o3ok = [k for k, v in s2["O3"].items() if v["pass_"]]
+    segs = tau_segments(x["tau_profile"], ctx["thr"][d["node"]]["tau"])
+    rng_ok = [S_true_tau(lab) for lab in o3ok]
+    inside_rng = bool(rng_ok and min(rng_ok) <= x["tau"] <= max(rng_ok))
+    pub = bool(o3ok and d["published"] and inside_rng)
+    out["O3"] = dict(scenarios_passing=o3ok, passing_true_tau_days=rng_ok, tau_published=pub,
+                     tau_days=x["tau"] if pub else None,
+                     tau_confidence_set_days=[[TAU_GRID[a], TAU_GRID[b]] for a, b in segs] if pub else None,
+                     note=None if pub else "τ non pubblicato: O3 non superato, τ fuori dagli scenari che lo superano, o decisione non pubblicabile")
+    out["form2_claimable"] = bool(d["form2"] and s2["form2_specificity"]["claimable"])
+    return out
+
+
 def fit_observed():
-    """The single observed fit (programme § 16: only if O1 or O2 passed). C2 governs; R1 for comparison. Every decision
-    statistic is computed with the fast code and with the frozen runner's code; if a decision differs, the runner's holds."""
+    """The single observed fit (programme § 16: only if O1 or O2 passed). C2 governs; R1 for comparison. Every declared
+    outcome (verdicts, adequacy, O2 limit, O3 publication, tau and its confidence set) is computed with the fast code and
+    with the frozen runner's code: if anything differs, the runner's outcome holds (rev. 6-7)."""
     verify_receipt()
     summ = {lv: json.loads((OUT / f"SUMMARY_B1_{lv}.json").read_text()) for lv in ("C2", "R1")}
     if not summ["C2"].get("fit_access"):
@@ -686,42 +717,13 @@ def fit_observed():
         F.uninstall(E)
         xr = procedure(yy, lv, P, S["ref"], S["masks"][level], None, y)
         F.install(E)
-        ctx = ctx_of(summ[level])
-        intervals = summ[level].get("adequacy_intervals", {})
-        df, dr = decide(xf, ctx), decide(xr, ctx)
-        af, okf = adequate(xf, intervals)
-        ar_, okr = adequate(xr, intervals)
-        same = df == dr and okf == okr
-        x, d, adeq, ok = (xf, df, af, okf) if same else (xr, dr, ar_, okr)       # the runner holds if anything differs
-        out = dict(statistics={k: x[k] for k in ("O1", "detect_general", "form2", "s0", "pred1", "eq19", "m1_over_m0", "delta", "a", "tau")},
-                   margins=x["margins"], tau_profile=x["tau_profile"], decisions=d, fast_equals_runner=df == dr,
-                   adequacy=adeq, calibrated=ok, fast_equals_runner_all=same)
-        if level == "C2":
-            s2 = summ["C2"]
-            if not ok:
-                out["reading"] = "non calibrato: nessun verdetto"
-            else:
-                out["O1"] = ("derivata utile (forma 2 meglio di forma 1, ritardo e memoria)" if d["O1"] else "derivata non rilevata") \
-                    if s2["O1"]["pass"] else "O1 insensibile"
-                declarable = {m: v["declarable"] for m, v in s2["O2"]["margins"].items()}
-                excluded = {str(m): d[f"excl_{m}"] for m in DELTAS}
-                lim = o2_limit(declarable, excluded) if s2["O2"]["pass_"] else None
-                out["O2"] = dict(declarable=declarable, excluded=excluded,
-                                 limit=(f"calo dinamico >= {lim:.0%} escluso" if lim is not None else "nessun limite dichiarabile"))
-                o3ok = [k for k, v in s2["O3"].items() if v["pass_"]]
-                k = d["node"]
-                segs = tau_segments(x["tau_profile"], ctx["thr"][k]["tau"])
-                tset = [[TAU_GRID[a], TAU_GRID[b]] for a, b in segs]
-                # rev. 6 (Codex): tau is published only inside the range of true tau of the scenarios that pass O3
-                rng_ok = [S_true_tau(lab) for lab in o3ok]
-                inside_rng = bool(rng_ok and min(rng_ok) <= x["tau"] <= max(rng_ok))
-                pub = bool(o3ok and d["published"] and inside_rng)
-                out["O3"] = dict(scenarios_passing=o3ok, passing_true_tau_days=rng_ok, tau_published=pub,
-                                 tau_days=x["tau"] if pub else None, tau_confidence_set_days=tset if pub else None,
-                                 note=None if pub else "τ non pubblicato: O3 non superato, τ fuori dagli scenari che lo superano, o decisione non pubblicabile")
-                out["form2_claimable"] = bool(d["form2"] and s2["form2_specificity"]["claimable"])
-        res[level] = out
-    # descriptive sensitivity: composition with the epoch intercepts (C2)
+        ctx, intervals = ctx_of(summ[level]), summ[level].get("adequacy_intervals", {})
+        s2 = summ["C2"] if level == "C2" else None
+        of, orr = outcome(xf, ctx, intervals, s2), outcome(xr, ctx, intervals, s2)
+        same = json.dumps(_decl(of), sort_keys=True, default=str) == json.dumps(_decl(orr), sort_keys=True, default=str)
+        x, o = (xf, of) if same else (xr, orr)
+        res[level] = dict(statistics={k: x[k] for k in ("O1", "detect_general", "form2", "s0", "pred1", "eq19", "m1_over_m0", "delta", "a", "tau")},
+                          margins=x["margins"], tau_profile=x["tau_profile"], fast_equals_runner=same, **o)
     lve = Level("C2", S["regions"], epochs=True)
     res["C2_with_epochs_descriptive"] = {k: v for k, v in E.procedure(lve.aggregate(y), lve, lve.predictors(S["raw"]), S["ref"],
                                                                         with_cv=False).items() if k in ("a", "tau", "delta", "s0")}
@@ -730,6 +732,13 @@ def fit_observed():
         json.dump(dict(freeze_receipt_sha256=sha(RECEIPT), summaries={lv: sha(OUT / f"SUMMARY_B1_{lv}.json") for lv in summ},
                        products={"FIT_B1.json": sha(OUT / "FIT_B1.json")}), fh, indent=1)
     print(json.dumps({k: v.get("reading", v.get("O1")) for k, v in res.items() if isinstance(v, dict)}, ensure_ascii=False))
+
+
+def _decl(o):
+    """The declared part of an outcome (decisions and statements, without the statistic values)."""
+    d = {k: v for k, v in o.items() if k != "adequacy"}
+    d["adequacy_inside"] = {k: v["inside"] for k, v in o.get("adequacy", {}).items()}
+    return d
 
 
 # ----------------------------------------------------------------------------- freeze, selftest, main

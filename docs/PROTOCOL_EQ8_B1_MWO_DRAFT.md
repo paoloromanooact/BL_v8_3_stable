@@ -5,6 +5,16 @@ Programma: `docs/PROGRAMMA_EQ8_NOTA_20261215.md` § 16, concordato con Codex (RE
 Audit preliminare: `results/EQ8_B0_AUDIT/README.md`. Codice: `scripts/eq8_b1_mwo.py` (da scrivere dopo l'ACCETTO su
 questa bozza). Il runner congelato `scripts/eq8_hmi_r1.py` fornisce modelli e procedura e si importa senza modifiche.
 
+## REV. 7 (20/12) — MODIFICO di Codex sulla rev. 6 (precedenza del runner su tutto l'esito)
+
+- La precedenza del runner vale per **tutto ciò che il fit dichiara**: verdetti, adeguatezza, limite di O2, decisione O3
+  finale (vincolo d'intervallo compreso), τ riportato e insieme di confidenza. `outcome()` calcola l'esito completo
+  dalle statistiche del codice veloce e da quelle del runner; se la parte dichiarata differisce in qualunque voce, vale
+  quella del runner.
+- Equivalenza: aggiunti casi sintetici con O3 pubblicabile (sommario sintetico con scenari superati, involucro aperto,
+  rumore × 0,25). In 2 casi su 3 τ è pubblicato: τ = 600 giorni e insieme [400; 1000] giorni, identici fra codice
+  veloce e runner. Nei 3 casi O1, O2, O3 e forma 2 coincidono (log, blocco «outcome»).
+
 ## REV. 6 (17/12 sera) — MODIFICO di Codex sulla rev. 5 (tre punti)
 
 1. **Curtosi entro cella anche in C2.**

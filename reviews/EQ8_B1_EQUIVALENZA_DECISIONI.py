@@ -43,3 +43,25 @@ for level, truth, seed in cases:
         k = da["node"]
         row["min_distance_to_threshold"] = min(abs(a[s] - ctx["thr"][k][s]) for s in ("O1", "detect_general", "m1_over_m0", "form2"))
     print(json.dumps(row), flush=True)
+
+# rev. 7 (Codex): the whole declared outcome (O1, O2 limit, O3 publication, reported tau and confidence set) with an O3
+# that can be published: synthetic summary with every scenario passing and an envelope that contains the replicate.
+s2 = dict(O1=dict(pass_=True, **{"pass": True}), O2=dict(pass_=True, margins={str(m): dict(declarable=True) for m in B.DELTAS}),
+          O3={f"tau {t} yr": dict(pass_=True) for t in (1, 2, 3, 5)}, form2_specificity=dict(claimable=True))
+wide = dict(ctx, lo=[-1e9, -1e9], hi=[1e9, 1e9])
+for truth, seed in (({"kind": "M2tau", "tau_yr": 2, "amp": 0.2}, 41), ({"kind": "M2tau", "tau_yr": 3, "amp": 0.2}, 42),
+                    ({"kind": "M2tau", "tau_yr": 2, "amp": 0.2}, 43)):
+    rng = np.random.default_rng(90_810_000 + seed)
+    y = B.mean_for(truth, S["gen"], S) + 0.25 * B.noise(rng, S["gen"], S, B.CENTRAL, {})
+    lv, P = S["lv"]["C2"], S["P"]["C2"]
+    yy = lv.aggregate(y)
+    F.uninstall(E); a = B.procedure(yy, lv, P, S["ref"], S["masks"]["C2"], None, y)
+    F.install(E); b = B.procedure(yy, lv, P, S["ref"], S["masks"]["C2"], None, y)
+    oa, ob = B.outcome(a, wide, None, s2), B.outcome(b, wide, None, s2)
+    # adequacy skipped in this check (intervals=None): compare the declared O1/O2/O3 parts
+    keys = ("O1", "O2", "O3", "form2_claimable")
+    print(json.dumps(dict(check="outcome", truth=truth, equal={k: oa.get(k) == ob.get(k) for k in keys},
+                          published=[oa.get("O3", {}).get("tau_published"), ob.get("O3", {}).get("tau_published")],
+                          tau=[oa.get("O3", {}).get("tau_days"), ob.get("O3", {}).get("tau_days")],
+                          sets=[oa.get("O3", {}).get("tau_confidence_set_days"), ob.get("O3", {}).get("tau_confidence_set_days")],
+                          reading=oa.get("reading")), default=float), flush=True)
