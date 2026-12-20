@@ -30,6 +30,8 @@ Questa sezione prevale sul testo della rev. 1 che segue.
    - Le verifiche semestrali sono solo descrittive.
    - **Approvati da Gianluca il 20/12 sera** («io sì approvo»): calendario a otto verifiche annuali fino al 31/12/2034, α
      familiare del 5%, R1 primario. Le quote di α per gli altri verdetti restano da fissare nel protocollo prima del congelamento.
+     Lettura proposta: dati nuovi fino al 31/12/2034, verifiche annuali da inizio 2028 all'ottava a inizio 2035, **da
+     confermare con Gianluca**.
 5. **Esecuzione.** Timer annuale con riconteggio indipendente di Codex prima di ogni verdetto, come nelle catene.
 6. **Predittori.** Campione, maschere, famiglie, versioni delle mappe e disponibilità effettiva dei predittori sono fissati
    prima.
@@ -71,7 +73,7 @@ Testo della rev. 1 (superato dove la REV. 2 dispone diversamente):
 ## 2. Periodo e dati nuovi
 
 - **Dati già usati:** CR 2106–2309 (R1: 1938 regioni; C2: 255 celle).
-- **Dati nuovi:** dalla CR 2310 in poi. Le CR 2310–2318 (aprile–dicembre 2026) sono già su JSOC ma **le loro risposte non
+- **Dati nuovi:** dalla CR 2310 in poi. Le CR 2310–2318 (15/04–16/12/2026) sono già su JSOC ma **le loro risposte non
   sono mai state calcolate**. Si possono includere se il congelamento precede ogni elaborazione degli SHARP con
   T_REC ≥ CR 2310.
   - Da dichiarare: alle CR 2310–2318 sono stati guardati solo T e gli indici di attività, non ε.

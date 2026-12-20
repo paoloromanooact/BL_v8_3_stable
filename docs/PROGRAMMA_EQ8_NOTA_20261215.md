@@ -677,3 +677,58 @@ Testo concordato: `reviews/NOTE_CODEX/PROGRAMMA_TAU_FORME_20261217_PER_CODEX.txt
   - Le ragioni sono due: potenza insufficiente, oppure generatore non calibrato sui residui (H6).
   - Sono tutti esiti di non decidibilità, non prove di assenza dell'effetto.
   - Resta, nel § 18, il test prospettico HMI.
+
+## 21. Programma attuale (20/12 sera)
+
+**Chiusi** (esiti nei §§ 12, 15, 19, 20 e nella tabella D):
+- B e C1 su HMI; E1 ed E-a2; audit DPD B0/P2 (ACCETTO del 17/12);
+- H1–H8, compresi H6 con le aree e H6 con SSN;
+- E (E-b: τ non identificabile; E-c ed E-d non si fanno);
+- C, C esteso e test 5 ricalibrato;
+- A, stadi `hmi` e `arise`;
+- B1 (Mount Wilson 1976–2012), con P4 chiuso;
+- i due controlli del § 17, entrambi con ACCETTO di Codex del 17/12:
+  - **famiglie HMI**: la sovrapposizione delle famiglie non spiega gli esiti fuori blocco; variazione massima dei
+    punteggi 4,9 × 10⁻⁵; senza ricomparse, 1651 regioni e 244 celle, guadagno M2 su M1 −0,0025 / −0,0024;
+    `results/EQ8_HMI/FAMILY_CHECK/`;
+  - **rotazioni recuperabili**: includendo ritardi e memorie si recuperano 133 regioni; la leva totale cresce dell'1% e i
+    blocchi equivalenti passano da 4,44 a 4,56. Quindi nessun fit nuovo; `results/EQ8_HMI/ROTATIONS_CHECK/`.
+
+**Stato della domanda centrale.** Con HMI, ARISE MDI + HMI, le aree, SSN e Mount Wilson 1976–2012, le due forme dell'eq. (8)
+restano indistinguibili e τ indeterminato. La ragione va attribuita disegno per disegno:
+- **potenza insufficiente a calibrazione superata:**
+  - C1, forma 2, post hoc: 77% (R1) e 60% (C2) al 30% di calo;
+  - passo B, forma 1: 19% (R1) e 8,5% (C2) all'unico calo simulato, il 10%;
+  - A, B1, E-b;
+  - test 5 ricalibrato, C esteso (MDI);
+- **generatore che non riproduce i residui:** tappa B originaria, H6 aree, H6 SSN;
+- **regola di decisione non calibrata** (falsi verdetti oltre il limite): C e C esteso con la regola originale;
+- **indeciso a calibrazione superata:** test 5 ricalibrato su HMI (potenza 69% al −20%).
+
+Non è una prova di assenza dell'effetto.
+
+**In corso: test prospettico HMI** (§ 18; bozza `docs/PROTOCOL_EQ8_PROSPECTIVE_HMI_DRAFT.md`, rev. 2).
+- **Approvato da Gianluca il 20/12:** otto verifiche annuali fino al 31/12/2034, α familiare del 5%, R1 primario.
+- **21/12, di giorno:** codice dello studio di orizzonte secondo la specifica di Codex
+  (`reviews/REVISIONE_MUTUA_EQ8_20261220/SPECIFICA_ORIZZONTE_R2_CODEX.txt`), con prove a esito atteso, prova breve,
+  cronometraggio e revisione mutua fino ad ACCETTO.
+- **Notte 21→22:** corsa dello studio di orizzonte, al massimo 8 ore, dopo le 18:00.
+- **Poi:** riconteggio di Codex. Se il limite inferiore di Wilson al 20% resta sotto l'80% a otto anni, il test si congela
+  come monitoraggio descrittivo.
+- **Completare il protocollo:**
+  - prior, intercette del ciclo 26, quote di α per O2 e regola di disponibilità delle mappe;
+  - aggiornamento dei §§ 1–6 ereditati dalla rev. 1.
+- **Prima del congelamento** si allineano le regole su cecità, ricomparse e disponibilità delle mappe.
+- **Congelamento osservativo con Gianluca.** Il periodo nuovo parte dalla prima CR completa del 2027 successiva al
+  congelamento. Congelando entro il 12/01/2027 si parte dalla CR 2320 (inizio il 13/01/2027 alle 06:24 UTC; la CR 2321
+  inizia il 09/02/2027); altrimenti si slitta di una CR. Le CR 2310–2318 vanno dal 15/04 al 16/12/2026.
+- **Calendario.** Dati nuovi fino al 31/12/2034. Le verifiche annuali vanno da inizio 2028 all'ottava, a inizio 2035,
+  ciascuna con un timer e il riconteggio di Codex. È la lettura proposta del «fino al 31/12/2034» approvato il 20/12; va
+  confermata da Gianluca.
+
+**Rinviati o da decidere con Gianluca:**
+- C lungo (resa polare su scala di ciclo: faculae MWO 1906–2007, WSO, MDI, HMI);
+- D (fit di dinamo);
+- seconda forma dell'eq. (23), esclusa per la regola senza SSN; Kodaikanal non disponibile localmente (limiti dichiarati);
+- lettura della tabella D da parte di Gianluca;
+- nessuna bozza di articolo finché Gianluca non lo chiede.

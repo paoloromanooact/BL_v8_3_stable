@@ -101,7 +101,7 @@ questi dati (con la ragione).
 | § 9.5, lisciatura di T prima della derivata | Applicata (SG su 7 CR) | A | bozza |
 | § 9.6, Ṫ come nella ricostruzione SINDy | Savitzky–Golay, come nella nota | A | bozza |
 | § 9.7, robustezza a bin, finestra e τ | «§ 9.7 — Verifica post hoc e descrittiva su HMI con finestre SG di 82–409 d, bin CR o mese civile, predittore sinottico o SHARP giornaliero con esclusione delle famiglie della risposta, e τ fissato fra 0 e 3000 d. Nessuna variante supera i riferimenti di B e C1, calibrati solo per il primario. Fuori blocco M1 non migliora su M0. Il calo stimato a T mediano è 0 % in R1 e 0–33,6 % nelle analisi aggregate, incluso il mese civile. In C2, a τ fissato, M2 resta dietro M0 fuori blocco. τ non identificato.» | H4 | concordato |
-| § 9.7, sensibilità di selezione (concentrazione, ricomparse, record) | Nel catalogo P1 il 10 % delle regioni porta il 62–72 % di Σ\|S_BL\| in ogni ciclo × emisfero; le ricomparse candidate sono il 9–12 % dei record primari ma il 23–26 % di Σ\|S_BL\| (variante E sulle somme P1; S8 senza ricomparse nei test P2). Il record di controllo (flusso massimo entro ±60°) al posto del primario, sui campioni propri, dà S_BL netta 1,19–1,67 volte quella del primario (selezione, posizione ed evoluzione mescolate). Le righe dell'eq. (8) non sono state ripetute senza ricomparse | `docs/EXPLORATORY_RESULTS.md`, `docs/SENSITIVITY_SUMMARY.md` | bozza (lavoro precedente) |
+| § 9.7, sensibilità di selezione (concentrazione, ricomparse, record) | Nel catalogo P1 il 10 % delle regioni porta il 62–72 % di Σ\|S_BL\| in ogni ciclo × emisfero; le ricomparse candidate sono il 9–12 % dei record primari ma il 23–26 % di Σ\|S_BL\| (variante E sulle somme P1; S8 senza ricomparse nei test P2). Il record di controllo (flusso massimo entro ±60°) al posto del primario, sui campioni propri, dà S_BL netta 1,19–1,67 volte quella del primario (selezione, posizione ed evoluzione mescolate). Controllo HMI del 17/12 (programma §§ 17 e 21, ACCETTO di Codex): fuori blocco, senza ricomparse (1651 regioni, 244 celle), il guadagno M2 su M1 è −0,0025 (R1) e −0,0024 (C2); separando le famiglie, i punteggi cambiano al massimo di 4,9 × 10⁻⁵ | `docs/EXPLORATORY_RESULTS.md`, `docs/SENSITIVITY_SUMMARY.md` | bozza (lavoro precedente) |
 | § 9.7, ripetibilità della misura | Riferimento descrittivo su 82 coppie di mappe a 1–2 ore: scarto centrato del momento di dipolo relativo ΔD/S_D 0,0088 [0,0071; 0,0102]; dispersione circolare del tilt grezzo 3,13° (1,26° coi soli pixel sorgente P1). Le differenze includono evoluzione ed errori potenzialmente correlati | `docs/SFT_HMI_REPEATABILITY_C_REPORT_20261127.md` | bozza (lavoro precedente) |
 
 ## § 10 Piano minimo
@@ -123,7 +123,7 @@ questi dati (con la ragione).
 | (2) a pari ampiezza, fasi a salita rapida con efficienza minore | Indeciso (test 2 di B) | B | bozza |
 | (3) contributo dipolare firmato per BMR ridotto nelle epoche rapide | «§ 11, previsione 3. Analisi post hoc descrittiva su 2304 HARP HMI del campione R1, usate come proxy delle BMR. A T fissato nel modello, la variazione stimata del contributo dipolare firmato dal primo al terzo quartile di \|Ṫ\| è −2,42 [−9,12; +5,17] in crescita e −3,45 [−7,98; +0,91] in declino, in 10³⁰ Mx cm per HARP. Gli intervalli descrittivi, non calibrati, comprendono zero nel primario e nelle nove sensibilità. In crescita il segno cambia restringendo il campione. Previsione 3 aperta.» Versione normalizzata per flusso (C1): dinamica non rilevata | H8, C1 | concordato |
 | (4) differenze emisferiche nella salita → efficienza e/o inversione | Efficienza: indeciso (test 4 di B); inversione e accumulo: non decidibile (H1, riga del test 4) | B, H1 | bozza |
-| (5) resa polare per flusso minore quando \|χ\| è grande | Solo HMI: non decidibile per mancata calibrazione (C); **C esteso giovedì 17/12** | C | aperto (C esteso) |
+| (5) resa polare per flusso minore quando \|χ\| è grande | Vedi la riga del § 7.5: C esteso «non calibrato»; dopo la ricalibrazione post hoc, C (HMI) indeciso e C esteso (MDI) indeciso, non decidibile per potenza | C, C esteso, test 5 ricalibrato | concordato (20/12) |
 
 ## § 12 Sintesi
 
@@ -147,10 +147,16 @@ non entrano negli esiti sopra e si citano solo come contesto, con copertura nomi
 **Nota su τ e lavoro precedente.** Nessun filone precedente vincola τ. SFT e BT riguardano il trasporto su orizzonti di
 1–4,5 giorni (`docs/SINTESI_RISULTATI_20261209.md`); il τ della letteratura SFT (5–10 anni) è il decadimento polare.
 
-## Voci aperte e prossimi passi
+## Voci aperte e prossimi passi (aggiornato il 20/12)
 
-- **C esteso (giovedì 17/12):** test 5 e previsione 5 sui cicli 23–25, con la risposta polare dalle sinottiche MDI non
-  riempite `mdi.synoptic_Mr_96m` (decisa il 16/12 con Codex, programma § 14; export JSOC avviato il 16/12 sera).
-- **H6 (§ 8.3):** aree emisferiche con la risposta ARISE su MDI e HMI (cicli 23–24), poi la versione con SSN come passo
-  separato e dichiarato (programma § 14).
-- Le righe «bozza» vanno rilette con Codex; i numeri sono ripresi dai riepiloghi congelati citati in «Fonte».
+- **Test prospettico HMI** (programma §§ 18 e 21). È l'unico test di nuovo cieco sulle due forme e su τ.
+  - Studio di orizzonte il 21/12, corsa nella notte 21→22.
+  - Congelamento osservativo con Gianluca, possibilmente entro il 12/01/2027, per partire dalla CR 2320 (inizio il
+    13/01/2027).
+  - Dati nuovi fino al 31/12/2034. Prima verifica annuale a inizio 2028; ottava a inizio 2035, da confermare con
+    Gianluca.
+- **Rinviati:** C lungo e D (fit di dinamo).
+- **Limiti dichiarati:** seconda forma dell'eq. (23), esclusa per la regola senza SSN; Kodaikanal non disponibile
+  localmente.
+- **Lettura di Gianluca:** le righe «bozza» e «concordato» attendono la sua lettura. I numeri sono ripresi dai riepiloghi
+  congelati citati in «Fonte».
