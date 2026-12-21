@@ -1,6 +1,6 @@
 # Equazione (8), passo S2 — le due forme con T = ±√SSN mensile sull'efficienza HMI per mese civile
 
-**BOZZA rev. 2** (Claude, sessione autonoma del 21/12/2026), da rivedere con Codex fino ad ACCETTO. Rev. 2: recepiti i
+**BOZZA rev. 3** (Claude, sessione autonoma del 21/12/2026), da rivedere con Codex fino ad ACCETTO. Rev. 3: recepito il MODIFICO di Codex sulla rev. 2 (`RISPOSTA_CODEX_S2_R2.txt`): l'accesso al fit di un emisfero richiede anche la verifica preliminare del generatore superata (prestazioni sintetiche conservate a parte); limite delle famiglie nella sensibilità sul file mensile; τ diagnostico interno distinto dalla stima pubblicabile. Rev. 2: recepiti i
 punti del MODIFICO di Codex (`reviews/AUTONOMA_20261221/RISPOSTA_CODEX_S2_R1.txt`): sensibilità sul file mensile
 completo subordinata al fit; chiavi mese × emisfero nel generatore e nelle autocorrelazioni; verifica che l'aggregazione
 riproduca i nulli mensili; campione comune effettivo fissato (solo le colonne usate); guardia sulle CR delle regioni
@@ -47,6 +47,9 @@ specificità della forma 2; accesso al fit; precedenza del runner nel fit. Lo sc
   stesso fit osservato (M0–M5, profilo di τ, δ, guadagni fuori blocco) si ripete sulle celle di `EFFICIENCIES_BY_MONTH.csv`
   di quell'emisfero (`epsilon_flux_mm`, pesi uguali), con composizione ridotta (intercette per ciclo, log del flusso medio
   per regione: il file non ha latitudine media né età), **solo descrittivo** (le soglie del primario non valgono lì).
+  **Limite della verifica fuori blocco su questo campione:** il file non elenca le regioni di ogni mese, quindi la
+  separazione delle famiglie non si applica (insiemi di famiglie vuoti); resta la guardia di 3 CR sull'intervallo di CR
+  del mese civile. I guadagni fuori blocco di questa sensibilità sono descrittivi e possono essere ottimistici.
 - **Livelli secondari** (soglie al solo nodo centrale, 99 repliche per nullo e margine, verifica 100 repliche negli slot
   0–8, come R1 in B1; nessun criterio O1–O3, solo tabelle): **MONTH** (Nord e Sud insieme, intercette ciclo × emisfero,
   232 celle), **C2** (celle CR × emisfero del runner, 254 su 255; nel codice `CR_CELLS`) e **R1** (1938 regioni).
@@ -103,6 +106,13 @@ specificità della forma 2; accesso al fit; precedenza del runner nel fit. Lo sc
   cella, autocorrelazione a 2 passi) cade fuori dagli intervalli 2,5–97,5%, quell'emisfero è **«non calibrato»** e non
   emette verdetti. Se lo sono entrambi, la corsa lunga non parte (esito registrato come in H6). È la stessa regola di B1,
   anticipata. Le statistiche dinamiche (O1, margini, profilo di τ) non si leggono in questa fase.
+- **Esito della verifica preliminare nei riepiloghi e nel fit.** Per MONTH_N e MONTH_S il riepilogo conserva
+  l'accesso sintetico (O1 o O2 dalle repliche, `fit_access_synthetic`) e l'esito della verifica preliminare
+  (`precheck_calibrated`); l'**accesso effettivo** al fit è il loro «e» logico. Il fit lo ricalcola dal file della
+  verifica preliminare prima di leggere la risposta osservata: un emisfero non calibrato non ha fit né verdetti anche
+  se le sue prestazioni sintetiche superano O1 o O2. Se entrambi gli emisferi falliscono, la verifica è conclusiva e
+  la corsa lunga non parte. Il selftest lo verifica (N non calibrato con O1 superato, S calibrato con O2 superato:
+  accede solo S).
 - **Aggregazione dei nulli** (nella stessa verifica preliminare): per ogni verità nulla (M0, M1, M3 ℓ = 3, M5 κ = 3 e 8) la
   media regionale senza rumore μ_K, aggregata con i pesi di flusso a MONTH_N e MONTH_S, si adatta col modello K del
   livello mensile (composizione mensile: flusso medio, età, Joy, intercette). Si riporta per emisfero il rapporto fra la
@@ -126,7 +136,11 @@ specificità della forma 2; accesso al fit; precedenza del runner nel fit. Lo sc
 
 ## 5. Fit osservato
 
-- Un solo fit per emisfero, solo se quell'emisfero supera O1 o O2; τ solo con O3. Calcolo col codice veloce e col runner;
+- Un solo fit per emisfero, solo se quell'emisfero ha accesso effettivo (§ 3: verifica preliminare superata e O1 o
+  O2); τ solo con O3. **τ diagnostico e τ pubblicabile:** il valore al minimo numerico del profilo è registrato come
+  `tau_internal_diagnostic_days` con la nota che non è una stima di τ (anche nei secondari e nella sensibilità sul file
+  mensile); la sola stima pubblicabile è `O3.tau_days`, presente solo se O3 è superato e la decisione lo consente
+  (regola di B1). Se O3 non passa, nessun valore di τ si riporta come stima fisica. Calcolo col codice veloce e col runner;
   se una parte dichiarata differisce vale il runner (regola di B1).
 - Senza accesso al fit, l'esito dell'emisfero è quello degli obiettivi («insensibile», «nessun margine dichiarabile», τ
   non pubblicato) senza statistiche osservate dinamiche. I secondari non danno verdetti.

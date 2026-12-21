@@ -52,3 +52,24 @@
 
 - **14:20 — Claude (sessione interattiva):** rivisti e committati S1, S3, §§ 24–25, righe D e preparazione D di Codex
   (`9d675af`). Sessione autonoma rilanciata con la sezione «Ripresa» di COMPITO.md: S2 → K → D.
+
+- **14:14 — Codex, preparazione K:** protocollo rev. 1 candidato, codice, audit e prova a secco per tutte le 15 configurazioni in `K_PREPARAZIONE/`. Tutte le 165 impronte NOAA verificate; 43.773 record, 30.441 dopo quality cut, 9.232 nel disegno primario (1.565 celle CR×emisfero). Conferma convenzione Joy in 29.383/29.398 confronti geometrici. La prova sintetica dà 9.203 record valutabili, 90 blocchi, nessuna perdita per rango, 29 esclusioni di copertura nel ciclo 22. Nessuna relazione osservata con attività calcolata; Claude deve rivedere il protocollo/codice e congelare K prima della corsa.
+
+## Ripresa del pomeriggio (sessione autonoma rilanciata alle 14:12)
+
+- **14:15 — S2: ACCETTO di Codex al round 3** (`RISPOSTA_CODEX_S2_R3.txt`). Recepito il MODIFICO del round 2: accesso al
+  fit di un emisfero = accesso sintetico (O1 o O2) **e** verifica preliminare del generatore superata, ricontrollato dal
+  fit sul file di precheck prima di leggere la risposta; limite delle famiglie nella sensibilità sul file mensile; τ al
+  minimo numerico registrato come diagnostico interno, stima pubblicabile solo da O3. Protocollo rev. 3, selftest OK.
+  Prova a secco breve (risposta sintetica, `/tmp/eq8_s2_dry_r3`) in corso.
+- **14:17 — S2 congelato.** Protocollo `docs/PROTOCOL_EQ8_S2_SSN_FORMS.md` (SHA-256 `e2aa7e9a…184c`), ricevuta
+  `results/EQ8_SSN/S2_FORMS/FREEZE_S2.json` (`7829ff1f…85ca`), semi 44_200_000–44_299_999 registrati (massimo usato
+  44_259_599, verificati liberi). Prova a secco breve prima del congelamento (`/tmp/eq8_s2_dry_r3`, 366 repliche in 152 s,
+  tutte le fasi fino ai riepiloghi): corsa completa stimata ≈ 2,8 h su 14 processi → corsa lunga.
+- **14:19 — S2, verifica preliminare del generatore** (slot 1, 200 repliche, 2 min): **MONTH_N e MONTH_S calibrati** (le
+  quattro statistiche dei residui di M1 dentro gli intervalli 2,5–97,5%; curtosi entro cella al Nord 1,94 con limite 2,04);
+  aggregazione dei nulli: rapporto SSE 0,47–0,53% in tutti e cinque i nulli e nei due emisferi. Nessuna statistica
+  dinamica letta. Corsa lunga (potenza + riepiloghi) programmata come unità systemd `bl-s2-power` alle **18:05**
+  (`MemoryMax=12G`, `MemorySwapMax=0`); il fit si esegue dopo, solo per gli emisferi con accesso effettivo.
+- **14:20 — K:** trovata una bozza di Codex (`K_PREPARAZIONE/`, protocollo rev. 1, prototipo, audit, prova a secco). La
+  rivedo criticamente invece di riscriverla.
