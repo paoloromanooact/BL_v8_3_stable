@@ -796,7 +796,7 @@ C lungo mantiene la priorità operativa. Il prospettico e lo studio di orizzonte
 ## 24. S1 — T mensile da SSN e quadratura (21/12, Codex durante la pausa Claude)
 
 **Stato:** protocollo rev. 3 e codice approvati da Codex al terzo giro, congelamento dopo C lungo; unica corsa conclusa,
-riconteggio indipendente CONFERMO. Testo di Codex rivisto da Claude il 21/12 pomeriggio: ACCETTO (numeri verificati su `S3_RESULTS.json` e sui riconteggi).
+riconteggio indipendente CONFERMO. Testo di Codex rivisto da Claude il 21/12 pomeriggio: ACCETTO; riconteggio indipendente di Claude: CONFERMO (`reviews/AUTONOMA_20261221/RICONTEGGIO_CLAUDE_S1_S3.md`).
 
 - **Punti:** §§ 3, 6, 9.5–9.6 e 10.1 della nota, eq. (5), (15)–(17). SILSO V2.0 mensile per N, S e totale,
   gennaio 1992–settembre 2026; 417 mesi per canale, 3 provvisori esclusi, 18 finestre SG7 al minimo escluse,
@@ -815,7 +815,7 @@ riconteggio indipendente CONFERMO. Testo di Codex rivisto da Claude il 21/12 pom
 ## 25. S3 — resa polare con l'integrale di SSN (21/12, Codex durante la pausa Claude)
 
 **Stato:** protocollo rev. 2 e codice approvati da Codex al secondo giro, unica corsa congelata conclusa,
-riconteggio indipendente CONFERMO. Testo di Codex rivisto da Claude il 21/12 pomeriggio: ACCETTO (numeri verificati su `S3_RESULTS.json` e sui riconteggi).
+riconteggio indipendente CONFERMO. Testo di Codex rivisto da Claude il 21/12 pomeriggio: ACCETTO; riconteggio indipendente di Claude: CONFERMO (`reviews/AUTONOMA_20261221/RICONTEGGIO_CLAUDE_S1_S3.md`).
 
 - **Punti:** § 7.5, seconda forma eq. (23), e § 11, previsione 5. HMI C e MDI C esteso (ciclo 23), ritardi 13 e 26 CR;
   numeratore firmato dei disegni precedenti e denominatore integrato dai giornalieri SILSO V2.0. Primario con T da SSN
