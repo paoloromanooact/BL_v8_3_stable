@@ -1,4 +1,8 @@
-# Equazione (8), C lungo — resa polare su scala secolare, 1907–2016 (BOZZA rev. 4)
+# Equazione (8), C lungo — resa polare su scala secolare, 1907–2016 (BOZZA rev. 5)
+
+**Rev. 5 (21/12):** recepito il quarto MODIFICO di Codex (`…/RISPOSTA_CODEX_C_LUNGO_R4.txt`): κ pre-campione vincolati,
+campionamento di G2 alle epoche con la stessa maschera dei dati, centro di z_k e segno della taratura, ricerca del profilo
+su griglia completa con insieme di τ per inversione del test, selftest H6 sui bordi corretti, fase di K1 definita.
 
 **Rev. 4 (21/12):** recepito il terzo MODIFICO di Codex (`…/RISPOSTA_CODEX_C_LUNGO_R3.txt`): copertura simulabile di G2,
 inizio della traiettoria e κ senza supporto, blocchi di calibrazione effettivi per CR, potenza G2 con taratura lineare e
@@ -81,11 +85,13 @@ con Codex fino ad ACCETTO, congelamento (via permanente), corsa unica, ricontegg
   - filtro SG quadratico su 7 CR consecutive valide, con valore e derivata per giorno;
   - T negativo posto a 0.
 
-  Le routine di H6 si adattano al calendario secolare. Il selftest verifica che coincidano con H6 dalla CR 1895 in poi.
+  Le routine di H6 si adattano al calendario secolare. Il selftest verifica che le aree coincidano con H6 dalla CR 1895 e
+  T, Ṫ dalla CR 1898 (H6 perde le prime tre CR per il bordo del filtro).
 - **Supporto comune:** le CR della finestra con area valida e SG valido. La cella vale con almeno 10 di queste CR. Sullo
   stesso supporto si calcolano:
   - Ā_h(y): media delle aree;
-  - T_h(y) e |Ṫ|_h(y): medie pesate con l'area.
+  - T_h(y) e |Ṫ|_h(y): medie pesate con l'area;
+  - Ṫ_h(y), con il segno: media pesata con l'area della derivata firmata, usata solo per la fase di K1.
 - **Resa (prima forma dell'eq. 23, in area):**
   YP_h(y; Δ) = s_c [P_h(t + Δ) − P_h(t)] / (Ā_h(y) / 100 μHem), in 10²² Mx per 100 μHem.
   - Δ = 1 anno è il primario, Δ = 2 anni il controllo.
@@ -153,8 +159,12 @@ con Codex fino ad ACCETTO, congelamento (via permanente), corsa unica, ricontegg
   - **κ:** senza rumore, la resa sintetica di ogni cella è lineare nel vettore κ, anche quando più cicli contribuiscono
     alla stessa differenza. κ si ottiene per minimi quadrati pesati (pesi w) fra la resa sintetica a Δ = 1 e la predizione di
     M0 sulle celle del primario. Si calcola in corsa, prima di scrivere le stime, con controllo di rango.
-    - Le colonne di κ senza supporto (cicli che non entrano in nessuna differenza delle celle, per esempio i cicli 12–13
-      con decadimento finito) ricevono la media pesata dei κ stimati dello stesso emisfero.
+    - **κ pre-campione:** i cicli che precedono il primo ciclo con celle nell'emisfero hanno lo stesso κ di quel ciclo
+      (vincolo, nessuna colonna propria). Con decadimento finito le loro code entrano così senza colonne collineari.
+    - Un ciclo successivo senza celle riceve il κ del ciclo precedente con celle nello stesso emisfero.
+  - **Campionamento alle epoche:** la traiettoria è definita ai punti medi delle CR.
+    - Epoche facolari: interpolazione lineare fra i due punti medi che le racchiudono.
+    - Epoche dei magnetografi: media sulle stesse CR usate per i dati, con la stessa maschera (anche nella variante K4).
   - È una nulla di sola ampiezza, con trasporto e accumulo e senza dipendenza da |Ṫ|.
   - **Errori di osservazione**, aggiunti alle epoche:
     - **facole:** un fattore comune per replica N(1, σ_k / k_F) su tutte le epoche facolari (errore di k_F), più un errore
@@ -181,12 +191,13 @@ con Codex fino ad ACCETTO, congelamento (via permanente), corsa unica, ricontegg
     i ritardi.
     - Sotto G1: aggiunta alla resa sintetica.
     - Ȳ₁ è la resa media pesata osservata, la stessa per G1 e G2.
-    - Sotto G2: κ_{c,h} moltiplicato per (1 + g z_k) per CR, con z_k = |Ṫ| per CR standardizzato con la stessa DS delle
-      celle; z_k = 0 dove SG manca.
+    - Sotto G2: κ_{c,h} moltiplicato per (1 + g z_k) per CR, con z_k = (|Ṫ|_k − m)/DS, dove m e DS sono media e deviazione
+      standard a pesi uguali di |Ṫ| sulle celle; z_k = 0 dove SG manca.
     - Senza rumore, γ₁(g) − γ₁(0) è lineare in g. Si fissa g = −0,20 · Ȳ₁ / [γ₁(1) − γ₁(0)], in corsa e prima di scrivere
       le stime; si registrano g e la γ₂ indotta.
-    - **Bersaglio irraggiungibile** se 1 + g z_k < 0 per qualche CR usata, o se γ₁(1) − γ₁(0) ha il segno sbagliato: la
-      potenza G2 è «non valutabile» e l'adeguatezza si giudica solo sotto G1, dichiarandolo.
+    - Perché l'iniezione riduca la sorgente al crescere di |Ṫ| (g < 0 con Ȳ₁ > 0) si richiede γ₁(1) − γ₁(0) > 10⁻⁹ |Ȳ₁|.
+    - **Bersaglio irraggiungibile** se questa condizione manca (zero compreso), o se 1 + g z_k < 0 per qualche CR usata.
+      La potenza G2 è allora «non valutabile» e l'adeguatezza si giudica solo sotto G1, dichiarandolo.
   - 1000 repliche a −20% per ciascun generatore; adeguata se il limite inferiore di Wilson è ≥ 80% in entrambi.
   - −10, −30 e −50% con 400 repliche sotto G1, descrittive.
   - **Condizione:** l'intervallo bootstrap di Ȳ₁ deve essere interamente positivo, altrimenti la potenza relativa è «non
@@ -199,7 +210,7 @@ con Codex fino ad ACCETTO, congelamento (via permanente), corsa unica, ricontegg
 
 ## 5. Controlli prefissati (descrittivi, non decisivi)
 
-- **K1 fase:** M5 + δ · 1[Ṫ > 0], per separare salita e declino.
+- **K1 fase:** M5 + δ · 1[Ṫ_h(y) > 0], con Ṫ_h(y) la media pesata firmata del § 2, per separare salita e declino.
 - **K2 scala moltiplicativa:** la resa di ogni segmento ciclo × emisfero × strumento è divisa per la sua media pesata.
   Poi M5 si stima con intercette per segmento. Un segmento con media pesata ≤ 0 o con meno di 4 celle si esclude e si
   conta.
@@ -217,14 +228,17 @@ con Codex fino ad ACCETTO, congelamento (via permanente), corsa unica, ricontegg
    - modello: YP = α_{c,h} · Σ_k A_k ε_k / Σ_k A_k, con ε_k = 1/(1 + a(T_k² + τ² Ṫ_k²)) per CR, aggregato sul supporto della
      cella;
    - τ in anni, Ṫ per anno, griglia τ ∈ {0; 0,25; 0,5; 1; 2; 3; 5}, con τ = 0 = forma 1;
-   - Δ = 1, pesi w; per ogni τ, a cercato con sezione aurea su log a in [10⁻⁴; 10²]/max(T²), più il bordo a = 0;
+   - Δ = 1, pesi w; α_{c,h} si ottiene in forma chiusa (minimi quadrati pesati per gruppo) dati a e τ;
+   - **ricerca:** per ogni τ, griglia di 200 valori di a log-equispaziati in [10⁻⁴; 10²]/max(T²) più a = 0; si prende il
+     minimo globale della griglia e lo si raffina con sezione aurea fra i due punti vicini;
    - **statistica:** il massimo su τ > 0 di ΔSSE rispetto a τ = 0, con soglia dal quantile 95% di 1000 repliche nulle
      generate attorno al fit di τ = 0 (residui come G1), con la stessa ricerca su tutta la griglia;
    - **identificabilità:** τ è «non identificabile» se il migliore a è al bordo 0, oppure se l'intervallo bootstrap di a
      include 0;
-   - **insieme d'incertezza di τ:** i τ della griglia con SSE(τ) − SSE_min ≤ c₉₅, con c₉₅ il quantile 95% della stessa
-     differenza valutata al τ vero in 1000 repliche generate attorno al fit migliore (residui come G1, semi
-     39_018_000 + r). Se l'insieme contiene 0 o 5 anni, o tutta la griglia, τ non è stimato: si riporta solo l'insieme;
+   - **insieme d'incertezza di τ, per inversione del test:** per ogni τ_j della griglia si generano 1000 repliche attorno
+     al fit vincolato a τ_j (residui come G1, semi 39_040_000 + 1000 j + r, j = 0–6). c₉₅(τ_j) è il quantile 95% di
+     SSE(τ_j) − SSE_min nelle repliche. τ_j entra nell'insieme se nei dati SSE(τ_j) − SSE_min ≤ c₉₅(τ_j). Se l'insieme
+     contiene 0 o 5 anni, o tutta la griglia, τ non è stimato: si riporta solo l'insieme;
    - sotto l'anno la risoluzione annuale non distingue τ;
    - anche un profilo interno alla griglia non basta a stimare la memoria della sorgente.
 4. **Sensibilità:** pesi uguali; L = 2 e 5; soglia delle celle al 10% e al 30%; τ_d = 10 anni in G2.
@@ -250,7 +264,7 @@ con Codex fino ad ACCETTO, congelamento (via permanente), corsa unica, ricontegg
   | secondaria 2: calibrazione, verifica | 39_014_000 + r, 39_015_000 + r |
   | secondaria 3: nulle | 39_016_000 + r |
   | secondaria 3: bootstrap di a | 39_017_000 + b, b = 0–1999 |
-  | secondaria 3: insieme d'incertezza di τ | 39_018_000 + r |
+  | secondaria 3: insieme d'incertezza di τ | 39_040_000 + 1000 j + r, j = 0–6 |
   | sensibilità L = 2: calibrazione, verifica | 39_020_000 + r, 39_021_000 + r |
   | sensibilità L = 5: calibrazione, verifica | 39_022_000 + r, 39_023_000 + r |
   | sensibilità soglia 10%, 30%, pesi uguali: calibrazione, verifica | 39_024_000 … 39_029_999, coppie in quest'ordine |
