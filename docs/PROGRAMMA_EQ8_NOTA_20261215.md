@@ -878,3 +878,15 @@ CONFERMO (`reviews/AUTONOMA_20261221/RISPOSTA_CODEX_K_RICONTEGGIO.txt`); riconte
   (rev. 5, non congelato) e il codice restano agli atti; nessun dato osservato è stato letto.
 - **Resta da chiudere della nota:** S2, cioè § 10.4–10.5 e § 12 nella forma letterale (ε_BL mensile da SHARP contro T = ±√SSN
   e χ, Nord e Sud). Corsa automatica alle 18:05 (`bl-s2-power`), poi fit se ammesso, riconteggi di Codex e di Claude, riga D.
+
+### 27.1 Precisazione di Gianluca (21/12, 15:50): D sì, ma restando sulla nota
+
+- Gianluca: «quello che volevi fare lo puoi fare va bene, però dobbiamo attenerci anche a quello presente nella nota».
+- **D riprende dopo S2**, come estensione dichiarata della nota (non è uno dei suoi punti), con questi vincoli:
+  - **chiusura primaria letterale delle eq. (1)–(2):** α_eff = α₀/(1 + B_φ²) contro α₀/(1 + B_φ² + τ²(∂ₜB_φ)²), applicato
+    alla **sorgente BL** del modello (il termine che genera il poloidale dal toroidale), con B_φ ↔ T = ±√SSN come nell'eq. (5);
+  - la variante M-AQ della proposta di Codex (quenching dell'eccitazione netta) resta **secondaria**, dichiarata come chiusura
+    diversa da quella della nota;
+  - prima del fit osservativo: adeguatezza del modello, calibrazione e potenza su dati sintetici; τ pubblicato solo con O3.
+- **Ordine:** chiusura di S2 (tutti i punti della nota) → righe finali della tabella D con l'esito o il motivo di non
+  decidibilità per ogni voce, compresi § 7.1 e previsione 1 del § 11 → poi D.

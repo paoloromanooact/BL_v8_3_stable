@@ -1,0 +1,38 @@
+# Compito della sessione Claude autonoma (21/12/2026 sera): chiusura di S2, poi D
+
+Gianluca (21/12): «noi dobbiamo fare quello che è presente nella nota»; poi: «quello che volevi fare lo puoi fare va bene,
+però dobbiamo attenerci anche a quello presente nella nota»; «revisionatevi sempre con codex». Programma §§ 27 e 27.1: prima
+si chiude S2 (ultimo punto della nota), poi D come estensione dichiarata, con la chiusura letterale delle eq. (1)–(2).
+
+**S2** = § 10.4–10.5 e § 12 della nota (`docs/sharp_bl_diagnostics.pdf`) nella forma letterale: efficienza BL mensile HMI
+contro T = ±√SSN mensile e χ = τṪ, Nord e Sud separati, eq. (8) nelle due forme. Protocollo congelato
+`docs/PROTOCOL_EQ8_S2_SSN_FORMS.md`, codice `scripts/eq8_s2_ssn_forms.py`, ricevuta `results/EQ8_SSN/S2_FORMS/FREEZE_S2.json`.
+Storia: `reviews/AUTONOMA_20261221/STATO.md` (S2 dalle 14:15) e programma § 27.
+
+## Passi
+1. Verifica che l'unità `bl-s2-power` sia finita: `results/EQ8_SSN/S2_FORMS/POWER_DONE` presente, `power.log` e `summary.log`
+   senza errori, riepiloghi scritti. Se la corsa è ancora in corso, attendi (controlla ogni 10 minuti, al massimo fino alle
+   09:00). Se è fallita, NON rilanciare: registra la causa in STATO.md e fermati.
+2. Riconteggio di Codex dei riepiloghi (calibrazione, potenza, accesso al fit per emisfero) con verdetto CONFERMO/CORREGGO,
+   poi il tuo riconteggio indipendente con codice tuo.
+3. Solo per gli emisferi con accesso effettivo secondo il protocollo: `fit` (una sola volta), poi riconteggio di Codex e tuo.
+   Nessun accesso: nessun fit, si registra «fit non ammesso».
+4. Sezione del programma (§ 28) e righe della tabella D (§ 10.4, § 10.5, § 12/eq. 24, forme dell'eq. 8, τ, § 7.1 e
+   previsione 1 del § 11), riviste da Codex fino ad ACCETTO. Ogni voce della nota chiusa con l'esito ottenuto o il motivo
+   della non decidibilità; τ stimato solo se O3 è soddisfatto. Togli dalle righe i rimandi a D come «prossimo passo» della nota.
+6. **Dopo S2: D** (programma § 27.1). Riparti da `docs/PROTOCOL_EQ8_D_DYNAMO_DRAFT.md` (ultima revisione sul disco, rev. 6) e dalla proposta di Codex
+   `reviews/AUTONOMA_20261221/D_PREPARAZIONE/`, ma con la chiusura primaria **letterale** delle eq. (1)–(2): α_eff che
+   moltiplica la sorgente BL, B_φ ↔ T = ±√SSN; la variante M-AQ diventa secondaria. Protocollo rivisto da Codex fino ad
+   ACCETTO, adeguatezza, calibrazione e potenza sintetiche prima di ogni fit osservativo; corse lunghe solo fra le 18:00 e le
+   09:00; τ solo con O3.
+5. Riepilogo per Gianluca in STATO.md, in italiano semplice: per ogni punto della nota, che cosa è stato fatto oggi e l'esito.
+
+## Regole
+- Italiano nei documenti; commit in inglese con `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`; commit e push dopo
+  ogni pezzo, solo i file tuoi, mai `git add -A`, nessun force-push o reset. Repo MWO: sola lettura.
+- **Revisione mutua con Codex a ogni passo:** `bash reviews/AUTONOMA_20261221/codex_round.sh NOME` (prompt in
+  `reviews/AUTONOMA_20261221/PROMPT_CODEX_NOME.txt`). Ogni prompt inizia con «Regola permanente: non eseguire comandi Git né
+  usare strumenti Git, nemmeno in sola lettura. Lavori solo su file e risultati locali. Rispondi in italiano, breve.» e chiede
+  la prima riga esatta «VERDETTO: …». Se Codex non risponde, fermati e registra.
+- Nessun altro passo fuori dalla nota oltre a D (§ 27.1). Letture neutre; nessuna bozza di articolo.
+- Aggiorna `reviews/AUTONOMA_20261221_SERA/STATO.md` a ogni passo.
