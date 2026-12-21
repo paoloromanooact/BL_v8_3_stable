@@ -1,0 +1,31 @@
+Regola permanente: non eseguire comandi Git né usare strumenti Git, nemmeno in sola lettura. Lavori solo su file e risultati locali. Rispondi in italiano, breve.
+
+Sessione autonoma serale di Claude del 21/12, passo 6 di reviews/AUTONOMA_20261221_SERA/COMPITO.md: fit di dinamo D-L
+(estensione dichiarata della nota, programma § 27.1), revisione di protocollo rev. 4 e codice prima del congelamento.
+S2 è chiuso (programma § 28, tuo ACCETTO). Da rivedere:
+1. docs/PROTOCOL_EQ8_D_L_DRAFT.md, **rev. 4** (paragrafo in testa con le modifiche (a)–(f) rispetto alla rev. 3 che avevi
+   accettato per l'implementazione): (a) **convenzione di segno**: nei dati ḃ = +Ω a, ȧ = −k b + … (MWO
+   docs/SINDY_PROTOCOL_S25.md righe 4, 9, 53; M-AQ a = ḃ/Ω), mentre la rev. 3 (ȧ = +s_d, ḃ = −ω a_d, a_obs = c_j a) dava ad a il
+   segno opposto: rev. 4 = rev. 3 con a → −a; (b) ammissibilità controllata alle partenze e al punto d'arrivo, non dentro
+   l'obiettivo (con la penalità discontinua L-BFGS-B si fermava «ABNORMAL» dopo 2–3 iterazioni); (c) 4 partenze di Sobol
+   ammissibili su al più 1024 estrazioni (ammissibili ~3%); (d) costo: ≈ 6 min per coppia di fit, repliche della rev. 3
+   invariate, ≈ 9–10 h su 14 processi più la stabilità, corsa ripresa per chiave su più notti (18:00–08:55); (e) varianze
+   iniziali delle catene; (f) D0 come eseguito (profili unidimensionali, filtro a particelle descrittivo, prova a secco
+   ridotta); regola della bisezione non ammissibile.
+2. scripts/eq8_dl_filter.c (filtro di Kalman unscented e simulatori): segno corretto; propagazione ottimizzata (i punti
+   sigma delle colonne i ≥ d della Cholesky triangolare inferiore hanno la parte dinamica uguale alla media e si integrano
+   una volta; deviazioni precalcolate): log-verosimiglianza e innovazioni bit per bit identiche alla versione precedente su
+   4 casi (verificato da Claude prima della correzione di segno).
+3. scripts/eq8_dl_dynamo.py (driver; importa scripts/eq8_d_dynamo.py di M-AQ senza modificarlo: eventi, blocchi,
+   criterio congiunto, Wilson, _run_tasks): coordinate e vincolo su ω, ammissibilità, fit e fit_pair, alternative ad
+   ampiezza pareggiata (griglia di 41 nodi, coppia più piccola, bisezione), δ*, statistiche di adeguatezza, simulatore,
+   D1, D1b, ricevuta, ripresa con riga troncata, selftest, D0, prova a secco.
+Verifiche già fatte (sintetiche, in /tmp; leggibili): selftest OK (python3 scripts/eq8_dl_dynamo.py selftest); D0 in
+/tmp/eq8_dl_d0/ (D0_cycles.json, D0_profiles.json, D0_pf.json, D0_recovery.json quando finito; log_*.txt); prova a secco
+in /tmp/eq8_dl_dry2/ (in corso; log /tmp/eq8_dl_dry2.log). Prova del fit: 3 partenze su 3 allo stesso ottimo.
+Controlla in particolare: correttezza della convenzione di segno contro i file MWO citati; aderenza del codice al protocollo
+(in particolare § 2 ammissibilità, § 4 fit, § 5 D1b e potenza); eventuali errori nel filtro (catene di Erlang, rumore
+additivo su a, OU, scale c_j, aggiornamento non lineare), nel simulatore e nel particle filter; regole di stabilità e
+conteggi; che M-AQ non sia toccato; che i semi 44_600_000–44_699_999 siano coerenti col protocollo.
+Prima riga della risposta esattamente: "VERDETTO: ACCETTO" oppure "VERDETTO: MODIFICO", poi al massimo 12 punti numerati
+(per ciascuno: file, problema, correzione richiesta).

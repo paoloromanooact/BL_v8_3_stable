@@ -1,4 +1,43 @@
-# Equazione (8), fit di dinamo D-L — le eq. (1)–(2) della nota sulla sorgente BL (BOZZA rev. 3)
+# Equazione (8), fit di dinamo D-L — le eq. (1)–(2) della nota sulla sorgente BL (BOZZA rev. 5)
+
+**Rev. 5 (Claude, 21/12 sera):** recepiti i 10 punti di `reviews/AUTONOMA_20261221/RISPOSTA_CODEX_D_L_CODICE_R1.txt` e una
+regola nuova emersa dalla prova a secco. (1) ḃ₀ = +ω a₀ − b₀/τ_b nell'inizializzazione (§ 4). (2) **Rumore di processo:** si
+aggiunge σ²·Δ alla varianza di a una volta alla fine di ogni intervallo fra eventi (Δ ≤ 0,075 anni), non a ogni passo di
+integrazione; il codice conserva la variante «a ogni passo» (nuovi punti sigma e σ²h a ogni passo, ≈ 3 volte più lenta) e
+D0 la confronta su 6 record sintetici, con verosimiglianze valutate ai parametri veri fissati di M1 e M2 (senza rifit): ℓ
+cambia di 0,2–0,7, 2Δℓ fra M2 e M1 di al più 0,09 (dichiarato; la soglia di Λ è
+calibrata con lo stesso filtro). (3) **Λ < −1** (M2, che parte anche dall'ottimo di M1, finisce chiaramente sotto M1) è un
+fallimento dell'ottimizzazione e si conta fra i fit falliti; −1 ≤ Λ < 0 si pone a 0 e si conta. (4) D0 completato: verifica
+del tasso di crescita lineare oltre al periodo, caso sotto soglia ammissibile, caso M2 con τ = 3 anni corretto, quattro
+recuperi. (5) **Regime al parametro stimato** (D1): ciclo limite stabile se il modo lineare cresce e il massimo di |b|
+deterministico coincide entro l'1% in due finestre successive di 500 anni; «oscillazioni smorzate sostenute dal rumore» se il
+modo decresce; altrimenti «ciclo limite non verificato». D1 procede a D1b solo se, oltre ad adeguatezza e calibrazione, il fit osservato di M1 è
+stabile (dopo l'eventuale riserva del punto 11); i rifit di stabilità di D1b registrano riserva, partenze fallite e Λ
+negativo (R2 di Codex). (6) **Potenza:** riportata sui record con fit riuscito e
+sull'intera procedura programmata (record falliti o divergenti contano come non rilevazioni); **il verdetto usa l'intera
+procedura**; si conservano i conteggi delle partenze fallite e dei punti d'arrivo non ammissibili. (7) **Ripresa:** famiglie
+(nulli perturbati, alternative) calcolate una volta, salvate in `D1B_FAMILIES.json` e riutilizzate; nulli perturbati scelti
+sui rifit di D1 ordinati per indice; riepiloghi scritti in modo atomico. (8) Prova a secco con 20 record di calibrazione
+(soglia finita) e prova sintetica mirata delle regole di D1b, percorso di stabilità compreso. (9) Prova a secco con semi
+fuori registro (90_470_000 + scarto); intervallo D-L 44_600_000–44_699_999 registrato al congelamento in
+`docs/SEED_REGISTRY.md`. (10) Impronta del driver M-AQ prima di D-L: `scripts/eq8_d_dynamo.py` SHA-256 `89109a1b…72d5`,
+invariato rispetto al commit `d71bac0`; la ricevuta D-L ne registra l'impronta. **(11) Partenze di riserva:** nella prova a
+secco 4 fit di M1 su 20 risultavano instabili con 4 partenze (limite del 10%); se un fit non è stabile, si aggiungono i
+successivi 4 punti ammissibili della stessa sequenza di Sobol e la stabilità si giudica su tutte le partenze; stessa regola
+per i record osservati e simulati; il ricorso alla riserva si registra.
+
+**Rev. 4 (Claude, sessione autonoma del 21/12 sera, dopo la scrittura e le prime prove del codice; da rivedere con
+Codex):** (a) **convenzione di segno** corretta (§ 1): nei dati ḃ = +Ω a e ȧ = −k b + … (ramo SINDy del repository MWO,
+S0–S25, e M-AQ), quindi il modello si scrive con a → −a rispetto alla rev. 3; dinamica di b, condizione caratteristica e α₀ω
+invariati; (b) **ammissibilità nel fit** (§ 4) controllata alle partenze e al punto d'arrivo, non dentro la funzione
+obiettivo: con la penalità discontinua L-BFGS-B si ferma («ABNORMAL») dopo 2–3 iterazioni (prova del 21/12 su un record
+sintetico); (c) **partenze:** 4 punti di Sobol ammissibili su al più 1024 estrazioni (ne sono ammissibili circa il 3%:
+34 su 1024 nella prova; con 64 estrazioni se ne trovavano 3); (d) **costo** (§ 5): il disegno
+rev. 3 costava ≈ 23 h su 14 processi, oltre le 12 h previste: con 4 partenze una coppia di fit costa ≈ 6 min e il disegno
+**con i numeri di repliche della rev. 3, invariati,** costa ≈ 130 h di CPU (≈ 9–10 h su 14 processi) più le eventuali
+verifiche di stabilità; corsa ripresa per chiave su più notti; (e) varianze iniziali delle catene esplicite (§ 4);
+(f) profili di D0 come scansioni unidimensionali, filtro a particelle solo descrittivo e prova a secco ridotta, dichiarati
+(§ 5).
 
 **Rev. 3:** recepiti i 4 punti di `reviews/AUTONOMA_20261221/RISPOSTA_CODEX_D_L_R3.txt` (limiti individuali di α₀ e ω,
 partenze ammissibili, bisezione limitata e non monotona, τ fuori griglia e q = r = 0).
@@ -30,8 +69,8 @@ In anni; a = flusso polare (10²² Mx, scala HMI); b = toroidale nelle unità di
 
 ```
 s(t)   = α_eff(t) · b(t)                         sorgente BL generata all'emersione (eq. 3, 9 della nota)
-da/dt  = s_d(t) − a/τ_a + σ ξ(t)                 la sorgente arriva ai poli con il ritardo di trasporto T_BL
-db/dt  = −ω a_d(t) − b/τ_b                       effetto Ω: il poloidale ritardato di T_Ω genera il toroidale
+da/dt  = −s_d(t) − a/τ_a + σ ξ(t)                la sorgente arriva ai poli con il ritardo di trasporto T_BL
+db/dt  = +ω a_d(t) − b/τ_b                       effetto Ω: il poloidale ritardato di T_Ω genera il toroidale
 M1 (eq. 1):  α_eff = α₀ / (1 + B_φ²),               B_φ ≡ √q · b
 M2 (eq. 2):  α_eff = α₀ / (1 + B_φ² + χ²),          χ ≡ √r · ḃ = τ ∂ₜB_φ  (r = q τ², eq. 4)
 ```
@@ -39,7 +78,11 @@ M2 (eq. 2):  α_eff = α₀ / (1 + B_φ² + χ²),          χ ≡ √r · ḃ =
 - **Dove agisce il ritardo (punto 2 di Codex):** il quenching si valuta **all'emersione**, con b e ḃ dello stesso istante,
   come nella nota (ε_BL dipende da T(t) e τṪ(t), eq. 8). È la sorgente **già generata** s(t) che viaggia verso i poli: s_d è
   l'uscita di una catena di ritardo applicata a s, non a b. SSN osserva b all'emersione, senza ritardo (eq. 5).
-- **ḃ senza derivate dei dati:** ḃ = −ω a_d − b/τ_b dall'equazione del modello, valutata sullo stato.
+- **ḃ senza derivate dei dati:** ḃ = ω a_d − b/τ_b dall'equazione del modello, valutata sullo stato.
+- **Convenzione di segno (rev. 4):** nei dati ḃ = +Ω a e ȧ = −k b + … (ramo SINDy MWO S0–S25: «ḃ = Ω a robust»; M-AQ:
+  a = ḃ/Ω). La rev. 3 (ȧ = +s_d, ḃ = −ω a_d con a_obs = c_j a) avrebbe avuto a di segno opposto ai dati; la rev. 4 è la rev. 3
+  con a → −a: stesse orbite di b, stessa condizione caratteristica, α₀ω invariato, a_obs = c_j a. Il selftest verifica sul
+  record sintetico la correlazione positiva fra a annuale e ḃ.
 - **Ritardi come catene lineari** (ritardo distribuito Erlang di media T e forma n, per restare nel filtro di Kalman):
   x₁' = (n/T)(x_in − x₁), …, x_n' = (n/T)(x_{n−1} − x_n). Catena della sorgente: ingresso s, uscita s_d, media T_BL. Catena
   del poloidale: ingresso a, uscita a_d, media T_Ω. **n = 4** nel primario; n = 8 in sensibilità.
@@ -93,11 +136,12 @@ a_obs = c_j · a + u_a + e_a,    e_a ~ N(0, σ_a,i²)
   aumentati, N(1, s_j²), marginalizzati.
 - **Stato:** (a, b, x_s,1…x_s,n, x_a,1…x_a,n, u_b, u_a, c_j): 2 + 2n + 2 + J componenti.
 - **Inizializzazione:** b ~ N(b_obs,1, σ_b² + 10²); a ~ N(a_obs,1 se disponibile altrimenti 0, 1,5²); catene in equilibrio
-  sul loro ingresso iniziale, x_a,k = a₀ e x_s,k = s₀ = α_eff(b₀, ḃ₀) b₀ con ḃ₀ = −ω a₀ − b₀/τ_b (in M2 il denominatore
-  comprende r ḃ₀²), varianze proprie 0,5² e 1,5², indipendenti; u
+  sul loro ingresso iniziale, x_a,k = a₀ e x_s,k = s₀ = α_eff(b₀, ḃ₀) b₀ con ḃ₀ = +ω a₀ − b₀/τ_b (in M2 il denominatore
+  comprende r ḃ₀²), varianze proprie 0,5² per gli stadi della sorgente e 1,5² (come a) per gli stadi del poloidale, indipendenti; u
   stazionari; c_j ~ N(1, s_j²).
 - **Propagazione:** filtro di Kalman unscented; integrazione di Heun sui punti sigma con passo ≤ 0,02 anni; il rumore di
-  processo σ² Δt si aggiunge alla varianza di a a ogni passo (additivo, lineare); OU discretizzati esattamente.
+  processo σ² Δ si aggiunge alla varianza di a alla fine di ogni intervallo Δ fra eventi (additivo, lineare; rev. 5, con la
+  verifica di D0 contro la variante a ogni passo); OU discretizzati esattamente.
 - **Quasi-verosimiglianza:** il filtro è un'approssimazione e può alterare livello e potenza; la soglia di Λ si calibra
   simulando e rifittando con lo stesso filtro, e il livello si verifica anche in due nulli perturbati (D1b). Verifica locale,
   dichiarata.
@@ -107,12 +151,15 @@ a_obs = c_j · a + u_a + e_a,    e_a ~ N(0, σ_a,i²)
   individuali α₀ ∈ [0,003; 0,5] e ω ∈ [0,2; 30] si impongono con i limiti di log(α₀) e con il vincolo
   log(α₀ω) − log(α₀) ∈ [log 0,2; log 30], realizzato come penalità quadratica 10⁶·(violazione)² aggiunta alla funzione
   obiettivo (a ottimo, una violazione residua > 10⁻⁶ rende la partenza non convergente);
-- **partenze:** 8 punti di Sobol (seme fisso) nel dominio, tenuti solo se **ammissibili** (§ 2); i non ammissibili si scartano
-  e si sostituiscono con i successivi punti della stessa sequenza fino a 8 (al più 64 tentativi, poi «fit fallito»).
-  **Una partenza che termina su un punto penalizzato** (penalità attiva, non ammissibile o verosimiglianza non finita) **non
-  è convergente**; 8 partenze di Sobol più, per M2, l'ottimo di M1 con r = 0; ftol 1e-10, gtol 1e-6, 500 iterazioni
-  e un riavvio; convergenza solo con successo dichiarato al riavvio; penalità 10¹⁰ per verosimiglianze non finite, traiettorie
-  divergenti o punti non ammissibili; fit riuscito, stabile (0,5 di log-verosimiglianza fra le due migliori partenze),
+- **partenze (rev. 4):** 4 punti di Sobol (seme fisso) nel dominio, tenuti solo se **ammissibili** (§ 2) e dentro i limiti
+  individuali di ω; i non ammissibili si scartano e si sostituiscono con i successivi punti della stessa sequenza fino a 4
+  (al più 1024 estrazioni, poi «fit fallito»). **Ammissibilità fuori dall'obiettivo (rev. 4):** durante l'ottimizzazione la
+  penalità 10¹⁰ si applica solo a verosimiglianze non finite e traiettorie divergenti del filtro; l'ammissibilità si
+  controlla al punto d'arrivo. **Una partenza che termina su un punto penalizzato** (penalità attiva, non ammissibile,
+  violazione di ω > 10⁻⁶ o verosimiglianza non finita) **non è convergente** e si conta; 4 partenze di Sobol più, per M2,
+  l'ottimo di M1 con r = 0; ftol 1e-10, gtol 1e-6, 500 iterazioni
+  e un riavvio; convergenza solo con successo dichiarato al riavvio; fit riuscito, stabile (0,5 di log-verosimiglianza fra le due migliori partenze; se non lo è, si aggiungono i 4 punti
+  ammissibili successivi della stessa sequenza di Sobol e si giudica su tutte, rev. 5),
   instabile; limiti del 5% di fit falliti e del 10% di instabili per famiglia; Λ < 0 numerico posto a 0 e contato.
 - **Simulatore:** Heun stocastico con passo ≤ 0,01 anni, transitorio deterministico di 300 anni e 100 anni con rumore, poi
   gli istanti delle osservazioni; divergenze contate e sostituite con il seme di riserva (offset + 500 + r), oltre il 5%
@@ -128,6 +175,16 @@ due da M2 (τ = 3 anni, ampiezza pareggiata) sulla griglia osservativa; **profil
 descrittivo con un filtro a particelle bootstrap (4000 particelle, tre semi, cinque record); costo per fit; prova a secco
 completa su risposta sintetica fuori da `results/`. Se D1 + D1b superano 12 ore su 14 processi, i numeri di repliche si
 rivedono con Codex prima del congelamento.
+**D0 come eseguito (rev. 4, dichiarato):** i profili delle degenerazioni sono scansioni unidimensionali della
+quasi-verosimiglianza su un record sintetico di M1 (gli altri parametri al vero), più i fit di recupero, che mostrano
+direttamente le direzioni mal vincolate; profili con riottimizzazione completa non si fanno (costo). Il filtro a particelle
+con 4000 particelle ha una dispersione fra semi dell'ordine di decine di unità di log-verosimiglianza su questo stato di
+dimensione 10 + 2 + J: il confronto resta descrittivo, senza criterio. La prova a secco è ridotta (20 record in D1, 3 per
+famiglia in D1b, D1b eseguito anche se il piccolo D1 non passa) e serve a esercitare tutte le fasi del codice. Costo
+misurato: ≈ 6 min per coppia di fit con 4 partenze, quindi con i numeri di repliche sotto (invariati dalla rev. 3) D1 + D1b
+≈ 9–10 h su 14 processi più le verifiche di stabilità delle alternative sopra soglia. **Corsa su più notti:** unità
+systemd fra le 18:00 e le 08:55, ripresa per chiave (i record già scritti non si rifanno; una riga troncata dall'arresto si
+scarta e il record si rifà con lo stesso seme).
 
 **D1 — adeguatezza di M1 (prima tappa osservativa).** Come M-AQ rev. 6 D1: innovazioni standardizzate di b e a (deviazione
 standard, autocorrelazioni a 1, 2, 6, 13 CR, curtosi), statistiche dei semicicli di b lisciata su 13 CR (massimi, durata,
@@ -145,19 +202,22 @@ nulla, «non calibrato»; verifica del tasso di rifiuto sui nulli di D1b. M1 ina
   della ricerca) coincida con quella del nullo (stessa definizione e stesso seme) entro l'1%. **Ricerca:** griglia di 41
   valori di q equispaziati su [0; q_max]; i valori divergenti o non ammissibili si scartano; fra le coppie di nodi
   consecutivi ammissibili che racchiudono il bersaglio si prende quella con q più piccolo e la si raffina per bisezione
-  (al più 30 passi); con ampiezza non monotona l'eventuale seconda soluzione si registra ma non si usa. Senza coppia che
+  (al più 30 passi); con ampiezza non monotona l'eventuale seconda soluzione si registra ma non si usa. Un punto medio
+  della bisezione non ammissibile o divergente rende l'alternativa «irrealizzabile» (rev. 4, registrato); la bisezione si
+  ferma appena la deviazione standard è entro l'1% del bersaglio. Senza coppia che
   racchiuda il bersaglio, o senza soluzione entro l'1%: alternativa «irrealizzabile».
 - **δ* definito con le grandezze all'emersione:** δ* = r ḃ*² / (1 + q b*² + r ḃ*²), con b* = mediana di |b| e ḃ* = 90°
   percentile di |ḃ| nella simulazione lunga del nullo. È il calo relativo di α_eff dovuto al termine dinamico.
 - 100 record per alternativa; **criterio di potenza:** limite inferiore di Wilson ≥ 80% all'alternativa con il τ più piccolo
   che dà δ* ≥ 20% (se nessuna, a quella con δ* massimo, dichiarato); alternative irrealizzabili escluse e riportate; potenza
   solo su famiglie calibrate; «potenza non valutabile» se tutte irrealizzabili. **Potenza dell'intera sequenza:** M1
-  adeguato, Λ > Λ*, M2 adeguato (approssimato come in M-AQ) e Λ stabile.
+  adeguato, Λ > Λ*, M2 adeguato (approssimato come in M-AQ) e Λ stabile. La potenza si calcola sul numero programmato di record della famiglia (fit falliti e
+  simulazioni divergenti anche col seme di riserva contano come non rilevazioni) e decide il verdetto; quella sui soli fit riusciti si riporta (rev. 5).
 
 **D2 — confronto osservato (una volta, seconda ricevuta).** Fit di M2 sui dati e Λ_obs solo se D1 e le verifiche di livello
 di D1b sono superati. **Con potenza insufficiente o non valutabile** Λ_obs si calcola e si riporta come «non decidibile per
 potenza», senza verdetto e senza D3;
-stabilità di Λ_obs con 8 nuove partenze; adeguatezza di M2 (D2b, 100 record) se Λ_obs > Λ*. Letture: «dipendenza dal tasso
+stabilità di Λ_obs con 4 nuove partenze (seme di Sobol 44_690_001); adeguatezza di M2 (D2b, 100 record) se Λ_obs > Λ*. Letture: «dipendenza dal tasso
 della sorgente BL rilevata nella famiglia D-L»; «Λ oltre soglia, M2 inadeguato»; «non rilevata» con potenza adeguata; «non
 decidibile per potenza». BIC e AIC descrittivi.
 

@@ -1,0 +1,21 @@
+VERDETTO: MODIFICO
+
+1. **`PROTOCOL_EQ8_D_L_DRAFT.md`, § 4.** Segno confermato dai riferimenti MWO. Nell'inizializzazione è però rimasto ḃ₀ = −ωa₀ − b₀/τ_b. Correggere in +ωa₀ − b₀/τ_b, come già implementato in C.
+
+2. **`eq8_dl_filter.c`, riga 168.** Il rumore σ²Δt viene aggiunto soltanto alla fine dell'intervallo osservativo. Il protocollo lo prescrive a ogni passo. Allineare implementazione e protocollo, verificando la convergenza numerica della covarianza.
+
+3. **`eq8_dl_dynamo.py`, `fit_pair`.** Un Λ sensibilmente negativo viene azzerato come un semplice errore numerico. Fissare una tolleranza e classificare le violazioni maggiori come fallimenti dell'ottimizzazione.
+
+4. **D0.** Il selftest verifica il periodo lineare ma omette il tasso di crescita. Il caso sotto soglia viola entrambi i criteri di ammissibilità. Inoltre il caso denominato «M2 τ = 3» ha τ = √18 ≈ 4,24 anni. Correggere e completare i quattro recuperi prima del congelamento.
+
+5. **`eq8_dl_dynamo.py`, D1.** La crescita lineare positiva viene classificata automaticamente come ciclo limite. Verificare la saturazione stabile anche al parametro stimato, come richiesto dal § 1.
+
+6. **D1b, potenza.** Il denominatore `len(g)` esclude i fit falliti, producendo una potenza condizionata alla riuscita. Riportare anche la potenza dell'intera procedura sul numero programmato di repliche e fissare esplicitamente quale determina il verdetto. Conservare i conteggi delle partenze fallite.
+
+7. **D1b, ripresa.** I nulli perturbati possono dipendere dall'ordine di completamento delle repliche quando q coincide. Ordinare per chiave prima della selezione, riutilizzare i parametri salvati e rendere atomiche le scritture dei riepiloghi JSON.
+
+8. **Prova a secco.** Con tre repliche di calibrazione, Λ* è necessariamente infinito. La verifica di stabilità non viene esercitata. Aggiungere una prova sintetica mirata di quel percorso.
+
+9. **Semi.** Le assegnazioni principali sono coerenti e disgiunte. La prova a secco usa però `SEEDS` ufficiali per D1 e D1b. Riservarle semi esterni e registrare formalmente l'intervallo D-L.
+
+10. **Controlli confermati.** Catene di Erlang, segno, OU, scale strumentali, aggiornamento non lineare, pareggiamento d'ampiezza e δ* sono coerenti. La riduzione a quattro partenze è accettabile. Il filtro C di M-AQ coincide con la copia della precedente revisione. Per il driver manca un'impronta completa immediatamente precedente a D-L.

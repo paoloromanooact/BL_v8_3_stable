@@ -1,0 +1,21 @@
+Regola permanente: non eseguire comandi Git né usare strumenti Git, nemmeno in sola lettura. Lavori solo su file e risultati locali. Rispondi in italiano, breve.
+
+Sessione autonoma serale di Claude del 21/12, D-L, secondo giro su protocollo e codice prima del congelamento. Hai dato
+MODIFICO in reviews/AUTONOMA_20261221/RISPOSTA_CODEX_D_L_CODICE_R1.txt (10 punti). Claude li ha recepiti nel protocollo
+docs/PROTOCOL_EQ8_D_L_DRAFT.md, ora **rev. 5** (paragrafo in testa, punti 1–10, più un punto 11 nuovo), in
+scripts/eq8_dl_filter.c (parametro noise_steps: 0 primario, rumore a fine intervallo; 1 variante a ogni passo) e in
+scripts/eq8_dl_dynamo.py (fit_pair con LAM_TOL; regime(); d1/d1b riscritti: d1b_families salvate e riutilizzate,
+d1b_tasks, summarize_d1b con potenza sull'intera procedura e sui fit riusciti, write_json atomico, test_d1b_logic nel
+selftest; DRY_SEEDS; selftest con tasso di crescita; D0 con caso sotto soglia ammissibile, τ = 3 corretto, parte «noise»).
+**Punto 11 nuovo (da valutare):** nella prova a secco precedente (codice R1, /tmp/eq8_dl_dry2/D1_REPLICATES.jsonl) 4 fit di
+M1 su 20 erano instabili con 4 partenze, oltre il limite del 10% che renderebbe la famiglia «non calibrata» per ragioni di
+ottimizzazione: se un fit non è stabile si aggiungono i 4 punti ammissibili successivi della stessa sequenza di Sobol e la
+stabilità si giudica su tutte (stessa regola per osservato e simulati; registrato con rescue). Costo atteso +20% circa.
+Esiti D0 (sintetici): /tmp/eq8_dl_d0/ (D0_cycles.json, D0_noise.json, D0_profiles.json, D0_pf.json, D0_recovery.json;
+log_cycles_noise_r5.txt, log_recovery.txt, log_pf.txt): recupero Λ = 0,02 e 0,0003 (M1), 1,74 e 2,64 (M2, τ = 3); rumore
+a ogni passo: Δℓ 0,2–0,6, Δ(2Δℓ) ≤ 0,09. Selftest: python3 scripts/eq8_dl_dynamo.py selftest (OK). Prova a secco col codice
+nuovo in corso: /tmp/eq8_dl_dry3/ e /tmp/eq8_dl_dry3.log (20 record D1, 20 di calibrazione, 3 per le altre famiglie).
+Verifica che i 10 punti siano recepiti correttamente, valuta il punto 11 e segnala errori nuovi. Se accetti, Claude
+congela (protocollo definitivo docs/PROTOCOL_EQ8_D_L.md = rev. 5 con intestazione di congelamento, semi registrati, prima
+ricevuta) e avvia D1–D1b come corsa notturna ripresa per chiave fra le 18:00 e le 08:55.
+Prima riga della risposta esattamente: "VERDETTO: ACCETTO" oppure "VERDETTO: MODIFICO", poi al massimo 10 punti numerati.

@@ -1,9 +1,11 @@
 /* Equation (8), dynamo fit D-L (docs/PROTOCOL_EQ8_D_L_DRAFT.md): unscented Kalman quasi-likelihood and latent simulator
  * for the reduced Babcock-Leighton model with the note's Eqs. (1)-(2) on the BL source:
  *   s   = alpha_eff * b,  alpha_eff = alpha0 / (1 + q b^2 + r bdot^2)   (r = 0: form 1, Eq. 1; r > 0: form 2, Eq. 2)
- *   da/dt = s_d - a / tau_a + sig xi          (s_d: source after an Erlang chain of n stages, mean T_BL)
- *   db/dt = -omega a_d - b / tau_b            (a_d: poloidal after an Erlang chain of n stages, mean T_Om)
- *   bdot  = -omega a_d - b / tau_b            (evaluated on the state: no derivative of the data)
+ *   da/dt = -s_d - a / tau_a + sig xi         (s_d: source after an Erlang chain of n stages, mean T_BL)
+ *   db/dt = omega a_d - b / tau_b             (a_d: poloidal after an Erlang chain of n stages, mean T_Om)
+ *   bdot  = omega a_d - b / tau_b             (evaluated on the state: no derivative of the data)
+ * Sign convention of the data (protocol rev. 4): bdot = +Omega a and da/dt = -k b + ... (MWO SINDy S0-S25, M-AQ); this is
+ * rev. 3 with a -> -a, same dynamics of b and same characteristic equation.
  * Observations: b_obs = b + u_b + e_b;  a_obs = c_j a + u_a + e_a  (u: OU discrepancies, c_j: static block scales).
  * State x = (a, b, s_1..s_n, g_1..g_n, u_b, u_a, c_0..c_{J-1}). Sequential scalar updates (b first, then a).
  * Build: gcc -O2 -shared -fPIC -o eq8_dl_filter.so eq8_dl_filter.c -lm
@@ -22,10 +24,10 @@ enum { AL0, OMG, TA, TB, TBL, TOM, Q_, R_, SIG, SB, LB, SA, LA, SIGB, NPAR };
 static void drift(const double *p, int n, const double *y, double *dy) {
     double a = y[0], b = y[1];
     const double *s = y + 2, *g = y + 2 + n;
-    double bdot = -p[OMG] * g[n - 1] - b / p[TB];
+    double bdot = p[OMG] * g[n - 1] - b / p[TB];
     double alpha = p[AL0] / (1.0 + p[Q_] * b * b + p[R_] * bdot * bdot);
     double ks = n / p[TBL], kg = n / p[TOM];
-    dy[0] = s[n - 1] - a / p[TA];
+    dy[0] = -s[n - 1] - a / p[TA];
     dy[1] = bdot;
     dy[2] = ks * (alpha * b - s[0]);
     for (int k = 1; k < n; k++) dy[2 + k] = ks * (s[k - 1] - s[k]);
@@ -101,19 +103,22 @@ static void update_linear(int m, double *x, double *P, const double *H, double y
     *z = nu / sqrt(S);
 }
 
-/* initial source of the chain at (a0, b0): alpha_eff(b0, bdot0) b0 with bdot0 = -omega a0 - b0 / tau_b (protocol 4) */
+/* initial source of the chain at (a0, b0): alpha_eff(b0, bdot0) b0 with bdot0 = omega a0 - b0 / tau_b (protocol 4) */
 static double source0(const double *p, double a0, double b0) {
-    double bdot = -p[OMG] * a0 - b0 / p[TB];
+    double bdot = p[OMG] * a0 - b0 / p[TB];
     return p[AL0] * b0 / (1.0 + p[Q_] * b0 * b0 + p[R_] * bdot * bdot);
 }
 
-/* Quasi-log-likelihood. Returns 0 on success, 1 on divergence or numerical failure. innov_*: standardized innovations. */
+/* Quasi-log-likelihood. Returns 0 on success, 1 on divergence or numerical failure. innov_*: standardized innovations.
+ * noise_steps = 0: the process noise sig^2 * span is added once at the end of each interval between events (primary,
+ * protocol rev. 5); noise_steps = 1: the interval is split at every integration step, with new sigma points and
+ * sig^2 * h added at each step (convergence check of D0). */
 int ukf_loglik(int n_ev, const double *t, const int *has_b, const double *yb, const int *has_a, const double *ya,
                const double *sda, const int *blk, int J, const double *sdc, const double *p, int nst, double dtmax,
-               double *out_ll, double *innov_b, double *innov_a) {
+               int noise_steps, double *out_ll, double *innov_b, double *innov_a) {
     int d = 2 + 2 * nst, iub = d, iua = d + 1, ic = d + 2, m = d + 2 + J;
     if (nst < 1 || nst > NMAX || m > MMAX) return 1;
-    static double x[MMAX], P[MMAX * MMAX], L[MMAX * MMAX], X[2 * MMAX * MMAX];
+    static double x[MMAX], P[MMAX * MMAX], L[MMAX * MMAX], X[2 * MMAX * MMAX], Dt[2 * MMAX * MMAX];
     double W = 1.0 / (2.0 * m), ll = 0.0;
     memset(x, 0, sizeof(double) * MMAX);
     memset(P, 0, sizeof(double) * MMAX * MMAX);
@@ -133,25 +138,39 @@ int ukf_loglik(int n_ev, const double *t, const int *has_b, const double *yb, co
     double tprev = t[0];
     for (int i = 0; i < n_ev; i++) {
         double span = t[i] - tprev;
-        if (span > 0) {
-            int nsub = (int)ceil(span / dtmax);
+        int nsub = span > 0 ? (int)ceil(span / dtmax) : 0, nseg = noise_steps ? nsub : (span > 0);
+        for (int sg = 0; sg < nseg; sg++) {
+            double seg = span / nseg;
+            int nint = noise_steps ? 1 : nsub;
             if (cholesky(m, P, L)) return 1;
             sigma_points(m, x, L, X);
-            double fb = exp(-span / p[LB]), fa = exp(-span / p[LA]);
+            double fb = exp(-seg / p[LB]), fa = exp(-seg / p[LA]);
+            /* L is lower triangular and the dynamical block comes first: the sigma points of columns i >= d leave the
+             * dynamical components at their mean, so that common deterministic path is integrated once (same arithmetic) */
+            double ym[2 + 2 * NMAX];
+            memcpy(ym, x, sizeof(double) * d);
+            if (heun_det(p, nst, ym, seg, nint)) return 1;
             for (int s = 0; s < 2 * m; s++) {
                 double *Xs = X + s * m;
-                if (heun_det(p, nst, Xs, span, nsub)) return 1;
+                if (s < 2 * d) {
+                    if (heun_det(p, nst, Xs, seg, nint)) return 1;
+                } else {
+                    memcpy(Xs, ym, sizeof(double) * d);
+                }
                 Xs[iub] *= fb;
                 Xs[iua] *= fa;
             }
             for (int k = 0; k < m; k++) { x[k] = 0.0; for (int s = 0; s < 2 * m; s++) x[k] += W * X[s * m + k]; }
+            for (int k = 0; k < m; k++)
+                for (int s = 0; s < 2 * m; s++) Dt[k * 2 * MMAX + s] = X[s * m + k] - x[k];
             for (int a = 0; a < m; a++)
                 for (int c = 0; c <= a; c++) {
+                    const double *da = Dt + a * 2 * MMAX, *dc = Dt + c * 2 * MMAX;
                     double acc = 0.0;
-                    for (int s = 0; s < 2 * m; s++) acc += W * (X[s * m + a] - x[a]) * (X[s * m + c] - x[c]);
+                    for (int s = 0; s < 2 * m; s++) acc += W * da[s] * dc[s];
                     P[a * m + c] = P[c * m + a] = acc;
                 }
-            P[0] += p[SIG] * p[SIG] * span;                          /* additive noise on a (protocol 4) */
+            P[0] += p[SIG] * p[SIG] * seg;                           /* additive noise on a (protocol 4) */
             P[iub * m + iub] += p[SB] * p[SB] * (1.0 - fb * fb);
             P[iua * m + iua] += p[SA] * p[SA] * (1.0 - fa * fa);
         }
@@ -234,7 +253,7 @@ int sim_latent(int n_ev, const double *t, const double *p, int nst, double dtmax
         }
         if (i >= 0) {
             out_a[i] = y[0]; out_b[i] = y[1];
-            out_bdot[i] = -p[OMG] * y[1 + 2 * nst] - y[1] / p[TB];
+            out_bdot[i] = p[OMG] * y[1 + 2 * nst] - y[1] / p[TB];
         }
     }
     return 0;
@@ -265,7 +284,7 @@ int sim_grid(const double *p, int nst, double dt, double spin, int nsteps, int e
         if (diverged(y)) return 1;
         if ((st + 1) % every == 0) {
             out_b[o] = y[1];
-            out_bdot[o] = -p[OMG] * y[1 + 2 * nst] - y[1] / p[TB];
+            out_bdot[o] = p[OMG] * y[1 + 2 * nst] - y[1] / p[TB];
             o++;
         }
     }

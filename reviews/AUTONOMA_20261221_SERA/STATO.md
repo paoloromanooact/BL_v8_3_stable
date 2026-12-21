@@ -33,3 +33,41 @@
 - **20:00 — Passo 6, D-L iniziato.** Filtro C: propagazione ottimizzata (punti sigma delle colonne lineari integrati una
   volta, deviazioni precalcolate): log-verosimiglianza e innovazioni **bit per bit identiche** alla versione delle 17:20 su
   4 casi di prova, 20 ms invece di 25 ms per verosimiglianza (n = 4).
+- **20:05–20:30 — D-L, codice.** (1) **Segno:** la convenzione documentata dei dati è ḃ = +Ω a, ȧ = −k b + … (MWO SINDy
+  S0–S25, M-AQ); il modello rev. 3 (ȧ = +s_d, ḃ = −ω a_d) con a_obs = c_j a ha il segno di a opposto ai dati. Corretto nel
+  filtro C come a → −a (ȧ = −s_d − a/τ_a + σξ, ḃ = +ω a_d − b/τ_b; condizione caratteristica e α₀ω invariati): da
+  registrare come rev. 4 del protocollo con Codex. Nessun dato osservato letto (fonte: `SINDY_PROTOCOL_S25.md` del repository
+  MWO). (2) Driver `scripts/eq8_dl_dynamo.py` scritto (importa M-AQ senza modificarlo): selftest OK; 20 ms per
+  verosimiglianza, 3,6 ms per ammissibilità. (3) **Problemi di regole:** solo 3 punti di Sobol ammissibili su 64 (servono
+  8); con la penalità di non ammissibilità nell'obiettivo L-BFGS-B si ferma («ABNORMAL») dopo 2–3 iterazioni. Prova in corso:
+  ammissibilità verificata alle partenze e al punto d'arrivo, non dentro l'obiettivo.
+- **19:46 — D-L (orologio corretto: le voci «20:05–20:30» sopra sono in realtà 19:35–19:45).** Prova del fit con
+  l'ammissibilità controllata alle partenze e al punto d'arrivo: 3 partenze su 3 convergono allo stesso ottimo (ll −3700,96
+  contro −3709,14 del vero), 45–55 s per partenza; ammissibili 34 punti di Sobol su 1024. Codice aggiornato (4 partenze,
+  fino a 1024 punti di Sobol, ammissibilità fuori dall'obiettivo), selftest OK. Costo stimato col disegno rev. 3 ≈ 23 h su
+  14 processi (> 12 h): riduzione da concordare con Codex prima del congelamento. **Avviate (19:46, processi in background,
+  solo sintetici in /tmp):** D0 cicli + profili, filtro a particelle, recupero (`/tmp/eq8_dl_d0/`), prova a secco
+  `--limit 2 --procs 8` (`/tmp/eq8_dl_dry/`).
+- **19:54 — D-L.** Cicli D0: sopra soglia ciclo limite stabile (max |b| uguale in due finestre di 500 anni), sotto soglia
+  oscillazioni smorzate sostenute dal rumore. Filtro a particelle: dispersione fra semi ±50 in log-verosimiglianza
+  (descrittivo). Primo recupero M1: coppia di fit in 368 s, Λ = 0,02. Costo con 4 partenze ≈ 6 min per coppia: repliche
+  della rev. 3 invariate ≈ 9–10 h su 14 processi. Protocollo **rev. 4** scritto (segno, ammissibilità fuori
+  dall'obiettivo, 4 partenze su ≤ 1024 estrazioni, costo e corsa su più notti, varianze iniziali, D0 dichiarato, bisezione).
+  Prova a secco ridotta rilanciata (`/tmp/eq8_dl_dry2`, 20 record in D1, 3 per famiglia in D1b). Semi 44_600_000–44_699_999
+  verificati liberi. **Revisione di Codex `D_L_CODICE_R1` lanciata** (protocollo rev. 4 + codice).
+- **20:05 — Codex `D_L_CODICE_R1`: MODIFICO** (10 punti; segno confermato, catene, OU, scale, aggiornamento non lineare,
+  pareggiamento e δ* coerenti, 4 partenze accettabili). Recepiti tutti (protocollo **rev. 5** e codice): ḃ₀ nel § 4;
+  rumore di processo a fine intervallo con verifica D0 contro la variante a ogni passo (2Δℓ cambia ≤ 0,09 su 6 record);
+  Λ < −1 = fallimento; tasso di crescita nel selftest, caso sotto soglia ammissibile, τ = 3 corretto; regime al parametro
+  stimato; potenza sull'intera procedura (decide) e sui fit riusciti; famiglie salvate e riutilizzate, ordinamento per
+  indice, scritture atomiche; prova sintetica delle regole di D1b; semi della prova a secco fuori registro. Recupero D0
+  completo: Λ = 0,02 e 0,0003 sui record M1, 1,74 e 2,64 sui record M2 (τ = 3 anni). **Regola nuova (11):** nella prova a
+  secco 4 fit su 20 instabili con 4 partenze → partenze di riserva (altre 4 della stessa sequenza) quando un fit è
+  instabile. M-AQ invariato (`eq8_d_dynamo.py` SHA `89109a1b…72d5`, uguale al commit `d71bac0`). Selftest OK.
+  **20:09:** rilanciati D0 (cicli, rumore, profili) e prova a secco `/tmp/eq8_dl_dry3` (20 + 20 cal + 3 per famiglia).
+- **20:12 — Codex `D_L_CODICE_R2`: MODIFICO minore** (punto 11 approvato; 8 partenze ammissibili verificate per entrambi i
+  modelli e tutti i semi). Recepiti: D1 procede solo con fit osservato stabile; rifit di stabilità con riserva, partenze
+  fallite e Λ negativo; precisazione su D0 (verosimiglianze a parametri fissati); replica alternativa fallita nel test dei
+  due denominatori di potenza. Selftest OK. In attesa della fine della prova a secco `dry3` prima del terzo giro.
+  Script della corsa notturna pronto: `reviews/AUTONOMA_20261221_SERA/dl_notte.sh` (D1 → D1b, ripresa per chiave, stato in
+  `results/EQ8_D_L/NIGHT_STATUS`).
