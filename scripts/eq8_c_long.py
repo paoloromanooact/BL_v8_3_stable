@@ -927,11 +927,18 @@ def controls_and_secondaries(df, Y, frame, mins, comp, polar_k4_df, Y_k4):
                 y[m] = y[m] / mu
         d = df[keep]
         labs = [x for x, k in zip(seg, keep) if k]
+        if not labs:
+            k2[name] = None
+            k2[f"{name}_segments_dropped"] = dropped
+            continue
         L_ = sorted(set(labs))
         X = np.column_stack([np.array([x == l_ for x in labs], float) for l_ in L_] +
                             [d["T"].to_numpy(), d["T"].to_numpy() ** 2, z[keep]])
-        M, _ = C5.wls_map(X, w[keep])
-        k2[name] = float(M[-1] @ y[keep])
+        if keep.sum() == 0 or not full_rank(X, w[keep], n_slopes=3):
+            k2[name] = None                                   # invalid after the exclusions (reported, run continues)
+        else:
+            M, _ = C5.wls_map(X, w[keep])
+            k2[name] = float(M[-1] @ y[keep])
         k2[f"{name}_segments_dropped"] = dropped
     out["K2_scale"] = k2
     if polar_k4_df is not None:
@@ -984,9 +991,7 @@ def audit(df, counts, med, mins, knots):
     Hd = Xw @ np.linalg.pinv(Xw)
     ov = []
     for (c, h), g in df.groupby(["cycle", "hemisphere"]):
-        if len(g) < 6:
-            continue
-        q = pd.qcut(g.abs_rate, 3, labels=False, duplicates="drop")
+        q = (3 * (g.abs_rate.rank(method="first") - 1) // len(g)).astype(int)   # rank terciles, every group
         ov.append(dict(cycle=int(c), h=h, n=len(g),
                        T_range_by_rate_tercile=[[float(g["T"][q == k].min()), float(g["T"][q == k].max())]
                                                 if (q == k).any() else None for k in range(3)]))
@@ -1001,8 +1006,8 @@ def audit(df, counts, med, mins, knots):
 
 
 def inputs():
-    return [PROTOCOL, Path(__file__), Path(C5.__file__), Path(H.__file__), H1F, POLF, COMPF, F2C, FACF["N"], FACF["S"],
-            H.AREAS]
+    return [PROTOCOL, Path(__file__), Path(C5.__file__), Path(H.__file__), Path(H.EB.__file__), Path(H.E.__file__), H1F, POLF,
+            COMPF, F2C, FACF["N"], FACF["S"], H.AREAS]
 
 
 def seed_list():
@@ -1070,8 +1075,10 @@ def synthetic_values(df, frame, mins, comp, seed):
     """Dry: a synthetic polar response (G2 trajectory with kappa 0.3, shared per-epoch noise 0.3) replaces the epoch values."""
     g = G2(df, frame, mins)
     P = g.trajectories({c: 0.3 for c in g.cols})
-    rng = np.random.default_rng(seed)
-    V = g.epoch_values(P) + (rng.standard_normal(len(g.epoch_s)) * 0.3)[g.epoch_idx]
+    # one draw per hemisphere-epoch key, identical in every variant (K4, area cuts)
+    noise = {k: 0.3 * np.random.default_rng([seed, "NS".index(k[0]), int(round(k[1] * 10000))]).standard_normal()
+             for E in df.epochs for k in (e["key"] for e in E)}
+    V = g.epoch_values(P) + np.array([[noise[e["key"]] for e in E] for E in df.epochs])
     return g.yields(V)
 
 
@@ -1126,15 +1133,22 @@ def freeze(approval):
     if not approval.strip() or not PROTOCOL.is_file():
         raise SystemExit("freeze requires the final protocol and an approval")
     OUT.mkdir(parents=True, exist_ok=True)
+    frame, mins, knots, fac_meta, comp = setup(with_values=False)
+    df, counts, med = build_cells(frame, mins, Polar(knots, comp, with_values=False))
+    aud = OUT / "DESIGN_AUDIT_C_LONG.json"
+    with aud.open("x") as fh:
+        fh.write(dumps(audit(df, counts, med, mins, knots)) + "\n")
     with RECEIPT.open("x") as fh:
         json.dump(dict(stage="EQ8_C_LONG", approval=approval, seeds=SEEDS, seed_range=[39_000_000, 39_099_999],
-                       sha256={str(p): sha(p) for p in inputs()}), fh, indent=1, ensure_ascii=False)
+                       sha256={str(p): sha(p) for p in inputs()}, design_audit_sha256=sha(aud)), fh, indent=1,
+                  ensure_ascii=False)
         fh.write("\n")
 
 
 def run():
     r = json.loads(RECEIPT.read_text())
-    if r.get("stage") != "EQ8_C_LONG" or r.get("sha256") != {str(p): sha(p) for p in inputs()}:
+    if r.get("stage") != "EQ8_C_LONG" or r.get("sha256") != {str(p): sha(p) for p in inputs()} \
+            or r.get("design_audit_sha256") != sha(OUT / "DESIGN_AUDIT_C_LONG.json"):
         raise SystemExit("refused: receipt or fingerprints differ")
     with (OUT / "RUN_STARTED").open("x") as fh:
         fh.write(pd.Timestamp.now(tz="Europe/Rome").isoformat() + "\n")
