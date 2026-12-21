@@ -1,5 +1,18 @@
 # Cold restart — SHARP BL
 
+## Ripresa — 21–22 dicembre 2026, sessione autonoma serale (S2 chiuso, D-L eseguito fino a D1)
+
+- **S2** (§§ 10.4–10.5 e 12 della nota, forma letterale con T = ±√SSN mensile, Nord e Sud): corsa lunga verificata,
+  riconteggi di Codex e di Claude concordi; non decidibile per potenza in entrambi gli emisferi (O1 al 20,5% e al 16,5% a
+  δ = 20%), nessun margine, O3 non superato, fit non ammesso, τ non stimato. Programma § 28, righe D aggiornate (Codex
+  ACCETTO). Tutti i punti della nota hanno una riga nella tabella D.
+- **D-L** (estensione dichiarata, programma § 27.1): protocollo rev. 6 congelato dopo quattro giri con Codex (segno dei dati
+  corretto, regole di fit), corsa D1 nella notte: **modello inadeguato** (Z = 23,44 contro 3,39) e non calibrato; D1b non
+  eseguito, nessun confronto fra le due forme, τ non stimato. Riconteggi di Codex (CONFERMO) e di Claude concordi.
+  Programma § 29. Timer `bl-dl-notte` fermato; nessuna corsa D-L programmata.
+- Decisioni per Gianluca: se e come proseguire con il fit di dinamo (famiglia diversa, nuovo protocollo) o chiudere D;
+  M-AQ resta agli atti, non eseguito. Stato dettagliato: `reviews/AUTONOMA_20261221_SERA/STATO.md`.
+
 ## Ripresa — 16 dicembre 2026, sessione autonoma (programma degli H, revisione mutua con Codex)
 
 - Chiusi in giornata, ciascuno con protocollo congelato dopo l'ACCETTO di Codex, una corsa, riconteggio indipendente di

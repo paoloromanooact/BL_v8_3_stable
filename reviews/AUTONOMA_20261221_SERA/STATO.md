@@ -104,3 +104,28 @@
   RuntimeMaxSec 10 h 42 min → 08:55, MemoryMax 12G, MemorySwapMax 0); timer `bl-dl-notte` prossimo avvio 22/12 18:00
   (RuntimeMaxSec 14 h 55 min). Costo atteso D1 ≈ 1–1,5 h, D1b ≈ 17 h: fine prevista nella notte fra il 22 e il 23/12.
   Commit del congelamento `0155c9e`.
+- **22:15 — D1, fit osservato di M1:** stabile senza riserva, ℓ = −3325,46; parametri al bordo: **q = 0** (nessun
+  quenching di ampiezza), τ_b = 30 anni (superiore), T_BL = 0,5 anni (inferiore), λ_a = 3 (superiore); α₀ = 0,053,
+  ω = 1,69, τ_a = 15,2 anni, T_Ω = 0,58 anni, σ = 0,155. Con q̂ = 0 il modello stimato è un oscillatore lineare sostenuto
+  dal rumore (da confermare col regime in D1_ADEQUACY.json). **Conseguenza prevista per D1b (regole congelate, nessuna
+  modifica):** con q̂ = 0 la ricerca dell'alternativa ad ampiezza pareggiata trova q = 0 già al primo nodo (stessa
+  simulazione del nullo), quindi le alternative coincidono col nullo, δ* = 0 e la potenza si valuta «all'alternativa con δ*
+  massimo, dichiarato» (§ 5): esito atteso «non decidibile per potenza». Da segnalare a Gianluca e a Codex al riconteggio.
+- **23:56 — D1 finito (unità terminata, exit 0): D-L «modello inadeguato» e «non calibrato» → D1b non si esegue**
+  (`D1_NON_PROCEDE`; timer `bl-dl-notte` fermato a mano, nessun altro avvio). Z_oss = 23,44 contro soglia 3,39 (criterio
+  calibrato, nessuna statistica scartata); 31 fit falliti su 200 repliche (> 5%; tutti «nessuna partenza convergente»,
+  267 punti d'arrivo non ammissibili in totale), 0 instabili, 0 sostituite, riserva usata in 54. Fit osservato stabile.
+  Regime al parametro stimato: oscillazioni smorzate sostenute dal rumore (crescita −0,0023/anno, periodo lineare 21,3
+  anni; ammissibile: periodo 21,3, sd di b 7,9). |z| maggiori: curtosi delle innovazioni di a 23,4; sd di a −19,9 (0,68
+  contro 0,99 nelle repliche); autocorrelazione a 1 CR di a 16,3 (0,45 contro 0,00); di b 15,1; sd di b −13,3. Lettura
+  neutra: la famiglia D-L stimata non riproduce la struttura delle innovazioni, soprattutto del poloidale. Nessun Λ, nessun
+  fit di M2, τ non stimato. Riconteggi di Codex (`D_L_D1_RICONTEGGIO`) e di Claude in corso.
+- **00:00 — Riconteggi di D1 concordi.** Codex CONFERMO (9/9 impronte, Z = 23,438565, soglia 3,386830, 169 riusciti e 31
+  falliti, riserva in 54 con 23 recuperati, proceed=false). Claude (`claude_riconteggio_dl_d1.py`, `.out`): nessuna
+  discordanza; rifit osservato identico (ℓ = −3325,460065, stabile) e regime ricalcolato uguale.
+- **00:05 — Testi:** programma § 29 (D-L), voce D-L della tabella D, HANDOFF (ripresa 21–22/12). Codex `D_L_TESTO`:
+  **ACCETTO** senza correzioni.
+- **Fine lavoro.** S2 chiuso (§ 28); D-L chiuso a D1 con «modello inadeguato» (§ 29), D1b non eseguito per protocollo.
+  Unità: `bl-dl-notte-ora` terminata, timer `bl-dl-notte` fermato; nessuna corsa in atto o programmata da questa sessione.
+  Decisioni aperte per Gianluca: proseguire o chiudere il fit di dinamo (una famiglia diversa richiede un nuovo protocollo);
+  M-AQ agli atti, non eseguito.

@@ -932,3 +932,35 @@ e nei criteri (`reviews/AUTONOMA_20261221_SERA/claude_riconteggio_s2.py` e `.out
   tipo di esito (non decidibile per potenza) di C1 e A sul proxy magnetico HMI, di E-b su ARISE e di B1 su Mount Wilson.
 - **Estensione autorizzata da Gianluca:** D come estensione dichiarata della nota (§ 27.1), con la chiusura letterale delle eq. (1)–(2) (protocollo
   `docs/PROTOCOL_EQ8_D_L_DRAFT.md` rev. 3).
+
+## 29. D-L — fit di dinamo con le eq. (1)–(2) sulla sorgente BL (21/12 sera; estensione dichiarata, § 27.1; Codex: ACCETTO al quarto giro su protocollo e codice, CONFERMO al riconteggio di D1)
+
+**Non è un punto della nota.** Estensione decisa da Gianluca (§ 27.1) con la chiusura letterale delle eq. (1)–(2):
+α_eff = α₀/(1 + B_φ²) contro α₀/(1 + B_φ² + τ²(∂ₜB_φ)²), applicato alla sorgente BL all'emersione, con la sorgente che
+arriva ai poli attraverso una catena di ritardo; b = √SSN firmato (SIGNED_CR_FINAL, CR 275–2312), a = flusso polare
+(facole F2 1907–1966 e serie poloidale per SINDy). Post hoc.
+
+- **Protocollo e codice:** `docs/PROTOCOL_EQ8_D_L.md` rev. 6, congelato il 21/12 alle 22:12 (ricevuta
+  `results/EQ8_D_L/FREEZE_DL.json`, semi 44_600_000–44_699_999). Rispetto alla rev. 3 accettata per l'implementazione:
+  convenzione di segno corretta (nei dati ḃ = +Ω a, quindi a → −a), ammissibilità controllata a partenze e punti d'arrivo,
+  4 partenze con riserva e due ripartenze strutturate per la bimodalità della discrepanza di a, rumore di processo a fine
+  intervallo (verificato contro la variante a ogni passo), potenza sull'intera procedura. Codex: MODIFICO ai giri 1–3,
+  ACCETTO al quarto. Verifiche D0 e prova a secco finale solo su sintetici, senza errori (0 fit instabili o falliti su 61
+  coppie e repliche). Filtro C e driver nuovi (`scripts/eq8_dl_filter.c`, `scripts/eq8_dl_dynamo.py`); M-AQ non toccato.
+- **D1 (adeguatezza di M1, unica tappa osservativa eseguita):** fit osservato stabile, ℓ = −3325,46, con **q = 0**
+  (nessun quenching di ampiezza) e parametri al bordo (τ_b = 30 anni, T_BL = 0,5 anni, λ_a = 3 anni); regime di oscillazioni
+  smorzate sostenute dal rumore (crescita −0,0023 anni⁻¹, periodo magnetico 21,3 anni). Contro 200 record simulati e
+  rifittati: **Z = 23,44, soglia 3,39: modello inadeguato**; inoltre **non calibrato** (31 fit falliti su 200, 15,5%, oltre il
+  5%; nessuno instabile o sostituito). Le discrepanze maggiori sono nelle innovazioni del poloidale (curtosi z = 23,4, sd
+  0,68 contro 0,99 nelle repliche, autocorrelazione a 1 CR 0,45 contro 0,00) e in quelle di b (autocorrelazione z = 15,1,
+  sd z = −13,3).
+- **Esito: «modello inadeguato»** (esito (v) del § 6 del protocollo). D1b non si esegue: nessuna soglia di Λ, nessuna
+  potenza, nessun fit osservato di M2, nessun confronto fra le due forme, τ non stimato. Riconteggi indipendenti: Codex
+  CONFERMO (`reviews/AUTONOMA_20261221/RISPOSTA_CODEX_D_L_D1_RICONTEGGIO.txt`), Claude nessuna discordanza, anche col rifit
+  osservato identico (`reviews/AUTONOMA_20261221_SERA/claude_riconteggio_dl_d1.py` e `.out`).
+- **Lettura:** nella famiglia D-L (ritardi a catena di Erlang, decadimenti lineari, rumore additivo sulla sorgente) il
+  modello di sola ampiezza stimato non riproduce la struttura delle innovazioni, soprattutto del poloidale; l'esito non dice
+  nulla sulle eq. (1)–(2) in sé, perché la chiusura non si può confrontare dentro un modello inadeguato. È condizionato al
+  modello, post hoc, e non cambia le righe della tabella D, che riguardano i punti della nota.
+- **Non eseguito:** M-AQ (chiusura secondaria diversa dalla nota) resta agli atti senza corsa; una famiglia D-L diversa
+  richiederebbe un nuovo protocollo e una decisione di Gianluca.

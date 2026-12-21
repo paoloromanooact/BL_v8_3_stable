@@ -160,8 +160,9 @@ non entrano negli esiti sopra e si citano solo come contesto, con copertura nomi
   (programma §§ 24–25). S2, confronto mensile delle due forme dell’eq. (8) per Nord e Sud, eseguito e riconteggiato il
   21/12 (programma § 28): non decidibile per potenza, fit non ammesso, τ non stimato. Tutti i punti della nota hanno una riga.
 - **Fit di dinamo D-L:** non è un punto della nota; è un'estensione dichiarata, decisa da Gianluca (programma §§ 27–27.1),
-  con la chiusura letterale delle eq. (1)–(2) sulla sorgente BL. I suoi esiti, quando ci saranno, si riportano a parte e
-  non modificano le righe sopra.
+  con la chiusura letterale delle eq. (1)–(2) sulla sorgente BL. Eseguito il 21/12 fino a D1 (programma § 29): **modello
+  inadeguato** (Z = 23,44 contro soglia 3,39) e non calibrato (31/200 fit falliti), quindi nessun confronto fra le due forme
+  e τ non stimato. L'esito non modifica le righe sopra.
 - **Kodaikanal:** catalogo NOAA 1906–1987 scaricato il 21/12; tilt in convenzione di Joy, nessuna polarità. Test 3
   eseguito e riconteggiato (K, programma § 26): indeciso nel primario. DPD e Mount Wilson già trattati.
 - **Prospettico HMI:** fermato prima della corsa di orizzonte (programma § 22).
