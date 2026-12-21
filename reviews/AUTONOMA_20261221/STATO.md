@@ -73,3 +73,13 @@
   (`MemoryMax=12G`, `MemorySwapMax=0`); il fit si esegue dopo, solo per gli emisferi con accesso effettivo.
 - **14:20 — K:** trovata una bozza di Codex (`K_PREPARAZIONE/`, protocollo rev. 1, prototipo, audit, prova a secco). La
   rivedo criticamente invece di riscriverla.
+- **14:25–15:05 — K (§ 8.2, § 7.3 eq. 21, § 11.3).** Bozza rev. 1 di Codex rivista: rev. 2 (Claude) con predittori primari
+  in modulo (T_amp, |Ṫ_amp|: il tilt è già in convenzione di Joy, la forma firmata per ciclo imporrebbe pendenze opposte nei
+  cicli pari e dispari su 8 cicli) e ramo d sin α dell'eq. 21 con area ombrale (senza Hᵢ); Codex K_R1 MODIFICO (pendenze
+  parziali per il segno, § 11.3) → rev. 3 (pendenze con bootstrap a blocchi; la dispersione fra blocchi è dichiarata
+  jackknife perché gli addestramenti coincidono quasi del tutto); K_R2 MODIFICO (pesi ricalcolati nel bootstrap) → rev. 4;
+  **K_R3 ACCETTO**. Congelato (`results/EQ8_K_KODAIKANAL/FREEZE_K.json`, SHA-256 `01bfc4a8…c777`), semi 44_400_000–44_409_999
+  registrati; selftest e prova a secco con tilt sintetici prima. **Corsa unica** (5,7 min): 9 203 record valutati in 90
+  blocchi (1906–1986, cicli 14–21; ciclo 22 senza supporto). **Primario: G₃ = +0,0005 [−0,0003; +0,0013] «indeciso»,
+  G₃′ = −0,0002 [−0,0008; +0,0002] «indeciso»; pendenza di |Ṫ| a pari T +0,30 per sd [−0,44; +1,04]**, intervallo con lo
+  zero (nessuna riduzione dei residui di Joy con |Ṫ|). Riconteggio di Codex in corso.
