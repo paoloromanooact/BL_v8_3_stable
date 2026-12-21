@@ -21,3 +21,19 @@
   Sivaraman 1999), 1906–1987, file annuali `gsptkYY.dat`/`ssptkYY.dat`, ~27 MB; tilt già in convenzione di Joy firmata
   (verificato sul 1950); **nessuna polarità** (niente Hᵢ), aree ombrali, nessun identificativo di gruppo; licenza non
   dichiarata (dati del governo USA). Nessun catalogo di tilt KoSO moderno pubblicato (VizieR, Zenodo, sito KSO verificati).
+- **11:36** — S2 (eq. 8, due forme, T = √SSN mensile): bozza rev. 1 → **MODIFICO** di Codex (7 punti); rev. 2 scritta
+  (sensibilità sul file mensile completo subordinata al fit; indice temporale mensile nel generatore; verifica
+  dell'aggregazione dei nulli; campione comune fissato con le sole colonne usate; guardia sulle CR delle regioni
+  costituenti; segno temporale di S1 nelle eq. 18–19). Codice `scripts/eq8_s2_ssn_forms.py` (riusa B1 senza modificarlo):
+  selftest OK, audit di rango (tutti i blocchi a rango pieno), tempi ~3 s per replica primaria a thread singolo (stima
+  1,6–2,5 h su 14 processi). Una cella C2 esclusa (CR 2309 N: serve luglio 2026, provvisorio).
+- **11:48** — **S3 (§ 7.5, eq. 23 seconda forma; § 11.5): ACCETTO di Codex al secondo giro** (R1 MODIFICO 4 punti: V3,
+  numeratore firmato per ritardo, confronto con la prima forma sulle stesse celle, potenza condizionata). Codice
+  `scripts/eq8_s3_ssn_yield.py`: selftest e prova a secco (numeratori sintetici) superati, 3,4 minuti. Congelamento in
+  attesa di `C_LUNGO_CHIUSO`.
+- **11:48** — K: catalogo scaricato in `/storage/shared/gianluca/KODAIKANAL/` (165 file, 27 MB, `SHA256.txt`,
+  `PROVENIENZA.md`). Audit sui soli dati: 43 773 record, 30 476 con tilt definito; convenzione di Joy firmata confermata
+  in ogni decennio (≈ 99% di coincidenza col tilt ricalcolato dalle posizioni L/F, < 0,6% di segno opposto); anno del
+  numero del giorno uguale all'anno del file nel 99,9% dei record.
+- Nota: la prima prova a secco di S2 è partita senza limitare i thread BLAS (carico 92); fermata dopo 3 minuti, lo
+  script ora imposta un thread per processo nelle fasi parallele.
