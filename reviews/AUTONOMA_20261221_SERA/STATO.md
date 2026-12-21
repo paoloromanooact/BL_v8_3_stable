@@ -71,3 +71,32 @@
   due denominatori di potenza. Selftest OK. In attesa della fine della prova a secco `dry3` prima del terzo giro.
   Script della corsa notturna pronto: `reviews/AUTONOMA_20261221_SERA/dl_notte.sh` (D1 → D1b, ripresa per chiave, stato in
   `results/EQ8_D_L/NIGHT_STATUS`).
+- **20:45 — Prova a secco `dry3` (codice R2, semi fuori registro, solo sintetici):** D1 con riserva: 1 instabile su 20,
+  adeguato (Z 1,24, soglia 2,85), calibrato, regime «ciclo limite stabile»; quattro alternative realizzabili (δ* = 0,05,
+  0,17, 0,29, 0,48 a τ = 1, 2, 3, 5 anni). **Due problemi in D1b:** (i) costo reale in parallelo ≈ 13–15 min per coppia su
+  12 processi (non 6), quindi D1 + D1b ≈ 20–22 h su 14 processi, due notti con la ripresa per chiave; (ii) **instabilità**:
+  7 coppie di calibrazione su 21 instabili anche con la riserva (M2 in 7, M1 in 3), oltre il limite del 10% per famiglia.
+  Diagnosi in corso (`/tmp/diag_starts.py`, 8 partenze sui record cal:9 M1 e cal:4 M2). Nessun congelamento finché non è
+  risolto con Codex.
+- **20:50–21:12 — Instabilità risolta (rev. 6).** Diagnosi (`diag_starts_rev6.py`, `.out`): bimodalità della discrepanza OU
+  di a (s_a = 0 con λ_a libero contro discrepanza quasi bianca, λ_a al bordo), bacino del modo migliore piccolo. Regola rev. 6:
+  due ripartenze strutturate dal miglior punto con (s_a, λ_a) = (0,05; 0,05) e (0,15; 0,10). Test (`stab_test_rev6.py`, 20
+  coppie di calibrazione della prova a secco col codice nuovo): **17/17 finite stabili, nessuna riserva** (prima 7/21
+  instabili); 11,8 min per coppia su 14 processi → D1 + D1b ≈ 18–20 h, due notti. Protocollo rev. 6 scritto. **21:12:**
+  prova a secco finale `/tmp/eq8_dl_dry4` col codice definitivo; terzo giro di Codex `D_L_CODICE_R3`.
+- **21:21 — Codex `D_L_CODICE_R3`: MODIFICO operativo** (regola 12 approvata; 20/20 coppie stabili verificate; R2
+  confermato). Recepiti: verdetto R2 e costo (11,7 min per coppia) nel protocollo; fit osservato fallito → proceed=false
+  con motivo; script notturno distingue proceed falso da errore di lettura, D1B_DONE solo con riepilogo valido;
+  os.truncate. Quarto giro `D_L_CODICE_R4` lanciato; `dry4` in corso.
+- **21:32 — Codex `D_L_CODICE_R4`: ACCETTO** (correzioni R3 verificate; systemd approvato; congelamento dopo `dry4` senza
+  errori e semi registrati).
+- **22:11 — Prova a secco finale `dry4` finita senza errori** (codice definitivo, semi fuori registro): D1 adeguato,
+  calibrato, 0 instabili su 20, ciclo limite stabile; D1b 41 coppie, **0 instabili, 0 fit falliti, 0 sostituzioni**,
+  verifica di stabilità esercitata (1 rifit), alternative tutte realizzabili; «non calibrato» solo perché 3 record per
+  famiglia non bastano ai controlli di livello (atteso). 20 coppie in 1488 s, 40 in 2412 s su 14 processi.
+- **22:12 — D-L CONGELATO.** `docs/PROTOCOL_EQ8_D_L.md` (rev. 6, SHA-256 `0ecd9f4d…bee7`), ricevuta
+  `results/EQ8_D_L/FREEZE_DL.json` (`95a0c54e…2b37`, verificata), semi 44_600_000–44_699_999 registrati in
+  `docs/SEED_REGISTRY.md`. Selftest OK al congelamento.
+- **22:14 — PRIMA della corsa:** unità `bl-dl-notte-ora` (stanotte, fino alle 08:55) e timer `bl-dl-notte` (ogni giorno alle
+  18:00, fino alle 08:55) con `reviews/AUTONOMA_20261221_SERA/dl_notte.sh` (D1 osservato → 200 repliche → D1b ripreso per
+  chiave; stato in `results/EQ8_D_L/NIGHT_STATUS`). Prima lettura dei dati osservati di D-L (solo M1 in D1).

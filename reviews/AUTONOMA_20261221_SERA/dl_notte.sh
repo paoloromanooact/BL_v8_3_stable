@@ -13,11 +13,17 @@ python3 -u scripts/eq8_dl_dynamo.py d1 --procs 14 >> "$OUT/d1.log" 2>&1
 rc=$?
 st "d1 exit $rc"
 [ $rc -eq 0 ] || exit $rc
-if ! python3 -c "import json,sys; sys.exit(0 if json.load(open('$OUT/D1_ADEQUACY.json'))['proceed'] else 1)"; then
-    touch "$OUT/D1_NON_PROCEDE"; st "D1 non procede (modello inadeguato o non calibrato): D1b non si esegue"; exit 0
+python3 -c "import json,sys; sys.exit(0 if json.load(open('$OUT/D1_ADEQUACY.json'))['proceed'] is True else 10)"
+pr=$?
+if [ $pr -eq 10 ]; then
+    touch "$OUT/D1_NON_PROCEDE"; st "D1 non procede (fit fallito, modello inadeguato, non calibrato o fit instabile): D1b non si esegue"; exit 0
+elif [ $pr -ne 0 ]; then
+    st "errore di lettura di D1_ADEQUACY.json (codice $pr)"; exit 3
 fi
 python3 -u scripts/eq8_dl_dynamo.py d1b --procs 14 >> "$OUT/d1b.log" 2>&1
 rc=$?
 st "d1b exit $rc"
-[ $rc -eq 0 ] && [ -s "$OUT/D1B_SUMMARY.json" ] && touch "$OUT/D1B_DONE" && st "D1b completato"
+if [ $rc -eq 0 ] && python3 -c "import json; r=json.load(open('$OUT/D1B_SUMMARY.json')); assert r['stage']=='D1b' and 'power' in r and 'calibrated' in r"; then
+    touch "$OUT/D1B_DONE"; st "D1b completato, riepilogo valido"
+fi
 exit $rc

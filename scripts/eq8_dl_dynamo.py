@@ -54,6 +54,7 @@ COORDS = dict(lal0=("log", 0.003, 0.5), lg=("log", 0.01, 2.0), ta=("log", 1.0, 3
               la=("log", 0.05, 3.0))
 OM_BOUNDS = (0.2, 30.0)
 FREE = {"M1": tuple(c for c in COORDS if c != "r"), "M2": tuple(COORDS)}
+STRUCT_A = ((0.05, 0.05), (0.15, 0.10))   # rev. 6: (s_a, lambda_a) of the two structured restarts from the best point
 N_STARTS, MAX_STARTS = 4, 1024           # rev. 4: 4 admissible Sobol starts (+ the M1 optimum in M2), up to 1024 draws
 FTOL, GTOL, MAXITER = 1e-10, 1e-6, 500
 PENALTY, OM_PEN, OM_VIOL_TOL = 1e10, 1e6, 1e-6
@@ -302,6 +303,10 @@ def fit(model, A, seed=SEEDS["sobol"], extra_starts=(), fixed=None, n_starts=N_S
 
     run(list(pool[:n_starts]) + [to_unit(s, free) for s in extra_starts])
     good, stable = judge()
+    if good:                               # rev. 6: structured restarts in the white-noise mode of the a discrepancy
+        bp = from_unit(good[0][1], free, fixed)[0]
+        run([to_unit(dict(bp, sa=sa, la=la), free) for sa, la in STRUCT_A])
+        good, stable = judge()
     rescued = False
     if not stable and len(pool) > n_starts:
         run(pool[n_starts:])
@@ -748,7 +753,7 @@ def run_tasks(path, tasks, worker, procs):
     if path.is_file():
         raw = path.read_bytes()
         if raw and not raw.endswith(b"\n"):
-            path.write_bytes(raw[:raw.rfind(b"\n") + 1])
+            os.truncate(path, raw.rfind(b"\n") + 1)          # complete lines are kept in place
             print(f"{path.name}: truncated last line dropped", flush=True)
     return D._run_tasks(path, tasks, worker, procs)
 
@@ -801,8 +806,13 @@ def d1(out, obs, procs, limit=None, seeds=SEEDS):
         f = fit("M1", B, seed=seeds["sobol"])
         f = dict(f, stats=adequacy_stats(f["p"], A, yb, ya) if f["ok"] else None)
         write_json(fobs_path, f)
-    if not f["ok"]:
-        raise SystemExit("D1: observed M1 fit failed")
+    if not f["ok"]:                        # R3: recorded as an outcome, not an error repeated at every resume
+        res = dict(stage="D1", proceed=False, adequate=False, calibrated=False, observed_fit_stable=False,
+                   reason=f"fit osservato di M1 fallito: {f.get('reason') or 'nessuna partenza convergente'}",
+                   observed_fit=dict(n_failed=f.get("n_failed"), n_starts=f.get("n_starts")))
+        write_json(out / "D1_ADEQUACY.json", res)
+        print(json.dumps(res, ensure_ascii=False), flush=True)
+        return res
     n = N_D1 if limit is None else min(limit, N_D1)
     tasks = [dict(key=f"d1:{r}", p=f["p"], seed0=seeds["d1"], r=r, sobol=seeds["sobol"]) for r in range(n)]
     reps = run_tasks(out / "D1_REPLICATES.jsonl", tasks, _d1_worker, procs)

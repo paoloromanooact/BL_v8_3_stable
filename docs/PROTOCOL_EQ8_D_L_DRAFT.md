@@ -1,4 +1,17 @@
-# Equazione (8), fit di dinamo D-L — le eq. (1)–(2) della nota sulla sorgente BL (BOZZA rev. 5)
+# Equazione (8), fit di dinamo D-L — le eq. (1)–(2) della nota sulla sorgente BL (BOZZA rev. 6)
+
+**Rev. 6 (Claude, 21/12 sera, dopo la prova a secco `/tmp/eq8_dl_dry3` col codice rev. 5; al round 2 Codex aveva dato
+MODIFICO minore, recepito; al round 3 ha approvato la regola 12 con correzioni operative, recepite):** (12) **ripartenze strutturate.** Nella prova a secco 7 coppie di calibrazione
+su 21 erano instabili anche con la riserva. Diagnosi su un record (cal:9, M1, 6 partenze): 5 partenze finiscono a
+ℓ = −3790,40 con la discrepanza OU di a spenta (s_a = 0, λ_a non identificato), una sola trova l'ottimo migliore
+ℓ = −3787,92 con s_a ≈ 0,06 e λ_a al bordo inferiore (discrepanza quasi bianca): il bacino di quel modo è piccolo e la
+regola «due partenze entro 0,5» lo segna instabile. In M2 (cal:4) le 4 partenze di Sobol concordano entro 0,03 e
+l'instabilità viene dall'ottimo di M1 in quel modo. Regola: dopo le partenze di Sobol (e, per M2, l'ottimo di M1), due
+ripartenze dal miglior punto con (s_a, λ_a) = (0,05; 0,05) e (0,15; 0,10), gli altri parametri invariati; la stabilità si
+giudica su tutte le partenze; poi l'eventuale riserva del punto 11. Stessa regola per i record osservati e simulati.
+(13) **Costo misurato in parallelo:** 11,7 min per coppia di fit in media su 14 processi (20 coppie col codice rev. 6;
+≈ 6 min da sola), quindi D1 + D1b ≈ 18–20 h su 14 processi: la corsa occupa due notti (18:00–08:55) con la ripresa per chiave; i numeri di repliche restano
+quelli della rev. 3.
 
 **Rev. 5 (Claude, 21/12 sera):** recepiti i 10 punti di `reviews/AUTONOMA_20261221/RISPOSTA_CODEX_D_L_CODICE_R1.txt` e una
 regola nuova emersa dalla prova a secco. (1) ḃ₀ = +ω a₀ − b₀/τ_b nell'inizializzazione (§ 4). (2) **Rumore di processo:** si
@@ -158,8 +171,8 @@ a_obs = c_j · a + u_a + e_a,    e_a ~ N(0, σ_a,i²)
   controlla al punto d'arrivo. **Una partenza che termina su un punto penalizzato** (penalità attiva, non ammissibile,
   violazione di ω > 10⁻⁶ o verosimiglianza non finita) **non è convergente** e si conta; 4 partenze di Sobol più, per M2,
   l'ottimo di M1 con r = 0; ftol 1e-10, gtol 1e-6, 500 iterazioni
-  e un riavvio; convergenza solo con successo dichiarato al riavvio; fit riuscito, stabile (0,5 di log-verosimiglianza fra le due migliori partenze; se non lo è, si aggiungono i 4 punti
-  ammissibili successivi della stessa sequenza di Sobol e si giudica su tutte, rev. 5),
+  e un riavvio; convergenza solo con successo dichiarato al riavvio; fit riuscito, stabile (0,5 di log-verosimiglianza fra le due migliori partenze; dopo le due ripartenze strutturate della rev. 6;
+  se non lo è, si aggiungono i 4 punti ammissibili successivi della stessa sequenza di Sobol e si giudica su tutte, rev. 5),
   instabile; limiti del 5% di fit falliti e del 10% di instabili per famiglia; Λ < 0 numerico posto a 0 e contato.
 - **Simulatore:** Heun stocastico con passo ≤ 0,01 anni, transitorio deterministico di 300 anni e 100 anni con rumore, poi
   gli istanti delle osservazioni; divergenze contate e sostituite con il seme di riserva (offset + 500 + r), oltre il 5%
