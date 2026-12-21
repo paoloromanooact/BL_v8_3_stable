@@ -1,0 +1,2121 @@
+Reading additional input from stdin. Close stdin to start the turn.
+WARNING: This thread is configured to ask a human for approval. `codex exec` runs non-interactively and immediately rejects approval requests it receives.
+- To review requests yourself, run this turn from the TUI.
+- To change the thread's saved reviewer, pass `--config 'approvals_reviewer="auto_review"'` to `codex exec resume`.
+- To disable approval prompts for this and future turns, pass `--config 'approval_policy="never"'` to `codex exec resume`.
+OpenAI Codex v0.179.0
+--------
+workdir: /home/gianluca/BL_v8_3_stable
+model: gpt-6.2-sol
+provider: openai
+approval: on-request
+sandbox: read-only
+reasoning effort: high
+reasoning summaries: none
+session id: 01a298e5-e0e9-7102-a3b2-2a28db312375
+--------
+user
+Regola permanente: non eseguire comandi Git né usare strumenti Git, nemmeno in sola lettura. Lavori solo su file e risultati locali. Rispondi in italiano, breve.
+
+Sessione autonoma di Claude del 21/12, passo D, round 2. Hai dato MODIFICO al round 1 (RISPOSTA_CODEX_D_R1.txt, nove
+punti). Rivedi docs/PROTOCOL_EQ8_D_DYNAMO_DRAFT.md (rev. 2), dove li ho recepiti: equivalenza Rayleigh–VdP solo
+deterministica (§ 1); scale come S27 (normali, WSO col valore MWO ciclo 21, sensibilità total_rel) e audit SIGNED (§ 3);
+regole numeriche fissate (stato iniziale, convergenza, fallimenti, stabilità del fit e di Λ_obs) e dominio con il caso
+μ ≤ λ (§ 4); criterio congiunto d'adeguatezza con p_min calibrato sulle repliche, ampiezze e accoppiamento a–b (D1); livello
+anche in due nulli perturbati (q̂ al 10° e 90° percentile delle repliche D1) e potenza dell'intera sequenza (D1b); D2b
+adeguatezza di M2 prima di «rilevata»; D3 calibrato lungo la griglia con repliche indipendenti, copertura dopo selezione,
+casi τ = 0, q = 0 e limite di r; semi aggiornati. Aggiunta in § 8: filtro in C via ctypes per il costo (≈ 2 600 fit in D1 +
+D1b); se il costo misurato in D0 supera 12 h su 14 processi, i numeri si rivedono con te prima del congelamento.
+Segnala solo problemi sostanziali. Prima riga esattamente: "VERDETTO: ACCETTO" oppure "VERDETTO: MODIFICO", poi al massimo
+12 righe.
+codex
+Verifico la revisione 2 rispetto ai nove punti del round 1 e ai vincoli del programma, sui soli file locali.
+exec
+/bin/bash -lc 'cat docs/BL_WORK_PLAN.md' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+# Piano comune Codex–Claude — sorgente BL e quenching
+
+## Punti fissi del lavoro — decisione corrente dell'utente
+
+**Due pilastri, fase attuale solo HMI.** Questo riquadro prevale sugli ordini storici conservati sotto.
+
+1. **Sorgente BL regione per regione:** P1 e il prodotto osservativo gia costruito. La sua verifica e ancora
+   un obiettivo: mappa–bipolo dentro lo stesso SFT; confronto con osservazioni successive e ripetibilita C;
+   quindi BT, confronto bayesiano dei trasporti con un modello d'errore esplicito. Non presentare i piloti
+   pianificati o i test sintetici come validazione gia ottenuta contro il Sole. Il rapporto con i precedenti
+   bibliografici va dichiarato come replica/estensione, con le differenze di metodo documentate.
+2. **Quenching del tilt:** BQ-HMI confronta la dipendenza dall'attivita; BQ-D studia termini e forme predefiniti
+   (lineare, saturante o altre motivate prima dei nuovi fit), senza trasformare un'associazione in una causa.
+
+**BQ-M e rinviato:** HMI+MWO/eventuale MDI e ponte DPD appartengono alla fase multi-strumento futura, non
+alla fase solo HMI. Gli esiti HMI/MWO/MDI precedenti restano conservati e non vengono riabilitati dal piano.
+L'eventuale sintesi futura sorgente→campo polare (voce P gia pianificata sotto) appartiene al pilastro BL;
+non e un terzo obiettivo operativo ne una ricostruzione del campo polare gia validata.
+
+**Assegnazioni:** Claude implementa e completa i test in corso; Codex rivede metodi/codice e prepara controlli
+indipendenti, senza duplicare il lavoro. BQ-HMI prioritario; C e chiusura SFT procedono in parallelo come
+prerequisiti di BT. BQ-D richiede una specifica propria, non parte con una ricerca libera di modelli.
+Nests sospesi finche l'utente non li riattiva; SINDy e S42 completamente separati.
+Ogni nuovo compito dichiara il pilastro servito, il contributo aggiunto e lo stato (proposta, sintetici,
+misura osservata, verifica). Questo piano non congela protocolli o autorizza nuove corse/acquisizioni.
+
+### Risultati sui dati e confronto con la letteratura — 2 dicembre
+
+- Dare priorità a risultati quantitativi sui dati HMI che rispondano alle domande del piano. Usare le regole già
+  congelate e fare i controlli che servono al risultato. Nei resoconti separare misure osservate, esiti sintetici
+  e lavoro preparatorio. Indicare per ogni misura il campione, l'effetto con l'incertezza e il prossimo esito atteso.
+- Per i confronti fra modelli, quando applicabile, riportare log-verosimiglianza massimizzata, numero di parametri
+  e differenza di BIC sugli stessi dati, con la penalità e le ipotesi dichiarate. Quando le condizioni del BIC
+  formale mancano, dichiarare la sensibilità euristica della penalizzazione. Per verificare la tenuta del
+  risultato affiancare diagnostica e, secondo la domanda, controlli sintetici mirati e previsione fuori campione.
+- Usare gli articoli primari già letti e verificare le definizioni negli articoli completi quando serve. Per ogni
+  confronto chiarire che cosa coincide con il lavoro precedente, quali dati e metodi differiscono e quale
+  miglioramento o nuovo risultato l'analisi può effettivamente fornire.
+
+### Priorità operativa BQ-HMI del 30 novembre
+
+1. Allineare la bozza BQ-HMI e congelare le regole prima di leggere i tilt osservati.
+2. Dopo la ricevuta, eseguire prima il confronto L1 M0/MQ sullo stesso campione, con verifiche
+   dell'ottimo e penalità prefissate, poi il fit bayesiano L2 sull'intero campione con diagnostica e
+   controllo predittivo P2. La prima stima di β è condizionata al modello senza Joy variabile.
+3. P1, identificabilità e validazione incrociata sono verifiche successive. Il confronto a 500
+   particelle serve alla validazione predittiva. Usare le finestre notturne per le campagne lunghe,
+   coordinandole con la corsa SFT sulle coppie di sviluppo.
+4. **Esito (30 novembre, sera):** quenching con l'attività emisferica non rilevato su HMI (L1 favorisce M0; L2
+   β = −2,44 [−5,88; +1,06]; P2 «modello non adeguato»). Nota: `docs/BQ_HMI_FIRST_RESULT_20261130.md`.
+5. **Aggiunte di Claude, concordate:** studio di potenza L1 sul disegno HMI (`docs/BQ_POWER_L1_SPEC_20261130.md`,
+   notte del 30 novembre dopo la coda BQ); in BQ-D il candidato D6, pavimento della dispersione del tilt in funzione
+   del flusso, nato dalla diagnosi dei residui HMI; BQ-D in due fasi (rilevazione, poi forma solo se rilevata).
+   Prossimo risultato sul quenching: BQ-D fase 1 su HMI, al via dell'utente.
+6. **Stato del vecchio S-ID (2 dicembre, ore 10:54):** i 13 processi del pilota del 27 novembre,
+   precedentemente sospesi, non risultano più presenti. Non è accertato come né quando siano terminati.
+   Le tre catene già salvate sono presenti e leggibili in `reviews/BQ_SIZING_PILOT_20261127/CHAINS/`.
+
+### Finestra di calcolo condivisa da Codex e Claude
+
+**Decisione dell'utente del 30 novembre 2026.** Eseguire le campagne di controllo e le simulazioni lunghe BL–HMI nella finestra **18:00–09:00, ora locale Europe/Rome**. La verifica BQ a 500 particelle rientra in questa regola. Tra le 09:00 e le 18:00 dare priorità ad analisi, preparazione e prove brevi utili già previste nella tabella di marcia.
+
+**Precisazione del 2 dicembre.** La finestra 18:00–09:00 resta la regola generale. Si può anticipare una corsa
+quando la macchina è libera, i lavori diurni prioritari sono coperti e l'anticipo non rallenta un'altra corsa
+o il lancio già assegnato alla sera. Salvare ogni unità completata e usare la stessa configurazione e cartella
+alla ripresa. Per ogni anticipo fissare la fine in tempo per la coda successiva.
+
+Se una campagna richiede più di una notte, salvare i risultati delle corse concluse e proseguire dalle 18:00 nella finestra successiva. Per le singole corse interrotte usare la ripresa prevista dal driver oppure rilanciarle con la stessa configurazione. Impostare la scadenza alle 09:00 e usare i costi misurati per decidere quali corse avviare nella finestra residua.
+
+La verifica BQ a 500 particelle del 30 novembre, partita alle 15:11, è stata sospesa alle 16:10 su indicazione dell'utente, con ripresa programmata alle 18:00. Escludere la sospensione dalle misure di costo.
+
+## Quadro esteso precedente e cronologia (subordinato ai punti fissi sopra)
+
+**Domanda complessiva:** la sorgente Babcock–Leighton misurata nelle regioni attive, con il suo quenching, costruisce il
+campo polare osservato, ed entro quale errore?
+
+1. **Sorgente BL**, misurata regione per regione (P1) e verificata:
+   - nel modello di trasporto: pilota mappa–bipolo, replica ed estensione di Yeates 2020 e Wang, Jiang & Wang 2021;
+   - contro il Sole osservato: pilota dell'evoluzione e ripetibilità C;
+   - in forma bayesiana con un modello d'errore: BT.
+2. **Quenching del tilt:**
+   - BQ: c'è dipendenza dall'attività?
+   - BQ-D: da quali termini dipende e con quale forma (lineare, saturante, altre fissate prima).
+3. **Sintesi P**, centrale: il bilancio sorgente → campo polare.
+
+**FASE ATTUALE: SOLO HMI** (decisione dell'utente del 25 novembre). Ordine:
+1. BQ-HMI;
+2. BQ-D su HMI;
+3. piloti SFT e ripetibilità C, prerequisiti di BT;
+4. BT;
+5. P su HMI (cicli 24–25).
+
+BQ-M (MWO, MDI, DPD) e il prolungamento di P su più cicli sono RINVIATI a dopo la fase HMI. I nests restano sospesi
+in fondo. Le sezioni qui sotto conservano la storia delle decisioni: dove contraddicono questo riquadro, vale il
+riquadro.
+
+
+**Priorita permanenti concordate dall'utente il 25 novembre 2026:**
+1. **Confrontare mappa magnetica HMI e bipolo del proxy, facendoli evolvere nello stesso modello SFT.**
+2. **Confrontare l'evoluzione simulata con osservazioni successive, separate dai dati usati per scegliere i parametri.**
+
+Questi sono esattamente i punti 1 e 2 indicati dall'utente. Tenerli in primo
+piano in HANDOFF e nelle riprese di entrambe le sessioni. Ogni nuova attivita
+deve dichiarare a quale obiettivo serve e che cosa aggiunge. Questo e un
+piano di lavoro, **non un protocollo congelato**; non autorizza nuovi download
+ne anticipa scelte scientifiche ancora da fissare.
+
+**Voci aggiunte dall'utente il 25 novembre 2026:** ranking bayesiano del
+quenching su HMI (BQ) e del trasporto superficiale su HMI (BT). Sono due
+confronti distinti, da specificare e congelare; non sono ancora eseguiti.
+La preparazione metodologica puo procedere in parallelo, senza ritardare le
+priorita 1 e 2. Il ranking BT usa la verifica osservativa del punto 2 e
+richiede scelte congelate prima di accedere ai suoi esiti di verifica.
+
+**Ulteriore voce approvata dall'utente:** active-region nests su HMI (N),
+prima identificazione e controllo delle emersioni/ricomparse, poi contributo
+alla sorgente BL e analisi bayesiana collegata a BQ/BT. Nessun catalogo di
+nests o risultato bayesiano e gia disponibile. I due piloti SFT restano le
+priorita operative; la specifica N si prepara senza duplicarne il lavoro.
+
+**Decisione piu recente dell'utente (25 novembre, pomeriggio): il lavoro bayesiano passa PRIMA di tutto, i nests
+DOPO tutto.** Ordine complessivo:
+1. BQ su HMI (§3), che non dipende dai piloti SFT;
+2. BQ multi-strumento su piu cicli (§3bis), e BQ-D sui termini da cui dipende il quenching (§3ter);
+3. prerequisiti di BT: chiusura del pilota mappa–bipolo (A1 in revisione), ripetibilita (§7) e pilota
+   dell'evoluzione osservata. Servono perche BT ne usa la macchina e la verifica;
+4. BT (§4);
+4bis. voce futura P (§4bis): dalla sorgente BL al campo polare, con un protocollo proprio;
+5. **nests (§5) alla fine di tutto**: identificazione, poi effetto di gruppo in BQ/BT. Fino ad allora BQ e BT
+   dichiarano non modellata la dipendenza fra membri di uno stesso nest.
+
+Le priorita SFT 1 e 2 qui sopra restano nel piano, ma vengono dopo BQ e BQ-M.
+
+## Due obiettivi del progetto di Paolo
+
+- **Sorgente Babcock–Leighton:** interpretare e verificare il proxy misurato
+  sulle regioni, il contributo al dipolo e il rapporto con l'evoluzione.
+- **Quenching del tilt:** studiare la dipendenza dall'attivita con incertezze
+  e controlli adeguati. HMI, MWO e MDI forniscono misure con limiti distinti.
+
+Questo repository e il progetto BL. MWO/SINDy e un progetto distinto; S42
+resta fuori da questo piano. Non trasferire automaticamente serie, risultati
+o interpretazioni da quel progetto.
+
+## 1. Priorita: controllo mappa–bipolo nel modello di trasporto
+
+**Domanda:** quanto cambia il dipolo futuro se la regione osservata viene
+sostituita dalla rappresentazione bipolare ricavata dagli ingredienti del
+nostro proxy? Il confronto controlla l'approssimazione **dentro il modello**.
+Non e da solo una validazione contro l'evoluzione del Sole.
+
+### Passi e prodotti
+
+- [x] Inventario del codice SFT riusabile: versione, licenza, geometria,
+      trasporto, diffusione, ingresso delle mappe e requisiti di calcolo.
+      Inventario dei FITS HMI gia locali e degli istanti disponibili, senza
+      promettere che siano sufficienti per tutti i confronti.
+- [ ] Specifica del piccolo pilota HMI prima di scegliere i casi: campione
+      con regioni semplici e complesse, copertura di latitudine e dimensione;
+      numerosita e regola di estrazione da fissare prima della lettura degli
+      esiti. Nessuna esclusione perche il risultato e scomodo.
+- [ ] Fissare le due rappresentazioni: mappa osservata e bipolo derivato da
+      flusso, separazione, tilt, polarita e posizione P1. Definire anche
+      estensione e forma delle polarita: quei soli scalari non determinano
+      univocamente una mappa bipolare. Dichiarare bilanciamento di flusso,
+      fondo, dominio e conversioni di unita; non equiparare S_BL (Mx cm)
+      al dipolo assiale (G).
+- [ ] Fissare inserimento e istante iniziale: flusso preesistente, parti di
+      regione, HARP multiregione e ricomparse. Il catalogo al meridiano non
+      e automaticamente un elenco di nuove emersioni da aggiungere al Sole.
+- [ ] Congelare protocollo del pilota e criteri di lettura. Stessi parametri
+      di trasporto, dominio e fondo per le due rappresentazioni; niente
+      ottimizzazione per farle concordare nel risultato finale.
+- [ ] Implementare e verificare su casi sintetici indipendenti: unita,
+      segni, rimappatura con flusso controllato, conservazione/bilancio del
+      flusso secondo il modello, dipolo iniziale e limiti analitici.
+- [ ] Eseguire solo dopo revisione. Conservare prima della lettura,
+      ricontare e scrivere il rapporto del pilota.
+
+**Uscita minima per regione:** identificazione e morfologia, Phi, posizione,
+separazione e tilt, dipolo iniziale delle due mappe, D(t) a tempi fissati,
+differenza e incertezza/sensibilita ai trasporti. Per dipoli prossimi a zero
+riportare differenze assolute; non rapporti instabili senza avvertenza.
+Le prove istantanee gia fatte su D/D_bal e sul proxy compatto sono input
+del disegno: non ripeterle come se fossero una nuova verifica evolutiva.
+
+## 2. Priorita: controllo contro l'evoluzione osservata
+
+**Domanda:** il modello inizializzato con le osservazioni riproduce
+l'evoluzione successiva, su dati non usati per scegliere i suoi parametri?
+Usa la preparazione del punto 1; i controlli di disponibilita dei dati possono
+procedere insieme, prima di nuove misure.
+
+### Passi e prodotti
+
+- [ ] Definire osservabili e orizzonti: evoluzione locale nei primi giorni;
+      eventuale controllo del dipolo globale su periodi piu lunghi come
+      estensione distinta. Un buon accordo locale non valida il campo polare.
+- [ ] Definire separazione tra dati di sviluppo/calibrazione e verifica,
+      finestre temporali, campo di vista, dominio geometrico e cause di
+      perdita. Non assimilare le osservazioni future che si vogliono usare
+      come verifica e poi presentarle come previsione indipendente.
+- [ ] Definire nuove emersioni durante il confronto e trattamento del flusso
+      gia presente/ricomparso. Per il confronto globale occorre tener conto
+      delle altre sorgenti; non attribuire direttamente tutta la variazione
+      osservata del dipolo a una sola regione.
+- [ ] Fissare prima errori osservativi, metriche, controlli di riferimento
+      e criteri di lettura. Distinguere errore di rappresentazione della
+      regione, ipotesi di trasporto e nuova emergenza non modellata.
+- [ ] Protocollo, codice e riconteggio indipendente rivisti, poi esecuzione,
+      conservazione, controllo e rapporto.
+
+**Uscita minima:** curve simulate e osservate agli stessi istanti, copertura
+ed esclusioni, errori con le unita fisiche appropriate e sensibilita ai
+parametri. L'interpretazione dell'ampiezza della sorgente e condizionata a
+questi controlli; una correlazione da sola non e una calibrazione.
+
+### §7 attivo: ripetibilita e modello dell'incertezza HMI
+
+**Decisione piu recente dell'utente (25 novembre): affrontare l'errore per
+il confronto bayesiano; non rinviarlo dichiarandolo gia non stimato.**
+La precedente proposta di rinvio e superata.
+
+- [x] Audit indipendente Codex dei tempi T_OBS, header, geometria e
+      sovrapposizione con il bacino del pilota: 296 coppie reali entro 2 h;
+      riserva conservativa di 86 coppie/84 HARP con area geometrica sufficiente.
+      [Rapporto](SFT_HMI_REPEATABILITY_METADATA_20261125.md).
+- [ ] Completare e congelare la [specifica della misura](SFT_HMI_REPEATABILITY_PLAN_DRAFT.md),
+      con campione, qualita, famiglie e separazione dal campione di verifica,
+      osservabili e codice/riconteggio verificati prima dei pixel.
+- [ ] Misurare e ricontare la distribuzione delle differenze ravvicinate;
+      preservare gli output prima della lettura e documentare copertura,
+      dipendenze e limiti di trasferimento al confronto a 1–4,5 giorni.
+- [ ] Integrare l'informazione disponibile nella likelihood BT e, dove
+      pertinente, BQ, distinguendo ripetibilita, errore strumentale, dispersione
+      intrinseca, correlazione temporale e discrepanza del modello. Non
+      identificarli automaticamente con un'unica sigma.
+
+Codex ha svolto l'audit; Claude continua A1 e le correzioni del punto 1.
+Il §7 e il congelamento del pilota osservativo si chiudono usando questa
+consegna, senza duplicare l'audit. Nessuna scala di errore e ancora misurata.
+
+## 3. BQ — ranking bayesiano del quenching su HMI
+
+**Obiettivo servito:** quenching del tilt. **Domanda iniziale:** sugli stessi
+record HMI di T3, quanto i dati distinguono un modello senza dipendenza del
+coefficiente di Joy dall'attivita da un modello che la ammette?
+
+**Ambito iniziale delimitato:** HMI da solo, T3 dentro il ciclo. T5, latitudine,
+confronti fra cicli e fusione MDI/MWO non entrano automaticamente in questa
+analisi. I risultati HMI sono gia noti: il nuovo protocollo dichiara il
+carattere non cieco e conserva gli esiti precedenti.
+
+- [ ] Scrivere una specifica separata: stesso campione, osservabile, pesi e
+      selezione per tutti i modelli; differenze di popolazione o di bersaglio
+      non si confondono con differenze di adeguatezza.
+- [ ] Definire un modello con pendenza di attivita nulla e un modello con
+      pendenza libera, ammettendo entrambi i segni; eventuale legge fisica di
+      quenching come candidato ulteriore solo se fissata nella specifica.
+      Conservare termini di Joy, ciclo ed emisfero coerenti con la domanda.
+- [ ] Specificare likelihood, dipendenza temporale per CR, relazione della
+      dispersione con le caratteristiche delle regioni, prior proprie e
+      sensibilita alle prior. I generatori usati nelle validazioni precedenti
+      non sono gia modelli bayesiani adattati ai dati.
+- [ ] Fissare controlli sintetici, diagnostica del calcolo e controlli
+      predittivi. Se la correlazione temporale non e descritta adeguatamente,
+      una graduatoria relativa non certifica nessun candidato.
+- [ ] Distinguere tre prodotti: distribuzione della pendenza e probabilita
+      che sia negativa o oltre una soglia fisica fissata prima; confronto
+      predittivo su blocchi temporali/famiglie; eventuali Bayes factor e
+      probabilita dei modelli con prior di modello dichiarate. I pesi
+      predittivi non sono probabilita che un modello sia fisicamente vero.
+- [ ] Protocollo e codice rivisti prima della corsa; output conservati,
+      riconteggio e rapporto con incertezza del ranking e possibilita di
+      modelli non distinguibili. Nessun verdetto promesso e nessuna conversione
+      degli intervalli storici in evidenza bayesiana senza nuova inferenza.
+
+**Uscita:** rapporto bayesiano HMI separato, con posteriori, adeguatezza,
+sensibilita e confronto relativo. Non modifica T3/T5 precedenti e non elimina
+il limite informativo dei dati o i problemi strumentali delle altre serie.
+
+**BIC aggiunto come controllo secondario:** [bozza BQ rev.2, §6bis](PROTOCOL_BQ_HMI_DRAFT.md).
+Richiede ML con effetti casuali integrati, parametri contati esplicitamente e
+una giustificazione della penalita per dati dipendenti. Cambiare n da regioni
+a CR senza derivazione e solo sensibilita euristica, non un secondo BIC validato.
+Nessun BIC reale e stato calcolato; confronto predittivo e sensibilita delle
+evidenze restano separati. Nests ancora sospesi.
+
+## 3ter. BQ-D — da quali termini dipende il quenching (dopo BQ-HMI; in parallelo con BQ-M dove servono più cicli)
+
+**Aggiunta dell'utente il 25 novembre 2026:** il quenching è centrale quanto la sorgente, e serve capire da quali
+termini dipende. Obiettivo servito: quenching del tilt, e quindi anche la sorgente BL (voce P).
+
+**Domanda.** Fra un numero limitato di dipendenze fissate prima, quali descrivono e prevedono meglio la variazione del
+coefficiente di Joy?
+- **attività globale dentro il ciclo** (emisferica, come in T3 e BQ-HMI);
+- **forza del ciclo** (coefficiente contro ampiezza, alla Jiao et al. 2021): richiede più cicli, quindi BQ-M;
+- **flusso della regione** (quenching locale, come Q3);
+- **latitudine e fase**: termine separato dal quenching di latitudine (T4), da non confondere;
+- **attività locale** (regioni vicine, complessi; più avanti nests): solo quando i raggruppamenti saranno definiti.
+
+**Forme funzionali candidate** (proposta da completare nella specifica; altre forme e termini si possono aggiungere,
+ma solo prima del congelamento):
+- **lineare** nel termine X: k_eff = k₀ + β X (forma di T3 e BQ-HMI);
+- **saturante algebrica:** k_eff = k₀ / (1 + (X/X_q)²). È la forma usata nei modelli BL, ed è la stessa famiglia della
+  saturazione discussa nel progetto MWO/SINDy separato. Di là si prende solo la FORMA, mai coefficienti, prior o la
+  serie SIGNED: lo vietano le regole di separazione;
+- **esponenziale:** k_eff = k₀ exp(−X/X_q);
+- **legge di potenza o a soglia,** se motivate da letteratura o teoria e fissate prima;
+- **combinazioni** di due termini (per esempio attività globale più flusso della regione) solo se elencate nella
+  specifica, con una prova sintetica che mostri se i due termini si separano.
+
+Per ogni forma: prior propria sui parametri (X_q > 0, scale dichiarate), stessa base del modello. Nel limite di
+attività piccola la forma lineare e quelle saturanti coincidono: la differenza è informata solo dalle regioni ad alta
+attività (blocco 8 di BQ-HMI, picchi dei cicli in BQ-M), e la potenza va stimata sui sintetici prima dei dati.
+
+**Regole.**
+- I candidati sono pochi, elencati nella specifica prima di qualunque fit, ciascuno con la propria prior e la stessa
+  base (k_(c,h), u, famiglie). Si confrontano anche le combinazioni previste, non tutte quelle possibili. Niente
+  ricerca della combinazione migliore a posteriori.
+- È non cieco rispetto a T3, Q1–Q3 e T4 già noti: va dichiarato.
+- Si confrontano predizione a blocchi, evidenza dove affidabile e BIC secondario, come in BQ-HMI. Contano anche
+  l'identificabilità reciproca dei termini (attività e fase sono correlate nel ciclo; il flusso della regione cresce
+  con l'attività) e prove sintetiche con un termine vero alla volta, come nel pilota β contro v.
+- Esito possibile: dati compatibili con più dipendenze, senza graduatoria netta.
+
+**Uscita:** rapporto separato. Dove i dati lo permettono, i termini scelti entrano nel bilancio della voce P.
+
+**Assegnazione proposta:** Codex scrive la specifica dopo il congelamento di BQ-HMI; Claude estende il codice BQ (i
+regressori sono colonne in più della stessa struttura) e le prove sintetiche.
+
+## 3bis. BQ-M — quenching bayesiano su piu strumenti e piu cicli
+
+**Aggiunta approvata dall'utente il 25 novembre 2026.** Obiettivo servito: quenching del tilt.
+
+**Domanda.** Combinando HMI (cicli 24–25), MWO 1974–2012 (cicli 20–24) e, se costruito, il catalogo MDI completo
+(ciclo 23), quanto i dati distinguono un coefficiente di Joy che non dipende dall'attivita da uno che ne dipende?
+Si considerano sia la dipendenza dentro il ciclo (T3) sia quella fra cicli (coefficiente contro ampiezza del ciclo,
+come Jiao et al. 2021).
+
+**Punto di partenza (non cieco).** Le stime separate sono gia note:
+- HMI: −3,59° [−10,58; +3,41], «non deciso»;
+- MWO R4: −4,93° [−10,21; +0,34], descrittivo;
+- per MWO, la pendenza dello scarto MWO − luce bianca e −3,18° [−8,77; +2,40] (S2).
+
+Il protocollo lo dichiara. Non si sommano ne si mediano gli intervalli gia pubblicati: serve una nuova inferenza
+sui record.
+
+**Come si combinano i dati: verosimiglianza congiunta, non somma dei cataloghi.**
+- Parametri fisici **comuni**: coefficiente di Joy e sua dipendenza dall'attivita. Termini di ciclo, emisfero e
+  fase restano coerenti con BQ-HMI.
+- Parametri **per strumento**: scala e offset del tilt, errore di misura, eventuale dipendenza dell'errore dal
+  flusso.
+  - Per MWO, un termine di deriva con l'attivita, stimato attraverso il ponte con la luce bianca DPD sulle stesse
+    regioni. Senza ponte non si separa dal quenching, e la specifica deve dichiararlo.
+- **Stessa regione misurata da piu strumenti** (HMI–MWO 2010–2012, MDI–MWO 1996–2010, MDI–HMI 2010–2011): due misure
+  dello stesso tilt latente, non due regioni. Si usano per stimare scale ed errori relativi e non contano due volte
+  come informazione sul quenching.
+- **Indice di attivita** con una definizione unica su tutto il periodo, fissata nella specifica. Unita e
+  normalizzazione restano comuni a tutti gli strumenti.
+- **Dipendenze**: correlazione temporale per CR, famiglie e ricomparse. I nests (§5) arrivano alla fine del
+  piano; prima di allora la loro dipendenza e dichiarata non modellata. Le regioni non si trattano come repliche
+  indipendenti.
+
+**Passi.**
+- [ ] Prerequisito: BQ-HMI specificato, congelato e funzionante sui sintetici. BQ-M ne estende il modello e non ne
+      cambia le scelte a posteriori.
+- [ ] Inventario dei record sovrapposti fra strumenti e del ponte DPD luce bianca (bozza T3-DPD esistente). Decidere
+      se il catalogo MDI completo entra o resta fuori.
+- [ ] Specifica separata:
+  - likelihood congiunta, prior di scala/offset/deriva e loro sensibilita;
+  - controlli sintetici con quenching noto e deriva strumentale nota, per verificare che i due si separino;
+  - controlli predittivi per strumento e per ciclo;
+  - confronto con e senza dipendenza fra cicli.
+- [ ] Prodotti:
+  - distribuzione della pendenza comune e probabilita che sia negativa;
+  - contributo di ciascuno strumento (analisi lasciandone fuori uno);
+  - confronto predittivo per blocchi di tempo o cicli.
+- [ ] Riconteggio indipendente e rapporto separato. Nessun verdetto promesso: con circa cinque cicli la parte fra
+      cicli resta debole, e se la deriva di MWO non si identifica il guadagno si riduce.
+
+**Uscita:** rapporto bayesiano multi-strumento, distinto da BQ-HMI. Non modifica T3 HMI, T3 MWO o Q4 MDI.
+
+**Assegnazione proposta:** Codex estende la specifica BQ; Claude prepara inventario delle sovrapposizioni e codice
+dopo il congelamento, con revisione incrociata.
+
+## 4. BT — ranking bayesiano del trasporto superficiale su HMI
+
+[Bozza BT rev.1](PROTOCOL_BT_HMI_DRAFT.md) preparata da Codex: domanda, candidati, errore iniziale/finale, discrepanza, separazione sviluppo/verifica e scelte ancora aperte. Non congelata; nessun codice o fit. Non cambia la priorita BQ o le corse dei piloti.
+
+**Obiettivo servito:** sorgente BL. **Domanda:** quali modelli descrivono meglio
+le osservazioni successive delle stesse regioni, agli stessi istanti e sullo
+stesso dominio? Candidati iniziali: persistenza, sola rotazione differenziale,
+SFT completo. Varianti mappa/bipolo restano confronti di rappresentazione,
+identificate separatamente dalle varianti del trasporto.
+
+- [ ] Usare disponibilita e preparazione del pilota osservativo; conservare
+      i suoi limiti di selezione (controllo scelto al massimo USFLUX) e la
+      separazione sviluppo/verifica per componenti e famiglie.
+- [ ] Scrivere un protocollo distinto o un emendamento esplicito prima della
+      lettura della verifica. Definire gli osservabili effettivamente messi
+      in likelihood e la loro dipendenza: non trattare come indipendenti
+      pixel, dipolo, flussi e centroidi derivati dalla stessa mappa.
+- [ ] Definire una distribuzione probabilistica di errori e discrepanze per
+      tutti i candidati: le simulazioni deterministiche non bastano a
+      calcolare un Bayes factor. La ripetibilita osservata comprende evoluzione
+      reale e non e automaticamente rumore strumentale.
+- [ ] Fissare prior e parametri del confronto senza adattarli alla verifica;
+      i parametri fisici congelati dei piloti SFT restano invariati. Eventuali
+      nuovi fit fisici richiedono una specifica esplicita separata.
+- [ ] Verificare numerica e modello probabilistico sui sintetici, poi
+      confronto predittivo sui casi esclusi dallo sviluppo, rispettando
+      dipendenze temporali e spaziali. Definire prima il trattamento di
+      valori mancanti, fallimenti, denominatori e casi non valutabili.
+- [ ] Riportare punteggi predittivi e loro incertezza; eventuali Bayes factor
+      solo con evidenze/prior ben definite e sensibilita conservate. Tutti i
+      modelli possono risultare inadeguati; nessun vincitore obbligatorio.
+
+**Uscita:** graduatoria relativa e incertezza sull'evoluzione locale a pochi
+giorni. Non identifica da sola la causa dei residui, non misura soltanto nuova
+emersione e non valida il contributo finale al campo polare globale.
+
+## 4bis. P — dalla sorgente BL al campo polare (voce FUTURA, dopo BQ/BT; nessun lavoro ora)
+
+**Aggiunta dall'utente il 25 novembre 2026 come voce futura.** Obiettivo servito: sorgente BL.
+
+**Domanda.** La somma delle sorgenti BL misurate regione per regione (P1, eventualmente con il trasporto SFT dei
+piloti) riproduce la variazione del campo polare osservato ciclo per ciclo ed emisfero per emisfero?
+
+**Perché dopo BQ/BT.** Il passaggio dalla sorgente al dipolo richiede il modello di trasporto e il suo errore. Il
+pilota mappa–bipolo, il pilota osservativo e BT servono prima.
+
+**Regole di separazione fra progetti** (questo piano, «Due obiettivi»):
+- la serie polare viene dal progetto distinto MWO-HMI-MDI (POLOIDAL_SERIES, scala HMI). Si usa come dato esterno con
+  versione e SHA dichiarati, senza modificarla né ricalibrarla da qui;
+- nessun trasferimento automatico di risultati o interpretazioni, in nessuna delle due direzioni. Nessun uso della
+  serie toroidale SIGNED di quel progetto per scegliere o adattare qualcosa;
+- non cieco: entrambe le serie sono note. Serve un protocollo proprio, rivisto e congelato prima del confronto, con
+  le scelte (finestre per ciclo, normalizzazioni, trattamento delle regioni non misurate e del flusso fuori dalle
+  HARP) fissate prima.
+
+**Limiti già noti da dichiarare:**
+- P1 misura vicino al meridiano centrale e copre solo le regioni HARP selezionate;
+- l'ampiezza della sorgente non ha una calibrazione esterna (rapporto con BARD-HMI circa 1,67);
+- HMI copre circa un ciclo e mezzo; un confronto su più cicli richiede MWO e MDI (cataloghi di BQ-M).
+
+**Letteratura (25 novembre, livello abstract):** [nota](LITERATURE_BL_SOURCE_TO_POLAR_FIELD_20261125.md).
+- La domanda non è nuova: SFT con regioni assimilate per HMI; SFT con tilt in luce bianca per i cicli 15–21; database
+  MDI+HMI per i cicli 23–25; bipolo contro mappa con una sovrastima di circa il 24 % (Yeates 2020).
+- Un nostro contributo avrebbe senso solo con un modello d'errore esplicito e un confronto pre-registrato, con i tilt
+  magnetici MWO multi-ciclo e la serie polare omogenea con incertezze.
+- Il pilota mappa–bipolo va presentato come replica ed estensione di Yeates (2020) e Wang, Jiang & Wang (2021).
+
+**Assegnazione:** da decidere quando BQ/BT saranno chiusi.
+
+## 5. N — active-region nests HMI, poi confronto bayesiano
+
+**Obiettivi serviti:** sorgente BL e quenching. **Domanda:** quali emersioni
+sono raggruppate nello spazio e nel tempo, quale contributo osservativo
+producono e quanto la loro dipendenza cambia l'inferenza sul quenching?
+
+Un nest non coincide con una HARP complessa, con una famiglia di candidate
+ricomparse P1e o con una longitudine attiva assunta a priori. Occorre
+separare nuova emersione, campo persistente e osservazioni ripetute: P1
+misura vicino al meridiano, non identifica automaticamente l'emersione.
+
+### Prima: identificazione e caratterizzazione
+
+**Prima consegna Codex completata:** [inventario HMI](HMI_NESTS_FEASIBILITY.md),
+197 CSV orari, 8296 HARP; nessun nest identificato. [Note Finley](HMI_NESTS_FINLEY_METHOD_NOTES.md)
+e [bozza metodologica N/bayesiana](PROTOCOL_HMI_NESTS_BAYES_DRAFT.md) pronte
+per la revisione incrociata. AIA e Solar Orbiter/EUI/PHI sono annotati come
+estensione per morfologia e continuita, soprattutto sul lato nascosto;
+non sono dati gia acquisiti o un prerequisito assoluto per candidati HMI.
+
+
+- [x] Inventario mirato dei metadati HMI/NOAA e dei tempi locali: 1300060
+      record canonici, 8296 HARP, nessuna keyword di emersione nei CSV.
+      Sono una base per candidati, non una certificazione di nuove emersioni.
+      Primo avvistamento e passaggio al meridiano non diventano date di
+      emersione per convenzione implicita; selftest 7/7, input con SHA.
+- [ ] Specifica autonoma, dichiarando risultati P1/P1e e morfologia gia noti:
+      coordinate nel sistema rotante, intervalli spaziali e temporali,
+      eventuale deriva longitudinale, gestione di famiglie, associazioni
+      ambigue e buchi osservativi. Soglie fissate prima delle nuove letture;
+      non sceglierle massimizzando quenching o contributo BL.
+- [ ] Prove su sequenze sintetiche con nests noti e senza nesting; controllo
+      delle associazioni casuali rispettando andamento del ciclo, latitudini
+      e disponibilita. La sola vicinanza non certifica identita o causalita.
+- [ ] Catalogo verificato dei nests candidati, appartenenza dei record e
+      incertezza/ambiguita dell'associazione, durata e copertura. Distinguere
+      eventi nuovi da record ripetuti e documentare le perdite.
+- [ ] Quantificare tilt, flusso e proxy BL dei membri e del gruppo con
+      popolazione esplicita. Non sommare come nuove sorgenti misure ripetute
+      di flusso persistente; se le nuove emersioni non sono ricostruibili,
+      limitarsi ai contributi osservativi definiti, senza bilancio cumulato
+      di emersione o campo polare finale.
+
+- [ ] Inventariare separatamente AIA 304 Å e Solar Orbiter/EUI/PHI per
+      epoche di interesse, prima di una eventuale acquisizione. La vista
+      terrestre AIA da sola non ricostruisce il lato nascosto; i candidati
+      HMI restano utilizzabili con limiti osservativi dichiarati.
+
+### Poi: analisi bayesiana delle dipendenze e dei contributi
+
+- [ ] Integrare in BQ, con protocollo proprio, modelli senza/con dipendenza
+      fra membri del nest: effetti gerarchici o correlazioni da definire,
+      controllando contemporaneamente ciclo, emisfero, attivita e tempo.
+      Verificare identificabilita e incertezza delle appartenenze, senza
+      assumere ogni regione come replica indipendente.
+- [ ] Confrontare modelli sugli stessi dati e sullo stesso bersaglio:
+      adeguatezza, sensibilita alle prior, distribuzione della pendenza e
+      prestazioni predittive; eventuali Bayes factor con prior proprie.
+      Riportare anche modelli non distinguibili, senza promettere un verdetto.
+- [ ] Per BT e per la calibrazione della ripetibilita, evitare membri dello
+      stesso nest fra sviluppo/calibrazione e verifica, quando le etichette
+      siano disponibili e affidabili. Definire il raggruppamento prima di
+      leggere la verifica; nuove regole richiedono un nuovo protocollo o
+      emendamento, mai una modifica silenziosa ai piloti congelati.
+- [ ] Valutare il contributo dei nests nel trasporto solo con tempi e flussi
+      nuovi definiti. Nel modello lineare a coefficienti assialsimmetrici
+      il solo raggruppamento in longitudine non cambia il dipolo assiale:
+      non attribuire al nesting un effetto fisico che il modello non contiene.
+
+**Uscite:** catalogo di associazioni e rapporto descrittivo prima, rapporto
+bayesiano poi. Le famiglie P1e e i controlli morfologici gia eseguiti sono
+input, non un'analisi di nesting gia conclusa. L'audit §7 (riserva di 86
+coppie) verifica famiglie note e sovrapposizioni, non l'indipendenza da nests
+ancora da identificare; resta una disponibilita preliminare.
+
+**Assegnazione:** Codex prepara inventario mirato e specifica metodologica N
+insieme a BQ/BT; Claude continua A1 e i piloti SFT, poi revisione incrociata.
+Nessuna acquisizione aggiuntiva o nuova misura avviata da questo piano.
+
+## Divisione del lavoro senza duplicazioni
+
+| Passo | Claude | Codex | Stato |
+|---|---|---|---|
+| Inventario SFT e dati HMI | Usa la consegna per preparare le specifiche; non duplicare l'inventario | Inventario assunto su richiesta dell'utente e completato: codice, versioni, licenze, dati e limiti | completato da Codex, 25 novembre; [consegna](BL_SFT_HMI_INVENTORY.md) |
+| Specifica del pilota mappa–bipolo | Prepara emendamento numerico e corregge runner/riconteggio | Rivede chiusura dei rilievi aaf3d6f | protocollo congelato; corsa osservata bloccata, SFT_Q4_EVENING_REVIEW_20261125.md |
+| Specifica osservativa | Usa audit Codex per recepire §7 e completare la specifica, senza duplicare il controllo | Audit T_OBS/header completato; specifica della misura e revisione del codice | §7 attivo su richiesta utente; nessun errore ancora stimato, nessun pilota avviato |
+| Implementazione | Corregge moduli e prepara runner/rilettori | Riferimenti matematici indipendenti pronti, 20/20, generazione riproducibile | sviluppo sintetico, niente piloti |
+| Risultati | Corsa autorizzata, conservazione, riconteggio e prima bozza del rapporto | Revisione di ricevute, risultati e formulazioni | dopo protocolli e codice |
+| BQ e BT: specifiche bayesiane | Completa i due piloti SFT; non avvia fit bayesiani senza specifica condivisa | Prepara le proposte metodologiche BQ/BT e le prove indipendenti; consegna per revisione incrociata | aggiunti al piano, nessun calcolo bayesiano avviato |
+| N: nests HMI e integrazione bayesiana | Prosegue A1/piloti; rivede la bozza N e le prove prima delle misure | Inventario concluso, note Finley e bozza N/bayesiana consegnate | solo metadati; nessun nest identificato e nessun ranking avviato |
+
+Ogni passaggio riporta commit, prodotto concreto e prossimo passo. Claude
+non deve riscrivere gli oracoli di Codex; Codex non deve implementare un
+secondo runner al posto di quello assegnato a Claude. I risultati condivisi
+sono nei file del repository, non soltanto nei messaggi di chat.
+
+## Linee distinte da mantenere visibili
+
+| Linea | Stato verificato il 25 novembre | Prossimo passo |
+|---|---|---|
+| MDI Q4: precisione prospettica T3 | Corsa dab5a33, ricevuta 8924285 21/21, audit 9/9; rapporto rivisto in aaf3d6f | Decisione sul catalogo MDI successiva e distinta; nessun rilancio Q4 |
+| Catalogo MDI completo / nuovo T3 | Non avviato | Decisione successiva a Q4 e protocollo proprio; nessun verdetto anticipato |
+| T5 su HMI | Descrittivo; sviluppo metodologico distinto | Eventuale progetto delimitato per incertezza temporale, solo con specifica e validazione nuove; non e automaticamente risolto dai punti 1–2 |
+| T3 MWO | Analisi prevista conclusa come descrittiva | Nessuna sottrazione automatica di S2; eventuali controlli magnetici con MDI sotto specifica separata |
+| Serie BL MDI/MWO/HMI | Nessuna unione diretta approvata | Confrontabilita di misura e flussi, popolazione e definizioni prima di qualunque raccordo |
+
+Q4 e conclusa e il rapporto descrittivo e stato rivisto in aaf3d6f.
+Le note storiche in HANDOFF che dicono «corsa non avviata» o «risultati non
+letti» descrivono stati precedenti. Questo piano non modifica Q4, i suoi
+output o le regole congelate.
+
+## Ripresa di ogni sessione
+
+1. Leggere questo piano e la sezione corrente di HANDOFF, poi verificare Git.
+2. Dichiarare quale voce viene affrontata e controllare cosa sta facendo
+   l'altro agente prima di modificare file condivisi.
+3. Aggiornare stati e prossimo passo conservando il richiamo alle priorita
+   1 e 2 sopra la cronologia. Non archiviarle sotto una nuova nota Q4/MDI.
+
+**Inventario completato da Codex:** [consegna e fotografia dei dati](BL_SFT_HMI_INVENTORY.md).
+**Prossimo lavoro:** Claude chiude i rilievi del punto 1 e il prerequisito
+residuo del punto 2; Codex rivede le chiusure e prepara le specifiche BQ/BT e N.
+Il ranking BT si definisce prima di leggere la verifica osservativa; BQ e
+un'analisi separata, non cieca sui risultati HMI precedenti. Nessuna nuova
+corsa o acquisizione e stata lanciata per aggiornare questa lista.
+
+## Fonti di metodo gia consultate
+
+- Yeates, *How good is the bipolar approximation of active regions for surface flux transport?*: https://arxiv.org/abs/2008.03203
+- Gottschling e colleghi, *Testing solar surface flux transport models in the first days after active region emergence*: https://arxiv.org/abs/2111.01896
+- Yeates e colleghi, *Surface Flux Transport on the Sun*: https://arxiv.org/abs/2303.01209
+
+exec
+/bin/bash -lc 'head -n 180 docs/HANDOFF.md' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+# Cold restart — SHARP BL
+
+## Ripresa — 16 dicembre 2026, sessione autonoma (programma degli H, revisione mutua con Codex)
+
+- Chiusi in giornata, ciascuno con protocollo congelato dopo l'ACCETTO di Codex, una corsa, riconteggio indipendente di
+  Codex e testo/riga D rivisti da Codex: **H4** (testo finale), **H2** (§ 10.6/§ 8.4), **H1 + H7** (test 4/previsione 4,
+  inversione e accumulo; § 6 quadratura), **H5** (§ 8.2, test 3 sui tilt MWO e DPD del catalogo T3 R4, che esiste già sul
+  PC: il programma è stato corretto), **H8** (previsione 3). Sezioni in fondo a `docs/PROGRAMMA_EQ8_NOTA_20261215.md`.
+- **Tabella D, bozza** rivista da Codex: `docs/TABELLA_D_EQ8_NOTA_BOZZA_20261216.md`. Esito d'insieme: nessuna delle due
+  forme dell'eq. (8) si distingue con questi dati; τ indeterminato.
+- **Aperti:** C esteso giovedì 17/12 (prima decidere con Codex la risposta polare MDI); H6 alla decisione di Gianluca.
+- Stato dettagliato: `reviews/AUTONOMA_20261216/STATO.md`; nota per Codex: `reviews/NOTE_CODEX/EQ8_H_PROGRAMMA_CHIUSO_20261216_PER_CODEX.txt`.
+
+## Ripresa — 11 dicembre 2026
+
+- **Equazione (8), fase osservativa HMI completata:** su 312 celle di 172 CR il contrasto è
+  −0,380 Mm [−1,294; +0,533], con guadagno MSE di 0,10% nei blocchi riservati. Esito indeciso.
+  Le sensitività e i controlli di leva sono nel [resoconto](EQ8_HMI_RESULTS.md), con il
+  [protocollo congelato](PROTOCOL_EQ8_HMI.md). La serie, i JSON e il riconteggio riguardano il
+  proxy magnetico HMI senza conteggi di macchie. Il test di resa polare resta distinto.
+  La [robustezza](EQ8_HMI_ROBUSTNESS.md) mostra un segno negativo in tutti i fit con un blocco omesso,
+  ma il guadagno predittivo complessivo dipende da CR 2280–2291.
+  Il [pilota A/B](EQ8_HMI_SPLIT_RESULTS.md) ha conservato 44 celle con derivate scarsamente concordi. Il fit di τ con questa separazione è fermo.
+  Il [pilota con maschere SHARP](EQ8_HMI_MASK_RESULTS.md) misura quanto proxy magnetico resta escludendo
+  le impronte delle regioni sorgente. L'efficienza resta definita dalle equazioni (9) e (13) della nota.
+  Il [confronto delle misure della nota](EQ8_HMI_SOURCES_RESULTS.md) aggiunge le due efficienze in area,
+  Joy, fase, asimmetria, resa polare e il fit fisico descrittivo. L'esito dell'equazione (8) resta aperto.
+  La [ricerca bibliografica](EQ8_BL_LITERATURE_AND_NEXT_TEST.md) confronta quenching algebrico, derivata
+  e ritardo, e propone il pilota sul campo azimutale HMI. Il controllo dei predittori non legge le efficienze.
+  Il [confronto fisico successivo](EQ8_HMI_PHYSICAL_LAG_RESULTS.md) mette a confronto le formule (1), (2) e
+  il ritardo sulle stesse 279 celle. Il segmento vettoriale Bp è stato verificato in JSOC e letto per CR 2284.
+  Il [pilota Bφ](EQ8_HMI_VECTOR_RESULTS.md) ha letto 99 mappe. Le derivate sono stabili nel ciclo 25;
+  il criterio di copertura fallisce per il segno del campo medio nel ciclo 24. Nessun fit su ε è stato avviato.
+  Il [controllo locale SHARP–sinottica](EQ8_HMI_VECTOR_ORIENTATION_RESULTS.md), concluso il 12 dicembre,
+  trova il verso atteso in 7/8 ritagli SHARP contro 4/8 sinottiche nel ciclo 24.
+  Il segno del campo medio resta instabile nel ciclo 24 anche correggendo il fondo.
+  La [calibrazione di potenza della forma dinamica](EQ8_HMI_POWER_RESULTS.md) del 12 dicembre
+  verifica il termine quadratico e il ritardo sul disegno HMI abbinato. La forma (2) resta
+  un'ipotesi da testare e il fit osservativo non identifica τ.
+  Il 13 dicembre: [bozza R1/C2](PROTOCOL_EQ8_HMI_R1_C2_DRAFT.md) a livello di regione e di cella, con sei modelli,
+  margini 5–30% e stima di τ; pilota P0 sui soli predittori (T giornaliera SHARP). Non congelata, nessuna risposta letta.
+  Rev. 2 dopo autorevisione e revisore indipendente (25 rilievi, [revisione](../reviews/EQ8_R1_C2_REVISIONE_20261213.md)):
+  scale fisiche, τ profilato in giorni, campione comune, errore nelle variabili, margini per inversione del test.
+- **Campo polare:** B1 numericamente valido. L'attribuzione della debolezza del Nord
+  cambia con il trasporto. [Disegno polare a più origini congelato](PROTOCOL_POLAR_MULTI_ORIGIN.md).
+  Restano runner, collaudo sul ciclo 24 e ricevuta di esecuzione per il ciclo 25.
+- **Tilt:** B4 ufficiale a 29/30. Il nuovo estimatore dà risultati preliminari
+  sul blocco 25 sintetico e D1 resta impreciso nel blocco 24.
+  [Risultati e ripresa per Claude](../reviews/NOTE_CODEX/ESITI_E_RIPRESA_PER_CLAUDE_20261211.md).
+
+## Regola operativa condivisa — CPU e banda di memoria
+
+**Finestra condivisa da Codex e Claude.** Di norma le campagne di controllo e le corse lunghe si eseguono dalle **18:00 alle 09:00** (ora locale Europe/Rome). Prima delle 18:00 hanno priorità analisi, preparazione e prove brevi già in tabella di marcia. Gli anticipi sono ammessi quando la macchina è libera e c’è margine per i lavori diurni e la coda serale. Il lavoro residuo riprende dai prodotti salvati nella finestra successiva. [Regola operativa nel piano comune](BL_WORK_PLAN.md#finestra-di-calcolo-condivisa-da-codex-e-claude)
+
+Dal 27 novembre 2026, Codex e Claude scelgono il parallelismo in base al
+lavoro completato per ora, misurato separatamente per ogni tipo di calcolo.
+Usare un thread numerico per processo: `OMP_NUM_THREADS=1`,
+`OPENBLAS_NUM_THREADS=1` e `MKL_NUM_THREADS=1`. Evitare che carichi pesanti
+si contendano la banda di memoria.
+
+- **SMC BQ L2/L3:** una corsa alla volta. Per la coda del weekend usare
+  `--procs 1` e per il preventivo usare i tempi in isolamento.
+- **Campionatore slice S-ID:** 12 processi a un thread, in isolamento, sulla
+  macchina provata. Se cambia il carico o la macchina, rimisurare la resa
+  prima di cambiare il numero di processi.
+
+## Ripresa operativa — 30 novembre 2026
+
+- **BQ-HMI:** il pilota del weekend si è fermato a 200 estrazioni di ψ per ESS dei pesi insufficiente in L2 e L3. La diagnostica L2 ha superato il gate per entrambi i modelli a 320 e 400. [Esiti, tempi e implicazioni](BQ_WEEKEND_PILOT_REPORT_20261130.md)
+- **Blocchi L2:** alle 09:41 il blocco 5 era in corso e due corse su quattro avevano superato i controlli. Il blocco 6 parte solo se passano tutte e quattro. Misurare il costo di ciascun blocco sulle corse effettive a chiusura.
+- **A macchina libera:** prova rapida, confronto 500/1.000 particelle, poi riscaldamento S-ID in una prova separata. I 13 processi del vecchio S-ID restano sospesi e le tre catene salvate si conservano. [Stato, ordine e semi delle prove](CODEX_NEXT_SESSION_20261130.md) · [Registro dei semi](SEED_REGISTRY.md)
+- **SFT osservativo:** da concordare la verifica delle quattro celle con i `T_OBS` degli header secondo la bozza, usando i soli metadati locali. [Perimetro della verifica](CODEX_NEXT_SESSION_20261130.md#sft-osservativo--verifica-di-copertura-da-concordare)
+
+## BQ-HMI — errore Monte Carlo del bridge
+
+Il bridge conserva i confini delle catene nella stima dell'ESS e della varianza
+della media posteriore. Il selftest sintetico verifica l'invarianza a una
+permutazione delle catene. Rimane da integrare il MCSE appaiato della differenza
+bridge–Savage–Dickey e da valutare l'adattamento della proposta.
+
+## BT: prima bozza di specifica, sola documentazione
+
+[BT-HMI rev.1](PROTOCOL_BT_HMI_DRAFT.md): persistenza, rotazione e SFT; dipolo/posizioni come osservabili da finalizzare, errore delle due mappe e discrepanza separati, selezione del controllo al massimo USFLUX e non cecita esplicite. Se la verifica del pilota viene gia letta, non puo diventare nuovamente cieca per BT. Sei scelte ancora aperte; nessun congelamento, codice o fit. Codex ha preparato il testo senza calcoli; Claude resta sui test BQ/A1/C. Riepilogo della prossima sessione aggiornato.
+
+
+## Ripresa della prossima sessione
+
+Per lo stato corrente leggere la [ripresa del 30 novembre](CODEX_NEXT_SESSION_20261130.md).
+Il [riepilogo operativo del 25 novembre](CODEX_NEXT_SESSION_20261125.md) documenta lo stato precedente: contiene obiettivi fissi, stato delle prove da confermare, rilievi C, decisioni BQ e sequenza da seguire. La bozza BT rev.1 e ora disponibile, non congelata: vedi PROTOCOL_BT_HMI_DRAFT.md. Verificare Git e la consegna finale di Claude prima di dichiarare approvati test o corse.
+
+
+## C: revisione preliminare del runner di lavoro (Codex)
+
+- [Rilievi e regressioni richieste](C_REPEATABILITY_PRELIMINARY_CODE_REVIEW_20261125.md), versioni identificate da SHA: copertura finita/geometrica, bilanciamento su C_fin, leading al taglio e con polarita mancanti, bootstrap con meno di 10 componenti valutabili, C_rot e validita dello stencil.
+- Lettura statica, nessun rilancio del selftest lungo e nessun pixel osservato; file di Claude non modificati. Non e l'approvazione del runner definitivo.
+- **Riconteggio C ancora da scrivere**, come precisato dall'utente. Prima della misura: correzioni, runner operativo, riconteggio indipendente e revisione/freeze. 82 coppie restano disponibilita metadata, non stima di sigma.
+- Claude completa A1/BQ in corso e poi integra i rilievi; Codex rivede il pacchetto committato. Nessun carico pesante aggiunto, nests fermi.
+
+
+## Punti fissi del lavoro — decisione corrente dell'utente
+
+**Due pilastri, fase attuale solo HMI.** Questo riquadro prevale sugli ordini storici conservati sotto.
+
+1. **Sorgente BL regione per regione:** P1 e il prodotto osservativo gia costruito. La sua verifica e ancora
+   un obiettivo: mappa–bipolo dentro lo stesso SFT; confronto con osservazioni successive e ripetibilita C;
+   quindi BT, confronto bayesiano dei trasporti con un modello d'errore esplicito. Non presentare i piloti
+   pianificati o i test sintetici come validazione gia ottenuta contro il Sole. Il rapporto con i precedenti
+   bibliografici va dichiarato come replica/estensione, con le differenze di metodo documentate.
+2. **Quenching del tilt:** BQ-HMI confronta la dipendenza dall'attivita; BQ-D studia termini e forme predefiniti
+   (lineare, saturante o altre motivate prima dei nuovi fit), senza trasformare un'associazione in una causa.
+
+**BQ-M e rinviato:** HMI+MWO/eventuale MDI e ponte DPD appartengono alla fase multi-strumento futura, non
+alla fase solo HMI. Gli esiti HMI/MWO/MDI precedenti restano conservati e non vengono riabilitati dal piano.
+L'eventuale sintesi futura sorgente→campo polare (voce P gia pianificata sotto) appartiene al pilastro BL;
+non e un terzo obiettivo operativo ne una ricostruzione del campo polare gia validata.
+
+**Assegnazioni:** Claude implementa e completa i test in corso; Codex rivede metodi/codice e prepara controlli
+indipendenti, senza duplicare il lavoro. BQ-HMI prioritario; C e chiusura SFT procedono in parallelo come
+prerequisiti di BT. BQ-D richiede una specifica propria, non parte con una ricerca libera di modelli.
+Nests sospesi finche l'utente non li riattiva; SINDy e S42 completamente separati.
+Ogni nuovo compito dichiara il pilastro servito, il contributo aggiunto e lo stato (proposta, sintetici,
+misura osservata, verifica). Questo piano non congela protocolli o autorizza nuove corse/acquisizioni.
+
+
+## C: fattibilita del disegno da metadati, senza pixel (Codex)
+
+- [Audit preliminare](C_REPEATABILITY_METADATA_CLOSURE_20261125.md): grafo di 1316 nodi (1020 bacino +296 coppie), 98 archi; 82 coppie in 80 HARP/79 componenti superano i soli filtri metadata proposti. Le precedenti 86 perdono quattro coppie per |LON_FWT|>60, non per tilt/flusso osservato.
+- USFLUX t0 disponibile per tutte le 82; terzili provvisori 28/26/28, lag 39/43. OBS_VR manca su tutte; nessuna ricostruzione orbitale. Concentrazione negli anni iniziali HMI da dichiarare.
+- `sft_c_metadata_closure.py`: selftest 10/10, hash delle keyword e fonti, nessun FITS aperto. `sft_c_metadata_graph_check.py`: 8/8, ricostruzione archi/partizione e BFS proprie; verifica delle tabelle, non misura indipendente di WCS/pixel.
+- Prodotti in `reviews/C_REPEATABILITY_METADATA_CLOSURE_20261125/`. 82 e disponibilita, non selezione congelata: C_fin/C_rot e finitezza possono ridurla. Quantili lineari e sorgente USFLUX da rendere espliciti nel freeze; semi completi e codice di misura ancora da chiudere. Nessuna sigma osservativa stimata.
+- BQ prioritario, C in parallelo, A1 affidato a Claude. Nests fermi; nessun risultato SINDy coinvolto.
+
+
+## BQ rev.4, C rev.3 e riferimento matematico (Codex)
+
+- [Risposta a Claude e prove](BQ_REV4_C_REPLY_AND_ORACLE_20261125.md): accolti 5aabb2d e 527b63e con precisazioni. BQ rev.4: scale v 5/20, L3 ripiegata predefinita con rami discreti/alias/coda da verificare, singleton integrati con modello corretto, slice da implementare e provare. Nessun fit.
+- C rev.3: rischio di sottostima a giorni, fattori 0,5/1/2/4 non garantiti, due lag e secondo momento, rotazione secondaria su supporto comune, terzili USFLUX di metadati con mancanti espliciti, confronto di rappresentativita. Disponibilita e semi da chiudere prima del congelamento; nessun pixel o sigma misurata.
+- `scripts/bq_gaussian_math_oracle.py`: 14/14 identita/controesempi sintetici deterministici, input e codice produttivi non importati. Covarianze, singleton, Woodbury/denso, Savage-Dickey, predizione a blocchi, densita ripiegata e rischio breve/giorni. Non e validazione MCMC.
+- Conteggi/benchmark di Claude accolti come preparatori, non risultati posteriori; blocco 8 estrapola in attivita e il costo totale BQ non e stimato dal solo caso base.
+- Claude rivede entrambe le bozze; A1 e i suoi script non modificati da questa consegna. C in parallelo, BQ-M dopo BQ; nests sospesi.
+
+
+## Revisione incrociata BQ rev.3 e A1 ccd49f9 (Codex)
+
+- [Revisione e consegna a Claude](BQ_A1_CROSS_REVIEW_20261125.md): otto punti BQ recepiti con correzioni; bozza rev.3 non congelata. Blocchi interni principali, previsione in avanti separata, sensibilita Joy temporale, L1/L2 t4 con SD coerente, prior e prove ancora da finalizzare. Nessun fit.
+- A1 non ancora congelabile: scarto fra griglie non e errore garantito; formula del rapporto al primo ordine insufficiente. Bound finito e controesempio documentati. f=1e-2 accettabile come tolleranza di scarto solo con regola numerica esplicita delle grandezze derivate; nessun allargamento automatico a 1e-1.
+- Proposta: controlli N/2N/4N e passo su tutti i rapporti destinati ai riepiloghi, stato/eleggibilita stabili e differenze <=0,01; m(t) verificato con la stessa popolazione, denominatori e quote di irrisolti. Da recepire e rivedere nel testo e nel codice, non una corsa approvata.
+- Sei controlli algebrici deterministici conservati, non validazione PDE o bayesiana. Riconteggio SFT finale/selftest da consegnare: questa revisione non dichiara i cinque gruppi del codice integralmente chiusi.
+- BQ al primo posto, C attivo in parallelo, BQ-M successivo. Nests sospesi; nessuna serie SINDy coinvolta.
+
+
+## BIC aggiunto alla bozza BQ (prima dei fit)
+
+- [BQ rev.2, §6bis](PROTOCOL_BQ_HMI_DRAFT.md): BIC come controllo secondario, non conversione dei risultati REML storici. ML marginale rispetto ai latenti, effetti fissi massimizzati, conteggio nominale dei parametri e asintotica da giustificare.
+- Proposta gaussiana attuale: k0=10, kQ=11 se tutti i parametri sono identificabili; gli stati CR/famiglia integrati non si contano come singoli parametri liberi. Bordi/identificabilita e ottimizzazione devono essere verificati.
+- Non approvata la proposta di due BIC validati ottenuti cambiando solo n (regioni/CR). Eventuali due formule sono sensibilita euristica della penalizzazione se manca una derivazione applicabile. Nessun valore BIC reale calcolato.
+- Predizione, Bayes factor espliciti e BIC hanno condizioni/obiettivi diversi: riportare e spiegare eventuali discordanze, senza imporre un vincitore o attribuirle automaticamente a poca informazione.
+- Nests sospesi; BQ-HMI prioritario e C attivo. Claude rivede la bozza prima del codice e del congelamento.
+
+
+## Consegna Codex: BQ-HMI, specifica C e nests sospesi
+
+**Decisioni correnti dell'utente:** BQ-HMI al primo posto, BQ-M dopo; C attivo e SFT continua a preparare BT.
+**Nests in lista ma fermi:** nessuna identificazione, analisi o acquisizione AIA/Solar Orbiter finche l'utente
+non riattiva questa voce. Non leggere «alla fine del piano» come avvio automatico.
+
+- [BQ-HMI, bozza rev.1](PROTOCOL_BQ_HMI_DRAFT.md): stesso campione T3, risposta P2 esatta, M0/MQ, dipendenze temporali/famiglie, prior proprie proposte, bersaglio e verifica predittiva. Prima del congelamento chiudere likelihood angolare, prior/diagnostica, ambiente e semi. Nessun fit reale.
+- [C, specifica rev.2](SFT_HMI_REPEATABILITY_PLAN_DRAFT.md): selezione, grafo transitivo di separazione dal bacino osservativo, dominio finito, misure, statistiche angolari e ricampionamento per gruppi. La riserva 86/84 e disponibilita, non numerosita finale. Da rivedere e congelare; runner/riconteggio di misura ancora da scrivere. **Nessuna sigma osservativa ancora misurata.**
+- [A1, nota numerica preliminare](SFT_A1_WORKING_TOLERANCE_REVIEW_20261125.md): f=1e-2 non garantisce accuratezza dei rapporti vicino a zero; controesempio 0→0,45 pur passando il criterio. Non approvato automaticamente f=1e-1; precisare requisito per le quantita derivate e attendere il commit definitivo per la chiusura.
+- `scripts/bq_c_math_reference.py`: 18/18 controlli algebrici su sintetici deterministici, conservati in `reviews/C_BQ_PREPARATION_20261125/`. Sono riferimenti/casi avversi, non validazione di un fit o di una misura osservata.
+- BQ-M: DPD e un ponte relativo, non identifica automaticamente la deriva assoluta di MWO. Ore/prodotti diversi richiedono un modello della misura e dell'evoluzione; dettagli nella bozza BQ §8. L'inventario delle sovrapposizioni resta affidato a Claude.
+- `BL_WORK_PLAN.md` era in modifica da Claude: Codex non l'ha toccato o incluso nel commit. Allineare l'ordine corrente, lo stato sospeso N e queste consegne quando si chiude quella modifica. Codex non ha toccato i due script SFT in lavorazione.
+
+
+## Consegna Codex: nests HMI, Finley e bozza bayesiana
+
+- [Inventario](HMI_NESTS_FEASIBILITY.md) concluso: 197 CSV, 1300060 record canonici, 8296 HARP; 7133 con primario P1. 1800 righe ai confini mensili rendicontate; nessun nuovo tilt/flusso misurato letto o nest classificato. Script e input con SHA; selftest 7/7.
+- [Note Finley](HMI_NESTS_FINLEY_METHOD_NOTES.md): letti i lavori 2025 (arXiv 2504.06345v2) e 2026 (2608.26315v1), piu Norton (2511.03646v2). AIA 304 Å, EUI e PHI annotati su richiesta dell'utente per un futuro studio di continuita; nessuna acquisizione. AIA terrestre da sola non risolve il lato nascosto.
+- [Bozza N/bayesiana](PROTOCOL_HMI_NESTS_BAYES_DRAFT.md) rev.1: identita, candidati contro nests documentati, controlli di associazione, contributi BL senza doppi conteggi e proposta M0/MQ/MN/MQN con/senza attivita e dipendenza dal nest. Soglie/prior/semi non ancora congelati; nessun clustering o fit reale.
+- Claude continua A1 e le correzioni SFT; rivede questa consegna senza duplicare l'inventario. Il reperimento di AIA/Solar Orbiter e il ranking richiedono specifiche distinte dai piloti gia congelati.
+
+exec
+/bin/bash -lc 'head -n 120 README.md; head -n 100 docs/PROJECT_STATUS.md' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+# SHARP BL — sorgente Babcock–Leighton e quenching del tilt con HMI
+
+**Ultimo aggiornamento:** 11 dicembre 2026. Branch `v8.4-python-gianluca` (porting Python di Gianluca Santagati della
+pipeline SHARP BL v8.3 di Paolo Romano). Questo README spiega **che cosa abbiamo fatto, che cosa abbiamo ottenuto, come
+si confronta con la letteratura e che cosa si può migliorare**. La parte tecnica (installazione, avvio della pipeline,
+parametri) è in [docs/README_TECNICO.md](docs/README_TECNICO.md). Considerazioni e decisioni recenti dell'utente:
+[docs/RISULTATI_E_CONSIDERAZIONI.md](docs/RISULTATI_E_CONSIDERAZIONI.md). Piano operativo:
+[docs/BL_HMI_WORK_PLAN.md](docs/BL_HMI_WORK_PLAN.md); piano generale: [docs/BL_WORK_PLAN.md](docs/BL_WORK_PLAN.md);
+storia dettagliata: [docs/HANDOFF.md](docs/HANDOFF.md).
+
+**Come leggere i numeri.** Ogni risultato ha un'etichetta: *validato* (supera una validazione pre-registrata su
+simulazioni), *descrittivo* (stima con intervallo nominale, senza verdetto), *non rilevato*, *superato* (sostituito da
+un'analisi successiva). Un intervallo che contiene lo zero non è un limite all'effetto. Le fonti sono indicate con il
+file e il commit; i numeri sono quelli delle fonti (virgola decimale come nei documenti).
+
+---
+
+## 1. Domanda scientifica e organizzazione
+
+**Priorità dal 14 dicembre 2026: solo l'equazione (8) della [nota di aprile](docs/sharp_bl_diagnostics.pdf) (5 pagine).** Gli altri filoni (D3–D1, campo polare a più origini, seguiti di B1) sono in pausa. Si lavora con solo HMI, **senza SSN** (nemmeno come verifica). **Variante A, fedele alla nota:** T = √(proxy magnetico HMI), proporzionale a B_φ come T = √SSN nella nota; τ ha il significato della nota. **Variante B:** proxy HMI diretto (∝ B_φ²). **Tutti i test dell'equazione (8) fatti fino al 13/12 (primo test a celle, forme fisiche, potenza) usano la variante B**; la variante A si prepara con il protocollo R1/C2 rev. 3 ([bozza](docs/PROTOCOL_EQ8_HMI_R1_C2.md), [confronto con la nota](reviews/EQ8_NOTA_APRILE_CONFRONTO_20261214.md)), prima A e poi B, con revisione reciproca Claude–Codex.
+
+**Domanda centrale sul quenching (equazione 8).** A parità di ampiezza dell'attività, l'efficienza della sorgente
+Babcock–Leighton diminuisce quando l'attività cambia rapidamente? Il confronto è tra un modello dipendente dalla
+sola ampiezza, ε_BL = f(T), e un modello che usa anche il tasso di variazione, ε_BL = f(T, τ·dT/dt).
+L'efficienza ε_BL = S_BL / ΣΦ si calcola con le equazioni (9) e (13) della nota. La misuriamo dalle regioni SHARP
+separatamente per emisfero, su rotazioni di Carrington per allinearci alle sinottiche HMI. Per il confronto del progetto l'ampiezza di T e la sua
+derivata si stimano dalle immagini magnetiche HMI. Il primo proxy è il campo radiale non segnato nella fascia
+di attività, misurato dalle mappe sinottiche per emisfero. Il termine quadratico in τ·dT/dt dell'equazione 2
+predice una soppressione con la grandezza del tasso, sia in crescita sia in declino a pari ampiezza.
+[Nota scientifica di aprile 2026](docs/sharp_bl_diagnostics.pdf) · [Disegno e serie magnetica HMI](docs/EQ8_HMI_DESIGN.md)
+
+**Primo test osservativo dell'equazione (8), esito indeciso.** Su 312 celle di 172 rotazioni HMI, il contrasto tra
+tasso di variazione alto e basso è −0,380 Mm [−1,294; +0,533] a parità di ampiezza. Aggiungere il tasso riduce
+l'errore quadratico medio sui blocchi riservati dello 0,10% nel confronto principale. La verifica sintetica è
+superata. [Protocollo congelato](docs/PROTOCOL_EQ8_HMI.md) · [Risultati e riproduzione](docs/EQ8_HMI_RESULTS.md) · [Verifiche di robustezza](docs/EQ8_HMI_ROBUSTNESS.md) · [Pilota a settori complementari](docs/EQ8_HMI_SPLIT_RESULTS.md) · [Pilota con impronte SHARP mascherate](docs/EQ8_HMI_MASK_RESULTS.md) · [Efficienze e altre diagnostiche della nota](docs/EQ8_HMI_SOURCES_RESULTS.md) · [Letteratura e verifica proposta](docs/EQ8_BL_LITERATURE_AND_NEXT_TEST.md) · [Fit delle formule (1) e (2) e verifica JSOC](docs/EQ8_HMI_PHYSICAL_LAG_RESULTS.md) · [Pilota vettoriale Bφ](docs/EQ8_HMI_VECTOR_RESULTS.md)
+
+**Domanda generale** (obiettivi approvati il 25 novembre 2026 da utente, Paolo Romano e Alessandro Bonanno): quanta
+parte del campo polare osservato si spiega con la sorgente Babcock–Leighton (BL) misurata nelle regioni attive, con il
+suo eventuale quenching, e con quale errore?
+
+Nel piano i pilastri sono due (sorgente BL; quenching); qui il filone 3 (B1, B2, sintesi P) è separato per chiarezza ma
+appartiene al pilastro della sorgente BL. Tre filoni:
+
+| Filone | Domanda | Stato all’11 dicembre (in pausa dal 14/12, tranne l'equazione 8) |
+|---|---|---|
+| **1. Tilt e quenching** | L'attività riduce il tilt delle regioni bipolari? Da che cosa dipende il tilt? | Quenching con l'attività non rilevato (anche in MQ); tilt–flusso entro meno fra regioni +3,81° [+1,30; +6,33] (calibrato); Joy 25 − 24 +1,78° [−1,27; +4,61], concordanza L2 +0,32° e +0,50°; 3e −5,32° [−11,91; +1,27] (indeciso); 3f, con tutte le epoche e la posizione sul disco separata: nessun salto brusco al massimo di flusso (δ = −0,03° [−2,05; +1,77]). Campo locale (proxy ispirata a Jha, fit unico dell'8/12): quenching non rilevato, stima di segno opposto (+3,48° ± 1,39° a 16° fra 2 e 3,5 kG, descrittiva); calo del contrasto a ±50°: nessuna distorsione flusso × longitudine provata riproduce insieme contrasto e calo (3a-a), pendenza entro regione decrescente verso il bordo (3a-b, descrittivo); 3g (evoluzione graduale): non separabile con questo disegno, nessun fit osservato; confronto predittivo: B4 a 30 blocchi chiuso a 29/30, con il blocco 24 ancora fuori dai limiti; nessun confronto osservato D3–D1. |
+| **2. Sorgente BL e trasporto** (priorità dal 7/12) | Il bipolo rappresenta la mappa? Il trasporto superficiale (SFT) riproduce l'evoluzione osservata? | Mappa–bipolo chiuso (dipolo a 3 anni: mediana −0,7 %, per tipo di regione); verifica SFT completata su 48/48 coppie. Per i baricentri e il dipolo locale, BT favorisce persistenza e sola rotazione rispetto al trasporto di riferimento, su orizzonti di 1–4,5 giorni. |
+| **3. Dalla sorgente al campo polare (P)** | Le regioni misurate costruiscono il campo polare osservato? | B2: confronto con Wang su un punto per emisfero. B1: contributo di −0,105 G al riferimento, con segno sensibile al trasporto. Disegno a più origini congelato, verifica da eseguire. |
+
+Il [confronto con la letteratura](docs/LETTURA_LETTERATURA_QUADRO_20261210.md)
+riassume i tre filoni. La [nota dell’11 dicembre](reviews/NOTE_CODEX/ESITI_E_RIPRESA_PER_CLAUDE_20261211.md)
+riporta le prove sintetiche B4 e i prossimi passaggi della verifica polare.
+
+**Figure di sintesi (9/12):** `figures/RESULTS_20261209/` — verdetti BT, riepilogo SFT per grandezza, intervalli del tilt (dati in `data/*.csv`).
+
+**Fase attuale: HMI, con il ponte fra strumenti riaperto.** Il 7/12 sono state misurate 13 terne MWO–MDI–HMI del 2010 (MDI − HMI entro circa 1°); BQ-M completo (MWO 1974–2012 + MDI + HMI) dopo la verifica SFT.
+
+**Metodo di lavoro.** Le analisi con protocollo o ricevuta sono pre-registrate: protocollo scritto e congelato (SHA-256 e
+commit) prima di guardare i dati (le analisi successive non cieche sono dichiarate come tali), prove sintetiche prima delle stime, riconteggio indipendente degli output, revisione incrociata fra
+Codex e Claude, via esplicito dell'utente. Le analisi non cieche sono dichiarate.
+
+---
+
+## In una pagina: tutto quello che abbiamo fatto nel progetto
+
+Ogni riga è un pezzo di lavoro concluso o in corso, con la regola di lettura fissata prima. Etichette: **ottenuto**
+(risultato con regola fissata prima), **descrittivo**, **non rilevato**, **indeciso** (intervallo che contiene lo zero o
+segnale dipendente dalle scelte), **in corso**, **da fare**. Confronto con la letteratura e novità:
+[docs/ARTICOLO_RISULTATI_E_NOVITA_20261207.md](docs/ARTICOLO_RISULTATI_E_NOVITA_20261207.md).
+
+| Filone | Lavoro | Domanda | Risultato chiave | Stato | Dove |
+|---|---|---|---|---|---|
+| Misura | **Catalogo P1** (porting Python della v8.3 di Paolo Romano) | S_BL, dipolo, tilt, flusso per ogni HARP SHARP 2010–2026 | 14195 record di 7133 HARP; campione S 2485 primari | ottenuto | §2 |
+| Misura | **P3, confronto con BARD** | Geometria e convenzioni corrette? | Tilt: distanza assiale mediana 3,4°; leading 97,1 %; ampiezze non calibrate (rapporto flussi 1,67) | ottenuto | §2.1 |
+| Misura | **Controlli** (dominanti, morfologia, sensibilità, riproducibilità) | Errori di misura? | Nessun errore macroscopico; il 10 % delle regioni porta il 62–72 % di Σ\|S_BL\| | descrittivo | §2.2 |
+| 1 Tilt | **P2, T0–T5** e **P2f** (T3 validato) | Il tilt cala con l'attività? | T1 Joy γ0 = 24,1°; T3 β = −3,59 [−10,58; +3,41] | non rilevato | §3.1–3.2 |
+| 1 Tilt | **Q1–Q3** | Joy fra cicli, latitudine, flusso | Q1 +3,27° (validazione non superata) | descrittivo | §3.3 |
+| 1 Tilt | **BQ-HMI** (bayesiano, L1/L2, HN20) e **MQ** | Quenching con l'attività emisferica | Contrasto a 16° −0,65° [−1,63; +0,34]; MQ β = −2,25 [−6,6; +2,1]; BIC: M0 favorito | non rilevato, con bassa sensibilità agli effetti moderati | §3.4, §3.6 |
+| 1 Tilt | **BQ-D** (R1–R5, appendice A, A3, R4) | Da che cosa dipende il tilt? | A 16° un flusso dieci volte maggiore va con **+2,18 ± 0,95°** a parità di attività (R2); selezione BIC indecisa (R4: 9/20 inconclusivi); A3 senza verdetto | associazione ottenuta; BIC indeciso | §3.5, §3.6 |
+| 1 Tilt | **Tilt–flusso giornaliero** (entro contro fra regioni) | Il tilt cresce con il flusso dentro la stessa regione? | **+3,81° [+1,30; +6,33]** entro ±40° (calibrato); a ±50° +1,55°; il calo non è riprodotto dalle distorsioni flusso × longitudine provate (3a-a) | ottenuto (causa del calo aperta) | §3.6 |
+| 1 Tilt | **Joy 24–25** (protocollo congelato) + **concordanza L2/MQ** | Il ciclo 25 ha una legge di Joy diversa? | +1,78° [−1,27; +4,61]; L2 +0,32° e +0,50° | ottenuto: compatibile con zero | §3.6 |
+| 1 Tilt | **3e** (emendamento E1) | Tilt dopo meno prima del massimo, a parità di flusso | −5,32° [−11,91; +1,27] (copertura misurata 93,8 %); con i pesi di flusso +3,09° | indeciso | §3.6 |
+| 1 Tilt | **Campo locale** (proxy ispirata a Jha) | La pendenza di Joy cala con il campo massimo? | R3 e R4 non rilevati; stima di segno opposto: +3,48° ± 1,39° a 16° fra 2 e 3,5 kG, stesso segno in tutte le 5 sensibilità (direzione non pre-registrata: descrittiva) | ottenuto: quenching locale non rilevato | §3.6 |
+| 1 Tilt | **Previsione fuori campione** (D3 contro D1, 30 blocchi) | Il flusso migliora la previsione del tilt? | B4 ufficiale a 29/30. Nel blocco 24 sintetico, il nuovo stimatore a 1.024 particelle dà MCSE preliminare 0,557 nat per D1 e 0,093 per D3 | collaudo da completare; potenza e D3–D1 osservato in attesa | §3.6 |
+| 2 Sorgente | **Ripetibilità C** | Quanto cambiano le misure in 1–2 ore? | ΔD/S_D 0,0088; tilt 3,13° grezzo | ottenuto | §4 |
+| 2 Sorgente | **Mappa contro bipolo** (72 HARP, A1–A3) | Il bipolo rappresenta la mappa nel dipolo futuro? | A tre anni mediana −0,7 % [−26; +13 %]; entro pochi % a flusso basso, ±30 % ad alto | ottenuto | §4 |
+| 2 Trasporto | **SFT sull'evoluzione osservata** (24 sviluppo + 48 verifica) | Il trasporto riproduce le mappe HMI 1–4,5 giorni dopo? | Verifica 48/48 (9/12). Riepilogo descrittivo: L² migliorata quasi sempre, flussi per polarità quasi mai (il trasporto toglie ~44 % per polarità conservando il netto; il flusso osservato cresce perché ogni coppia finisce al massimo di USFLUX) | ottenuto (finestre che finiscono al massimo di flusso) | §4 |
+| 2 Trasporto | **BT** (confronto bayesiano MP/MR/MS) | Quale modello predice meglio? | Posizioni: MP e MR preferiti a MS (ΔS −66,8 [−109,1; −27,2] e −69,5 [−107,8; −36,3]), MR e MP non distinguibili; dipolo locale uguale | ottenuto (calcolo unico, 9/12) | §4 |
+| 3 Polare | **B2**, verifica della previsione di Wang et al. 2026 | La previsione per marzo 2026 è giusta? | Nord −0,65 G contro −0,72 ± 0,21 previsti | ottenuto (un punto per emisfero) | §5.1 |
+| 3 Polare | **Versioni delle mappe sinottiche** | Le polfil archiviate usano dati futuri? | Sì: rigenerate per circa un anno → mappe non riempite per le previsioni | ottenuto | §5.2 |
+| 3 Polare | **B1**, attribuzione del campo polare Nord 2025–26 | Quanto campo polare spiegano le regioni HMI? | ΔB_W = −0,105 G nel trasporto di riferimento alla CR 2308, con intervallo descrittivo [−1,69; +1,12] G. Le sensibilità cambiano il segno | calcolo valido; attribuzione aperta | §5.3 |
+| 3 Polare | **Verifica a più origini** | Il trasporto prevede meglio della persistenza? | Orizzonti di 7 e 13 rotazioni, 140 mappe verificate | disegno congelato; esecuzione da preparare | §5.3 |
+| Strumenti | **MDI** (piloti, Q4) | MDI è confrontabile con HMI? | MDI − HMI d_γ −0,21° (20 casi) | descrittivo | §6.1 |
+| Strumenti | **MWO 1974–2012** (catalogo, T3) | Quenching su quattro cicli? | β₃ = −4,93 [−10,21; +0,34] | descrittivo | §6.2 |
+| Strumenti | **Terne MWO–MDI–HMI** (BQ-M) | I tre strumenti misurano lo stesso tilt? | MDI − HMI \|d_ax\| 0,92°; MWO − HMI 7,83° (regioni deboli 2010) | descrittivo | §6.3 |
+
+---
+
+## 2. Dati e misura (catalogo P1)
+
+- **Dati:** mappe SHARP CEA di HMI (`hmi.sharp_cea_720s`, `Br` e `bitmap` da JSOC), maggio 2010 → settembre 2026:
+  inventario dei metadati 8296 HARP; il catalogo misura 14195 record (primari e di controllo) di 7133 HARP; circa 5,69 GB
+  di FITS (inventario recente). Usiamo **sia le immagini** (verifica
+  mappa–bipolo, SFT) **sia i numeri del catalogo** che ne derivano.
+- **Pipeline:** porting Python della v8.3 di Paolo Romano (IDL/SolarSoft), con correzioni: WCS completa (CEA obliqua) e
+  grandezze sulla sfera; bitmap ≥ 33 e soglia 100 G; ciclo assegnato dalla latitudine nelle sovrapposizioni 2010–11 e
+  2017–21. Il metodo legacy riproduce esattamente la v8.3 sul caso 2024-05-08.
+- **Grandezze per HARP:** S_BL = hale_sign·Φ·d·cos λ·sin α (Mx cm); contributo al dipolo assiale
+  D = 3/(4πR²) Σ Br sin λ dA (G); D_bal = 3/(4πR²)·Φ̄·(⟨sin λ⟩₊ − ⟨sin λ⟩₋); tilt, flusso, separazione, latitudine.
+- **Record primario:** il più vicino al meridiano centrale (|LON_FWT| minimo entro 30°); record di controllo: USFLUX
+  massimo entro 60°. Il primario è scelto per posizione: non è all'emersione e può coincidere o no con il record di
+  massimo USFLUX osservato (rilevante per §3.5).
+- **Protocolli congelati il 3 novembre:** P1 (3983975), P1b (QUALITY 0x80, 8c363c2), P1c (regola del ciclo, non cieco,
+  23bc8af), P1d, P1e (sostituisce la sola regola delle ricomparse di P1d; ricomparse candidate: 443 HARP in 373 famiglie; 6,2 %
+  segnalati contro 1,2 % con longitudini casuali). Catalogo: `results/P1/P1_SBL_CATALOG_BY_HARP.csv` (120f852). Campione S delle analisi di
+  quenching: **2485 record primari HARP**, 210 CR rappresentate in P2 (in BQ: griglia temporale di 221 CR, 394 celle
+  CR × emisfero).
+
+### 2.1 Validazione esterna con BARD (P3)
+Protocolli P3 (6ffa258), P3b, P3c (non cieco); risultati `docs/P3_RESULTS_C1.md` (9824ac4).
+# Stato del progetto
+
+## Punti fissi correnti — fase solo HMI
+
+- **Sorgente BL:** P1 gia prodotto; mappa–bipolo, C ed evoluzione osservata in preparazione/verifica;
+  BT successivo con modello d'errore. Nessuna nuova validazione contro il Sole gia ottenuta dai sintetici.
+- **Quenching:** BQ-HMI in preparazione e prove sintetiche; BQ-D successivo con specifica propria.
+- **Fuori dalla fase attuale:** BQ-M rinviato, nests sospesi; SINDy e S42 separati.
+- Claude completa implementazione/test; Codex revisioni e controlli indipendenti. Nessun nuovo carico pesante
+  mentre le prove in corso saturano la macchina. [Piano autorevole](BL_WORK_PLAN.md).
+
+Le priorita storiche sotto non prevalgono su questo riquadro.
+
+
+## Priorita correnti — 25 novembre 2026
+
+[Piano comune Codex–Claude](BL_WORK_PLAN.md), da leggere a ogni ripresa:
+
+1. **BQ-HMI:** confronto bayesiano del quenching, [bozza rev.1](PROTOCOL_BQ_HMI_DRAFT.md) pronta per revisione.
+2. **BQ-M:** estensione multi-strumento successiva a BQ-HMI, con identificabilita e confrontabilita da verificare.
+3. **C e SFT in parallelo:** [specifica C rev.2](SFT_HMI_REPEATABILITY_PLAN_DRAFT.md) per la ripetibilita e chiusura
+   del pilota mappa-bipolo; poi BT contro osservazioni successive. Nessuna sigma o posteriori reali gia stimati.
+4. **Nests:** conservati nel piano, ma lavoro sospeso su esplicita istruzione dell'utente.
+
+Inventario completato: [consegna SFT/HMI](BL_SFT_HMI_INVENTORY.md).
+Punto 1: protocollo congelato, emendamento numerico e correzioni del runner e
+del riconteggio richiesti in [revisione serale](SFT_Q4_EVENING_REVIEW_20261125.md).
+Punto 2: geometria rev.4 confermata; ripetibilita §7 attiva per decisione
+aggiornata dell'utente. Audit Codex T_OBS/header concluso: riserva conservativa
+di 86 coppie in 84 HARP; [rapporto](SFT_HMI_REPEATABILITY_METADATA_20261125.md).
+Specificare e congelare la misura prima dei pixel; nessun errore ancora
+stimato e nessuna corsa del pilota osservato.
+Il primo controlla l'approssimazione dentro il modello; il secondo il
+confronto con il Sole. Nessuno dei due piloti e ancora eseguito.
+
+**Aggiunte al piano dall'utente:** ranking bayesiano **BQ del quenching HMI**
+e **BT del trasporto superficiale HMI**. Specifiche e controlli propri da
+fissare; nessun calcolo bayesiano avviato. BT richiede criteri congelati prima
+della lettura della verifica osservativa. Le due priorita SFT restano attive.
+
+**Aggiunta successiva dell'utente:** active-region nests HMI, prima
+identificazione e contributo osservativo alla sorgente BL, poi analisi
+bayesiana delle dipendenze e del quenching. Voce N nel piano comune;
+nessun catalogo di nests gia costruito e nessuna nuova misura eseguita.
+Le candidate ricomparse P1e non sono una classificazione di nests.
+Inventario mirato concluso: 197 CSV, 8296 HARP; [consegna](HMI_NESTS_FEASIBILITY.md).
+[Note Finley e AIA/Solar Orbiter](HMI_NESTS_FINLEY_METHOD_NOTES.md), bozza metodologica
+N/bayesiana disponibile; nessun nest identificato o modello bayesiano adattato.
+
+La parte descrittiva del pilota MDI e conclusa. Q4 e eseguita, ricontata e
+letta; rapporto [MDI_PILOT_Q4_RESULTS.md](MDI_PILOT_Q4_RESULTS.md), formulazione
+rivista in aaf3d6f. Non rilanciarla. Catalogo MDI completo e nuovo T3 restano
+decisioni separate. Stato operativo e assegnazioni in [HANDOFF](HANDOFF.md).
+
+La tabella seguente conserva il quadro storico del 15 novembre; per lo stato
+operativo aggiornato usare il piano comune e [HANDOFF](HANDOFF.md).
+
+
+## Quadro storico del branch `v8.4-python-gianluca` (2026-11-15)
+
+Obiettivi: misurare un proxy osservativo della sorgente Babcock–Leighton dalle
+HARP HMI e studiarne il quenching rispetto all'attività solare. La priorità
+concordata è HMI; MDI/SMARP e l'esperimento di degradazione sono rinviati.
+
+| Livello | Stato attuale |
+|---|---|
+| Elaborazione P1 | completa: 14195 record, 7133 HARP (2010-05 → 2026-09); una misura per HARP, non necessariamente per regione fisica |
+| Controlli interni e BARD | controlli interni superati; accordo BARD su geometria e convenzioni nel campione confrontato |
+| Ampiezza della sorgente | senza validazione esterna equivalente: rapporto dei flussi nostro/BARD-HMI circa 1,67, non una calibrazione |
+| Diagnosi P2d/P2e | svolte le analisi A–D; hanno motivato lo sviluppo della procedura M, senza riabilitare i verdetti delle procedure storiche |
+| Quenching del tilt, P2f T3 | criteri di validazione superati negli scenari provati; applicazione unica: −3,59° per unità di attività, intervallo nominale 97,5% [−10,58°; +3,41°], **non deciso**; nessun effetto della griglia escluso. Potenza 4,55–11,10 % a −0,2·γ0 nei generatori della validazione, non sul processo reale |
+| Efficienza della sorgente, T5 | **non validato** per il fallimento sui salti di livello; resta descrittivo |
+| Diagnosi T5-D1 | esecuzione unica su 74000 righe sintetiche salvate; 201 controlli superati. Carenza di scala nello scenario 7; seguita da T5-D2 |
+| Diagnosi T5-D2 | controlli oracolo su 32000 cataloghi sintetici, verificatore separato 54/54. Nello scenario 7 sotto nulla (salti di 20 CR), con la componente temporale vera R ≈ 0,98 e falsi 1,90–1,94 %, sotto il nominale (conservativo); con la sola varianza individuale vera cambiamenti piccoli. In questa diagnosi e in questi cataloghi è compatibile con un ruolo principale della componente temporale, senza causa unica né metodo correttivo. SE di A2/A3/A2p ricalcolati in modo indipendente entro le dipendenze condivise dichiarate (superato; A1a/A1b no). Revisione incrociata Codex di fase 2, non cieca. Diagnosi sintetica: nulla è trasferito ai dati reali |
+| HARP dominanti | 120 controllate numericamente; 30 schede 25S esaminate, nessun errore macroscopico riconosciuto; interpretazione del tilt più debole nei complessi. Vale per le HARP esaminate, non per l'intero catalogo |
+| Morfologia HMI A2 | completata: 90 nuove letture, 30 doppie; accordo primario 24/30, C 23/27 casi entrambi valutabili; condizioni operative per la sola proposta di uno studio distinto su S soddisfatte |
+| Riproducibilità fase 1 | cinque CSV delle figure P1 rigenerati byte-identici, condizionatamente agli input distribuiti; non verifica tutta la catena |
+
+La misura è al record selezionato vicino al meridiano centrale, non
+necessariamente all'emersione; S_BL non è il campo polare dopo il trasporto.
+Il controllo numerico e la classificazione morfologica rispondono a domande
+separate. Le classi complesse non autorizzano esclusioni a posteriori.
+
+Quadro operativo: [misura HMI](HMI_MEASUREMENT_ASSESSMENT.md),
+[quenching e sensibilità](HMI_QUENCHING_SYNTHESIS.md),
+[risultati del controllo morfologico](MORPHOLOGY_RESULTS.md).
+Il controllo morfologico è concluso, senza classi concordate o modifiche
+alla serie. Il passo consentito è proporre un piano separato su S, non
+avviarlo automaticamente. Resta distinto il percorso T5: D1 ha motivato il piano
+[T5-D2](PROTOCOL_T5_ORACLE.md), con A1, eseguito, verificato e interpretato
+([risultati](T5_ORACLE_RESULTS.md)); il lavoro morfologico non ne ha usato gli output.
+Nessuna nuova procedura validata: un metodo per T5 richiede un protocollo proprio
+e una validazione con semi nuovi, scenario 7 compreso. MDI resta una possibile estensione futura,
+subordinata alla confrontabilità e al beneficio statistico atteso.
+Prossimi passi e cronologia:
+[HANDOFF](HANDOFF.md). Risultati originali: [indice](RESULTS_INDEX.md).
+
+---
+
+## Stato della v8.3 (registrato il 2026-09-15, conservato)
+
+exec
+/bin/bash -lc 'cat docs/PROTOCOL_EQ8_D_DYNAMO_DRAFT.md' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+# Equazione (8), passo D — fit globale di dinamo con le due forme dell'eq. (8) e τ globale
+
+**BOZZA rev. 2 (Claude, sessione autonoma del 21/12/2026)**, scritta a partire dalla proposta di Codex
+(`reviews/AUTONOMA_20261221/D_PREPARAZIONE/PROPOSTA_D_PER_CLAUDE.md`, audit `AUDIT_D.json`, prototipo `d_synthetic.py`), da
+rivedere con Codex fino ad ACCETTO. Programma `docs/PROGRAMMA_EQ8_NOTA_20261215.md` §§ 22–23 (D dopo C lungo, S2 e
+Kodaikanal). Nessun fit osservativo prima del congelamento, della verifica di adeguatezza e dello studio di potenza. Rev. 2: recepiti i nove punti del MODIFICO di Codex (`reviews/AUTONOMA_20261221/RISPOSTA_CODEX_D_R1.txt`): equivalenza Rayleigh–Van der Pol solo deterministica; livello del filtro verificato anche in due nulli perturbati; regole numeriche di D0 fissate; criterio congiunto d'adeguatezza con ampiezze e accoppiamento a–b; potenza dell'intera sequenza; dominio e cicli senza ciclo limite; adeguatezza di M2 prima di «rilevata»; D3 calibrato lungo la griglia e dopo la selezione; scale WSO come S27; audit SIGNED confermato da Codex.
+
+## 0. Punti della nota, domanda, stato
+
+- **Punti:** § 1, eq. (1) (quenching di sola ampiezza) ed eq. (2) (quenching dinamico con τ); § 2, eq. (4), χ = τ ∂ₜB_φ;
+  § 3, eq. (8) nelle due forme, ε = f(T) contro ε = f(T, τṪ), e la stima di τ; § 12, sintesi (confronto dei modelli di sola
+  ampiezza con quelli dinamici). D risponde a questi punti **su scala globale e attraverso un modello dinamico**: è
+  complementare alla misura diretta dell'efficienza BL (B, C1, A, B1, C, C lungo, S2–S3), non la sostituisce.
+- **Domanda:** la serie accoppiata toroidale (b) e poloidale (a) 1874–2026 preferisce, in una famiglia dinamica adeguata,
+  una saturazione che dipende anche dalla velocità di variazione (forma 2) rispetto a una di sola ampiezza (forma 1)? Con
+  quale potenza? τ globale è identificabile?
+- **Post hoc.** Le serie sono già state usate nel ramo SINDy del repository MWO (S0–S39, in particolare S25, S36, S39) e in
+  C lungo. Nessun esito di D è confermativo.
+- **SIGNED solo come dato.** `SIGNED_CR_FINAL` è l'osservazione di b e non entra in nessuna calibrazione: le scale della
+  serie poloidale sono quelle esterne, già fissate dalla calibrazione del repository MWO, e non si ritoccano. Prima del
+  congelamento si verifica (audit, § 3) che nessun coefficiente di calibrazione della serie poloidale usato qui sia stato
+  stimato con SIGNED. **SINDy resta separato:** D riusa solo la definizione del modello M-AQ con decadimento (S25,
+  emendamento A1), i limiti a priori di S25 come limiti del dominio e la varianza di osservazione di b di S36; nessun
+  risultato SINDy entra come informazione a priori.
+
+## 1. Modello e chiusura fisica (dichiarata)
+
+In anni; a = flusso polare (10²² Mx, scala HMI), b = toroidale (√SSN firmato), v = Ω a:
+
+```
+db = v dt
+dv = [ −kΩ b + (μ/D − λ) v ] dt + Ω σ dW
+M1 (forma 1):  D = 1 + q b²
+M2 (forma 2):  D = 1 + q (b² + τ² v²) = 1 + q b² + r v²,   r = q τ²
+```
+
+k, Ω, μ, λ > 0; q, r ≥ 0; σ ≥ 0. M2 con r = 0 coincide con M1 (stessi parametri, stessa legge del rumore e delle
+osservazioni). Nel fit M2 è parametrizzato in (q, r); τ = √(r/q) solo dove q è separato da zero (§ 6, O3).
+
+**Chiusura (rev. 1, Claude):** M-AQ è una riduzione in forma normale. Il termine smorzato non è la sorgente BL −k b ma
+l'eccitazione netta μ a = (μ/Ω) ḃ. Al terzo ordine:
+
+```
+b̈ = −kΩ b + (μ − λ) ḃ − μ q b² ḃ − μ r ḃ³
+```
+
+M1 dà il termine di Van der Pol (b² ḃ), M2 aggiunge un termine di Rayleigh (ḃ³). Due conseguenze:
+- **nel caso deterministico** un oscillatore di Rayleigh in b equivale a un Van der Pol nella sua derivata ḃ ∝ a (con il
+  rumore dinamico l'equivalenza non è esatta); l'informazione che distingue le due forme sta quindi nella **forma d'onda
+  congiunta di a e b** e nella variabilità da ciclo a ciclo, non nella sola b;
+- una preferenza per M2 **non identifica** il quenching dinamico della sorgente BL scritto nelle eq. (1)–(2) della nota.
+  La chiusura letterale (sorgente α_BL(b, ḃ)·b con ritardi di trasporto, come nei modelli ridotti BL con ritardo) richiede
+  un filtro per equazioni con ritardo: **non si esegue in D**; la scelta di farla è registrata come decisione per Gianluca.
+  τ di D è un parametro efficace globale, distinto dal τ della sorgente per BMR e dal tempo di trasporto.
+
+## 2. Degenerazione su un'orbita armonica (verificata da Codex)
+
+Su b = A sin ωt, v = Aω cos ωt si ha v² = ω²(A² − b²) e 1 + q(b² + τ²v²) = C + q(1 − τ²ω²) b², C = 1 + qτ²ω²A²: per
+τω < 1 lo stesso μ/D si ottiene con un modello statico (μ' = μ/C, q' = q(1 − τ²ω²)/C). Identità verificata (scarto massimo
+1,1·10⁻¹⁶). Le due forme si distinguono solo grazie alla variazione del tasso a pari ampiezza (cicli di forma, ampiezza
+e velocità diverse, prodotta dal rumore dinamico) e alla forma d'onda congiunta (§ 1). Per questo le alternative dello
+studio di potenza hanno **ampiezza pareggiata** a quella del modello nullo (invarianza (b, v) → c(b, v), (q, r) → (q, r)/c²),
+così che la potenza non venga dalla banale differenza d'ampiezza.
+
+## 3. Dati (audit di Codex, impronte verificate al congelamento)
+
+| Osservabile | File (repository MWO, sola lettura) | Conteggio |
+|---|---|---:|
+| b | `results/MWO/DATA/SIGNED_CR_FINAL_AND_AUDIT_ALTERNATIVE.csv`, `SIGNED_CR_FINAL`, CR 275–2312 | 2038 CR |
+| a, facole (prima della CR 1516) | `results/calibration/F2_FACULAE_ANNUAL.csv` | 58 anni, 1907–1966 (1913, 1963 assenti) |
+| a, magnetogrammi ≥ 60° | `results/calibration/POLOIDAL_SERIES_FOR_SINDY_BY_CR.csv`, CR 1516–2312 | 787 CR (761 composite, 26 WSO locale) |
+| a interpolati | stessa fonte, `source = interpolated` | 10 CR, esclusi |
+
+Tempo in anni giuliani (come SINDy); ogni osservazione al proprio istante. Errori di a: facole
+σ = √[(k_F F_se)² + s_res²] (componente indipendente) e fattore comune σ_k/k_F = 0,0473; magnetogrammi 0,1495 (S36),
+max(0,1495, incertezza del riempimento) per WSO; fattori di scala per blocco strumentale come S27 (blocchi MWO dei cicli 20–23, MDI, MWO ciclo 24 se presente, riempimento
+WSO con fattore proprio; HMI = 1), c_j ~ N(1, s_j²) con s_j = `total_rel/1,96`, facole s = σ_k/k_F, WSO s = valore MWO del
+ciclo 21 (regola S27); sensibilità conservativa s_j = `total_rel`. b: σ_b = 1,503 (S36). **Audit
+SIGNED (Codex, D_R1):** verificati `CALIBRATION_METHODS.md`, S1, W1–W5, G2 e F2 del repository MWO: le scale poloidali
+sono stimate con flussi magnetici, WSO e facole, non con SIGNED; i confini dei blocchi seguono le date dei minimi SILSO
+(solo come calendario, dichiarato).
+
+## 4. Legge delle osservazioni
+
+```
+b_obs = b + u_b + e_b,        e_b ~ N(0, σ_b²)
+a_obs = c_j v/Ω + u_a + e_a,  e_a ~ N(0, σ_a,i²)
+```
+
+- u_b, u_a: discrepanze OU indipendenti (varianza stazionaria s_b², s_a² e scala ℓ_b, ℓ_a in anni), **stimate**, le
+  stesse in M1 e M2 (primario). Limiti: s ∈ [0, 2σ], ℓ ∈ [0,05; 3] anni. Sensibilità: senza discrepanze (rumore bianco,
+  come S36).
+- c_j: fattori di scala dei blocchi strumentali come **stati statici aumentati** con media 1 e deviazione standard esterna
+  fissata (§ 3), cioè marginalizzati nel filtro con la stessa regola nei due modelli; nessuna scala stimata si pubblica.
+- **Quasi-verosimiglianza:** filtro di Kalman unscented sullo stato aumentato (b, v, u_b, u_a, c_j), propagazione esatta
+  agli istanti delle osservazioni (Heun sui punti sigma con passo ≤ 0,02 anni; rumore di processo aggiunto in modo
+  lineare; OU discretizzati esattamente). Il filtro è un'approssimazione: **la validità del test non dipende dalla sua
+  esattezza**, perché la soglia di Λ è calibrata simulando dal nullo e rifacendo i fit con lo stesso filtro; l'errore del
+  filtro può solo ridurre la potenza. In D0 lo si confronta, solo descrittivamente, con un filtro a particelle su record
+  sintetici.
+- **Ottimizzazione:** L-BFGS-B nel dominio (limiti di S25 per k, μ, Ω, σ, λ; q ∈ [0; 0,05], r ∈ [0; 1]; limiti di § 4
+  per le discrepanze), 8 partenze (sequenza di Sobol con seme fisso) più, per M2, l'ottimo di M1 con r = 0: così ℓ₂,max ≥
+  ℓ₁,max per costruzione (Λ < 0 per errore numerico si pone a 0 e si conta). Un ottimo sul bordo si registra.
+- **Regole numeriche (fissate in D0, prima del congelamento):** stato iniziale del filtro b ~ N(b_obs,1, σ_b² + 10²),
+  v ~ N(0, 5²), u ~ N(0, s²) stazionario, c_j ~ N(1, s_j²); L-BFGS-B con ftol 1e-10, gtol 1e-6, al più 500 iterazioni per
+  partenza; verosimiglianza non finita o traiettoria divergente (|b| > 200 o |v| > 200 in un punto sigma) → penalità
+  +10¹⁰ e partenza contata come fallita; un fit è **riuscito** se almeno una partenza converge; un fit è **stabile** se la
+  migliore e la seconda migliore partenza convergono entro 0,5 di log-verosimiglianza (altrimenti si registra «instabile»).
+  Repliche con fit falliti si escludono e si contano; con più del 5% di repliche fallite in una famiglia la tappa è «non
+  calibrata». **Stabilità di Λ osservato:** i due fit osservati si ripetono con 8 partenze di Sobol nuove (seme diverso);
+  se Λ cambia di più di 0,5, Λ_obs è «instabile» e non dà verdetto.
+- **Dominio:** configurazioni che divergono nella simulazione (|b| > 200) sono escluse dal dominio. Ampiezza di
+  riferimento: con μ > λ l'ampiezza del ciclo limite deterministico; con μ ≤ λ (nessun ciclo limite, oscillatore
+  eccitato dal rumore) la deviazione standard di b su una simulazione di 10 000 anni, dichiarata; il pareggiamento delle
+  alternative (§ 2, D1b) usa la stessa definizione.
+
+## 5. Tappe, nell'ordine
+
+**D0 — codice e verifiche numeriche (prima del congelamento).** Selftest: M1 = M2 con r = 0 (verosimiglianze identiche);
+riproducibilità; passo dimezzato (differenza di log-verosimiglianza < 0,5 sui dati sintetici); recupero dei parametri su
+record sintetici generati da M1 e da M2 sulla griglia osservativa vera; confronto filtro unscented–particelle su 5 record;
+costo per fit. Prova a secco completa su risposta sintetica fuori da `results/`.
+
+**D1 — adeguatezza del nullo (dopo il congelamento; prima tappa osservativa).** Fit di M1 sui dati osservati. Statistiche
+d'adeguatezza sulle innovazioni standardizzate del filtro, per b e per a: deviazione standard, autocorrelazioni a 1, 2, 6
+e 13 CR (per a: ai primi passi disponibili), curtosi; più tre statistiche di forma dei cicli sui proxy lisciati (durata
+media dei semicicli, rapporto salita/discesa, correlazione fra ampiezza e tempo di salita). Le stesse statistiche su 100
+record simulati da M1 al parametro stimato e **rifittati** (non plug-in), più le statistiche di ampiezza (media e
+deviazione standard dei massimi di ciclo di |b| lisciata) e di accoppiamento a–b (rapporto std(a)/std(b), correlazione fra a
+e ḃ lisciata, ritardo di massima correlazione). **Criterio congiunto:** per ogni statistica il p bilaterale empirico
+dell'osservato rispetto alle 100 repliche; p_min = minimo sulle statistiche; la soglia è il quantile 5% della stessa p_min
+calcolata per ciascuna replica rispetto alle altre 99. M1 è **adeguato** se p_min osservato ≥ soglia. Se M1 non è adeguato, D si ferma: esito «modello inadeguato», nessun Λ
+osservato e nessuna lettura delle due forme. Nessuna statistica dinamica (M2, Λ) si calcola in D1.
+
+**D1b — calibrazione e potenza (prima del fit di M2 osservato).**
+- Nullo: 200 record da M1 al parametro stimato (bootstrap parametrico), fit di M1 e M2, Λ = 2(ℓ₂ − ℓ₁); soglia Λ* =
+  quantile 95%. Verifica su 200 record indipendenti: frequenza di Λ > Λ* con limite superiore di Wilson ≤ 10%. **Livello
+  anche in due nulli perturbati** (l'approssimazione del filtro può alterare il livello, non solo la potenza): i parametri
+  M1 rifittati sulle repliche di D1 con q̂ al 10° e al 90° percentile, 200 record ciascuno, stesso criterio. Se una
+  verifica fallisce: «non calibrato», nessun verdetto.
+- Alternative: M2 ad ampiezza pareggiata con τ = 1, 2, 3, 5 anni (q, r ricalcolati per avere la stessa ampiezza
+  deterministica del nullo), 100 record ciascuna; si riportano δ* = r v*²/(1 + q b*² + r v*²) a b* = 10, v* = 3 e la
+  potenza. **Criterio di potenza:** limite inferiore di Wilson ≥ 80% all'alternativa con il τ più piccolo che dà δ* ≥ 20%;
+  se nessuna delle quattro arriva a δ* ≥ 20%, all'alternativa con δ* massimo, dichiarato. **Potenza dell'intera
+  sequenza:** per ogni replica dell'alternativa si calcolano anche le statistiche d'adeguatezza di M1 rifittato e il
+  criterio congiunto con le repliche di D1 come riferimento (approssimazione dichiarata: niente bootstrap annidato); la
+  potenza che conta è la frazione con M1 «adeguato» e Λ > Λ*, insieme alla potenza del solo Λ.
+
+**D2 — confronto osservato (una volta).** Fit di M2 sui dati e Λ_obs, solo se D1 e le verifiche di D1b sono superate.
+**Adeguatezza di M2 (D2b):** se Λ_obs > Λ*, prima di dichiarare la dipendenza si ripete il criterio congiunto di D1 per M2
+(100 record simulati da M2 al parametro stimato e rifittati con M2; semi 44_550_000 + r). Letture: «dipendenza dal tasso
+rilevata nella famiglia M-AQ» se Λ_obs > Λ*, M2 adeguato e potenza adeguata; «Λ oltre soglia, M2 inadeguato» se M2 non è
+adeguato (nessun verdetto); «non rilevata» se
+Λ_obs ≤ Λ* e potenza adeguata; con potenza insufficiente Λ_obs si riporta come «non decidibile per potenza», senza
+verdetto. BIC e AIC solo descrittivi.
+
+**D3 — τ (O3), solo se D2 dà «rilevata».** Profilo su τ ∈ {0; 0,25; 0,5; 1; 2; 3; 5; 8} anni (r = qτ², tutto il resto
+riottimizzato; τ = 0 è M1), più il profilo a q = 0 (solo r) come caso limite esplicito. **Soglia calibrata lungo la
+griglia:** per ciascun τ di griglia 100 record **indipendenti** simulati da M2 al parametro osservato vincolato a quel τ,
+soglia = quantile 95% della differenza di profilo al τ vero. **Copertura dopo la selezione:** su 100 ulteriori record
+dall'alternativa al τ̂ osservato, solo fra quelli in cui D2 rileverebbe (Λ > Λ*), frazione di insiemi che contengono il τ
+vero ≥ 90% e precisione (estremo superiore/inferiore ≤ 3). Insiemi che toccano τ = 0, q = 0 o il limite di r (r = 1) si
+registrano come troncati. τ si pubblica solo se copertura e
+precisione sono verificate e l'insieme è interno alla griglia; altrimenti «τ non identificabile», con l'insieme e δ*.
+
+## 6. Esiti distinti
+
+(i) dipendenza dal tasso rilevata con test calibrato in una famiglia adeguata; (ii) non rilevata con potenza misurata;
+(iii) non decidibile per potenza; (iv) non calibrato; (v) modello inadeguato. τ separatamente (pubblicato o «non
+identificabile»). Ogni esito è condizionato alla chiusura M-AQ (§ 1) e non trasforma gli esiti indecisi delle misure BL
+dirette in una conferma del meccanismo.
+
+## 7. Sensibilità (descrittive, solo dopo il primario)
+
+Senza discrepanze OU; campionamento annuale (prima osservazione di ogni anno per ciascun proxy, errori comuni conservati);
+finestra dal 1907 (inizio delle facole). Nessuna soglia del primario vale nelle sensibilità.
+
+## 8. Semi, costi, prodotti
+
+- Semi: intervallo **44_500_000–44_599_999** (da verificare libero e registrare al congelamento): D1 repliche
+  44_500_000 + r; nullo calibrazione 44_510_000 + r, verifica 44_520_000 + r, nulli perturbati 44_525_000 + r e 44_527_000 + r;
+  alternative 44_530_000 + 1000·j + r; D3 44_560_000 + 1000·g + r (g indice di griglia), copertura 44_570_000 + r; D2b
+  44_550_000 + r; partenze di Sobol 44_590_000 (stabilità di Λ_obs 44_590_001). Prove a secco 90_450_000 + scarti, fuori registro.
+- **Implementazione:** il filtro e l'integrazione sono scritti in C (libreria condivisa compilata con gcc, chiamata con
+  ctypes; sorgente nel repository, impronta nella ricevuta); Python per ottimizzazione, simulazione e riepiloghi. D1 +
+  D1b richiedono circa 2 600 fit: il costo per fit si misura in D0; se D1 + D1b superano 12 ore su 14 processi, i numeri di
+  repliche si rivedono con Codex **prima** del congelamento.
+- Costo da misurare in D0; corse lunghe fra le 18:00 e le 09:00 come unità systemd (`MemoryMax=12G`, `MemorySwapMax=0`).
+- Prodotti in `results/EQ8_D_DYNAMO/`: `D1_ADEQUACY.json`, `D1B_REPLICATES.jsonl`, `D1B_SUMMARY.json`, eventuali `D2_FIT.json`,
+  `D3_TAU.json`, ricevute. Riconteggio indipendente di Codex dopo ogni tappa osservativa.
+
+## 9. Limiti dichiarati
+
+Un solo Sole e circa 13 cicli; serie poloidale prima del 1967 annuale e indiretta (facole); proxy toroidale da macchie,
+non il campo toroidale; chiusura fenomenologica (§ 1); filtro approssimato (potenza, non validità); dati già visti (§ 0).
+
+exec
+/bin/bash -lc "rg --files --hidden -g '"'!data/**'"' -g '"'!output/**'"' -g '"'!logs/**'"' -g '"'!.git/**'"' | rg 'RISPOSTA_CODEX_D_R1|PROTOCOL_EQ8_D_DYNAMO_DRAFT|PROGRAMMA_EQ8_NOTA_20261215|README_V84|PROTOCOL_P[12]_'" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+README_V84.md
+docs/PROTOCOL_P1_ACTIVITY_DRAFT.md
+reviews/AUTONOMA_20261221/RISPOSTA_CODEX_D_R1.txt
+docs/PROGRAMMA_EQ8_NOTA_20261215.md
+docs/PROTOCOL_P1_SBL_SERIES.md
+docs/PROTOCOL_EQ8_D_DYNAMO_DRAFT.md
+docs/PROTOCOL_P2_QUENCHING.md
+
+exec
+/bin/bash -lc 'cat README_V84.md' in /home/gianluca/BL_v8_3_stable
+exec
+/bin/bash -lc 'cat reviews/AUTONOMA_20261221/RISPOSTA_CODEX_D_R1.txt' in /home/gianluca/BL_v8_3_stable
+exec
+/bin/bash -lc 'head -n 100 docs/PROTOCOL_P1_SBL_SERIES.md; head -n 100 docs/PROTOCOL_P2_QUENCHING.md' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+VERDETTO: MODIFICO
+
+- **Chiusura:** accettabile come modello fenomenologico. Precisare che l’equivalenza Rayleigh–Van der Pol riguarda il caso deterministico.
+- **UKF:** accettabile. La calibrazione al nullo stimato verifica l’errore localmente; l’approssimazione può alterare anche il livello del test.
+- **D0:** congelare distribuzione iniziale, criteri di convergenza, gestione dei fallimenti numerici e controllo della stabilità di Λ.
+- **D1:** sostituire gli intervalli marginali al 95% con un criterio congiunto. Includere ampiezze dei cicli e accoppiamento a–b.
+- **D1b:** 200+200 nulli e 100 repliche per alternativa sono sufficienti per i gate Wilson. Verificare anche la potenza dell’intera sequenza, incluso D1.
+- **Dominio:** escludere configurazioni divergenti e disciplinare i casi senza ciclo deterministico, nei quali il pareggiamento dell’ampiezza è indefinito.
+- **D2:** richiedere anche l’adeguatezza di M2 prima di dichiarare rilevata la dipendenza dinamica.
+- **D3:** calibrare il profilo lungo la griglia, con repliche indipendenti e copertura dopo selezione D2. Verificare esplicitamente τ=0, q=0 e troncamenti dovuti al limite di r.
+- **Scale:** specificare l’incertezza del blocco WSO come in S27 e mantenere la sensibilità conservativa `total_rel`.
+- **Audit SIGNED confermato:** verificati `CALIBRATION_METHODS.md`, S1, W1–W5, G2 e F2. La stima delle scale poloidali usa flussi magnetici, WSO e facole. I confini dei blocchi seguono i minimi SILSO.
+ succeeded in 0ms:
+# SHARP BL — v8.4 (Python), branch `v8.4-python-gianluca`
+
+> **Priorita comuni Codex–Claude:** [piano di lavoro](docs/BL_WORK_PLAN.md).
+> **1.** Evoluzione della mappa HMI contro il bipolo del proxy nello stesso SFT.
+> **2.** Confronto con osservazioni successive, separate dallo sviluppo del modello.
+> Stato delle altre linee e prossimi passi: [HANDOFF](docs/HANDOFF.md).
+
+Questo branch porta in Python la pipeline SHARP BL v8.3 di Paolo Romano,
+corregge geometria, maschera e assegnazione del ciclo, e la estende da un
+singolo istante a una **serie di tutta l'era HMI (2010–2026), con una misura
+per HARP**.
+
+**Obiettivo scientifico.** Costruire una serie osservativa della sorgente
+Babcock–Leighton (S_BL) e studiarne il **quenching**: verificare come tilt,
+latitudine ed efficienza della sorgente variano rispetto all'attività.
+Misura HMI: [valutazione](docs/HMI_MEASUREMENT_ASSESSMENT.md) e
+[sintesi storica sul quenching](docs/HMI_QUENCHING_SYNTHESIS.md). Le priorita
+operative e lo stato MDI aggiornato sono nel [piano comune](docs/BL_WORK_PLAN.md).
+
+Note sulle definizioni:
+- *Una misura per HARP* non equivale necessariamente a una misura per regione
+  fisica: una regione può ricomparire con una nuova HARP (ricomparse candidate,
+  protocollo P1e) e una HARP può essere complessa o contenere più regioni NOAA.
+- *S_BL* è un proxy della sorgente BL **misurato all'istante del record
+  selezionato** (il primario è il più vicino al meridiano centrale, non
+  necessariamente all'emersione). Non misura
+  direttamente quanto campo polare resterà al ciclo successivo: in mezzo
+  intervengono evoluzione, cancellazione e trasporto superficiale. Lo stesso
+  vale per il contributo al dipolo assiale D e D_bal.
+
+Il codice IDL v8.3 (`idl/`, `scripts/`) non è modificato e resta come
+riferimento; `main` non è toccato da questo branch.
+
+## Cosa cambia rispetto alla v8.3
+
+| | v8.3 (IDL) | v8.4 (Python) |
+|---|---|---|
+| Coordinate | latitudine da sin(CRVAL2) + (j − CRPIX2)·Δμ, distanze in pixel con scala unica | longitudine e latitudine dalla WCS completa (le mappe SHARP CEA sono **oblique**, centrate sulla patch); centroidi, d e tilt **sulla sfera** |
+| Maschera | bitmap ≥ 1 (include pixel **esterni** alla HARP) | **bitmap ≥ 33** (solo pixel interni) |
+| Soglia | 1000 G nella routine, 100 G nel launcher | **100 G** ovunque |
+| Ciclo | dalla sola data (ciclo 25 da 2019-12) | dalla data, ma **dalla latitudine** nelle finestre di sovrapposizione 2010–2011 e 2017–2021 (mistura di gaussiane, mai dalle polarità) |
+| Campione | tutte le HARP di un istante | **un record per HARP**, il più vicino al meridiano centrale (\|lon\| ≤ 30°, QUALITY = 0) |
+| Grandezze | S_BL = hale_sign · Φ · d · cos λ · sin α | la stessa S_BL, più il contributo al dipolo assiale D e D_bal (indipendenti da Hale e ciclo) |
+
+Effetto sul caso di prova 2024-05-08 03:12 TAI (tabella `output/test_20240508_compare.csv`,
+fuori da Git, rigenerata da `python/sharpbl/compare_test_case.py`):
+la geometria cambia d di circa il 2% e la latitudine fino a ~2°; la bitmap ha
+l'effetto grande. 11150 e 11192 non hanno pixel interni in quell'istante
+(USFLUX = 0) e il loro S_BL "anti-Hale" veniva da altre regioni; 11152 passa
+da tilt +74,9° (anti-Hale) a −18,4° (Hale normale). Il metodo `legacy`
+riproduce esattamente i risultati v8.3 di Paolo.
+
+## Protocolli (congelati prima di guardare la serie)
+
+- [`docs/PROTOCOL_P1_SBL_SERIES.md`](docs/PROTOCOL_P1_SBL_SERIES.md) — misura,
+  selezione dei record, regola del ciclo, somme per rotazione di Carrington ed
+  emisfero, e la stessa serie con il metodo v8.3 per confronto (§7b).
+- [`docs/PROTOCOL_P1B_QUALITY_0x80.md`](docs/PROTOCOL_P1B_QUALITY_0x80.md) — emendamento
+  di P1: accetta anche QUALITY = 0x80 (difetto di calibrazione noto, 2016-04 →
+  2017-03), con flag e varianti senza quei record.
+- [`docs/PROTOCOL_P1C_CYCLE_RULE.md`](docs/PROTOCOL_P1C_CYCLE_RULE.md) — emendamento
+  di P1 §5 (non cieco, solo latitudini): due cicli in un gruppo solo se media vecchia
+  ≤ 12°, nuova ≥ 18°, distanza ≥ 8°.
+- [`docs/PROTOCOL_P2_QUENCHING.md`](docs/PROTOCOL_P2_QUENCHING.md) — test del
+  quenching del tilt, in latitudine e dell'efficienza della sorgente; due test
+  principali (T3, T5) con intervalli al 97,5%; attività emisferica da SILSO.
+
+Una regola nuova o cambiata richiede un nuovo protocollo, scritto prima di
+eseguirlo; gli script registrano lo SHA-256 dei protocolli negli output.
+
+## Installazione
+
+```bash
+python3 -m virtualenv .venv
+.venv/bin/pip install -r requirements-v84.txt   # numpy 2.2.6, scipy 1.15.3, astropy 6.1.7, pandas 2.3.3, drms 0.9.0
+.venv/bin/python -m pytest -q tests             # 60 casi raccolti da pytest (40 funzioni, alcune parametrizzate; test/ invariati dal commit 55cd7f4, conteggio del 2026-11-11): bipoli sintetici, P2, P2d/P2e, P3 su dati sintetici o costruiti
+```
+
+Non servono IDL né SolarSoft. `bash scripts/check_repo.sh` controlla la sintassi di tutti i
+file Python e Bash e, se pytest è installato (è in `requirements-v84.txt`), esegue i test;
+senza pytest lo dice esplicitamente.
+
+`run_p1.py` scrive due flag in ogni output: `complete_series` (tutti i record presenti) e
+`validation_passed` (controlli obbligatori superati: il legacy riproduce il caso di prova,
+i test passano). Se un controllo obbligatorio fallisce esce con codice 2, e `run_p2.py`
+non parte senza entrambi i flag a 1.
+
+## Dati
+
+I dati non sono in Git. `data/sharp` può essere un link a un disco capiente
+(qui `/storage/shared/gianluca/SHARP_BL`):
+
+- `data/sharp/metadata/` — keyword SHARP orarie di tutte le HARP, un CSV per
+  mese (~150–250 MB in tutto), senza email:
+  `.venv/bin/python python/sharpbl/fetch_metadata.py`
+- `data/sharp/test_20240508/` — caso di prova (26 FITS, 13 MB):
+  `.venv/bin/python python/download_sharp_day.py 2024-05-08 --email <email JSOC> --times 03:12 --out data/sharp/test_20240508`
+- `data/sharp/fits/` — `Br` e `bitmap` dei record selezionati da P1
+  (export JSOC, email registrata richiesta).
+
+## Codice (`python/sharpbl/`)
+
+| File | Contenuto |
+|---|---|
+| `geometry.py` | lettura FITS, WCS, area del pixel, centroidi sferici, distanza, tilt |
+| `cycle.py` | ciclo per data e per latitudine, polarità leading attesa |
+| `measure.py` | `measure_v84` (corretto) e `measure_legacy` (riproduzione v8.3) |
+| `fetch_metadata.py` | scaricamento dei metadati, riprendibile |
+| `select_records.py` | record primario e di controllo per HARP (P1 §4, P1b) |
+| `download_records.py` | download diretto (as-is) di Br e bitmap, keyword in `.keys.json`, riprendibile |
+| `cycle_boundary.py` | regola del ciclo nelle sovrapposizioni (P1 §5, P1c) |
+| `provenance.py` | SHA-256 dei protocolli e commit negli output |
+| `run_p1.py` | serie P1: catalogo per HARP (v84 e legacy), somme per CR ed emisfero, confronto, controlli |
+| `figures_p1.py` | figure della serie (farfalla, somme per CR, confronto v8.3/v8.4) con i valori in `figures/P1/data/` |
+| `run_p2.py` | test P2 (T0–T5), bootstrap a blocchi sulle CR; parte solo con la serie P1 completa |
+| `compare_test_case.py` | confronto v8.3/v8.4 sul caso di prova |
+
+## Stato
+
+- [x] Porting, correzioni e test sintetici; legacy verificato sul caso di prova.
+- [x] Protocolli P1, P1b–e, P2, P2b–e, P3, P3b–c congelati.
+- [x] Metadati di tutte le HARP: 8296 HARP, 2010-05 → 2026-09; 7133 con record primario.
+- [x] Selezione dei record e scaricamento dei FITS: 14195/14195 record (~4,5 GB).
+- [x] Elaborazione completa dei record selezionati (14195 record, 7133 HARP) e
+  controlli interni obbligatori superati (`complete_series` = `validation_passed` = 1); figure.
+- [x] Confronto esterno P3 C1 con BARD: accordo su geometria e convenzioni
+  magnetiche (tilt, polarità leading, separazione, latitudine) nel campione
+  confrontato (999 regioni, circa il 69% di BARD) (`docs/P3_RESULTS_C1.md`); C2 riportato.
+- [ ] L'**ampiezza** della sorgente (Φ, S_BL, D) non ha ancora una validazione
+  esterna equivalente: il rapporto dei flussi nostro/BARD è 1,67 in C1.
+- [x] P2d/P2e storici: criterio di validazione **non** soddisfatto; diagnosi A–D
+  svolte e documentate. I risultati delle procedure storiche restano descrittivi.
+- [x] P2f, procedura M: T3 supera i criteri negli scenari provati; applicazione
+  reale unica con esito **non deciso**, β̂_T = −3,59°, intervallo nominale 97,5%
+  [−10,58°; +3,41°], nessun effetto della griglia escluso (`docs/P2F_RESULTS.md`).
+  T5 non supera la validazione sui salti di livello e resta descrittivo.
+- [x] Controllo numerico di 120 HARP dominanti/controlli e lettura di 30 schede
+  25S; limiti fisici della rappresentazione a due centroidi documentati.
+- [x] Riproducibilità fase 1: cinque CSV delle figure P1 byte-identici agli
+  originali, condizionatamente agli input distribuiti (`docs/REPRO_PHASE1_RESULTS.md`).
+- [x] P2 descrittivo sui dati reali (`docs/P2_RESULTS_DESCRIPTIVE.md`): legge di Joy presente;
+  T3 e T5 senza verdetto. Una pendenza negativa non dimostra il quenching; una
+  pendenza vicina a zero non dimostra un'efficienza costante.
+- [ ] Discussione con Paolo.
+- [x] Diagnosi T5-D1 dagli output sintetici salvati: 201 controlli superati,
+  17 gruppi e 74000 righe. Nei salti di 20 CR emerge una carenza di scala;
+  le componenti sono state esaminate poi da T5-D2 (`docs/T5_DIAGNOSTIC_RESULTS.md`).
+  T5 resta descrittivo, senza nuova applicazione reale.
+- [x] Diagnosi T5-D2 con controlli oracolo su 32000 cataloghi sintetici. Nello
+  scenario 7 sotto nulla (salti di 20 CR), con la componente temporale vera
+  R ≈ 0,98 e falsi verdetti 1,90–1,94 %, sotto il nominale (conservativo); con la
+  sola varianza individuale vera cambiamenti piccoli. In questa diagnosi e in
+  questi cataloghi è compatibile con un ruolo principale della componente
+  temporale, senza causa unica né metodo correttivo. SE di A2/A3/A2p ricalcolati
+  in modo indipendente, entro le dipendenze condivise dichiarate (A1a/A1b esclusi);
+  revisione incrociata Codex, non cieca (`docs/T5_ORACLE_RESULTS.md`). T5 resta descrittivo.
+- [x] Controllo morfologico A2: 90 nuove letture e 30 doppie, classi primarie
+  coincidenti in 24/30; C coincide in 23/27 casi entrambi valutabili.
+  Quote della sorgente e sensibilità per classe riportate separatamente da
+  25S storico (`docs/MORPHOLOGY_RESULTS.md`). Regola operativa soddisfatta
+  per la sola proposta di uno studio distinto su S; nessuna esclusione.
+- [ ] Revisione dei risultati morfologici: revisione incrociata di fase 1 svolta
+  (`docs/CROSS_REVIEW_2026-11-14.md`), non cieca. Stato corrente in `docs/HANDOFF.md`.
+
+## Ancillari
+
+- `ancillary/SILSO_HEMI/` — numero di macchie emisferico SILSO V2.0
+  (WDC-SILSO, Royal Observatory of Belgium), con provenienza e SHA-256.
+
+ succeeded in 0ms:
+# Protocollo P1 — Serie S_BL per regione e per rotazione di Carrington (v8.4)
+
+Stato: **congelato il 2026-11-03**, prima della selezione dei record, dello
+scaricamento dei FITS e di qualunque calcolo della serie. Dopo il congelamento
+questo file non si modifica: ogni cambiamento di regola richiede un nuovo
+protocollo (P1b, P2, …). Lo script che esegue P1 registra lo SHA-256 di questo
+file in ogni output.
+
+## 0. Cosa è già stato visto (protocollo non del tutto cieco)
+
+- Il caso di prova di Paolo Romano (2024-05-08 03:12 TAI, 13 HARP), con il
+  metodo v8.3 e con quello v8.4: tabella in `output/test_20240508_compare.csv`.
+  Su questo caso è stata scelta la bitmap ≥ 33 (§3).
+- I metadati SHARP (keyword) di tutte le HARP 2010-05 → 2014-01: posizioni,
+  flusso, QUALITY, numero di regioni NOAA. **Nessuna polarità, nessun tilt,
+  nessun S_BL** della serie è stato calcolato o guardato.
+
+## 1. Scopo
+
+Produrre, per l'era HMI (2010-05 → ultimo mese disponibile su JSOC):
+1. un catalogo con **una misura per HARP** della sorgente Babcock–Leighton;
+2. le somme per rotazione di Carrington (CR) e per emisfero.
+
+P1 produce solo la serie. I test del quenching sono in un protocollo
+successivo (P2), scritto e congelato prima di guardare la serie.
+
+## 2. Dati
+
+- Serie definitiva `hmi.sharp_cea_720s`, segmenti `Br` e `bitmap`.
+- Metadati: le keyword elencate in `python/sharpbl/fetch_metadata.py`, a
+  cadenza oraria, per tutte le HARP.
+- Raggio solare: `RSUN_REF` dell'header (6,96·10¹⁰ cm).
+
+## 3. Misura su una mappa (metodo `v84`, `python/sharpbl/measure.py`)
+
+- Maschera: `Br` finito, |Br| ≤ 10 000 G, **bitmap ≥ 33** (solo pixel
+  interni alla HARP; i codici 1 e 2 sono pixel esterni).
+- Soglia: **|Br| ≥ 100 G** per flusso, centroidi e latitudine media.
+- Coordinate: longitudine di Carrington e latitudine di ogni pixel dalla WCS
+  completa (proiezione CEA obliqua centrata sulla patch).
+- Area del pixel: R²·Δφ·Δμ con CDELT in radianti (costante in CEA).
+- Φ = Σ|Br| dA sopra soglia; Φ₊ e Φ₋ separati.
+- Centroidi delle polarità: media dei vettori unitari pesata con |Br|,
+  rinormalizzata.
+- Latitudine media λ: centroide sferico di tutti i pixel sopra soglia, pesato
+  con |Br|.
+- d: distanza di cerchio massimo tra i centroidi, per R.
+- Leading: la polarità più a ovest (longitudine di Carrington maggiore).
+- Tilt: angolo del vettore leading→following nel piano tangente al punto
+  medio, con x verso ovest e y verso nord (convenzione v8.3); sin α > 0 se la
+  following è a nord della leading. Tilt ridotto in (−90°, 90°] come nella v8.3.
+- Ciclo: vedi §5. Polarità leading attesa (Hale): cicli dispari leading
+  positiva a nord, pari negativa a nord. `hale_sign` = +1 se la leading
+  osservata coincide con quella attesa, −1 altrimenti.
+- **S_BL = hale_sign · Φ · d · cos λ · sin α** (Mx·cm).
+- Contributo al dipolo assiale, indipendente da Hale e dal ciclo:
+  - D = 3/(4πR²) · Σ Br sin λ dA, su tutti i pixel sopra soglia (G);
+  - D_bal = 3/(4πR²) · Φ̄ · (⟨sin λ⟩₊ − ⟨sin λ⟩₋), con Φ̄ = (Φ₊+Φ₋)/2 e medie
+    pesate con |Br| (elimina il termine di monopolo dovuto allo sbilancio).
+- Codici di qualità e motivi diagnostici come nella v8.3 (`quality_flag`,
+  `diagnostic_reason`: ANTI_HALE, LARGE_TILT > 60°).
+
+## 4. Selezione di un record per HARP
+
+Dai metadati orari:
+- candidati: `QUALITY == 0` e `USFLUX > 0`;
+- **record primario**: il candidato con |LON_FWT| minimo, purché
+  |LON_FWT| ≤ 30°; a parità, il più antico;
+- **record di controllo**: il candidato con USFLUX massimo tra quelli con
+  |LON_FWT| ≤ 60°;
+- HARP senza record primario: elencate come `NO_CM_RECORD`, nessun download,
+  escluse dalla serie;
+- si scaricano `Br` e `bitmap` dei record primario e di controllo (un solo
+  record se coincidono).
+
+## 5. Assegnazione del ciclo
+
+- Fuori dalle finestre di sovrapposizione decide la data: ciclo 24 da
+  2008-12, ciclo 25 da 2019-12.
+- Finestre: **2010-01 → 2011-12** (cicli 23/24) e **2017-01 → 2021-12**
+  (cicli 24/25).
+- Dentro una finestra decide la **latitudine**, con una regola che non usa
+  mai le polarità:
+  1. si usano le |LAT_FWT| dei record primari di tutte le HARP della finestra
+     (dai metadati);
+  2. si divide la finestra in semestri di calendario (gennaio–giugno, luglio–dicembre); un semestre con meno di 15
+     HARP viene unito al semestre adiacente con meno HARP, finché ogni gruppo
+     ne ha almeno 15;
+  3. in ogni gruppo si adatta una mistura di due gaussiane su |lat| (EM,
+     partenza: medie 10° e 25°, σ 5°; la componente con media maggiore è il
+     ciclo nuovo);
+  4. se una componente ha peso < 0,05, o le medie distano meno di 5°, il
+     gruppo è considerato di un solo ciclo e si usa la data (stato
+     `DATE_IN_WINDOW`);
+  5. altrimenti p_new = probabilità a posteriori della componente nuova alla
+     |λ| della regione; ciclo nuovo se p_new ≥ 0,5. Stato `AMBIGUOUS` se
+     0,2 < p_new < 0,8, `LATITUDE` altrimenti.
+- I parametri adattati di ogni gruppo si salvano in
+  `CYCLE_BOUNDARY_FITS.csv`.
+
+# Protocollo P2 — Test osservativi del quenching Babcock–Leighton (v8.4)
+
+Stato: **congelato il 2026-11-03** (commit), **prima** di calcolare
+la serie P1. Dopo il congelamento questo file non si modifica: ogni
+cambiamento richiede un nuovo protocollo (P2b, …). Lo script che esegue P2
+registra lo SHA-256 di questo file e di `PROTOCOL_P1_SBL_SERIES.md` in ogni
+output.
+
+## 0. Cosa è già stato visto
+
+- Il caso di prova 2024-05-08 (13 HARP), metodi v8.3 e v8.4.
+- I metadati SHARP (posizioni, flusso, QUALITY, numero NOAA) e il numero di
+  macchie emisferico SILSO. **Nessun tilt, polarità o S_BL della serie** è
+  stato calcolato o guardato quando questo protocollo è stato scritto.
+
+## 1. Domande
+
+Con le sole regioni dell'era HMI (cicli 24 e 25):
+- **Q1, quenching del tilt (TQ):** il coefficiente di Joy diminuisce quando
+  l'attività è più alta?
+- **Q2, quenching in latitudine (LQ):** a parità di fase del ciclo, le
+  regioni emergono a latitudini più alte quando l'attività è più alta?
+- **Q3, efficienza della sorgente:** il contributo al dipolo per unità di
+  flusso emerso diminuisce quando l'attività è più alta?
+
+Con due cicli soli il confronto **tra cicli** ha un solo grado di libertà ed
+è riportato come descrittivo. Le decisioni si basano sui test **dentro il
+ciclo** (quenching "dinamico"), in cui l'attività varia nel tempo e tra
+emisferi.
+
+## 2. Dati e campione
+
+- Catalogo P1 (`P1_SBL_CATALOG_BY_HARP.csv`), metodo v84, record primario.
+- **Campione principale (S):** `valid_bl` = 1, Φ ≥ 1·10²¹ Mx, npos ≥ 20 e
+  nneg ≥ 20 pixel, `cycle_state` ≠ AMBIGUOUS.
+- Sensibilità sul campione (riportate, non decisive):
+  - S1: Φ ≥ 5·10²⁰ Mx;
+  - S2: Φ ≥ 3·10²¹ Mx;
+  - S3: senza le regioni anti-Hale e LARGE_TILT;
+  - S4: solo HARP con esattamente una regione NOAA;
+  - S5: record di controllo (flusso massimo) al posto del primario;
+  - S6: con le regioni AMBIGUOUS;
+  - L: metodo legacy (v8.3) sugli stessi record.
+- **Attività emisferica A_h(t), indipendente dalle misure SHARP:** numero di
+  macchie emisferico mensile SILSO V2.0 (`ancillary/SILSO_HEMI/SN_m_hem_V2.0.csv`,
+  SHA-256 nel file `SHA256.txt`) del mese del record e dell'emisfero della
+  regione, diviso per la media di A_h su tutto il periodo HMI dello stesso
+  emisfero.
+  - Sensibilità: A_h media mobile su 13 mesi; somma di USFLUX (metadati) delle
+    altre HARP dello stesso emisfero nella stessa CR, esclusa la regione stessa.
+- **Fase del ciclo:** φ = (t − t_min) / 11 anni, con t_min = 2008-12 per il
+  ciclo 24 e 2019-12 per il ciclo 25.
+
+## 3. Grandezze per regione
+
+- Tilt di Joy: γ = sign(λ) · asin(sin α), in gradi. γ > 0 quando la following
+  è più vicina al polo della leading (Joy normale), in entrambi gli emisferi.
+- |λ|: latitudine media assoluta.
+- Contributo al dipolo con il segno atteso del ciclo:
+  D* = s_c · D_bal, con s_c = +1 per il ciclo 24 e −1 per il ciclo 25 (segno
+  del dipolo assiale costruito dal ciclo, dalla legge di Hale).
+- Φ: flusso unsigned sopra soglia.
+
+## 4. Test
+
+Incertezze: **bootstrap a blocchi sulle rotazioni di Carrington** (si
+ricampionano le CR, con tutte le regioni di ciascuna), 2000 ricampionamenti,
+seme 20261104. Intervalli a percentile.
+
+### T0 — Controllo di potenza (iniezione sintetica)
+
+Prima dei test reali, su tilt sintetici γ_i = (γ₀ + β·Â_i) sin|λ_i| + ε_i:
+latitudini e attività reali del campione S, γ₀ dal fit di T1, ε estratto dai
+residui di T1 (ricampionati), β ∈ {0, −0,1·γ₀, −0,2·γ₀, −0,3·γ₀}, 200
+realizzazioni. Si riportano bias e frazione di rilevamenti (con la regola di
+T3) per ogni β. T0 non cambia nessuna regola: dice quanto è sensibile T3.
+
+### T1 — Legge di Joy (controllo)
+
+Fit pesato con Φ di γ = γ₀ sin|λ|, senza intercetta, separato per ciclo ed
+emisfero e complessivo. Atteso γ₀ > 0. Se l'intervallo al 95% di γ₀
+complessivo include 0, i test T3 e T5 non vengono interpretati.
+
+### T2 — TQ tra cicli (descrittivo)
+
+γ₀ del ciclo 25 meno γ₀ del ciclo 24, **a pari fase**: per il ciclo 24 si
+usano solo le regioni con φ ≤ φ_max, dove φ_max è la fase dell'ultimo record
+del ciclo 25. Il ciclo 25 ha un'ampiezza maggiore del 24, quindi il TQ prevede
+Δγ₀ < 0. Si riporta stima e intervallo al 95%, senza verdetto.
+
+### T3 — TQ dentro il ciclo (**principale**)
+
+Regressione pesata con Φ:
+γ_i = (γ₀,c,h + β_T · (Â_i − 1)) · sin|λ_i| + ε_i,
+con un γ₀ per ogni combinazione ciclo × emisfero e un β_T comune.
+Il TQ prevede β_T < 0.
+
+### T4 — LQ dentro il ciclo
+
+Regressione pesata con Φ:
+
+exec
+/bin/bash -lc "sed -n '/"'^## 22'"\\./,"'$p'"' docs/PROGRAMMA_EQ8_NOTA_20261215.md" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+## 22. Decisione di Gianluca (21/12 mattina): test prospettico sospeso, C lungo subito
+
+- Gianluca: «sì, ferma il timer e parti con C lungo». Un test che attende otto anni di dati nuovi non è un passo
+  sensato del programma.
+- **Studio di orizzonte:** il timer delle 18:05 (`bl-eq8-orizzonte-21dic`) e la ripresa delle 19:15 sono fermati prima della
+  corsa. Il congelamento `cc8a0ca` resta agli atti; nessun risultato è stato prodotto. Il test prospettico HMI resta al più
+  una nota a margine, non un passo del programma.
+- **Il rinvio di C lungo e D (16–17/12) non aveva un motivo scientifico:** era una scelta di priorità a favore delle
+  prove su scala di regione (A, H6, B1), tutte chiuse senza esito.
+- **Ordine:** C lungo (resa polare su scala di ciclo 1906–2026, test 5 della nota, prima forma dell'eq. 23), con
+  revisione mutua fino ad ACCETTO, congelamento, corsa e riconteggio di Codex; poi D (fit di dinamo con le due forme
+  dell'eq. 8 e τ globale).
+
+## 23. Copertura integrale della nota di aprile (indicazione di Gianluca, 21/12)
+
+La tabella D documenta tutte le dodici sezioni e gli esiti delle singole prove. Per ogni voce aperta si riportano
+il passo che la affronta, il risultato o il limite concreto dei dati. Le verifiche sotto sono pianificate e
+da rivedere con Claude e Codex prima dei relativi congelamenti.
+
+- **§§ 3, 6 e 10.1 (eq. 5, 15–17):** completare il controllo con la definizione mensile del PDF, T = ±√SSN,
+  per il Nord e il Sud, usando i numeri emisferici giornalieri SILSO V2.0 già disponibili in locale. Fissare
+  aggregazione, segni di ciclo, lisciatura, derivata e quadratura. H6 SSN ha già usato questo predittore a
+  cadenza CR con la risposta regionale. La quadratura di H7 riguarda il proxy magnetico. Riportare Ṫ e
+  mostrare l’eventuale χ condizionato ai valori di τ dichiarati, dato che τ resta indeterminato.
+- **§ 7.5 e § 11.5 (eq. 23):** C lungo prevede l’estensione storica della resa con un denominatore in area,
+  dichiarato come proxy. La seconda espressione della nota, con l’integrale di SSN nel denominatore, rientra
+  nel programma come passo separato con protocollo proprio. Prima del fit verificare copertura comune, unità
+  ed esposizione, segni, rapporti instabili vicino ai minimi e l’associazione che può essere indotta dall’uso
+  della SSN sia nel denominatore sia nei predittori. Conservare il confronto a parità di T, le calibrazioni
+  precedenti dei rami magnetici e i loro esiti. Usare SILSO grezzo e mantenere la regola del repository MWO
+  che esclude SIGNED dalle calibrazioni.
+- **§ 8.2:** Debrecen e Mount Wilson sono già trattati. Kodaikanal è una fonte alternativa del PDF. Una
+  verifica complementare richiederebbe un catalogo di tilt adatto, con geometria e convenzioni confrontabili.
+- **§ 10.6:** il confronto cumulativo firmato con la variazione polare è già svolto in H2 su HMI, con esito
+  descrittivo. C lungo affronta la domanda distinta sulla resa. **Eq. (8) e τ** restano la domanda centrale,
+  con esiti espliciti in D. Il fit globale di dinamo è il passo successivo di programma stabilito al § 22.
+
+C lungo mantiene la priorità operativa. Il prospettico e lo studio di orizzonte sono stati fermati al § 22.
+
+## 22.1 Esito di C lungo (21/12; Codex: ACCETTO su protocollo rev. 7 e codice al terzo giro, CONFERMO al riconteggio, ACCETTO sul testo)
+
+- **Punto della nota:** test 5 (§ 7.5, prima forma dell'eq. 23, in area; previsione 5 del § 11), 1907–2016, cicli 14–24, per
+  emisfero, griglia annuale; facole MWO, MWO, MDI, HMI; T e Ṫ dalle aree emisferiche, senza SSN.
+- **Corsa:** congelamento `e80295b`, prodotti `fb0f47d` (`results/EQ8_C_LONG/`); 127 celle (64 N, 63 S), rango 25/25.
+- **Calibrazione superata:** verdetti direzionali nulli 60/1000 sotto G1 e 22/1000 sotto la traiettoria polare fisica G2.
+- **Esito primario: «indeciso: non decidibile per potenza».**
+  - γ₁ = +0,0059 per deviazione standard di |Ṫ|, cioè +5,9% della resa media Ȳ₁ = 0,0995; intervallo bootstrap
+    [−0,024; +0,046], cioè circa da −24% a +46% di Ȳ₁. γ₂ = +0,0135 [−0,027; +0,063].
+  - Potenza a un calo del 20% per deviazione standard: 23,9% (Wilson 21,4–26,6%), contro l'80% richiesto. Sotto G2 il
+    bersaglio del −20% non è raggiungibile con sorgenti non negative.
+  - Le rese medie sono positive in tutti i 22 ciclo-emisfero, ai due ritardi.
+- **Secondarie, non decisive:** tutte con verdetto «indeciso». L'era dei magnetografi, il confronto fra cicli e il taglio
+  d'area al 30% non superano la calibrazione; facole, L = 2 e 5, pesi uguali e taglio al 10% la superano. K1–K4 sono controlli
+  descrittivi. Eq. (8) sulla resa (secondaria 3): nessuna preferenza per la forma 2 (ΔSSE 1,8 × 10⁻⁶ contro soglia 0,145); τ
+  non identificabile, insieme di τ uguale a tutta la griglia 0–5 anni.
+- **Lettura (testo concordato con Codex):** con il disegno secolare adottato, la potenza del 23,9% rende non decidibile un
+  calo della resa del 20%. Non è una prova di assenza dell'effetto.
+- **Prossimo:** i punti della nota scritti con SSN e Kodaikanal (sessione autonoma `reviews/AUTONOMA_20261221/`), poi D.
+
+
+## 24. S1 — T mensile da SSN e quadratura (21/12, Codex durante la pausa Claude)
+
+**Stato:** protocollo rev. 3 e codice approvati da Codex al terzo giro, congelamento dopo C lungo; unica corsa conclusa,
+riconteggio indipendente CONFERMO. Testo di Codex rivisto da Claude il 21/12 pomeriggio: ACCETTO; riconteggio indipendente di Claude: CONFERMO (`reviews/AUTONOMA_20261221/RICONTEGGIO_CLAUDE_S1_S3.md`).
+
+- **Punti:** §§ 3, 6, 9.5–9.6 e 10.1 della nota, eq. (5), (15)–(17). SILSO V2.0 mensile per N, S e totale,
+  gennaio 1992–settembre 2026; 417 mesi per canale, 3 provvisori esclusi, 18 finestre SG7 al minimo escluse,
+  390 valori definiti di T e Ṫ per canale. χ e ρ_τ sono calcolati condizionatamente a τ = 0,25; 0,5; 1; 2; 3; 5 anni.
+- **Quadratura descrittiva post hoc:** nove inversioni valutabili (totale, Nord e Sud; cicli HMI 24 e 25 e composito H1
+  ciclo 23). Tutte soddisfano la regola prefissata |Δ_q| ≤ 2,75 anni, con massimo interno. Δ_q = da −1,009 a +0,981
+  anni. Le sei righe H1 dei cicli 22 e 24 sono n.d. per copertura/inversione. Il ritardo della massima correlazione di T
+  rispetto al dipolo è 47–68 mesi su HMI (r = 0,881–0,938) e 50–53 mesi sul composito H1 1992–2010
+  (r = 0,955–0,979), rispetto ai 66 mesi nominali. Le otto sensibilità sullo stesso periodo non cambiano la lettura
+  delle 15 righe; l'estensione H1 al 2026 cambia tre righe per la copertura aggiunta. Esito riferito al momento polare
+  HMI di fascia 60–75° e al flusso polare H1 sopra 60°, con pochi cicli e senza inferenza su quenching o τ.
+- Prodotti `results/EQ8_SSN/S1_MONTHLY/`; riconteggio indipendente dai file SILSO, HMI e H1, 14 input e 6 prodotti
+  con SHA-256 verificata, 1251 righe mensili, 288 righe di fase, nove inversioni e sei profili di ritardo.
+  `reviews/AUTONOMA_20261221/RISPOSTA_CODEX_S1_RICONTEGGIO.txt`.
+
+## 25. S3 — resa polare con l'integrale di SSN (21/12, Codex durante la pausa Claude)
+
+**Stato:** protocollo rev. 2 e codice approvati da Codex al secondo giro, unica corsa congelata conclusa,
+riconteggio indipendente CONFERMO. Testo di Codex rivisto da Claude il 21/12 pomeriggio: ACCETTO; riconteggio indipendente di Claude: CONFERMO (`reviews/AUTONOMA_20261221/RICONTEGGIO_CLAUDE_S1_S3.md`).
+
+- **Punti:** § 7.5, seconda forma eq. (23), e § 11, previsione 5. HMI C e MDI C esteso (ciclo 23), ritardi 13 e 26 CR;
+  numeratore firmato dei disegni precedenti e denominatore integrato dai giornalieri SILSO V2.0. Primario con T da SSN
+  mensile, media SSN nella finestra sorgente ≥ 5, peso proporzionale all'integrale SSN. Analisi post hoc.
+- **HMI (primario):** 320 e 294 celle a 13 e 26 CR. Calibrazione superata in tutte le verifiche V0–V3
+  (53, 22, 15, 57 verdetti direzionali su 1000, limite 62). γ₁₃ = +0,06550 [−0,23280; +0,60890], ossia
+  +3,0% della resa media per DS di |Ṫ| [circa −10,7%; +28,0%]; γ₂₆ = +0,27945. Potenza al −20% condizionata al
+  generatore standard: 200/400 = 50,0% (Wilson 45,1–54,9%). **Non decidibile per potenza (post hoc)**.
+- **MDI (primario):** 159 e 149 celle; la calibrazione fallisce perché il numero congiunto di verdetti inferiori
+  salta il valore prefissato 25 (arriva a 26). Nessun verdetto o potenza primari. Stima descrittiva γ₁₃ = +0,21902
+  [−0,06907; +0,83660]. La sensibilità MDI senza esclusione supera le quattro verifiche (42, 31, 41, 45 su 1000),
+  con potenza condizionata al −20% del 69,5% e verdetto non decidibile per potenza.
+- Le altre sensibilità sono non decisive: due fallimenti di calibrazione delle soglie, due insuccessi delle verifiche
+  alternative e un esito non decidibile per potenza. La seconda forma della resa lascia aperta la previsione 5.
+  Non autorizza una scelta tra le forme dell'eq. (8) né una stima di τ.
+- Prodotti `results/EQ8_SSN/S3_YIELD/`; riconteggio indipendente a partire da 986 celle e dai giornalieri SILSO,
+  11 input e 2 prodotti con SHA-256 verificata, riprodotti 8 disegni, soglie, γ, intervalli bootstrap, frequenze di
+  verifica e potenza. `reviews/AUTONOMA_20261221/RISPOSTA_CODEX_S3_RICONTEGGIO.txt`.
+
+**Prossimi:** S2 (revisione rev. 2 MODIFICO), Kodaikanal (dati locali scaricati, protocollo da completare), poi D.
+
+## 26. K — Kodaikanal 1906–1987, test 3 della nota (21/12, sessione autonoma; Codex: ACCETTO al terzo giro, CONFERMO al riconteggio)
+
+**Stato:** bozza rev. 1 di Codex, rev. 2–4 di Claude dopo due MODIFICO di Codex; protocollo
+`docs/PROTOCOL_EQ8_K_KODAIKANAL.md` congelato; una corsa (`results/EQ8_K_KODAIKANAL/`), riconteggio indipendente di Codex
+CONFERMO (`reviews/AUTONOMA_20261221/RISPOSTA_CODEX_K_RICONTEGGIO.txt`). Post hoc, descrittivo, senza calibrazione.
+
+- **Punti:** § 8.2 (catalogo Kodaikanal), § 7.3, test 3, eq. (21) nei due rami, § 11, previsione 3. Catalogo NOAA/NCEI
+  `Kodaikanal_Tilt` (luce bianca, 1906–1987, tilt già in convenzione di Joy, **nessuna polarità**: niente Hᵢ né anti-Hale;
+  aree ombrali). T e Ṫ dalle aree emisferiche Greenwich/USAF-NOAA con la ricetta di C lungo (nessuna SSN: il catalogo
+  finisce prima della SSN emisferica SILSO del 1992, e non c'è sovrapposizione con HMI). Primario: un record per giorno 1
+  con |longitudine dal meridiano centrale| ≤ 15°, finestre SG che attraversano un minimo escluse, pesi uguali per cella
+  CR × emisfero; **predittori in modulo (T, |Ṫ|)**, perché il tilt in convenzione di Joy non dipende dalla polarità del
+  ciclo; la forma firmata per ciclo è una sensibilità.
+- **Campione:** 9 232 record, 1 565 celle, 90 blocchi valutati di 12 CR; 9 203 record valutati, 29 del ciclo 22 senza
+  supporto.
+- **Primario:** G₃ = +0,0005 [−0,0003; +0,0013] e G₃′ = −0,0002 [−0,0008; +0,0002], entrambi **«indeciso»**. Pendenza
+  parziale di |Ṫ| a pari T +0,30 per deviazione standard [−0,44; +1,04] (bootstrap a blocchi): l'intervallo contiene lo
+  zero, nessuna evidenza di riduzione dei residui di Joy con la velocità di variazione nel primario. Pendenza di T −0,16
+  [−1,14; +0,91]. Le pendenze sono stimate sull'intero campione (9 232 record, legge di Joy dell'intero campione);
+  G₃ e G₃′ sui 9 203 record valutati fuori blocco.
+- **Sensibilità (17 configurazioni, senza correzione per molteplicità):** al Nord G₃ = +0,0015 [+0,00007; +0,0029],
+  limite inferiore appena sopra lo zero; al Sud G₃′ sotto lo zero (perdita predittiva aggiungendo χ). Due pendenze con
+  intervallo fuori dallo zero e di segno discorde: Ṫ senza segno di ciclo −1,22 [−2,17; −0,37] (residui minori in salita
+  che in declino) e |Ṫ| a pesi uguali per record +0,55 [+0,0148; +1,09]. La forma firmata letterale e la convenzione H5 sono
+  indecise. Ramo d sin α con area ombrale (proxy geometrico, senza Hᵢ): G₃ indeciso, G₃′ sotto lo zero, pendenza di |Ṫ| con lo zero.
+- **Lettura:** su otto cicli di tilt in luce bianca il test 3 non distingue T da χ; la previsione 3 non trova sostegno
+  nel primario. Non riguarda il contributo dipolare magnetico firmato (manca la polarità) e non stima τ.
+
+**Prossimi:** S2 (corsa lunga programmata alle 18:05), poi D.
+
+exec
+/bin/bash -lc 'cat reviews/AUTONOMA_20261221/D_PREPARAZIONE/d_synthetic.py' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+#!/usr/bin/env python3
+"""Prototipo D per revisione reciproca: griglia degli eventi, dinamica e simulatore sintetico.
+Non apre i valori osservati dei proxy per stimare alcun modello, non produce un fit, non congela un protocollo.
+"""
+from dataclasses import dataclass
+from pathlib import Path
+import json
+import sys
+
+import numpy as np
+import pandas as pd
+
+from audit_d import MWO, INPUTS, CR_START, CR_COMPOSITE, CR_END, time_of_cr
+
+
+@dataclass(frozen=True)
+class Dynamics:
+    k: float
+    mu: float
+    Omega: float
+    sigma_a: float
+    lam: float
+    q: float
+    r: float  # q * tau**2; years**2 / (sqrt(SSN))**2
+
+    def __post_init__(self):
+        if min(self.k, self.mu, self.Omega, self.lam) <= 0 or min(self.q, self.r, self.sigma_a) < 0:
+            raise ValueError('invalid dynamics parameters')
+
+    def drift(self, state):
+        b, v = np.moveaxis(np.asarray(state), -1, 0)
+        den = 1 + self.q*b*b + self.r*v*v
+        return np.stack((v, -self.k*self.Omega*b + (self.mu/den-self.lam)*v), axis=-1)
+
+
+@dataclass(frozen=True)
+class Discrepancy:
+    sd_b: float = 1.503  # historical S36 marginal discrepancy
+    frac_b: float = .5   # provisional synthetic setting (variance fraction)
+    corr_b_yr: float = .15
+    sd_a: float = .10    # additional correlated discrepancy beyond external observation error
+    corr_a_yr: float = .25
+
+    def __post_init__(self):
+        if self.sd_b <= 0 or not 0 <= self.frac_b < 1 or self.sd_a < 0 or min(self.corr_b_yr,self.corr_a_yr) <= 0:
+            raise ValueError('invalid observation discrepancy parameters')
+
+
+def event_template(conservative=False):
+    """Event times and external uncertainties only. No fitted calibration and no interpolation as observations."""
+    tor = pd.DataFrame({'cr': np.arange(CR_START, CR_END+1)})
+    tor['t'] = time_of_cr(tor.cr)
+    tor['obs_b'] = True
+    tor['a_source'] = ''
+    tor['a_block'] = ''
+    tor['sd_a_ind'] = np.nan
+    pol = pd.read_csv(MWO/INPUTS['composite'], usecols=['cr','latitude_deg','source','instrument','fill_abs_uncertainty_1e22Mx','poloidal_hmi_scale_1e22Mx'])
+    pol = pol.loc[pol.latitude_deg.eq(60)&pol.cr.between(CR_COMPOSITE,CR_END)&pol.source.ne('interpolated')&pol.poloidal_hmi_scale_1e22Mx.notna()].copy()
+    # W1 cycle blocks, exact documented CR convention. No comparison to the toroidal series.
+    starts = pd.to_datetime(['1976-03-01','1986-09-01','1996-08-01','2008-12-01','2019-12-01'])
+    edges = np.floor(1+(starts.to_julian_date().to_numpy()-2398167.329)/27.2753).astype(int)
+    names = []
+    for r in pol.itertuples():
+        if r.source=='WSO_fill_local': name='WSO_fill'
+        elif r.instrument=='HMI': name='HMI'
+        elif r.instrument=='MDI': name='MDI'
+        elif r.instrument=='MWO_POLFIL': name=f'MWO_b{np.searchsorted(edges,r.cr,side="right")}'
+        else: raise ValueError(f'unknown source {r.source}/{r.instrument}')
+        names.append(name)
+    pol['a_block'] = names
+    pol['a_source'] = pol.source
+    pol['sd_a_ind'] = np.maximum(.1495,pol.fill_abs_uncertainty_1e22Mx.fillna(0))
+    ev = tor.drop(columns=['a_source','a_block','sd_a_ind']).merge(pol[['cr','a_source','a_block','sd_a_ind']],on='cr',how='left',validate='one_to_one')
+    ev['a_source'] = ev.a_source.fillna(''); ev['a_block'] = ev.a_block.fillna('')
+    fac = pd.read_csv(MWO/INPUTS['faculae'],usecols=['t','F_se','a_fac_1e22Mx'])
+    fac = fac.loc[(fac.t<time_of_cr(CR_COMPOSITE))&fac.a_fac_1e22Mx.notna()].copy()
+    c = pd.read_csv(MWO/INPUTS['faculae_cal']).set_index('statistic').value
+    k,sk,s_res = (float(c[i]) for i in ('k_F_1e22Mx_per_count','sigma_k','s_res_1e22Mx'))
+    fac = pd.DataFrame({'cr':np.nan,'t':fac.t,'obs_b':False,'a_source':'faculae_annual','a_block':'faculae',
+                        'sd_a_ind':np.hypot(k*fac.F_se,s_res)})
+    ev = pd.concat([ev,fac],ignore_index=True).sort_values('t',kind='stable').reset_index(drop=True)
+    ev['obs_a'] = ev.a_block.ne('')
+    assert np.all(np.diff(ev.t)>=0) and ev.obs_b.sum()==2038 and ev.obs_a.sum()==845
+    assert ev.loc[ev.obs_a,'sd_a_ind'].gt(0).all()
+    coef = pd.read_csv(MWO/INPUTS['coefficients']).query('latitude_deg == 60')
+    sd = {'HMI':0.,'faculae':sk/k}
+    divisor = 1. if conservative else 1.96
+    for r in coef.itertuples():
+        if r.instrument=='MWO_POLFIL': sd[f'MWO_b{int(r.block)}']=float(r.total_rel)/divisor
+        elif r.instrument=='MDI': sd['MDI']=float(r.total_rel)/divisor
+    sd['WSO_fill']=sd['MWO_b1']
+    assert set(ev.a_block)-{''} <= sd.keys()
+    return ev,sd
+
+
+def heun(p,state,h,rng):
+    noise=np.array([0.,p.Omega*p.sigma_a*np.sqrt(h)*rng.standard_normal()])
+    first=p.drift(state)
+    predictor=state+h*first+noise
+    return state+0.5*h*(first+p.drift(predictor))+noise
+
+
+def propagate(p,state,span,rng,dt=.01):
+    if span<0 or dt<=0: raise ValueError('invalid interval')
+    n=int(np.ceil(span/dt))
+    if n==0: return state.copy()
+    h=span/n  # exact time of the next observation, including faculae years
+    for _ in range(n): state=heun(p,state,h,rng)
+    if not np.isfinite(state).all(): raise FloatingPointError('non-finite trajectory')
+    return state
+
+
+def simulate_latent(p,events,rng,dt=.01,spin=300.,burn=100.):
+    state=np.array([5.,0.]); deterministic=Dynamics(p.k,p.mu,p.Omega,0.,p.lam,p.q,p.r)
+    state=propagate(deterministic,state,spin,rng,dt)
+    state=propagate(p,state,burn,rng,dt)
+    values=np.empty((len(events),2)); previous=float(events.t.iloc[0])
+    for i,t in enumerate(events.t):
+        state=propagate(p,state,t-previous,rng,dt); values[i]=state; previous=t
+    return values
+
+
+def draw_external_scales(sd,rng):
+    """Positive scale factors with externally specified mean 1 and relative sd, drawn once per block."""
+    scales={}
+    for name,s in sd.items():
+        variance=np.log1p(s*s)
+        scales[name]=float(np.exp(rng.normal(-variance/2,np.sqrt(variance)))) if s else 1.
+    return scales
+
+
+def simulate_observations(p,d,events,sd,latent,rng):
+    """Generate synthetic observations. Shared discrepancy and external scale draws common to all events in each block."""
+    scales=draw_external_scales(sd,rng)
+    sigma_b=d.sd_b*np.sqrt(d.frac_b)
+    sigma_ind=d.sd_b*np.sqrt(1-d.frac_b)
+    etab=rng.normal(0,sigma_b); etaa=rng.normal(0,d.sd_a)
+    B=np.full(len(events),np.nan); A=B.copy()
+    previous=float(events.t.iloc[0])
+    for i,e in enumerate(events.itertuples()):
+        span=e.t-previous
+        phi_b=np.exp(-span/d.corr_b_yr); phi_a=np.exp(-span/d.corr_a_yr)
+        etab=phi_b*etab+sigma_b*np.sqrt(-np.expm1(-2*span/d.corr_b_yr))*rng.standard_normal()
+        etaa=phi_a*etaa+d.sd_a*np.sqrt(-np.expm1(-2*span/d.corr_a_yr))*rng.standard_normal()
+        if e.obs_b: B[i]=latent[i,0]+etab+rng.normal(0,sigma_ind)
+        if e.obs_a: A[i]=scales[e.a_block]*latent[i,1]/p.Omega+etaa+rng.normal(0,e.sd_a_ind)
+        previous=e.t
+    return B,A,scales
+
+
+def selftest(audit):
+    ev,sd=event_template(); _,wide=event_template(True)
+    assert sd['HMI']==wide['HMI']==0 and np.isclose(sd['faculae'],wide['faculae'])
+    for name in set(sd)-{'HMI','faculae'}: assert np.isclose(wide[name],1.96*sd[name])
+    assert ev.loc[ev.obs_a,'a_source'].value_counts().to_dict()=={'composite':761,'faculae_annual':58,'WSO_fill_local':26}
+    old=audit['synthetic']['previous_S25_median']; q=1/old['B0']**2
+    static=Dynamics(old['k'],old['mu'],old['Omega'],old['sigma'],old['lam'],q,0.)
+    test=np.array([[10.,3.],[-7.,-4.],[0.,0.]])
+    drift=static.drift(test)
+    expected=-old['k']*old['Omega']*test[:,0]+(old['mu']/(1+(test[:,0]/old['B0'])**2)-old['lam'])*test[:,1]
+    assert np.allclose(drift[:,1],expected,atol=1e-14)
+    # Energy identity, for the deterministic drift of either form.
+    p=Dynamics(static.k,static.mu,static.Omega,static.sigma_a,static.lam,static.q,static.q*9.)
+    de=p.k*p.Omega*test[:,0]*p.drift(test)[:,0]+test[:,1]*p.drift(test)[:,1]
+    den=1+p.q*test[:,0]**2+p.r*test[:,1]**2
+    assert np.allclose(de,(p.mu/den-p.lam)*test[:,1]**2,atol=1e-14)
+    assert np.array_equal(propagate(p,test[0],0.,np.random.default_rng(42)),test[0])
+    # Entire example trajectory generated on the real pattern of events, but with fully synthetic values.
+    seed=90_510_021  # a preparatory test only, outside the future D seed reservation
+    match=next(r for r in audit['synthetic']['matched_amplitude_scenarios'] if r['anchor']=='higher_gain_synthetic' and r['tau_yr']==2)
+    p=Dynamics(static.k,match['mu'],static.Omega,static.sigma_a,match['lam'],match['q'],match['q']*match['tau_yr']**2)
+    latent=simulate_latent(p,ev,np.random.default_rng(seed))
+    b,a,c=simulate_observations(p,Discrepancy(),ev,sd,latent,np.random.default_rng(seed+1))
+    b2,a2,c2=simulate_observations(p,Discrepancy(),ev,sd,latent,np.random.default_rng(seed+1))
+    assert np.array_equal(b,b2,equal_nan=True) and np.array_equal(a,a2,equal_nan=True) and c==c2 and c['HMI']==1.
+    assert np.array_equal(np.isfinite(b),ev.obs_b) and np.array_equal(np.isfinite(a),ev.obs_a)
+    assert np.isfinite(latent).all()
+    return {'status':'SELFTEST sintetico, nessun confronto con segnali osservati','seed_synthetic_only':seed,
+            'event_rows':len(ev),'b_observations':int(ev.obs_b.sum()),'a_observations':int(ev.obs_a.sum()),
+            'scale_blocks':{name:int(ev.a_block.eq(name).sum()) for name in sd},'external_relative_sd':sd,
+            'external_relative_sd_conservative':wide,'tested_reference_delta':match['delta_at_ref'],
+            'finite_latent_states':len(latent),'checks':['tau=0 equals S25 A1','energy identity','zero time step',
+              'exact event times','one shared scale per block','reference HMI factor fixed','mask and reproducibility']}
+
+
+if __name__=='__main__':
+    audit=json.loads(Path(__file__).with_name('AUDIT_D.json').read_text())
+    result=selftest(audit)
+    print(json.dumps(result,indent=2,ensure_ascii=False))
+    if len(sys.argv)>1: Path(sys.argv[1]).write_text(json.dumps(result,indent=2,ensure_ascii=False)+'\n')
+
+exec
+/bin/bash -lc 'cat reviews/AUTONOMA_20261221/D_PREPARAZIONE/PROPOSTA_D_PER_CLAUDE.md' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+# D — fit globale della dinamo con le due forme dell'equazione (8)
+
+**Proposta Codex, 21/12/2026, durante la pausa Claude. Da sottoporre a revisione reciproca.** Attuazione del programma §§ 22 e 23, a complemento dei test osservativi della nota di aprile (§§ 1–3, eq. 1–2 e 8). Stato: audit di copertura, verifica numerica deterministica e prototipo di generatore sintetico completati. Nessuna stima osservativa di D, nessun protocollo congelato. L'ordine delle corse resta quello del programma: completamento S2 e Kodaikanal, poi D.
+
+## 1. Domanda e modello di partenza
+
+La serie globale accoppiata di attività toroidale e flusso polare permette di discriminare una saturazione dipendente dall'ampiezza da una che dipende anche dalla velocità di variazione, e di vincolare un tempo globale τ? Esito condizionato al modello dinamico, complementare alla misura diretta dell'efficienza BL dei passi B, C1, A, B1, C lungo e S2–S3.
+
+Propongo il prolungamento annidato del modello M-AQ di S25, nella sua forma **con decadimento** (amendamento A1). È già definito nel repo MWO, `docs/SINDY_PROTOCOL_S25.md`. In unità di anni, a = flusso polare (10²² Mx), b = toroidale (√SSN), v = Ωa:
+
+```
+ db = v dt
+ dv = [-kΩ b + (μ/D − λ) v] dt + Ω σ_a dW
+ M1: D = 1 + q b²
+ M2: D = 1 + q b² + r v²,  r = q τ²
+```
+
+k, Ω, μ, λ > 0, q ≥ 0, r ≥ 0, σ_a ≥ 0. Il modello M2 con r = 0 è esattamente M1. Parametri comuni e stessa legge del rumore. λ rappresenta il decadimento, essenziale nella famiglia M-AQ. Il parametro che moltiplica v² ha unità anni²/(√SSN)², perciò τ = √(r/q) è in anni e può essere ricavato solo quando q e r sono vincolati. Se q tende a zero con r positivo, la stima di τ può risultare illimitata. In b,v la variabile v è la derivata del toroidale latente, senza derivare numericamente SIGNED rumoroso.
+
+**Interpretazione del modello da concordare:** questa è un'estensione fenomenologica del M-AQ di S25, che nella seconda equazione sottopone a quenching il termine di amplificazione proporzionale ad a. L'espansione all'ordine cubico dell'estensione dinamica produce −μq b²v e −μr v³. Quindi una sua preferenza non identificherebbe il coefficiente del termine b v² del modello di Bonanno–Arlt. Il modello literalmente basato su una sorgente α_eff(b, v)b, con decadimenti, generazione toroidale e ritardi di trasporto, è un'altra chiusura: richiederebbe una specifica propria e la verifica dell'instabilità oscillatoria e della saturazione. Propongo di fissare la famiglia primaria S25 prima della prova; la scelta della chiusura fisica rimane da discutere con Claude prima del congelamento. Il τ di D resta un parametro efficace globale, distinto dal τ osservativo di una sorgente per BMR e dal tempo di trasporto.
+
+## 2. Un limite analitico del disegno globale, verificato
+
+Su un'orbita armonica b = A sin(ωt), v = Aω cos(ωt), si ha v² = ω²(A² − b²), quindi
+
+```
+ 1 + q(b² + τ²v²) = C + q(1 − τ²ω²)b²
+ C = 1 + qτ²ω²A²
+```
+
+Per τω < 1 lo stesso fattore di amplificazione μ/D si ottiene esattamente con un modello statico μ' = μ/C, q' = q(1 − τ²ω²)/C. Al limite τω = 1 il denominatore è costante lungo l'orbita. Perciò è fondamentale disporre di variazione del tasso a pari ampiezza fra cicli con diverse forme, ampiezze e velocità. La fase media in quadratura (S1) da sola non risolve questa degenerazione. L'identità è verificata nel test deterministico su 1000 punti con scarto massimo 1,11 × 10⁻¹⁶.
+
+Le prove sintetiche con le mediane M-AQ di S25 hanno cicli stabili e periodi fra 21,56 e 21,62 anni, ma l'ampiezza cambia da 17,58 (τ = 0) a 5,79 (τ = 5). Per evitare che un confronto a parametri noti usi questa differenza banale, ho costruito anche dieci scenari accoppiati con ampiezza deterministica comune 12 √SSN, riscalando q grazie all'invarianza b,v → c(b,v), q,r → (q,r)/c². Il test indipendente della nuova integrazione recupera l'ampiezza 12 in ciascuno, con periodi 21,52–21,79 anni. Due ancoraggi: mediane S25 (μ ≃ 0,321, λ ≃ 0,255) e variante sintetica di maggiore amplificazione (μ = 0,45, λ = 0,20). Definiamo per i test una soppressione di riferimento a b*=10, v*=3 unità √SSN/anno,
+
+```
+ δ* = r v*² / (1 + q b*² + r v*²).
+```
+
+| Ancoraggio sintetico | τ = 0 | τ = 1 | τ = 2 | τ = 3 | τ = 5 anni |
+|---|---:|---:|---:|---:|---:|
+| Mediane S25, ampiezza pareggiata | 0% | 3,4% | 8,8% | 12,7% | 16,8% |
+| Amplificazione maggiore, ampiezza pareggiata | 0% | 6,6% | 18,8% | 29,4% | 42,3% |
+
+Sono scenari sintetici di preparazione, con ancoraggio esplicitamente post hoc a un modello precedentemente stimato. Non rappresentano misure di quenching o di τ sul Sole. δ* serve a confrontare la potenza a parità di scala, non coincide con la δ della regressione regionale.
+
+## 3. Disegno osservativo: audit dei file già disponibili
+
+Finestra primaria CR 275–2312 (1874,358–2026,473, tempo in anni giuliani come SINDy; prime CR della serie comune dal maggio 1874). Finestra SINDy più estesa dal 1818 utilizzabile come sensibilità toroidale separata, non dopo aver scelto l'esito. File MWO in sola lettura; SIGNED resta congelato e serve esclusivamente come osservazione dell'equazione dinamica.
+
+| Osservabile | Input | Conteggio verificato |
+|---|---|---:|
+| b, tot. | `results/MWO/DATA/SIGNED_CR_FINAL_AND_AUDIT_ALTERNATIVE.csv`, colonna `SIGNED_CR_FINAL` | 2038 CR |
+| a, annuale facole | `results/calibration/F2_FACULAE_ANNUAL.csv`, soltanto date prima della CR 1516 | 58 anni, 1907–1966 (1913 e 1963 assenti) |
+| a, magnetogrammi sopra 60° | `results/calibration/POLOIDAL_SERIES_FOR_SINDY_BY_CR.csv`, CR 1516–2312, `latitude_deg=60` | 787 CR: 761 composite, 26 WSO_fill_local |
+| a totale | unione delle due fonti a date proprie | 845 misure |
+| a, interpolati G2/G3 | 10 CR, esclusi dalla likelihood come osservazioni | 10 mascherate |
+| Sensibilità annuale | prima misura di ogni anno civile per ciascun proxy, indipendentemente | 153 b, 118 a |
+
+**Correzione di metadati rispetto alla descrizione storica S36:** i file locali hanno 58 misure annuali facolari valide, fino al 1966, perché la CR 1516 è centrata il 12/01/1967; le date esatte prevalgono sulla descrizione «59 valori 1907–1965». Non cambiare i protocolli storici. Non costruire facole interpolando per CR. Il composito e le facole condividono la scala HMI e parte della calibrazione: l'estensione annuale non costituisce un nuovo strumento indipendente durante l'overlap. Prima del fit verificarne di nuovo le impronte e i flag.
+
+GN ha copertura di 2038 CR nella finestra primaria, area di 1909 CR; eventuale confronto su un campione comune fissato prima del fit. Si valuta prima la robustezza a dipendenza temporale e scala polare; non serve iniziare con quattro proxy e decine di fit. Il segno di T è già assegnato nel prodotto, quindi una sensibilità a omissione di finestre vicino ai minimi è appropriata. Nessuna ricalibrazione dei proxy sulla dinamica.
+
+## 4. Legge delle osservazioni e dipendenza temporale
+
+Le difficoltà S39/S39b (inadeguatezza della likelihood, persistenza non descritta) si affrontano prima di usare una differenza di likelihood come evidenza. Proposta:
+
+```
+ b_obs(t) = b(t) + u_b(t) + e_b(t)
+ a_obs(t) = c_j v(t)/Ω + u_a(t) + e_a(t)
+```
+
+u_b e u_a sono discrepanze correlate a breve termine, per esempio OU stazionari indipendenti fra loro, con correlazioni temporali ℓ_b, ℓ_a distinte da τ. Includere il caso di varianza correlata zero come sensibilità. La persistenza può essere legata a variabilità solare, osservazione o costruzione del proxy. Non attribuirla a priori all'errore strumentale. Lo stesso modello di discrepanza vale per M1 e M2; verificare mediante simulazioni se assorbe la leva dinamica. Nel prototipo la varianza toroidale marginale di riferimento è 1,503² (S36), divisibile in una componente indipendente e una OU; per a la discrepanza OU si somma alla componente indipendente esterna. Il valore della frazione, le scale OU e l'eventuale stima della varianza totale vanno concordati e fissati nella procedura prima delle corse scientifiche.
+
+Per a si adotta la decomposizione esterna della calibrazione:
+
+- Facole: σ_ind = √[(k_F F_se)² + s_res²], con k_F = 0,151722144, s_res = 0,317505275; fattore condiviso sd σ_k/k_F = 0,047333443. Il quadrato della componente comune ricostruisce, insieme alla componente indipendente, l'incertezza annuale pubblicata (verifica nel file audit).
+- Magnetogrammi: componente indipendente 0,1495 (S36), mantenendo l'incertezza del riempimento WSO con max(0,1495, fill_abs_uncertainty). Fattori per blocco MWO, MDI e WSO come S27, HMI c=1. Distribuzione esterna fissata (ipotesi lognormale con media 1 e sd relativa `total_rel/1.96` nel prototipo, sensibilità `total_rel`, facole con la propria σ_k/k_F). Non ottimizzare né aggiornare i coefficienti di calibrazione usando SIGNED o i risultati del fit. Integrare l'incertezza esterna con la stessa regola per entrambi i modelli, senza pubblicare scale stimate dal fit. La scelta lognormale, l'ipotesi di indipendenza dei blocchi e la sensibilità vanno riviste con Claude.
+- Dati annuali: stessa struttura di incertezza comune ai blocchi, perché il diradamento non elimina la calibrazione condivisa.
+
+Il prototipo `d_synthetic.py` implementa la griglia degli eventi (2096 istanti, 2038 b e 845 a), l'integrazione Heun del processo latente a tempo esatto di ciascun evento, le scale esterne condivise e il simulatore di discrepanza correlata. Il selftest sintetico della forma dinamica con effetto di riferimento 18,8% è riuscito. In particolare, la distribuzione osservativa annidata, i blocchi e le maschere sono identici fra i modelli. La likelihood candidata dovrà riprodurre le stesse scelte nel filtro; nessuna likelihood osservativa è stata calcolata qui.
+
+## 5. Strategia statistica proposta per il protocollo definitivo
+
+1. **D0, implementazione e test numerico.** Riutilizzare l'architettura a eventi del filtro S36, aggiungendo le discrepanze correlate e la marginalizzazione delle scale con distribuzioni esterne congelate. Verifiche: M1 = M2 con r=0, riproducibilità, passo dimezzato, simulatore/filtro coerenti, casi gaussiani di riferimento con likelihood verificabile. Come percorso efficiente, filtro a particelle con aggiornamento condizionale analitico per le componenti gaussiane quando possibile. Un'approssimazione della likelihood deve essere verificata su dati sintetici con più particelle e semi indipendenti. Registrare tempi e costo prima di fissare le taglie definitive; evitare i problemi S35/S38 di ottimi sotto-massimizzati.
+2. **D1, capacità di discriminare le due forme su dati sintetici con parametri ignoti.** Usare gli scenari ad ampiezza/periodo simili del § 2 e la vera griglia osservativa del § 3, perturbando l'ampiezza/forma dei cicli attraverso il rumore dinamico. Calibrare e verificare su insiemi indipendenti sia i nulli statici (r=0) sia le alternative con effetti diversi, con errori condivisi e correlati come nella procedura finale. Adattare entrambi i modelli a ogni replica mediante ottimizzazione multi-start; il confronto fra parametri noti è solo uno screening del costo/potenza, non vale come identificabilità del fit. Iniziare con pochi record per scenario e con un test di convergenza; fissare in protocollo numero definitivo o regola di arresto valida (senza usare l'esito solare).
+3. **Statistica primaria:** Λ = 2(ℓ₂,max−ℓ₁,max), su identiche osservazioni/nuisance. La distribuzione di Λ si calibra con simulazioni statiche e rifit, perché r=0 è al bordo. L'ottimo statico rimane sempre candidato per M2; include r=0 esattamente. Proposta di soglia nominale 5% con verifica indipendente (limite superiore Wilson ≤10% sui nulli) e potenza adeguata se limite inferiore Wilson ≥80% agli effetti prefissati; dichiarare i casi non risolti. La differenza fra log-likelihood deve essere risolta rispetto a errore Monte Carlo, bias del filtro e instabilità da punti iniziali. BIC/AIC e numero di parametri si riportano come descrittivi con ipotesi e non sostituiscono il test calibrato.
+4. **Identificabilità di τ:** profilo bidimensionale in q,r con riottimizzazione di ogni altro parametro, oppure profilo su τ imponendo r=qτ². Valutare esplicitamente r=0, q vicino a zero, margini del dominio e ampliamento prefissato della griglia τ; evitare il rapporto √(r/q) quando q non è separato da zero. Soglia di profilo da calibratura/rifit indipendente; pubblicare un intervallo fisico solo con copertura dimostrata (obiettivo 95%, criterio di verifica da fissare) e insieme finito interno alla griglia. Proporre la stessa soglia di precisione usata in O3 (rapporto estremo superiore/inferiore ≤3) come requisito per chiamarlo identificato. Se il profilo tocca lo zero, un bordo o q=0, riportare l'insieme dei valori e la soppressione δ*, con lettura «τ non identificabile».
+5. **D2, confronto osservativo.** Dopo le verifiche di correttezza, congelare configurazione dei due modelli e fare il fit una volta, con i controlli dell'ottimo. Anche un fit descrittivo privo della potenza richiesta può essere utile per la verifica di adeguatezza, purché non produca un verdetto di discriminazione o un intervallo fisico di τ. Se il metodo di stima non è affidabile, nessuna lettura della likelihood osservativa. Dati già visti nelle fasi precedenti: analisi post hoc.
+6. **Adeguatezza obbligatoria** prima di una preferenza: distribuzione di lunghezze e ampiezze dei semi-cicli, tempi di salita e Waldmeier, accoppiamento fra a e b, dispersione e autocorrelazioni delle innovazioni (1, 2, 6 e 13 CR), distribuzioni predittive di entrambi i proxy. Applicare la stessa procedura alle repliche simulate e rifittate, con soglie congiunte fissate prima del fit, evitando la sola verifica plug-in di S39. La sensibilità annuale conserva la sua verifica di adeguatezza e l'errore sistematico condiviso. Ogni differenza di likelihood di modelli inadeguati è soltanto descrittiva.
+7. **Verifica temporale:** se entrambi sono adeguati, confrontare la previsione dei proxy sui cicli successivi a punti di taglio fissati prima dell'analisi, rifacendo le stime con i soli dati precedenti al taglio e con la stessa definizione di calibrazione congelata. Punteggio log-predittivo per a e b, scomposizione per ciclo, calibrazione e incertezza a blocchi di ciclo. Si tratta di verifica retrospettiva, poiché la scala polare è stata ricostruita usando dati fino al 2026. Non trasformare il risultato in una previsione del ciclo 26.
+
+**Esiti da distinguere:** (i) evidenza calibrata di dipendenza dal tasso in una famiglia adeguata; (ii) confronto non decisivo con potenza misurata; (iii) identificabilità di τ separatamente; (iv) inadeguatezza del modello o del metodo. Un esito del fit globale resta condizionato alla chiusura prescelta. Non converte l'esito indeciso delle misure BL dirette in una conferma osservativa del meccanismo.
+
+## 6. Passaggio a Claude
+
+File preparatori in questa cartella:
+
+- `audit_d.py` e `AUDIT_D.json`: otto impronte input, audit delle coperture, decomposizione dell'errore facolare, identità armonica e integrazioni deterministiche, scenari con ampiezza 12.
+- `d_synthetic.py` e `SELFTEST_D.json`: struttura degli eventi e simulatore sintetico, prova a τ = 2 anni, senza fit osservativo.
+- Bozza presente: scelte del modello, legge osservativa, stadi e criteri proposti per la revisione.
+
+Richiesta a Claude: rivedere la scelta della chiusura S25 estesa, il trattamento delle scale/OU, e la strategia di ottimizzazione. Concordare bounds, numeri di repliche, semi e calendario dopo le prove sintetiche di costo. Congelare i protocolli scientifici solo dopo doppia revisione e completamento S2/Kodaikanal; simulazioni lunghe nella finestra 18–09. I dati del repository MWO restano in sola lettura. Il codice di preparazione non modifica le serie preesistenti. Nessuna operazione Git da parte di Codex.
+
+exec
+/bin/bash -lc "ls -l reviews/AUTONOMA_20261221/D_PREPARAZIONE; rg -n 'smoothing|Savitz|ampiezza|D1b|D3' docs/PROTOCOL_EQ8_D_DYNAMO_DRAFT.md" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+total 48
+-rw-rw-r-- 1 gianluca gianluca  7280 Dec 21 12:25 AUDIT_D.json
+-rw-rw-r-- 1 gianluca gianluca 16044 Dec 21 12:25 PROPOSTA_D_PER_CLAUDE.md
+-rw-rw-r-- 1 gianluca gianluca  1319 Dec 21 12:25 SELFTEST_D.json
+-rw-rw-r-- 1 gianluca gianluca  8156 Dec 21 12:25 audit_d.py
+-rw-rw-r-- 1 gianluca gianluca  9970 Dec 21 12:25 d_synthetic.py
+6:Kodaikanal). Nessun fit osservativo prima del congelamento, della verifica di adeguatezza e dello studio di potenza. Rev. 2: recepiti i nove punti del MODIFICO di Codex (`reviews/AUTONOMA_20261221/RISPOSTA_CODEX_D_R1.txt`): equivalenza Rayleigh–Van der Pol solo deterministica; livello del filtro verificato anche in due nulli perturbati; regole numeriche di D0 fissate; criterio congiunto d'adeguatezza con ampiezze e accoppiamento a–b; potenza dell'intera sequenza; dominio e cicli senza ciclo limite; adeguatezza di M2 prima di «rilevata»; D3 calibrato lungo la griglia e dopo la selezione; scale WSO come S27; audit SIGNED confermato da Codex.
+10:- **Punti:** § 1, eq. (1) (quenching di sola ampiezza) ed eq. (2) (quenching dinamico con τ); § 2, eq. (4), χ = τ ∂ₜB_φ;
+12:  ampiezza con quelli dinamici). D risponde a questi punti **su scala globale e attraverso un modello dinamico**: è
+15:  una saturazione che dipende anche dalla velocità di variazione (forma 2) rispetto a una di sola ampiezza (forma 1)? Con
+60:1,1·10⁻¹⁶). Le due forme si distinguono solo grazie alla variazione del tasso a pari ampiezza (cicli di forma, ampiezza
+62:studio di potenza hanno **ampiezza pareggiata** a quella del modello nullo (invarianza (b, v) → c(b, v), (q, r) → (q, r)/c²),
+63:così che la potenza non venga dalla banale differenza d'ampiezza.
+113:  riferimento: con μ > λ l'ampiezza del ciclo limite deterministico; con μ ≤ λ (nessun ciclo limite, oscillatore
+115:  alternative (§ 2, D1b) usa la stessa definizione.
+127:media dei semicicli, rapporto salita/discesa, correlazione fra ampiezza e tempo di salita). Le stesse statistiche su 100
+128:record simulati da M1 al parametro stimato e **rifittati** (non plug-in), più le statistiche di ampiezza (media e
+135:**D1b — calibrazione e potenza (prima del fit di M2 osservato).**
+141:- Alternative: M2 ad ampiezza pareggiata con τ = 1, 2, 3, 5 anni (q, r ricalcolati per avere la stessa ampiezza
+149:**D2 — confronto osservato (una volta).** Fit di M2 sui dati e Λ_obs, solo se D1 e le verifiche di D1b sono superate.
+157:**D3 — τ (O3), solo se D2 dà «rilevata».** Profilo su τ ∈ {0; 0,25; 0,5; 1; 2; 3; 5; 8} anni (r = qτ², tutto il resto
+182:  alternative 44_530_000 + 1000·j + r; D3 44_560_000 + 1000·g + r (g indice di griglia), copertura 44_570_000 + r; D2b
+186:  D1b richiedono circa 2 600 fit: il costo per fit si misura in D0; se D1 + D1b superano 12 ore su 14 processi, i numeri di
+190:  `D3_TAU.json`, ricevute. Riconteggio indipendente di Codex dopo ogni tappa osservativa.
+
+codex
+VERDETTO: MODIFICO
+
+- § 4 e § 9: l’approssimazione UKF può alterare anche il livello. La calibrazione lo verifica localmente.
+- D0: fissare inizializzazione e transitorio del simulatore, criteri di esclusione e trattamento dei fit instabili.
+- D1: precisare lisciatura, identificazione dei cicli e statistiche di accoppiamento con campionamento poloidale irregolare.
+- D1b: disciplinare le alternative irrealizzabili entro il dominio dei parametri.
+- D1b: la potenza dell’intera sequenza deve includere anche l’adeguatezza di M2 (D2b).
+- D3: verificare la copertura dopo tutti i criteri di selezione di D2, fissando una numerosità minima di repliche selezionate.
+- D3: definire come verificare la copertura quando τ̂ cade fra due nodi della griglia.
+
+Il resto è accettabile, compresa l’implementazione in C.
+tokens used
+46,275
+VERDETTO: MODIFICO
+
+- § 4 e § 9: l’approssimazione UKF può alterare anche il livello. La calibrazione lo verifica localmente.
+- D0: fissare inizializzazione e transitorio del simulatore, criteri di esclusione e trattamento dei fit instabili.
+- D1: precisare lisciatura, identificazione dei cicli e statistiche di accoppiamento con campionamento poloidale irregolare.
+- D1b: disciplinare le alternative irrealizzabili entro il dominio dei parametri.
+- D1b: la potenza dell’intera sequenza deve includere anche l’adeguatezza di M2 (D2b).
+- D3: verificare la copertura dopo tutti i criteri di selezione di D2, fissando una numerosità minima di repliche selezionate.
+- D3: definire come verificare la copertura quando τ̂ cade fra due nodi della griglia.
+
+Il resto è accettabile, compresa l’implementazione in C.

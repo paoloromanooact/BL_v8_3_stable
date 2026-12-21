@@ -73,7 +73,7 @@
   (`MemoryMax=12G`, `MemorySwapMax=0`); il fit si esegue dopo, solo per gli emisferi con accesso effettivo.
 - **14:20 — K:** trovata una bozza di Codex (`K_PREPARAZIONE/`, protocollo rev. 1, prototipo, audit, prova a secco). La
   rivedo criticamente invece di riscriverla.
-- **14:25–15:05 — K (§ 8.2, § 7.3 eq. 21, § 11.3).** Bozza rev. 1 di Codex rivista: rev. 2 (Claude) con predittori primari
+- **14:22–14:45 — K (§ 8.2, § 7.3 eq. 21, § 11.3).** Bozza rev. 1 di Codex rivista: rev. 2 (Claude) con predittori primari
   in modulo (T_amp, |Ṫ_amp|: il tilt è già in convenzione di Joy, la forma firmata per ciclo imporrebbe pendenze opposte nei
   cicli pari e dispari su 8 cicli) e ramo d sin α dell'eq. 21 con area ombrale (senza Hᵢ); Codex K_R1 MODIFICO (pendenze
   parziali per il segno, § 11.3) → rev. 3 (pendenze con bootstrap a blocchi; la dispersione fra blocchi è dichiarata
@@ -83,6 +83,16 @@
   blocchi (1906–1986, cicli 14–21; ciclo 22 senza supporto). **Primario: G₃ = +0,0005 [−0,0003; +0,0013] «indeciso»,
   G₃′ = −0,0002 [−0,0008; +0,0002] «indeciso»; pendenza di |Ṫ| a pari T +0,30 per sd [−0,44; +1,04]**, intervallo con lo
   zero (nessuna riduzione dei residui di Joy con |Ṫ|). Riconteggio di Codex in corso.
-- **15:20 — K chiuso.** Riconteggio indipendente di Codex: **CONFERMO** (17 configurazioni riprodotte, SSE, intervalli,
+- **14:52 — K chiuso.** Riconteggio indipendente di Codex: **CONFERMO** (17 configurazioni riprodotte, SSE, intervalli,
   pendenze e legge di Joy). Programma § 26 e righe D (§ 7.3 cataloghi, § 8.2, previsione 3, voce aperta) scritti da Claude:
   Codex MODIFICO (5 punti di forma e precisione) → **ACCETTO** al secondo giro.
+- **14:55–15:15 — D (fit globale di dinamo, §§ 1–3 e 12 della nota; programma § 22).** Rivista la proposta di Codex:
+  accettata come base con quattro rilievi miei. (1) **Chiusura fisica:** M-AQ smorza l'eccitazione netta μa = μḃ/Ω, non la
+  sorgente BL −kb; al terzo ordine M2 aggiunge un termine di Rayleigh (−μr ḃ³) al Van der Pol; una preferenza non identifica
+  il quenching letterale delle eq. 1–2. La chiusura letterale con ritardi non si esegue: **decisione per Gianluca**. (2) Filtro
+  di Kalman unscented scritto in C al posto del filtro a particelle; la validità viene dalla calibrazione simulata con lo stesso
+  filtro, verificata solo localmente. (3) Ordine: adeguatezza di M1 → calibrazione e potenza → fit di M2 osservato → τ solo
+  con copertura verificata. (4) SIGNED solo come dato (audit di Codex: le scale poloidali non usano SIGNED). Protocollo
+  `docs/PROTOCOL_EQ8_D_DYNAMO_DRAFT.md`: Codex MODIFICO ai round 1–4 (9, 7, 5, 2 punti, tutti recepiti) → rev. 5. Codice
+  `scripts/eq8_d_filter.c` + `scripts/eq8_d_dynamo.py`: selftest OK; 7 ms per verosimiglianza, ≈ 2 min per coppia di fit,
+  D1 + D1b ≈ 45 h di CPU (≈ 3–4 h su 14 processi). Prova a secco ridotta in corso. Nessun dato osservato letto.
