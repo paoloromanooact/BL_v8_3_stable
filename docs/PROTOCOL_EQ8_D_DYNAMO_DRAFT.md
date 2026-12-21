@@ -1,9 +1,50 @@
 # Equazione (8), passo D — fit globale di dinamo con le due forme dell'eq. (8) e τ globale
 
-**BOZZA rev. 6 (Claude, sessione autonoma del 21/12/2026)**, scritta a partire dalla proposta di Codex
+**BOZZA rev. 7 (rev. 6: Claude, sessione autonoma del 21/12/2026; rev. 7: Claude, sessione interattiva)**, scritta a partire dalla proposta di Codex
 (`reviews/AUTONOMA_20261221/D_PREPARAZIONE/PROPOSTA_D_PER_CLAUDE.md`, audit `AUDIT_D.json`, prototipo `d_synthetic.py`), da
 rivedere con Codex fino ad ACCETTO. Programma `docs/PROGRAMMA_EQ8_NOTA_20261215.md` §§ 22–23 (D dopo C lungo, S2 e
 Kodaikanal). Nessun fit osservativo prima del congelamento, della verifica di adeguatezza e dello studio di potenza. Rev. 2: recepiti i nove punti del MODIFICO di Codex (`reviews/AUTONOMA_20261221/RISPOSTA_CODEX_D_R1.txt`): equivalenza Rayleigh–Van der Pol solo deterministica; livello del filtro verificato anche in due nulli perturbati; regole numeriche di D0 fissate; criterio congiunto d'adeguatezza con ampiezze e accoppiamento a–b; potenza dell'intera sequenza; dominio e cicli senza ciclo limite; adeguatezza di M2 prima di «rilevata»; D3 calibrato lungo la griglia e dopo la selezione; scale WSO come S27; audit SIGNED confermato da Codex. Rev. 3: i sette punti del secondo giro (`RISPOSTA_CODEX_D_R2.txt`): livello alterabile dal filtro (§§ 4, 9); simulatore, esclusioni e fit instabili (D0); lisciatura, cicli e accoppiamento con campionamento irregolare (D1); alternative irrealizzabili e potenza con D2b (D1b); copertura dopo tutti i criteri di D2 con numerosità minima e τ̂ fra due nodi (D3). Limiti di q e r allineati ai limiti a priori di S25 (B₀ ∈ [3; 30]). Rev. 4: i cinque punti del terzo giro (`RISPOSTA_CODEX_D_R3.txt`): criterio congiunto d'adeguatezza continuo (max|z|) con 200 repliche e verifica del tasso di rifiuto sui nulli indipendenti; esito con tutte le alternative irrealizzabili; stabilità di Λ anche nelle repliche selezionate; profilo q = 0 calibrato e limite di r = 2 in D3; copertura dal fit vincolato al nodo e τ̂ fuori griglia. Rev. 5 (`RISPOSTA_CODEX_D_R4.txt`): statistiche non definite e varianza nulla nel criterio congiunto; convergenza di una partenza solo con il successo dichiarato dall'ottimizzatore. Rev. 6 (`RISPOSTA_CODEX_D_R5.txt` e prova a secco): criterio congiunto «non calibrato» con soglia non finita o meno di 20 repliche; uguaglianza esatta per le statistiche costanti e stessa esclusione nel leave-one-out; limite del 5% sulle divergenze in ogni famiglia; potenza solo da famiglie calibrate; controlli D0 completi prima della ricevuta; un riavvio di ogni partenza dal proprio punto d'arrivo; codice di D3 scritto e congelato (terza ricevuta) solo se D2 rileva.
+
+**Rev. 7 (Claude, sessione interattiva, 21/12 pomeriggio) — chiusura primaria letterale delle eq. (1)–(2).** Decisione di
+Gianluca (programma §§ 27–27.1): «quello che volevi fare lo puoi fare va bene, però dobbiamo attenerci anche a quello presente
+nella nota». Il modello primario di D diventa **D-L** (§ 1bis): α_eff delle eq. (1)–(2) moltiplica la **sorgente BL** di un
+modello ridotto di Babcock–Leighton con ritardi di trasporto. Il modello M-AQ dei §§ 1–2 diventa la **chiusura secondaria**,
+dichiarata come diversa da quella della nota. Tutto il resto (legge delle osservazioni § 4, regole numeriche, tappe D0–D3,
+esiti, semi) vale per D-L con le sostituzioni del § 1bis; dove contrasta, vale il § 1bis.
+
+## 1bis. Modello primario D-L: le eq. (1)–(2) sulla sorgente BL
+
+In anni; a = flusso polare (10²² Mx, scala HMI), b = toroidale (√SSN firmato, eq. 5 della nota: B_φ ↔ T = ±√SSN):
+
+```
+da/dt = α_eff · b_d − a/τ_a + σ ξ(t)          (sorgente BL ritardata, decadimento poloidale, fluttuazioni della sorgente)
+db/dt = −ω · a_d − b/τ_b                       (effetto Ω ritardato, decadimento toroidale)
+M1 (eq. 1):  α_eff = α₀ / (1 + q b_d²)
+M2 (eq. 2):  α_eff = α₀ / (1 + q (b_d² + τ² ḃ_d²)) = α₀ / (1 + q b_d² + r ḃ_d²),   r = q τ²
+```
+
+- **Ritardi** (tempo di trasporto della sorgente BL verso i poli, T_BL, e del flusso poloidale verso la tachoclina, T_Ω),
+  come nei modelli ridotti BL con ritardo (Wilmot-Smith et al. 2006; Hazra, Passos & Nandy 2014). Per usare il filtro di
+  Kalman esistente, ogni ritardo è una **catena lineare di n stadi** (ritardo distribuito Erlang di media T e forma n, «linear
+  chain trick»): x₁' = (n/T)(x_in − x₁), …, x_n' = (n/T)(x_{n−1} − x_n); b_d = x_n della catena di b, a_d = x_n della catena
+  di a. **n = 4** fisso (sensibilità n = 8, ritardo più concentrato).
+- **ḃ_d** è la derivata del toroidale ritardato, ḃ_d = (n/T_BL)(x_{n−1} − x_n), già nello stato: nessuna derivata numerica dei
+  dati (il ruolo di τṪ nell'eq. 2, con Ṫ valutato all'istante in cui la sorgente agisce).
+- **Segni:** α₀ > 0, ω > 0 nella convenzione in cui a e b alternano con il ciclo; il segno della sorgente segue l'eq. (3)
+  (contributo dipolare di Joy). Parametri: α₀, ω, τ_a, τ_b, T_BL, T_Ω > 0; q, r ≥ 0; σ ≥ 0. M2 con r = 0 coincide con M1.
+- **Scala:** a e b sono nelle unità dei dati; q ha unità 1/(√SSN)², r anni²/(√SSN)², τ = √(r/q) in anni solo dove q è
+  separato da zero (O3). La combinazione α₀ω fissa la scala del ciclo; il prodotto è identificabile più dei singoli (dichiarato).
+- **Dominio iniziale (da fissare in D0 sui sintetici, prima del congelamento):** T_BL, T_Ω ∈ [0,5; 8] anni; τ_a, τ_b ∈ [1; 30]
+  anni; α₀, ω ∈ intervalli che producono periodi 8–15 anni nel modello linearizzato; q ∈ [0; 0,12] come M-AQ; r ∈ [0; 2];
+  σ ∈ [0; σ_max]. Configurazioni senza oscillazione o divergenti si escludono come nel § 4.
+- **Degenerazione armonica (§ 2):** vale anche qui per ḃ_d; si mantiene il pareggiamento d'ampiezza delle alternative.
+- **Stato del filtro:** (a, b, catena di b, catena di a, u_b, u_a, c_j): 2 + 2n + 2 + J componenti. Il codice C del filtro
+  si estende a stato di dimensione variabile; D0 verifica il nuovo filtro come il precedente (verosimiglianze M1 = M2 per
+  r = 0, passo dimezzato, recupero dei parametri, confronto descrittivo col filtro a particelle).
+- **Che cosa dice un esito:** una preferenza per M2 in D-L è una preferenza, nella famiglia D-L adeguata e con la potenza
+  misurata, per la forma letterale dell'eq. (2) rispetto all'eq. (1) sulla sorgente BL. Resta condizionata al modello (ritardi
+  a catena, decadimenti lineari, rumore additivo sulla sorgente) e post hoc.
+- **Secondaria:** M-AQ (§§ 1–2), con le stesse tappe, riportata accanto e mai al posto di D-L.
 
 ## 0. Punti della nota, domanda, stato
 
