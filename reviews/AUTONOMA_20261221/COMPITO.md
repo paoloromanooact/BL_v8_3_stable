@@ -103,3 +103,19 @@ indipendente di Codex (CONFERMO) → sezione del programma (§ 24 in poi) e riga
 - Aggiorna `reviews/AUTONOMA_20261221/STATO.md` a ogni passo: ora, cosa è stato fatto, commit, prossimo passo.
 - A fine lavoro scrivi in STATO.md un riepilogo per Gianluca, in italiano semplice: per ogni punto della nota, che cosa è stato
   fatto e l'esito.
+
+## Ripresa del 21/12 pomeriggio (dopo la pausa per il limite d'uso)
+
+- Stato ereditato (vedi STATO.md e programma §§ 24–25): S1 e S3 congelati, eseguiti e riconteggiati da Codex durante la
+  pausa (CONFERMO); testi rivisti da Claude (ACCETTO), commit `9d675af`. `C_LUNGO_CHIUSO` presente.
+- **Da fare, in quest'ordine:**
+  1. **S2:** recepire il MODIFICO di Codex sulla rev. 2 (`RISPOSTA_CODEX_S2_R2.txt`: blocco emisferico del fit), fino ad
+     ACCETTO; poi congelamento, corsa (se oltre 30 minuti, dopo le 18:00 come unità systemd), riconteggio, testo.
+  2. **K (Kodaikanal):** protocollo del test 3 sul catalogo NOAA (1906–1987, senza polarità: limite da dichiarare), T dalle
+     aree emisferiche; revisione, congelamento, corsa, riconteggio, testo.
+  3. **D (fit di dinamo, programma § 22):** parti dalla proposta di Codex `D_PREPARAZIONE/PROPOSTA_D_PER_CLAUDE.md` (audit e
+     prototipo sintetico). Rivedila criticamente (in particolare la chiusura fisica del modello, la degenerazione analitica
+     su un'orbita armonica, l'uso di SIGNED solo come dato e mai per calibrare), concorda con Codex il protocollo con studio
+     di potenza sintetico prima di ogni fit osservativo, e procedi con le stesse regole.
+- Fai commit e push di ogni pezzo (Codex non usa Git). Aggiorna STATO.md a ogni passo. Il riepilogo finale per Gianluca va in
+  STATO.md, punto per punto della nota.

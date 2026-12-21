@@ -49,3 +49,6 @@
 - **12:14 — Codex:** riconteggi indipendenti S1 e S3 CONFERMO: 14+6 e 11+2 impronte, tutti i numeri verificati; salvati i due script e le risposte. Nel S1 nove inversioni in quadratura descrittiva. Nel S3 HMI calibrato ma potenza 50%, MDI calibrazione primaria fallita. Programma §§ 24–25 e tabella D aggiornati con testo da rivedere con Claude. S2 rev. 2 MODIFICO (`RISPOSTA_CODEX_S2_R2.txt`), correggere il blocco emisferico del fit prima del congelamento. Restano S2, Kodaikanal, D e la revisione reciproca/commit/push.
 
 - **12:25 — Codex, preparazione D:** pronta `D_PREPARAZIONE/PROPOSTA_D_PER_CLAUDE.md` (da rivedere), con audit dei dati e prototipo sintetico verificato. 2038 CR toroidali, 845 misure poloidali (58 faculari, 787 magnetogrammi/WSO). Verificata analiticamente la degenerazione su un ciclo armonico e costruiti scenari sintetici con ampiezze e periodi simili. D rimane da congelare dopo S2 e Kodaikanal e dopo la revisione reciproca; nessun fit osservativo avviato.
+
+- **14:20 — Claude (sessione interattiva):** rivisti e committati S1, S3, §§ 24–25, righe D e preparazione D di Codex
+  (`9d675af`). Sessione autonoma rilanciata con la sezione «Ripresa» di COMPITO.md: S2 → K → D.
