@@ -791,3 +791,48 @@ C lungo mantiene la priorità operativa. Il prospettico e lo studio di orizzonte
 - **Lettura (testo concordato con Codex):** con il disegno secolare adottato, la potenza del 23,9% rende non decidibile un
   calo della resa del 20%. Non è una prova di assenza dell'effetto.
 - **Prossimo:** i punti della nota scritti con SSN e Kodaikanal (sessione autonoma `reviews/AUTONOMA_20261221/`), poi D.
+
+
+## 24. S1 — T mensile da SSN e quadratura (21/12, Codex durante la pausa Claude)
+
+**Stato:** protocollo rev. 3 e codice approvati da Codex al terzo giro, congelamento dopo C lungo; unica corsa conclusa,
+riconteggio indipendente CONFERMO. Testo di Codex rivisto da Claude il 21/12 pomeriggio: ACCETTO (numeri verificati su `S3_RESULTS.json` e sui riconteggi).
+
+- **Punti:** §§ 3, 6, 9.5–9.6 e 10.1 della nota, eq. (5), (15)–(17). SILSO V2.0 mensile per N, S e totale,
+  gennaio 1992–settembre 2026; 417 mesi per canale, 3 provvisori esclusi, 18 finestre SG7 al minimo escluse,
+  390 valori definiti di T e Ṫ per canale. χ e ρ_τ sono calcolati condizionatamente a τ = 0,25; 0,5; 1; 2; 3; 5 anni.
+- **Quadratura descrittiva post hoc:** nove inversioni valutabili (totale, Nord e Sud; cicli HMI 24 e 25 e composito H1
+  ciclo 23). Tutte soddisfano la regola prefissata |Δ_q| ≤ 2,75 anni, con massimo interno. Δ_q = da −1,009 a +0,981
+  anni. Le sei righe H1 dei cicli 22 e 24 sono n.d. per copertura/inversione. Il ritardo della massima correlazione di T
+  rispetto al dipolo è 47–68 mesi su HMI (r = 0,881–0,938) e 50–53 mesi sul composito H1 1992–2010
+  (r = 0,955–0,979), rispetto ai 66 mesi nominali. Le otto sensibilità sullo stesso periodo non cambiano la lettura
+  delle 15 righe; l'estensione H1 al 2026 cambia tre righe per la copertura aggiunta. Esito riferito al momento polare
+  HMI di fascia 60–75° e al flusso polare H1 sopra 60°, con pochi cicli e senza inferenza su quenching o τ.
+- Prodotti `results/EQ8_SSN/S1_MONTHLY/`; riconteggio indipendente dai file SILSO, HMI e H1, 14 input e 6 prodotti
+  con SHA-256 verificata, 1251 righe mensili, 288 righe di fase, nove inversioni e sei profili di ritardo.
+  `reviews/AUTONOMA_20261221/RISPOSTA_CODEX_S1_RICONTEGGIO.txt`.
+
+## 25. S3 — resa polare con l'integrale di SSN (21/12, Codex durante la pausa Claude)
+
+**Stato:** protocollo rev. 2 e codice approvati da Codex al secondo giro, unica corsa congelata conclusa,
+riconteggio indipendente CONFERMO. Testo di Codex rivisto da Claude il 21/12 pomeriggio: ACCETTO (numeri verificati su `S3_RESULTS.json` e sui riconteggi).
+
+- **Punti:** § 7.5, seconda forma eq. (23), e § 11, previsione 5. HMI C e MDI C esteso (ciclo 23), ritardi 13 e 26 CR;
+  numeratore firmato dei disegni precedenti e denominatore integrato dai giornalieri SILSO V2.0. Primario con T da SSN
+  mensile, media SSN nella finestra sorgente ≥ 5, peso proporzionale all'integrale SSN. Analisi post hoc.
+- **HMI (primario):** 320 e 294 celle a 13 e 26 CR. Calibrazione superata in tutte le verifiche V0–V3
+  (53, 22, 15, 57 verdetti direzionali su 1000, limite 62). γ₁₃ = +0,06550 [−0,23280; +0,60890], ossia
+  +3,0% della resa media per DS di |Ṫ| [circa −10,7%; +28,0%]; γ₂₆ = +0,27945. Potenza al −20% condizionata al
+  generatore standard: 200/400 = 50,0% (Wilson 45,1–54,9%). **Non decidibile per potenza (post hoc)**.
+- **MDI (primario):** 159 e 149 celle; la calibrazione fallisce perché il numero congiunto di verdetti inferiori
+  salta il valore prefissato 25 (arriva a 26). Nessun verdetto o potenza primari. Stima descrittiva γ₁₃ = +0,21902
+  [−0,06907; +0,83660]. La sensibilità MDI senza esclusione supera le quattro verifiche (42, 31, 41, 45 su 1000),
+  con potenza condizionata al −20% del 69,5% e verdetto non decidibile per potenza.
+- Le altre sensibilità sono non decisive: due fallimenti di calibrazione delle soglie, due insuccessi delle verifiche
+  alternative e un esito non decidibile per potenza. La seconda forma della resa lascia aperta la previsione 5.
+  Non autorizza una scelta tra le forme dell'eq. (8) né una stima di τ.
+- Prodotti `results/EQ8_SSN/S3_YIELD/`; riconteggio indipendente a partire da 986 celle e dai giornalieri SILSO,
+  11 input e 2 prodotti con SHA-256 verificata, riprodotti 8 disegni, soglie, γ, intervalli bootstrap, frequenze di
+  verifica e potenza. `reviews/AUTONOMA_20261221/RISPOSTA_CODEX_S3_RICONTEGGIO.txt`.
+
+**Prossimi:** S2 (revisione rev. 2 MODIFICO), Kodaikanal (dati locali scaricati, protocollo da completare), poi D.

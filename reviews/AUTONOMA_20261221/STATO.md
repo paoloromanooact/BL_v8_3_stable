@@ -37,3 +37,15 @@
   numero del giorno uguale all'anno del file nel 99,9% dei record.
 - Nota: la prima prova a secco di S2 è partita senza limitare i thread BLAS (carico 92); fermata dopo 3 minuti, lo
   script ora imposta un thread per processo nelle fasi parallele.
+
+- **12:06 — Codex, durante la pausa di Claude:** S1 congelato dopo ACCETTO S1_R3, SHA-256 protocollo `e190fcab68f5a6b7ef192bbcbac84b48e1f91fe5cd4674d237b479a8b9615208`; avvio della corsa prevista.
+
+- **12:06 — Codex, durante la pausa di Claude:** S1 corsa completata, 6 prodotti con impronte verificate in `results/EQ8_SSN/S1_MONTHLY`. Riconteggio scientifico in corso; commit e push spettano a Claude.
+
+- **12:08 — Codex, durante la pausa di Claude:** S3 congelato dopo ACCETTO S3_R2, SHA-256 protocollo `a01d99c171f97804ec7c9d4eaddd30d93f3b95fa40ca63e42ebe24f63128f96a`; avvio della corsa prevista.
+
+- **12:10 — Codex, durante la pausa di Claude:** S3 corsa completata, 2 prodotti con impronte verificate in `results/EQ8_SSN/S3_YIELD`. Riconteggio scientifico in corso; commit e push spettano a Claude.
+
+- **12:14 — Codex:** riconteggi indipendenti S1 e S3 CONFERMO: 14+6 e 11+2 impronte, tutti i numeri verificati; salvati i due script e le risposte. Nel S1 nove inversioni in quadratura descrittiva. Nel S3 HMI calibrato ma potenza 50%, MDI calibrazione primaria fallita. Programma §§ 24–25 e tabella D aggiornati con testo da rivedere con Claude. S2 rev. 2 MODIFICO (`RISPOSTA_CODEX_S2_R2.txt`), correggere il blocco emisferico del fit prima del congelamento. Restano S2, Kodaikanal, D e la revisione reciproca/commit/push.
+
+- **12:25 — Codex, preparazione D:** pronta `D_PREPARAZIONE/PROPOSTA_D_PER_CLAUDE.md` (da rivedere), con audit dei dati e prototipo sintetico verificato. 2038 CR toroidali, 845 misure poloidali (58 faculari, 787 magnetogrammi/WSO). Verificata analiticamente la degenerazione su un ciclo armonico e costruiti scenari sintetici con ampiezze e periodi simili. D rimane da congelare dopo S2 e Kodaikanal e dopo la revisione reciproca; nessun fit osservativo avviato.

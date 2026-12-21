@@ -4,7 +4,7 @@
 (`reviews/REVISIONE_MUTUA_EQ8_20261216/RISPOSTA_CODEX_TABELLA_D_R1.txt`, sette punti, e `..._R2.txt`, tre punti, recepiti); le decisioni restano a Gianluca.** Riferimenti:
 nota `docs/sharp_bl_diagnostics.pdf`; programma `docs/PROGRAMMA_EQ8_NOTA_20261215.md` (§§ 8–12 e sezioni H3, H4, H2,
 H1 + H7, H5, H8 in fondo); elenco dei punti in cima ad `AGENTS.md`. Tutti gli esiti su dati osservati sono **post hoc**
-(dati HMI già visti) salvo dove indicato; nessuna SSN, salvo H6 con SSN, eccezione dichiarata e autorizzata da Gianluca il 16/12 (programma § 14); T è il proxy magnetico HMI √T_syn (variante A) al posto di √SSN,
+(dati HMI già visti) salvo dove indicato; SSN usata nelle eccezioni autorizzate da Gianluca (H6 il 16/12, S1–S3 il 21/12); negli altri fit magnetici T è il proxy HMI √T_syn (variante A) al posto di √SSN,
 per scelta del progetto. Colonna «Stato»: **concordato** = testo già rivisto da Codex nel passo indicato; **bozza** = testo
 nuovo di questa tabella, **rivisto da Codex il 16/12 (MODIFICO, MODIFICO, ACCETTO al terzo giro,
 `RISPOSTA_CODEX_TABELLA_D_R1..R3.txt`)**, in attesa della lettura di Gianluca; **aperto** = voce non ancora trattata (motivo indicato).
@@ -32,6 +32,7 @@ questi dati (con la ragione).
 | Punto | Esito | Fonte | Stato |
 |---|---|---|---|
 | Eq. (5), T | T è la radice del proxy sinottico magnetico HMI per emisfero, in √G (variante A; variante B = T_syn, descrittiva), con segno per ciclo dove richiesto, al posto di √SSN | A | bozza |
+| Eq. (5), T = ±√SSN mensile (S1) | SILSO V2.0 per N, S e totale, 1992–2026; 417 mesi per canale, 390 con T e Ṫ definiti nel primario; esclusi i provvisori e le finestre SG7 al minimo. | S1, programma § 24 | riconteggio CONFERMO (21/12); testo Codex da rivedere con Claude |
 | Eq. (6), S_BL | S_BL per regione, per CR × emisfero e totale | SOURCES, P1 | bozza |
 | Eq. (7), ε_BL | eᵢ per regione (R1, 1938) e ε per CR × emisfero (C2, 255 celle) | R1, C2 | bozza |
 | **Eq. (8), forma 1** | «Post hoc su HMI, a T mediano il calo stimato è 0 % in R1 (insieme 95 % [0 %; 35 %], limite superiore unilaterale 95 % del 30 %) e 17,2 % in C2 (insieme 95 % del calo iniettato nelle regioni [0 %; 60 %] e limite unilaterale entrambi a fine griglia), con zero compatibile a entrambi i livelli sotto il generatore C1.» B: «M1 non migliora su M0» (G₁ R1 −0,00076, C2 −0,0171) | H3, B | concordato |
@@ -62,8 +63,10 @@ questi dati (con la ragione).
 | Punto | Esito | Fonte | Stato |
 |---|---|---|---|
 | Eq. (15), T con segno per ciclo, in quadratura col dipolo | «Sul tratto HMI osservato, inferiore a un ciclo magnetico, le inversioni del momento polare di fascia 60–75° distano 10,45–19,13 CR dai massimi di attività nel primario. Tutte le 54 righe soddisfano il criterio fissato di quadratura approssimata (\|Δ_q\| ≤ 36,75 CR, massimo di attività interno alla finestra). Con il segno adottato per T, la correlazione descrittiva è massima a ritardi positivi di 48–89 CR, a fronte di 73,5 CR nominali per un quarto di ciclo. Esito post hoc riferito al momento polare di fascia.» | H7 | concordato |
+| Eq. (15), quadratura con SSN mensile (S1) | Nove inversioni valutabili, HMI cicli 24–25 e H1 ciclo 23 (N, S, totale): tutte entro 2,75 anni dal massimo di attività (Δ_q da −1,009 a +0,981 anni); sei righe H1 non valutabili. Ritardi di massima correlazione 47–68 mesi (HMI), 50–53 (H1); nominale 66. Descrittivo, post hoc. | S1, programma § 24 | riconteggio CONFERMO (21/12); testo Codex da rivedere con Claude |
 | Eq. (16), Ṫ | Ṫ è la derivata del polinomio quadratico Savitzky–Golay centrato su 7 CR, per CR × emisfero. Nei fit firmati R1/C2 il segno è + per il ciclo 24 e − per il 25, secondo il ciclo assegnato alla riga; H7 applica il cambio di segno al confine magnetico di ciascun emisfero | A, R1/C2, H7 | bozza |
 | Eq. (17), χ = τṪ | Nelle regressioni (18)–(19), un τ fisso positivo riscalerebbe le colonne dinamiche, senza essere stimabile da quel confronto; τ non è identificato (vedi τ) | C1, E-b | bozza |
+| Eq. (16)–(17), SSN mensile (S1) | SG quadratico su 7 mesi, derivata per giorno/anno, χ e ρ_τ per i sei τ dichiarati (0,25–5 anni), 288 righe fase × emisfero/totale × ciclo × τ. τ indeterminato. | S1, programma § 24 | riconteggio CONFERMO (21/12); testo Codex da rivedere con Claude |
 
 ## § 7 Test
 
@@ -73,12 +76,12 @@ questi dati (con la ragione).
 | § 7.2, test 2, fasi (eq. 20) | D₂ è il contrasto tra \|Ṫ\| alto e basso entro quartili di T, espresso in Mm: D₂ = 2,38 [−2,25; +5,88] (R1) e 0,59 [−3,96; +4,84] (C2): indeciso (post hoc); tabella per fase × emisfero × ciclo descrittiva | B | bozza |
 | § 7.3, test 3, residui di Joy contro T o χ (eq. 21), SHARP | G₃ = −0,0014 [−0,0075; +0,0050]: indeciso; G₃′ = −0,0030 [−0,0059; −0,0009]: aggiungere χ a T peggiora l'errore fuori blocco (post hoc; intervalli descrittivi a fit fissati) | B | bozza |
 | § 7.3, test 3 SHARP, ramo Φ d sin α H | Ramo normalizzato in flusso: contrasto descrittivo −0,402 [−1,378; +0,573] Mm | SOURCES | bozza |
-| § 7.3, test 3 sui cataloghi del § 8.2 | «§ 8.2 / test 3 (eq. 21) sui cataloghi. Analisi post hoc descrittiva, 1996–2012, con predittori magnetici E-a2. Per i residui di Joy MWO (1527 gruppi) e DPD (1417), G₃ è indeciso anche nelle sensibilità. Nei primari vale −0,0104 [−0,0231; +0,0013] per MWO e +0,0015 [−0,0139; +0,0149] per DPD. Anche G₃′ è indeciso nei primari. Per la risposta secondaria Φ d sin α H, a pesi uguali, G₃ = +0,0033 [+0,0009; +0,0081], pari a una riduzione osservata della SSE fuori blocco dello 0,33 % sostituendo T con χ. L'intervallo è descrittivo, a fit fissati, e G₃′ resta indeciso. Kodaikanal non disponibile localmente.» | H5 | concordato |
+| § 7.3, test 3 sui cataloghi del § 8.2 | «§ 8.2 / test 3 (eq. 21) sui cataloghi. Analisi post hoc descrittiva, 1996–2012, con predittori magnetici E-a2. Per i residui di Joy MWO (1527 gruppi) e DPD (1417), G₃ è indeciso anche nelle sensibilità. Nei primari vale −0,0104 [−0,0231; +0,0013] per MWO e +0,0015 [−0,0139; +0,0149] per DPD. Anche G₃′ è indeciso nei primari. Per la risposta secondaria Φ d sin α H, a pesi uguali, G₃ = +0,0033 [+0,0009; +0,0081], pari a una riduzione osservata della SSE fuori blocco dello 0,33 % sostituendo T con χ. L'intervallo è descrittivo, a fit fissati, e G₃′ resta indeciso. Kodaikanal non disponibile localmente al momento di H5; catalogo acquisito il 21/12.» | H5 | concordato |
 | § 7.4, test 4, efficienza emisferica (eq. 22) | F₄ = 0,45 [0,37; 0,51] (R1, 56 concordi e 68 discordi) e 0,46 [0,38; 0,53] (C2, 43 concordi e 51 discordi): indeciso (post hoc) | B | bozza |
 | § 7.4, test 4, inversione e accumulo polare | «Analisi post hoc e descrittiva su HMI, fascia 60–75°, con WSO di controllo. Nel ciclo 24 l'inversione al Nord precede quella al Sud di 1,07 anni in HMI e 1,18 in WSO nel primario. Con persistenza di 26 CR l'ordine si rovescia in entrambe le serie. Nel ciclo 25 il ritardo Nord meno Sud è −0,18 anni in HMI e +0,28 in WSO. Nel 24 il Nord raggiunge metà del proprio massimo 1,67 anni dopo il Sud in HMI con w = 7 e 1,84 anni dopo nel primario WSO. Il confronto di accumulo resta indeterminato nel primario HMI. L'emisfero con \|Ṫ\| medio maggiore inverte più tardi in 1 ciclo su 2 nel primario HMI e in 0 su 2 nel primario WSO. I risultati dipendono dalla definizione di inversione e, con due soli cicli, lasciano la previsione 4 non decidibile.» | H1 | concordato |
 | § 7.5, test 5, resa polare (eq. 23, prima forma) | C (solo HMI, regola originale): non decidibile per mancata calibrazione (Wilson sup. 7,60%, soglia 5%); stima descrittiva γ₁₃ = +0,019 [−0,063; +0,181] su 343 celle a 13 CR. C esteso (cicli 23–25, sinottiche MDI non riempite): «non calibrato» (174 verdetti direzionali nulli su 1000, limite 62), nessun verdetto; descrittivo, ciclo 23 γ₁₃ = −0,19 [−0,32; +0,50]. Test 5 ricalibrato (post hoc, calibrazione superata con 46 e 42 su 1000): C (HMI) indeciso (γ₁₃ = +0,019, γ₂₆ = +0,089; potenza 69% al −20%); C esteso (MDI) indeciso, non decidibile per potenza (γ₁₃ = −0,192; potenza 25,9% al −20%) | C, C esteso, test 5 ricalibrato (programma §§ 15, 20) | concordato (20/12) |
 | § 7.5, test 5 su scala secolare (C lungo, 1907–2016) | Calibrato (60/1000 sotto G1, 22/1000 sotto G2). «Indeciso: non decidibile per potenza»: γ₁ = +5,9% della resa media per DS di \|Ṫ\| [circa −24%; +46%], potenza 23,9% a −20% (soglia 80%). Eq. (8) sulla resa: nessuna preferenza per la forma 2, τ non identificabile (insieme 0–5 anni). Facole MWO, MWO, MDI, HMI; T dalle aree, senza SSN; forma in area dell'eq. (23) | C lungo (`results/EQ8_C_LONG/`), programma § 22.1 | concordato (21/12; riconteggio CONFERMO, testo ACCETTO) |
-| § 7.5, eq. (23), seconda forma (normalizzata con SSN) | Da eseguire come passo separato con l’integrale di SSN emisferica nella finestra sorgente. In H6 SSN il numero di macchie è usato nel predittore | Programma § 23 | pianificato |
+| § 7.5, eq. (23), seconda forma (normalizzata con SSN) | S3 primario HMI: calibrato (V0–V3 53, 22, 15, 57 su 1000); 320/294 celle, γ₁₃ = +3,0% della resa media per DS di \|Ṫ\| [−10,7%; +28,0%]; potenza condizionata al −20% = 50,0% (soglia 80%): non decidibile per potenza. MDI primario 159/149 celle: calibrazione fallita (salto oltre 25 verdetti congiunti), nessun verdetto; MDI senza esclusione, sensibilità calibrata ma potenza 69,5%. Post hoc. | S3, programma § 25 | riconteggio CONFERMO (21/12); testo Codex da rivedere con Claude |
 
 ## § 8 Dati complementari
 
@@ -86,7 +89,7 @@ questi dati (con la ragione).
 |---|---|---|---|
 | § 8.1, cataloghi BMR HMI/MDI | E1 su HMI: eᵢ concorda con ARISE (ρ 0,90 [0,88; 0,92]) e con Yeates (ρ 0,98); concordanza di segno del 91,6 % con ARISE e del 96,0 % con Yeates, con maggioranza concorde in ogni cella ciclo × emisfero disponibile (Yeates copre solo il ciclo 24); il test sui ranghi per ARISE dà p = 0,37. E-a2 raccorda i predittori MDI alla scala HMI dividendo il proxy magnetico MDI per 1,367 prima di estrarre la radice. E-c, sulla risposta, non è stato eseguito | E1, E-a2 | bozza |
 | § 8.1, geometria rispetto a BARD | P3, 999 coppie HMI contemporanee: distanza assiale mediana del tilt fra P1 e BARD 3,4° [3,1; 3,8] (soglia ≤ 10°), polarità leading concorde nel 97,1 % [96,1; 98,1]; rapporto mediano dei flussi SHARP/BARD 1,67 (in eᵢ il fattore esplicito di flusso si elide). MDI: 68 abbinamenti, confronto descrittivo | P3 (`docs/P3_RESULTS_C1.md`) | bozza (lavoro precedente) |
-| § 8.2, cataloghi di macchie e tilt | Catalogo di tilt magnetici MWO del progetto (T3 R4, 1974–2012) e tilt in luce bianca DPD degli stessi gruppi: vedi test 3 sui cataloghi (H5); T3: pendenza del coefficiente di Joy con l'ampiezza β₃ = −4,93 [−10,21; +0,34] (descrittivo). Kodaikanal non sul PC | H5, T3 | bozza |
+| § 8.2, cataloghi di macchie e tilt | Catalogo di tilt magnetici MWO del progetto (T3 R4, 1974–2012) e tilt in luce bianca DPD degli stessi gruppi: vedi test 3 sui cataloghi (H5); T3: pendenza del coefficiente di Joy con l'ampiezza β₃ = −4,93 [−10,21; +0,34] (descrittivo). Kodaikanal: catalogo NOAA acquisito il 21/12 (1906–1987, tilt senza polarità), test 3 in preparazione | H5, T3, sessione autonoma 21/12 | bozza |
 | § 8.3, serie emisferiche (aree, poi SSN) | H6 con le aree emisferiche e la risposta ARISE (MDI e HMI, cicli 23–24; primario confermativo `mdi/R1` sul solo ciclo 23, `both` secondario, `hmi_arise` e `r1_ours` post hoc): «non calibrato» in tutti gli otto disegni e livelli, perché il generatore non riproduce i residui (nel primario `mdi/R1` l'AR(1) dei residui è 0,0070, sotto l'inviluppo [0,042; 0,279]); potenza al massimo 26,2%, nel secondario `both/R1`. H6 con SSN (eccezione dichiarata e autorizzata da Gianluca; passo interamente post hoc): tutti i 18 verdetti «non calibrato»; nel primario post hoc `both/R1` G₂ = −0,236% (soglia +0,076%). Le due forme e τ restano indeterminate. Vedi anche il confronto aree–SSN nel contesto SSN in fondo | H6 aree, H6 SSN (programma § 20) | concordato (20/12) |
 | § 8.4, campo radiale delle calotte polari | Momento polare HMI di fascia 60–75° (C), WSO come controllo; usato in C, H2, H1 + H7 | C, H2, H1 | bozza |
 | § 8.4, versioni delle mappe | Le 216 copie DRMS HMI `polfil` locali hanno ritardo di produzione `DATE − T_STOP` da 5 a 2774 giorni (mediana 388): la data di produzione della copia non coincide con la finestra di osservazioni usata dal riempimento, che può includere dati successivi alla rotazione. C, H1, H2 e H7 usano le Mr HMI NON riempite; per C esteso la scelta delle Mr MDI non riempite è già decisa nel protocollo (programma § 14) | `reviews/MAP_VERSIONS_20261203/` | bozza (lavoro precedente) |
@@ -109,7 +112,7 @@ questi dati (con la ragione).
 
 | Punto | Esito | Fonte | Stato |
 |---|---|---|---|
-| § 10.1, T e χ mensili | T e Ṫ per CR × emisfero (variante A); χ a meno della scala τ | A | bozza |
+| § 10.1, T e χ mensili | S1: serie mensile T = ±√SSN, Ṫ e χ condizionato ai sei τ dichiarati 0,25–5 anni, per N, S e totale; quadratura descrittiva in tutte le nove inversioni valutabili. | A, S1, programma § 24 | riconteggio CONFERMO (21/12); testo Codex da rivedere con Claude |
 | § 10.2, S_BL | Vedi eq. (6), (9)–(10) | SOURCES | bozza |
 | § 10.3, ε_BL | Vedi eq. (7), (13) | R1, C2 | bozza |
 | § 10.4, regressioni T contro (T, χ) | Vedi test 1 e forme 1–2 | B, C1 | bozza |
@@ -125,6 +128,7 @@ questi dati (con la ragione).
 | (3) contributo dipolare firmato per BMR ridotto nelle epoche rapide | «§ 11, previsione 3. Analisi post hoc descrittiva su 2304 HARP HMI del campione R1, usate come proxy delle BMR. A T fissato nel modello, la variazione stimata del contributo dipolare firmato dal primo al terzo quartile di \|Ṫ\| è −2,42 [−9,12; +5,17] in crescita e −3,45 [−7,98; +0,91] in declino, in 10³⁰ Mx cm per HARP. Gli intervalli descrittivi, non calibrati, comprendono zero nel primario e nelle nove sensibilità. In crescita il segno cambia restringendo il campione. Previsione 3 aperta.» Versione normalizzata per flusso (C1): dinamica non rilevata | H8, C1 | concordato |
 | (4) differenze emisferiche nella salita → efficienza e/o inversione | Efficienza: indeciso (test 4 di B); inversione e accumulo: non decidibile (H1, riga del test 4) | B, H1 | bozza |
 | (5) resa polare per flusso minore quando \|χ\| è grande | Vedi la riga del § 7.5: C esteso «non calibrato»; dopo la ricalibrazione post hoc, C (HMI) indeciso e C esteso (MDI) indeciso, non decidibile per potenza | C, C esteso, test 5 ricalibrato | concordato (20/12) |
+| (5) resa polare per unità di SSN, seconda forma eq. (23) | S3 primario HMI non decidibile per potenza (50,0% al −20%); MDI non decidibile per mancata calibrazione. Previsione 5 aperta. | S3, programma § 25 | riconteggio CONFERMO (21/12); testo Codex da rivedere con Claude |
 
 ## § 12 Sintesi
 
@@ -152,10 +156,10 @@ non entrano negli esiti sopra e si citano solo come contesto, con copertura nomi
 
 - **C lungo** eseguito il 21/12: «indeciso: non decidibile per potenza» (programma § 22.1). Il fit globale di dinamo
   segue l’ordine del programma § 22.
-- **Completamento della formulazione del PDF:** confronto mensile con T = ±√SSN e verifica della quadratura
-  con questo proxy (§§ 6 e 10.1), e seconda espressione della resa dell’eq. (23), con SSN integrata al
-  denominatore (§ 7.5). Vedi il programma § 23.
-- **Kodaikanal:** catalogo complementare non disponibile localmente. DPD e Mount Wilson coprono § 8.2.
+- **Completamento della formulazione del PDF:** S1 (T e quadratura) e S3 (resa con SSN) eseguiti e riconteggiati
+  (programma §§ 24–25). Rimane S2, confronto mensile delle due forme dell’eq. (8), in revisione.
+- **Kodaikanal:** catalogo NOAA 1906–1987 scaricato il 21/12; tilt in convenzione di Joy, nessuna polarità.
+  Test 3 e protocollo ancora da completare. DPD e Mount Wilson già trattati.
 - **Prospettico HMI:** fermato prima della corsa di orizzonte (programma § 22).
 - **Lettura di Gianluca:** le righe «bozza» e «concordato» attendono la sua lettura. I numeri sono ripresi
   dai riepiloghi congelati citati in «Fonte».
