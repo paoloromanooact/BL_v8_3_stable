@@ -1,4 +1,9 @@
-# Equazione (8), C lungo — resa polare su scala secolare, 1907–2016 (BOZZA rev. 3)
+# Equazione (8), C lungo — resa polare su scala secolare, 1907–2016 (BOZZA rev. 4)
+
+**Rev. 4 (21/12):** recepito il terzo MODIFICO di Codex (`…/RISPOSTA_CODEX_C_LUNGO_R3.txt`): copertura simulabile di G2,
+inizio della traiettoria e κ senza supporto, blocchi di calibrazione effettivi per CR, potenza G2 con taratura lineare e
+bersaglio irraggiungibile, ricetta facolare di H1 esplicita, semi dedicati a K3, limiti e insieme d'incertezza del profilo.
+Dove contrasta con le rev. 2–3, vale questa nota e il testo modificato.
 
 **Rev. 3 (21/12):** recepito il secondo MODIFICO di Codex (`…/RISPOSTA_CODEX_C_LUNGO_R2.txt`): guardia esplicita dei
 minimi su SG e intervalli polari, provenienza uniforme ai tre estremi, G2 specificato (stato iniziale, CR senza area,
@@ -39,11 +44,17 @@ con Codex fino ad ACCETTO, congelamento (via permanente), corsa unica, ricontegg
 - **Facole (1907–1966):** conteggi calibrati per polo `cN_Polar_Fac_Calibrated_North_2.0.dat`,
   `cS_Polar_Fac_Calibrated_South_2.0.dat` (Muñoz-Jaramillo et al. 2012, `data/external/MWO_POLAR_FACULAE/` del
   repository MWO) e k_F, σ_k di F2 (`F2_FACULAE_CALIBRATION.csv`).
-  - a_N(y + 0,67) = k_F · c_N e a_S(y + 0,17) = −k_F · c_S, come H1 § 2, con l'incertezza di H1 per polo.
+  - **Ricetta di H1** (`src/calibration/H1_HEMISPHERIC.py`, funzione `counts` e § 2), replicata:
+    - per ogni riga, c = media (NaN esclusi) dei valori assoluti delle colonne di conteggio (dispari), se = media delle
+      colonne di errore (pari), segno = segno della media delle colonne di conteggio;
+    - le righe con c, se o segno non definiti si scartano; l'anno è la parte intera della prima colonna;
+    - a_N(y + 0,67) = k_F · segno · c e a_S(y + 0,17) = −k_F · segno · c;
+    - incertezza u = √[(k_F se)² + (σ_k c)² + 2 s_res²], con k_F, σ_k, s_res di F2.
   - Selftest sui conteggi nativi: i nodi così calcolati, interpolati linearmente sui punti medi delle CR come in H1 § 2,
-    riproducono `a_N_1e22Mx` e `a_S_1e22Mx` delle CR `faculae_annual` (scarto relativo ≤ 10⁻⁶).
-  - **Anni mancanti:** un'epoca con conteggio NaN non ha valore. Non si interpola: sono il nord 1964–1966 e il sud 1913 e
-    1963–1966. Una differenza polare vale solo se entrambe le epoche hanno un conteggio misurato.
+    riproducono `a_N_1e22Mx` e `a_S_1e22Mx` delle CR `faculae_annual` (scarto relativo ≤ 10⁻⁶). Come in H1
+    (`np.interp`), oltre l'ultimo nodo valido il valore resta costante: il selftest lo replica.
+  - **Anni mancanti:** un'epoca scartata dalla ricetta non ha valore e non si interpola. Una differenza polare vale solo se
+    entrambe le epoche sono nodi della ricetta. L'elenco delle epoche mancanti per polo è registrato nell'audit.
 - **Magnetografi (1967–2026):** `HEMISPHERIC_SERIES_BY_CR.csv` (`a_N_1e22Mx`, `a_S_1e22Mx` con incertezze e fonti),
   scala HMI, convenzione nord (a_S = −Φ_S). Lo strumento per CR viene da `POLOIDAL_SERIES_EXTENDED_1906_BY_CR.csv`
   (colonna `instrument`: MWO_POLFIL, MDI, HMI, WSO_fill_local, interpolated).
@@ -96,7 +107,8 @@ con Codex fino ad ACCETTO, congelamento (via permanente), corsa unica, ricontegg
      - né nell'intervallo polare, cioè dalla prima CR della media polare a t all'ultima CR della media polare a t + 2
        (nell'era delle facole: da t − 0,5 a t + 2,5 anni);
   3. Ā_h(y) ≥ 20% della mediana emisferica di Ā_h sulle celle che superano 1–2;
-  4. P_h valido a t, t + 1 e t + 2: campione comune ai due ritardi;
+  4. P_h valido a t, t + 1 e t + 2: campione comune ai due ritardi; inoltre l'ultima CR della media polare a t + 2 non
+     supera l'ultima CR con area valida (2182), così ogni cella è simulabile da G2;
   5. nel primario, i tre estremi polari sono monostrumento e dello stesso strumento;
   6. ciclo fra 14 e 24.
 
@@ -132,20 +144,26 @@ con Codex fino ad ACCETTO, congelamento (via permanente), corsa unica, ricontegg
 - **G2, traiettoria polare fisica (verifica e potenza):** una sola traiettoria per CR e per emisfero, da cui si ricavano
   P_h alle epoche e quindi entrambi i ritardi, con gli estremi condivisi.
   - **Accumulo:** P_h(k) = P_h(k−1) · e^{−Δt/τ_d} + s_{c(k)} κ_{c(k),h} A_h(k) / 100, con Δt = 27,2753 giorni e τ_d in giorni.
-    - Stato iniziale P_h = 0 alla CR 275; con τ_d = ∞ le differenze non ne dipendono.
-    - Una CR senza area valida ha A_h interpolato linearmente fra le CR valide vicine, solo come sorgente di G2.
+    - La traiettoria parte con P_h = 0 alla CR del primo minimo emisferico; prima non ci sono sorgenti. Con τ_d = ∞ le
+      differenze non dipendono dallo stato iniziale.
+    - Una CR senza area valida dopo il primo minimo ha A_h interpolato linearmente fra le CR valide vicine, solo come
+      sorgente di G2.
     - c(k) è il ciclo della CR k, dai minimi del § 2.
     - τ_d = ∞ nel primario di G2, 10 anni in sensibilità.
   - **κ:** senza rumore, la resa sintetica di ogni cella è lineare nel vettore κ, anche quando più cicli contribuiscono
     alla stessa differenza. κ si ottiene per minimi quadrati pesati (pesi w) fra la resa sintetica a Δ = 1 e la predizione di
     M0 sulle celle del primario. Si calcola in corsa, prima di scrivere le stime, con controllo di rango.
+    - Le colonne di κ senza supporto (cicli che non entrano in nessuna differenza delle celle, per esempio i cicli 12–13
+      con decadimento finito) ricevono la media pesata dei κ stimati dello stesso emisfero.
   - È una nulla di sola ampiezza, con trasporto e accumulo e senza dipendenza da |Ṫ|.
   - **Errori di osservazione**, aggiunti alle epoche:
     - **facole:** un fattore comune per replica N(1, σ_k / k_F) su tutte le epoche facolari (errore di k_F), più un errore
       per epoca N(0, s_h²), dove s_h² è l'incertezza di H1 per polo al quadrato meno il termine (σ_k |c_h|)²;
-    - **magnetografi:** un fattore di scala per gruppo e replica, N(1, incertezza relativa di calibrazione). I gruppi sono
-      i blocchi effettivi della calibrazione: le serie contigue di CR con lo stesso strumento e lo stesso
-      `calib_rel_uncertainty` in `POLOIDAL_SERIES_EXTENDED_1906_BY_CR.csv`. HMI è la scala di riferimento, senza fattore.
+    - **magnetografi:** un fattore di scala per gruppo e replica, N(1, incertezza relativa totale). I gruppi sono i blocchi
+      effettivi della calibrazione a 60° (`CALIBRATION_COEFFICIENTS_HMI_SCALE.csv`: MWO_POLFIL blocchi 0–4, MDI blocco 0),
+      assegnati per CR dagli intervalli `cr_min`–`cr_max`, anche attraverso le lacune e il riempimento WSO. Una CR fuori da
+      ogni intervallo va al blocco più vicino dello stesso strumento (a parità, il precedente). HMI è la scala di
+      riferimento, senza fattore. I fattori si applicano per CR prima della media d'epoca.
     - **termine solare**, in entrambe le ere: N(0, σ_sol²) per epoca. σ_sol = DS robusta (1,4826 × MAD) dei residui di M0
       sulle celle dei magnetografi × mediana(Ā/100) / √2, calcolata in corsa.
 - **Regola direzionale** (confronti stretti, soglie da 1000 repliche di calibrazione di G1):
@@ -162,9 +180,13 @@ con Codex fino ad ACCETTO, congelamento (via permanente), corsa unica, ricontegg
   - **Unità:** γ* = −20% significa una pendenza unica −0,20 · Ȳ₁ per una deviazione standard di |Ṫ|, iniettata a entrambi
     i ritardi.
     - Sotto G1: aggiunta alla resa sintetica.
+    - Ȳ₁ è la resa media pesata osservata, la stessa per G1 e G2.
     - Sotto G2: κ_{c,h} moltiplicato per (1 + g z_k) per CR, con z_k = |Ṫ| per CR standardizzato con la stessa DS delle
-      celle. g < 0 si fissa in corsa, senza rumore e prima di scrivere le stime, per bisezione: è il valore per cui la γ₁
-      senza rumore vale −0,20 · Ȳ₁ della nulla senza rumore. Si registrano g e la γ₂ indotta.
+      celle; z_k = 0 dove SG manca.
+    - Senza rumore, γ₁(g) − γ₁(0) è lineare in g. Si fissa g = −0,20 · Ȳ₁ / [γ₁(1) − γ₁(0)], in corsa e prima di scrivere
+      le stime; si registrano g e la γ₂ indotta.
+    - **Bersaglio irraggiungibile** se 1 + g z_k < 0 per qualche CR usata, o se γ₁(1) − γ₁(0) ha il segno sbagliato: la
+      potenza G2 è «non valutabile» e l'adeguatezza si giudica solo sotto G1, dichiarandolo.
   - 1000 repliche a −20% per ciascun generatore; adeguata se il limite inferiore di Wilson è ≥ 80% in entrambi.
   - −10, −30 e −50% con 400 repliche sotto G1, descrittive.
   - **Condizione:** l'intervallo bootstrap di Ȳ₁ deve essere interamente positivo, altrimenti la potenza relativa è «non
@@ -181,8 +203,8 @@ con Codex fino ad ACCETTO, congelamento (via permanente), corsa unica, ricontegg
 - **K2 scala moltiplicativa:** la resa di ogni segmento ciclo × emisfero × strumento è divisa per la sua media pesata.
   Poi M5 si stima con intercette per segmento. Un segmento con media pesata ≤ 0 o con meno di 4 celle si esclude e si
   conta.
-- **K3 rapporto:** contrasto appaiato sotto G2. Media e quantili 2,5–97,5% di γ₁ e γ₂ nelle 1000 repliche nulle G2 di
-  verifica, nelle unità di γ. È quanto contrasto produce la sola area, condivisa da denominatore e predittori, con
+- **K3 rapporto:** contrasto appaiato sotto G2. Media e quantili 2,5–97,5% di γ₁ e γ₂ in 1000 repliche nulle G2 con il
+  blocco di semi dedicato (39_009_000 + r), distinte da quelle di verifica, nelle unità di γ. È quanto contrasto produce la sola area, condivisa da denominatore e predittori, con
   trasporto e accumulo.
 - **K4:** differenze fra strumenti incluse; CR `WSO_fill_local` e `interpolated` contate come misurate.
 
@@ -195,11 +217,14 @@ con Codex fino ad ACCETTO, congelamento (via permanente), corsa unica, ricontegg
    - modello: YP = α_{c,h} · Σ_k A_k ε_k / Σ_k A_k, con ε_k = 1/(1 + a(T_k² + τ² Ṫ_k²)) per CR, aggregato sul supporto della
      cella;
    - τ in anni, Ṫ per anno, griglia τ ∈ {0; 0,25; 0,5; 1; 2; 3; 5}, con τ = 0 = forma 1;
-   - Δ = 1, pesi w; a ∈ [0; 100/max(T²)], cercato per ogni τ con sezione aurea su log a più il bordo a = 0;
+   - Δ = 1, pesi w; per ogni τ, a cercato con sezione aurea su log a in [10⁻⁴; 10²]/max(T²), più il bordo a = 0;
    - **statistica:** il massimo su τ > 0 di ΔSSE rispetto a τ = 0, con soglia dal quantile 95% di 1000 repliche nulle
      generate attorno al fit di τ = 0 (residui come G1), con la stessa ricerca su tutta la griglia;
    - **identificabilità:** τ è «non identificabile» se il migliore a è al bordo 0, oppure se l'intervallo bootstrap di a
      include 0;
+   - **insieme d'incertezza di τ:** i τ della griglia con SSE(τ) − SSE_min ≤ c₉₅, con c₉₅ il quantile 95% della stessa
+     differenza valutata al τ vero in 1000 repliche generate attorno al fit migliore (residui come G1, semi
+     39_018_000 + r). Se l'insieme contiene 0 o 5 anni, o tutta la griglia, τ non è stimato: si riporta solo l'insieme;
    - sotto l'anno la risoluzione annuale non distingue τ;
    - anche un profilo interno alla griglia non basta a stimare la memoria della sorgente.
 4. **Sensibilità:** pesi uguali; L = 2 e 5; soglia delle celle al 10% e al 30%; τ_d = 10 anni in G2.
@@ -225,6 +250,7 @@ con Codex fino ad ACCETTO, congelamento (via permanente), corsa unica, ricontegg
   | secondaria 2: calibrazione, verifica | 39_014_000 + r, 39_015_000 + r |
   | secondaria 3: nulle | 39_016_000 + r |
   | secondaria 3: bootstrap di a | 39_017_000 + b, b = 0–1999 |
+  | secondaria 3: insieme d'incertezza di τ | 39_018_000 + r |
   | sensibilità L = 2: calibrazione, verifica | 39_020_000 + r, 39_021_000 + r |
   | sensibilità L = 5: calibrazione, verifica | 39_022_000 + r, 39_023_000 + r |
   | sensibilità soglia 10%, 30%, pesi uguali: calibrazione, verifica | 39_024_000 … 39_029_999, coppie in quest'ordine |
