@@ -841,7 +841,7 @@ riconteggio indipendente CONFERMO. Testo di Codex rivisto da Claude il 21/12 pom
 
 **Stato:** bozza rev. 1 di Codex, rev. 2–4 di Claude dopo due MODIFICO di Codex; protocollo
 `docs/PROTOCOL_EQ8_K_KODAIKANAL.md` congelato; una corsa (`results/EQ8_K_KODAIKANAL/`), riconteggio indipendente di Codex
-CONFERMO (`reviews/AUTONOMA_20261221/RISPOSTA_CODEX_K_RICONTEGGIO.txt`). Post hoc, descrittivo, senza calibrazione.
+CONFERMO (`reviews/AUTONOMA_20261221/RISPOSTA_CODEX_K_RICONTEGGIO.txt`); riconteggio di Claude CONFERMO (`reviews/AUTONOMA_20261221/RICONTEGGIO_CLAUDE_K.md`). Post hoc, descrittivo, senza calibrazione.
 
 - **Punti:** § 8.2 (catalogo Kodaikanal), § 7.3, test 3, eq. (21) nei due rami, § 11, previsione 3. Catalogo NOAA/NCEI
   `Kodaikanal_Tilt` (luce bianca, 1906–1987, tilt già in convenzione di Joy, **nessuna polarità**: niente Hᵢ né anti-Hale;
