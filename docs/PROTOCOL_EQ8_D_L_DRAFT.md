@@ -1,4 +1,7 @@
-# Equazione (8), fit di dinamo D-L — le eq. (1)–(2) della nota sulla sorgente BL (BOZZA rev. 2)
+# Equazione (8), fit di dinamo D-L — le eq. (1)–(2) della nota sulla sorgente BL (BOZZA rev. 3)
+
+**Rev. 3:** recepiti i 4 punti di `reviews/AUTONOMA_20261221/RISPOSTA_CODEX_D_L_R3.txt` (limiti individuali di α₀ e ω,
+partenze ammissibili, bisezione limitata e non monotona, τ fuori griglia e q = r = 0).
 
 **Rev. 2:** recepiti gli 8 punti di Codex (`reviews/AUTONOMA_20261221/RISPOSTA_CODEX_D_L_R2.txt`): limite singolare q = 0,
 stabilità del ciclo limite, segno della degenerazione armonica, ammissibilità deterministica, inizializzazione della catena
@@ -100,7 +103,14 @@ a_obs = c_j · a + u_a + e_a,    e_a ~ N(0, σ_a,i²)
   dichiarata.
 - **Ottimizzazione e regole numeriche:** come M-AQ (rev. 6 §§ 4–5): L-BFGS-B nel dominio del § 2, in coordinate logaritmiche
   per i parametri strettamente positivi e **lineari per q, r, σ** (così i bordi nulli q = 0, r = 0, σ = 0 sono raggiungibili e
-  si registrano); il vincolo α₀ω ∈ [0,01; 2] si impone parametrizzando con log(α₀ω) e log(α₀) invece di (α₀, ω); 8 partenze di Sobol più, per M2, l'ottimo di M1 con r = 0; ftol 1e-10, gtol 1e-6, 500 iterazioni
+  si registrano); il vincolo α₀ω ∈ [0,01; 2] si impone parametrizzando con log(α₀ω) e log(α₀) invece di (α₀, ω); i limiti
+  individuali α₀ ∈ [0,003; 0,5] e ω ∈ [0,2; 30] si impongono con i limiti di log(α₀) e con il vincolo
+  log(α₀ω) − log(α₀) ∈ [log 0,2; log 30], realizzato come penalità quadratica 10⁶·(violazione)² aggiunta alla funzione
+  obiettivo (a ottimo, una violazione residua > 10⁻⁶ rende la partenza non convergente);
+- **partenze:** 8 punti di Sobol (seme fisso) nel dominio, tenuti solo se **ammissibili** (§ 2); i non ammissibili si scartano
+  e si sostituiscono con i successivi punti della stessa sequenza fino a 8 (al più 64 tentativi, poi «fit fallito»).
+  **Una partenza che termina su un punto penalizzato** (penalità attiva, non ammissibile o verosimiglianza non finita) **non
+  è convergente**; 8 partenze di Sobol più, per M2, l'ottimo di M1 con r = 0; ftol 1e-10, gtol 1e-6, 500 iterazioni
   e un riavvio; convergenza solo con successo dichiarato al riavvio; penalità 10¹⁰ per verosimiglianze non finite, traiettorie
   divergenti o punti non ammissibili; fit riuscito, stabile (0,5 di log-verosimiglianza fra le due migliori partenze),
   instabile; limiti del 5% di fit falliti e del 10% di instabili per famiglia; Λ < 0 numerico posto a 0 e contato.
@@ -130,10 +140,13 @@ nulla, «non calibrato»; verifica del tasso di rifiuto sui nulli di D1b. M1 ina
 - Nullo: 200 record da M1 stimato, fit di M1 e M2, Λ = 2(ℓ₂ − ℓ₁), Λ* = quantile 95%; verifica su 200 record indipendenti
   (limite superiore di Wilson ≤ 10%) e in due nulli perturbati (q̂ al 10° e 90° percentile dei rifit di D1).
 - **Alternative ad ampiezza pareggiata anche nel regime stocastico:** M2 con τ = 1, 2, 3, 5 anni. Tutti i parametri tranne q
-  restano quelli di M1 stimato (α₀, ω, τ_a, τ_b, T_BL, T_Ω, σ, discrepanze, scale); r = q τ²; q si sceglie per bisezione su
-  [0; 0,12] in modo che la deviazione standard di b su 10 000 anni simulati (seme fisso 44_698_000 + j, lo stesso per ogni q
-  della bisezione) coincida con quella del nullo (stessa definizione e stesso seme) entro l'1%. Senza soluzione entro l'1%:
-  alternativa «irrealizzabile».
+  restano quelli di M1 stimato (α₀, ω, τ_a, τ_b, T_BL, T_Ω, σ, discrepanze, scale); r = q τ²; q si sceglie su
+  [0; q_max], q_max = min(0,12; 2/τ²) (così r ≤ 2), in modo che la deviazione standard di b su 10 000 anni simulati (seme fisso 44_698_000 + j, lo stesso per ogni q
+  della ricerca) coincida con quella del nullo (stessa definizione e stesso seme) entro l'1%. **Ricerca:** griglia di 41
+  valori di q equispaziati su [0; q_max]; i valori divergenti o non ammissibili si scartano; fra le coppie di nodi
+  consecutivi ammissibili che racchiudono il bersaglio si prende quella con q più piccolo e la si raffina per bisezione
+  (al più 30 passi); con ampiezza non monotona l'eventuale seconda soluzione si registra ma non si usa. Senza coppia che
+  racchiuda il bersaglio, o senza soluzione entro l'1%: alternativa «irrealizzabile».
 - **δ* definito con le grandezze all'emersione:** δ* = r ḃ*² / (1 + q b*² + r ḃ*²), con b* = mediana di |b| e ḃ* = 90°
   percentile di |ḃ| nella simulazione lunga del nullo. È il calo relativo di α_eff dovuto al termine dinamico.
 - 100 record per alternativa; **criterio di potenza:** limite inferiore di Wilson ≥ 80% all'alternativa con il τ più piccolo
@@ -154,7 +167,9 @@ record per nodo); copertura dopo la selezione: record simulati dal fit osservato
 logaritmica), tenuti solo se superano tutti i criteri di D2, a lotti di 100 fino a 400 finché i selezionati sono almeno 50
 (altrimenti «τ non identificabile, copertura non verificabile»); copertura ≥ 90% (Wilson ≥ 80%) e precisione (estremo
 superiore/inferiore) ≤ 3. **Profili troncati:** un insieme che tocca τ = 0, q = 0 o r = 2 si registra come troncato e τ non si
-pubblica. τ pubblicato solo se copertura e precisione sono verificate e l'insieme è interno alla griglia; altrimenti «τ non
+pubblica. **τ fuori griglia:** se il massimo del profilo è a τ = 8 anni o al caso q = 0 (τ non finito), τ̂ è «fuori
+griglia»: copertura non verificabile, «τ non identificabile». **q = r = 0** all'ottimo di M2: nessun quenching e τ
+indefinito; non può accadere con «rilevata» (Λ_obs = 0), e in D3 un nodo vincolato che converge a q = r = 0 si registra. τ pubblicato solo se copertura e precisione sono verificate e l'insieme è interno alla griglia; altrimenti «τ non
 identificabile» con l'insieme e δ*. **Sensibilità di τ a n = 8.**
 
 ## 6. Esiti
