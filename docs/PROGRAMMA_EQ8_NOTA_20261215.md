@@ -866,3 +866,15 @@ CONFERMO (`reviews/AUTONOMA_20261221/RISPOSTA_CODEX_K_RICONTEGGIO.txt`); riconte
   nel primario. Non riguarda il contributo dipolare magnetico firmato (manca la polarità) e non stima τ.
 
 **Prossimi:** S2 (corsa lunga programmata alle 18:05), poi D.
+
+## 27. Decisione di Gianluca (21/12, 15:40): solo ciò che è nella nota; D sospeso
+
+- Gianluca: «noi dobbiamo fare quello che è presente nella nota».
+- **La nota di aprile non contiene un fit di dinamo.** Le eq. (1)–(2) motivano la domanda; il metodo della nota è
+  osservativo (§§ 3–12): T = ±√SSN mensile e χ = τṪ (§ 10.1), S_BL ed ε_BL da SHARP (§§ 4–5, 10.2–10.3), confronto fra
+  controllo di sola ampiezza e controllo con la derivata (§ 10.4, eq. 8), Nord e Sud separati (§ 10.5), resa polare (§ 10.6,
+  eq. 23), test 1–5 (§ 7), cataloghi alternativi (§ 8), robustezza (§ 9.7), previsioni (§ 11), efficienza mensile (§ 12, eq. 24).
+- **D (fit globale di dinamo) è quindi sospeso:** non è un punto della nota. Il protocollo `docs/PROTOCOL_EQ8_D_DYNAMO_DRAFT.md`
+  (rev. 5, non congelato) e il codice restano agli atti; nessun dato osservato è stato letto.
+- **Resta da chiudere della nota:** S2, cioè § 10.4–10.5 e § 12 nella forma letterale (ε_BL mensile da SHARP contro T = ±√SSN
+  e χ, Nord e Sud). Corsa automatica alle 18:05 (`bl-s2-power`), poi fit se ammesso, riconteggi di Codex e di Claude, riga D.

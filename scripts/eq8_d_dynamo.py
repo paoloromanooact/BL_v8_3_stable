@@ -290,6 +290,9 @@ def fit(model, A, seed=SEEDS["sobol"], extra_starts=(), fixed=None, n_starts=N_S
         try:
             r = minimize(obj, np.clip(u0, 0, 1), method="L-BFGS-B", bounds=[(0, 1)] * len(free),
                          options=dict(ftol=FTOL, gtol=GTOL, maxiter=MAXITER))
+            # one restart from the end point (L-BFGS-B can stop early on flat ridges; rev. 6)
+            r = minimize(obj, np.clip(r.x, 0, 1), method="L-BFGS-B", bounds=[(0, 1)] * len(free),
+                         options=dict(ftol=FTOL, gtol=GTOL, maxiter=MAXITER))
             ok = bool(r.success and r.fun < PENALTY / 2 and np.isfinite(r.fun))   # converged (Codex D_R4)
             res.append((float(r.fun), r.x, ok, int(r.nit)))
         except (ValueError, FloatingPointError):
@@ -440,37 +443,47 @@ def adequacy_stats(p, A, yb, ya):
 
 
 def _z(x, M):
-    """z of x against the columns of M using the defined values only; sd = 0: z = 0 if x equals the constant, else inf;
-    x undefined: inf (an undefined statistic is an observed discrepancy, not silently dropped)."""
+    """z of x against the columns of M using the defined values only; sd = 0: z = 0 if x equals the constant exactly, else
+    inf; x undefined: inf (an undefined statistic is an observed discrepancy, not silently dropped)."""
     out = np.empty(M.shape[1])
     for j in range(M.shape[1]):
         col = M[:, j][np.isfinite(M[:, j])]
-        if not np.isfinite(x[j]):
+        if not np.isfinite(x[j]) or len(col) == 0:
             out[j] = np.inf
             continue
         mu, sd = col.mean(), col.std(ddof=1) if len(col) > 1 else 0.0
-        out[j] = (x[j] - mu) / sd if sd > 0 else (0.0 if np.isclose(x[j], mu) else np.inf)
+        out[j] = (x[j] - mu) / sd if sd > 0 else (0.0 if np.all(col == x[j]) else np.inf)
     return out
 
 
+def _kept(M):
+    return [j for j in range(M.shape[1]) if np.mean(~np.isfinite(M[:, j])) <= 0.05]
+
+
 def joint_maxz(obs, reps):
-    """Protocol D1 (rev. 5): the statistics are those emitted by adequacy_stats (fixed list); a statistic undefined in more
-    than 5% of the replicates is dropped and listed (not reliably defined under the model); for the kept ones an undefined
-    observed value gives z = inf. Z = max |z|; threshold = 95% quantile of Z of each replicate against the others
-    (leave one out, same rules). Returns (Z_obs, threshold, adequate, per-statistic z, dropped)."""
-    keys = sorted(set(obs) | set().union(*[set(r) for r in reps]))
-    R = np.array([[r.get(k, np.nan) if r.get(k) is not None else np.nan for k in keys] for r in reps], float)
-    undefined = np.mean(~np.isfinite(R), axis=0)
-    dropped = [k for k, u in zip(keys, undefined) if u > 0.05]
-    keep = [j for j, u in enumerate(undefined) if u <= 0.05]
-    keys = [keys[j] for j in keep]
-    R = R[:, keep]
-    xo = np.array([obs.get(k, np.nan) if obs.get(k) is not None else np.nan for k in keys], float)
-    zo = _z(xo, R)
-    zl = [float(np.max(np.abs(_z(R[i], np.delete(R, i, axis=0))))) for i in range(len(R))]
-    thr = float(np.quantile(zl, 0.95))
-    Z = float(np.max(np.abs(zo)))
-    return Z, thr, bool(Z <= thr), dict(zip(keys, zo.tolist())), dropped
+    """Protocol D1 (rev. 6): fixed list of statistics (those emitted by adequacy_stats); a statistic undefined in more than
+    5% of the reference replicates is dropped and listed; for the kept ones an undefined value gives |z| = inf. Z = max|z|;
+    threshold = 95% quantile of Z of each replicate against the others, with the same dropping rule applied to the others
+    (leave one out). A non-finite threshold (or fewer than 20 replicates) makes the criterion "non calibrato": adequate is
+    False and calibrated False. Returns (Z_obs, threshold, adequate, per-statistic z, dropped, calibrated)."""
+    keys = sorted(set(obs) | set().union(*[set(r) for r in reps])) if reps else sorted(obs)
+    R = np.array([[np.nan if r.get(k) is None else r.get(k, np.nan) for k in keys] for r in reps], float).reshape(
+        len(reps), len(keys))
+    if len(R) < 20:
+        return np.inf, np.nan, False, {}, [], False
+    keep = _kept(R)
+    dropped = [k for j, k in enumerate(keys) if j not in keep]
+    xo = np.array([np.nan if obs.get(k) is None else obs.get(k, np.nan) for k in keys], float)
+    zo = _z(xo[keep], R[:, keep])
+    zl = []
+    for i in range(len(R)):
+        M = np.delete(R, i, axis=0)
+        kk = _kept(M)
+        zl.append(float(np.max(np.abs(_z(R[i, kk], M[:, kk])))) if kk else np.inf)
+    thr = float(np.quantile(zl, 0.95)) if np.all(np.isfinite(np.sort(zl)[:int(np.ceil(0.95 * len(zl)))])) else np.inf
+    calibrated = bool(np.isfinite(thr))
+    Z = float(np.max(np.abs(zo))) if len(zo) else np.inf
+    return Z, thr, bool(calibrated and Z <= thr), {keys[j]: float(v) for j, v in zip(keep, zo)}, dropped, calibrated
 
 
 # ----------------------------------------------------------------------------- selftest
@@ -517,8 +530,16 @@ def selftest():
     del importlib
     rng = np.random.default_rng(3)
     reps = [dict(x=rng.normal(), y=rng.normal(), w=np.nan if i < 3 else rng.normal(), c=1.0) for i in range(200)]
-    Z, thr, ok, z, dropped = joint_maxz(dict(x=0.1, y=-0.2, w=0.0, c=1.0), reps)
+    Z, thr, ok, z, dropped, _ = joint_maxz(dict(x=0.1, y=-0.2, w=0.0, c=1.0), reps)
     assert ok and dropped == [] and thr > 1.5 and z["c"] == 0.0
+    assert not joint_maxz(dict(x=0.0, y=0.0, w=0.0, c=1.0 + 1e-12), reps)[2]          # exact equality for a constant
+    assert joint_maxz(dict(x=0.0), reps[:10])[5] is False                              # too few replicates
+    infs = [dict(r, x=np.inf) if i < 8 else r for i, r in enumerate(reps)]          # 4% undefined: kept
+    Zi, ti, oki, _, _, cali = joint_maxz(dict(x=np.inf, y=0.0, w=0.0, c=1.0), infs)
+    assert not oki and cali and np.isfinite(ti) and not np.isfinite(Zi)
+    infs = [dict(r, x=np.inf) if i < 10 else r for i, r in enumerate(reps)]         # 5%: threshold not finite
+    Zi, ti, oki, _, _, cali = joint_maxz(dict(x=0.0, y=0.0, w=0.0, c=1.0), infs)
+    assert (not cali and not oki) or np.isfinite(ti)
     assert not joint_maxz(dict(x=6.0, y=0.0, w=0.0, c=1.0), reps)[2]                 # far observation rejected
     assert not joint_maxz(dict(x=0.0, y=0.0, w=np.nan, c=1.0), reps)[2]              # undefined observed -> inadequate
     assert not joint_maxz(dict(x=0.0, y=0.0, w=0.0, c=2.0), reps)[2]                 # constant statistic, different value
@@ -526,6 +547,82 @@ def selftest():
     assert joint_maxz(dict(x=0.0, y=0.0, w=np.nan, c=1.0), reps2)[4] == ["w"]        # >5% undefined -> dropped, listed
     print("D selftest OK", dict(ll=round(l1, 2), ll_half_step=round(lh, 2), amplitude=round(a1, 3), q_alt_tau2=p2["q"],
                                 delta_star_tau2=round(delta_star(p2), 4), n_stats=len(s)))
+
+
+def pf_loglik(p, A, n_part=4000, seed=DRY_SEED + 900):
+    """Bootstrap particle filter (numpy), D0 comparison only (descriptive): same model, observation law and initial law as
+    the C filter; systematic resampling at every event."""
+    rng = np.random.default_rng(seed)
+    t, J = A["t"], len(A["sdc"])
+    first = int(np.flatnonzero(A["hb"])[0])
+    b = A["yb"][first] + np.sqrt(SIGMA_B ** 2 + 100.0) * rng.standard_normal(n_part)
+    v = 5.0 * rng.standard_normal(n_part)
+    ub = p["sb"] * rng.standard_normal(n_part)
+    ua = p["sa"] * rng.standard_normal(n_part)
+    c = 1.0 + A["sdc"][None, :] * rng.standard_normal((n_part, J))
+    ll = 0.0
+    for i in range(len(t)):
+        h = t[i] - t[i - 1] if i else 0.0
+        if h > 0:
+            ns = int(np.ceil(h / DT_SIM))
+            dt = h / ns
+            for _ in range(ns):
+                xi = p["Om"] * p["sig"] * np.sqrt(dt) * rng.standard_normal(n_part)
+                den = 1 + p["q"] * b * b + p["r"] * v * v
+                f1b, f1v = v, -p["k"] * p["Om"] * b + (p["mu"] / den - p["lam"]) * v
+                bp, vp = b + dt * f1b, v + dt * f1v + xi
+                den = 1 + p["q"] * bp * bp + p["r"] * vp * vp
+                f2b, f2v = vp, -p["k"] * p["Om"] * bp + (p["mu"] / den - p["lam"]) * vp
+                b, v = b + 0.5 * dt * (f1b + f2b), v + 0.5 * dt * (f1v + f2v) + xi
+            fb, fa = np.exp(-h / p["lb"]), np.exp(-h / p["la"])
+            ub = fb * ub + p["sb"] * np.sqrt(1 - fb * fb) * rng.standard_normal(n_part)
+            ua = fa * ua + p["sa"] * np.sqrt(1 - fa * fa) * rng.standard_normal(n_part)
+        lw = np.zeros(n_part)
+        if A["hb"][i]:
+            lw += -0.5 * (np.log(2 * np.pi * SIGMA_B ** 2) + (A["yb"][i] - b - ub) ** 2 / SIGMA_B ** 2)
+        if A["ha"][i]:
+            cj = c[:, A["blk"][i]] if A["blk"][i] >= 0 else 1.0
+            s2 = A["sda"][i] ** 2
+            lw += -0.5 * (np.log(2 * np.pi * s2) + (A["ya"][i] - cj * v / p["Om"] - ua) ** 2 / s2)
+        if A["hb"][i] or A["ha"][i]:
+            m = lw.max()
+            w = np.exp(lw - m)
+            ll += m + np.log(w.mean())
+            w /= w.sum()
+            idx = np.minimum(np.searchsorted(np.cumsum(w), (rng.random() + np.arange(n_part)) / n_part), n_part - 1)
+            b, v, ub, ua, c = b[idx], v[idx], ub[idx], ua[idx], c[idx]
+    return float(ll)
+
+
+def d0_checks(out):
+    """D0 (protocol § 5): parameter recovery for M1 and M2 on synthetic records of the real observation grid, and the
+    descriptive comparison of the unscented filter with a particle filter on 5 records. Synthetic only."""
+    data, A = _data()
+    p1 = synthetic_truth()
+    p2 = matched_alternative(p1, 3.0)
+    res = dict(truth_M1=p1, truth_M2=p2, recovery=[], ukf_vs_pf=[])
+    for name, p, model in (("M1", p1, "M1"), ("M2", p2, "M2")):
+        for r in range(2):
+            (yb, ya), _ = simulate_family(p, data, DRY_SEED + 100 + 10 * (name == "M2") + r, 0)
+            B = dict(A, yb=np.nan_to_num(yb), ya=np.nan_to_num(ya))
+            fp = fit_pair(B)
+            res["recovery"].append(dict(truth=name, r=r, Lam=fp["Lam"], fit_M1=fp["f1"]["p"], fit_M2=fp["f2"]["p"],
+                                        stable=[fp["f1"]["stable"], fp["f2"]["stable"]],
+                                        ll_true=loglik(p, B), ll_M1=fp["f1"]["ll"], ll_M2=fp["f2"]["ll"]))
+    for r in range(5):
+        p = p1 if r < 3 else p2
+        (yb, ya), _ = simulate_family(p, data, DRY_SEED + 200 + r, 0)
+        B = dict(A, yb=np.nan_to_num(yb), ya=np.nan_to_num(ya))
+        lu, lpf = loglik(p, B), [pf_loglik(p, B, seed=DRY_SEED + 900 + s) for s in range(3)]
+        res["ukf_vs_pf"].append(dict(r=r, truth="M1" if r < 3 else "M2", ukf=lu, pf=lpf, pf_mean=float(np.mean(lpf)),
+                                     pf_sd=float(np.std(lpf, ddof=1)), diff=float(lu - np.mean(lpf))))
+    (out / "D0_CHECKS.json").write_text(json.dumps(res, indent=1, default=float) + "\n")
+    for x in res["recovery"]:
+        print(x["truth"], x["r"], "Lam", round(x["Lam"], 2), "q", round(x["fit_M2"]["q"], 4), "r", round(x["fit_M2"]["r"], 4),
+              "stable", x["stable"])
+    for x in res["ukf_vs_pf"]:
+        print("UKF-PF", x["truth"], round(x["ukf"], 2), round(x["pf_mean"], 2), "+-", round(x["pf_sd"], 2))
+    return res
 
 
 def timing():
@@ -624,12 +721,15 @@ def d1(out, obs, procs, limit=None):
     good = [x for x in reps if not x.get("diverged") and x.get("ok") and x.get("stats")]
     n_fail = sum(1 for x in reps if x.get("diverged") or not x.get("ok"))
     n_unst = sum(1 for x in good if not x["stable"])
-    Z, thr, adequate, z, dropped = joint_maxz(f["stats"], [x["stats"] for x in good])
+    Z, thr, adequate, z, dropped, crit_cal = joint_maxz(f["stats"], [x["stats"] for x in good])
     res = dict(stage="D1", observed_fit=dict(p=f["p"], ll=f["ll"], stable=f["stable"], at_bound=f.get("at_bound")),
                amplitude=amplitude(f["p"]), replicates=len(reps), failed=n_fail, unstable=n_unst,
                replaced=sum(1 for x in reps if x.get("replaced")),
                Z_obs=Z, Z_threshold=thr, z=z, statistics_dropped=dropped, adequate=adequate,
-               calibrated=bool(n_fail <= 0.05 * len(reps) and n_unst <= 0.10 * max(len(good), 1)),
+               criterion_calibrated=crit_cal,
+               divergence_ok=bool(sum(1 for x in reps if x.get("replaced")) <= 0.05 * len(reps)),
+               calibrated=bool(n_fail <= 0.05 * len(reps) and n_unst <= 0.10 * max(len(good), 1) and crit_cal
+                               and sum(1 for x in reps if x.get("replaced")) <= 0.05 * len(reps)),
                note="solo M1; nessun fit di M2 né Λ sui dati osservati in D1")
     res["proceed"] = bool(res["adequate"] and res["calibrated"])
     (out / "D1_ADEQUACY.json").write_text(json.dumps(res, indent=1, default=float) + "\n")
@@ -704,8 +804,8 @@ def d1b(out, procs, limit=None):
     for x in rows:
         by.setdefault(x["fam"], []).append(x)
     good = {f: [x for x in v if x.get("ok") and not x.get("diverged")] for f, v in by.items()}
-    lam_cal = np.array([x["Lam"] for x in good["cal"]])
-    thr = float(np.quantile(lam_cal, 0.95, method="higher"))
+    lam_cal = np.array([x["Lam"] for x in good.get("cal", [])])
+    thr = float(np.quantile(lam_cal, 0.95, method="higher")) if len(lam_cal) >= 20 else np.inf
     # stability refits of the alternative replicates above the threshold
     stab_tasks = []
     tmap = {x["key"]: x for x in tasks}
@@ -721,8 +821,11 @@ def d1b(out, procs, limit=None):
         g = good[f]
         n_bad = len(v) - len(g)
         unst = sum(1 for x in g if not (x["stable1"] and x["stable2"]))
-        e = dict(records=len(v), failed=n_bad, unstable=unst, replaced=sum(1 for x in v if x.get("replaced")),
-                 calibrated=bool(n_bad <= 0.05 * len(v) and unst <= 0.10 * max(len(g), 1)),
+        n_rep = sum(1 for x in v if x.get("replaced"))
+        e = dict(records=len(v), failed=n_bad, unstable=unst, replaced=n_rep, fits_ok=len(g),
+                 divergence_ok=bool(n_rep <= 0.05 * len(v)),
+                 calibrated=bool(len(g) > 0 and n_bad <= 0.05 * len(v) and unst <= 0.10 * max(len(g), 1)
+                                 and n_rep <= 0.05 * len(v)),
                  Lam_negative=sum(1 for x in g if x.get("Lam_negative")))
         if f != "cal":
             k = sum(1 for x in g if x["Lam"] > thr)
@@ -731,10 +834,14 @@ def d1b(out, procs, limit=None):
             e["level_ok"] = bool(e["exceed"][2] is not None and e["exceed"][2] <= 0.10)
         if f == "ver":
             rej = [not joint_maxz(x["stats1"], d1reps)[2] for x in g if x.get("stats1")]
+            if not rej:
+                rej = [True]
             e["adequacy_rejection"] = wilson(sum(rej), len(rej))
             e["adequacy_check"] = ("troppo severo" if e["adequacy_rejection"][2] > 0.10 else
                                    "inefficace" if sum(rej) == 0 else "ok")
         if f.startswith("alt"):
+            if not e["divergence_ok"]:
+                e["status"] = "irrealizzabile (più del 5% di simulazioni divergenti)"
             seq = 0
             for x in g:
                 if not x.get("stats1") or not x.get("stats2"):
@@ -748,9 +855,10 @@ def d1b(out, procs, limit=None):
             e.update(alts[f], power_lambda=e["exceed"], power_sequence=wilson(seq, len(g)))
         res["families"][f] = e
     fam = res["families"]
-    res["calibrated"] = bool(all(fam[f]["calibrated"] and fam[f]["level_ok"] for f in ("ver", "pert_lo", "pert_hi"))
-                             and fam["cal"]["calibrated"])
-    feas = [f for f in fam if f.startswith("alt")]
+    res["calibrated"] = bool(all(f in fam and fam[f]["calibrated"] and fam[f]["level_ok"]
+                                 for f in ("ver", "pert_lo", "pert_hi")) and "cal" in fam and fam["cal"]["calibrated"]
+                             and np.isfinite(thr))
+    feas = [f for f in fam if f.startswith("alt") and fam[f]["divergence_ok"]]
     if not feas:
         res["power"] = dict(status="potenza non valutabile (tutte le alternative irrealizzabili)")
     else:
@@ -758,12 +866,94 @@ def d1b(out, procs, limit=None):
         chosen = min(big, key=lambda f: fam[f]["tau_yr"]) if big else max(feas, key=lambda f: fam[f]["delta_star"])
         res["power"] = dict(alternative=chosen, delta_star=fam[chosen]["delta_star"], tau_yr=fam[chosen]["tau_yr"],
                             delta_star_at_least_20=bool(big), power_sequence=fam[chosen]["power_sequence"],
-                            adequate=bool(fam[chosen]["power_sequence"][1] >= 0.80))
+                            family_calibrated=fam[chosen]["calibrated"],
+                            adequate=bool(fam[chosen]["calibrated"] and fam[chosen]["power_sequence"][1] is not None
+                                          and fam[chosen]["power_sequence"][1] >= 0.80))
     res["alternatives_infeasible"] = [k for k, v in alts.items() if not v["feasible"]]
     res["note"] = "nessun fit di M2 né Λ sui dati osservati in D1b"
     (out / "D1B_SUMMARY.json").write_text(json.dumps(res, indent=1, default=float) + "\n")
     print(json.dumps(dict(calibrated=res["calibrated"], threshold=thr, power=res["power"]), default=float))
     return res
+
+
+# ----------------------------------------------------------------------------- stages D2 and D2b (second receipt)
+
+RECEIPT2 = OUT / "FREEZE_D2.json"
+
+
+def _d2b_worker(task):
+    data, A = _data()
+    (y, replaced) = simulate_family(task["p"], data, task["seed0"], task["r"])
+    out = dict(key=task["key"], r=task["r"], replaced=replaced)
+    if y is None:
+        return dict(out, diverged=True)
+    yb, ya = y
+    B = dict(A, yb=np.nan_to_num(yb), ya=np.nan_to_num(ya))
+    f = fit("M2", B)
+    out.update(diverged=False, ok=f["ok"], stable=f["stable"], p=f["p"])
+    if f["ok"]:
+        out["stats"] = adequacy_stats(f["p"], A, yb, ya)
+    return out
+
+
+def d2(out, obs, procs, limit=None):
+    """D2 (protocol § 5): the single observed comparison, then D2b (adequacy of M2) only if Lambda_obs > Lambda*."""
+    d1r = json.loads((out / "D1_ADEQUACY.json").read_text())
+    s1b = json.loads((out / "D1B_SUMMARY.json").read_text())
+    if not (d1r["proceed"] and s1b["calibrated"]):
+        raise SystemExit("D2 refused: D1 or the D1b verifications did not pass")
+    with (out / "D2_STARTED").open("x") as fh:
+        fh.write(pd.Timestamp.now(tz="Europe/Rome").isoformat() + "\n")
+    data, A = _data()
+    yb, ya = obs
+    B = dict(A, yb=np.nan_to_num(yb), ya=np.nan_to_num(ya))
+    f1 = json.loads((out / "D1_OBS_FIT.json").read_text())
+    f2 = fit("M2", B, extra_starts=[dict(f1["p"], r=0.0)])
+    lam = max(2 * (f2["ll"] - f1["ll"]), 0.0)
+    again = fit_pair(B, seed=SEEDS["sobol_obs2"])
+    stable = bool(again["ok"] and abs(again["Lam"] - lam) <= 0.5)
+    thr = s1b["Lam_threshold"]
+    pw = s1b["power"]
+    power_ok = bool(pw.get("adequate"))
+    res = dict(stage="D2", Lam_obs=lam, Lam_threshold=thr, Lam_stability_refit=again["Lam"], Lam_stable=stable,
+               M2_fit=dict(p=f2["p"], ll=f2["ll"], stable=f2["stable"], at_bound=f2.get("at_bound")),
+               M1_ll=f1["ll"], power=pw, delta_star_obs=delta_star(f2["p"]),
+               tau_internal_diagnostic_yr=float(np.sqrt(f2["p"]["r"] / f2["p"]["q"])) if f2["p"]["q"] > 0 else None,
+               tau_note="valore interno, diagnostico: τ si pubblica solo da D3 (copertura verificata)",
+               aic_bic=dict(dAIC=2 * 1 - lam, dBIC=np.log(int(A["hb"].sum() + A["ha"].sum())) - lam))
+    if not stable:
+        res["reading"] = "Λ osservato instabile: nessun verdetto"
+    elif lam <= thr:
+        res["reading"] = ("dipendenza dal tasso non rilevata (potenza adeguata)" if power_ok
+                          else "non decidibile per potenza")
+    else:
+        n = 100 if limit is None else min(100, limit)
+        tasks = [dict(key=f"d2b:{r}", p=f2["p"], seed0=SEEDS["d2b"], r=r) for r in range(n)]
+        reps = _run_tasks(out / "D2B_REPLICATES.jsonl", tasks, _d2b_worker, procs)
+        good = [x for x in reps if x.get("ok") and x.get("stats")]
+        Z, zthr, ok2, z, dropped, ccal = joint_maxz(adequacy_stats(f2["p"], A, yb, ya), [x["stats"] for x in good])
+        res["D2b"] = dict(replicates=len(reps), good=len(good), Z_obs=Z, Z_threshold=zthr, adequate=ok2, z=z,
+                          statistics_dropped=dropped, criterion_calibrated=ccal)
+        if not ok2:
+            res["reading"] = "Λ oltre soglia, M2 inadeguato: nessun verdetto"
+        elif power_ok:
+            res["reading"] = "dipendenza dal tasso rilevata nella famiglia M-AQ (D3 per τ)"
+        else:
+            res["reading"] = "Λ oltre soglia, non decidibile per potenza"
+    (out / "D2_FIT.json").write_text(json.dumps(res, indent=1, default=float, ensure_ascii=False) + "\n")
+    print(json.dumps({k: res[k] for k in ("Lam_obs", "Lam_threshold", "Lam_stable", "reading")}, default=float,
+                     ensure_ascii=False))
+    return res
+
+
+def freeze2(approval):
+    verify_receipt()
+    if not approval.strip():
+        raise SystemExit("D2 freeze requires an approval")
+    with RECEIPT2.open("x") as fh:
+        json.dump(dict(stage="EQ8_D_DYNAMO_D2", approval=approval, first_receipt_sha256=sha(RECEIPT),
+                       code_sha256=sha(Path(__file__).resolve()), c_sha256=sha(CSRC)), fh, indent=1, ensure_ascii=False)
+        fh.write("\n")
 
 
 # ----------------------------------------------------------------------------- freeze, dry
@@ -783,12 +973,24 @@ def freeze(approval):
         fh.write("\n")
 
 
-def verify_receipt():
+def verify_receipt(second=False):
+    """First receipt: protocol, inputs and (for D1/D1b) the code. With second=True the code is checked against the second
+    receipt (D2 code reviewed after D1b), protocol and inputs still against the first."""
     if not RECEIPT.is_file():
         raise SystemExit("D refused: no freeze receipt")
     r = json.loads(RECEIPT.read_text())
-    if r.get("stage") != "EQ8_D_DYNAMO_D1_D1B" or r.get("sha256") != {str(p): sha(p) for p in inputs()}:
+    now = {str(p): sha(p) for p in inputs()}
+    code = {str(CSRC), str(Path(__file__).resolve())}
+    if r.get("stage") != "EQ8_D_DYNAMO_D1_D1B" or any(r["sha256"].get(k) != v for k, v in now.items()
+                                                      if not (second and k in code)):
         raise SystemExit("D refused: receipt or fingerprints differ")
+    if second:
+        if not RECEIPT2.is_file():
+            raise SystemExit("D2 refused: no second receipt")
+        r2 = json.loads(RECEIPT2.read_text())
+        if (r2.get("first_receipt_sha256") != sha(RECEIPT) or r2.get("code_sha256") != sha(Path(__file__).resolve())
+                or r2.get("c_sha256") != sha(CSRC)):
+            raise SystemExit("D2 refused: second receipt differs")
     check_inputs()
 
 
@@ -810,7 +1012,7 @@ def dry(out, procs, limit):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("stage", choices=("selftest", "timing", "dry", "freeze", "d1", "d1b"))
+    ap.add_argument("stage", choices=("selftest", "timing", "d0", "dry", "freeze", "d1", "d1b", "freeze2", "d2"))
     ap.add_argument("--out", type=Path)
     ap.add_argument("--procs", type=int, default=14)
     ap.add_argument("--limit", type=int)
@@ -820,6 +1022,10 @@ def main():
         selftest()
     elif a.stage == "timing":
         timing()
+    elif a.stage == "d0":
+        out = a.out or Path("/tmp/eq8_d_d0")
+        out.mkdir(parents=True, exist_ok=True)
+        d0_checks(out)
     elif a.stage == "dry":
         dry(a.out or Path("/tmp/eq8_d_dry"), a.procs, a.limit)
     elif a.stage == "freeze":
@@ -830,6 +1036,11 @@ def main():
     elif a.stage == "d1b":
         verify_receipt()
         d1b(OUT, a.procs)
+    elif a.stage == "freeze2":
+        freeze2(a.approval)
+    elif a.stage == "d2":
+        verify_receipt(second=True)
+        d2(OUT, observed(), a.procs)
 
 
 if __name__ == "__main__":

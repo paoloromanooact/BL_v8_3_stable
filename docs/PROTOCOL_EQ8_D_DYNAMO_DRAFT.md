@@ -1,9 +1,9 @@
 # Equazione (8), passo D — fit globale di dinamo con le due forme dell'eq. (8) e τ globale
 
-**BOZZA rev. 5 (Claude, sessione autonoma del 21/12/2026)**, scritta a partire dalla proposta di Codex
+**BOZZA rev. 6 (Claude, sessione autonoma del 21/12/2026)**, scritta a partire dalla proposta di Codex
 (`reviews/AUTONOMA_20261221/D_PREPARAZIONE/PROPOSTA_D_PER_CLAUDE.md`, audit `AUDIT_D.json`, prototipo `d_synthetic.py`), da
 rivedere con Codex fino ad ACCETTO. Programma `docs/PROGRAMMA_EQ8_NOTA_20261215.md` §§ 22–23 (D dopo C lungo, S2 e
-Kodaikanal). Nessun fit osservativo prima del congelamento, della verifica di adeguatezza e dello studio di potenza. Rev. 2: recepiti i nove punti del MODIFICO di Codex (`reviews/AUTONOMA_20261221/RISPOSTA_CODEX_D_R1.txt`): equivalenza Rayleigh–Van der Pol solo deterministica; livello del filtro verificato anche in due nulli perturbati; regole numeriche di D0 fissate; criterio congiunto d'adeguatezza con ampiezze e accoppiamento a–b; potenza dell'intera sequenza; dominio e cicli senza ciclo limite; adeguatezza di M2 prima di «rilevata»; D3 calibrato lungo la griglia e dopo la selezione; scale WSO come S27; audit SIGNED confermato da Codex. Rev. 3: i sette punti del secondo giro (`RISPOSTA_CODEX_D_R2.txt`): livello alterabile dal filtro (§§ 4, 9); simulatore, esclusioni e fit instabili (D0); lisciatura, cicli e accoppiamento con campionamento irregolare (D1); alternative irrealizzabili e potenza con D2b (D1b); copertura dopo tutti i criteri di D2 con numerosità minima e τ̂ fra due nodi (D3). Limiti di q e r allineati ai limiti a priori di S25 (B₀ ∈ [3; 30]). Rev. 4: i cinque punti del terzo giro (`RISPOSTA_CODEX_D_R3.txt`): criterio congiunto d'adeguatezza continuo (max|z|) con 200 repliche e verifica del tasso di rifiuto sui nulli indipendenti; esito con tutte le alternative irrealizzabili; stabilità di Λ anche nelle repliche selezionate; profilo q = 0 calibrato e limite di r = 2 in D3; copertura dal fit vincolato al nodo e τ̂ fuori griglia. Rev. 5 (`RISPOSTA_CODEX_D_R4.txt`): statistiche non definite e varianza nulla nel criterio congiunto; convergenza di una partenza solo con il successo dichiarato dall'ottimizzatore.
+Kodaikanal). Nessun fit osservativo prima del congelamento, della verifica di adeguatezza e dello studio di potenza. Rev. 2: recepiti i nove punti del MODIFICO di Codex (`reviews/AUTONOMA_20261221/RISPOSTA_CODEX_D_R1.txt`): equivalenza Rayleigh–Van der Pol solo deterministica; livello del filtro verificato anche in due nulli perturbati; regole numeriche di D0 fissate; criterio congiunto d'adeguatezza con ampiezze e accoppiamento a–b; potenza dell'intera sequenza; dominio e cicli senza ciclo limite; adeguatezza di M2 prima di «rilevata»; D3 calibrato lungo la griglia e dopo la selezione; scale WSO come S27; audit SIGNED confermato da Codex. Rev. 3: i sette punti del secondo giro (`RISPOSTA_CODEX_D_R2.txt`): livello alterabile dal filtro (§§ 4, 9); simulatore, esclusioni e fit instabili (D0); lisciatura, cicli e accoppiamento con campionamento irregolare (D1); alternative irrealizzabili e potenza con D2b (D1b); copertura dopo tutti i criteri di D2 con numerosità minima e τ̂ fra due nodi (D3). Limiti di q e r allineati ai limiti a priori di S25 (B₀ ∈ [3; 30]). Rev. 4: i cinque punti del terzo giro (`RISPOSTA_CODEX_D_R3.txt`): criterio congiunto d'adeguatezza continuo (max|z|) con 200 repliche e verifica del tasso di rifiuto sui nulli indipendenti; esito con tutte le alternative irrealizzabili; stabilità di Λ anche nelle repliche selezionate; profilo q = 0 calibrato e limite di r = 2 in D3; copertura dal fit vincolato al nodo e τ̂ fuori griglia. Rev. 5 (`RISPOSTA_CODEX_D_R4.txt`): statistiche non definite e varianza nulla nel criterio congiunto; convergenza di una partenza solo con il successo dichiarato dall'ottimizzatore. Rev. 6 (`RISPOSTA_CODEX_D_R5.txt` e prova a secco): criterio congiunto «non calibrato» con soglia non finita o meno di 20 repliche; uguaglianza esatta per le statistiche costanti e stessa esclusione nel leave-one-out; limite del 5% sulle divergenze in ogni famiglia; potenza solo da famiglie calibrate; controlli D0 completi prima della ricevuta; un riavvio di ogni partenza dal proprio punto d'arrivo; codice di D3 scritto e congelato (terza ricevuta) solo se D2 rileva.
 
 ## 0. Punti della nota, domanda, stato
 
@@ -104,7 +104,9 @@ a_obs = c_j v/Ω + u_a + e_a,  e_a ~ N(0, σ_a,i²)
   ℓ₁,max per costruzione (Λ < 0 per errore numerico si pone a 0 e si conta). Un ottimo sul bordo si registra.
 - **Regole numeriche (fissate in D0, prima del congelamento):** stato iniziale del filtro b ~ N(b_obs,1, σ_b² + 10²),
   v ~ N(0, 5²), u ~ N(0, s²) stazionario, c_j ~ N(1, s_j²); L-BFGS-B con ftol 1e-10, gtol 1e-6, al più 500 iterazioni per
-  partenza; una partenza **converge** solo se l'ottimizzatore dichiara successo; verosimiglianza non finita o traiettoria divergente (|b| > 200 o |v| > 200 in un punto sigma) → penalità
+  partenza, poi **un riavvio** dal punto d'arrivo con le stesse opzioni (L-BFGS-B può fermarsi presto su creste piatte: nella
+  prova a secco il riavvio porta la seconda partenza all'ottimo); una partenza **converge** solo se l'ottimizzatore dichiara
+  successo al riavvio; verosimiglianza non finita o traiettoria divergente (|b| > 200 o |v| > 200 in un punto sigma) → penalità
   +10¹⁰ e partenza contata come fallita; un fit è **riuscito** se almeno una partenza converge; un fit è **stabile** se la
   migliore e la seconda migliore partenza convergono entro 0,5 di log-verosimiglianza (altrimenti si registra «instabile»).
   Repliche con fit falliti si escludono e si contano; con più del 5% di repliche fallite in una famiglia la tappa è «non
@@ -114,7 +116,8 @@ a_obs = c_j v/Ω + u_a + e_a,  e_a ~ N(0, σ_a,i²)
   (5, 0) e 100 anni con rumore (regola di S25), poi gli istanti degli eventi; discrepanze OU dal loro stato stazionario;
   fattori c_j estratti una volta per record da N(1, s_j²); rumori bianchi d'osservazione con le σ del § 3. Una
   simulazione che diverge (|b| > 200) si scarta, si conta e si sostituisce con il seme successivo riservato alla famiglia
-  (offset + 500 + r); con più del 5% di divergenze la famiglia è «irrealizzabile». **Stabilità di Λ osservato:** i due fit osservati si ripetono con 8 partenze di Sobol nuove (seme diverso);
+  (offset + 500 + r); con più del 5% di divergenze la famiglia è «irrealizzabile» (per D1 e per i nulli: «non calibrato»).
+  Una famiglia senza fit riusciti è «non calibrata». **Stabilità di Λ osservato:** i due fit osservati si ripetono con 8 partenze di Sobol nuove (seme diverso);
   se Λ cambia di più di 0,5, Λ_obs è «instabile» e non dà verdetto.
 - **Dominio:** configurazioni che divergono nella simulazione (|b| > 200) sono escluse dal dominio. Ampiezza di
   riferimento: con μ > λ l'ampiezza del ciclo limite deterministico; con μ ≤ λ (nessun ciclo limite, oscillatore
@@ -145,7 +148,10 @@ replica). M1 è **adeguato** se Z osservato ≤ soglia. **Statistiche non defini
 statistiche è fisso (quelle sopra); una statistica non definita in più del 5% delle repliche si esclude e si elenca (non è
 definita in modo affidabile sotto il modello); per le altre, un valore osservato non definito dà |z| = ∞ (è una
 discrepanza, non si scarta); media e deviazione standard si calcolano sui valori definiti; con deviazione standard nulla
-z = 0 se il valore coincide con la costante, altrimenti ∞. Le stesse regole valgono nel leave-one-out e in D2b. (Un criterio su p empirici con 100 repliche e 20 statistiche avrebbe
+z = 0 se il valore coincide esattamente con la costante, altrimenti ∞. Le stesse regole valgono nel leave-one-out (con
+l'esclusione ricalcolata sulle altre repliche) e in D2b. Con soglia non finita o meno di 20 repliche valide il criterio è
+**«non calibrato»** e la tappa che lo usa non dà verdetto (in D1: D si ferma con «non calibrato»; nelle approssimazioni di
+D1b la replica conta come non adeguata). (Un criterio su p empirici con 100 repliche e 20 statistiche avrebbe
 soglia pari al p minimo possibile e non scarterebbe mai.) **Verifica del criterio** (in D1b, descrittiva): sui 200 nulli
 indipendenti di verifica, statistiche sotto il proprio fit M1 e stesso Z rispetto alle repliche di D1; si riporta il
 tasso di rifiuto con Wilson: limite superiore > 10% → «criterio troppo severo», nessun rifiuto → «criterio
@@ -163,7 +169,8 @@ osservato e nessuna lettura delle due forme. Nessuna statistica dinamica (M2, Λ
   potenza. **Criterio di potenza:** limite inferiore di Wilson ≥ 80% all'alternativa con il τ più piccolo che dà δ* ≥ 20%;
   se nessuna delle quattro arriva a δ* ≥ 20%, all'alternativa con δ* massimo, dichiarato. **Alternative irrealizzabili:**
   se il pareggiamento dell'ampiezza richiede q o r fuori dal dominio, o la configurazione diverge, l'alternativa è
-  «irrealizzabile», si riporta e si esclude; il criterio si applica alle restanti. Se **tutte** le alternative sono
+  «irrealizzabile», si riporta e si esclude; il criterio si applica alle restanti. La potenza si legge solo su una famiglia
+  alternativa **calibrata** (fit falliti ≤ 5%, instabili ≤ 10%, divergenze ≤ 5%); altrimenti «potenza non adeguata». Se **tutte** le alternative sono
   irrealizzabili: «potenza non valutabile», e D2 riporta Λ_obs solo come «non decidibile per potenza». **Potenza dell'intera
   sequenza:** per ogni replica dell'alternativa si calcolano anche le statistiche d'adeguatezza di M1 rifittato e il
   criterio congiunto con le repliche di D1 come riferimento (approssimazione dichiarata: niente bootstrap annidato); la
@@ -220,7 +227,12 @@ finestra dal 1907 (inizio delle facole). Nessuna soglia del primario vale nelle 
 - Costo da misurare in D0; corse lunghe fra le 18:00 e le 09:00 come unità systemd (`MemoryMax=12G`, `MemorySwapMax=0`).
 - **Ricevute per tappa:** la prima ricevuta (`FREEZE_D.json`) congela protocollo, codice C e Python, input e semi di D1 e
   D1b; il codice di D2, D2b e D3 si scrive dopo, si fa rivedere da Codex e si congela con una seconda ricevuta prima di D2
-  (stesso protocollo, che non cambia). Nessun Λ osservato prima della seconda ricevuta.
+  (stesso protocollo, che non cambia). Nessun Λ osservato prima della seconda ricevuta. Il codice di D3 si scrive solo se
+  D2 dà «rilevata» e si congela con una terza ricevuta dopo revisione di Codex, prima di qualunque profilo osservato.
+- **Controlli D0 prima della prima ricevuta** (sintetici, `D0_CHECKS.json` fuori da `results/`, poi copiato nella ricevuta):
+  recupero dei parametri e Λ su due record da M1 e due da M2 (τ = 3 anni, ampiezza pareggiata) sulla griglia osservativa;
+  confronto della log-verosimiglianza del filtro unscented con un filtro a particelle bootstrap (4000 particelle, tre semi)
+  su cinque record al parametro vero. Descrittivi: servono a documentare l'approssimazione, non decidono.
 - Prodotti in `results/EQ8_D_DYNAMO/`: `D1_ADEQUACY.json`, `D1B_REPLICATES.jsonl`, `D1B_SUMMARY.json`, eventuali `D2_FIT.json`,
   `D3_TAU.json`, ricevute. Riconteggio indipendente di Codex dopo ogni tappa osservativa.
 
