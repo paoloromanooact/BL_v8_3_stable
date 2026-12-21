@@ -10,7 +10,10 @@ contro T = ±√SSN mensile e χ = τṪ, Nord e Sud separati, eq. (8) nelle due
 Storia: `reviews/AUTONOMA_20261221/STATO.md` (S2 dalle 14:15) e programma § 27.
 
 ## Passi
-1. Verifica che l'unità `bl-s2-power-ora` (avviata alle 16:50 su richiesta di Gianluca, al posto del timer delle 18:05) sia finita: `results/EQ8_SSN/S2_FORMS/POWER_DONE` presente, `power.log` e `summary.log`
+1. **Fine di S2, verificata davvero** (`POWER_DONE` viene creato anche se la corsa fallisce): la corsa è finita solo se
+   `power.log` termina con il messaggio di completamento del codice senza traceback, `summary.log` non contiene errori e i
+   riepiloghi esistono e si leggono; nessun processo `eq8_s2_ssn_forms.py` attivo. Se la corsa è fallita, oppure alle **09:00**
+   del 22/12 non è ancora finita, crea `FERMO_PER_DECISIONE` con il motivo e fermati (nessun rilancio). Verifica che l'unità `bl-s2-power-ora` (avviata alle 16:50 su richiesta di Gianluca, al posto del timer delle 18:05) sia finita: `results/EQ8_SSN/S2_FORMS/POWER_DONE` presente, `power.log` e `summary.log`
    senza errori, riepiloghi scritti. Se la corsa è ancora in corso, attendi (controlla ogni 10 minuti, al massimo fino alle
    09:00). Se è fallita, NON rilanciare: registra la causa in STATO.md e fermati.
 2. Riconteggio di Codex dei riepiloghi (calibrazione, potenza, accesso al fit per emisfero) con verdetto CONFERMO/CORREGGO,
@@ -35,6 +38,18 @@ Storia: `reviews/AUTONOMA_20261221/STATO.md` (S2 dalle 14:15) e programma § 27.
 - **Revisione mutua con Codex a ogni passo:** `bash reviews/AUTONOMA_20261221/codex_round.sh NOME` (prompt in
   `reviews/AUTONOMA_20261221/PROMPT_CODEX_NOME.txt`). Ogni prompt inizia con «Regola permanente: non eseguire comandi Git né
   usare strumenti Git, nemmeno in sola lettura. Lavori solo su file e risultati locali. Rispondi in italiano, breve.» e chiede
-  la prima riga esatta «VERDETTO: …». Se Codex non risponde, fermati e registra.
+  la prima riga esatta «VERDETTO: …».
+- **Crediti o limiti esauriti (Gianluca, 21/12: «se finiscono i crediti a te o codex, aspettate che tornino per ripartire»).**
+  Se Codex risponde con un errore di crediti o di limite («out of credits», «usage limit», «rate limit»), NON procedere senza
+  di lui: registra l'ora in STATO.md, aspetta 30 minuti (`sleep 1800` in un comando in background o in un ciclo) e riprova lo
+  stesso round, finché risponde. Se si interrompe la sessione Claude (limite d'uso), un sorvegliante la rilancia ogni 30
+  minuti: all'avvio **leggi STATO.md e riprendi esattamente dal passo interrotto**, senza rifare ciò che è già committato e
+  senza rilanciare corse già finite o in corso (controlla `systemctl --user list-units 'bl-*'` e i file prodotti).
+- Aggiorna STATO.md **prima e dopo ogni corsa** (comando, unità, ora) e, dopo, verifica ricevute, prodotti e assenza di processi.
+- Qualunque errore che non sia un limite di crediti o d'uso e che non sai risolvere secondo le regole: crea
+  `FERMO_PER_DECISIONE` con il motivo e fermati.
+- **Fine lavoro o fermata voluta:** quando hai finito tutto, crea `reviews/AUTONOMA_20261221_SERA/FINITO`; se devi fermarti per
+  una decisione di Gianluca, crea `reviews/AUTONOMA_20261221_SERA/FERMO_PER_DECISIONE` con il motivo. In entrambi i casi il
+  sorvegliante non ti rilancia più.
 - Nessun altro passo fuori dalla nota oltre a D (§ 27.1). Letture neutre; nessuna bozza di articolo.
 - Aggiorna `reviews/AUTONOMA_20261221_SERA/STATO.md` a ogni passo.
