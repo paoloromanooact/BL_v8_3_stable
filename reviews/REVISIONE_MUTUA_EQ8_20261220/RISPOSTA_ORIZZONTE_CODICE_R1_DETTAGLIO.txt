@@ -1,0 +1,23 @@
+
+Revisione del solo studio sintetico HMI O1, eq. (8), forme 1 e 2, § 7.1 della nota.
+
+1. `Incremental` e `statistics()` sono corretti a nodo fisso e con rango storico pieno (8/8 verificato). Il Cholesky triangolare preserva i blocchi iniziali e i termini quadratici e di determinante coincidono con l’integrazione gaussiana diretta. Si integra prima in ciascun blocco e poi si sottrae log Z(storia). Selftest 15/15, scarto 4,55×10⁻¹³. Sul disegno piccolo, 9 traiettorie × 8 verifiche, la griglia doppia cambia log₁₀ LR₂₁ al massimo di 0,01661. Completare il pannello previsto sul disegno intero con tolleranza 0,05.
+
+2. `calibrate()` applica correttamente il massimo delle soglie per nullo. Con 4095 repliche il denominatore concordato è **4096**. `allowed` sottrae l’unità e gli attraversamenti già avvenuti. La (allowed+1)-esima statistica più alta, superata strettamente, ammette al più `allowed` nuovi casi. Correggere il § 5 e la docstring e provare parità e righe fuori involucro nella calibrazione. La spesa è un vincolo empirico sui nulli simulati. Wilson usa repliche indipendenti.
+
+3. I nove nodi, la distanza standardizzata e l’involucro per mediane estreme sono adatti al disegno sintetico. **Bloccante:** `noise_stats()` righe 365–369 accoppia celle adiacenti nell’ordine CR–emisfero e perde 179 delle 236 coppie valide. Formare tutte le coppie a distanza esatta di una CR entro ciascun emisfero, esplicitare la formula di aggregazione e aggiungere un test con N/S intercalati. Controllare anche statistiche mancanti e scale nulle. Rigenerare centri, involucro e soglie dopo la correzione.
+
+4. Soglie centrali condivise approvate per gli stress, come verifica di trasferibilità. Fase ±13, taglio in flusso e angoli 0/8 sono ammissibili. Per ogni stress riportare frazione fuori involucro e segnalare Wilson superiore >4% per ciascun nullo. **Correggere `t_error()`:** T0 è già lisciata e interpolata. Aggiungere alla coppia T0/R7 rispettivamente SG di ordine 0 e 1 dello stesso errore su griglia CR, con l’interpolazione R1 per entrambe. Dichiarare che il seme fissa una sola traiettoria d’errore.
+
+§ 6, differenze dalla specifica
+1. **Disegno fisso, accetto** come orizzonte condizionato al disegno e al seme. Dichiarare la ripartizione uniforme entro l’anno e l’uso di predittori modello per riga. Assegnare il ciclo per calendario di destinazione: ora CR 2345 e 2348 sono già 26 e CR 2352 torna a 25. Lo scarto d’intercetta deve partire da un confine fissato per tutte le righe.
+2. **Prior piatto, accetto per il sintetico.** Lo storico identifica β e la costante comune si elide nel predittivo condizionato. Restano da fissare i prior propri del prospettico osservativo e da ricalibrare le soglie per quella specifica.
+3. **Nodo generatore centrale, accetto.** Si riassegna il nodo in ogni replica. Il controllo al 4% vale per i nulli centrali verificati sul disegno fissato. I due angoli misurano la sensibilità.
+4. **Verifiche in aprile–maggio, da allineare.** Ammissibili come scenario sintetico esplicito, con date e conteggi. Un orizzonte operativo richiede il calendario concordato con Gianluca. CR 2426 termina il 09/01/2035: fissare se il limite 31/12/2034 riguarda la data dei record o l’inizio della CR. Integrare il rinvio per mappa tardiva ordinando le righe per verifica effettiva, così i blocchi restano iniziali.
+5. **O2, C2 e O3 rinviati, accetto.** I quantili di τ sotto M2 restano descrittivi. Il gate di potenza al 20% si interpreta solo dopo una verifica O1 superata.
+
+5. Prima del congelamento chiudere i rilievi sopra e rendere `summarize()` incapace di dichiarare «calibrato» su repliche mancanti o duplicate. Esplicitare il controllo di adeguatezza su blocchi HMI riservati (curtosi entro cella e autocorrelazione a 2 CR, § 16(i)) e il suo esito richiesto prima di usare la potenza per una decisione osservativa. Il generatore E-b riusa parametri derivati da risposte storiche HMI. Registrare impronte, semi e disegni nella ricevuta dopo la nuova revisione.
+
+exec
+/bin/bash -lc 'wc -l reviews/REVISIONE_MUTUA_EQ8_20261220/RISPOSTA_ORIZZONTE_CODICE_R1.txt
+head -2 reviews/REVISIONE_MUTUA_EQ8_20261220/RISPOSTA_ORIZZONTE_CODICE_R1.txt' in /home/gianluca/BL_v8_3_stable

@@ -1,0 +1,27 @@
+Regola permanente: niente comandi o strumenti Git, nemmeno in sola lettura. Puoi leggere, calcolare ed eseguire il
+selftest; NON lanciare la corsa vera (run senza --out verso la tua cartella). Scrivi solo in
+reviews/REVISIONE_MUTUA_EQ8_20261220/. Italiano, al massimo 35 righe. Prima riga: «VERDETTO: ACCETTO» o «VERDETTO: MODIFICO».
+
+Studio di orizzonte del test prospettico HMI: codice e protocollo pronti per la tua revisione, anticipati a stasera su
+richiesta di Gianluca («procedi»). Nessun congelamento senza il tuo ACCETTO; la corsa si fa dopo il congelamento.
+
+File da rivedere:
+- docs/PROTOCOL_EQ8_PROSPECTIVE_HORIZON_DRAFT.md: regole, più il § 6 con le CINQUE differenze dalla tua specifica, da
+  giudicare una per una;
+- scripts/eq8_prospective_horizon.py: importa A, E-b e il runner senza modificarli;
+- selftest: 15 prove, tutte passate. Comando: .venv/bin/python -B scripts/eq8_prospective_horizon.py selftest
+  Le prove: involucro B1 [1,7] contro [−5,11], parità, bordi, primo attraversamento, mappa tardiva, prior di τ recuperato,
+  b = 0, calcolo incrementale uguale al gaussiano diretto entro 4,6e−13 con famiglie, AR(1) e ciclo 26, M2 forte, regola
+  del monitoraggio, rispetto della spesa;
+- prova breve, 20 repliche per cella, con tutti gli stress: 4 min 14 s, picco 2,3 GB.
+
+Domande:
+(1) Il calcolo incrementale per blocchi iniziali e la statistica ℓ_m(k) sono corretti? Guarda la classe Incremental e
+    statistics().
+(2) calibrate(): è corretta la soglia comune sul nullo peggiore con il vincolo (1 + attraversamenti)/N ≤ 0,8 A_k? Il
+    conteggio allowed usa floor(0,8 A_k (N+1)) − 1 − già attraversati, con N = 4095.
+(3) Le scelte di nodi, statistiche e involucro (noise_stats, assign, envelope_text).
+(4) Gli stress: fase ±13, selezione per flusso, errore su T, nodi d'angolo. È accettabile applicarli con le soglie
+    centrali?
+(5) C'è qualcosa che impedisce il congelamento? Se no, procedo: congelamento con ricevuta, registro dei semi, corsa
+    (meno di 15 minuti), tuo riconteggio.

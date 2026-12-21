@@ -1,0 +1,32 @@
+Regola permanente: niente comandi o strumenti Git, nemmeno in sola lettura. Puoi leggere e calcolare; scrivi solo in
+reviews/CATENA_20261221/. Italiano, al massimo 25 righe. (Nota lanciata in automatico dalla catena dello studio di orizzonte.)
+
+Studio di orizzonte del test prospettico HMI: corsa completa finita. Dove trovare tutto:
+- prodotti in results/EQ8_PROSPECTIVE_HMI/HORIZON/: REPLICATES_HORIZON.jsonl, NOISE_GRID.json, GRID_CONVERGENCE.json,
+  LEVERAGE.json, SUMMARY_HORIZON.json;
+- protocollo congelato docs/PROTOCOL_EQ8_PROSPECTIVE_HORIZON.md e ricevuta FREEZE_HORIZON.json;
+- codice scripts/eq8_prospective_horizon.py.
+
+Ti chiedo un riconteggio indipendente dalle repliche, con codice tuo:
+- integrità: tutte le repliche attese, una sola volta, centri inclusi; semi = schema registrato;
+- centri, scala e involucro (regola del testo) dai centri;
+- soglie per verifica, con la spesa e il denominatore 4096;
+- falsi verdetti cumulati per nullo, con Wilson superiore ≤ 0,04 a otto anni;
+- potenza per verifica a δ = 10, 20, 30%;
+- stress: frazione fuori involucro e nulli non robusti;
+- convergenza della griglia;
+- «calibrato» e regola del monitoraggio descrittivo (Wilson inferiore a δ = 20% sotto 0,80 a otto anni).
+- per ogni replica, il nodo assegnato e l'appartenenza all'involucro, ricalcolati dalle statistiche salvate e dai centri;
+  i semi dei centri si ricavano da nodo e indice r (38 100 000 + 10 000·nodo + r);
+- la leva (LEVERAGE.json) e la mediana dei quantili al 50% di τ sotto M2, che resta descrittiva;
+- la convergenza della griglia: rigenera le otto traiettorie (semi 38 099 000–38 099 007, verità alternate M2 δ = 0,2 e
+  M0, nodo centrale) e confronta la griglia di A con quella doppia.
+Il verdetto attesta la concordanza dei calcoli, anche se O1 non è superato.
+Formula anche la lettura in una frase, senza dire più del dovuto: potenza condizionata al disegno e al seme; per una
+decisione osservativa servono § 16(i), prior propri e soglie ricalibrate.
+
+FORMATO OBBLIGATORIO (la catena lo verifica):
+- la PRIMA riga deve essere esattamente «VERDETTO: ACCETTO» oppure «VERDETTO: MODIFICO»;
+- il JSON reviews/CATENA_20261221/RICONTEGGIO_CODEX_ORIZZONTE.json deve essere un oggetto con "tappa":
+  "orizzonte", "verdetto" e "confronto" (oggetto non vuoto con le grandezze ricalcolate e lo scarto dai valori
+  depositati). Niente NaN o Infinity (usa null).
