@@ -732,3 +732,16 @@ Non è una prova di assenza dell'effetto.
 - seconda forma dell'eq. (23), esclusa per la regola senza SSN; Kodaikanal non disponibile localmente (limiti dichiarati);
 - lettura della tabella D da parte di Gianluca;
 - nessuna bozza di articolo finché Gianluca non lo chiede.
+
+## 22. Decisione di Gianluca (21/12 mattina): test prospettico sospeso, C lungo subito
+
+- Gianluca: «sì, ferma il timer e parti con C lungo». Un test che attende otto anni di dati nuovi non è un passo
+  sensato del programma.
+- **Studio di orizzonte:** il timer delle 18:05 (`bl-eq8-orizzonte-21dic`) e la ripresa delle 19:15 sono fermati prima della
+  corsa. Il congelamento `cc8a0ca` resta agli atti; nessun risultato è stato prodotto. Il test prospettico HMI resta al più
+  una nota a margine, non un passo del programma.
+- **Il rinvio di C lungo e D (16–17/12) non aveva un motivo scientifico:** era una scelta di priorità a favore delle
+  prove su scala di regione (A, H6, B1), tutte chiuse senza esito.
+- **Ordine:** C lungo (resa polare su scala di ciclo 1906–2026, test 5 della nota, prima forma dell'eq. 23), con
+  revisione mutua fino ad ACCETTO, congelamento, corsa e riconteggio di Codex; poi D (fit di dinamo con le due forme
+  dell'eq. 8 e τ globale).
