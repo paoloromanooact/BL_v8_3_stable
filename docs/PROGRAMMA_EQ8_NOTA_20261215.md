@@ -771,3 +771,23 @@ da rivedere con Claude e Codex prima dei relativi congelamenti.
   con esiti espliciti in D. Il fit globale di dinamo è il passo successivo di programma stabilito al § 22.
 
 C lungo mantiene la priorità operativa. Il prospettico e lo studio di orizzonte sono stati fermati al § 22.
+
+## 22.1 Esito di C lungo (21/12; Codex: ACCETTO su protocollo rev. 7 e codice al terzo giro, CONFERMO al riconteggio, ACCETTO sul testo)
+
+- **Punto della nota:** test 5 (§ 7.5, prima forma dell'eq. 23, in area; previsione 5 del § 11), 1907–2016, cicli 14–24, per
+  emisfero, griglia annuale; facole MWO, MWO, MDI, HMI; T e Ṫ dalle aree emisferiche, senza SSN.
+- **Corsa:** congelamento `e80295b`, prodotti `fb0f47d` (`results/EQ8_C_LONG/`); 127 celle (64 N, 63 S), rango 25/25.
+- **Calibrazione superata:** verdetti direzionali nulli 60/1000 sotto G1 e 22/1000 sotto la traiettoria polare fisica G2.
+- **Esito primario: «indeciso: non decidibile per potenza».**
+  - γ₁ = +0,0059 per deviazione standard di |Ṫ|, cioè +5,9% della resa media Ȳ₁ = 0,0995; intervallo bootstrap
+    [−0,024; +0,046], cioè circa da −24% a +46% di Ȳ₁. γ₂ = +0,0135 [−0,027; +0,063].
+  - Potenza a un calo del 20% per deviazione standard: 23,9% (Wilson 21,4–26,6%), contro l'80% richiesto. Sotto G2 il
+    bersaglio del −20% non è raggiungibile con sorgenti non negative.
+  - Le rese medie sono positive in tutti i 22 ciclo-emisfero, ai due ritardi.
+- **Secondarie, non decisive:** tutte con verdetto «indeciso». L'era dei magnetografi, il confronto fra cicli e il taglio
+  d'area al 30% non superano la calibrazione; facole, L = 2 e 5, pesi uguali e taglio al 10% la superano. K1–K4 sono controlli
+  descrittivi. Eq. (8) sulla resa (secondaria 3): nessuna preferenza per la forma 2 (ΔSSE 1,8 × 10⁻⁶ contro soglia 0,145); τ
+  non identificabile, insieme di τ uguale a tutta la griglia 0–5 anni.
+- **Lettura (testo concordato con Codex):** con il disegno secolare adottato, la potenza del 23,9% rende non decidibile un
+  calo della resa del 20%. Non è una prova di assenza dell'effetto.
+- **Prossimo:** i punti della nota scritti con SSN e Kodaikanal (sessione autonoma `reviews/AUTONOMA_20261221/`), poi D.

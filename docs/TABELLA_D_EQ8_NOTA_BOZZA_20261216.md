@@ -77,6 +77,7 @@ questi dati (con la ragione).
 | § 7.4, test 4, efficienza emisferica (eq. 22) | F₄ = 0,45 [0,37; 0,51] (R1, 56 concordi e 68 discordi) e 0,46 [0,38; 0,53] (C2, 43 concordi e 51 discordi): indeciso (post hoc) | B | bozza |
 | § 7.4, test 4, inversione e accumulo polare | «Analisi post hoc e descrittiva su HMI, fascia 60–75°, con WSO di controllo. Nel ciclo 24 l'inversione al Nord precede quella al Sud di 1,07 anni in HMI e 1,18 in WSO nel primario. Con persistenza di 26 CR l'ordine si rovescia in entrambe le serie. Nel ciclo 25 il ritardo Nord meno Sud è −0,18 anni in HMI e +0,28 in WSO. Nel 24 il Nord raggiunge metà del proprio massimo 1,67 anni dopo il Sud in HMI con w = 7 e 1,84 anni dopo nel primario WSO. Il confronto di accumulo resta indeterminato nel primario HMI. L'emisfero con \|Ṫ\| medio maggiore inverte più tardi in 1 ciclo su 2 nel primario HMI e in 0 su 2 nel primario WSO. I risultati dipendono dalla definizione di inversione e, con due soli cicli, lasciano la previsione 4 non decidibile.» | H1 | concordato |
 | § 7.5, test 5, resa polare (eq. 23, prima forma) | C (solo HMI, regola originale): non decidibile per mancata calibrazione (Wilson sup. 7,60%, soglia 5%); stima descrittiva γ₁₃ = +0,019 [−0,063; +0,181] su 343 celle a 13 CR. C esteso (cicli 23–25, sinottiche MDI non riempite): «non calibrato» (174 verdetti direzionali nulli su 1000, limite 62), nessun verdetto; descrittivo, ciclo 23 γ₁₃ = −0,19 [−0,32; +0,50]. Test 5 ricalibrato (post hoc, calibrazione superata con 46 e 42 su 1000): C (HMI) indeciso (γ₁₃ = +0,019, γ₂₆ = +0,089; potenza 69% al −20%); C esteso (MDI) indeciso, non decidibile per potenza (γ₁₃ = −0,192; potenza 25,9% al −20%) | C, C esteso, test 5 ricalibrato (programma §§ 15, 20) | concordato (20/12) |
+| § 7.5, test 5 su scala secolare (C lungo, 1907–2016) | Calibrato (60/1000 sotto G1, 22/1000 sotto G2). «Indeciso: non decidibile per potenza»: γ₁ = +5,9% della resa media per DS di \|Ṫ\| [circa −24%; +46%], potenza 23,9% a −20% (soglia 80%). Eq. (8) sulla resa: nessuna preferenza per la forma 2, τ non identificabile (insieme 0–5 anni). Facole MWO, MWO, MDI, HMI; T dalle aree, senza SSN; forma in area dell'eq. (23) | C lungo (`results/EQ8_C_LONG/`), programma § 22.1 | concordato (21/12; riconteggio CONFERMO, testo ACCETTO) |
 | § 7.5, eq. (23), seconda forma (normalizzata con SSN) | Da eseguire come passo separato con l’integrale di SSN emisferica nella finestra sorgente. In H6 SSN il numero di macchie è usato nel predittore | Programma § 23 | pianificato |
 
 ## § 8 Dati complementari
@@ -149,8 +150,8 @@ non entrano negli esiti sopra e si citano solo come contesto, con copertura nomi
 
 ## Voci aperte e prossimi passi (aggiornato il 21/12)
 
-- **C lungo** è il passo attivo per il test 5 a scala di ciclo. È in revisione prima del congelamento. Il fit
-  globale di dinamo segue l’ordine del programma § 22.
+- **C lungo** eseguito il 21/12: «indeciso: non decidibile per potenza» (programma § 22.1). Il fit globale di dinamo
+  segue l’ordine del programma § 22.
 - **Completamento della formulazione del PDF:** confronto mensile con T = ±√SSN e verifica della quadratura
   con questo proxy (§§ 6 e 10.1), e seconda espressione della resa dell’eq. (23), con SSN integrata al
   denominatore (§ 7.5). Vedi il programma § 23.
