@@ -211,8 +211,8 @@ def composite_table():
 class Polar:
     """Epoch values and metadata. values=None: masks only (design audit)."""
 
-    def __init__(self, knots, comp, k4=False):
-        self.knots, self.comp, self.k4 = knots, comp, k4
+    def __init__(self, knots, comp, k4=False, with_values=True):
+        self.knots, self.comp, self.k4, self.with_values = knots, comp, k4, with_values
         self.t_comp = year_of_cr(CR_COMPOSITE)
         self.by_h = {h: comp[comp.hemisphere == h].set_index("cr").sort_index() for h in "NS"}
 
@@ -225,8 +225,11 @@ class Polar:
             if len(hit) == 0:
                 return dict(valid=False, era="faculae", instrument="faculae", t0=t - 0.5, t1=t + 0.5)
             r = hit.iloc[0]
-            return dict(valid=True, era="faculae", instrument="faculae", value=float(r.a), s_epoch=float(r.s_epoch),
-                        t0=t - 0.5, t1=t + 0.5, knot_t=float(r.t))
+            out = dict(valid=True, era="faculae", instrument="faculae", s_epoch=float(r.s_epoch),
+                       t0=t - 0.5, t1=t + 0.5, knot_t=float(r.t), key=(h, round(float(r.t), 4)))
+            if self.with_values:
+                out["value"] = float(r.a)
+            return out
         g = self.by_h[h]
         crs_all = np.arange(CR_COMPOSITE - 10, int(g.index.max()) + 1)
         k0 = int(crs_all[np.argmin(np.abs(year_of_cr(crs_all) - t))])
@@ -234,15 +237,17 @@ class Polar:
         span_t = (float(year_of_cr(near[0])), float(year_of_cr(near[-1])))
         kept = [int(k) for k in near if k >= CR_COMPOSITE and k in g.index]
         if self.k4:
-            used = kept
+            used = [k for k in kept if g.loc[k, "source"] in ("composite", "WSO_fill_local", "interpolated")
+                    and np.isfinite(g.loc[k, "a"])]
         else:
             used = [k for k in kept if g.loc[k, "measured"]]
         valid = len(used) >= MIN_MEASURED
         instr = sorted({g.loc[k, "instrument"] for k in used}) if used else []
         mono = (not self.k4) and len(instr) == 1 and all(g.loc[k, "measured"] for k in used)
         out = dict(valid=valid, era="magnetograph", instrument=instr[0] if len(instr) == 1 else "mixed",
-                   mono=mono, crs=used, last_cr=int(near[-1]), t0=span_t[0], t1=span_t[1])
-        if valid:
+                   mono=mono, crs=used, first_cr=int(near[0]), last_cr=int(near[-1]), t0=span_t[0], t1=span_t[1],
+                   key=(h, round(float(t), 4)))
+        if valid and self.with_values:
             out["value"] = float(g.loc[used, "a"].mean())
         return out
 
@@ -252,6 +257,7 @@ class Polar:
 def build_cells(frame, mins, polar, area_cut=AREA_CUT, k4=False):
     """Cells (h, y) after the cuts of protocol section 2, in order; returns table and counts per cut."""
     rows, counts = [], {h: dict(window=0, cut1=0, cut2=0, cut3=0, cut4=0, cut5=0, cut6=0) for h in "NS"}
+    reach = {h: "window" for h in "NS"}                     # last cut passed by the 2016 window
     pre = []
     for h in "NS":
         f = frame[frame.hemisphere == h].sort_values("cr")
@@ -265,14 +271,20 @@ def build_cells(frame, mins, polar, area_cut=AREA_CUT, k4=False):
             if len(sup) < MIN_CR:
                 continue
             counts[h]["cut1"] += 1
+            if y == 2016:
+                reach[h] = "cut1"
             lo, hi = int(win.cr.min()) - 3, int(win.cr.max()) + 3
             if ((mcr >= lo) & (mcr <= hi)).any():
                 continue
             e = [polar.epoch(h, t + d) for d in (0, 1, 2)]
-            ts, te = e[0]["t0"], e[2]["t1"]
-            if any(ts <= float(mt.get(m, np.nan)) <= te for m in mcr):
+            # polar interval in CR numbers: magnetograph ends by their CR, facular ends by time on the area calendar
+            c_start = e[0]["first_cr"] if e[0]["era"] == "magnetograph" else int(f.cr[f.t >= e[0]["t0"]].min())
+            c_end = e[2]["last_cr"] if e[2]["era"] == "magnetograph" else int(f.cr[f.t <= e[2]["t1"]].max())
+            if ((mcr >= c_start) & (mcr <= c_end)).any():
                 continue
             counts[h]["cut2"] += 1
+            if y == 2016:
+                reach[h] = "cut2"
             A = sup.A.to_numpy()
             pre.append(dict(h=h, y=y, t=t, A=A, T=sup["T"].to_numpy(), Td=sup.Tdot_per_day.to_numpy(),
                             crs=sup.cr.to_numpy(), e=e))
@@ -282,25 +294,34 @@ def build_cells(frame, mins, polar, area_cut=AREA_CUT, k4=False):
         if Abar < area_cut * med[h]:
             continue
         counts[h]["cut3"] += 1
+        if p["y"] == 2016:
+            reach[h] = "cut3"
         e = p["e"]
         if not all(x["valid"] for x in e) or (e[2]["era"] == "magnetograph" and e[2]["last_cr"] > CR_AREA_LAST):
             continue
         counts[h]["cut4"] += 1
+        if p["y"] == 2016:
+            reach[h] = "cut4"
         if not k4:
             ins = {x["instrument"] for x in e}
             if len(ins) != 1 or "mixed" in ins or not all(x["era"] == "faculae" or x["mono"] for x in e):
                 continue
         counts[h]["cut5"] += 1
+        if p["y"] == 2016:
+            reach[h] = "cut5"
         c = cycle_of_time(mins, h, p["t"])
         if c is None or c not in CYCLES:
             continue
         counts[h]["cut6"] += 1
+        if p["y"] == 2016:
+            reach[h] = "cut6"
         w = p["A"] / p["A"].sum()
         rows.append(dict(hemisphere=h, y=p["y"], t=p["t"], cycle=c, Abar=Abar, T=float(w @ p["T"]),
                          abs_rate=float(w @ np.abs(p["Td"])), rate_signed=float(w @ p["Td"]), n_support=len(p["A"]),
                          era=e[0]["era"], instrument=e[0]["instrument"], epochs=e, sup_A=p["A"], sup_T=p["T"],
                          sup_Td=p["Td"], sup_cr=p["crs"]))
     df = pd.DataFrame(rows).sort_values(["y", "hemisphere"]).reset_index(drop=True)
+    counts["reach_2016"] = reach
     return df, counts, med
 
 
@@ -344,8 +365,12 @@ def wts(df, equal=False):
     return np.ones(len(df)) if equal else (df.Abar / df.Abar.mean()).to_numpy()
 
 
-def full_rank(X, w):
+def full_rank(X, w, n_slopes=None):
+    """Full rank on the kept columns; with n_slopes, only intercept columns (the first ones) may be absent: an all-zero
+    slope column makes the fit invalid (the last row would no longer be gamma)."""
     keep = np.abs(X).sum(axis=0) > 0
+    if n_slopes is not None and not keep[-n_slopes:].all():
+        return False
     Xk = X[:, keep] * np.sqrt(w)[:, None]
     return np.linalg.matrix_rank(Xk) == keep.sum()
 
@@ -357,7 +382,7 @@ class Model:
         self.X5 = design(df, z, kind, extra)
         self.X0 = design(df, z, kind, extra, with_rate=False)
         self.w = w
-        if not full_rank(self.X5, w):
+        if not full_rank(self.X5, w, n_slopes=self.X5.shape[1] - self.X0.shape[1] + 2):
             raise SystemExit("C long stopped: M5 not of full rank on the design")
         M5, _ = C5.wls_map(self.X5, w)
         self.g = M5[-1]
@@ -442,6 +467,25 @@ class G2:
             cyc = np.array([cycle_of_cr(mins, h, k) for k in f.index])
             Td = f.Tdot_per_day.to_numpy()
             self.tr[h] = dict(cr=f.index.to_numpy(), t=f.t.to_numpy(), A=A, cycle=cyc, Td=Td)
+        # shared epochs: one facular and one solar error per hemisphere and epoch, reused by every cell and lag
+        keys = sorted({e["key"] for E in df.epochs for e in E})
+        pos = {k: i for i, k in enumerate(keys)}
+        self.epoch_idx = np.array([[pos[e["key"]] for e in E] for E in df.epochs])
+        s_ep = {e["key"]: e.get("s_epoch", 0.0) for E in df.epochs for e in E}
+        self.epoch_s = np.array([s_ep[k] for k in keys])
+        # last CR that can contribute to a sampled epoch, per hemisphere
+        self.last_cr = {}
+        for h in "NS":
+            last = None
+            for E in df.epochs[df.hemisphere == h]:
+                for e in E:
+                    if e["era"] == "faculae":
+                        tr = self.tr[h]
+                        k = int(tr["cr"][min(np.searchsorted(tr["t"], e["knot_t"]), len(tr["cr"]) - 1)])
+                    else:
+                        k = max(e["crs"])
+                    last = k if last is None else max(last, k)
+            self.last_cr[h] = last
         cyc_cells = {h: sorted(set(df.cycle[df.hemisphere == h])) for h in "NS"}
         self.cols = [(c, h) for h in "NS" for c in cyc_cells[h]]
         self.colmap = {}
@@ -472,6 +516,7 @@ class G2:
             src = s * k * tr["A"] / 100.0
             if mod is not None:
                 src = src * mod[h]
+            src[0] = 0.0                                    # P = 0 at the CR of the first minimum
             P[h] = self.cumulate(src)
         return P
 
@@ -491,6 +536,11 @@ class G2:
                         v = v * np.array([scale.get(g[k], 1.0) for k in e["crs"]])
                     out[i, j] = v.mean()
         return out
+
+    def epoch_noise(self, rng, sigma_sol):
+        """(n, 3) errors drawn once per hemisphere-epoch: facular per-epoch term and solar term."""
+        e = rng.standard_normal(len(self.epoch_s)) * self.epoch_s + rng.standard_normal(len(self.epoch_s)) * sigma_sol
+        return e[self.epoch_idx]
 
     def yields(self, V):
         s = np.where(self.df.cycle % 2 == 0, 1.0, -1.0)
@@ -523,13 +573,12 @@ def g2_setup(df, frame, mins, comp, model1, y1_obs_pred, knots_meta, w, tau_d=No
 def g2_replicates(g, mod_g, seed0, n, sigma_sol, fac_meta, groups_unc, models, g_power=0.0):
     out = np.empty((n, 2))
     P = g.P0 if not g_power else {h: g.P0[h] + g_power * mod_g[h] for h in "NS"}
-    s_ep = np.array([[e.get("s_epoch", 0.0) for e in E] for E in g.df.epochs])
     for r in range(n):
         rng = np.random.default_rng(seed0 + r)
         fac = 1.0 + rng.standard_normal() * fac_meta["sigma_k"] / fac_meta["k_F"]
         scale = {grp: 1.0 + rng.standard_normal() * grp[2] for grp in groups_unc}
         V = g.epoch_values(P, scale, fac)
-        V = V + rng.standard_normal(V.shape) * s_ep + rng.standard_normal(V.shape) * sigma_sol
+        V = V + g.epoch_noise(rng, sigma_sol)
         y1, y2 = g.yields(V)
         out[r] = models[0].gamma(y1), models[1].gamma(y2)
     return out
@@ -543,7 +592,9 @@ def g2_power_trajectory(g, zmean, zsd):
         z = np.where(np.isfinite(tr["Td"]), (np.abs(tr["Td"]) - zmean) / zsd, 0.0)
         k = np.array([g.kappa[g.colmap[(c, h)]] for c in tr["cycle"]])
         s = np.where(tr["cycle"] % 2 == 0, 1.0, -1.0)
-        P1[h] = g.cumulate(s * k * tr["A"] / 100.0 * z)
+        src = s * k * tr["A"] / 100.0 * z
+        src[0] = 0.0
+        P1[h] = g.cumulate(src)
         tr["z"] = z
     return P1
 
@@ -569,7 +620,7 @@ def boot_stats(df, z, w, Y, sets, kind="cycle"):
     g1, g2, m1, m2, bad = [], [], [], [], 0
     for idx in sets:
         X = design(df.iloc[idx], z[idx], kind)
-        if not full_rank(X, w[idx]):
+        if not full_rank(X, w[idx], n_slopes=3):
             bad += 1
             continue
         M, _ = C5.wls_map(X, w[idx])
@@ -662,7 +713,9 @@ class Forms:
         s_ref = np.minimum(f1, f2)
         s0, sT = S[0], S[N_AGRID]
         best_s = np.minimum(np.minimum(s0, s_ref), sT)
-        a_best = np.where(s0 <= best_s, 0.0, np.where(s_ref <= best_s, a_ref, ag[N_AGRID]))
+        tol = 1e-10 * np.maximum(np.abs(best_s), 1.0)
+        # ties: a = 0 first, then the ceiling (a numerical tie with the ceiling counts as saturation), then the interior
+        a_best = np.where(s0 <= best_s + tol, 0.0, np.where(sT <= best_s + tol, ag[N_AGRID], a_ref))
         return np.minimum(s0, np.minimum(s_ref, sT)), a_best
 
     def _sse_paired(self, a, tau, Y):
@@ -718,13 +771,15 @@ def secondary3(df, y1, w, nnull=N_CAL, nboot=N_BOOT, ninv=N_CAL, seeds=SEEDS):
         c95 = float(np.quantile(d, 0.95, method="higher"))
         if S[j] - S.min() <= c95:
             tau_set.append(tau)
-    saturated = a_hat >= F.agrid[N_AGRID]
+    saturated = a_hat >= F.agrid[N_AGRID] * (1 - 1e-12)
     ident = not (a_hat == 0.0 or a_int[0] <= 0.0 or saturated)
     estimated = ident and tau_set and 0.0 not in tau_set and 5.0 not in tau_set and len(tau_set) < len(TAU_GRID)
     return dict(sse_profile=S.tolist(), a_profile=A.tolist(), stat_delta_sse=stat, threshold_95=thr,
                 form2_preferred=bool(stat > thr), a_hat=a_hat, tau_hat_yr=tau_hat, a_boot_interval=a_int,
                 saturated=bool(saturated), identifiable=bool(ident), tau_set_yr=tau_set,
-                tau_reading=("estimated" if estimated else "not estimated (set reported)"))
+                tau_reading=("estimated" if estimated else "not estimated (set reported)"),
+                resolution_note=("sub-annual tau values are not resolved by the annual grid"
+                                 if any(0 < t_ < 1 for t_ in tau_set) else None))
 
 
 # ----------------------------------------------------------------------------- analysis
@@ -764,7 +819,8 @@ def analyse(df, Y, frame, mins, comp, fac_meta, equal_sets=None):
     sets = boot_sets(years, N_BOOT, SEEDS["boot"])
     bs = boot_stats(df, z, w, Y, sets)
     ybar1 = float((w / w.sum()) @ Y[0])
-    positive = bs["mean1"][0] is not None and bs["mean1"][0] > 0
+    positive = bs["reliable"] and bs["mean1"][0] is not None and bs["mean1"][0] > 0
+    ybar2 = float((w / w.sum()) @ Y[1])
     # G2 null and power
     g = g2_setup(df, frame, mins, comp, mods[0], preds[0], fac_meta, w)
     mag = (df.era == "magnetograph").to_numpy()
@@ -781,7 +837,8 @@ def analyse(df, Y, frame, mins, comp, fac_meta, equal_sets=None):
                                    q975=np.quantile(k3, 0.975, axis=0).tolist())
     res["g2"] = dict(kappa={f"{c}{h}": v for (c, h), v in g.kappa.items()}, sigma_sol=sigma_sol,
                      scale_groups=[list(x) for x in groups_unc])
-    power = dict(ybar1=ybar1, mean1_interval=bs["mean1"], evaluable=bool(positive))
+    power = dict(ybar1=ybar1, mean1_interval=bs["mean1"], ybar2=ybar2, mean2_interval=bs["mean2"],
+                 evaluable=bool(positive))
     if positive and not th["failed"]:
         slope = GAMMA_MAIN * ybar1
         p20 = g1_replicates(df, mods, preds, ress, SEEDS["g1_pow20"], N_VER, slope=slope, zc=z)
@@ -797,11 +854,17 @@ def analyse(df, Y, frame, mins, comp, fac_meta, equal_sets=None):
         D = mods[0].gamma(V1[0])
         reach = D > 1e-9 * abs(ybar1)
         gp = -0.20 * ybar1 / D if reach else None
+        worst = None
         if reach:
-            zmin = min(float(g.tr[h]["z"].min()) for h in "NS")
-            zmax = max(float(g.tr[h]["z"].max()) for h in "NS")
-            reach = (1 + gp * zmin >= 0) and (1 + gp * zmax >= 0)
-        power["g2_tuning"] = dict(D=float(D), g=gp, reachable=bool(reach),
+            for h in "NS":
+                tr = g.tr[h]
+                m = tr["cr"] <= g.last_cr[h]
+                f_ = 1 + gp * tr["z"][m]
+                i = int(np.argmin(f_))
+                if worst is None or f_[i] < worst[0]:
+                    worst = (float(f_[i]), h, int(tr["cr"][m][i]))
+            reach = worst[0] >= 0
+        power["g2_tuning"] = dict(D=float(D), g=gp, reachable=bool(reach), min_source_factor=worst,
                                   gamma1_noise_free_null=float(mods[0].gamma(V0[0])),
                                   gamma2_induced=None if gp is None else float(mods[1].gamma(V1[1]) * gp))
         if reach:
@@ -901,13 +964,15 @@ def controls_and_secondaries(df, Y, frame, mins, comp, polar_k4_df, Y_k4):
 
 # ----------------------------------------------------------------------------- setup, audit, commands
 
-def setup(k4=False):
+def setup(with_values=True):
     frame = area_frame()
     mins = minima(frame)
     knots, fac_meta = facular_knots()
     comp = composite_table()
-    polar = Polar(knots, comp, k4=k4)
-    return frame, mins, knots, fac_meta, comp, polar
+    if not with_values:
+        comp = comp.assign(a=np.where(np.isfinite(comp.a), 0.0, np.nan))   # masks only: no observed polar value
+    return frame, mins, knots, fac_meta, comp
+
 
 
 def audit(df, counts, med, mins, knots):
@@ -922,9 +987,9 @@ def audit(df, counts, med, mins, knots):
         if len(g) < 6:
             continue
         q = pd.qcut(g.abs_rate, 3, labels=False, duplicates="drop")
-        lo, hi = g["T"][q == 0], g["T"][q == q.max()]
-        ov.append(dict(cycle=int(c), h=h, n=len(g), T_low_rate=[float(lo.min()), float(lo.max())],
-                       T_high_rate=[float(hi.min()), float(hi.max())]))
+        ov.append(dict(cycle=int(c), h=h, n=len(g),
+                       T_range_by_rate_tercile=[[float(g["T"][q == k].min()), float(g["T"][q == k].max())]
+                                                if (q == k).any() else None for k in range(3)]))
     missing = {h: sorted(set(range(Y_FIRST, 1967 + 2)) - set(knots[h].year)) for h in "NS"}
     return dict(n_cells=len(df), per_hemisphere=df.hemisphere.value_counts().to_dict(),
                 per_cycle={f"{c}{h}": int(n) for (c, h), n in df.groupby(["cycle", "hemisphere"]).size().items()},
@@ -991,8 +1056,8 @@ def selftest():
 
 
 def design_cmd(out=None):
-    frame, mins, knots, fac_meta, comp, polar = setup()
-    df, counts, med = build_cells(frame, mins, polar)
+    frame, mins, knots, fac_meta, comp = setup(with_values=False)
+    df, counts, med = build_cells(frame, mins, Polar(knots, comp, with_values=False))
     a = audit(df, counts, med, mins, knots)
     txt = json.dumps(a, indent=1, default=lambda x: x.tolist() if hasattr(x, "tolist") else str(x), ensure_ascii=False)
     print(txt)
@@ -1001,30 +1066,60 @@ def design_cmd(out=None):
         (Path(out) / "DESIGN_AUDIT_C_LONG.json").write_text(txt + "\n")
 
 
-def synthetic_values(df, frame, mins, comp, fac_meta, seed):
-    """Dry: a synthetic polar response (G2 trajectory with unit kappa, noise) replaces the observed epoch values."""
+def synthetic_values(df, frame, mins, comp, seed):
+    """Dry: a synthetic polar response (G2 trajectory with kappa 0.3, shared per-epoch noise 0.3) replaces the epoch values."""
     g = G2(df, frame, mins)
-    g.groups = {h: comp[comp.hemisphere == h].set_index("cr").group.to_dict() for h in "NS"}
-    kap = {c: 0.3 for c in g.cols}
-    P = g.trajectories(kap)
+    P = g.trajectories({c: 0.3 for c in g.cols})
     rng = np.random.default_rng(seed)
-    V = g.epoch_values(P) + rng.standard_normal((len(df), 3)) * 0.3
+    V = g.epoch_values(P) + (rng.standard_normal(len(g.epoch_s)) * 0.3)[g.epoch_idx]
     return g.yields(V)
 
 
-def dry(out):
-    frame, mins, knots, fac_meta, comp, polar = setup()
-    df, counts, med = build_cells(frame, mins, polar)
-    Y = synthetic_values(df, frame, mins, comp, fac_meta, DRY_SEED)
+def everything(frame, mins, knots, fac_meta, comp, synthetic):
+    """The whole protocol; synthetic=True: every response (primary, K4, area cuts) is synthetic and no observed polar
+    value is ever read (polar masks only)."""
+    def cells(k4=False, cut=AREA_CUT):
+        return build_cells(frame, mins, Polar(knots, comp, k4=k4, with_values=not synthetic), area_cut=cut, k4=k4)
+
+    def resp(d):
+        return synthetic_values(d, frame, mins, comp, DRY_SEED) if synthetic else attach_yields(d)
+
+    df, counts, med = cells()
+    df4, _, _ = cells(k4=True)
+    Y, Y4 = resp(df), resp(df4)
     res = dict(audit=audit(df, counts, med, mins, knots), primary=analyse(df, Y, frame, mins, comp, fac_meta))
-    res["controls"] = controls_and_secondaries(df, Y, frame, mins, comp, None, None)
+    res["controls"] = controls_and_secondaries(df, Y, frame, mins, comp, df4, Y4)
     res["secondary3"] = secondary3(df, Y[0], wts(df))
+    for name, cut, sd in (("cut10", 0.10, SEEDS["cut10"]), ("cut30", 0.30, SEEDS["cut30"])):
+        d, _, _ = cells(cut=cut)
+        Yd = resp(d)
+        cal, mods, _, _ = calibrate(d, Yd, wts(d), sd)
+        cal["observed"] = observed(mods, Yd, cal["thresholds"])
+        cal["n_cells"] = len(d)
+        res["controls"][f"sens_{name}"] = cal
+    w = wts(df)
+    res["sign_audit_mean_yield_lag1"] = {f"{c}{h}": float((w[m] / w[m].sum()) @ Y[0][m])
+                                         for (c, h), m in ((k, ((df.cycle == k[0]) & (df.hemisphere == k[1])).to_numpy())
+                                                           for k in sorted(set(zip(df.cycle, df.hemisphere))))}
+    cells_out = df.drop(columns=["epochs", "sup_A", "sup_T", "sup_Td", "sup_cr"]).assign(yp1=Y[0], yp2=Y[1])
+    return res, cells_out
+
+
+def dumps(x):
+    return json.dumps(x, indent=1, default=lambda v: v.tolist() if hasattr(v, "tolist") else str(v), ensure_ascii=False)
+
+
+def dry(out):
+    frame, mins, knots, fac_meta, comp = setup(with_values=False)
+    res, cells = everything(frame, mins, knots, fac_meta, comp, synthetic=True)
     Path(out).mkdir(parents=True, exist_ok=True)
-    (Path(out) / "DRY_C_LONG.json").write_text(json.dumps(res, indent=1, default=lambda x: x.tolist() if hasattr(x, "tolist") else str(x), ensure_ascii=False) + "\n")
-    print(json.dumps(dict(reading=res["primary"]["reading"], power=res["primary"]["power"],
-                          g1=res["primary"]["primary_g1"], g2=res["primary"]["g2_verification"],
-                          s3=dict((k, res["secondary3"][k]) for k in ("form2_preferred", "tau_reading", "identifiable"))),
-                     indent=1, default=str))
+    (Path(out) / "DRY_C_LONG.json").write_text(dumps(res) + "\n")
+    p = res["primary"]
+    print(dumps(dict(reading=p["reading"], g1=p["primary_g1"], g2=p["g2_verification"], power=p["power"],
+                     s3={k: res["secondary3"][k] for k in ("form2_preferred", "tau_set_yr", "tau_reading", "identifiable")},
+                     K4=res["controls"].get("K4"), cut10=res["controls"]["sens_cut10"].get("calibrated"),
+                     cut30=res["controls"]["sens_cut30"].get("calibrated"))))
+
 
 
 def freeze(approval):
@@ -1043,28 +1138,16 @@ def run():
         raise SystemExit("refused: receipt or fingerprints differ")
     with (OUT / "RUN_STARTED").open("x") as fh:
         fh.write(pd.Timestamp.now(tz="Europe/Rome").isoformat() + "\n")
-    frame, mins, knots, fac_meta, comp, polar = setup()
-    df, counts, med = build_cells(frame, mins, polar)
-    polar4 = Polar(knots, comp, k4=True)
-    df4, _, _ = build_cells(frame, mins, polar4, k4=True)
-    Y = attach_yields(df)
-    Y4 = attach_yields(df4)
-    res = dict(audit=audit(df, counts, med, mins, knots), primary=analyse(df, Y, frame, mins, comp, fac_meta))
-    res["controls"] = controls_and_secondaries(df, Y, frame, mins, comp, df4, Y4)
-    res["secondary3"] = secondary3(df, Y[0], wts(df))
-    for name, cut, sd in (("cut10", 0.10, SEEDS["cut10"]), ("cut30", 0.30, SEEDS["cut30"])):
-        d, _, _ = build_cells(frame, mins, polar, area_cut=cut)
-        Yd = attach_yields(d)
-        cal, mods, _, _ = calibrate(d, Yd, wts(d), sd)
-        cal["observed"] = observed(mods, Yd, cal["thresholds"])
-        cal["n_cells"] = len(d)
-        res["controls"][f"sens_{name}"] = cal
-    cells = df.drop(columns=["epochs", "sup_A", "sup_T", "sup_Td", "sup_cr"]).assign(yp1=Y[0], yp2=Y[1])
+    frame, mins, knots, fac_meta, comp = setup()
+    res, cells = everything(frame, mins, knots, fac_meta, comp, synthetic=False)
     cells.to_csv(OUT / "CELLS_C_LONG.csv", index=False)
-    (OUT / "C_LONG.json").write_text(json.dumps(res, indent=1, default=lambda x: x.tolist() if hasattr(x, "tolist") else str(x), ensure_ascii=False) + "\n")
+    (OUT / "C_LONG.json").write_text(dumps(res) + "\n")
     with (OUT / "RUN_RECEIPT_C_LONG.json").open("x") as fh:
-        json.dump(dict(freeze_receipt_sha256=sha(RECEIPT), products={p: sha(OUT / p) for p in ("C_LONG.json", "CELLS_C_LONG.csv")}), fh, indent=1)
-    print(json.dumps(dict(reading=res["primary"]["reading"], observed={k: res["primary"]["observed"][k] for k in ("gamma1", "gamma2", "verdict")}), ensure_ascii=False))
+        json.dump(dict(freeze_receipt_sha256=sha(RECEIPT),
+                       products={p: sha(OUT / p) for p in ("C_LONG.json", "CELLS_C_LONG.csv")}), fh, indent=1)
+    p = res["primary"]
+    print(dumps(dict(reading=p["reading"], observed={k: p["observed"][k] for k in ("gamma1", "gamma2", "verdict")})))
+
 
 
 def main():
