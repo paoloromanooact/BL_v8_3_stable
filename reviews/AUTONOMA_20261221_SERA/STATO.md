@@ -100,3 +100,7 @@
 - **22:14 — PRIMA della corsa:** unità `bl-dl-notte-ora` (stanotte, fino alle 08:55) e timer `bl-dl-notte` (ogni giorno alle
   18:00, fino alle 08:55) con `reviews/AUTONOMA_20261221_SERA/dl_notte.sh` (D1 osservato → 200 repliche → D1b ripreso per
   chiave; stato in `results/EQ8_D_L/NIGHT_STATUS`). Prima lettura dei dati osservati di D-L (solo M1 in D1).
+- **22:12:33 — Corsa D-L avviata:** `bl-dl-notte-ora` attiva (proprietà verificate: KillMode=control-group,
+  RuntimeMaxSec 10 h 42 min → 08:55, MemoryMax 12G, MemorySwapMax 0); timer `bl-dl-notte` prossimo avvio 22/12 18:00
+  (RuntimeMaxSec 14 h 55 min). Costo atteso D1 ≈ 1–1,5 h, D1b ≈ 17 h: fine prevista nella notte fra il 22 e il 23/12.
+  Commit del congelamento `0155c9e`.
