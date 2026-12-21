@@ -83,3 +83,6 @@
   blocchi (1906–1986, cicli 14–21; ciclo 22 senza supporto). **Primario: G₃ = +0,0005 [−0,0003; +0,0013] «indeciso»,
   G₃′ = −0,0002 [−0,0008; +0,0002] «indeciso»; pendenza di |Ṫ| a pari T +0,30 per sd [−0,44; +1,04]**, intervallo con lo
   zero (nessuna riduzione dei residui di Joy con |Ṫ|). Riconteggio di Codex in corso.
+- **15:20 — K chiuso.** Riconteggio indipendente di Codex: **CONFERMO** (17 configurazioni riprodotte, SSE, intervalli,
+  pendenze e legge di Joy). Programma § 26 e righe D (§ 7.3 cataloghi, § 8.2, previsione 3, voce aperta) scritti da Claude:
+  Codex MODIFICO (5 punti di forma e precisione) → **ACCETTO** al secondo giro.

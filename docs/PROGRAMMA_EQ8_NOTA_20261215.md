@@ -836,3 +836,33 @@ riconteggio indipendente CONFERMO. Testo di Codex rivisto da Claude il 21/12 pom
   verifica e potenza. `reviews/AUTONOMA_20261221/RISPOSTA_CODEX_S3_RICONTEGGIO.txt`.
 
 **Prossimi:** S2 (revisione rev. 2 MODIFICO), Kodaikanal (dati locali scaricati, protocollo da completare), poi D.
+
+## 26. K — Kodaikanal 1906–1987, test 3 della nota (21/12, sessione autonoma; Codex: ACCETTO al terzo giro, CONFERMO al riconteggio)
+
+**Stato:** bozza rev. 1 di Codex, rev. 2–4 di Claude dopo due MODIFICO di Codex; protocollo
+`docs/PROTOCOL_EQ8_K_KODAIKANAL.md` congelato; una corsa (`results/EQ8_K_KODAIKANAL/`), riconteggio indipendente di Codex
+CONFERMO (`reviews/AUTONOMA_20261221/RISPOSTA_CODEX_K_RICONTEGGIO.txt`). Post hoc, descrittivo, senza calibrazione.
+
+- **Punti:** § 8.2 (catalogo Kodaikanal), § 7.3, test 3, eq. (21) nei due rami, § 11, previsione 3. Catalogo NOAA/NCEI
+  `Kodaikanal_Tilt` (luce bianca, 1906–1987, tilt già in convenzione di Joy, **nessuna polarità**: niente Hᵢ né anti-Hale;
+  aree ombrali). T e Ṫ dalle aree emisferiche Greenwich/USAF-NOAA con la ricetta di C lungo (nessuna SSN: il catalogo
+  finisce prima della SSN emisferica SILSO del 1992, e non c'è sovrapposizione con HMI). Primario: un record per giorno 1
+  con |longitudine dal meridiano centrale| ≤ 15°, finestre SG che attraversano un minimo escluse, pesi uguali per cella
+  CR × emisfero; **predittori in modulo (T, |Ṫ|)**, perché il tilt in convenzione di Joy non dipende dalla polarità del
+  ciclo; la forma firmata per ciclo è una sensibilità.
+- **Campione:** 9 232 record, 1 565 celle, 90 blocchi valutati di 12 CR; 9 203 record valutati, 29 del ciclo 22 senza
+  supporto.
+- **Primario:** G₃ = +0,0005 [−0,0003; +0,0013] e G₃′ = −0,0002 [−0,0008; +0,0002], entrambi **«indeciso»**. Pendenza
+  parziale di |Ṫ| a pari T +0,30 per deviazione standard [−0,44; +1,04] (bootstrap a blocchi): l'intervallo contiene lo
+  zero, nessuna evidenza di riduzione dei residui di Joy con la velocità di variazione nel primario. Pendenza di T −0,16
+  [−1,14; +0,91]. Le pendenze sono stimate sull'intero campione (9 232 record, legge di Joy dell'intero campione);
+  G₃ e G₃′ sui 9 203 record valutati fuori blocco.
+- **Sensibilità (17 configurazioni, senza correzione per molteplicità):** al Nord G₃ = +0,0015 [+0,00007; +0,0029],
+  limite inferiore appena sopra lo zero; al Sud G₃′ sotto lo zero (perdita predittiva aggiungendo χ). Due pendenze con
+  intervallo fuori dallo zero e di segno discorde: Ṫ senza segno di ciclo −1,22 [−2,17; −0,37] (residui minori in salita
+  che in declino) e |Ṫ| a pesi uguali per record +0,55 [+0,0148; +1,09]. La forma firmata letterale e la convenzione H5 sono
+  indecise. Ramo d sin α con area ombrale (proxy geometrico, senza Hᵢ): G₃ indeciso, G₃′ sotto lo zero, pendenza di |Ṫ| con lo zero.
+- **Lettura:** su otto cicli di tilt in luce bianca il test 3 non distingue T da χ; la previsione 3 non trova sostegno
+  nel primario. Non riguarda il contributo dipolare magnetico firmato (manca la polarità) e non stima τ.
+
+**Prossimi:** S2 (corsa lunga programmata alle 18:05), poi D.
