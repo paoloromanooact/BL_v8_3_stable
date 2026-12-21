@@ -768,7 +768,8 @@ da rivedere con Claude e Codex prima dei relativi congelamenti.
   verifica complementare richiederebbe un catalogo di tilt adatto, con geometria e convenzioni confrontabili.
 - **§ 10.6:** il confronto cumulativo firmato con la variazione polare è già svolto in H2 su HMI, con esito
   descrittivo. C lungo affronta la domanda distinta sulla resa. **Eq. (8) e τ** restano la domanda centrale,
-  con esiti espliciti in D. Il fit globale di dinamo è il passo successivo di programma stabilito al § 22.
+  con esiti espliciti in D. Il fit globale di dinamo non è un punto della nota: è un'estensione dichiarata, decisa da
+  Gianluca al § 27.1, da eseguire dopo la chiusura di S2.
 
 C lungo mantiene la priorità operativa. Il prospettico e lo studio di orizzonte sono stati fermati al § 22.
 
@@ -890,3 +891,44 @@ CONFERMO (`reviews/AUTONOMA_20261221/RISPOSTA_CODEX_K_RICONTEGGIO.txt`); riconte
   - prima del fit osservativo: adeguatezza del modello, calibrazione e potenza su dati sintetici; τ pubblicato solo con O3.
 - **Ordine:** chiusura di S2 (tutti i punti della nota) → righe finali della tabella D con l'esito o il motivo di non
   decidibilità per ogni voce, compresi § 7.1 e previsione 1 del § 11 → poi D.
+
+## 28. S2 — le due forme dell'eq. (8) con T = ±√SSN mensile sull'efficienza HMI mensile (21/12; corsa lunga finita, riconteggi di Codex e di Claude)
+
+**Stato:** protocollo `docs/PROTOCOL_EQ8_S2_SSN_FORMS.md` rev. 3 congelato il 21/12 (ACCETTO di Codex al round 3,
+ricevuta `results/EQ8_SSN/S2_FORMS/FREEZE_S2.json`); verifica preliminare del generatore alle 14:19; corsa lunga (unità
+`bl-s2-power-ora`, 16:49–19:07, 24 119 repliche più le 200 della verifica preliminare) e riepiloghi senza errori. Riconteggio
+indipendente di Codex: tutti i numeri confermati (18/18 impronte, 24 319 repliche, soglie, involucri e tabelle dei cinque
+riepiloghi), con CORREGGO sulla sola lettura proposta da Claude, che dava i falsi positivi di O1 entro il 10% anche negli
+angoli (`reviews/AUTONOMA_20261221/RISPOSTA_CODEX_S2_RICONTEGGIO.txt`); riconteggio
+indipendente di Claude: CONFERMO, nessuna discordanza nelle 41 + 41 + 3 × 9 celle di verifica, nelle soglie, nell'involucro
+e nei criteri (`reviews/AUTONOMA_20261221_SERA/claude_riconteggio_s2.py` e `.out`). Analisi post hoc.
+
+- **Punti della nota:** § 3, eq. (8) nelle due forme e stima di τ; § 7.1, test 1, eq. (18) contro (19); § 10.4, regressioni
+  con solo T contro (T, χ); § 10.5, Nord e Sud separati; § 11, previsione 1 (Mχ); § 12, eq. (24). Definizione letterale della
+  nota: T = ±√SSN mensile emisferica SILSO V2.0 (S1), χ = τṪ con Ṫ da Savitzky–Golay su 7 mesi; risposta HMI per regione
+  del campione R1 aggregata in celle mese civile × emisfero con almeno 3 regioni (eq. 13/24): **140 celle al Nord e 92 al
+  Sud**, 2011-02…2026-03 (delle 174 celle mensili disponibili al Sud in `EFFICIENCIES_BY_MONTH.csv`, 92 appartengono al
+  campione primario S2). Si applica il segno dopo la lisciatura, conservando le finestre al minimo.
+- **Verifica preliminare del generatore:** MONTH_N e MONTH_S **calibrati** (le quattro statistiche dei residui di M1 dentro
+  gli intervalli 2,5–97,5%); aggregazione dei nulli riprodotta (rapporto SSE 0,47–0,53%).
+- **O1 (la derivata migliora la previsione a pari T, contro M1, M3 e M5): non superato in nessuno dei due emisferi.**
+  Potenza a δ = 20%: **20,5% al Nord** (Wilson 15,5–26,6%) e **16,5% al Sud** (12,0–22,3%), contro l'80% richiesto; a δ = 30%
+  35,5% e 28,0%. Il limite superiore di Wilson dei falsi positivi resta entro il 10% nei cinque nulli, ma supera la soglia in due
+  angoli al Nord (10,80% e 10,19%); al Sud resta entro il 9,58%. O1 al Nord fallisce quindi anche questo criterio.
+- **O2 (limite sul calo dinamico δ): nessun margine dichiarabile** in nessun emisfero: la frazione di esclusioni quando il
+  vero δ è zero è al più 5,5% al Nord e 4,5% al Sud, contro l'80% richiesto.
+- **O3 (τ con intervallo): non superato** in nessuno dei 16 scenari, in nessun emisfero: nelle simulazioni il criterio di pubblicabilità di τ è
+  soddisfatto al massimo nello 0% delle repliche al Nord e nel 7% al Sud (scenario iniettato con τ = 5 anni e ampiezza
+  20%), contro il limite inferiore di Wilson dell'80%.
+- **Specificità della forma 2** sotto M4 di sola crescita superata (Wilson superiore 1,9% al Nord e 2,8% al Sud), ma senza
+  potenza non ha uso.
+- **Accesso al fit:** sintetico assente (né O1 né O2) in entrambi gli emisferi → accesso effettivo assente → **fit non
+  ammesso**: nessuna statistica dinamica osservata calcolata, nessuna sensibilità sul file mensile completo, τ non stimato.
+- **Secondari** (solo tabelle al nodo centrale, 100 repliche): potenza di O1 a δ = 20% del 26% (MONTH, N e S insieme), 31%
+  (celle CR × emisfero) e 33% (regioni R1); nessun verdetto.
+- **Lettura:** con la definizione letterale della nota (§§ 10.1–10.5, eq. 24) e un ciclo e mezzo di efficienza HMI mensile,
+  il confronto fra le due forme dell'eq. (8) è **non decidibile per potenza** al Nord e al Sud; τ resta indeterminato; la
+  previsione 1 non è verificabile con questa potenza. «Insensibile» non è una prova di assenza dell'effetto. È lo stesso
+  tipo di esito (non decidibile per potenza) di C1 e A sul proxy magnetico HMI, di E-b su ARISE e di B1 su Mount Wilson.
+- **Estensione autorizzata da Gianluca:** D come estensione dichiarata della nota (§ 27.1), con la chiusura letterale delle eq. (1)–(2) (protocollo
+  `docs/PROTOCOL_EQ8_D_L_DRAFT.md` rev. 3).
