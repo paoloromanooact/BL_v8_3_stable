@@ -10,7 +10,7 @@ contro T = ±√SSN mensile e χ = τṪ, Nord e Sud separati, eq. (8) nelle due
 Storia: `reviews/AUTONOMA_20261221/STATO.md` (S2 dalle 14:15) e programma § 27.
 
 ## Passi
-1. Verifica che l'unità `bl-s2-power` sia finita: `results/EQ8_SSN/S2_FORMS/POWER_DONE` presente, `power.log` e `summary.log`
+1. Verifica che l'unità `bl-s2-power-ora` (avviata alle 16:50 su richiesta di Gianluca, al posto del timer delle 18:05) sia finita: `results/EQ8_SSN/S2_FORMS/POWER_DONE` presente, `power.log` e `summary.log`
    senza errori, riepiloghi scritti. Se la corsa è ancora in corso, attendi (controlla ogni 10 minuti, al massimo fino alle
    09:00). Se è fallita, NON rilanciare: registra la causa in STATO.md e fermati.
 2. Riconteggio di Codex dei riepiloghi (calibrazione, potenza, accesso al fit per emisfero) con verdetto CONFERMO/CORREGGO,
