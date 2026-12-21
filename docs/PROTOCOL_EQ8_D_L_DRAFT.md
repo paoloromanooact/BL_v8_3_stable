@@ -1,4 +1,8 @@
-# Equazione (8), fit di dinamo D-L — le eq. (1)–(2) della nota sulla sorgente BL (BOZZA rev. 1)
+# Equazione (8), fit di dinamo D-L — le eq. (1)–(2) della nota sulla sorgente BL (BOZZA rev. 2)
+
+**Rev. 2:** recepiti gli 8 punti di Codex (`reviews/AUTONOMA_20261221/RISPOSTA_CODEX_D_L_R2.txt`): limite singolare q = 0,
+stabilità del ciclo limite, segno della degenerazione armonica, ammissibilità deterministica, inizializzazione della catena
+in M2, bordi nulli e vincolo α₀ω nell'ottimizzazione, pareggiamento d'ampiezza riproducibile, letture di D2–D3.
 
 Bozza di Claude, 21/12/2026 pomeriggio, protocollo autonomo come chiesto da Codex
 (`reviews/AUTONOMA_20261221/RISPOSTA_CODEX_D_L_R1.txt`, 10 punti, tutti recepiti). Programma §§ 27–27.1. Gianluca: «quello che
@@ -39,9 +43,12 @@ M2 (eq. 2):  α_eff = α₀ / (1 + B_φ² + χ²),          χ ≡ √r · ḃ =
 - **Rumore:** σ ξ additivo sulla sorgente che arriva ai poli (fluttuazioni del meccanismo BL, come nei modelli ridotti
   stocastici). Nessun rumore su b.
 - **Parametri:** α₀, ω, τ_a, τ_b, T_BL, T_Ω > 0; q, r ≥ 0; σ ≥ 0. M2 con r = 0 coincide con M1.
+- **Limite singolare q = 0, r > 0:** il quenching è solo dinamico e τ = √(r/q) non è finito. È ammesso nel fit (bordo del
+  dominio) ma, se l'ottimo di M2 cade lì, τ è «non finito / non identificabile» e la lettura lo dichiara.
 - **Condizione caratteristica** (linearizzazione a b piccolo, Codex):
   (s + 1/τ_a)(s + 1/τ_b)(1 + s T_BL/n)ⁿ(1 + s T_Ω/n)ⁿ + α₀ω = 0. Sopra una soglia di α₀ω si ha un'instabilità oscillatoria e
-  il quenching la satura in un ciclo limite; sotto, oscillazioni smorzate sostenute dal rumore. Esempio di Codex: con
+  il quenching può saturarla in un ciclo limite (non è garantito: la stabilità del ciclo limite si verifica in D0 su
+sintetici, § 5); sotto, oscillazioni smorzate sostenute dal rumore. Esempio di Codex: con
   decadimenti di 5 anni e ritardi di circa 2,15 anni la soglia è α₀ω ≈ 0,133 anni⁻². Entrambi i regimi sono ammessi e
   dichiarati in ogni esito.
 - **Periodo:** b è firmata, quindi il periodo **magnetico completo** di b va fra 16 e 30 anni.
@@ -52,15 +59,18 @@ M2 (eq. 2):  α_eff = α₀ / (1 + B_φ² + χ²),          χ ≡ √r · ḃ =
 - **Limiti:** α₀ ∈ [0,003; 0,5]; ω ∈ [0,2; 30]; α₀ω ∈ [0,01; 2] anni⁻²; τ_a, τ_b ∈ [1; 30] anni; T_BL, T_Ω ∈ [0,5; 8] anni;
   q ∈ [0; 0,12]; r ∈ [0; 2]; σ ∈ [0; 1,5]. I limiti si **verificano** in D0 sui sintetici e si possono correggere con Codex
   **solo prima** del congelamento.
-- **Ammissibilità di un punto del dominio:** simulazione deterministica di 300 anni da (b, a) = (5, 0) più 1000 anni con
-  rumore senza divergenza (|b| > 200 o |a| > 50); periodo magnetico dominante di b (massimo dello spettro) fra 16 e 30 anni;
-  deviazione standard di b fra 3 e 30. Fuori da questi criteri il punto non è ammissibile (penalità nel fit, esclusione
+- **Ammissibilità di un punto del dominio (deterministica e riproducibile):** simulazione deterministica di 300 anni da
+  (b, a) = (5, 0) più 1000 anni con rumore generato con il **seme fisso 44_699_000** (lo stesso per ogni punto e in ogni
+  chiamata, passo 0,01 anni), senza divergenza (|b| > 200 o |a| > 50); periodo magnetico dominante di b (massimo del
+  periodogramma sugli ultimi 1000 anni) fra 16 e 30 anni; deviazione standard di b fra 3 e 30. Fuori da questi criteri il punto non è ammissibile (penalità nel fit, esclusione
   nelle alternative).
 - **Degenerazioni da verificare in D0 con profili** sui sintetici: guadagno α₀ω contro ritardi e decadimenti; σ contro q
   (il rumore e la saturazione regolano entrambi l'ampiezza); q contro r (degenerazione armonica, sotto). Si riportano i
   profili; un parametro non vincolato si dichiara e non si pubblica.
-- **Degenerazione armonica:** su un'orbita armonica ḃ² = ω₀²(A² − b²), quindi 1 + q b² + r ḃ² = C + (q − r ω₀²) b²: le due
-  forme si distinguono solo per la variazione di ḃ a pari b fra cicli diversi e per la forma d'onda congiunta di a e b. Per
+- **Degenerazione armonica:** su un'orbita armonica ḃ² = ω₀²(A² − b²), quindi 1 + q b² + r ḃ² = C + (q − r ω₀²) b², con C = 1 + r ω₀² A².
+  Equivale a una forma 1 (con q' = (q − r ω₀²)/C ≥ 0) solo se q ≥ r ω₀²; se q < r ω₀² il termine in b² ha segno negativo e
+  l'orbita armonica non è riproducibile da M1. Le due forme si distinguono per questo e per la variazione di ḃ a pari b fra
+  cicli diversi e la forma d'onda congiunta di a e b. Per
   questo le alternative hanno ampiezza pareggiata (§ 5, D1b).
 
 ## 3. Dati
@@ -80,15 +90,17 @@ a_obs = c_j · a + u_a + e_a,    e_a ~ N(0, σ_a,i²)
   aumentati, N(1, s_j²), marginalizzati.
 - **Stato:** (a, b, x_s,1…x_s,n, x_a,1…x_a,n, u_b, u_a, c_j): 2 + 2n + 2 + J componenti.
 - **Inizializzazione:** b ~ N(b_obs,1, σ_b² + 10²); a ~ N(a_obs,1 se disponibile altrimenti 0, 1,5²); catene in equilibrio
-  sul loro ingresso iniziale (x_s,k = α₀ b₀/(1 + q b₀²), x_a,k = a₀) con varianza propria (0,5² e 1,5²), indipendenti; u
+  sul loro ingresso iniziale, x_a,k = a₀ e x_s,k = s₀ = α_eff(b₀, ḃ₀) b₀ con ḃ₀ = −ω a₀ − b₀/τ_b (in M2 il denominatore
+  comprende r ḃ₀²), varianze proprie 0,5² e 1,5², indipendenti; u
   stazionari; c_j ~ N(1, s_j²).
 - **Propagazione:** filtro di Kalman unscented; integrazione di Heun sui punti sigma con passo ≤ 0,02 anni; il rumore di
   processo σ² Δt si aggiunge alla varianza di a a ogni passo (additivo, lineare); OU discretizzati esattamente.
 - **Quasi-verosimiglianza:** il filtro è un'approssimazione e può alterare livello e potenza; la soglia di Λ si calibra
   simulando e rifittando con lo stesso filtro, e il livello si verifica anche in due nulli perturbati (D1b). Verifica locale,
   dichiarata.
-- **Ottimizzazione e regole numeriche:** come M-AQ (rev. 6 §§ 4–5): L-BFGS-B nel dominio del § 2 in coordinate logaritmiche
-  per i parametri positivi, 8 partenze di Sobol più, per M2, l'ottimo di M1 con r = 0; ftol 1e-10, gtol 1e-6, 500 iterazioni
+- **Ottimizzazione e regole numeriche:** come M-AQ (rev. 6 §§ 4–5): L-BFGS-B nel dominio del § 2, in coordinate logaritmiche
+  per i parametri strettamente positivi e **lineari per q, r, σ** (così i bordi nulli q = 0, r = 0, σ = 0 sono raggiungibili e
+  si registrano); il vincolo α₀ω ∈ [0,01; 2] si impone parametrizzando con log(α₀ω) e log(α₀) invece di (α₀, ω); 8 partenze di Sobol più, per M2, l'ottimo di M1 con r = 0; ftol 1e-10, gtol 1e-6, 500 iterazioni
   e un riavvio; convergenza solo con successo dichiarato al riavvio; penalità 10¹⁰ per verosimiglianze non finite, traiettorie
   divergenti o punti non ammissibili; fit riuscito, stabile (0,5 di log-verosimiglianza fra le due migliori partenze),
   instabile; limiti del 5% di fit falliti e del 10% di instabili per famiglia; Λ < 0 numerico posto a 0 e contato.
@@ -117,8 +129,11 @@ nulla, «non calibrato»; verifica del tasso di rifiuto sui nulli di D1b. M1 ina
 **D1b — calibrazione e potenza, rifatte per D-L.**
 - Nullo: 200 record da M1 stimato, fit di M1 e M2, Λ = 2(ℓ₂ − ℓ₁), Λ* = quantile 95%; verifica su 200 record indipendenti
   (limite superiore di Wilson ≤ 10%) e in due nulli perturbati (q̂ al 10° e 90° percentile dei rifit di D1).
-- **Alternative ad ampiezza pareggiata anche nel regime stocastico:** M2 con τ = 1, 2, 3, 5 anni; q e r scelti in modo che la
-  deviazione standard di b su 10 000 anni simulati sia quella del nullo (stessa definizione in entrambi i regimi).
+- **Alternative ad ampiezza pareggiata anche nel regime stocastico:** M2 con τ = 1, 2, 3, 5 anni. Tutti i parametri tranne q
+  restano quelli di M1 stimato (α₀, ω, τ_a, τ_b, T_BL, T_Ω, σ, discrepanze, scale); r = q τ²; q si sceglie per bisezione su
+  [0; 0,12] in modo che la deviazione standard di b su 10 000 anni simulati (seme fisso 44_698_000 + j, lo stesso per ogni q
+  della bisezione) coincida con quella del nullo (stessa definizione e stesso seme) entro l'1%. Senza soluzione entro l'1%:
+  alternativa «irrealizzabile».
 - **δ* definito con le grandezze all'emersione:** δ* = r ḃ*² / (1 + q b*² + r ḃ*²), con b* = mediana di |b| e ḃ* = 90°
   percentile di |ḃ| nella simulazione lunga del nullo. È il calo relativo di α_eff dovuto al termine dinamico.
 - 100 record per alternativa; **criterio di potenza:** limite inferiore di Wilson ≥ 80% all'alternativa con il τ più piccolo
@@ -126,16 +141,21 @@ nulla, «non calibrato»; verifica del tasso di rifiuto sui nulli di D1b. M1 ina
   solo su famiglie calibrate; «potenza non valutabile» se tutte irrealizzabili. **Potenza dell'intera sequenza:** M1
   adeguato, Λ > Λ*, M2 adeguato (approssimato come in M-AQ) e Λ stabile.
 
-**D2 — confronto osservato (una volta, seconda ricevuta).** Fit di M2 sui dati e Λ_obs, solo se D1 e D1b sono superati;
+**D2 — confronto osservato (una volta, seconda ricevuta).** Fit di M2 sui dati e Λ_obs solo se D1 e le verifiche di livello
+di D1b sono superati. **Con potenza insufficiente o non valutabile** Λ_obs si calcola e si riporta come «non decidibile per
+potenza», senza verdetto e senza D3;
 stabilità di Λ_obs con 8 nuove partenze; adeguatezza di M2 (D2b, 100 record) se Λ_obs > Λ*. Letture: «dipendenza dal tasso
 della sorgente BL rilevata nella famiglia D-L»; «Λ oltre soglia, M2 inadeguato»; «non rilevata» con potenza adeguata; «non
 decidibile per potenza». BIC e AIC descrittivi.
 
 **D3 — τ (O3), solo se D2 dà «rilevata» (terza ricevuta).** Profilo su τ ∈ {0; 0,25; 0,5; 1; 2; 3; 5; 8} anni con **tutti gli
 altri parametri riottimizzati, ritardi e decadimenti compresi**, più il caso q = 0; soglia calibrata lungo la griglia (100
-record per nodo); copertura dopo la selezione dal fit vincolato al nodo più vicino, con i criteri di D2; copertura ≥ 90%
-(Wilson ≥ 80%) e precisione ≤ 3; τ pubblicato solo se interno alla griglia, altrimenti «τ non identificabile» con l'insieme
-e δ*. **Sensibilità di τ a n = 8.**
+record per nodo); copertura dopo la selezione: record simulati dal fit osservato di M2 vincolato al nodo più vicino a τ̂ (scala
+logaritmica), tenuti solo se superano tutti i criteri di D2, a lotti di 100 fino a 400 finché i selezionati sono almeno 50
+(altrimenti «τ non identificabile, copertura non verificabile»); copertura ≥ 90% (Wilson ≥ 80%) e precisione (estremo
+superiore/inferiore) ≤ 3. **Profili troncati:** un insieme che tocca τ = 0, q = 0 o r = 2 si registra come troncato e τ non si
+pubblica. τ pubblicato solo se copertura e precisione sono verificate e l'insieme è interno alla griglia; altrimenti «τ non
+identificabile» con l'insieme e δ*. **Sensibilità di τ a n = 8.**
 
 ## 6. Esiti
 
