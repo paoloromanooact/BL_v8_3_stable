@@ -20,12 +20,14 @@ Storia: `reviews/AUTONOMA_20261221/STATO.md` (S2 dalle 14:15) e programma § 27.
 4. Sezione del programma (§ 28) e righe della tabella D (§ 10.4, § 10.5, § 12/eq. 24, forme dell'eq. 8, τ, § 7.1 e
    previsione 1 del § 11), riviste da Codex fino ad ACCETTO. Ogni voce della nota chiusa con l'esito ottenuto o il motivo
    della non decidibilità; τ stimato solo se O3 è soddisfatto. Togli dalle righe i rimandi a D come «prossimo passo» della nota.
-6. **Dopo S2: D** (programma § 27.1). Riparti da `docs/PROTOCOL_EQ8_D_DYNAMO_DRAFT.md` (ultima revisione sul disco, rev. 6) e dalla proposta di Codex
-   `reviews/AUTONOMA_20261221/D_PREPARAZIONE/`, ma con la chiusura primaria **letterale** delle eq. (1)–(2): α_eff che
-   moltiplica la sorgente BL, B_φ ↔ T = ±√SSN; la variante M-AQ diventa secondaria. Protocollo rivisto da Codex fino ad
-   ACCETTO, adeguatezza, calibrazione e potenza sintetiche prima di ogni fit osservativo; corse lunghe solo fra le 18:00 e le
-   09:00; τ solo con O3.
-5. Riepilogo per Gianluca in STATO.md, in italiano semplice: per ogni punto della nota, che cosa è stato fatto oggi e l'esito.
+6. **Dopo S2: fit di dinamo D-L** (programma § 27.1). Il protocollo è già scritto e accettato da Codex per l'implementazione:
+   `docs/PROTOCOL_EQ8_D_L_DRAFT.md` rev. 3 (round D_L_R1–R4 in `reviews/AUTONOMA_20261221/`). Le eq. (1)–(2) della nota
+   agiscono sulla sorgente BL all'emersione; la sorgente arriva ai poli attraverso una catena di ritardo. Da fare: codice
+   (filtro C esteso a stato variabile, driver Python, partendo da `scripts/eq8_d_filter.c` e `scripts/eq8_d_dynamo.py` di M-AQ
+   senza rompere M-AQ), verifiche D0 sui sintetici (ciclo limite, profili delle degenerazioni, recupero, filtro a particelle,
+   costi), revisione del codice con Codex fino ad ACCETTO, congelamento (prima ricevuta), poi D1–D1b come corsa lunga fra le
+   18:00 e le 09:00. Se D0 richiede modifiche ai limiti o alle repliche, concordale con Codex prima del congelamento. M-AQ resta
+   secondaria e non si esegue prima di D-L.
 
 ## Regole
 - Italiano nei documenti; commit in inglese con `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`; commit e push dopo
