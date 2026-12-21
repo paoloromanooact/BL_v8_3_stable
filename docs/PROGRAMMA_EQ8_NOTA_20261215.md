@@ -745,3 +745,29 @@ Non è una prova di assenza dell'effetto.
 - **Ordine:** C lungo (resa polare su scala di ciclo 1906–2026, test 5 della nota, prima forma dell'eq. 23), con
   revisione mutua fino ad ACCETTO, congelamento, corsa e riconteggio di Codex; poi D (fit di dinamo con le due forme
   dell'eq. 8 e τ globale).
+
+## 23. Copertura integrale della nota di aprile (indicazione di Gianluca, 21/12)
+
+La tabella D documenta tutte le dodici sezioni e gli esiti delle singole prove. Per ogni voce aperta si riportano
+il passo che la affronta, il risultato o il limite concreto dei dati. Le verifiche sotto sono pianificate e
+da rivedere con Claude e Codex prima dei relativi congelamenti.
+
+- **§§ 3, 6 e 10.1 (eq. 5, 15–17):** completare il controllo con la definizione mensile del PDF, T = ±√SSN,
+  per il Nord e il Sud, usando i numeri emisferici giornalieri SILSO V2.0 già disponibili in locale. Fissare
+  aggregazione, segni di ciclo, lisciatura, derivata e quadratura. H6 SSN ha già usato questo predittore a
+  cadenza CR con la risposta regionale. La quadratura di H7 riguarda il proxy magnetico. Riportare Ṫ e
+  mostrare l’eventuale χ condizionato ai valori di τ dichiarati, dato che τ resta indeterminato.
+- **§ 7.5 e § 11.5 (eq. 23):** C lungo prevede l’estensione storica della resa con un denominatore in area,
+  dichiarato come proxy. La seconda espressione della nota, con l’integrale di SSN nel denominatore, rientra
+  nel programma come passo separato con protocollo proprio. Prima del fit verificare copertura comune, unità
+  ed esposizione, segni, rapporti instabili vicino ai minimi e l’associazione che può essere indotta dall’uso
+  della SSN sia nel denominatore sia nei predittori. Conservare il confronto a parità di T, le calibrazioni
+  precedenti dei rami magnetici e i loro esiti. Usare SILSO grezzo e mantenere la regola del repository MWO
+  che esclude SIGNED dalle calibrazioni.
+- **§ 8.2:** Debrecen e Mount Wilson sono già trattati. Kodaikanal è una fonte alternativa del PDF. Una
+  verifica complementare richiederebbe un catalogo di tilt adatto, con geometria e convenzioni confrontabili.
+- **§ 10.6:** il confronto cumulativo firmato con la variazione polare è già svolto in H2 su HMI, con esito
+  descrittivo. C lungo affronta la domanda distinta sulla resa. **Eq. (8) e τ** restano la domanda centrale,
+  con esiti espliciti in D. Il fit globale di dinamo è il passo successivo di programma stabilito al § 22.
+
+C lungo mantiene la priorità operativa. Il prospettico e lo studio di orizzonte sono stati fermati al § 22.

@@ -77,7 +77,7 @@ questi dati (con la ragione).
 | § 7.4, test 4, efficienza emisferica (eq. 22) | F₄ = 0,45 [0,37; 0,51] (R1, 56 concordi e 68 discordi) e 0,46 [0,38; 0,53] (C2, 43 concordi e 51 discordi): indeciso (post hoc) | B | bozza |
 | § 7.4, test 4, inversione e accumulo polare | «Analisi post hoc e descrittiva su HMI, fascia 60–75°, con WSO di controllo. Nel ciclo 24 l'inversione al Nord precede quella al Sud di 1,07 anni in HMI e 1,18 in WSO nel primario. Con persistenza di 26 CR l'ordine si rovescia in entrambe le serie. Nel ciclo 25 il ritardo Nord meno Sud è −0,18 anni in HMI e +0,28 in WSO. Nel 24 il Nord raggiunge metà del proprio massimo 1,67 anni dopo il Sud in HMI con w = 7 e 1,84 anni dopo nel primario WSO. Il confronto di accumulo resta indeterminato nel primario HMI. L'emisfero con \|Ṫ\| medio maggiore inverte più tardi in 1 ciclo su 2 nel primario HMI e in 0 su 2 nel primario WSO. I risultati dipendono dalla definizione di inversione e, con due soli cicli, lasciano la previsione 4 non decidibile.» | H1 | concordato |
 | § 7.5, test 5, resa polare (eq. 23, prima forma) | C (solo HMI, regola originale): non decidibile per mancata calibrazione (Wilson sup. 7,60%, soglia 5%); stima descrittiva γ₁₃ = +0,019 [−0,063; +0,181] su 343 celle a 13 CR. C esteso (cicli 23–25, sinottiche MDI non riempite): «non calibrato» (174 verdetti direzionali nulli su 1000, limite 62), nessun verdetto; descrittivo, ciclo 23 γ₁₃ = −0,19 [−0,32; +0,50]. Test 5 ricalibrato (post hoc, calibrazione superata con 46 e 42 su 1000): C (HMI) indeciso (γ₁₃ = +0,019, γ₂₆ = +0,089; potenza 69% al −20%); C esteso (MDI) indeciso, non decidibile per potenza (γ₁₃ = −0,192; potenza 25,9% al −20%) | C, C esteso, test 5 ricalibrato (programma §§ 15, 20) | concordato (20/12) |
-| § 7.5, eq. (23), seconda forma (normalizzata con SSN) | Accantonata per scelta del progetto (nessuna SSN) | — | escluso per scelta |
+| § 7.5, eq. (23), seconda forma (normalizzata con SSN) | Da eseguire come passo separato con l’integrale di SSN emisferica nella finestra sorgente. In H6 SSN il numero di macchie è usato nel predittore | Programma § 23 | pianificato |
 
 ## § 8 Dati complementari
 
@@ -147,16 +147,14 @@ non entrano negli esiti sopra e si citano solo come contesto, con copertura nomi
 **Nota su τ e lavoro precedente.** Nessun filone precedente vincola τ. SFT e BT riguardano il trasporto su orizzonti di
 1–4,5 giorni (`docs/SINTESI_RISULTATI_20261209.md`); il τ della letteratura SFT (5–10 anni) è il decadimento polare.
 
-## Voci aperte e prossimi passi (aggiornato il 20/12)
+## Voci aperte e prossimi passi (aggiornato il 21/12)
 
-- **Test prospettico HMI** (programma §§ 18 e 21). È l'unico test di nuovo cieco sulle due forme e su τ.
-  - Studio di orizzonte il 21/12, corsa nella notte 21→22.
-  - Congelamento osservativo con Gianluca, possibilmente entro il 12/01/2027, per partire dalla CR 2320 (inizio il
-    13/01/2027).
-  - Dati nuovi fino al 31/12/2034. Prima verifica annuale a inizio 2028; ottava a inizio 2035, da confermare con
-    Gianluca.
-- **Rinviati:** C lungo e D (fit di dinamo).
-- **Limiti dichiarati:** seconda forma dell'eq. (23), esclusa per la regola senza SSN; Kodaikanal non disponibile
-  localmente.
-- **Lettura di Gianluca:** le righe «bozza» e «concordato» attendono la sua lettura. I numeri sono ripresi dai riepiloghi
-  congelati citati in «Fonte».
+- **C lungo** è il passo attivo per il test 5 a scala di ciclo. È in revisione prima del congelamento. Il fit
+  globale di dinamo segue l’ordine del programma § 22.
+- **Completamento della formulazione del PDF:** confronto mensile con T = ±√SSN e verifica della quadratura
+  con questo proxy (§§ 6 e 10.1), e seconda espressione della resa dell’eq. (23), con SSN integrata al
+  denominatore (§ 7.5). Vedi il programma § 23.
+- **Kodaikanal:** catalogo complementare non disponibile localmente. DPD e Mount Wilson coprono § 8.2.
+- **Prospettico HMI:** fermato prima della corsa di orizzonte (programma § 22).
+- **Lettura di Gianluca:** le righe «bozza» e «concordato» attendono la sua lettura. I numeri sono ripresi
+  dai riepiloghi congelati citati in «Fonte».
