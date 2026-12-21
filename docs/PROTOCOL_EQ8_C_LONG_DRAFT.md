@@ -1,4 +1,8 @@
-# Equazione (8), C lungo — resa polare su scala secolare, 1907–2016 (BOZZA rev. 5)
+# Equazione (8), C lungo — resa polare su scala secolare, 1907–2016 (BOZZA rev. 6)
+
+**Rev. 6 (21/12):** recepito il quinto MODIFICO di Codex (`…/RISPOSTA_CODEX_C_LUNGO_R5.txt`): gruppi di scala dai
+coefficienti effettivi del composito, CR ammesse nelle medie magnetografiche, anni della mediana d'area, bordi e tetto del
+profilo, bootstrap di a con riselezione di τ.
 
 **Rev. 5 (21/12):** recepito il quarto MODIFICO di Codex (`…/RISPOSTA_CODEX_C_LUNGO_R4.txt`): κ pre-campione vincolati,
 campionamento di G2 alle epoche con la stessa maschera dei dati, centro di z_k e segno della taratura, ricerca del profilo
@@ -74,6 +78,7 @@ con Codex fino ad ACCETTO, congelamento (via permanente), corsa unica, ricontegg
 - **P_h(t):**
   - era delle facole: il valore all'epoca nativa;
   - era dei magnetografi: media di a_h sulle 7 CR il cui punto medio è più vicino a t, valida con almeno 5 CR misurate.
+    Entrano solo CR ≥ 1516 (composito); le CR facolari fra le 7 si scartano e non contano.
     Le CR `WSO_fill_local` e `interpolated` non contano come misurate nel primario.
   - **Provenienza:** per ogni CR usata si leggono la fonte H1 dell'emisfero (`a_N_source` / `a_S_source`) e lo strumento
     (`instrument`). Un'epoca è monostrumento solo se tutte le sue CR hanno lo stesso strumento e la fonte `composite`.
@@ -112,7 +117,8 @@ con Codex fino ad ACCETTO, congelamento (via permanente), corsa unica, ricontegg
      - né nel supporto SG della finestra, cioè dalla prima CR della finestra − 3 all'ultima + 3,
      - né nell'intervallo polare, cioè dalla prima CR della media polare a t all'ultima CR della media polare a t + 2
        (nell'era delle facole: da t − 0,5 a t + 2,5 anni);
-  3. Ā_h(y) ≥ 20% della mediana emisferica di Ā_h sulle celle che superano 1–2;
+  3. Ā_h(y) ≥ 20% della mediana emisferica di Ā_h; la mediana si calcola sulle celle con y fra 1907 e 2016 che superano
+     1–2, prima dei tagli polari;
   4. P_h valido a t, t + 1 e t + 2: campione comune ai due ritardi; inoltre l'ultima CR della media polare a t + 2 non
      supera l'ultima CR con area valida (2182), così ogni cella è simulabile da G2;
   5. nel primario, i tre estremi polari sono monostrumento e dello stesso strumento;
@@ -169,11 +175,11 @@ con Codex fino ad ACCETTO, congelamento (via permanente), corsa unica, ricontegg
   - **Errori di osservazione**, aggiunti alle epoche:
     - **facole:** un fattore comune per replica N(1, σ_k / k_F) su tutte le epoche facolari (errore di k_F), più un errore
       per epoca N(0, s_h²), dove s_h² è l'incertezza di H1 per polo al quadrato meno il termine (σ_k |c_h|)²;
-    - **magnetografi:** un fattore di scala per gruppo e replica, N(1, incertezza relativa totale). I gruppi sono i blocchi
-      effettivi della calibrazione a 60° (`CALIBRATION_COEFFICIENTS_HMI_SCALE.csv`: MWO_POLFIL blocchi 0–4, MDI blocco 0),
-      assegnati per CR dagli intervalli `cr_min`–`cr_max`, anche attraverso le lacune e il riempimento WSO. Una CR fuori da
-      ogni intervallo va al blocco più vicino dello stesso strumento (a parità, il precedente). HMI è la scala di
-      riferimento, senza fattore. I fattori si applicano per CR prima della media d'epoca.
+    - **magnetografi:** un fattore di scala per gruppo e replica, N(1, incertezza relativa totale). I gruppi sono i
+      coefficienti effettivi del composito a 60° (`FINAL_COMPOSITE_HMI_SCALE_BY_CR.csv`): CR con la stessa terna
+      (`instrument`, `k_used`, `k_total_rel_uncertainty`) formano un gruppo, contigue o no. Le CR ricostruite
+      (`WSO_fill_local`, `interpolated`), assenti da quel file, ereditano il gruppo dell'ultima CR misurata che le precede.
+      HMI è la scala di riferimento, senza fattore. I fattori si applicano per CR prima della media d'epoca.
     - **termine solare**, in entrambe le ere: N(0, σ_sol²) per epoca. σ_sol = DS robusta (1,4826 × MAD) dei residui di M0
       sulle celle dei magnetografi × mediana(Ā/100) / √2, calcolata in corsa.
 - **Regola direzionale** (confronti stretti, soglie da 1000 repliche di calibrazione di G1):
@@ -217,7 +223,8 @@ con Codex fino ad ACCETTO, congelamento (via permanente), corsa unica, ricontegg
 - **K3 rapporto:** contrasto appaiato sotto G2. Media e quantili 2,5–97,5% di γ₁ e γ₂ in 1000 repliche nulle G2 con il
   blocco di semi dedicato (39_009_000 + r), distinte da quelle di verifica, nelle unità di γ. È quanto contrasto produce la sola area, condivisa da denominatore e predittori, con
   trasporto e accumulo.
-- **K4:** differenze fra strumenti incluse; CR `WSO_fill_local` e `interpolated` contate come misurate.
+- **K4:** differenze fra strumenti incluse, anche fra facole e magnetografi (estremi nelle due ere); CR `WSO_fill_local`
+  e `interpolated` contate come misurate. Le medie d'epoca restano limitate alle CR ≥ 1516.
 
 ## 6. Analisi secondarie (dichiarate, non decisive)
 
@@ -230,11 +237,13 @@ con Codex fino ad ACCETTO, congelamento (via permanente), corsa unica, ricontegg
    - τ in anni, Ṫ per anno, griglia τ ∈ {0; 0,25; 0,5; 1; 2; 3; 5}, con τ = 0 = forma 1;
    - Δ = 1, pesi w; α_{c,h} si ottiene in forma chiusa (minimi quadrati pesati per gruppo) dati a e τ;
    - **ricerca:** per ogni τ, griglia di 200 valori di a log-equispaziati in [10⁻⁴; 10²]/max(T²) più a = 0; si prende il
-     minimo globale della griglia e lo si raffina con sezione aurea fra i due punti vicini;
+     minimo globale della griglia e lo si raffina con sezione aurea fra i due punti vicini; al primo punto positivo si
+     raffina fra quel punto e il secondo, all'ultimo fra il penultimo e il tetto;
+   - **tetto:** se il migliore a è al tetto (100/max(T²)), τ è «non identificabile (saturazione)»;
    - **statistica:** il massimo su τ > 0 di ΔSSE rispetto a τ = 0, con soglia dal quantile 95% di 1000 repliche nulle
      generate attorno al fit di τ = 0 (residui come G1), con la stessa ricerca su tutta la griglia;
    - **identificabilità:** τ è «non identificabile» se il migliore a è al bordo 0, oppure se l'intervallo bootstrap di a
-     include 0;
+     include 0. In ogni ricampionamento del bootstrap di a si rifà l'intero profilo, con la riselezione di τ;
    - **insieme d'incertezza di τ, per inversione del test:** per ogni τ_j della griglia si generano 1000 repliche attorno
      al fit vincolato a τ_j (residui come G1, semi 39_040_000 + 1000 j + r, j = 0–6). c₉₅(τ_j) è il quantile 95% di
      SSE(τ_j) − SSE_min nelle repliche. τ_j entra nell'insieme se nei dati SSE(τ_j) − SSE_min ≤ c₉₅(τ_j). Se l'insieme
