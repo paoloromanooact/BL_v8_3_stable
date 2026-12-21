@@ -1,4 +1,8 @@
-# Equazione (8), C lungo — resa polare su scala secolare, 1907–2016 (BOZZA rev. 6)
+# Equazione (8), C lungo — resa polare su scala secolare, 1907–2016 (BOZZA rev. 7)
+
+**Rev. 7 (21/12):** recepito il sesto MODIFICO di Codex (`…/RISPOSTA_CODEX_C_LUNGO_R6.txt`): il flag H1 prevale nel
+gruppo di scala delle CR ricostruite; la ricerca di a copre anche l'intervallo fra 0 e il primo valore positivo, con
+confronto esplicito dei bordi in dati e repliche.
 
 **Rev. 6 (21/12):** recepito il quinto MODIFICO di Codex (`…/RISPOSTA_CODEX_C_LUNGO_R5.txt`): gruppi di scala dai
 coefficienti effettivi del composito, CR ammesse nelle medie magnetografiche, anni della mediana d'area, bordi e tetto del
@@ -177,8 +181,9 @@ con Codex fino ad ACCETTO, congelamento (via permanente), corsa unica, ricontegg
       per epoca N(0, s_h²), dove s_h² è l'incertezza di H1 per polo al quadrato meno il termine (σ_k |c_h|)²;
     - **magnetografi:** un fattore di scala per gruppo e replica, N(1, incertezza relativa totale). I gruppi sono i
       coefficienti effettivi del composito a 60° (`FINAL_COMPOSITE_HMI_SCALE_BY_CR.csv`): CR con la stessa terna
-      (`instrument`, `k_used`, `k_total_rel_uncertainty`) formano un gruppo, contigue o no. Le CR ricostruite
-      (`WSO_fill_local`, `interpolated`), assenti da quel file, ereditano il gruppo dell'ultima CR misurata che le precede.
+      (`instrument`, `k_used`, `k_total_rel_uncertainty`) formano un gruppo, contigue o no. Una CR ricostruita secondo il
+      flag H1 dell'emisfero (`WSO_fill_local`, `interpolated`) eredita il gruppo dell'ultima CR misurata che la precede,
+      anche quando compare in quel file: il flag H1 prevale sulla riga del composito.
       HMI è la scala di riferimento, senza fattore. I fattori si applicano per CR prima della media d'epoca.
     - **termine solare**, in entrambe le ere: N(0, σ_sol²) per epoca. σ_sol = DS robusta (1,4826 × MAD) dei residui di M0
       sulle celle dei magnetografi × mediana(Ā/100) / √2, calcolata in corsa.
@@ -237,8 +242,12 @@ con Codex fino ad ACCETTO, congelamento (via permanente), corsa unica, ricontegg
    - τ in anni, Ṫ per anno, griglia τ ∈ {0; 0,25; 0,5; 1; 2; 3; 5}, con τ = 0 = forma 1;
    - Δ = 1, pesi w; α_{c,h} si ottiene in forma chiusa (minimi quadrati pesati per gruppo) dati a e τ;
    - **ricerca:** per ogni τ, griglia di 200 valori di a log-equispaziati in [10⁻⁴; 10²]/max(T²) più a = 0; si prende il
-     minimo globale della griglia e lo si raffina con sezione aurea fra i due punti vicini; al primo punto positivo si
-     raffina fra quel punto e il secondo, all'ultimo fra il penultimo e il tetto;
+     minimo globale della griglia e lo si raffina con sezione aurea, in scala lineare, fra i due punti vicini della
+     griglia ordinata 0 < a₁ < … < a₂₀₀:
+     - se il minimo è in a = 0 o in a₁, il raffinamento copre [0; a₂];
+     - se è in a₂₀₀, copre [a₁₉₉; a₂₀₀];
+     - dopo il raffinamento si confrontano esplicitamente SSE(a = 0), il minimo raffinato e SSE(a₂₀₀), e vince il più
+       basso (a parità, a = 0). La stessa procedura si applica nei dati e in ogni replica;
    - **tetto:** se il migliore a è al tetto (100/max(T²)), τ è «non identificabile (saturazione)»;
    - **statistica:** il massimo su τ > 0 di ΔSSE rispetto a τ = 0, con soglia dal quantile 95% di 1000 repliche nulle
      generate attorno al fit di τ = 0 (residui come G1), con la stessa ricerca su tutta la griglia;
