@@ -7,10 +7,13 @@
   (nessun quenching); τ indefinito. Esiti di D1 invariati («modello inadeguato», «non calibrato»); l'adeguatezza di M2 resta
   non verificata; Λ non è un test. Riconteggi di Codex (CONFERMO) e
   di Claude concordi. Righe della tabella D invariate.
-- **M-AQ** (chiusura secondaria, diversa dalla nota) con la legge delle osservazioni estesa scelta da Gianluca: protocollo
-  `docs/PROTOCOL_EQ8_D_MAQ_DRAFT.md` in revisione con Codex, codice nuovo `scripts/eq8_maq_filter.c` e
-  `scripts/eq8_maq_dynamo.py` (D-L e la bozza M-AQ originaria non toccati). Stato dettagliato:
-  `reviews/AUTONOMA_20261222/STATO.md`.
+- **M-AQ** (chiusura secondaria, diversa dalla nota) con la legge delle osservazioni estesa scelta da Gianluca (κ per
+  blocco degli sd bianchi, discrepanze OU lunghe e brevi): **congelato il 22/12** (`docs/PROTOCOL_EQ8_D_MAQ.md` rev. 3, ricevuta
+  `results/EQ8_D_MAQ/FREEZE_MAQ.json`, semi 44_700_000–44_799_999) dopo ACCETTO di Codex (protocollo giro 2, codice giro 4),
+  D0 e prova a secco senza errori; codice nuovo `scripts/eq8_maq_filter.c` e `scripts/eq8_maq_dynamo.py` (D-L e la bozza M-AQ
+  originaria non toccati). Non cieco e post hoc (dichiarato). **Corsa notturna** con il timer `bl-maq-notte` (18:00–08:55,
+  ripresa per chiave, `reviews/AUTONOMA_20261222/maq_notte.sh`): D1 la prima sera, D1b solo se D1 passa (≈ quattro notti,
+  deroga approvata da Codex). Stato dettagliato: `reviews/AUTONOMA_20261222/STATO.md`.
 
 ## Ripresa — 21–22 dicembre 2026, sessione autonoma serale (S2 chiuso, D-L eseguito fino a D1)
 

@@ -25,3 +25,26 @@
   incompleta registrata, regime senza soglia 0,5, semi dedicati alla prova a secco 90_698_000/90_699_000, criterio congiunto
   locale con uguaglianza esatta delle costanti, riepilogo D1b locale con la regola dei due semi, degenerazioni sullo stesso
   record); selftest OK. D0: recupero ancora in corso.
+- **15:30 — Claude:** passo 1 committato e pushato (`daaea8b`). Passo 3: prova a secco completa avviata (unità
+  `bl-maq-dry1`, 13 processi, `/tmp/eq8_maq_dry1`, log `/tmp/eq8_maq_dry1.log`, semi fuori registro); D0 recupero ancora in
+  corso; profili delle degenerazioni sullo stesso record rifatti con griglia di r più fine.
+- **15:53 — Claude:** passo 3: Codex MODIFICO al giro 2 sul codice con un solo rilievo (conteggio della riserva
+  incompleta in D1 e nei rifit di stabilità), corretto; registrata nella rev. 3 del protocollo la degenerazione parziale σ –
+  s_u,a vista in D0. Prova a secco: D1 ridotto OK (riconteggio mio concorde), D1b ridotto in corso; recupero D0 1/4 fatto.
+  Dopo la prova a secco: rifaccio i riepiloghi con il codice finale (ripresa per chiave), poi giro 3 con Codex, congelamento,
+  corsa notturna.
+- **16:45 — Claude:** prova a secco: D1b ridotto a 19/41 coppie (≈ 30 min per coppia in parallelo, tutte stabili finora);
+  stima D1 + D1b reali ≈ 45–60 h (quattro notti): da decidere con Codex prima del congelamento. Script di riserva
+  `scripts/eq8_maq_d2_exploratory.py` in bozza (passo 5, solo se D1 non passa; non usato).
+- **17:34 — Claude:** prova a secco `/tmp/eq8_maq_dry1` finita senza errori (D1 20 record adeguato e calibrato; D1b 41
+  coppie + 3 rifit, nessun fit fallito o instabile; «non calibrato» atteso con 3 record per famiglia); riepiloghi rifatti col
+  codice finale; mio riconteggio di D1 concorde. D0 completo (recupero 4/4). Costo: ≈ 27 min per coppia in parallelo →
+  D1 + D1b ≈ 45–60 h (quattro notti): proposta a Codex nel giro 3 (`MAQ_CODICE_R3`, in corso).
+- **17:38 — Claude:** passo 3 chiuso: Codex MODIFICO al giro 3 (D0: q̂ = 0 in entrambi i record M2; script
+  notturno con errore se la validazione D1b fallisce), recepito; **ACCETTO al giro 4** su codice, protocollo e sequenza di
+  congelamento (deroga della quarta notte approvata). **M-AQ congelato:** `docs/PROTOCOL_EQ8_D_MAQ.md` rev. 3, ricevuta
+  `results/EQ8_D_MAQ/FREEZE_MAQ.json` (verificata), semi 44_700_000–44_799_999 registrati (44_5… annotato da evitare). D0 e
+  prova a secco copiati in `MAQ_D0/` e `MAQ_DRY1/`. **Passo 4:** timer `bl-maq-notte` (ogni giorno alle 18:00,
+  RuntimeMaxSec 14 h 55 min → 08:55, MemoryMax 12G, MemorySwapMax 0) con `maq_notte.sh` (ripresa per chiave; stato in
+  `results/EQ8_D_MAQ/NIGHT_STATUS`). Prima corsa stasera alle 18:00: D1 ≈ 2,5 h, poi D1b se D1 passa (≈ 4 notti in tutto).
+  Script di riserva del passo 5 `scripts/eq8_maq_d2_exploratory.py` in bozza, non committato, non rivisto.
