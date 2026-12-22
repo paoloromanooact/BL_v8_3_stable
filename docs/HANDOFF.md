@@ -1,6 +1,6 @@
 # Cold restart — SHARP BL
 
-## Ripresa — 22 dicembre 2026, sessione autonoma (fit esplorativo D-L, poi M-AQ con legge delle osservazioni estesa)
+## Ripresa — 22 dicembre 2026, sessione autonoma (fit esplorativo D-L, poi M-AQ con legge delle osservazioni estesa: chiuso)
 
 - **D-L, fit osservato M1/M2 esplorativo** (deviazione dichiarata prima della corsa, chiesta da Gianluca; programma § 29.1):
   Λ_raw = 3,7·10⁻⁸, stabile con il secondo seme; l'ottimo di M2 coincide con M1 entro la precisione numerica, con q = r = 0
@@ -12,8 +12,13 @@
   `results/EQ8_D_MAQ/FREEZE_MAQ.json`, semi 44_700_000–44_799_999) dopo ACCETTO di Codex (protocollo giro 2, codice giro 4),
   D0 e prova a secco senza errori; codice nuovo `scripts/eq8_maq_filter.c` e `scripts/eq8_maq_dynamo.py` (D-L e la bozza M-AQ
   originaria non toccati). Non cieco e post hoc (dichiarato). **Corsa notturna** con il timer `bl-maq-notte` (18:00–08:55,
-  ripresa per chiave, `reviews/AUTONOMA_20261222/maq_notte.sh`): D1 la prima sera, D1b solo se D1 passa (≈ quattro notti,
-  deroga approvata da Codex). Stato dettagliato: `reviews/AUTONOMA_20261222/STATO.md`.
+  ripresa per chiave, `reviews/AUTONOMA_20261222/maq_notte.sh`). **D1 (22/12 sera): modello inadeguato** (Z = 7,14 contro
+  3,22; tappa calibrata, nessun fit fallito o instabile; restano le curtosi delle innovazioni di a e di b e
+  l'autocorrelazione a 1 CR di a); D1b non eseguito. **Fit esplorativo** (deviazione dichiarata prima della corsa):
+  Λ_raw = 5,2·10⁻⁸, stabile; ottimo di M2 uguale a M1 entro la precisione numerica, con r = 0 e q = 0,0031; Λ non è un test,
+  τ non pubblicabile. Riconteggi di Codex e di Claude concordi. Programma § 30; tabella D, voce aperta aggiornata. Timer
+  `bl-maq-notte` fermato. Decisione per Gianluca: chiudere il fit di dinamo o aprire una famiglia diversa (nuovo
+  protocollo). Stato dettagliato: `reviews/AUTONOMA_20261222/STATO.md`.
 
 ## Ripresa — 21–22 dicembre 2026, sessione autonoma serale (S2 chiuso, D-L eseguito fino a D1)
 

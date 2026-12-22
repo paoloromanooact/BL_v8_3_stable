@@ -1008,3 +1008,55 @@ modificarlo e ne verifica la ricevuta; Codex MODIFICO al giro 1, ACCETTO al giro
   (deviazione standard 0,37 in HMI, ≈ 0,55 in MDI e MWO_b1–b2, 1,04 in MWO_b0, 1,12 nelle facole) e alcuni blocchi hanno
   curtosi in eccesso propria (MWO_b0 2,7; MDI 1,9; MWO_b1 1,3), contro 4,1 di tutte le innovazioni di a insieme. Serve solo a
   scrivere la legge delle osservazioni estesa di M-AQ (§ 30), dichiarata non cieca.
+
+## 30. M-AQ con legge delle osservazioni estesa — chiusura secondaria, diversa dalla nota (22/12; Codex: ACCETTO su protocollo e codice, CONFERMO ai riconteggi)
+
+**Non è un punto della nota** e non applica le eq. (1)–(2) alla sorgente BL (questo lo fa D-L, § 29): M-AQ satura
+l'eccitazione netta di un oscillatore ridotto (db = v dt, dv = [−kΩ b + (μ/D − λ) v] dt + Ω σ dW; M1: D = 1 + q b²; M2:
+D = 1 + q b² + r v², r = qτ²), con a = v/Ω. Gianluca (22/12): «fai il modello alternativo M-AQ revisionandoti mutuamente con
+codex e poi eseguilo. e poi puoi fare il fit anche con questo modello»; scelta della **legge delle osservazioni estesa**.
+Post hoc e **non cieco** (scritto dopo D1 di D-L, il pilota sulla scala degli errori e l'analisi della curtosi per blocco,
+§ 29.1).
+
+- **Protocollo:** `docs/PROTOCOL_EQ8_D_MAQ.md` rev. 3, congelato il 22/12 (ricevuta `results/EQ8_D_MAQ/FREEZE_MAQ.json`, semi
+  44_700_000–44_799_999; il blocco 44_5… previsto dalla bozza rev. 7 era stato usato nella prova a secco della bozza
+  originaria ed è annotato da evitare). Codex: MODIFICO al giro 1 e ACCETTO al giro 2 sul protocollo; sul codice MODIFICO ai
+  giri 1–3 e ACCETTO al giro 4 (fra l'altro: un difetto ereditato del criterio congiunto per statistiche costanti, corretto in
+  una copia locale). **Legge estesa:** κ_b scala σ_b; un κ per blocco strumentale S27 con almeno 50 osservazioni (HMI, MDI,
+  MWO_b0, MWO_b1 con il riempimento WSO, MWO_b2 con MWO_b3, facole); discrepanze OU lunghe (ℓ ∈ [0,5; 6] anni) e brevi
+  (ℓ ∈ [0,02; 0,5] anni) per b e per a; 21 parametri in M1, 22 in M2. Lezioni di D-L riprese (segno, ammissibilità a
+  partenze e punti d'arrivo, ripartenze strutturate, riserva, Λ < −1, stop su fit osservato instabile, ripresa per chiave).
+  Codice nuovo `scripts/eq8_maq_filter.c`, `scripts/eq8_maq_dynamo.py`; D-L e la bozza M-AQ originaria non toccati.
+- **D0 e prova a secco** (solo sintetici; `reviews/AUTONOMA_20261222/MAQ_D0/`, `MAQ_DRY1/`): regimi, rumore di processo
+  (|Δ(2Δℓ)| ≤ 0,30), profili, recupero su 2 + 2 record (Λ ≈ 0 da M1; Λ = 5,0 e 5,6 da M2, ma q̂ = 0 in entrambi: τ non
+  identificabile), prova a secco senza errori. Costo ≈ 27 min per coppia di fit in parallelo: D1 + D1b ≈ quattro notti,
+  deroga approvata da Codex.
+- **D1 (unica tappa osservativa del protocollo; corsa notturna `bl-maq-notte`, 22/12 18:00–19:22):** fit osservato di M1
+  stabile, ℓ = −2792,62 (D-L: −3325,46, con un'altra legge delle osservazioni e un altro modello), regime «ciclo limite
+  stabile» (crescita lineare 0,025 anni⁻¹, periodo magnetico 21,4 anni); bordi μ = 0,5, λ_u,a = 6 anni, s_w,a ≈ 0, κ_b = 0,05.
+  Contro 200 record simulati e rifittati: **Z = 7,14, soglia 3,22: modello inadeguato**; la tappa è **calibrata** (nessun fit
+  fallito, instabile, sostituito o con riserva). La soglia è superata dalla curtosi delle innovazioni di a (1,15 contro
+  −0,03 ± 0,17 nelle repliche, z = 7,1), da quella di b (0,68 contro 0,01 ± 0,10, z = 6,9) e dall'autocorrelazione a 1 CR
+  delle innovazioni di a (0,088 contro 0,003 ± 0,020, z = 4,2); le discrepanze di deviazione standard e di autocorrelazione a
+  1 CR delle innovazioni di b, che in D-L erano grandi, sono qui inferiori alla soglia congiunta. Per blocco (descrittivo): sd
+  delle innovazioni di a fra 0,90 e 1,07 nei blocchi principali; curtosi in eccesso 2,9 in MWO_b0, 2,8 in MWO_b1, 1,4 in
+  MDI. **Esito (v) «modello inadeguato»**: D1b non si esegue (nessuna soglia di Λ, nessuna potenza), nessun fit di M2 nel
+  protocollo, τ non stimato. Riconteggi: Codex numeri confermati, CORREGGO sulla lettura, recepito
+  (`reviews/AUTONOMA_20261222/RISPOSTA_CODEX_MAQ_D1_RICONTEGGIO.txt`); Claude nessuna discordanza
+  (`claude_riconteggio_maq_d1.py` e `.out`).
+- **Fit osservato M1/M2 esplorativo, fuori protocollo** (passo 5 del compito; deviazione `docs/EQ8_D_MAQ_D2_ESPLORATIVO.md`
+  scritta, rivista da Codex — MODIFICO poi ACCETTO — e committata prima della corsa; script
+  `scripts/eq8_maq_d2_exploratory.py`; unità `bl-maq-espl`, 22/12 19:23–19:31; prodotto
+  `results/EQ8_D_MAQ_EXPLORATORY/D2_EXPLORATORY.json`): **Λ_raw = 5,2·10⁻⁸** (guadagno 2,6·10⁻⁸), **stabile** con il secondo
+  seme (6,6·10⁻⁸; quattro fit stabili, nessuna partenza fallita). L'ottimo di M2 coincide con quello di M1 entro la precisione
+  numerica (scarto massimo fra parametri 3,9·10⁻⁶), con **r = 0** al bordo e q = 0,0031: il fit usa solo la saturazione di
+  ampiezza (forma 1) e non il termine in ḃ; τ̂ = 0 è un diagnostico interno, non pubblicabile. AIC e BIC, descrittivi,
+  differiscono solo per la penalità (ΔAIC = +2,0, ΔBIC = +8,0 per M2; n = 2883). Riconteggi: Codex CONFERMO
+  (`RISPOSTA_CODEX_MAQ_ESPL_RICONTEGGIO.txt`), Claude nessuna discordanza (`claude_riconteggio_maq_espl.py` e `.out`).
+- **Lettura:** nella famiglia M-AQ con la legge delle osservazioni estesa, che in D1 non supera il criterio d'adeguatezza
+  (esito invariato), la forma 2 non dà un miglioramento numericamente apprezzabile della log-quasi-verosimiglianza; l'ottimo
+  coincide con M1. Λ non è un test; l'adeguatezza di M2 e la potenza restano non verificate; nulla sulle eq. (1)–(2) o
+  sull'eq. (8), perché M-AQ è una chiusura diversa dalla nota. Le righe della tabella D non cambiano; la voce aperta del fit
+  di dinamo è aggiornata. Il timer `bl-maq-notte` è fermato (nessuna corsa M-AQ programmata).
+- **Decisioni per Gianluca:** se chiudere il fit di dinamo (D-L e M-AQ entrambi inadeguati in D1, con discrepanze residue
+  nelle code delle innovazioni) o aprire una famiglia diversa con un nuovo protocollo.

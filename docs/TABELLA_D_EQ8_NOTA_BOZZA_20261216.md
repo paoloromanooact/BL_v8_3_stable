@@ -153,7 +153,7 @@ non entrano negli esiti sopra e si citano solo come contesto, con copertura nomi
 **Nota su τ e lavoro precedente.** Nessun filone precedente vincola τ. SFT e BT riguardano il trasporto su orizzonti di
 1–4,5 giorni (`docs/SINTESI_RISULTATI_20261209.md`); il τ della letteratura SFT (5–10 anni) è il decadimento polare.
 
-## Voci aperte e prossimi passi (aggiornato il 21/12)
+## Voci aperte e prossimi passi (aggiornato il 22/12)
 
 - **C lungo** eseguito il 21/12: «indeciso: non decidibile per potenza» (programma § 22.1).
 - **Completamento della formulazione del PDF:** S1 (T e quadratura) e S3 (resa con SSN) eseguiti e riconteggiati
@@ -163,6 +163,13 @@ non entrano negli esiti sopra e si citano solo come contesto, con copertura nomi
   con la chiusura letterale delle eq. (1)–(2) sulla sorgente BL. Eseguito il 21/12 fino a D1 (programma § 29): **modello
   inadeguato** (Z = 23,44 contro soglia 3,39) e non calibrato (31/200 fit falliti), quindi nessun confronto fra le due forme
   e τ non stimato. L'esito non modifica le righe sopra.
+  Il 22/12 (programma § 29.1) fit osservato M1/M2 come deviazione esplorativa dichiarata: Λ_raw = 3,7·10⁻⁸, ottimo di M2
+  uguale a M1 con q = r = 0; Λ non è un test, τ indefinito; esiti di D1 invariati.
+- **Fit di dinamo M-AQ** (chiusura secondaria, diversa dalla nota; legge delle osservazioni estesa scelta da Gianluca;
+  programma § 30): protocollo congelato il 22/12, D1 eseguito: **modello inadeguato** (Z = 7,14 contro soglia 3,22), tappa
+  calibrata (nessun fit fallito o instabile su 200); D1b non eseguito, nessuna soglia di Λ né potenza. Fit osservato M1/M2
+  come deviazione esplorativa dichiarata: Λ_raw = 5,2·10⁻⁸, ottimo di M2 uguale a M1 con r = 0 (solo saturazione di
+  ampiezza); Λ non è un test, τ non pubblicabile. L'esito non modifica le righe sopra.
 - **Kodaikanal:** catalogo NOAA 1906–1987 scaricato il 21/12; tilt in convenzione di Joy, nessuna polarità. Test 3
   eseguito e riconteggiato (K, programma § 26): indeciso nel primario. DPD e Mount Wilson già trattati.
 - **Prospettico HMI:** fermato prima della corsa di orizzonte (programma § 22).

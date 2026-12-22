@@ -54,3 +54,16 @@
 - **18:04 — Claude:** passo 5 preparato: Codex MODIFICO (3 punti) poi **ACCETTO** al giro 2 su
   `docs/EQ8_D_MAQ_D2_ESPLORATIVO.md` e `scripts/eq8_maq_d2_exploratory.py` (usati solo se D1 non procede). Commit della
   deviazione prima di qualunque corsa (round `COMMIT_P5`).
+- **18:05 — Claude:** D1: fit osservato di M1 finito (ℓ = −2792,62, stabile, nessuna partenza fallita; bordi μ,
+  λ_u,a, s_w,a, κ_b); 200 repliche in corso (fine attesa ≈ 20:30). Deviazione esplorativa committata (`5d28adf`).
+- **19:23 — Claude:** D1 di M-AQ finito alle 19:22: **modello inadeguato** (Z = 7,14 contro 3,22), tappa calibrata (0
+  fit falliti/instabili/sostituiti); `D1_NON_PROCEDE` creato dallo script, D1b non si esegue. Mio riconteggio: nessuna
+  discordanza (`claude_riconteggio_maq_d1.out`). Round Codex `MAQ_D1_RICONTEGGIO` avviato. Passo 5: fit esplorativo
+  avviato (unità `bl-maq-espl`, log `maq_d2_esplorativo.log`, prodotto `results/EQ8_D_MAQ_EXPLORATORY/`), deviazione
+  committata prima (`5d28adf`).
+- **19:31 — Claude:** Codex sul riconteggio di D1: numeri confermati, CORREGGO solo sulla lettura (recepito in
+  `claude_riconteggio_maq_d1.out`). Fit esplorativo finito alle 19:31: Λ_raw = 5,2·10⁻⁸, stabile (6,6·10⁻⁸), M2 = M1 con
+  r = 0, q = 0,0031, τ̂ interno 0. Mio riconteggio: nessuna discordanza. Round `MAQ_ESPL_RICONTEGGIO` avviato.
+- **19:35 — Claude:** Codex CONFERMO sul fit esplorativo; testi (§ 30, voce aperta della tabella D, HANDOFF) scritti,
+  Codex **ACCETTO** al primo giro. Timer `bl-maq-notte` fermato. Commit finale (round `COMMIT_FINALE`), poi FINITO.
+- **19:36 — Claude:** Codex ACCETTO sul commit finale. Commit e push, poi `FINITO`. Compito completato: passi 1–6.
