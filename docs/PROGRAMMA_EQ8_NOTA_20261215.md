@@ -964,3 +964,47 @@ arriva ai poli attraverso una catena di ritardo; b = √SSN firmato (SIGNED_CR_F
   modello, post hoc, e non cambia le righe della tabella D, che riguardano i punti della nota.
 - **Non eseguito:** M-AQ (chiusura secondaria diversa dalla nota) resta agli atti senza corsa; una famiglia D-L diversa
   richiederebbe un nuovo protocollo e una decisione di Gianluca.
+
+### 29.1 D-L — fit osservato di M1/M2 esplorativo, fuori protocollo (22/12; Codex: MODIFICO poi ACCETTO sulla deviazione, CONFERMO al riconteggio)
+
+**Deviazione dichiarata** dal protocollo congelato (rev. 6), chiesta da Gianluca il 22/12 («fai il fit ora»): D1 aveva dato
+«modello inadeguato» e «non calibrato», quindi D1b e D2 non fanno parte della corsa del protocollo. Il fit è stato fatto
+come **analisi esplorativa e descrittiva**, con regole di lettura scritte **prima** della corsa
+(`docs/EQ8_D_L_D2_ESPLORATIVO_20261222.md`, script `scripts/eq8_dl_d2_exploratory.py`, che usa il driver congelato senza
+modificarlo e ne verifica la ricevuta; Codex MODIFICO al giro 1, ACCETTO al giro 2,
+`reviews/REVISIONE_MUTUA_EQ8_20261222/`). Corsa breve di giorno (unità `bl-dl-d2-esplorativo`, 22/12 15:03–15:15), prodotto
+`results/EQ8_D_L_EXPLORATORY/D2_EXPLORATORY.json`. Post hoc.
+
+- **Che cosa si è fatto:** coppia di fit M1/M2 sui dati osservati con le regole numeriche del § 4 del protocollo, seme di
+  Sobol 44_690_000 (M2 anche dall'ottimo di M1 con r = 0); il fit di M1 riproduce quello di D1 (ℓ = −3325,46, scarto 0).
+  **Stabilità:** seconda coppia con il seme 44_690_001; Λ si dichiara «stabile» solo se i quattro fit sono stabili e
+  |Λ₁ − Λ₂| ≤ 0,5 (criterio di D1b).
+- **Risultato:** **Λ_raw = 2(ℓ₂ − ℓ₁) = 3,7·10⁻⁸** (guadagno di log-quasi-verosimiglianza Λ_raw/2 = 1,8·10⁻⁸), **stabile**
+  (secondo seme 1,4·10⁻⁸; |Λ₁ − Λ₂| = 2,3·10⁻⁸; quattro fit stabili, nessuna partenza fallita, nessuna riserva). L'ottimo di M2
+  **coincide con quello di M1 entro la precisione numerica** (scarto massimo fra i parametri 4,9·10⁻⁶ con il primo seme e
+2,7·10⁻⁵ con il secondo), con **q = r = 0** con
+  entrambi i semi: il fit non usa né il quenching di ampiezza (eq. 1) né quello dinamico (eq. 2); bordi toccati da M2: τ_b =
+  30 anni, T_BL = 0,5 anni, q = 0, r = 0, λ_a = 3 anni; regime di oscillazioni smorzate sostenute dal rumore (crescita
+  −0,0023 anni⁻¹, periodo magnetico 21,3 anni). **τ indefinito** (q̂ = r̂ = 0): né stimato né pubblicabile. AIC e BIC,
+  descrittivi, differiscono solo per la penalità del parametro in più (ΔAIC = +2,0 e ΔBIC = +8,0 per M2; 12 e 13 parametri,
+  n = 2038 + 845 = 2883). Le statistiche delle innovazioni di M2 sono sostanzialmente identiche a quelle di M1 (scarto massimo
+4,7·10⁻⁶; le discrepanze di D1 restano:
+  curtosi di a 4,1, autocorrelazione a 1 CR 0,45 per a e 0,27 per b).
+- **Riconteggi indipendenti:** Codex CONFERMO (9/9 impronte, verosimiglianze con i due semi, stabilità, AIC/BIC, 12
+  statistiche per modello entro 2·10⁻¹⁵, τ; `reviews/AUTONOMA_20261222/RISPOSTA_CODEX_DL_D2_RICONTEGGIO.txt`); Claude nessuna
+  discordanza (`reviews/AUTONOMA_20261222/claude_riconteggio_dl_d2.py` e `.out`).
+- **Lettura (regole della deviazione):** nella famiglia D-L, che in D1 non riproduce la struttura delle innovazioni, la forma
+  2 non migliora la log-quasi-verosimiglianza; l'ottimo coincide con M1 senza alcun quenching, quindi i dati, letti con
+  questo modello, non danno informazione sulla scelta fra le eq. (1) e (2) né su τ. **Restano validi entrambi gli esiti di
+  D1** («modello inadeguato», «non calibrato»); l'adeguatezza di M2 e la potenza restano **non verificate** (D1b e D2b non
+  eseguiti); Λ **non è un test** (nessuna soglia calibrata); nessuna affermazione sulle eq. (1)–(2) o sull'eq. (8). Le righe
+  della tabella D non cambiano.
+- **Pilota sulla scala degli errori** (dichiarato, non cieco, prima del protocollo M-AQ;
+  `reviews/AUTONOMA_20261222/pilota_scala_errori.py` e `.out`, copia in `reviews/REVISIONE_MUTUA_EQ8_20261222/`): al fit M1 di
+  D1, scalando gli sd di osservazione di a (κ_a, solo magnetogrammi) e di b (κ_b) con gli altri parametri fissi, ℓ sale da
+  −3325 a ≈ −3010 con κ_a ≈ 0,35 e κ_b ≈ 0,8; sulle sole osservazioni magnetografiche l'autocorrelazione a 1 CR delle
+  innovazioni di a scende da 0,41 a 0,07, ma la curtosi cresce (8 → 11, curtosi non in eccesso). Analisi descrittiva per blocco
+  (`reviews/AUTONOMA_20261222/curtosi_per_blocco.py` e `.out`): la dispersione delle innovazioni di a cambia molto fra blocchi
+  (deviazione standard 0,37 in HMI, ≈ 0,55 in MDI e MWO_b1–b2, 1,04 in MWO_b0, 1,12 nelle facole) e alcuni blocchi hanno
+  curtosi in eccesso propria (MWO_b0 2,7; MDI 1,9; MWO_b1 1,3), contro 4,1 di tutte le innovazioni di a insieme. Serve solo a
+  scrivere la legge delle osservazioni estesa di M-AQ (§ 30), dichiarata non cieca.

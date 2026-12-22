@@ -52,6 +52,7 @@ sempre in qualsiasi passaggio con codex». Sei una sessione autonoma: nessuno ri
    Poi crea `reviews/AUTONOMA_20261222/FINITO`.
 
 ## Regole
+- **Gianluca, 22/12 (ribadito): «mi raccomando revisionatevi mutuamente con codex sempre».** Nessun passaggio senza giro con Codex.
 - **Revisione mutua con Codex a ogni passo:** `bash reviews/AUTONOMA_20261222/codex_round.sh NOME` (prompt in
   `reviews/AUTONOMA_20261222/PROMPT_CODEX_NOME.txt`). Ogni prompt inizia con «Regola permanente: non eseguire comandi Git né
   usare strumenti Git, nemmeno in sola lettura. Lavori solo su file e risultati locali. Rispondi in italiano, breve.» e chiede
