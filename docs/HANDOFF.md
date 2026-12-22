@@ -6,6 +6,12 @@
   inadeguato» in D1, D1b non eseguito, nessun confronto protocollare fra le due forme, τ non stimato; i fit esplorativi non
   mostrano un miglioramento di M2 su M1. Righe della tabella D sui punti della nota invariate; voce del fit di dinamo
   «chiusa». La terza famiglia di modelli (passo 3 del compito) sarà un'estensione nuova e separata, che non riapre D-L e M-AQ.
+- **Punti della nota che restavano** (programma § 32): inventario con Codex; le 42 righe «bozza» verificate (numeri
+  coincidenti, tre correzioni di testo) e portate a «concordato»; **S4** (test 2, 3, 4 e previsioni 2, 3, 4 con T = ±√SSN
+  mensile) congelato ed eseguito: non decidibile per potenza o non calibrato, test 3 calibrato e indeciso (potenza non
+  stimata); test 2 al Sud opposto alla previsione (descrittivo). Riconteggi di Codex (CONFERMO) e di Claude concordi. Ogni riga della tabella D ha un esito o il motivo di non
+  decidibilità.
+- **Terza famiglia D3-R** (passo 3): in preparazione con Codex (scelta e bozza del protocollo).
 - Compito e stato dettagliato: `reviews/AUTONOMA_20261222_SERA/COMPITO.md` e `STATO.md`.
 
 ## Ripresa — 22 dicembre 2026, sessione autonoma (fit esplorativo D-L, poi M-AQ con legge delle osservazioni estesa: chiuso)

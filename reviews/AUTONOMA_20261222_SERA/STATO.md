@@ -27,3 +27,28 @@
 - **20:15 — Claude:** S4: Codex **ACCETTO** al giro 3. Congelato: `docs/PROTOCOL_EQ8_S4_SSN_TESTS.md` rev. 4, semi
   44_800_000–44_899_999 registrati, ricevuta `results/EQ8_SSN/S4_TESTS/FREEZE_S4.json` (verificata). Round `COMMIT_S4`, poi
   commit e corsa (≈ 15 min, sera).
+- **20:18 — Claude:** Codex ACCETTO sul commit; commit e push `ddf974e`. **Corsa S4 avviata alle 20:18** (unità
+  `bl-s4-corsa`, 14 processi, MemoryMax 12G; log `results/EQ8_SSN/S4_TESTS/run.log`). Intanto passo 3 solo in bozza:
+  `scripts/eq8_d3_filter.c` (compila) e `scripts/eq8_d3_dynamo.py` (da provare), non eseguiti su dati osservati.
+- **20:22 — Claude:** passo 3 in preparazione (nessun congelamento): Codex MODIFICO sulla scelta (giro 1, la scelta
+  D3-R condivisa; 5 punti) → scelta rev. 2, test del collasso dei momenti (errore 7·10⁻¹⁵, 7 casi c < 0), profili di
+  degenerazione, semi di prova corretti; selftest D3 OK; bozza `docs/PROTOCOL_EQ8_D3_DRAFT.md` rev. 1. Round `D3_SCELTA_R2`.
+  S4 in corsa (≈ 700/3000 alle 20:22).
+- **20:25 — Claude:** passo 3 (preparazione): Codex ACCETTO sulla scelta rev. 2, MODIFICO su codice e protocollo (7
+  punti) → recepiti (controllo di divergenza dei punti sigma, scansioni OU lunghe–q/r/σ e π–ν, κ_b fino a 0,05, semi
+  documentati, D2 anche con potenza insufficiente, sensibilità senza discrepanze lunghe); selftest D3 OK; bozza del protocollo
+  rev. 2; riserva esplorativa `docs/EQ8_D3_D2_ESPLORATIVO.md` e `scripts/eq8_d3_d2_exploratory.py` in bozza;
+  `d3_notte.sh` pronto (non attivato). Tabella D: correzioni di classe (a) e motivi (c) applicati (in attesa di S4 e di Codex).
+- **20:32 — Claude:** **S4 finito alle 20:30** senza errori (3000 repliche). Esiti: test 2 Nord non decidibile per
+  potenza, Sud «opposto» (descrittivo); previsione 2 non decidibile per potenza (N, S); test 4/previsione 4 «non calibrato»
+  (correlazione N–S dei residui −0,38 fuori dall'intervallo della variante a blocchi); test 3 calibrato, indeciso; previsione 3
+  «non calibrato» (spostamento 29/200). Mio riconteggio: ALL_AGREE (`claude_riconteggio_s4.py/.out`). Round Codex
+  `S4_RICONTEGGIO`. Codex ACCETTO sulla preparazione di D3 (giro 3; nota sui semi 90_895_311 e di riserva). Avvio misura dei
+  costi e D0 di D3 (solo sintetici).
+- **20:45 — Claude:** Codex **CONFERMO** sul riconteggio di S4. Testi del passo 2 scritti (righe S4, motivi (c),
+  correzioni (a), «bozza» → «concordato (verifica 22/12)», § 32, HANDOFF): round `P2_TESTO`. D3: verosimiglianza 26 ms (M-AQ
+  7 ms); avviati **D0 in parallelo** (`bl-d3-d0`, 6 processi, `/tmp/eq8_d3_d0`) e **prova a secco ridotta** (`bl-d3-secco`, 8
+  processi, D1 10 record, D1b 2 per famiglia, nullo 10; `/tmp/eq8_d3_dry1`), solo sintetici, semi fuori registro.
+- **21:16 — Claude:** testi del passo 2: Codex MODIFICO ai giri 1 e 2 (formulazioni), **ACCETTO al giro 3** anche sul
+  commit. Commit e push del passo 2. **Passo 2 chiuso.** D3: D0 rapido OK (regimi, rumore |Δ(2Δℓ)| ≤ 0,09, profili,
+  degenerazioni π_b–κ_b e π–ν attese); recupero e prova a secco in corso.

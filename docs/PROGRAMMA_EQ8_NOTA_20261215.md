@@ -1083,3 +1083,43 @@ Post hoc e **non cieco** (scritto dopo D1 di D-L, il pilota sulla scala degli er
 - **Terza famiglia (passo 3 del compito `reviews/AUTONOMA_20261222_SERA/COMPITO.md`):** sarà un'estensione **nuova e
   separata**, con un protocollo proprio scritto prima di eseguirlo; **non riapre** gli esiti di D-L e M-AQ, i cui codici,
   protocolli e ricevute restano congelati e invariati.
+
+## 32. Punti della nota che restavano: inventario, verifica delle righe, S4 (22/12 sera; Codex: ACCETTO sull'inventario e sul protocollo S4, CONFERMO al riconteggio, MODIFICO poi ACCETTO sul testo)
+
+- **Inventario** (`reviews/AUTONOMA_20261222_SERA/INVENTARIO_NOTA.md`, rev. 2, Codex MODIFICO poi ACCETTO): ogni riga «bozza» o
+  con esito «aperto» della tabella D classificata (a) già risolta, (b) affrontabile in giorni con i dati sul PC, (c) non
+  affrontabile. Le righe con sola fonte B non rispondevano alla forma letterale della nota: D₂ di B è il contrasto «a pari
+  ampiezza» della previsione 2, non la divisione in fasi del test 2; F₄ di B ha la forma dell'eq. (22) ma usa il proxy magnetico
+  HMI a cadenza CR. Classe (b): un solo passo nuovo, **S4**. Non proposta, con motivo accettato da Codex: una verifica di potenza
+  di S2 su un campione HMI più ampio (potenza attesa ≈ 20–21 %, proiezione approssimata).
+- **Classe (a), verifica delle righe:** verifica indipendente di Claude delle 42 righe «bozza» contro i prodotti
+  (`reviews/AUTONOMA_20261222_SERA/VERIFICA_CLAUDE_RIGHE_BOZZA.md`): tutti i numeri coincidono; tre correzioni di testo (§ 4.1:
+  C usa solo ΣΦ; § 9.1: lo Spearman 0,9996 è un controllo di coerenza; § 9.2: tilt di P1 fra −180° e +180°, non SHARP 0–360°)
+  e alcune precisazioni (filtro completo del § 2, potenze C1 del test 1 e della previsione 1, test di Wald di E1, livello
+  nominale di T3, serie polari di C esteso, C lungo e S3). Righe portate a «concordato (verifica 22/12)».
+- **Classe (c), motivi scritti nelle righe:** stima di τ (disegni verificati S2, C1, E-b, B1, A, C lungo; nessuna serie di
+  efficienza più lunga; campione HMI più ampio con potenza attesa ≈ 20–21 %); previsione 5 (potenza o calibrazione in C, C
+  esteso, S3, C lungo; nessun'altra serie polare); § 10.6 (attribuzione: contributi sovrapposti e trasporto non separati);
+  previsione 4, parte inversione (due cicli HMI).
+- **S4 — test 2, 3, 4 e previsioni 2, 3, 4 con T = ±√SSN mensile** (protocollo `docs/PROTOCOL_EQ8_S4_SSN_TESTS.md` rev. 4,
+  congelato dopo MODIFICO ai giri 1–2 e ACCETTO al giro 3; ricevuta `results/EQ8_SSN/S4_TESTS/FREEZE_S4.json`, semi
+  44_800_000–44_899_999; corsa `bl-s4-corsa` 22/12 20:18–20:30, 3000 repliche). Celle MONTH_N (140) e MONTH_S (92) di S2,
+  generatore di S2 (nulli di B1 anche con la variante a blocchi, potenza sotto M2); regioni R1 per il test 3 e campione H8 per
+  la previsione 3, con nulli di modello e spostamento circolare dei predittori. Post hoc.
+  - **Test 2 (eq. 20)**, copertura parziale delle fasi (il campione R1 non ha regioni al Sud nel 2024): P₂ᵐⁱⁿ Nord +3,37
+    [−6,77; +13,70] Mm, non decidibile per potenza (potenza 0 % a δ = 20 %); Sud +9,18 [+2,52; +31,62] Mm, **opposto alla
+    previsione, descrittivo** (l'efficienza della fase con |Ṫ| massimo supera la minima delle altre fasi; nel ciclo 25 resta
+    inferiore a quella del minimo; la calibrazione riguarda solo il verso previsto).
+  - **Previsione 2** (D₂⁺, salita, quartili di A = |T|): Nord +3,16 [−8,64; +9,23], Sud −0,20 [−8,31; +8,03] Mm, non decidibile per potenza.
+  - **Test 4 e previsione 4** (F₄ = 0,414 [0,316; 0,531], 36 concordi e 51 discordi): **non calibrato**, perché la correlazione
+    Nord–Sud dei residui osservati (−0,38) non è riprodotta dal generatore ([−0,34; +0,08]).
+  - **Test 3** (G₃ con T firmato): −0,00055 [−0,00698; +0,00490], calibrato, indeciso; variante senza segno non calibrata.
+  - **Previsione 3** (H8 con T = ±√SSN): effetti −1,30 [−8,48; +9,84] e −2,13 [−7,82; +4,77] (10³⁰ Mx cm per HARP), **non
+    calibrato** (19/200 e 29/200 nei due nulli: limiti superiori di Wilson 14,4 % e 20,1 %, oltre il 10 %).
+  - **Riconteggi:** Claude nessuna discordanza (`reviews/AUTONOMA_20261222_SERA/claude_riconteggio_s4.py` e `.out`); Codex
+    CONFERMO (`RISPOSTA_CODEX_S4_RICONTEGGIO.txt`).
+- **Lettura:** nella forma letterale della nota i test 2 e 4 e le previsioni 2–4 sono non decidibili per potenza o non
+  calibrati con un ciclo e mezzo di efficienza HMI mensile, e il test 3 è calibrato e indeciso (potenza non stimata); l'unico intervallo che esclude lo zero (test 2 al Sud) è nel verso
+  opposto alla previsione ed è descrittivo. Nessuna affermazione sull'eq. (8) o su τ oltre le righe della tabella D.
+- **Esito del passo 2:** ogni riga della tabella D è «concordato» o porta il motivo di non decidibilità. Prossimo: terza
+  famiglia di modelli di dinamo (passo 3), estensione nuova e separata.
