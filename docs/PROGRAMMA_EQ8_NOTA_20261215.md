@@ -1060,3 +1060,26 @@ Post hoc e **non cieco** (scritto dopo D1 di D-L, il pilota sulla scala degli er
   di dinamo è aggiornata. Il timer `bl-maq-notte` è fermato (nessuna corsa M-AQ programmata).
 - **Decisioni per Gianluca:** se chiudere il fit di dinamo (D-L e M-AQ entrambi inadeguati in D1, con discrepanze residue
   nelle code delle innovazioni) o aprire una famiglia diversa con un nuovo protocollo.
+
+## 31. Chiusura di D (decisione di Gianluca, 22/12 sera; Codex: ACCETTO al primo giro)
+
+- Gianluca (22/12, 19:50): «Chiudi D, passa ai punti della nota di 5 pagine che restano e poi apri una terza famiglia di
+  modelli. revisionati sempre con codex mutuamente».
+- **Il fit di dinamo D è chiuso** nelle due famiglie eseguite, entrambe **estensioni dichiarate** della nota (§ 27.1), non
+  suoi punti:
+  - **D-L** (§ 29, chiusura primaria letterale delle eq. (1)–(2) sulla sorgente BL; protocollo `docs/PROTOCOL_EQ8_D_L.md`
+    rev. 6): D1 «modello inadeguato» (Z = 23,44 contro soglia 3,39) e «non calibrato» (31 fit falliti su 200);
+  - **M-AQ** (§ 30, chiusura secondaria, diversa dalla nota, con la legge delle osservazioni estesa; protocollo
+    `docs/PROTOCOL_EQ8_D_MAQ.md` rev. 3): D1 «modello inadeguato» (Z = 7,14 contro soglia 3,22), tappa calibrata.
+- **Esito finale di D:** in entrambe le famiglie D1b non è stato eseguito; quindi **nessun confronto protocollare fra le
+  due forme** (nessuna soglia calibrata di Λ, nessuna potenza, nessun fit di M2 nel protocollo) e **τ non stimato**. I fit
+  osservati M1/M2 fatti come deviazioni esplorative dichiarate prima della corsa (§§ 29.1 e 30) non mostrano un
+  miglioramento numericamente apprezzabile di M2 su M1 (Λ_raw = 3,7·10⁻⁸ in D-L, con q = r = 0; 5,2·10⁻⁸ in M-AQ, con
+  r = 0): Λ non è un test, l'adeguatezza di M2 non è verificata, τ non è pubblicabile.
+- **Lettura:** condizionata ai modelli, post hoc. Le due famiglie non riproducono la struttura delle innovazioni osservate
+  (code pesanti delle innovazioni di a e di b, persistenza a 1 CR di quelle di a), quindi il confronto fra le chiusure delle
+  eq. (1) e (2) non si può fare dentro di esse. Nessuna affermazione sulle eq. (1)–(2) o sull'eq. (8): le righe della tabella
+  D sui punti della nota non cambiano; la voce del fit di dinamo passa da «aperta» a «chiusa».
+- **Terza famiglia (passo 3 del compito `reviews/AUTONOMA_20261222_SERA/COMPITO.md`):** sarà un'estensione **nuova e
+  separata**, con un protocollo proprio scritto prima di eseguirlo; **non riapre** gli esiti di D-L e M-AQ, i cui codici,
+  protocolli e ricevute restano congelati e invariati.

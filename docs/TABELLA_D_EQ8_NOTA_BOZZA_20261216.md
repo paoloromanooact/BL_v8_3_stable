@@ -153,7 +153,7 @@ non entrano negli esiti sopra e si citano solo come contesto, con copertura nomi
 **Nota su τ e lavoro precedente.** Nessun filone precedente vincola τ. SFT e BT riguardano il trasporto su orizzonti di
 1–4,5 giorni (`docs/SINTESI_RISULTATI_20261209.md`); il τ della letteratura SFT (5–10 anni) è il decadimento polare.
 
-## Voci aperte e prossimi passi (aggiornato il 22/12)
+## Voci aperte e prossimi passi (aggiornato il 22/12 sera)
 
 - **C lungo** eseguito il 21/12: «indeciso: non decidibile per potenza» (programma § 22.1).
 - **Completamento della formulazione del PDF:** S1 (T e quadratura) e S3 (resa con SSN) eseguiti e riconteggiati
@@ -170,6 +170,11 @@ non entrano negli esiti sopra e si citano solo come contesto, con copertura nomi
   calibrata (nessun fit fallito o instabile su 200); D1b non eseguito, nessuna soglia di Λ né potenza. Fit osservato M1/M2
   come deviazione esplorativa dichiarata: Λ_raw = 5,2·10⁻⁸, ottimo di M2 uguale a M1 con r = 0 (solo saturazione di
   ampiezza); Λ non è un test, τ non pubblicabile. L'esito non modifica le righe sopra.
+- **Fit di dinamo D: chiuso** (decisione di Gianluca, 22/12 sera; programma § 31). Esito finale: D-L e M-AQ entrambi
+  «modello inadeguato» in D1 (D-L anche «non calibrato»); D1b non eseguito in nessuna delle due, quindi nessun confronto
+  protocollare fra le due forme e τ non stimato; i fit esplorativi non mostrano un miglioramento di M2 su M1 (Λ non è un
+  test). Estensione dichiarata, non un punto della nota: le righe sopra non cambiano. Un'eventuale terza famiglia di
+  modelli è un'estensione nuova e separata, con protocollo proprio, e non riapre questi esiti.
 - **Kodaikanal:** catalogo NOAA 1906–1987 scaricato il 21/12; tilt in convenzione di Joy, nessuna polarità. Test 3
   eseguito e riconteggiato (K, programma § 26): indeciso nel primario. DPD e Mount Wilson già trattati.
 - **Prospettico HMI:** fermato prima della corsa di orizzonte (programma § 22).

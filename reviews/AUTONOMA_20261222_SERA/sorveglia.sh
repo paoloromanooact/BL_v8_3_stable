@@ -1,0 +1,59 @@
+#!/bin/bash
+# Watchdog (Gianluca 21/12: «se finiscono i crediti a te o codex, aspettate che tornino per ripartire»), every 30 min.
+# Relaunch the evening session only if: after 20:00; FINITO / FERMO_PER_DECISIONE absent; session lock free; the last
+# session stopped on a usage/credit limit (terminal event only: last result, else last assistant text) at least 30 minutes ago (latest write of JSONL and
+# stderr). Any other stop, a missing log or a failed launch -> FERMO_PER_DECISIONE (no relaunch).
+D=/home/gianluca/BL_v8_3_stable/reviews/AUTONOMA_20261222_SERA
+LOG=$D/sorveglia.log
+say() { echo "$(date -Is) $*" >> "$LOG"; }
+stop() { echo "$* ($(date -Is)); il sorvegliante non rilancia. Vedere sessione*.jsonl/err e STATO.md." > "$D/FERMO_PER_DECISIONE"; say "FERMO: $*"; exit 0; }
+exec 7> "$D/sorveglia.lock"; flock -n 7 || exit 0                    # one watchdog at a time (whole run under this lock)
+{ [ -e "$D/FINITO" ] || [ -e "$D/FERMO_PER_DECISIONE" ] || [ -e "$D/IN_ATTESA_CORSA" ]; } && exit 0
+[ "$(date +%s)" -lt "$(date -d '2026-12-22 20:00' +%s)" ] && exit 0
+exec 8> "$D/sessione.lock"
+flock -n 8 || { say "sessione attiva (lock occupato)"; exit 0; }
+flock -u 8; exec 8>&-
+{ [ -e "$D/FINITO" ] || [ -e "$D/FERMO_PER_DECISIONE" ] || [ -e "$D/IN_ATTESA_CORSA" ]; } && exit 0  # re-checked after the lock test
+[ -s "$D/sessione.jsonl" ] || stop "registro della sessione assente dopo l avvio (lancio iniziale fallito?)"
+last=$(stat -c %Y "$D/sessione.jsonl"); [ -e "$D/sessione.err" ] && e=$(stat -c %Y "$D/sessione.err") && [ "$e" -gt "$last" ] && last=$e
+age=$(( $(date +%s) - last ))
+python3 - "$D/sessione.jsonl" <<'PY'
+# terminal event only, and only an API error: the last «result» must have is_error = true with a limit text; if the process
+# died without a result, the last assistant event must be an API error message (is_api_error_message, error = rate_limit or
+# a limit text)
+import json, re, sys
+pat = re.compile(r"^\s*(You've hit your (session|usage|weekly|daily) limit\b|Claude AI usage limit reached\b|API Error: (Overloaded|Rate limit|429|529)\b|(Error: )?(Your (workspace|account) is )?out of credits\b)", re.I)
+# explicit limit / transient-overload messages only, anchored at the start of the terminal message; «API Error: Overloaded»
+# is a transient API condition and is treated like a limit (retry after 30 minutes), not as a decision for Gianluca
+last_result, last_assistant = None, None
+for l in open(sys.argv[1], errors="replace"):
+    try:
+        d = json.loads(l)
+    except Exception:
+        continue
+    if d.get("type") == "result":
+        last_result = d
+    elif d.get("type") == "assistant":
+        last_assistant = d
+def text(d):
+    m = d.get("message") if isinstance(d.get("message"), dict) else {}
+    return " ".join(c.get("text", "") for c in (m.get("content") or []) if isinstance(c, dict) and c.get("type") == "text")
+if last_result is not None:
+    ok = last_result.get("is_error") is True and bool(pat.search(str(last_result.get("result", ""))))
+elif last_assistant is not None:
+    ok = last_assistant.get("is_api_error_message") is True and (
+        last_assistant.get("error") == "rate_limit" or bool(pat.search(text(last_assistant))))
+else:
+    ok = False
+sys.exit(0 if ok else 1)
+PY
+if [ $? -ne 0 ]; then stop "sessione terminata senza FINITO e senza un limite d'uso riconoscibile"; fi
+if [ "$age" -lt 1800 ]; then say "limite d'uso, ultima scrittura ${age}s fa: attendo 30 minuti"; exit 0; fi
+ts=$(date +%Y%m%d_%H%M%S)_$$
+mv -n "$D/sessione.jsonl" "$D/sessione_$ts.jsonl" && [ ! -e "$D/sessione.jsonl" ] || stop "archiviazione del registro non riuscita"
+if [ -e "$D/sessione.err" ]; then mv -n "$D/sessione.err" "$D/sessione_$ts.err" && [ ! -e "$D/sessione.err" ] || stop "archiviazione di stderr non riuscita"; fi
+systemd-run --user --unit="bl-claude-22dic-sera-rilancio-$ts" --collect -p MemoryMax=12G -p MemorySwapMax=0 \
+  -p StandardOutput=file:$D/sessione.jsonl -p StandardError=file:$D/sessione.err \
+  -E PATH="$HOME/.local/bin:/usr/bin:/bin" -E HOME="$HOME" "$D/avvia.sh" \
+  || stop "rilancio systemd non riuscito"
+say "limite d'uso superato da ${age}s: sessione rilanciata (bl-claude-22dic-sera-rilancio-$ts)"
