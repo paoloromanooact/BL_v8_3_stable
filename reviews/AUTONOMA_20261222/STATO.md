@@ -48,3 +48,9 @@
   RuntimeMaxSec 14 h 55 min → 08:55, MemoryMax 12G, MemorySwapMax 0) con `maq_notte.sh` (ripresa per chiave; stato in
   `results/EQ8_D_MAQ/NIGHT_STATUS`). Prima corsa stasera alle 18:00: D1 ≈ 2,5 h, poi D1b se D1 passa (≈ 4 notti in tutto).
   Script di riserva del passo 5 `scripts/eq8_maq_d2_exploratory.py` in bozza, non committato, non rivisto.
+- **18:02 — Claude:** passo 4: corsa notturna partita alle 18:00:29 (unità `bl-maq-notte.service`, D1: fit osservato di
+  M1 in corso). Passo 5 preparato in anticipo, solo per il caso «D1 non procede»: bozza `docs/EQ8_D_MAQ_D2_ESPLORATIVO.md` e
+  `scripts/eq8_maq_d2_exploratory.py`, round Codex `MAQ_ESPL_R1`.
+- **18:04 — Claude:** passo 5 preparato: Codex MODIFICO (3 punti) poi **ACCETTO** al giro 2 su
+  `docs/EQ8_D_MAQ_D2_ESPLORATIVO.md` e `scripts/eq8_maq_d2_exploratory.py` (usati solo se D1 non procede). Commit della
+  deviazione prima di qualunque corsa (round `COMMIT_P5`).
