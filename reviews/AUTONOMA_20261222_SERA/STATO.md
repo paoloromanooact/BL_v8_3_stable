@@ -73,3 +73,16 @@
 - **02:19 — Claude:** Codex **ACCETTO** sul congelamento di D3-R (e sulla deviazione di riserva e su `d3_notte.sh`).
   **D3-R congelato:** `docs/PROTOCOL_EQ8_D3.md` rev. 2, semi 44_900_000–44_999_999 registrati, ricevuta
   `results/EQ8_D3/FREEZE_D3.json` verificata. D0 e prova a secco copiati in `D3_D0/` e `D3_DRY1/`. Commit, poi avvio di D1.
+- **02:20 — Claude:** commit e push del congelamento (`fcb304f`). **D1 di D3-R avviato alle 02:19** (unità
+  `bl-d3-notte-avvio`, RuntimeMaxSec fino alle 08:55; stato in `results/EQ8_D3/NIGHT_STATUS`, log `results/EQ8_D3/d1.log`);
+  **timer `bl-d3-notte`** ogni giorno alle 18:00 (RuntimeMaxSec 14 h 55 min) con `d3_notte.sh` (ripresa per chiave; D1b parte da
+  solo solo se D1 procede; con D1_NON_PROCEDE o D1B_DONE non fa nulla). Stima: D1 ≈ 9 h → finisce la sera del 23/12.
+- **02:20 — Claude: ATTESA.** Nient'altro da fare finché D1 non finisce (passo 2 chiuso; testi del passo 3 dipendono
+  da D1). Creo `IN_ATTESA_CORSA` e programmo il rilancio della sessione il 23/12 alle 20:30
+  (unità `bl-claude-22dic-sera-ripresa-20261223`). **Alla ripresa:** cancellare IN_ATTESA_CORSA; controllare
+  `results/EQ8_D3/NIGHT_STATUS` e `systemctl --user list-units --all 'bl-*'`; se D1 è finito: riconteggio mio e di Codex di D1;
+  se `D1_NON_PROCEDE`: fermare il timer `bl-d3-notte`, corsa esplorativa con `scripts/eq8_d3_d2_exploratory.py` (deviazione già
+  approvata e committata), riconteggi, testi (§ 33, tabella D voce, HANDOFF), commit, FINITO; se D1 procede: D1b gira di notte
+  (fino a 8 notti), riconteggio di D1, ricalcolo del costo dopo la prima notte di D1b con Codex.
+- **02:20 — Claude:** registro della sessione archiviato in `sessione_20261223_022027_1611571.jsonl/.err` (spostato, non copiato: il rilancio delle 20:30 scrive un `sessione.jsonl` nuovo). Sessione in attesa: termino.
+- **23/12 09:45 — Claude (interattiva):** D1 di D3-R fermato alle 08:55 con 85/200 repliche (ritmo ≈ 15/ora); riparte alle 18:00 e finisce verso le 01:30–02:00 del 24/12. Ripresa della sessione spostata dalle 20:30 del 23/12 alle **02:30 del 24/12** (unità `bl-claude-22dic-sera-ripresa-20261224`), perché alle 20:30 D1 non sarebbe finito. Se a quell'ora D1 non è ancora finito, ricreare IN_ATTESA_CORSA e riprogrammare la ripresa dopo la fine prevista.
