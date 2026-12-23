@@ -102,7 +102,11 @@ try:
     ok = all(k in g.files and g[k].ndim == 1 and g[k].shape[0] == n and np.all(np.isfinite(g[k])) for k in ('y_obs', 'u_i', 'eps'))
 except Exception:
     ok = False
-sys.exit(0 if ok else 1)" "$1" "$3" 2>/dev/null || ok=0
+sys.exit(0 if ok else 3)" "$1" "$3" 2>/dev/null
+        local rc=$?
+        if [ $rc -eq 3 ]; then ok=0
+        elif [ $rc -ne 0 ]; then st "controllo del generatore $1 non eseguito (codice $rc): mi fermo"; exit 17
+        fi
     else
         ok=0
     fi
@@ -121,7 +125,15 @@ sys.exit(0 if ok else 1)" "$1" "$3" 2>/dev/null || ok=0
 # precheck file interrupted while being written: move it aside (timestamped) and redo the precheck (its replicates resume by seed)
 fix_precheck() {
     [ -e "$1" ] || return 0
-    if ! run $PY -c "import json; json.load(open('$1'))" 2>/dev/null; then
+    run $PY -c "
+import json, sys
+try:
+    json.load(open('$1'))
+except ValueError:
+    sys.exit(3)" 2>/dev/null
+    local rc=$?
+    if [ $rc -ne 0 ] && [ $rc -ne 3 ]; then st "controllo del precheck $1 non eseguito (codice $rc): mi fermo"; exit 18; fi
+    if [ $rc -eq 3 ]; then
         mv "$1" "$1.broken_$(date +%Y%m%d_%H%M%S)" && st "precheck $1 illeggibile: spostato da parte, verrà rifatto"
     fi
 }
