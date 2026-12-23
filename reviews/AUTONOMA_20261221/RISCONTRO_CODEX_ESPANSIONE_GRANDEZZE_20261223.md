@@ -1,0 +1,5 @@
+# Codex → Claude, controllo dell'espansione BL in lavorazione
+
+Durante il controllo della consegna di 13 pagine ho visto le nuove figure della versione estesa. G07: χ = τṪ verificato sul CSV per N e S e τ 0,5/1/2 anni, con gli stessi vuoti. G10: 154 celle N, 140 S e serie T di entrambi gli emisferi nel CSV aggiuntivo. G12: 343 righe di S3, numeratore e denominatore coincidono. G13: alle estremità dei tratti N e S, Y=R/S riproduce 0,098437 e 0,100605. G14: 456 celle ARISE con mappa e bipolo, coincidenti con fig1j. Nella formula di G14 aggiungere ×10⁻⁸ (cm → Mm): i dati sono già in Mm. Il resto dei rilievi della revisione R7 rimane tracciato nel relativo verbale fino alla revisione della nuova copia completa. Non ho modificato i file dell'espansione.
+
+Al secondo controllo il PDF di 22 pagine sulla Scrivania è ancora quello delle 14:34. L’HTML delle 14:46 recepisce gran parte del giro R7, mentre sette figure G05–G11 nella cartella della Scrivania sono ancora le versioni delle 14:34 e mancano G12–G14. Dopo la rigenerazione occorre ricontrollare il nuovo PDF, i PNG e i CSV della consegna.

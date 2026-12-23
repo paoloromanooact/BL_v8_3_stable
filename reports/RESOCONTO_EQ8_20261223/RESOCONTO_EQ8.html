@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Resoconto BL-HMI: equazione (8) e τ</title>
+<script>
+window.MathJax = { tex: { inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [['$$', '$$']] }, svg: { fontCache: 'global' } };
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+<style>
+  @page { size: A4; margin: 18mm 16mm 18mm 16mm; }
+  body { font-family: "DejaVu Serif", Georgia, serif; font-size: 10.5pt; line-height: 1.42; color: #111; }
+  h1 { font-size: 19pt; margin: 0 0 4pt 0; }
+  h2 { font-size: 13.5pt; margin: 18pt 0 6pt 0; border-bottom: 1px solid #999; padding-bottom: 2pt; }
+  h3 { font-size: 11.5pt; margin: 12pt 0 4pt 0; }
+  .sub { color: #444; font-size: 10pt; margin-bottom: 10pt; }
+  table { border-collapse: collapse; width: 100%; margin: 6pt 0 10pt 0; font-size: 9pt; }
+  th, td { border: 1px solid #bbb; padding: 3pt 5pt; vertical-align: top; text-align: left; }
+  th { background: #eef1f5; }
+  figure { margin: 8pt 0 12pt 0; page-break-inside: avoid; text-align: center; }
+  figure img { max-width: 100%; max-height: 150mm; }
+  figcaption { font-size: 8.8pt; color: #333; text-align: left; margin-top: 3pt; }
+  .box { border: 1px solid #889; background: #f6f7fa; padding: 7pt 9pt; margin: 8pt 0; }
+  .pb { page-break-before: always; }
+  ul { margin: 3pt 0 6pt 16pt; padding: 0; } li { margin: 2pt 0; }
+  .small { font-size: 9pt; color: #333; }
+</style>
+</head>
+<body>
+
+<h1>Quenching dinamico di Babcock–Leighton: verifica osservativa della nota di aprile 2026</h1>
+<div class="sub">Equazione (8) nelle due forme, stima di τ ed efficienza BL — resoconto del progetto BL-HMI al 23 dicembre 2026<br>
+Gianluca Santagati (INAF), progetto BL-HMI. Analisi condotte con l'assistenza di Claude (Anthropic) e Codex (OpenAI) in revisione mutua.
+Repository BL <code>v8.4-python-gianluca</code>; ogni numero di questo documento proviene da prodotti congelati e riconteggiati.</div>
+
+<div class="box"><b>Sintesi.</b>
+<ul>
+<li>La nota chiede se l'efficienza della conversione toroidale → poloidale dipenda solo dall'ampiezza del campo toroidale (forma 1 dell'eq. 8) o anche dalla sua velocità di variazione su un tempo τ (forma 2), e quanto valga τ.</li>
+<li>Abbiamo misurato l'efficienza BL dalle regioni attive SHARP di HMI (2010–2026) con le formule della nota, e l'abbiamo estesa con MDI/ARISE, Mount Wilson e la resa polare 1907–2016; i tilt di Kodaikanal completano il test sui tilt. Il proxy toroidale T è stato costruito in 15 modi (SSN, campo magnetico radiale B<sub>r</sub>, aree delle macchie, flusso SHARP, B<sub>φ</sub> vettoriale).</li>
+<li><b>I disegni verificati lasciano indeciso il confronto fra le due forme dell'eq. (8), e τ resta indeterminato</b>: le stime dell'effetto della derivata sono compatibili con zero e i profili in τ sono piatti. La potenza dei test primari a un calo del 20% non supera il 69% (spesso è sotto il 30%) contro l'80% richiesto; a un calo del 30% il test polare HMI arriva al 92,75%, mentre C1 R1 resta al 77%.</li>
+<li><b>Analisi BIC</b> nominale e descrittiva (15 versioni di T × 2 livelli): il BIC minimo è sempre quello del modello <b>senza quenching</b> (M0, 30/30); la forma 1 costa 1,9–5,2 punti, la forma 2 altri 4,1–5,2; il primo minimo del BIC della forma 2 sulla griglia è a τ = 0 e l'insieme descrittivo dei τ entro 2 punti dal minimo copre tutta la griglia 0–3000 giorni (unica eccezione: SIGNED in C2, 0–300 giorni).</li>
+<li>Confronto bayesiano (passo A, esteso a tutte le 15 versioni di T): con prior dei modelli uguali, P(M2) resta fra 0,19 e 0,36 e nessuna ipotesi prevale nettamente (14 versioni su 15; 0,50–0,60 solo per il B<sub>φ</sub> pilota, esplorativo, evidenza non decisiva), e la posteriore di τ sotto M2 resta vicina al prior (P(τ &gt; 1 anno) 18–47% contro 41% del prior). Il profilo BIC dentro la forma 2 dà supporti relativi R(τ) quasi piatti (§§ 6.4–6.6). Nei disegni esaminati i limiti sono: rumore intrinseco dell'efficienza molto maggiore di un calo del 20%, quasi equivalenza delle due forme su un ciclo sinusoidale (τω ≤ 1, cioè τ ≲ 3,5 anni per un periodo magnetico di 22 anni), pochi cicli coperti. Non è una prova di assenza dell'effetto. Gli esiti osservativi sono post hoc.</li>
+</ul></div>
+
+<h2>1. La domanda della nota</h2>
+<p>La nota («Possible Observational Diagnostics of Dynamic Babcock–Leighton Quenching», aprile 2026) parte dalla ricostruzione SINDy del ciclo solare e confronta un quenching algebrico di sola ampiezza con uno dinamico:</p>
+$$\alpha_{\rm eff}=\frac{\alpha_0}{1+B_\varphi^2}\quad(1)\qquad\qquad \alpha_{\rm eff}=\frac{\alpha_0}{1+B_\varphi^2+\tau^2(\partial_t B_\varphi)^2}\quad(2),\qquad \chi\equiv\tau\,\partial_t B_\varphi\quad(4)$$
+<p>In osservazione la domanda diventa l'eq. (8): l'efficienza BL dipende solo dal proxy toroidale T, o anche da τṪ?</p>
+$$T(t)\sim\pm\sqrt{SSN(t)}\ (5),\qquad \epsilon_{\rm BL}(t)\sim f\big(T(t)\big)\quad\text{oppure}\quad \epsilon_{\rm BL}(t)\sim f\big(T(t),\,\tau\dot T(t)\big)\quad(8)$$
+<p>La nota propone cinque test (§ 7: fasi di ciclo, residui di Joy, asimmetria emisferica, resa polare), cinque previsioni falsificabili (§ 11) e un piano minimo (§ 10): T mensile, sorgente ed efficienza da SHARP, regressioni con T contro (T, χ), Nord e Sud separati, confronto con le calotte polari.</p>
+
+<h2>2. Dati</h2>
+<table>
+<tr><th>Fonte</th><th>Uso</th><th>Periodo</th></tr>
+<tr><td>SHARP HMI (regioni attive, flusso, tilt, separazione delle polarità)</td><td>sorgente ed efficienza BL: 1938 regioni (R1), 255 celle rotazione × emisfero (C2)</td><td>2010–2026</td></tr>
+<tr><td>Mappe sinottiche HMI e MDI (B<sub>r</sub>)</td><td>T magnetico; momento polare 60–75°</td><td>1996–2026</td></tr>
+<tr><td>Cataloghi ARISE v4 (MDI+HMI) e Yeates 2020</td><td>efficienza da catalogo indipendente (proxy di efficienza)</td><td>ARISE 1996–2025; Yeates ciclo 24</td></tr>
+<tr><td>Mount Wilson (tilt magnetici, 5780 regioni), DPD</td><td>base lunga (B1), test 3</td><td>1974–2012</td></tr>
+<tr><td>Kodaikanal (tilt in luce bianca, senza polarità)</td><td>integra il test 3 sui tilt</td><td>1906–1987</td></tr>
+<tr><td>Aree emisferiche delle macchie (Greenwich, USAF/NOAA)</td><td>T senza SSN</td><td>1874–2016</td></tr>
+<tr><td>SILSO V2.0 emisferico</td><td>T = ±√SSN della nota</td><td>1992–2026</td></tr>
+<tr><td>Facole polari MWO, WSO, composito polare</td><td>resa polare secolare</td><td>1907–2026</td></tr>
+</table>
+
+<h2>3. Le grandezze misurate</h2>
+<h3>3.1 Sorgente ed efficienza BL (§§ 2–5 della nota)</h3>
+<p>Per ogni regione bipolare $i$ (filtro di bipolarità) il contributo dipolare è $\delta D_i\propto\Phi_i d_i\cos\lambda_i\sin\alpha_i$ (eq. 3); le sorgenti mensili per emisfero (eq. 9–12) usano $H_i=\pm1$ per le regioni Hale e anti-Hale (applicato una sola volta, senza valori assoluti) e α nella convenzione di Joy firmata; il totale è la somma di Nord e Sud (eq. 10):</p>
+$$S_{\rm BL}=\sum_i\Phi_i\,d_i\cos\lambda_i\sin\alpha_i\,H_i\ (9),\quad S^{(A)}_{\rm BL}=\sum_i A_i\,d_i\cos\lambda_i\sin\alpha_i\,H_i\ (11),\quad S^{\min}_{\rm BL}=\sum_i A_i\cos\lambda_i\sin\alpha_i\,H_i\ (12)$$
+$$\epsilon_{\rm BL}=\frac{S_{\rm BL}}{\sum_i\Phi_i}\ \ (13,\,24),\qquad \epsilon^{(A)}_{\rm BL}=\frac{S^{(A)}_{\rm BL}}{\sum_i A_i}\ \ (14)$$
+<figure><img src="../../figures/EQ8_NOTA/fig1a_efficienza_flusso_eq13.png"><figcaption><b>Fig. 1.</b> Efficienza BL mensile normalizzata in flusso (eq. 13/24): punti = mesi con almeno 3 regioni (Nord e Sud), linee = mediane mobili su 12 mesi; il totale somma numeratore e denominatore dei due emisferi. Le versioni in area (eq. 14), con il proxy minimo (eq. 12), senza cos λ, per rotazione (C2), da ARISE, Yeates e l'efficienza magnetica di T5 sono nell'appendice B (fig. B1–B8); tutte le formule della nota, con le variabili e i calcoli, sono nell'appendice A, e tutte le grandezze della nota calcolate dai dati nell'appendice C. Nel 2017–2020 (minimo del ciclo 24/25) la copertura è rada: pochi mesi hanno almeno 3 regioni, e le mediane mobili si interrompono.</figcaption></figure>
+
+<h3>3.2 Il proxy toroidale T e la sua derivata</h3>
+<p>La nota usa $T=\pm\sqrt{SSN}$. Il programma ha usato come primario un T dal campo magnetico superficiale e, per completezza, tutte le alternative ragionevoli. In ogni caso Ṫ è la derivata del polinomio di Savitzky–Golay (SG) adattato a T (§ 9.5–9.6 della nota), e χ = τṪ (eq. 17). Il segno per ciclo (positivo nei cicli pari) serve solo alle versioni firmate; nei modelli quadratici adottati per l'eq. (8) entrano T² e Ṫ². Poiché τ non è determinato, i regimi |χ| ≪ 1 e |χ| ≳ 1 dell'eq. (4) restano indeterminati.</p>
+<table>
+<tr><th>Versione di T</th><th>Definizione</th><th>Usata in</th></tr>
+<tr><td>SSN mensile (3 varianti)</td><td>$\pm\sqrt{SSN}$ SILSO emisferico, SG 7 mesi; segno prima o dopo SG; ampiezza alle rotazioni</td><td>S1–S4 (forma letterale della nota)</td></tr>
+<tr><td>SSN per rotazione</td><td>$\sqrt{SSN/10}$, SG 7 rotazioni</td><td>H6-SSN</td></tr>
+<tr><td><b>B<sub>r</sub> HMI mascherato</b> (primario)</td><td>$\sqrt{\langle|B_r|\rangle}$, sinottiche HMI 0–40°, pixel &lt; 50 G a zero, regioni SHARP mascherate, SG 7</td><td>B, C1, A</td></tr>
+<tr><td>B<sub>r</sub> HMI senza maschera; T − T<sub>min</sub></td><td>come sopra, senza maschera; minimo sottratto</td><td>H1, H7, B</td></tr>
+<tr><td>B<sub>r</sub> MDI + HMI</td><td>senza soglia: A<sub>MDI</sub>/1,367 prima della radice; con soglia (50 G HMI, 68 G MDI): raccordo /1,36</td><td>E-b, A su ARISE, C esteso; sensibilità</td></tr>
+<tr><td>T<sub>syn</sub> senza radice (diretto, integrale)</td><td>$\langle|B_r|\rangle$</td><td>B (descrittivo), SOURCES</td></tr>
+<tr><td>SHARP giornaliero</td><td>$\sqrt{\langle\sum{\rm USFLUX}\rangle/10^{21}\,{\rm Mx}}$</td><td>§ 9.7</td></tr>
+<tr><td>Aree delle macchie</td><td>$\sqrt{\bar A/100\,\mu{\rm Hem}}$, 1874–2016</td><td>H6 aree, C lungo, Kodaikanal, B1</td></tr>
+<tr><td>B<sub>φ</sub> vettoriale (pilota); SIGNED globale</td><td>mappe vettoriali HMI; √SSN globale firmato</td><td>pilota; fit di dinamo</td></tr>
+</table>
+<figure><img src="../../figures/EQ8_NOTA/fig1e_T.png" style="max-height:80mm"><img src="../../figures/EQ8_NOTA/fig1l_T_magnetico_HMI.png" style="max-height:80mm"><figcaption><b>Fig. 2.</b> T dalla SSN (eq. 5, sopra) e dal campo B<sub>r</sub> HMI (variante A, sotto). Le figure di T, Ṫ, degli anelli T–Ṫ e dell'efficienza contro T per tutte le 15 versioni sono nel materiale allegato (cartella <code>T_versioni</code>).</figcaption></figure>
+
+<h2 class="pb">4. Modelli e metodo</h2>
+<p>Sulla risposta $y$ (efficienza per regione, R1, o per cella, C2) si adattano modelli con un numeratore di composizione e un denominatore di quenching:</p>
+$$\epsilon_{\rm BL}=\frac{\sum_k\beta_kC_k}{D},\qquad M0:\ D=1;\quad M1\ (\text{forma }1):\ D=1+a\,\Big(\tfrac{T}{s}\Big)^2;\quad M2\ (\text{forma }2):\ D=1+a\Big[\Big(\tfrac{T}{s}\Big)^2+\Big(\tfrac{\tau\dot T}{s}\Big)^2\Big]$$
+<p>$C_k$: ciclo × emisfero, latitudine, flusso ed età delle regioni; $s$ una scala fissa. Come concorrenti si usano un ritardo di T (M3), salita contro declino (M4), una memoria esponenziale (M5) e χ al posto di T (Mχ). Il calo dinamico di C1 è il contrasto, a T mediano, fra il primo e il terzo quartile di |Ṫ|: $\delta = 1 - D_{M2}(T_{\rm med},Q_1)/D_{M2}(T_{\rm med},Q_3)$.</p>
+<ul>
+<li><b>Pre-registrazione.</b> Ogni passo ha un protocollo scritto e congelato prima della sua unica esecuzione, rivisto da Codex fino ad ACCETTO, con ricevuta SHA-256; dopo la corsa, riconteggio indipendente di Codex e di Claude. Poiché i dati HMI erano già stati esplorati, gli esiti osservativi sono dichiarati <b>post hoc</b>.</li>
+<li><b>Verifica fuori blocco</b> (blocchi di rotazioni, famiglie di regioni separate) e <b>soglie simulate</b>: i dati sintetici con verità nota (nessun effetto, o un calo δ con un τ dato) danno falsi positivi e <b>potenza</b>. Nei passi più recenti (B1, S2) il fit osservativo e la stima di τ sono ammessi solo con potenza sufficiente e copertura verificata: in S2 il fit osservativo è stato precluso; nei passi B, C1 e A i fit osservati sono stati eseguiti e sono letti in modo descrittivo.</li>
+<li><b>BIC nominale e descrittivo</b>: $\mathrm{BIC}=n\ln(\mathrm{SSE}/n)+k\ln n$ con $n$ = rotazioni distinte, $k$ = 8, 9, 10 per M0, M1, M2, SSE pesata per flusso in R1 e uniforme in C2 (§ 6.3). <b>Fattori di Bayes</b> nel confronto bayesiano A.</li>
+</ul>
+
+<h2>5. Risultati: le due forme dell'equazione (8)</h2>
+<table>
+<tr><th>Passo</th><th>Dati, T</th><th>Esito</th></tr>
+<tr><td>H3, B (forma 1)</td><td>SHARP HMI, B<sub>r</sub></td><td>H3: a T mediano calo stimato 0% in R1 (insieme al 95% [0%; 35%]) e 17,2% in C2 (insieme [0%; almeno 60%], estremo a fine griglia), zero compatibile sotto il generatore C1. B: la forma 1 non migliora la previsione fuori blocco rispetto a M0</td></tr>
+<tr><td>C1 (forma 2)</td><td>SHARP HMI, B<sub>r</sub></td><td>δ̂ = 0 in R1 e C2; dinamica non rilevata; potenza al 20%: 56,5% (R1), 43% (C2)</td></tr>
+<tr><td>A (bayesiano)</td><td>HMI e ARISE MDI+HMI, B<sub>r</sub></td><td>log₁₀ BF₂₁ fra −0,04 e +0,14: evidenza simile per le due forme</td></tr>
+<tr><td>B1</td><td>Mount Wilson 1976–2012, aree</td><td>potenza 45,5% al 20%: non decidibile</td></tr>
+<tr><td>S2 (forma letterale)</td><td>HMI mensile, T = ±√SSN; 140 celle N, 92 S</td><td>potenza 20,5% (N) e 16,5% (S); criterio di pubblicabilità di τ fallito; fit osservativo precluso</td></tr>
+<tr><td>BIC (§ 6.3)</td><td>15 versioni di T</td><td>M0 preferito in 30/30 confronti</td></tr>
+</table>
+<figure><img src="../../figures/EQ8_NOTA/fig3b_efficienza_T_magnetico.png"><figcaption><b>Fig. 3.</b> Efficienza delle celle C2 contro T magnetico, colorata per |Ṫ|: a parità di T le celle con Ṫ alto e basso si sovrappongono; la dispersione supera di molto un calo del 20%. La stessa figura con T da SSN e con le altre versioni di T è nel materiale allegato.</figcaption></figure>
+
+<h2 class="pb">6. Risultati: τ</h2>
+<h3>6.1 Profili di τ</h3>
+<figure><img src="../../figures/EQ8_NOTA/fig8_profilo_tau_SHARP.png"><figcaption><b>Fig. 4.</b> Fit diretto della forma 2 sull'efficienza SHARP (T da B<sub>r</sub>): nel fit primario C2 la SSE varia al massimo dello 0,19% fra tutti i τ della griglia 0–3000 giorni; in R1 il quenching stimato è a = 0 e τ non entra nel modello. Colori: controlli di robustezza (finestre SG 3–15 rotazioni, senza il minimo, pesi uguali).</figcaption></figure>
+<figure><img src="../../figures/EQ8_NOTA/fig6_tau_T_Br.png" style="max-height:72mm"><img src="../../figures/EQ8_NOTA/fig6_tau_T_aree.png" style="max-height:72mm"><figcaption><b>Fig. 5.</b> Sinistra: confronto bayesiano A, quantili 5–95% di τ; il prior primario è log-uniforme su 0,1–5 anni e la posteriore gli resta vicina. Destra: resa polare secolare (C lungo, T dalle aree), profilo piatto. Con T da SSN esistono i profili non calibrati di H6-SSN (allegato), i profili BIC descrittivi del § 6.3 e le posteriori bayesiane del § 6.6, che estende il passo A a tutte le versioni di T.</figcaption></figure>
+<p>Nello studio di potenza E-b (ARISE MDI+HMI, cicli 23–25, primario R1, dati sintetici) si ha 1 rilevazione con identificazione congiunta di τ su 200 repliche a δ = 20%, e la copertura dei τ identificati fallisce. In nessun disegno (C1, E-b, B1, A, S2, C lungo) τ supera i criteri di pubblicazione.</p>
+
+<h3>6.2 Perché τ non si identifica: la degenerazione</h3>
+<p>Su un ciclo sinusoidale $T=A\sin\omega t$ vale $\dot T^2=\omega^2(A^2-T^2)$, quindi</p>
+$$1+a\left(T^2+\tau^2\dot T^2\right)=C+a\,(1-\tau^2\omega^2)\,T^2,\qquad C=1+a\tau^2\omega^2A^2$$
+<p>e, riassorbendo $C$ nel numeratore, per τω ≤ 1 la forma 2 coincide con una forma 1 a coefficiente non negativo. Per una sinusoide di periodo magnetico 22 anni questo vale per τ fino a circa 3,5 anni: l'informazione su τ viene dalle deviazioni dall'ellisse, dentro ogni ciclo e fra cicli diversi (forma, ampiezza, velocità di salita e discesa).</p>
+<figure><img src="../../figures/EQ8_NOTA/fig2b_degenerazione_T_non_SSN.png"><figcaption><b>Fig. 6.</b> Anelli T–Ṫ: in alto T da B<sub>r</sub> (HMI, cicli 24–25), in basso T dalle aree (cicli 12–24; media mobile aggiuntiva su 13 rotazioni e differenze finite, solo per illustrare). Le deviazioni dall'ellisse sono la leva su τ. La versione con T da SSN è la fig. 2 dell'allegato.</figcaption></figure>
+
+<h3>6.3 Analisi BIC per tutte le versioni di T</h3>
+<p>Per ognuna delle 15 versioni di T si sono adattati M0, M1 e M2(τ) alla <b>stessa</b> risposta (efficienza HMI, R1 e C2), con la stessa composizione e lo stesso codice di fit congelato. I tre modelli condividono le stesse righe entro ciascun T; fra le versioni il campione cambia (da 822 a 1938 regioni, da 108 a 255 celle); nel BIC n è il numero di rotazioni distinte (da 62 a 179), quindi ln n varia da 4,13 a 5,19. La replica del passo B coincide entro la precisione numerica. Analisi post hoc, nominale e descrittiva, rivista da Codex (tre giri, ACCETTO).</p>
+<table>
+<tr><th>Livello</th><th>BIC minimo</th><th>ΔBIC(M1 − M0)</th><th>ΔBIC(M2 − M1)</th><th>τ di BIC minimo</th><th>τ entro 2 punti dal minimo di M2</th></tr>
+<tr><td>R1 (regioni)</td><td>M0 per tutti i 15 T</td><td>+3,7 … +5,2</td><td>+4,1 … +5,2</td><td>0 giorni</td><td>0–3000 giorni (tutta la griglia)</td></tr>
+<tr><td>C2 (celle)</td><td>M0 per tutti i 15 T</td><td>+1,9 … +5,1</td><td>+4,1 … +5,1</td><td>0 giorni</td><td>0–3000 giorni; SIGNED: 0–300</td></tr>
+</table>
+<p><b>Tabella 6.3b. BIC e τ per ciascuna versione di T</b> (τ in giorni; in ogni versione Ṫ è la derivata dello stesso T; M0 ha il BIC minimo in tutte le righe; «τ BIC min»: primo minimo del BIC di M2 sulla griglia di τ; «τ entro 2»: valori di τ con BIC della forma 2 entro 2 punti dal suo minimo).</p>
+<table style="font-size:7.8pt">
+<tr><th rowspan="2">T</th><th rowspan="2">fonte</th><th rowspan="2">definizione</th><th colspan="5">R1 (regioni)</th><th colspan="5">C2 (celle)</th></tr>
+<tr><th>n righe</th><th>ΔBIC M1−M0</th><th>ΔBIC M2−M1</th><th>τ BIC min</th><th>τ entro 2</th><th>n righe</th><th>ΔBIC M1−M0</th><th>ΔBIC M2−M1</th><th>τ BIC min</th><th>τ entro 2</th></tr>
+<tr><td>01</td><td>SSN</td><td>±√SSN mensile emisferico, Ṫ da SG7 (S1)</td><td>1926</td><td>+5,2</td><td>+5,2</td><td>0</td><td>0–3000</td><td>254</td><td>+5,1</td><td>+5,1</td><td>0</td><td>0–3000</td></tr>
+<tr><td>01b</td><td>SSN</td><td>come 01, segno dopo la lisciatura (S2)</td><td>1931</td><td>+5,2</td><td>+5,2</td><td>0</td><td>0–3000</td><td>254</td><td>+5,1</td><td>+5,1</td><td>0</td><td>0–3000</td></tr>
+<tr><td>01c</td><td>SSN</td><td>ampiezza S3 e sua derivata, interpolate separatamente ai centri delle rotazioni</td><td>1926</td><td>+5,2</td><td>+5,2</td><td>0</td><td>0–3000</td><td>254</td><td>+5,1</td><td>+5,1</td><td>0</td><td>0–3000</td></tr>
+<tr><td>02</td><td>SSN</td><td>√(SSN/10) per rotazione (H6-SSN)</td><td>1938</td><td>+5,2</td><td>+5,2</td><td>0</td><td>0–3000</td><td>255</td><td>+5,1</td><td>+5,1</td><td>0</td><td>0–3000</td></tr>
+<tr><td>03</td><td>B<sub>r</sub></td><td>B<sub>r</sub> HMI mascherato (variante A, primaria)</td><td>1938</td><td>+5,2</td><td>+5,2</td><td>0</td><td>0–3000</td><td>255</td><td>+4,8</td><td>+5,1</td><td>0</td><td>0–3000</td></tr>
+<tr><td>04</td><td>B<sub>r</sub></td><td>B<sub>r</sub> HMI senza maschera (H7)</td><td>1938</td><td>+5,2</td><td>+5,2</td><td>0</td><td>0–3000</td><td>255</td><td>+4,8</td><td>+5,1</td><td>0</td><td>0–3000</td></tr>
+<tr><td>04b</td><td>B<sub>r</sub></td><td>come 04, T − T<sub>min</sub></td><td>1938</td><td>+5,2</td><td>+5,2</td><td>0</td><td>0–3000</td><td>255</td><td>+4,9</td><td>+5,1</td><td>0</td><td>0–3000</td></tr>
+<tr><td>05</td><td>B<sub>r</sub></td><td>B<sub>r</sub> MDI+HMI (E-a2)</td><td>1938</td><td>+5,2</td><td>+5,2</td><td>0</td><td>0–3000</td><td>255</td><td>+4,6</td><td>+5,1</td><td>0</td><td>0–3000</td></tr>
+<tr><td>06</td><td>B<sub>r</sub></td><td>E-a2 con soglie 50/68 G</td><td>1938</td><td>+5,2</td><td>+5,2</td><td>0</td><td>0–3000</td><td>255</td><td>+4,8</td><td>+5,1</td><td>0</td><td>0–3000</td></tr>
+<tr><td>07</td><td>B<sub>r</sub></td><td>T<sub>syn</sub> senza radice (variante B)</td><td>1938</td><td>+5,2</td><td>+5,2</td><td>0</td><td>0–3000</td><td>255</td><td>+5,0</td><td>+5,1</td><td>0</td><td>0–3000</td></tr>
+<tr><td>07b</td><td>B<sub>r</sub></td><td>T<sub>syn</sub> integrale (SOURCES)</td><td>1938</td><td>+5,2</td><td>+5,2</td><td>0</td><td>0–3000</td><td>255</td><td>+5,1</td><td>+5,1</td><td>0</td><td>0–3000</td></tr>
+<tr><td>08</td><td>SHARP</td><td>SHARP giornaliero, senza esclusioni</td><td>1912</td><td>+5,1</td><td>+5,1</td><td>0</td><td>0–3000</td><td>253</td><td>+5,1</td><td>+5,1</td><td>0</td><td>0–3000</td></tr>
+<tr><td>09</td><td>aree</td><td>aree delle macchie</td><td>920</td><td>+4,1</td><td>+4,3</td><td>0</td><td>0–3000</td><td>125</td><td>+3,9</td><td>+4,3</td><td>0</td><td>0–3000</td></tr>
+<tr><td>10</td><td>B<sub>φ</sub></td><td>B<sub>φ</sub> vettoriale (pilota)</td><td>822</td><td>+3,7</td><td>+4,1</td><td>0</td><td>0–3000</td><td>108</td><td>+2,2</td><td>+4,1</td><td>0</td><td>0–3000</td></tr>
+<tr><td>11</td><td>SSN</td><td>SIGNED_CR_FINAL globale</td><td>1938</td><td>+5,2</td><td>+5,2</td><td>0</td><td>0–3000</td><td>255</td><td>+1,9</td><td>+5,1</td><td>0</td><td>0–300</td></tr>
+</table>
+<p class="small">ΔBIC &gt; 0: il modello più semplice è preferito. Un ΔBIC vicino a ln n significa che il parametro aggiunto non migliora l'adattamento. τ = 0 è il primo minimo sulla griglia, a pari merito con altri τ in 13 profili R1 e 1 C2; l'insieme «entro 2 punti» è descrittivo. Valori completi per versione: <code>results/EQ8_BIC/BIC_TAU_BY_T_VERSION.csv</code>.</p>
+<figure><img src="../../figures/EQ8_NOTA/fig10_BIC_modelli_C2.png" style="max-height:170mm"><figcaption><b>Fig. 7.</b> ΔBIC per versione di T (livello C2): blu, forma 1 contro nessun quenching; rosso, forma 2 contro forma 1.</figcaption></figure>
+<figure><img src="../../figures/EQ8_NOTA/fig10_BIC_tau_C2.png" style="max-height:120mm"><figcaption><b>Fig. 8.</b> BIC della forma 2 in funzione di τ, riferito a M0, per ogni versione di T (C2). Tutte le curve stanno sopra lo zero e sono quasi piatte: il BIC non identifica τ.</figcaption></figure>
+
+<h3>6.4 Supporto relativo di τ dal BIC (forma 2, eq. 2 e 8)</h3>
+<p>Dentro la forma 2 (M2) il numero di parametri non cambia con τ: la penalità del BIC si elide e il profilo dà il supporto relativo di ogni τ rispetto al migliore della griglia,</p>
+$$R(\tau)=\exp\!\left[-\frac{\mathrm{BIC}_{M2}(\tau)-\min_{\tau'}\mathrm{BIC}_{M2}(\tau')}{2}\right],$$
+<p>cioè il supporto relativo nominale, il rapporto di verosimiglianza profilata nella convenzione gaussiana del fit. È condizionato alla forma 2 e non è una probabilità. Il miglior τ della griglia è sempre 0 giorni (R = 1). In 14 profili su 30 (13 in R1, 1 in C2) il fit ha a = 0 e il profilo è esattamente piatto. Per quasi tutte le versioni di T i τ lunghi conservano il 77–100% del supporto (minimo fra le versioni regolari: B<sub>r</sub> MDI+HMI in C2, 0,77). Le eccezioni sono SIGNED globale e B<sub>φ</sub> pilota nelle celle (0,21 e 0,38 per τ ≥ 800 giorni). Il confronto fra modelli è distinto: anche il miglior M2 ha un BIC più alto di M0 di 6,3–10,1 punti (ultima colonna; tabella 6.3b).</p>
+<table style="font-size:7.8pt"><tr><th rowspan="2">Versione di T</th><th colspan="3">R1: R(τ)</th><th colspan="4">C2: R(τ)</th><th rowspan="2">C2: BIC(M2 migliore) − BIC(M0)</th></tr>
+<tr><th>100 d</th><th>300 d</th><th>3000 d</th><th>100 d</th><th>300 d</th><th>800 d</th><th>3000 d</th></tr>
+<tr><td>01 SSN mensile</td><td>1,00</td><td>1,00</td><td>1,00</td><td>1,00</td><td>0,99</td><td>0,99</td><td>0,99</td><td>10,14</td></tr>
+<tr><td>01b SSN, segno dopo SG</td><td>1,00</td><td>1,00</td><td>1,00</td><td>1,00</td><td>0,99</td><td>0,99</td><td>0,99</td><td>10,14</td></tr>
+<tr><td>01c SSN alle rotazioni</td><td>1,00</td><td>1,00</td><td>1,00</td><td>1,00</td><td>0,99</td><td>0,99</td><td>0,99</td><td>10,14</td></tr>
+<tr><td>02 √(SSN/10) per rotazione</td><td>1,00</td><td>1,00</td><td>1,00</td><td>0,99</td><td>0,99</td><td>0,99</td><td>0,99</td><td>10,14</td></tr>
+<tr><td>03 B<sub>r</sub> HMI mascherato (primario)</td><td>1,00</td><td>1,00</td><td>1,00</td><td>0,97</td><td>0,86</td><td>0,86</td><td>0,86</td><td>9,85</td></tr>
+<tr><td>04 B<sub>r</sub> senza maschera</td><td>1,00</td><td>1,00</td><td>1,00</td><td>0,97</td><td>0,89</td><td>0,89</td><td>0,89</td><td>9,93</td></tr>
+<tr><td>04b B<sub>r</sub>, T − T<sub>min</sub></td><td>1,00</td><td>1,00</td><td>1,00</td><td>0,97</td><td>0,93</td><td>0,93</td><td>0,93</td><td>10,01</td></tr>
+<tr><td>05 B<sub>r</sub> MDI+HMI</td><td>1,00</td><td>1,00</td><td>1,00</td><td>0,97</td><td>0,80</td><td>0,77</td><td>0,77</td><td>9,63</td></tr>
+<tr><td>06 B<sub>r</sub> MDI+HMI, soglia</td><td>1,00</td><td>1,00</td><td>1,00</td><td>0,97</td><td>0,89</td><td>0,89</td><td>0,89</td><td>9,93</td></tr>
+<tr><td>07 T<sub>syn</sub> diretto</td><td>1,00</td><td>1,00</td><td>1,00</td><td>0,99</td><td>0,98</td><td>0,98</td><td>0,98</td><td>10,13</td></tr>
+<tr><td>07b T<sub>syn</sub> integrale</td><td>1,00</td><td>1,00</td><td>1,00</td><td>0,99</td><td>0,99</td><td>0,99</td><td>0,99</td><td>10,15</td></tr>
+<tr><td>08 SHARP giornaliero</td><td>1,00</td><td>1,00</td><td>1,00</td><td>1,00</td><td>1,00</td><td>1,00</td><td>1,00</td><td>10,14</td></tr>
+<tr><td>09 aree</td><td>0,97</td><td>0,91</td><td>0,91</td><td>0,94</td><td>0,84</td><td>0,84</td><td>0,84</td><td>8,22</td></tr>
+<tr><td>10 B<sub>φ</sub> pilota</td><td>0,93</td><td>0,80</td><td>0,80</td><td>0,74</td><td>0,38</td><td>0,38</td><td>0,38</td><td>6,30</td></tr>
+<tr><td>11 SIGNED globale</td><td>1,00</td><td>1,00</td><td>1,00</td><td>0,96</td><td>0,54</td><td>0,21</td><td>0,21</td><td>7,01</td></tr>
+</table>
+<figure><img src="../../figures/EQ8_NOTA/tau_probabilita/T1_supporto_BIC_tau.png" style="max-height:95mm"><figcaption><b>Fig. 8b.</b> R(τ) per ogni versione di T, R1 e C2 (1 = miglior τ della griglia, sempre τ = 0). Dati: <code>results/EQ8_TAU_PROB/BIC_RELATIVE_SUPPORT_TAU.csv</code>.</figcaption></figure>
+<h3>6.5 Probabilità: posteriore di τ e probabilità che serva la forma dinamica (passo A, bayesiano)</h3>
+<p>Il passo A (protocollo congelato <code>docs/PROTOCOL_EQ8_A_BAYES.md</code>) combina la verosimiglianza dei dati con prior fissati prima: calo d'ampiezza a T mediano c ~ U(0; 0,5) (sensibilità 0,3 e 0,8) e τ log-uniforme su 0,1–5 anni (sensibilità 0,1–2, 0,5–10, 0,05–10 anni). Integrando sul quenching si ottiene la posteriore di τ sotto la forma 2, e l'area sopra 1 anno dà P(τ &gt; 1 anno | dati, M2). Valori ricalcolati dalle griglie salvate del passo A (fattori di Bayes riprodotti esattamente). T dal campo radiale B<sub>r</sub>.</p>
+$$p(\tau\mid y,M2)\propto p(\tau)\int L(y\mid c,\tau)\,p(c)\,dc,\qquad P(M_k\mid y)=\frac{p(y\mid M_k)\,P(M_k)}{\sum_j p(y\mid M_j)\,P(M_j)}$$
+<table style="font-size:8.5pt"><tr><th>T e dati</th><th>mediana di τ</th><th>intervallo credibile al 90%</th><th>P(τ &gt; 1 anno)</th><th>stessa probabilità nel prior</th><th>P(τ &gt; 1 anno) con i 4 prior di τ</th></tr>
+<tr><td>B<sub>r</sub> HMI mascherato, per regione (R1)</td><td>0,61 anni</td><td>0,12–3,27 anni</td><td>35%</td><td>41%</td><td>24%–65%</td></tr>
+<tr><td>B<sub>r</sub> HMI mascherato, per cella (C2)</td><td>0,57 anni</td><td>0,12–2,84 anni</td><td>32%</td><td>41%</td><td>23%–61%</td></tr>
+<tr><td>B<sub>r</sub> MDI+HMI, ARISE, per regione</td><td>0,69 anni</td><td>0,12–3,49 anni</td><td>39%</td><td>41%</td><td>26%–69%</td></tr>
+<tr><td>B<sub>r</sub> MDI+HMI, ARISE, per cella</td><td>1,06 anni</td><td>0,13–3,93 anni</td><td>52%</td><td>41%</td><td>33%–77%</td></tr>
+</table>
+<p>La posteriore resta vicina al prior (41% sopra 1 anno nel prior primario): i dati spostano poco τ, e le probabilità dipendono dal prior (per HMI per cella dal 23% al 61% con i quattro prior di τ). Le probabilità sono quindi riportabili solo dichiarando modello e prior. Il rapporto fra odds a posteriori e a priori per τ &gt; 1 anno vale 0,79, 0,67, 0,93 e 1,54 (nell'ordine della tabella): i dati spostano poco il prior, e l'estremo inferiore dell'intervallo credibile (0,12–0,13 anni) coincide con il quantile 5% del prior (0,122 anni). Il supporto del prior esclude τ = 0, che è il primo minimo del BIC (§ 6.3) e corrisponde a M1, e τ &gt; 5 anni.</p>
+<p><b>Serve la forma dinamica?</b> È una domanda distinta: si confrontano le evidenze integrate di M0 (nessun quenching), M1 (forma 1, eq. 1) e M2 (forma 2, eq. 2) con probabilità a priori uguali (1/3 ciascuno).</p>
+<table style="font-size:8.5pt"><tr><th>T e dati</th><th>P(M0 | y)</th><th>P(M1 | y)</th><th>P(M2 | y)</th><th>P(quenching) = P(M1) + P(M2)</th><th>P(M2 | y) con i 12 prior</th><th>log₁₀ BF₂₁</th></tr>
+<tr><td>B<sub>r</sub> HMI mascherato, per regione (R1)</td><td>0,37</td><td>0,33</td><td>0,31</td><td>0,63</td><td>0,21–0,35</td><td>-0,03</td></tr>
+<tr><td>B<sub>r</sub> HMI mascherato, per cella (C2)</td><td>0,32</td><td>0,35</td><td>0,32</td><td>0,68</td><td>0,23–0,36</td><td>-0,04</td></tr>
+<tr><td>B<sub>r</sub> MDI+HMI, ARISE, per regione</td><td>0,49</td><td>0,25</td><td>0,26</td><td>0,51</td><td>0,17–0,31</td><td>0,01</td></tr>
+<tr><td>B<sub>r</sub> MDI+HMI, ARISE, per cella</td><td>0,19</td><td>0,34</td><td>0,47</td><td>0,81</td><td>0,42–0,47</td><td>0,14</td></tr>
+</table>
+<p>Con HMI le tre ipotesi restano quasi equiprobabili (circa un terzo ciascuna): i dati non dicono se serve la forma dinamica. Con ARISE per cella M2 arriva a 0,47 con i prior primari (0,42–0,47 con i 12 prior), ma il fattore di Bayes M2:M1 resta sotto 1 in log₁₀ (evidenza non decisiva, § 5). Limitandosi alle due forme, P(M2 | dati, M1 o M2) = BF₂₁/(1 + BF₂₁) vale 0,48, 0,48, 0,50 e 0,58 (BF₂₁ da 0,92 a 1,38). Due controlli già eseguiti nel passo A vanno nella stessa direzione: con il rumore stimato per REML BF₂₁ vale 0,60, 0,76, 0,89 e 1,17, e nel punteggio predittivo fuori blocco (somma dei log-score, in nat) M2 resta sotto M1 in tutti e quattro i casi (da −0,16 a −0,73 nat). L'estensione dello stesso confronto a tutte le versioni di T è nel § 6.6.</p>
+<figure><img src="../../figures/EQ8_NOTA/tau_probabilita/T2_posteriore_tau_e_modelli.png" style="max-height:95mm"><figcaption><b>Fig. 8c.</b> Sinistra: densità a posteriori di log₁₀ τ sotto la forma 2 (prior primari) e prior log-uniforme. Destra: probabilità a posteriori di M0, M1, M2. Tabelle complete per le 12 combinazioni di prior: <code>results/EQ8_TAU_PROB/</code>.</figcaption></figure>
+<h3>6.6 Probabilità che serva la forma dinamica, per ogni versione di T (passo A esteso)</h3>
+<p>Lo stesso confronto bayesiano del passo A è stato applicato a ciascuna delle 15 versioni di T. Restano fissi la risposta HMI (R1 e C2), la composizione, la verosimiglianza con il rumore fissato del passo A, i prior (12 combinazioni) e le griglie. Cambiano solo T e Ṫ, con Ṫ derivato dallo stesso T (eq. 15–16). Il riferimento del calo c è la mediana delle medie per cella di |T|, perché i modelli usano solo T² (con il T firmato la mediana sarebbe degenere: B<sub>φ</sub> −0,007, SIGNED −4,69; corretti 0,963 e 8,857; primo tentativo archiviato). Con la versione 03 si riproducono i fattori di Bayes del passo A (differenza massima 10⁻¹²). Analisi post hoc e descrittiva, senza calibrazione per le nuove versioni: le probabilità sono condizionate ai prior e al rumore fissato. Le 15 analisi condividono gran parte delle osservazioni (stessa risposta HMI), e R1 e C2 non sono indipendenti (C2 aggrega le regioni di R1): i risultati non si sommano come prove distinte. Raddoppiando la risoluzione delle griglie (controllo di Codex su B<sub>φ</sub> e SIGNED) i log₁₀ BF cambiano al più di 0,0035. Scelte dichiarate in <code>docs/EQ8_A_ALL_T_VERSIONS.md</code>.</p>
+<table style="font-size:7.3pt"><tr><th rowspan="2">Versione di T</th><th colspan="7">R1 (regioni)</th><th colspan="7">C2 (celle)</th></tr>
+<tr><th>n</th><th>P(M0)</th><th>P(M1)</th><th>P(M2)</th><th>P(M2), 12 prior</th><th>τ mediano (anni)</th><th>P(τ&gt;1 a)</th><th>n</th><th>P(M0)</th><th>P(M1)</th><th>P(M2)</th><th>P(M2), 12 prior</th><th>τ mediano (anni)</th><th>P(τ&gt;1 a)</th></tr>
+<tr><td>01 SSN mensile</td><td>1926</td><td>0,44</td><td>0,29</td><td>0,27</td><td>0,18–0,33</td><td>0,63</td><td>36%</td><td>254</td><td>0,38</td><td>0,33</td><td>0,29</td><td>0,19–0,34</td><td>0,55</td><td>31%</td></tr>
+<tr><td>01b SSN, segno dopo SG</td><td>1931</td><td>0,43</td><td>0,29</td><td>0,28</td><td>0,18–0,33</td><td>0,63</td><td>36%</td><td>254</td><td>0,38</td><td>0,33</td><td>0,29</td><td>0,19–0,34</td><td>0,55</td><td>31%</td></tr>
+<tr><td>01c SSN alle rotazioni</td><td>1926</td><td>0,42</td><td>0,29</td><td>0,28</td><td>0,19–0,33</td><td>0,62</td><td>36%</td><td>254</td><td>0,38</td><td>0,33</td><td>0,29</td><td>0,19–0,34</td><td>0,55</td><td>31%</td></tr>
+<tr><td>02 √(SSN/10) per rotazione</td><td>1938</td><td>0,41</td><td>0,26</td><td>0,33</td><td>0,24–0,38</td><td>0,91</td><td>47%</td><td>255</td><td>0,39</td><td>0,34</td><td>0,27</td><td>0,16–0,33</td><td>0,47</td><td>25%</td></tr>
+<tr><td>03 B<sub>r</sub> HMI mascherato (primario)</td><td>1938</td><td>0,37</td><td>0,33</td><td>0,31</td><td>0,21–0,35</td><td>0,61</td><td>35%</td><td>255</td><td>0,32</td><td>0,35</td><td>0,32</td><td>0,23–0,36</td><td>0,57</td><td>32%</td></tr>
+<tr><td>04 B<sub>r</sub> senza maschera</td><td>1938</td><td>0,39</td><td>0,33</td><td>0,28</td><td>0,18–0,34</td><td>0,54</td><td>32%</td><td>255</td><td>0,33</td><td>0,36</td><td>0,31</td><td>0,21–0,35</td><td>0,52</td><td>29%</td></tr>
+<tr><td>04b B<sub>r</sub>, T − T<sub>min</sub></td><td>1938</td><td>0,45</td><td>0,30</td><td>0,25</td><td>0,14–0,32</td><td>0,50</td><td>28%</td><td>255</td><td>0,37</td><td>0,35</td><td>0,29</td><td>0,17–0,35</td><td>0,47</td><td>24%</td></tr>
+<tr><td>05 B<sub>r</sub> MDI+HMI</td><td>1938</td><td>0,32</td><td>0,36</td><td>0,32</td><td>0,23–0,34</td><td>0,57</td><td>34%</td><td>255</td><td>0,30</td><td>0,37</td><td>0,33</td><td>0,25–0,35</td><td>0,57</td><td>34%</td></tr>
+<tr><td>06 B<sub>r</sub> MDI+HMI, soglia</td><td>1938</td><td>0,39</td><td>0,33</td><td>0,28</td><td>0,18–0,34</td><td>0,54</td><td>32%</td><td>255</td><td>0,33</td><td>0,36</td><td>0,31</td><td>0,21–0,35</td><td>0,52</td><td>29%</td></tr>
+<tr><td>07 T<sub>syn</sub> diretto</td><td>1938</td><td>0,49</td><td>0,29</td><td>0,22</td><td>0,11–0,31</td><td>0,45</td><td>25%</td><td>255</td><td>0,41</td><td>0,33</td><td>0,26</td><td>0,14–0,34</td><td>0,43</td><td>21%</td></tr>
+<tr><td>07b T<sub>syn</sub> integrale</td><td>1938</td><td>0,54</td><td>0,27</td><td>0,19</td><td>0,09–0,28</td><td>0,41</td><td>22%</td><td>255</td><td>0,45</td><td>0,32</td><td>0,23</td><td>0,11–0,31</td><td>0,40</td><td>19%</td></tr>
+<tr><td>08 SHARP giornaliero</td><td>1912</td><td>0,53</td><td>0,25</td><td>0,22</td><td>0,13–0,29</td><td>0,57</td><td>33%</td><td>253</td><td>0,44</td><td>0,34</td><td>0,23</td><td>0,11–0,30</td><td>0,38</td><td>18%</td></tr>
+<tr><td>09 aree</td><td>920</td><td>0,37</td><td>0,37</td><td>0,26</td><td>0,13–0,32</td><td>0,40</td><td>21%</td><td>125</td><td>0,39</td><td>0,35</td><td>0,26</td><td>0,15–0,32</td><td>0,43</td><td>22%</td></tr>
+<tr><td>10 B<sub>φ</sub> pilota</td><td>822</td><td>0,19</td><td>0,21</td><td>0,60</td><td>0,48–0,64</td><td>0,99</td><td>49%</td><td>108</td><td>0,23</td><td>0,27</td><td>0,50</td><td>0,42–0,55</td><td>1,13</td><td>54%</td></tr>
+<tr><td>11 SIGNED globale</td><td>1938</td><td>0,37</td><td>0,31</td><td>0,32</td><td>0,23–0,36</td><td>0,68</td><td>39%</td><td>255</td><td>0,26</td><td>0,38</td><td>0,36</td><td>0,28–0,39</td><td>0,60</td><td>34%</td></tr>
+</table>
+<p class="small">Prior dei modelli 1/3 ciascuno; P(M) e τ con i prior primari (c ~ U(0; 0,5), τ log-uniforme su 0,1–5 anni, per cui P(τ &gt; 1 anno) a priori = 41%). τ è la posteriore sotto M2.</p>
+<p><b>Lettura.</b> Per 14 versioni su 15 nessuna ipotesi prevale nettamente: P(M0) va da 0,26 a 0,54, P(M1) da 0,25 a 0,38, P(M2) da 0,19 a 0,36 con i prior primari (da 0,09 a 0,39 con tutti i 12 prior). La forma dinamica non è mai la più probabile tranne che con il B<sub>φ</sub> pilota. P(τ &gt; 1 anno) resta sotto o vicino al valore del prior (18–47% contro 41%; nel caso estremo, SHARP in C2, le odds a posteriori sono 0,31 volte quelle a priori). I dati non dicono se serve la forma dinamica, e spostano poco τ, piuttosto verso valori brevi. L'unica eccezione è il B<sub>φ</sub> vettoriale pilota (822 regioni, 63 rotazioni): P(M2) = 0,60 in R1 e 0,50 in C2, con log₁₀ BF₂₁ +0,45 e +0,26 (evidenza non decisiva). È un risultato esplorativo: in quel pilota il criterio magnetico di orientazione del campo azimutale fallisce nel ciclo 24 (0 centri validi su 20; 20 su 20 nel ciclo 25), quindi T e Ṫ del ciclo 24 non sono affidabili. Il BIC nominale preferisce M0 anche per il B<sub>φ</sub> pilota (§ 6.3).</p>
+<p>Limitandosi alle due forme (M1 contro M2, prior uguali), P(M2 | dati, M1 o M2) = BF₂₁/(1 + BF₂₁) va da 0,40 a 0,56 per le 14 versioni regolari; per il B<sub>φ</sub> pilota vale 0,74 (R1) e 0,65 (C2), con BF₂₁ = 2,8 e 1,8. I risultati di calibrazione del passo A originale valgono solo per il proxy magnetico e non si trasferiscono alle nuove versioni.</p>
+<figure><img src="../../figures/EQ8_NOTA/tau_probabilita/T3_A_tutte_le_versioni.png" style="max-height:120mm"><figcaption><b>Fig. 8d.</b> Sopra: probabilità a posteriori di M0, M1, M2 per ogni versione di T (prior primari; righe punteggiate a 1/3 e 2/3). Sotto: P(τ &gt; 1 anno | dati, M2) con il valore del prior (tratteggio). Tabelle complete in <code>results/EQ8_A_ALL_T/</code>.</figcaption></figure>
+
+<h2 class="pb">7. Gli altri test e previsioni della nota</h2>
+<table>
+<tr><th>Punto della nota</th><th>Esito</th></tr>
+<tr><td>Test 1 (eq. 18 contro 19)</td><td>con il proxy magnetico, nessun guadagno fuori blocco della (19); potenza di C1 16,5–17% al 20%</td></tr>
+<tr><td>Previsione 1 (Mχ contro M1)</td><td>non decidibile per potenza</td></tr>
+<tr><td>Test 2 (fasi, S4)</td><td>Nord non decidibile per potenza; Sud contrasto opposto alla previsione (descrittivo)</td></tr>
+<tr><td>Previsione 2 (salita rapida contro lenta a pari ampiezza)</td><td>indecisa (B, S4)</td></tr>
+<tr><td>Test 3 (residui di Joy: SHARP, MWO, DPD, Kodaikanal: catalogo 1906–1987, valutato fuori blocco 1906–1986)</td><td>primari indecisi; aggiungere χ a T non migliora la previsione; S4 con T firmato calibrato, potenza non stimata</td></tr>
+<tr><td>Test 4 / previsione 4, efficienza emisferica</td><td>indeciso (B<sub>r</sub>); non calibrato (SSN)</td></tr>
+<tr><td>Previsione 4, tempi di inversione</td><td>non decidibile con due cicli HMI</td></tr>
+<tr><td>Test 5 (resa polare, eq. 23: ΔD/ΣΦ e ΔD/∫SSN dt), previsione 5</td><td>HMI +2,8% (B<sub>r</sub>, ΣΦ; C indeciso dopo ricalibrazione) e +3,0% (SSN, ∫SSN) per deviazione standard di |Ṫ|, intervalli con lo zero; MDI: C esteso non decidibile per potenza, S3 con calibrazione fallita; 1907–2016 (C lungo, resa in area) +5,9% [−24%; +46%]; potenza 24–69% al 20%</td></tr>
+<tr><td>Previsione 3 (contributo dipolare per regione)</td><td>effetti negativi con intervalli che contengono lo zero; non calibrata con SSN</td></tr>
+<tr><td>§ 10.6, sorgente cumulata contro calotte (H2)</td><td>tratto HMI del ciclo 24, a 13 rotazioni: 0,098 (N) e 0,101 (S) G per 10³³ Mx cm; intervalli descrittivi</td></tr>
+<tr><td>§ 6, quadratura T – campo polare</td><td>S1: 9 inversioni valutabili, Δ<sub>q</sub> da −1,01 a +0,98 anni; approssimata in tutte (post hoc, descrittivo)</td></tr>
+</table>
+<figure class="pb"><img src="../../figures/EQ8_NOTA/fig4_effetti_T_Br.png" style="max-height:200mm"><figcaption><b>Fig. 9.</b> Effetto stimato di Ṫ nei test della nota con T da B<sub>r</sub>, con intervalli al 95%. La versione con T da SSN e quella con le aree sono nell'allegato.</figcaption></figure>
+<figure><img src="../../figures/EQ8_NOTA/fig7b_test5_HMI_Br_SSN.png"><figcaption><b>Fig. 10.</b> Test 5 su HMI, resa polare contro |Ṫ| a parità di T e ciclo. Sinistra: T da B<sub>r</sub>, resa ΔD/ΣΦ; centro: stessa resa e pesi con T da SSN; destra: T da SSN, resa ΔD/∫SSN dt (S3). La retta tratteggiata è lo scenario simulato di un calo del 20%: non si distingue dal rumore.</figcaption></figure>
+<figure><img src="../../figures/EQ8_NOTA/fig9_quadratura_T_Br.png" style="max-height:80mm"><figcaption><b>Fig. 11.</b> Quadratura fra T (da B<sub>r</sub>) e momento polare HMI (§ 6 della nota); Δ<sub>q</sub> = t<sub>inversione</sub> − t<sub>massimo di T</sub>.</figcaption></figure>
+
+<h2>8. Potenza statistica</h2>
+<figure><img src="../../figures/EQ8_NOTA/fig5_potenza_T_Br.png" style="max-height:110mm"><figcaption><b>Fig. 12.</b> Potenza con T da B<sub>r</sub> a un calo del 20% (barre blu) e del 10% (barre viola, passo B, unico calo simulato): nessun disegno raggiunge l'80%.</figcaption></figure>
+<figure><img src="../../figures/EQ8_NOTA/fig5_potenza_T_SSN.png" style="max-height:190mm"><figcaption><b>Fig. 13.</b> Potenza con T da SSN (stessa soglia): nessun disegno raggiunge l'80%. La versione con T dalle aree è nell'allegato.</figcaption></figure>
+
+<h2>9. Estensione: fit di dinamo</h2>
+<p>Come estensione dichiarata (non è un punto della nota) le eq. (1)–(2) sono state inserite nella sorgente BL di un modello ridotto di dinamo con ritardi di trasporto (D-L), adattato alle serie 1874–2026 con un filtro di Kalman. D-L risulta inadeguato e non calibrato già nella forma 1; una chiusura alternativa (M-AQ) è inadeguata con la tappa D1 calibrata. Il confronto delle forme con il protocollo non è quindi possibile. Nei fit esplorativi τ è indefinito in D-L e al bordo zero, non pubblicabile, in M-AQ. Una terza famiglia (D3-R), estensione separata, è congelata e la sua tappa D1 è in corso.</p>
+
+<h2>10. Interpretazione, limiti, prossimi passi</h2>
+<ul>
+<li><b>Cosa si può affermare.</b> I disegni verificati lasciano indeciso il confronto fra le due forme dell'eq. (8) e τ indeterminato; il BIC descrittivo preferisce sempre il modello più semplice. Un calo dinamico del 20% non è escluso: i test non hanno la potenza per vederlo.</li>
+<li><b>Limiti dei disegni esaminati.</b> Il rumore intrinseco dell'efficienza (dispersione dei tilt e delle regioni) domina; i cicli coperti dalle misure magnetiche sono 1,5–3,5; su un ciclo sinusoidale le due forme sono quasi equivalenti per τ ≲ 3,5 anni; gli esiti osservativi sono post hoc.</li>
+<li><b>Prossimi passi.</b> S5 (proposta post hoc, in revisione): lisciatura lunga di T come nella ricostruzione SINDy, con due primari per decisione di Gianluca: Savitzky–Golay su 49 mesi per T mensile da SSN e su 55 rotazioni per T da B<sub>r</sub>, quest'ultimo subordinato alla verifica della copertura; 13 e 25 mesi come sensibilità; studio di potenza prima di ogni fit; completamento della tappa D1 di D3-R.</li>
+</ul>
+<p class="small">Materiale allegato (nella cartella consegnata insieme al PDF): tutte le figure (efficienze, 15 versioni di T con T, Ṫ, anelli ed efficienza contro T, test, potenza, τ, BIC), i dati tracciati con le fonti, la tabella D. Documenti di riferimento nel repository: <code>docs/PROGRAMMA_EQ8_NOTA_20261215.md</code>, <code>docs/TABELLA_D_EQ8_NOTA_BOZZA_20261216.md</code>, protocolli <code>docs/PROTOCOL_EQ8_*.md</code>.</p>
+<h2 class="pb">Appendice A. Tutte le formule della nota, le variabili e i calcoli</h2>
+<p>Per ciascuna delle 24 equazioni della nota: la formula, le variabili, che cosa è stato calcolato e dove si trova l'esito in questo resoconto.</p>
+<table style="font-size:7.8pt"><tr><th>Eq.</th><th>Formula</th><th>Variabili</th><th>Calcolo</th><th>Esito / dove</th></tr>
+<tr><td>(1)</td><td>$$\alpha_{\rm eff}=\dfrac{\alpha_0}{1+B_\varphi^2}$$</td><td>α<sub>eff</sub> coefficiente efficace della sorgente BL nel modello (quantità di modello, non osservata); α<sub>0</sub> coefficiente della sorgente senza quenching; B<sub>φ</sub> campo toroidale normalizzato</td><td>forma 1 = modello M1, D = 1 + a(T/s)², con T al posto di B<sub>φ</sub>; nel fit di dinamo D-L l'eq. (1) è usata letteralmente nella sorgente BL</td><td>H3, B, A, B1, S2, BIC (§ 5, § 6.3): la forma 1 non migliora rispetto a M0; D-L inadeguato (§ 9)</td></tr>
+<tr><td>(2)</td><td>$$\alpha_{\rm eff}=\dfrac{\alpha_0}{1+B_\varphi^2+\tau^2(\partial_tB_\varphi)^2}$$</td><td>τ tempo di memoria del serbatoio toroidale (§ 2 della nota); ∂<sub>t</sub>B<sub>φ</sub> sua variazione</td><td>forma 2 = modello M2, D = 1 + a[(T/s)² + (τṪ/s)²], τ su griglia 0–3000 giorni; calo dinamico δ (§ 4)</td><td>C1, A, E-b, B1, S2, C lungo, BIC: confronto indeciso, τ indeterminato (§ 5–6)</td></tr>
+<tr><td>(3)</td><td>$$\delta D_i\propto\Phi_i\,d_i\cos\lambda_i\sin\alpha_i$$</td><td>Φ<sub>i</sub> flusso non firmato, d<sub>i</sub> separazione delle polarità, λ<sub>i</sub> latitudine, α<sub>i</sub> tilt (convenzione di Joy)</td><td>Φ<sub>i</sub> d<sub>i</sub> cos λ<sub>i</sub> sin α<sub>i</sub> H<sub>i</sub> (Mx cm) per le 2485 regioni bipolari SHARP del passo SOURCES (fig. C5); diviso per Φ<sub>i</sub> dà la risposta per regione dei fit, e<sub>i</sub> (Mm), sulle 1938 regioni R1</td><td>fig. C5; previsione 3 (H8): effetti negativi con intervalli che contengono lo zero (§ 7)</td></tr>
+<tr><td>(4)</td><td>$$\chi\equiv\tau\,\partial_tB_\varphi$$</td><td>χ parametro di controllo adimensionale</td><td>osservativamente χ = τṪ con il proxy T (eq. 17, fig. C7); i regimi |χ| ≪ 1 e |χ| ≳ 1 dipendono da τ e dalla normalizzazione di B<sub>φ</sub></td><td>fig. C7; τ non determinato: regime non stabilito (§ 3.2)</td></tr>
+<tr><td>(5)</td><td>$$T(t)\sim\pm\sqrt{SSN(t)}$$</td><td>SSN numero di macchie emisferico (SILSO V2.0)</td><td>S1: T mensile emisferico; più altre 14 versioni di T (B<sub>r</sub>, aree, SHARP, B<sub>φ</sub>, SIGNED)</td><td>tabella del § 3.2; fig. 2; tabella 6.3b</td></tr>
+<tr><td>(6)</td><td>$$S_{\rm BL}(t)$$</td><td>sorgente BL per intervallo</td><td>eq. (9)–(12), mensile e per rotazione, Nord, Sud e totale</td><td>fig. C1–C3</td></tr>
+<tr><td>(7)</td><td>$$\epsilon_{\rm BL}(t)$$</td><td>efficienza BL</td><td>eq. (13), (14), (24) e varianti (appendice B)</td><td>fig. 1, B1–B8</td></tr>
+<tr><td>(8)</td><td>$$\epsilon_{\rm BL}\sim f(T)\ \text{oppure}\ f(T,\tau\dot T)$$</td><td>le due forme</td><td>M1 contro M2 (con M0, M3, M4, M5, Mχ come concorrenti), verifica fuori blocco, potenza, BIC</td><td>§ 5, § 6, § 8: indeciso; BIC preferisce M0</td></tr>
+<tr><td>(9)</td><td>$$S_{\rm BL}(t_k)=\sum_{i\in\Delta t_k}\Phi_i d_i\cos\lambda_i\sin\alpha_i H_i$$</td><td>H<sub>i</sub> = +1 Hale, −1 anti-Hale; Δt<sub>k</sub> intervallo (mese)</td><td>SHARP HMI 2010–2026, regioni bipolari, per mese ed emisfero</td><td>fig. C1 (numeratore dell'eq. 13)</td></tr>
+<tr><td>(10)</td><td>$$S^{(N)}_{\rm BL},\ S^{(S)}_{\rm BL},\ S^{\rm tot}_{\rm BL}=S^{(N)}_{\rm BL}+S^{(S)}_{\rm BL}$$</td><td>Nord, Sud, totale</td><td>calcolati tutti e tre; il totale somma numeratori e denominatori</td><td>fig. C1–C3 (curve N, S, totale)</td></tr>
+<tr><td>(11)</td><td>$$S^{(A)}_{\rm BL}(t_k)=\sum_i A_i d_i\cos\lambda_i\sin\alpha_i H_i$$</td><td>A<sub>i</sub> area magnetica (pixel delle due polarità)</td><td>SHARP, per mese ed emisfero</td><td>fig. C2 (sorgente), B1 (efficienza)</td></tr>
+<tr><td>(12)</td><td>$$S^{\min}_{\rm BL}(t_k)=\sum_i A_i\cos\lambda_i\sin\alpha_i H_i$$</td><td>proxy minimo, senza d<sub>i</sub></td><td>SHARP, normalizzato in area</td><td>fig. C3 (sorgente), B2 (efficienza)</td></tr>
+<tr><td>(13)</td><td>$$\epsilon_{\rm BL}(t_k)=\dfrac{S_{\rm BL}(t_k)}{\sum_i\Phi_i}$$</td><td>efficienza in flusso (Mm)</td><td>risposta primaria di R1, C2, S2 e del BIC</td><td>fig. 1, C4 (denominatore); § 5–6</td></tr>
+<tr><td>(14)</td><td>$$\epsilon^{(A)}_{\rm BL}(t_k)=\dfrac{S^{(A)}_{\rm BL}(t_k)}{\sum_iA_i}$$</td><td>efficienza in area (Mm)</td><td>SHARP, per mese ed emisfero</td><td>fig. B1</td></tr>
+<tr><td>(15)</td><td>$$T(t)=s(t)\sqrt{SSN(t)}$$</td><td>s(t) = ±1, cambia a ogni ciclo (+1 nei cicli pari, minimi SILSO ufficiali)</td><td>S1 (segno prima e dopo la lisciatura); quadratura di T con il campo polare (§ 6 della nota)</td><td>fig. C7; quadratura approssimata nelle 9 inversioni valutabili, Δq da −1,01 a +0,98 anni (§ 7)</td></tr>
+<tr><td>(16)</td><td>$$\dot T(t)=\dfrac{d}{dt}\big[s(t)\sqrt{SSN(t)}\big]$$</td><td>Ṫ tasso di salita</td><td>derivata del polinomio di Savitzky–Golay su 7 mesi (S1, S2); su 49 mesi in S5 (in preparazione)</td><td>fig. C7, fig. 2, anelli T–Ṫ (fig. 6)</td></tr>
+<tr><td>(17)</td><td>$$\chi(t)=\tau\dot T(t)$$</td><td>—</td><td>entra in M2, Mχ e nell'eq. (19)</td><td>fig. C7; § 5–7</td></tr>
+<tr><td>(18)</td><td>$$\epsilon_{\rm BL}=a_0+a_1T+a_2T^2+\cdots$$</td><td>regressione con sola ampiezza</td><td>test 1: confronto fuori blocco (19) contro (18) con il proxy magnetico (C1); con SSN (S2) il fit osservativo era precluso per potenza; fig. C8 = OLS nel campione, illustrativa</td><td>fig. C8; § 7: nessun guadagno fuori blocco della (19)</td></tr>
+<tr><td>(19)</td><td>$$\epsilon_{\rm BL}=b_0+b_1T+b_2T^2+c_1\chi+c_2\chi^2+c_3T\chi+\cdots$$</td><td>regressione con ampiezza e χ</td><td>come la (18), stessi blocchi</td><td>fig. C8; potenza di C1 16,5–17% a un calo del 20%</td></tr>
+<tr><td>(20)</td><td>$$|\chi|\ \text{grande}\Rightarrow\epsilon_{\rm BL}\ \text{piccola}$$</td><td>fasi del ciclo (salita, massimo, discesa, minimo)</td><td>test 2 (S4)</td><td>fig. C9; Nord non decidibile per potenza; Sud contrasto opposto alla previsione (descrittivo)</td></tr>
+<tr><td>(21)</td><td>$$\Delta\alpha_i=\alpha_i-\alpha_{\rm Joy}(\lambda_i)$$</td><td>α<sub>i</sub> tilt osservato nella convenzione di Joy; α<sub>Joy</sub>(λ<sub>i</sub>) = pendenza stimata fuori blocco per ciclo ed emisfero × sin|λ<sub>i</sub>|; anche Φ<sub>i</sub> d<sub>i</sub> sin α<sub>i</sub> (letterale e con H<sub>i</sub>)</td><td>test 3 su SHARP, Mount Wilson, DPD, Kodaikanal: correlazione con T contro χ</td><td>fig. C6; primari indecisi; χ non migliora la previsione (§ 7)</td></tr>
+<tr><td>(22)</td><td>$$\epsilon^{(N)}_{\rm BL},\ \epsilon^{(S)}_{\rm BL},\ T_N,\ T_S$$</td><td>grandezze emisferiche</td><td>test 4: efficienze e T per emisfero (B<sub>r</sub> e SSN), tempi di inversione</td><td>fig. C10; indeciso (B<sub>r</sub>), non calibrato (SSN); tempi di inversione non decidibili (§ 7)</td></tr>
+<tr><td>(23)</td><td>$$Y_P(t_k;\Delta)=\dfrac{\Delta D_{\rm polar}(t_k+\Delta)}{\sum_{i\in\Delta t_k}\Phi_i}\ \text{oppure}\ \dfrac{\Delta D_{\rm polar}(t_k+\Delta)}{\int_{\Delta t_k} SSN\,dt}$$</td><td>ΔD<sub>polar</sub> variazione firmata del momento assiale della calotta 60–75° dopo un ritardo Δ; Δt<sub>k</sub> finestra della sorgente (1 rotazione per ΣΦ, 7 rotazioni per ∫SSN dt in S3)</td><td>test 5: HMI (ΣΦ e ∫SSN dt), MDI (C esteso, S3), 1907–2016 (C lungo, resa in area)</td><td>HMI +2,8% e +3,0% per deviazione standard di |Ṫ|, intervalli con lo zero; C lungo +5,9% [−24%; +46%] (fig. C11, C12, fig. 10, § 7)</td></tr>
+<tr><td>(24)</td><td>$$\epsilon_{\rm BL}(t)=\dfrac{S_{\rm BL}(t)}{\sum_i\Phi_i}$$</td><td>efficienza mensile (sintesi della nota)</td><td>coincide con l'eq. (13) su mesi civili; risposta di S2</td><td>fig. 1; S2 (§ 5)</td></tr>
+</table>
+<h3>Scelte pratiche del § 9 e piano minimo del § 10 della nota</h3>
+<table style="font-size:8.5pt"><tr><th>Punto</th><th>Come è stato applicato</th></tr>
+<tr><td>§ 9.1 cadenza mensile</td><td>mesi civili (S1–S4, eq. 24) e, come variante, rotazioni di Carrington (C2)</td></tr>
+<tr><td>§ 9.2 convenzione di Joy firmata</td><td>tilt SHARP 0–360° convertiti in α firmato prima di ogni sorgente</td></tr>
+<tr><td>§ 9.3 anti-Hale con H<sub>i</sub></td><td>H<sub>i</sub> = ±1 applicato una sola volta, nessun valore assoluto</td></tr>
+<tr><td>§ 9.4 regioni non bipolari</td><td>escluse con il filtro di bipolarità</td></tr>
+<tr><td>§ 9.5–9.6 lisciatura prima della derivata, come in SINDy</td><td>Savitzky–Golay su 7 mesi o 7 rotazioni; S5 (in preparazione) con 49 mesi e 55 rotazioni come la ricostruzione SINDy</td></tr>
+<tr><td>§ 9.7 robustezza a intervallo, lisciatura e τ</td><td>mesi e rotazioni; finestre SG 3–15 rotazioni (fig. 4); τ su tutta la griglia 0–3000 giorni; 15 versioni di T</td></tr>
+<tr><td>§ 10.1–10.3</td><td>T mensile ±√SSN e χ (S1); S<sub>BL</sub> e S<sup>(A)</sup><sub>BL</sub> da SHARP; ε<sub>BL</sub> normalizzata (fig. 1, B1–B3)</td></tr>
+<tr><td>§ 10.4–10.5</td><td>regressioni con T contro (T, χ), Nord e Sud separati (S2, B, C1)</td></tr>
+<tr><td>§ 10.6</td><td>sorgente cumulata contro variazione delle calotte polari (H2, fig. C13; test 5)</td></tr>
+<tr><td>§ 6, quadratura di T con il campo polare</td><td>S1 con SSN (fig. C14) e con B<sub>r</sub> (fig. 11)</td></tr>
+<tr><td>§ 11, previsioni 1–5</td><td>tabella del § 7</td></tr>
+</table>
+<h2 class="pb">Appendice B. Tutte le efficienze calcolate</h2>
+<p>La fig. 1 mostra l'efficienza in flusso (eq. 13/24). Qui le altre efficienze calcolate con le formule della nota e con i cataloghi indipendenti; dati tracciati nella cartella <code>dati/</code>.</p>
+<figure><img src="../../figures/EQ8_NOTA/fig1b_efficienza_area_eq14.png" style="max-height:105mm"><figcaption><b>Fig. B1.</b> Efficienza normalizzata in area, eq. (11) e (14): ε<sup>(A)</sup> = Σ A<sub>i</sub> d<sub>i</sub> cos λ<sub>i</sub> sin α<sub>i</sub> H<sub>i</sub> / Σ A<sub>i</sub> (Mm); A<sub>i</sub> area dei pixel delle due polarità. Nord, Sud e totale (eq. 10).</figcaption></figure>
+<figure><img src="../../figures/EQ8_NOTA/fig1c_efficienza_minima_eq12.png" style="max-height:105mm"><figcaption><b>Fig. B2.</b> Proxy minimo, eq. (12), normalizzato in area: Σ A<sub>i</sub> cos λ<sub>i</sub> sin α<sub>i</sub> H<sub>i</sub> / Σ A<sub>i</sub> (adimensionale), senza separazione delle polarità.</figcaption></figure>
+<figure><img src="../../figures/EQ8_NOTA/fig1d_efficienza_senza_coslambda.png" style="max-height:105mm"><figcaption><b>Fig. B3.</b> Come l'eq. (13) ma senza cos λ<sub>i</sub>: Σ Φ<sub>i</sub> d<sub>i</sub> sin α<sub>i</sub> H<sub>i</sub> / Σ Φ<sub>i</sub> (Mm), la grandezza firmata Φ d sin α del test 3 (eq. 21).</figcaption></figure>
+<figure><img src="../../figures/EQ8_NOTA/fig1g_efficienza_C2_per_rotazione.png" style="max-height:105mm"><figcaption><b>Fig. B4.</b> Eq. (13) su celle rotazione di Carrington × emisfero con almeno 3 regioni (livello C2 dei fit).</figcaption></figure>
+<figure><img src="../../figures/EQ8_NOTA/fig1h_efficienza_ARISE.png" style="max-height:105mm"><figcaption><b>Fig. B5.</b> Efficienza per regione dal catalogo ARISE v4 (HMI), dal momento di dipolo D e dal flusso Φ del catalogo, e = σ<sub>c</sub> 8πR²R<sub>ref</sub> D / (3Φ), confrontata con la nostra e<sub>i</sub> dell'eq. (13) sulle stesse regioni.</figcaption></figure>
+<figure><img src="../../figures/EQ8_NOTA/fig1i_efficienza_Yeates.png" style="max-height:105mm"><figcaption><b>Fig. B6.</b> Come B5 con il catalogo Yeates et al. 2020 (regioni SHARP abbinate).</figcaption></figure>
+<figure><img src="../../figures/EQ8_NOTA/fig1j_efficienza_ARISE_MDI_HMI.png" style="max-height:105mm"><figcaption><b>Fig. B7.</b> Efficienza ARISE su MDI e HMI per rotazione × emisfero, cicli 23–25 (ricalcolo descrittivo), dal momento di dipolo della mappa; ε = Σ Φ<sub>i</sub> e<sub>i</sub> / Σ Φ<sub>i</sub> su celle con almeno 3 regioni, e<sub>i</sub> come in B5. Discontinuità strumentale alla CR 2097 (MDI → HMI). La serie dal bipolo è nella fig. B7b.</figcaption></figure>
+<figure><img src="../../figures/EQ8_NOTA/grandezze/G14_ARISE_mappa_e_bipolo.png" style="max-height:105mm"><figcaption><b>Fig. B7b.</b> Come B7, dal momento di dipolo della mappa (continue) e del bipolo (tratteggio), mediane su 13 rotazioni.</figcaption></figure>
+<figure><img src="../../figures/EQ8_NOTA/fig1k_efficienza_magnetica_T5.png" style="max-height:105mm"><figcaption><b>Fig. B8.</b> Efficienza magnetica del test 5 (P2): η = Σ D*<sub>i</sub> / Σ Φ<sub>i</sub> (G/Mx) per rotazione × emisfero con almeno 3 regioni, D*<sub>i</sub> = s<sub>c</sub> D<sub>ax,i</sub> contributo al dipolo assiale della regione (G), s<sub>c</sub> = +1 nel ciclo 24, −1 nel 25; varianti con peso e<sup>−λ²/2λ<sub>R</sub>²</sup> (λ<sub>R</sub> = 8°, 12°, 15°) aggregate N + S pesate in flusso. Ricalcolo descrittivo.</figcaption></figure>
+<h2 class="pb">Appendice C. Tutte le grandezze della nota calcolate dai dati</h2>
+<p>Una figura per ogni grandezza che la nota definisce con una formula (eq. 3, 9–12, 13–14 nei denominatori, 15–17, 18–19, 20, 21, 22, 23), più la sorgente cumulata del § 10.6 e la quadratura del § 6. Le fig. C1–C4 includono ogni mese con almeno una regione; la fig. 1 e le B1–B3 usano solo i mesi con almeno 3 regioni. Le efficienze (eq. 13, 14, 24 e varianti) sono nella fig. 1 e nell'appendice B; le eq. (1), (2), (4) e (8) sono i modelli dei § 4–6. Le regressioni della fig. C8 sono illustrative: la decisione sul test 1 viene dalle verifiche fuori blocco del § 7. Dati tracciati in <code>figure/grandezze/data/</code>.</p>
+<figure><img src="../../figures/EQ8_NOTA/grandezze/G01_sorgente_flusso_eq9_eq10.png" style="max-height:120mm"><figcaption><b>Fig. C1.</b> Sorgente BL in flusso per mese, eq. (9), Nord, Sud e totale, eq. (10); sotto la somma cumulata (§ 10.6 della nota).</figcaption></figure>
+<figure><img src="../../figures/EQ8_NOTA/grandezze/G02_sorgente_area_eq11.png" style="max-height:120mm"><figcaption><b>Fig. C2.</b> Sorgente BL in area, eq. (11).</figcaption></figure>
+<figure><img src="../../figures/EQ8_NOTA/grandezze/G03_sorgente_minima_eq12.png" style="max-height:120mm"><figcaption><b>Fig. C3.</b> Sorgente BL minima, eq. (12).</figcaption></figure>
+<figure><img src="../../figures/EQ8_NOTA/grandezze/G04_denominatori_eq13_eq14.png" style="max-height:120mm"><figcaption><b>Fig. C4.</b> Denominatori delle efficienze: flusso emerso Σ Φ<sub>i</sub> (eq. 13, 24) e area emersa Σ A<sub>i</sub> (eq. 14).</figcaption></figure>
+<figure><img src="../../figures/EQ8_NOTA/grandezze/G05_contributo_dipolare_regioni_eq3.png" style="max-height:120mm"><figcaption><b>Fig. C5.</b> Contributo dipolare per regione, eq. (3), con H<sub>i</sub> (Mx cm), 2485 regioni bipolari del passo SOURCES; la quota positiva (65,2%) comprende anche regioni anti-Hale con tilt anti-Joy.</figcaption></figure>
+<figure><img src="../../figures/EQ8_NOTA/grandezze/G06_residui_Joy_eq21.png" style="max-height:120mm"><figcaption><b>Fig. C6.</b> Residui di Joy per regione, eq. (21), con α<sub>Joy</sub> = pendenza fuori blocco per ciclo ed emisfero × sin|λ|; grandezza del test 3 Φ<sub>i</sub> d<sub>i</sub> sin α<sub>i</sub>, letterale e con H<sub>i</sub>.</figcaption></figure>
+<figure><img src="../../figures/EQ8_NOTA/grandezze/G07_T_Tdot_chi_eq15_17.png" style="max-height:120mm"><figcaption><b>Fig. C7.</b> T = s√SSN (eq. 15), Ṫ (eq. 16) e χ = τṪ (eq. 17) dalla stessa lisciatura SG7 (finestre ai minimi escluse), Nord e Sud, per alcuni τ illustrativi; è il χ del proxy SSN, non il χ fisico dell'eq. (4).</figcaption></figure>
+<figure><img src="../../figures/EQ8_NOTA/grandezze/G08_test1_eq18_eq19.png" style="max-height:120mm"><figcaption><b>Fig. C8.</b> Test 1: regressioni (18) e (19) su 148 celle mensili al Nord e 134 al Sud del passo SOURCES (non le 140/92 di S2), OLS nel campione, illustrativo: F = 1,51 e 0,33, p nominali 0,22 e 0,80, senza correzione per la dipendenza temporale. Il test 1 resta non decidibile (§ 7).</figcaption></figure>
+<figure><img src="../../figures/EQ8_NOTA/grandezze/G09_test2_fasi_eq20.png" style="max-height:120mm"><figcaption><b>Fig. C9.</b> Test 2: efficienza per fase del ciclo (cicli 24 e 25 raggruppati; al minimo solo 2 celle al Nord e 3 al Sud) con la mediana di |Ṫ| di ogni fase, eq. (20). Descrittivo; il test con potenza è S4.</figcaption></figure>
+<figure><img src="../../figures/EQ8_NOTA/grandezze/G10_test4_emisferi_eq22.png" style="max-height:120mm"><figcaption><b>Fig. C10.</b> Test 4: ε<sup>(N)</sup>, ε<sup>(S)</sup> (154 celle al Nord e 140 al Sud con almeno 3 regioni), T<sub>N</sub>, T<sub>S</sub>, eq. (22).</figcaption></figure>
+<figure><img src="../../figures/EQ8_NOTA/grandezze/G11_test5_resa_polare_eq23.png" style="max-height:120mm"><figcaption><b>Fig. C11.</b> Test 5: resa polare HMI nelle due forme dell'eq. (23). Sopra: variazione firmata del momento assiale 60–75° divisa per il flusso di una rotazione (SOURCES). Sotto: S3, momenti mediati su 7 rotazioni e integrale della SSN sulle 7 rotazioni della finestra (343 celle, 23 escluse dal primario).</figcaption></figure>
+<figure><img src="../../figures/EQ8_NOTA/grandezze/G12_numeratore_denominatore_eq23.png" style="max-height:120mm"><figcaption><b>Fig. C12.</b> Numeratore ΔD<sub>polar</sub> e denominatore ∫<sub>Δt<sub>k</sub></sub>SSN dt dell'eq. (23) come serie distinte (S3, Δ = 13 rotazioni).</figcaption></figure>
+<figure><img src="../../figures/EQ8_NOTA/grandezze/G13_sorgente_cumulata_H2.png" style="max-height:120mm"><figcaption><b>Fig. C13.</b> § 10.6 della nota: sorgente dell'eq. (9) cumulata dall'inizio del tratto HMI osservato del ciclo 24 (CR 2096) e risposta successiva della calotta polare (H2); resa cumulata finale 0,098 G (Nord, [0,028; 0,158]) e 0,101 G (Sud, [−0,193; 0,170], contiene lo zero) per 10³³ Mx cm, intervalli bootstrap descrittivi.</figcaption></figure>
+<figure><img src="../../figures/EQ8_NOTA/fig9_quadratura_T_SSN.png" style="max-height:120mm"><figcaption><b>Fig. C14.</b> § 6 della nota: quadratura fra T = s√SSN e il momento polare (S1), Δq = t<sub>inversione</sub> − t<sub>massimo di T</sub>; 9 inversioni valutabili, Δq da −1,01 a +0,98 anni (post hoc, descrittivo).</figcaption></figure>
+</body>
+</html>

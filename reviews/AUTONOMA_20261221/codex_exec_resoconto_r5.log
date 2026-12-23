@@ -1,0 +1,1000 @@
+Reading additional input from stdin. Close stdin to start the turn.
+WARNING: This thread is configured to ask a human for approval. `codex exec` runs non-interactively and immediately rejects approval requests it receives.
+- To review requests yourself, run this turn from the TUI.
+- To change the thread's saved reviewer, pass `--config 'approvals_reviewer="auto_review"'` to `codex exec resume`.
+- To disable approval prompts for this and future turns, pass `--config 'approval_policy="never"'` to `codex exec resume`.
+OpenAI Codex v0.179.0
+--------
+workdir: /home/gianluca/BL_v8_3_stable
+model: gpt-6.2-sol
+provider: openai
+approval: on-request
+sandbox: read-only
+reasoning effort: high
+reasoning summaries: none
+session id: 01a2a311-bc8b-7543-be3a-57281a146bb7
+--------
+user
+Regola permanente: non eseguire comandi Git né usare strumenti Git, nemmeno in sola lettura. Lavori solo su file e risultati locali. Rispondi in italiano, breve.
+
+Resoconto, quinto giro. Gianluca ha chiesto se il τ con il BIC è nel PDF: il § 6.3 lo dava solo per livello. Ho aggiunto la
+«Tabella 6.3b» (reports/RESOCONTO_EQ8_20261223/RESOCONTO_EQ8.html, prima di «ΔBIC > 0»): una riga per ciascuna delle 15
+versioni di T con fonte, definizione, n, ΔBIC(M1−M0), ΔBIC(M2−M1), τ di BIC minimo e τ entro 2 punti, per R1 e C2, presi da
+results/EQ8_BIC/BIC_TAU_BY_T_VERSION.csv. Controlla che i numeri coincidano col CSV (arrotondati a 0,1), le etichette delle
+versioni e la frase introduttiva. PDF rigenerato e copiato sulla scrivania.
+Prima riga esattamente "VERDETTO: ACCETTO" oppure "VERDETTO: MODIFICO", poi al massimo 5 righe.
+codex
+Confronto la Tabella 6.3b con il CSV e verifico che la tabella compaia anche nel PDF sulla scrivania.
+exec
+/bin/bash -lc "for f in docs/BL_WORK_PLAN.md docs/HANDOFF.md README.md docs/PROJECT_STATUS.md; do printf '\\n%s\\n' \""'$f"; sed -n '"'1,55p' \""'$f"; done' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+
+docs/BL_WORK_PLAN.md
+# Piano comune Codex–Claude — sorgente BL e quenching
+
+## Punti fissi del lavoro — decisione corrente dell'utente
+
+**Due pilastri, fase attuale solo HMI.** Questo riquadro prevale sugli ordini storici conservati sotto.
+
+1. **Sorgente BL regione per regione:** P1 e il prodotto osservativo gia costruito. La sua verifica e ancora
+   un obiettivo: mappa–bipolo dentro lo stesso SFT; confronto con osservazioni successive e ripetibilita C;
+   quindi BT, confronto bayesiano dei trasporti con un modello d'errore esplicito. Non presentare i piloti
+   pianificati o i test sintetici come validazione gia ottenuta contro il Sole. Il rapporto con i precedenti
+   bibliografici va dichiarato come replica/estensione, con le differenze di metodo documentate.
+2. **Quenching del tilt:** BQ-HMI confronta la dipendenza dall'attivita; BQ-D studia termini e forme predefiniti
+   (lineare, saturante o altre motivate prima dei nuovi fit), senza trasformare un'associazione in una causa.
+
+**BQ-M e rinviato:** HMI+MWO/eventuale MDI e ponte DPD appartengono alla fase multi-strumento futura, non
+alla fase solo HMI. Gli esiti HMI/MWO/MDI precedenti restano conservati e non vengono riabilitati dal piano.
+L'eventuale sintesi futura sorgente→campo polare (voce P gia pianificata sotto) appartiene al pilastro BL;
+non e un terzo obiettivo operativo ne una ricostruzione del campo polare gia validata.
+
+**Assegnazioni:** Claude implementa e completa i test in corso; Codex rivede metodi/codice e prepara controlli
+indipendenti, senza duplicare il lavoro. BQ-HMI prioritario; C e chiusura SFT procedono in parallelo come
+prerequisiti di BT. BQ-D richiede una specifica propria, non parte con una ricerca libera di modelli.
+Nests sospesi finche l'utente non li riattiva; SINDy e S42 completamente separati.
+Ogni nuovo compito dichiara il pilastro servito, il contributo aggiunto e lo stato (proposta, sintetici,
+misura osservata, verifica). Questo piano non congela protocolli o autorizza nuove corse/acquisizioni.
+
+### Risultati sui dati e confronto con la letteratura — 2 dicembre
+
+- Dare priorità a risultati quantitativi sui dati HMI che rispondano alle domande del piano. Usare le regole già
+  congelate e fare i controlli che servono al risultato. Nei resoconti separare misure osservate, esiti sintetici
+  e lavoro preparatorio. Indicare per ogni misura il campione, l'effetto con l'incertezza e il prossimo esito atteso.
+- Per i confronti fra modelli, quando applicabile, riportare log-verosimiglianza massimizzata, numero di parametri
+  e differenza di BIC sugli stessi dati, con la penalità e le ipotesi dichiarate. Quando le condizioni del BIC
+  formale mancano, dichiarare la sensibilità euristica della penalizzazione. Per verificare la tenuta del
+  risultato affiancare diagnostica e, secondo la domanda, controlli sintetici mirati e previsione fuori campione.
+- Usare gli articoli primari già letti e verificare le definizioni negli articoli completi quando serve. Per ogni
+  confronto chiarire che cosa coincide con il lavoro precedente, quali dati e metodi differiscono e quale
+  miglioramento o nuovo risultato l'analisi può effettivamente fornire.
+
+### Priorità operativa BQ-HMI del 30 novembre
+
+1. Allineare la bozza BQ-HMI e congelare le regole prima di leggere i tilt osservati.
+2. Dopo la ricevuta, eseguire prima il confronto L1 M0/MQ sullo stesso campione, con verifiche
+   dell'ottimo e penalità prefissate, poi il fit bayesiano L2 sull'intero campione con diagnostica e
+   controllo predittivo P2. La prima stima di β è condizionata al modello senza Joy variabile.
+3. P1, identificabilità e validazione incrociata sono verifiche successive. Il confronto a 500
+   particelle serve alla validazione predittiva. Usare le finestre notturne per le campagne lunghe,
+   coordinandole con la corsa SFT sulle coppie di sviluppo.
+4. **Esito (30 novembre, sera):** quenching con l'attività emisferica non rilevato su HMI (L1 favorisce M0; L2
+   β = −2,44 [−5,88; +1,06]; P2 «modello non adeguato»). Nota: `docs/BQ_HMI_FIRST_RESULT_20261130.md`.
+5. **Aggiunte di Claude, concordate:** studio di potenza L1 sul disegno HMI (`docs/BQ_POWER_L1_SPEC_20261130.md`,
+   notte del 30 novembre dopo la coda BQ); in BQ-D il candidato D6, pavimento della dispersione del tilt in funzione
+   del flusso, nato dalla diagnosi dei residui HMI; BQ-D in due fasi (rilevazione, poi forma solo se rilevata).
+   Prossimo risultato sul quenching: BQ-D fase 1 su HMI, al via dell'utente.
+6. **Stato del vecchio S-ID (2 dicembre, ore 10:54):** i 13 processi del pilota del 27 novembre,
+
+docs/HANDOFF.md
+# Cold restart — SHARP BL
+
+## Ripresa — 22 dicembre 2026 sera, sessione autonoma (chiusura di D, punti restanti della nota, terza famiglia)
+
+- **Fit di dinamo D chiuso** (decisione di Gianluca, 22/12, 19:50; programma § 31): D-L e M-AQ entrambi «modello
+  inadeguato» in D1, D1b non eseguito, nessun confronto protocollare fra le due forme, τ non stimato; i fit esplorativi non
+  mostrano un miglioramento di M2 su M1. Righe della tabella D sui punti della nota invariate; voce del fit di dinamo
+  «chiusa». La terza famiglia di modelli (passo 3 del compito) sarà un'estensione nuova e separata, che non riapre D-L e M-AQ.
+- **Punti della nota che restavano** (programma § 32): inventario con Codex; le 42 righe «bozza» verificate (numeri
+  coincidenti, tre correzioni di testo) e portate a «concordato»; **S4** (test 2, 3, 4 e previsioni 2, 3, 4 con T = ±√SSN
+  mensile) congelato ed eseguito: non decidibile per potenza o non calibrato, test 3 calibrato e indeciso (potenza non
+  stimata); test 2 al Sud opposto alla previsione (descrittivo). Riconteggi di Codex (CONFERMO) e di Claude concordi. Ogni riga della tabella D ha un esito o il motivo di non
+  decidibilità.
+- **Terza famiglia D3-R** (passo 3): in preparazione con Codex (scelta e bozza del protocollo).
+- Compito e stato dettagliato: `reviews/AUTONOMA_20261222_SERA/COMPITO.md` e `STATO.md`.
+
+## Ripresa — 22 dicembre 2026, sessione autonoma (fit esplorativo D-L, poi M-AQ con legge delle osservazioni estesa: chiuso)
+
+- **D-L, fit osservato M1/M2 esplorativo** (deviazione dichiarata prima della corsa, chiesta da Gianluca; programma § 29.1):
+  Λ_raw = 3,7·10⁻⁸, stabile con il secondo seme; l'ottimo di M2 coincide con M1 entro la precisione numerica, con q = r = 0
+  (nessun quenching); τ indefinito. Esiti di D1 invariati («modello inadeguato», «non calibrato»); l'adeguatezza di M2 resta
+  non verificata; Λ non è un test. Riconteggi di Codex (CONFERMO) e
+  di Claude concordi. Righe della tabella D invariate.
+- **M-AQ** (chiusura secondaria, diversa dalla nota) con la legge delle osservazioni estesa scelta da Gianluca (κ per
+  blocco degli sd bianchi, discrepanze OU lunghe e brevi): **congelato il 22/12** (`docs/PROTOCOL_EQ8_D_MAQ.md` rev. 3, ricevuta
+  `results/EQ8_D_MAQ/FREEZE_MAQ.json`, semi 44_700_000–44_799_999) dopo ACCETTO di Codex (protocollo giro 2, codice giro 4),
+  D0 e prova a secco senza errori; codice nuovo `scripts/eq8_maq_filter.c` e `scripts/eq8_maq_dynamo.py` (D-L e la bozza M-AQ
+  originaria non toccati). Non cieco e post hoc (dichiarato). **Corsa notturna** con il timer `bl-maq-notte` (18:00–08:55,
+  ripresa per chiave, `reviews/AUTONOMA_20261222/maq_notte.sh`). **D1 (22/12 sera): modello inadeguato** (Z = 7,14 contro
+  3,22; tappa calibrata, nessun fit fallito o instabile; restano le curtosi delle innovazioni di a e di b e
+  l'autocorrelazione a 1 CR di a); D1b non eseguito. **Fit esplorativo** (deviazione dichiarata prima della corsa):
+  Λ_raw = 5,2·10⁻⁸, stabile; ottimo di M2 uguale a M1 entro la precisione numerica, con r = 0 e q = 0,0031; Λ non è un test,
+  τ non pubblicabile. Riconteggi di Codex e di Claude concordi. Programma § 30; tabella D, voce aperta aggiornata. Timer
+  `bl-maq-notte` fermato. Decisione per Gianluca: chiudere il fit di dinamo o aprire una famiglia diversa (nuovo
+  protocollo). Stato dettagliato: `reviews/AUTONOMA_20261222/STATO.md`.
+
+## Ripresa — 21–22 dicembre 2026, sessione autonoma serale (S2 chiuso, D-L eseguito fino a D1)
+
+- **S2** (§§ 10.4–10.5 e 12 della nota, forma letterale con T = ±√SSN mensile, Nord e Sud): corsa lunga verificata,
+  riconteggi di Codex e di Claude concordi; non decidibile per potenza in entrambi gli emisferi (O1 al 20,5% e al 16,5% a
+  δ = 20%), nessun margine, O3 non superato, fit non ammesso, τ non stimato. Programma § 28, righe D aggiornate (Codex
+  ACCETTO). Tutti i punti della nota hanno una riga nella tabella D.
+- **D-L** (estensione dichiarata, programma § 27.1): protocollo rev. 6 congelato dopo quattro giri con Codex (segno dei dati
+  corretto, regole di fit), corsa D1 nella notte: **modello inadeguato** (Z = 23,44 contro 3,39) e non calibrato; D1b non
+  eseguito, nessun confronto fra le due forme, τ non stimato. Riconteggi di Codex (CONFERMO) e di Claude concordi.
+  Programma § 29. Timer `bl-dl-notte` fermato; nessuna corsa D-L programmata.
+- Decisioni per Gianluca: se e come proseguire con il fit di dinamo (famiglia diversa, nuovo protocollo) o chiudere D;
+  M-AQ resta agli atti, non eseguito. Stato dettagliato: `reviews/AUTONOMA_20261221_SERA/STATO.md`.
+
+## Ripresa — 16 dicembre 2026, sessione autonoma (programma degli H, revisione mutua con Codex)
+
+- Chiusi in giornata, ciascuno con protocollo congelato dopo l'ACCETTO di Codex, una corsa, riconteggio indipendente di
+  Codex e testo/riga D rivisti da Codex: **H4** (testo finale), **H2** (§ 10.6/§ 8.4), **H1 + H7** (test 4/previsione 4,
+  inversione e accumulo; § 6 quadratura), **H5** (§ 8.2, test 3 sui tilt MWO e DPD del catalogo T3 R4, che esiste già sul
+  PC: il programma è stato corretto), **H8** (previsione 3). Sezioni in fondo a `docs/PROGRAMMA_EQ8_NOTA_20261215.md`.
+
+README.md
+# SHARP BL — sorgente Babcock–Leighton e quenching del tilt con HMI
+
+**Ultimo aggiornamento:** 11 dicembre 2026. Branch `v8.4-python-gianluca` (porting Python di Gianluca Santagati della
+pipeline SHARP BL v8.3 di Paolo Romano). Questo README spiega **che cosa abbiamo fatto, che cosa abbiamo ottenuto, come
+si confronta con la letteratura e che cosa si può migliorare**. La parte tecnica (installazione, avvio della pipeline,
+parametri) è in [docs/README_TECNICO.md](docs/README_TECNICO.md). Considerazioni e decisioni recenti dell'utente:
+[docs/RISULTATI_E_CONSIDERAZIONI.md](docs/RISULTATI_E_CONSIDERAZIONI.md). Piano operativo:
+[docs/BL_HMI_WORK_PLAN.md](docs/BL_HMI_WORK_PLAN.md); piano generale: [docs/BL_WORK_PLAN.md](docs/BL_WORK_PLAN.md);
+storia dettagliata: [docs/HANDOFF.md](docs/HANDOFF.md).
+
+**Come leggere i numeri.** Ogni risultato ha un'etichetta: *validato* (supera una validazione pre-registrata su
+simulazioni), *descrittivo* (stima con intervallo nominale, senza verdetto), *non rilevato*, *superato* (sostituito da
+un'analisi successiva). Un intervallo che contiene lo zero non è un limite all'effetto. Le fonti sono indicate con il
+file e il commit; i numeri sono quelli delle fonti (virgola decimale come nei documenti).
+
+---
+
+## 1. Domanda scientifica e organizzazione
+
+**Priorità dal 14 dicembre 2026: solo l'equazione (8) della [nota di aprile](docs/sharp_bl_diagnostics.pdf) (5 pagine).** Gli altri filoni (D3–D1, campo polare a più origini, seguiti di B1) sono in pausa. Si lavora con solo HMI, **senza SSN** (nemmeno come verifica). **Variante A, fedele alla nota:** T = √(proxy magnetico HMI), proporzionale a B_φ come T = √SSN nella nota; τ ha il significato della nota. **Variante B:** proxy HMI diretto (∝ B_φ²). **Tutti i test dell'equazione (8) fatti fino al 13/12 (primo test a celle, forme fisiche, potenza) usano la variante B**; la variante A si prepara con il protocollo R1/C2 rev. 3 ([bozza](docs/PROTOCOL_EQ8_HMI_R1_C2.md), [confronto con la nota](reviews/EQ8_NOTA_APRILE_CONFRONTO_20261214.md)), prima A e poi B, con revisione reciproca Claude–Codex.
+
+**Domanda centrale sul quenching (equazione 8).** A parità di ampiezza dell'attività, l'efficienza della sorgente
+Babcock–Leighton diminuisce quando l'attività cambia rapidamente? Il confronto è tra un modello dipendente dalla
+sola ampiezza, ε_BL = f(T), e un modello che usa anche il tasso di variazione, ε_BL = f(T, τ·dT/dt).
+L'efficienza ε_BL = S_BL / ΣΦ si calcola con le equazioni (9) e (13) della nota. La misuriamo dalle regioni SHARP
+separatamente per emisfero, su rotazioni di Carrington per allinearci alle sinottiche HMI. Per il confronto del progetto l'ampiezza di T e la sua
+derivata si stimano dalle immagini magnetiche HMI. Il primo proxy è il campo radiale non segnato nella fascia
+di attività, misurato dalle mappe sinottiche per emisfero. Il termine quadratico in τ·dT/dt dell'equazione 2
+predice una soppressione con la grandezza del tasso, sia in crescita sia in declino a pari ampiezza.
+[Nota scientifica di aprile 2026](docs/sharp_bl_diagnostics.pdf) · [Disegno e serie magnetica HMI](docs/EQ8_HMI_DESIGN.md)
+
+**Primo test osservativo dell'equazione (8), esito indeciso.** Su 312 celle di 172 rotazioni HMI, il contrasto tra
+tasso di variazione alto e basso è −0,380 Mm [−1,294; +0,533] a parità di ampiezza. Aggiungere il tasso riduce
+l'errore quadratico medio sui blocchi riservati dello 0,10% nel confronto principale. La verifica sintetica è
+superata. [Protocollo congelato](docs/PROTOCOL_EQ8_HMI.md) · [Risultati e riproduzione](docs/EQ8_HMI_RESULTS.md) · [Verifiche di robustezza](docs/EQ8_HMI_ROBUSTNESS.md) · [Pilota a settori complementari](docs/EQ8_HMI_SPLIT_RESULTS.md) · [Pilota con impronte SHARP mascherate](docs/EQ8_HMI_MASK_RESULTS.md) · [Efficienze e altre diagnostiche della nota](docs/EQ8_HMI_SOURCES_RESULTS.md) · [Letteratura e verifica proposta](docs/EQ8_BL_LITERATURE_AND_NEXT_TEST.md) · [Fit delle formule (1) e (2) e verifica JSOC](docs/EQ8_HMI_PHYSICAL_LAG_RESULTS.md) · [Pilota vettoriale Bφ](docs/EQ8_HMI_VECTOR_RESULTS.md)
+
+**Domanda generale** (obiettivi approvati il 25 novembre 2026 da utente, Paolo Romano e Alessandro Bonanno): quanta
+parte del campo polare osservato si spiega con la sorgente Babcock–Leighton (BL) misurata nelle regioni attive, con il
+suo eventuale quenching, e con quale errore?
+
+Nel piano i pilastri sono due (sorgente BL; quenching); qui il filone 3 (B1, B2, sintesi P) è separato per chiarezza ma
+appartiene al pilastro della sorgente BL. Tre filoni:
+
+| Filone | Domanda | Stato all’11 dicembre (in pausa dal 14/12, tranne l'equazione 8) |
+|---|---|---|
+| **1. Tilt e quenching** | L'attività riduce il tilt delle regioni bipolari? Da che cosa dipende il tilt? | Quenching con l'attività non rilevato (anche in MQ); tilt–flusso entro meno fra regioni +3,81° [+1,30; +6,33] (calibrato); Joy 25 − 24 +1,78° [−1,27; +4,61], concordanza L2 +0,32° e +0,50°; 3e −5,32° [−11,91; +1,27] (indeciso); 3f, con tutte le epoche e la posizione sul disco separata: nessun salto brusco al massimo di flusso (δ = −0,03° [−2,05; +1,77]). Campo locale (proxy ispirata a Jha, fit unico dell'8/12): quenching non rilevato, stima di segno opposto (+3,48° ± 1,39° a 16° fra 2 e 3,5 kG, descrittiva); calo del contrasto a ±50°: nessuna distorsione flusso × longitudine provata riproduce insieme contrasto e calo (3a-a), pendenza entro regione decrescente verso il bordo (3a-b, descrittivo); 3g (evoluzione graduale): non separabile con questo disegno, nessun fit osservato; confronto predittivo: B4 a 30 blocchi chiuso a 29/30, con il blocco 24 ancora fuori dai limiti; nessun confronto osservato D3–D1. |
+| **2. Sorgente BL e trasporto** (priorità dal 7/12) | Il bipolo rappresenta la mappa? Il trasporto superficiale (SFT) riproduce l'evoluzione osservata? | Mappa–bipolo chiuso (dipolo a 3 anni: mediana −0,7 %, per tipo di regione); verifica SFT completata su 48/48 coppie. Per i baricentri e il dipolo locale, BT favorisce persistenza e sola rotazione rispetto al trasporto di riferimento, su orizzonti di 1–4,5 giorni. |
+| **3. Dalla sorgente al campo polare (P)** | Le regioni misurate costruiscono il campo polare osservato? | B2: confronto con Wang su un punto per emisfero. B1: contributo di −0,105 G al riferimento, con segno sensibile al trasporto. Disegno a più origini congelato, verifica da eseguire. |
+
+Il [confronto con la letteratura](docs/LETTURA_LETTERATURA_QUADRO_20261210.md)
+riassume i tre filoni. La [nota dell’11 dicembre](reviews/NOTE_CODEX/ESITI_E_RIPRESA_PER_CLAUDE_20261211.md)
+riporta le prove sintetiche B4 e i prossimi passaggi della verifica polare.
+
+**Figure di sintesi (9/12):** `figures/RESULTS_20261209/` — verdetti BT, riepilogo SFT per grandezza, intervalli del tilt (dati in `data/*.csv`).
+
+
+docs/PROJECT_STATUS.md
+# Stato del progetto
+
+## Punti fissi correnti — fase solo HMI
+
+- **Sorgente BL:** P1 gia prodotto; mappa–bipolo, C ed evoluzione osservata in preparazione/verifica;
+  BT successivo con modello d'errore. Nessuna nuova validazione contro il Sole gia ottenuta dai sintetici.
+- **Quenching:** BQ-HMI in preparazione e prove sintetiche; BQ-D successivo con specifica propria.
+- **Fuori dalla fase attuale:** BQ-M rinviato, nests sospesi; SINDy e S42 separati.
+- Claude completa implementazione/test; Codex revisioni e controlli indipendenti. Nessun nuovo carico pesante
+  mentre le prove in corso saturano la macchina. [Piano autorevole](BL_WORK_PLAN.md).
+
+Le priorita storiche sotto non prevalgono su questo riquadro.
+
+
+## Priorita correnti — 25 novembre 2026
+
+[Piano comune Codex–Claude](BL_WORK_PLAN.md), da leggere a ogni ripresa:
+
+1. **BQ-HMI:** confronto bayesiano del quenching, [bozza rev.1](PROTOCOL_BQ_HMI_DRAFT.md) pronta per revisione.
+2. **BQ-M:** estensione multi-strumento successiva a BQ-HMI, con identificabilita e confrontabilita da verificare.
+3. **C e SFT in parallelo:** [specifica C rev.2](SFT_HMI_REPEATABILITY_PLAN_DRAFT.md) per la ripetibilita e chiusura
+   del pilota mappa-bipolo; poi BT contro osservazioni successive. Nessuna sigma o posteriori reali gia stimati.
+4. **Nests:** conservati nel piano, ma lavoro sospeso su esplicita istruzione dell'utente.
+
+Inventario completato: [consegna SFT/HMI](BL_SFT_HMI_INVENTORY.md).
+Punto 1: protocollo congelato, emendamento numerico e correzioni del runner e
+del riconteggio richiesti in [revisione serale](SFT_Q4_EVENING_REVIEW_20261125.md).
+Punto 2: geometria rev.4 confermata; ripetibilita §7 attiva per decisione
+aggiornata dell'utente. Audit Codex T_OBS/header concluso: riserva conservativa
+di 86 coppie in 84 HARP; [rapporto](SFT_HMI_REPEATABILITY_METADATA_20261125.md).
+Specificare e congelare la misura prima dei pixel; nessun errore ancora
+stimato e nessuna corsa del pilota osservato.
+Il primo controlla l'approssimazione dentro il modello; il secondo il
+confronto con il Sole. Nessuno dei due piloti e ancora eseguito.
+
+**Aggiunte al piano dall'utente:** ranking bayesiano **BQ del quenching HMI**
+e **BT del trasporto superficiale HMI**. Specifiche e controlli propri da
+fissare; nessun calcolo bayesiano avviato. BT richiede criteri congelati prima
+della lettura della verifica osservativa. Le due priorita SFT restano attive.
+
+**Aggiunta successiva dell'utente:** active-region nests HMI, prima
+identificazione e contributo osservativo alla sorgente BL, poi analisi
+bayesiana delle dipendenze e del quenching. Voce N nel piano comune;
+nessun catalogo di nests gia costruito e nessuna nuova misura eseguita.
+Le candidate ricomparse P1e non sono una classificazione di nests.
+Inventario mirato concluso: 197 CSV, 8296 HARP; [consegna](HMI_NESTS_FEASIBILITY.md).
+[Note Finley e AIA/Solar Orbiter](HMI_NESTS_FINLEY_METHOD_NOTES.md), bozza metodologica
+N/bayesiana disponibile; nessun nest identificato o modello bayesiano adattato.
+
+La parte descrittiva del pilota MDI e conclusa. Q4 e eseguita, ricontata e
+letta; rapporto [MDI_PILOT_Q4_RESULTS.md](MDI_PILOT_Q4_RESULTS.md), formulazione
+rivista in aaf3d6f. Non rilanciarla. Catalogo MDI completo e nuovo T3 restano
+decisioni separate. Stato operativo e assegnazioni in [HANDOFF](HANDOFF.md).
+
+La tabella seguente conserva il quadro storico del 15 novembre; per lo stato
+
+exec
+/bin/bash -lc "rg -n 'Tabella 6\\.3b|ΔBIC > 0|6\\.3b' reports/RESOCONTO_EQ8_20261223/RESOCONTO_EQ8.html
+head -n 8 results/EQ8_BIC/BIC_TAU_BY_T_VERSION.csv
+rg --files --hidden --glob '*.pdf' reports/RESOCONTO_EQ8_20261223 /home/gianluca/Scrivania /home/gianluca/Desktop" in /home/gianluca/BL_v8_3_stable
+ exited 2 in 0ms:
+129:<p><b>Tabella 6.3b. BIC e τ per ciascuna versione di T</b> (τ in giorni; in ogni versione Ṫ è la derivata dello stesso T; M0 ha il BIC minimo in tutte le righe; «τ entro 2»: valori di τ con BIC della forma 2 entro 2 punti dal suo minimo).</p>
+version,level,T_definition,n_rows,n_cr,scale_s,bic_M0,bic_M1,bic_M2_best,dBIC_M1_M0,dBIC_M2_M1,best_model,a_M1,tau_bic_days,a_at_tau,tau_dBIC2_min_days,tau_dBIC2_max_days,bic_range_over_tau
+01_SSN_mensile,R1,"T = ±√SSN mensile emisferico SILSO V2.0, segno + nei cicli pari applicato prima della lisciatura, SG su 7 mesi (S1; nota eq. 5)",1926,174,8.523500066999112,1547.7519886094624,1552.911043908677,1558.0700992078914,5.159055299214515,5.159055299214515,M0,0.0,0,0.0,0,3000,0.0
+01_SSN_mensile,C2,"T = ±√SSN mensile emisferico SILSO V2.0, segno + nei cicli pari applicato prima della lisciatura, SG su 7 mesi (S1; nota eq. 5)",254,160,8.583927450018853,916.8942044685351,921.9575690193045,927.0327428345383,5.063364550769393,5.075173815233825,M0,0.054473288436620755,0,0.054473288436620755,0,3000,0.01180926446443209
+01b_SSN_mensile_segno_dopo_SG,R1,T = ±√SSN mensile con SG su 7 mesi dell'ampiezza e segno applicato dopo la lisciatura (variante usata da S2 e S4),1931,178,8.52205249195437,1578.5350093524262,1583.7167929027182,1588.8985764530103,5.181783550292039,5.181783550292039,M0,0.0,0,0.0,0,3000,0.0
+01b_SSN_mensile_segno_dopo_SG,C2,T = ±√SSN mensile con SG su 7 mesi dell'ampiezza e segno applicato dopo la lisciatura (variante usata da S2 e S4),254,160,8.583927450018853,916.8942044685351,921.9575690193045,927.0327428345383,5.063364550769393,5.075173815233825,M0,0.054473288436620755,0,0.054473288436620755,0,3000,0.01180926446443209
+01c_SSN_ampiezza_alle_rotazioni,R1,"|T_after| (√SSN mensile, SG7 prima del segno) e segno × Ṫ_after interpolati al centro di ogni rotazione con le funzioni di S3 (rami HMI e MDI)",1926,178,8.505370018712044,1578.3858333171488,1583.5676168674408,1588.7494004177329,5.181783550292039,5.181783550292039,M0,0.0,0,0.0,0,3000,0.0
+01c_SSN_ampiezza_alle_rotazioni,C2,"|T_after| (√SSN mensile, SG7 prima del segno) e segno × Ṫ_after interpolati al centro di ogni rotazione con le funzioni di S3 (rami HMI e MDI)",254,160,8.583927450020667,916.8942044685351,921.9575804144678,927.0327542297016,5.063375945932648,5.075173815233825,M0,0.05444474454745915,0,0.05444474454745915,0,3000,0.011797869301176434
+02_SSN_per_rotazione,R1,"T = √(SSN/10) senza segno, SSN emisferica SILSO per rotazione, SG su 7 rotazioni (H6-SSN; nel fit il runner divide ancora per √10)",1938,179,2.6869420759063596,1586.6036182006137,1591.7910040064544,1596.978389812295,5.187385805840677,5.187385805840677,M0,0.0,0,0.0,0,3000,0.0
+rg: /home/gianluca/Scrivania: No such file or directory (os error 2)
+reports/RESOCONTO_EQ8_20261223/RESOCONTO_EQ8.pdf
+/home/gianluca/Desktop/Informativa_Lavoro_Agile_2021_signed (1).pdf
+/home/gianluca/Desktop/bonanno_reiner_s11207-025-02531-y.pdf
+/home/gianluca/Desktop/E00005034904.pdf
+/home/gianluca/Desktop/Richiesta proroga aspettativa Gianluca Santagati 2027-2028.pdf
+/home/gianluca/Desktop/autocertificazione_parentela.pdf
+/home/gianluca/Desktop/ViewPdf (2).pdf
+/home/gianluca/Desktop/ViewPdf (3).pdf
+/home/gianluca/Desktop/decreto aspettativa art . 23.pdf
+/home/gianluca/Desktop/chiusura conto mediolanum.pdf
+/home/gianluca/Desktop/ebay-label-05-15533-92252.pdf
+/home/gianluca/Desktop/Contratto polizza PRP964024745_firmato.pdf
+/home/gianluca/Desktop/promemoria.pdf
+/home/gianluca/Desktop/liu.pdf
+/home/gianluca/Desktop/cv gianluca santagati.pdf
+/home/gianluca/Desktop/Solar-Cycle Magnetic-Field Model Report.pdf
+/home/gianluca/Desktop/bonanno_robin_derivation.pdf
+/home/gianluca/Desktop/amministratore sostegno/Dichiarazione_rapporto_parentela_Santagati.pdf
+/home/gianluca/Desktop/amministratore sostegno/pagopa-ricevuta-261031-4c8b4468-5fa3-4205-85b7-d16161af440d-d.pdf
+/home/gianluca/Desktop/amministratore sostegno/documento agata santagati.pdf
+/home/gianluca/Desktop/amministratore sostegno/Dichiarazione sostitutiva di certificazione di domicilio (1).pdf
+/home/gianluca/Desktop/amministratore sostegno/avviso_330001977370658781.pdf
+/home/gianluca/Desktop/amministratore sostegno/CU.pdf
+/home/gianluca/Desktop/amministratore sostegno/carta identità firmata mia.pdf
+/home/gianluca/Desktop/amministratore sostegno/certificato di intrasportabilità santagati salvatore.pdf
+/home/gianluca/Desktop/amministratore sostegno/DICHIARAZIONE DI ASSENSO ALLA NOMINA DI AMMINISTRATORE DI SOSTEGNO.pdf
+/home/gianluca/Desktop/amministratore sostegno/carta identità e codice fiscale Santagati Salvatore.pdf
+/home/gianluca/Desktop/amministratore sostegno/certificato stato di famiglia.pdf
+/home/gianluca/Desktop/amministratore sostegno/Dichiarazione_rapporto_parentela_Santagati_compilata.pdf
+/home/gianluca/Desktop/amministratore sostegno/codice fiscale gianluca santagati.pdf
+/home/gianluca/Desktop/amministratore sostegno/certificato nascita Salvatore Santagati.pdf
+/home/gianluca/Desktop/amministratore sostegno/certificato anamnestico condizioni cliniche santagati salvatore.pdf
+/home/gianluca/Desktop/SANTAGATI comunicazione proroga 2027_signed.pdf
+/home/gianluca/Desktop/ViewPdf.pdf
+/home/gianluca/Desktop/RESOCONTO_BL_EQ8_23dic/RESOCONTO_PROGETTO_BL.pdf
+/home/gianluca/Desktop/documenti firmati digitalmente_.pdf
+/home/gianluca/Desktop/RESOCONTO_BL_EQ8_23dic/RESOCONTO_EQ8.pdf
+/home/gianluca/Desktop/relazione lavoro agile 2026_signed.pdf
+/home/gianluca/Desktop/documenti università/Dichiarazione sostitutiva di certificazione di laurea con esami da piano di studio.pdf
+/home/gianluca/Desktop/documenti università/Dichiarazione sostitutiva di certificazione di laurea con esami da piano di studio e curriculum_triennale.pdf
+/home/gianluca/Desktop/documenti università/Dichiarazione sostitutiva di certificazione di laurea.pdf
+/home/gianluca/Desktop/documenti università/Dichiarazione sostitutiva di certificazione di laurea con esami da piano di studio e curriculum.pdf
+/home/gianluca/Desktop/documenti università/Dichiarazione sostitutiva di certificazione di laurea con esami da piano di studio_triennale.pdf
+/home/gianluca/Desktop/documenti università/Dichiarazione sostitutiva di certificazione di laurea_triennale.pdf
+/home/gianluca/Desktop/tema17.pdf
+/home/gianluca/Desktop/Contratto polizza PRP964024745.pdf
+/home/gianluca/Desktop/relazione lavoro agile 2026.pdf
+/home/gianluca/Desktop/sharp_bl_diagnostics.pdf
+/home/gianluca/Desktop/ViewPdf (1).pdf
+/home/gianluca/Desktop/bonanno_robin_derivation (1).pdf
+/home/gianluca/Desktop/Finley_stalli_nested_active_regions_breve.pdf
+/home/gianluca/Desktop/contratto scuola verticale.pdf
+/home/gianluca/Desktop/app/no-arch/Guida.pdf
+/home/gianluca/Desktop/Man. op. del certificato di firma digitale.pdf
+/home/gianluca/Desktop/Finley_stalli_nested_active_regions_dettagliato.pdf
+/home/gianluca/Desktop/timbro_Decreto_proroga_aspettativa_Santagati_2027-2028-signed.pdf
+/home/gianluca/Desktop/Certificato polizza PRP964024745 Ott 2026.pdf
+/home/gianluca/Desktop/Report on the Open Magnetic-Flux Model.pdf
+/home/gianluca/Desktop/Desktop/3-modello-istanza-2026_complitata.pdf
+/home/gianluca/Desktop/Desktop/Dikpati_Charbonneau.pdf
+/home/gianluca/Desktop/Desktop/richiesta scuola/Modello domanda part time Gianluca Santagati.pdf
+/home/gianluca/Desktop/Desktop/richiesta scuola/dichiarazione sostitutiva Gianluca Santagati.pdf
+/home/gianluca/Desktop/Desktop/richiesta scuola/certificazione ospedaliera oncologica.pdf
+/home/gianluca/Desktop/Desktop/richiesta scuola/certificato_medico_demenza.pdf
+/home/gianluca/Desktop/Desktop/richiesta scuola/2026-02-CEDOLINO (1).pdf
+/home/gianluca/Desktop/Desktop/richiesta scuola/rimborso canone/RAR2604457SNTGLC85L25C351E.pdf
+/home/gianluca/Desktop/Desktop/richiesta scuola/rimborso canone/richiesta rimborso.pdf
+/home/gianluca/Desktop/Desktop/richiesta scuola/rimborso canone/rimborsocanone2025.pdf
+/home/gianluca/Desktop/Desktop/richiesta scuola/rimborso canone/rimborsocanone2021.pdf
+/home/gianluca/Desktop/Desktop/richiesta scuola/rimborso canone/Scanner App Lite 12-02-2026 16_34.pdf
+/home/gianluca/Desktop/Desktop/richiesta scuola/rimborso canone/RAR2604401SNTGLC85L25C351E.pdf
+/home/gianluca/Desktop/Desktop/richiesta scuola/rimborso canone/8_Ric_rimb_TV_Energia_mod (3).pdf
+/home/gianluca/Desktop/Desktop/richiesta scuola/rimborso canone/rimborsocanone2024.pdf
+/home/gianluca/Desktop/Desktop/richiesta scuola/rimborso canone/carta identità firmata.pdf
+/home/gianluca/Desktop/Desktop/richiesta scuola/rimborso canone/RAR2604459SNTGLC85L25C351E.pdf
+/home/gianluca/Desktop/Desktop/richiesta scuola/rimborso canone/rimborsocanone2023.pdf
+/home/gianluca/Desktop/Desktop/richiesta scuola/rimborso canone/RAR2604403SNTGLC85L25C351E.pdf
+/home/gianluca/Desktop/Desktop/richiesta scuola/rimborso canone/rimborsocanone2022.pdf
+/home/gianluca/Desktop/Desktop/richiesta scuola/rimborso canone/RAR2604453SNTGLC85L25C351E.pdf
+/home/gianluca/Desktop/Desktop/richiesta scuola/1900A4946149845.pdf
+/home/gianluca/Desktop/Desktop/etichetta.pdf
+/home/gianluca/Desktop/Desktop/4-modulo-di-consenso-2026_compilato.pdf
+/home/gianluca/Desktop/Desktop/papà pec/3-modello-istanza-2026_complitata.pdf
+/home/gianluca/Desktop/Desktop/papà pec/4-modulo-di-consenso-2026_compilato.pdf
+/home/gianluca/Desktop/Desktop/papà pec/alimentazione parenterale.pdf
+/home/gianluca/Desktop/Desktop/papà pec/situazione di gravità.pdf
+/home/gianluca/Desktop/Desktop/papà pec/nutrizione parentarale.pdf
+/home/gianluca/Desktop/Desktop/papà pec/carat identità e codice fiscale Salvatore Santagati.pdf
+/home/gianluca/Desktop/Desktop/papà pec/oncologia.pdf
+/home/gianluca/Desktop/Desktop/papà pec/invalidità.pdf
+/home/gianluca/Desktop/Desktop/papà pec/carta identità firmata.pdf
+/home/gianluca/Desktop/Desktop/papà pec/svama santagati salvatore.pdf
+/home/gianluca/Desktop/Desktop/papà pec/decubito sacrale terzo stadio.pdf
+/home/gianluca/Desktop/Desktop/papà pec/codice fiscale gianluca santagati.pdf
+/home/gianluca/Desktop/Desktop/situazione di gravità.pdf
+/home/gianluca/Desktop/Desktop/Edital de Abertura 33 de 2026.pdf
+/home/gianluca/Desktop/Desktop/Edital de Abertura 33 de 2026 (1).pdf
+/home/gianluca/Desktop/Desktop/concorso uff in portoghese.pdf
+/home/gianluca/Desktop/Desktop/SIU_OT_Timesheet_Santagati_giugno2026.pdf
+/home/gianluca/Desktop/Desktop/referto.pdf
+/home/gianluca/Desktop/Desktop/SIU_OT_Timesheet_Santagati_marzo2026.pdf
+/home/gianluca/Desktop/Desktop/integrazione.pdf
+/home/gianluca/Desktop/Desktop/Bando RTT_PS_DM193_DIF_26_03_signed.pdf
+/home/gianluca/Desktop/Desktop/SIU_OT_Timesheet_Santagati_Agosto2026.pdf
+/home/gianluca/Desktop/Desktop/articoli/117_Hotta.pdf
+/home/gianluca/Desktop/Desktop/articoli/finlaey secondo 2410.18244v1.pdf
+/home/gianluca/Desktop/Desktop/articoli/zsole a2om 1cell (2).pdf
+/home/gianluca/Desktop/Desktop/articoli/Isik2512.18095v4.pdf
+/home/gianluca/Desktop/Desktop/articoli/Rädler1973Astron. Nachr.Zur Dynamo.pdf
+/home/gianluca/Desktop/Desktop/articoli/charbonneau.pdf
+/home/gianluca/Desktop/Desktop/articoli/kapila.pdf
+/home/gianluca/Desktop/Desktop/articoli/Hotta_2010_ApJL_714_L308.pdf
+/home/gianluca/Desktop/Desktop/articoli/vidotto.pdf
+/home/gianluca/Desktop/Desktop/articoli/bonanno1112.4929v1.pdf
+/home/gianluca/Desktop/Desktop/articoli/Işık_2024_ApJ_976_215.pdf
+/home/gianluca/Desktop/Desktop/articoli/finley_evolution of solar wind.pdf
+/home/gianluca/Desktop/Desktop/articoli/bonanno_parity alfa2-omega dynamo.pdf
+/home/gianluca/Desktop/Desktop/articoli/bonanno_reiner_s11207-025-02531-y.pdf
+/home/gianluca/Desktop/Desktop/articoli/vidotto2.pdf
+/home/gianluca/Desktop/Desktop/articoli/jouve.pdf
+/home/gianluca/Desktop/Desktop/articoli/The mean solar butterfly diagram.pdf
+/home/gianluca/Desktop/Desktop/articoli/bonanno_jouve.pdf
+/home/gianluca/Desktop/Desktop/articoli/finley primo.pdf
+/home/gianluca/Desktop/Desktop/articoli/ARTICOLO RADLER DINAMO SOLARE.pdf
+/home/gianluca/Desktop/Desktop/articoli/pipin.pdf
+/home/gianluca/Desktop/Desktop/articoli/valery_h.pdf
+/home/gianluca/Desktop/Desktop/ViewPdf.pdf
+/home/gianluca/Desktop/Desktop/carat identità e codice fiscale Salvatore Santagati.pdf
+/home/gianluca/Desktop/Desktop/delega.pdf
+/home/gianluca/Desktop/Desktop/Gianluca_Santagati_Accordo_LA_23-02-2026_18-01-2027_signed_signed.pdf
+/home/gianluca/Desktop/Desktop/ContrattoRicercatoreTD_Santagati_def_signed.pdf
+/home/gianluca/Desktop/Desktop/Posta in arrivo (6) - gianluca85ct@alice.it.pdf
+/home/gianluca/Desktop/Desktop/_timbro_Provvedimento SANTAGATI-signed (1) (1).pdf
+/home/gianluca/Desktop/Desktop/ViewPdf (1).pdf
+/home/gianluca/Desktop/Desktop/CO Sicilia_UNILAV_SANTAGATI (1).pdf
+/home/gianluca/Desktop/Desktop/R72.pdf
+/home/gianluca/Desktop/Desktop/oncologia.pdf
+/home/gianluca/Desktop/Desktop/invalidità.pdf
+/home/gianluca/Desktop/Desktop/Pcycle_vs_input_parameters.pdf
+/home/gianluca/Desktop/Desktop/valery_h (2).pdf
+/home/gianluca/Desktop/Desktop/SIU_OT_Timesheet_Santagati_ottobre.pdf
+/home/gianluca/Desktop/Desktop/carta identità firmata.pdf
+/home/gianluca/Desktop/Desktop/Acquisizione recapiti email e cellulare (1).pdf
+/home/gianluca/Desktop/Desktop/ViewPdf (2).pdf
+/home/gianluca/Desktop/Desktop/concorso uff in portoghese_compressed.pdf
+/home/gianluca/Desktop/Desktop/Informativa_Lavoro_Agile_2021_signed.pdf
+/home/gianluca/Desktop/Desktop/SchedaanagraficaINAF.pdf
+/home/gianluca/Desktop/Desktop/SIU_OT_Timesheet_Santagati_giugno2026_signed.pdf
+/home/gianluca/Desktop/Desktop/ebay-label-05-15533-92252 (1).pdf
+/home/gianluca/Desktop/Desktop/codice fiscale gianluca santagati.pdf
+/home/gianluca/Desktop/Desktop/cv Gianluca Santagati.pdf
+/home/gianluca/Desktop/Desktop/decision_41fbae83-f79f-424f-a422-182d1a5d4886.pdf
+/home/gianluca/Desktop/Desktop/SIU_OT_Timesheet_Santagati_maggio.pdf
+/home/gianluca/Desktop/Desktop/timesheet/SIU_OT_Timesheet_Santagati_luglio_2026.pdf
+/home/gianluca/Desktop/Desktop/timesheet/SIU_OT_Timesheet_Santagati_Aprile2026_signed.pdf
+/home/gianluca/Desktop/Desktop/timesheet/Lettera di Incarico_Santagati (5)_signed(2).pdf
+/home/gianluca/Desktop/Desktop/timesheet/SIU_OT_Timesheet_Santagati_Agosto2026_signed.pdf
+/home/gianluca/Desktop/Desktop/timesheet/SIU_OT_Timesheet_Santagati_febbraio_signed.pdf
+/home/gianluca/Desktop/Desktop/timesheet/SIU_OT_Timesheet_Santagati_Settembre_2026.pdf
+/home/gianluca/Desktop/Desktop/timesheet/SIU_OT_Timesheet_Santagati_novembre2026_signed.pdf
+/home/gianluca/Desktop/Desktop/timesheet/SIU_OT_Timesheet_Santagati_marzo2026_signed.pdf
+/home/gianluca/Desktop/Desktop/timesheet/SIU_OT_Timesheet_Santagati_gennaio_signed.pdf
+/home/gianluca/Desktop/Desktop/timesheet/carta identità firmata.pdf
+/home/gianluca/Desktop/Desktop/timesheet/SIU_OT_Timesheet_Santagati_luglio_2026_signed.pdf
+/home/gianluca/Desktop/Desktop/timesheet/SIU_OT_Timesheet_Santagati_giugno2026_signed.pdf
+/home/gianluca/Desktop/Desktop/timesheet/SIU_OT_Timesheet_Santagati_maggio_signed.pdf
+/home/gianluca/Desktop/Desktop/timesheet/SIU_OT_Timesheet_Santagati_novembre2026.pdf
+/home/gianluca/Desktop/Procedura_piecewise_stalls_Dipole_B10_SSN_AGGIORNATA_ITERATIVA.pdf
+/home/gianluca/Desktop/Una formula minimale per stimare il contributo di Bφ al campo radiale unsigned di superficie.pdf
+
+exec
+/bin/bash -lc "sed -n '105,153p' reports/RESOCONTO_EQ8_20261223/RESOCONTO_EQ8.html
+python3 -B -c 'import csv; a=list(csv.DictReader(open(\"results/EQ8_BIC/BIC_TAU_BY_T_VERSION.csv\"))); print(len(a)); print(\"\\n\".join(r[\"version\"]+\" | \"+r[\"T_definition\"] for r in a if r[\"level\"]==\"R1\"))'
+rg -n 'BIC_TAU_BY_T_VERSION|01c_SSN_ampiezza_alle_rotazioni' scripts docs/PROGRAMMA_EQ8_NOTA_20261215.md" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+<tr><td>S2 (forma letterale)</td><td>HMI mensile, T = ±√SSN; 140 celle N, 92 S</td><td>potenza 20,5% (N) e 16,5% (S); criterio di pubblicabilità di τ fallito; fit osservativo precluso</td></tr>
+<tr><td>BIC (§ 6.3)</td><td>15 versioni di T</td><td>M0 preferito in 30/30 confronti</td></tr>
+</table>
+<figure><img src="../../figures/EQ8_NOTA/fig3b_efficienza_T_magnetico.png"><figcaption><b>Fig. 3.</b> Efficienza delle celle C2 contro T magnetico, colorata per |Ṫ|: a parità di T le celle con Ṫ alto e basso si sovrappongono; la dispersione supera di molto un calo del 20%. La stessa figura con T da SSN e con le altre versioni di T è nel materiale allegato.</figcaption></figure>
+
+<h2 class="pb">6. Risultati: τ</h2>
+<h3>6.1 Profili di τ</h3>
+<figure><img src="../../figures/EQ8_NOTA/fig8_profilo_tau_SHARP.png"><figcaption><b>Fig. 4.</b> Fit diretto della forma 2 sull'efficienza SHARP (T da B<sub>r</sub>): nel fit primario C2 la SSE varia al massimo dello 0,19% fra tutti i τ della griglia 0–3000 giorni; in R1 il quenching stimato è a = 0 e τ non entra nel modello. Colori: controlli di robustezza (finestre SG 3–15 rotazioni, senza il minimo, pesi uguali).</figcaption></figure>
+<figure><img src="../../figures/EQ8_NOTA/fig6_tau_T_Br.png" style="max-height:72mm"><img src="../../figures/EQ8_NOTA/fig6_tau_T_aree.png" style="max-height:72mm"><figcaption><b>Fig. 5.</b> Sinistra: confronto bayesiano A, quantili 5–95% di τ; il prior primario è log-uniforme su 0,1–5 anni e la posteriore gli resta vicina. Destra: resa polare secolare (C lungo, T dalle aree), profilo piatto. Con T da SSN esistono i profili non calibrati di H6-SSN (allegato) e i profili BIC descrittivi del § 6.3.</figcaption></figure>
+<p>Nello studio di potenza E-b (ARISE MDI+HMI, cicli 23–25, primario R1, dati sintetici) si ha 1 rilevazione con identificazione congiunta di τ su 200 repliche a δ = 20%, e la copertura dei τ identificati fallisce. In nessun disegno (C1, E-b, B1, A, S2, C lungo) τ supera i criteri di pubblicazione.</p>
+
+<h3>6.2 Perché τ non si identifica: la degenerazione</h3>
+<p>Su un ciclo sinusoidale $T=A\sin\omega t$ vale $\dot T^2=\omega^2(A^2-T^2)$, quindi</p>
+$$1+a\left(T^2+\tau^2\dot T^2\right)=C+a\,(1-\tau^2\omega^2)\,T^2,\qquad C=1+a\tau^2\omega^2A^2$$
+<p>e, riassorbendo $C$ nel numeratore, per τω ≤ 1 la forma 2 coincide con una forma 1 a coefficiente non negativo. Per una sinusoide di periodo magnetico 22 anni questo vale per τ fino a circa 3,5 anni: l'informazione su τ viene dalle deviazioni dall'ellisse, dentro ogni ciclo e fra cicli diversi (forma, ampiezza, velocità di salita e discesa).</p>
+<figure><img src="../../figures/EQ8_NOTA/fig2b_degenerazione_T_non_SSN.png"><figcaption><b>Fig. 6.</b> Anelli T–Ṫ: in alto T da B<sub>r</sub> (HMI, cicli 24–25), in basso T dalle aree (cicli 12–24; media mobile aggiuntiva su 13 rotazioni e differenze finite, solo per illustrare). Le deviazioni dall'ellisse sono la leva su τ. La versione con T da SSN è la fig. 2 dell'allegato.</figcaption></figure>
+
+<h3>6.3 Analisi BIC per tutte le versioni di T</h3>
+<p>Per ognuna delle 15 versioni di T si sono adattati M0, M1 e M2(τ) alla <b>stessa</b> risposta (efficienza HMI, R1 e C2), con la stessa composizione e lo stesso codice di fit congelato. I tre modelli condividono le stesse righe entro ciascun T; fra le versioni il campione cambia (da 822 a 1938 regioni, da 108 a 255 celle) e quindi ln n varia da 4,13 a 5,19. La replica del passo B coincide entro la precisione numerica. Analisi post hoc, nominale e descrittiva, rivista da Codex (tre giri, ACCETTO).</p>
+<table>
+<tr><th>Livello</th><th>BIC minimo</th><th>ΔBIC(M1 − M0)</th><th>ΔBIC(M2 − M1)</th><th>τ di BIC minimo</th><th>τ entro 2 punti dal minimo di M2</th></tr>
+<tr><td>R1 (regioni)</td><td>M0 per tutti i 15 T</td><td>+3,7 … +5,2</td><td>+4,1 … +5,2</td><td>0 giorni</td><td>0–3000 giorni (tutta la griglia)</td></tr>
+<tr><td>C2 (celle)</td><td>M0 per tutti i 15 T</td><td>+1,9 … +5,1</td><td>+4,1 … +5,1</td><td>0 giorni</td><td>0–3000 giorni; SIGNED: 0–300</td></tr>
+</table>
+<p><b>Tabella 6.3b. BIC e τ per ciascuna versione di T</b> (τ in giorni; in ogni versione Ṫ è la derivata dello stesso T; M0 ha il BIC minimo in tutte le righe; «τ entro 2»: valori di τ con BIC della forma 2 entro 2 punti dal suo minimo).</p>
+<table style="font-size:7.8pt">
+<tr><th rowspan="2">T</th><th rowspan="2">fonte</th><th rowspan="2">definizione</th><th colspan="5">R1 (regioni)</th><th colspan="5">C2 (celle)</th></tr>
+<tr><th>n</th><th>ΔBIC M1−M0</th><th>ΔBIC M2−M1</th><th>τ BIC min</th><th>τ entro 2</th><th>n</th><th>ΔBIC M1−M0</th><th>ΔBIC M2−M1</th><th>τ BIC min</th><th>τ entro 2</th></tr>
+<tr><td>01</td><td>SSN</td><td>±√SSN mensile emisferico, Ṫ da SG7 (S1)</td><td>1926</td><td>+5,2</td><td>+5,2</td><td>0</td><td>0–3000</td><td>254</td><td>+5,1</td><td>+5,1</td><td>0</td><td>0–3000</td></tr>
+<tr><td>01b</td><td>SSN</td><td>come 01, segno dopo la lisciatura (S2)</td><td>1931</td><td>+5,2</td><td>+5,2</td><td>0</td><td>0–3000</td><td>254</td><td>+5,1</td><td>+5,1</td><td>0</td><td>0–3000</td></tr>
+<tr><td>01c</td><td>SSN</td><td>ampiezza S3 ai centri delle rotazioni</td><td>1926</td><td>+5,2</td><td>+5,2</td><td>0</td><td>0–3000</td><td>254</td><td>+5,1</td><td>+5,1</td><td>0</td><td>0–3000</td></tr>
+<tr><td>02</td><td>SSN</td><td>√(SSN/10) per rotazione (H6-SSN)</td><td>1938</td><td>+5,2</td><td>+5,2</td><td>0</td><td>0–3000</td><td>255</td><td>+5,1</td><td>+5,1</td><td>0</td><td>0–3000</td></tr>
+<tr><td>03</td><td>B<sub>r</sub></td><td>B<sub>r</sub> HMI mascherato (variante A, primaria)</td><td>1938</td><td>+5,2</td><td>+5,2</td><td>0</td><td>0–3000</td><td>255</td><td>+4,8</td><td>+5,1</td><td>0</td><td>0–3000</td></tr>
+<tr><td>04</td><td>B<sub>r</sub></td><td>B<sub>r</sub> HMI senza maschera (H7)</td><td>1938</td><td>+5,2</td><td>+5,2</td><td>0</td><td>0–3000</td><td>255</td><td>+4,8</td><td>+5,1</td><td>0</td><td>0–3000</td></tr>
+<tr><td>04b</td><td>B<sub>r</sub></td><td>come 04, T − T<sub>min</sub></td><td>1938</td><td>+5,2</td><td>+5,2</td><td>0</td><td>0–3000</td><td>255</td><td>+4,9</td><td>+5,1</td><td>0</td><td>0–3000</td></tr>
+<tr><td>05</td><td>B<sub>r</sub></td><td>B<sub>r</sub> MDI+HMI (E-a2)</td><td>1938</td><td>+5,2</td><td>+5,2</td><td>0</td><td>0–3000</td><td>255</td><td>+4,6</td><td>+5,1</td><td>0</td><td>0–3000</td></tr>
+<tr><td>06</td><td>B<sub>r</sub></td><td>E-a2 con soglie 50/68 G</td><td>1938</td><td>+5,2</td><td>+5,2</td><td>0</td><td>0–3000</td><td>255</td><td>+4,8</td><td>+5,1</td><td>0</td><td>0–3000</td></tr>
+<tr><td>07</td><td>B<sub>r</sub></td><td>T<sub>syn</sub> senza radice (variante B)</td><td>1938</td><td>+5,2</td><td>+5,2</td><td>0</td><td>0–3000</td><td>255</td><td>+5,0</td><td>+5,1</td><td>0</td><td>0–3000</td></tr>
+<tr><td>07b</td><td>B<sub>r</sub></td><td>T<sub>syn</sub> integrale (SOURCES)</td><td>1938</td><td>+5,2</td><td>+5,2</td><td>0</td><td>0–3000</td><td>255</td><td>+5,1</td><td>+5,1</td><td>0</td><td>0–3000</td></tr>
+<tr><td>08</td><td>SHARP</td><td>SHARP giornaliero, senza esclusioni</td><td>1912</td><td>+5,1</td><td>+5,1</td><td>0</td><td>0–3000</td><td>253</td><td>+5,1</td><td>+5,1</td><td>0</td><td>0–3000</td></tr>
+<tr><td>09</td><td>aree</td><td>aree delle macchie</td><td>920</td><td>+4,1</td><td>+4,3</td><td>0</td><td>0–3000</td><td>125</td><td>+3,9</td><td>+4,3</td><td>0</td><td>0–3000</td></tr>
+<tr><td>10</td><td>B<sub>φ</sub></td><td>B<sub>φ</sub> vettoriale (pilota)</td><td>822</td><td>+3,7</td><td>+4,1</td><td>0</td><td>0–3000</td><td>108</td><td>+2,2</td><td>+4,1</td><td>0</td><td>0–3000</td></tr>
+<tr><td>11</td><td>SSN</td><td>SIGNED_CR_FINAL globale</td><td>1938</td><td>+5,2</td><td>+5,2</td><td>0</td><td>0–3000</td><td>255</td><td>+1,9</td><td>+5,1</td><td>0</td><td>0–300</td></tr>
+</table>
+<p class="small">ΔBIC &gt; 0: il modello più semplice è preferito. Un ΔBIC vicino a ln n significa che il parametro aggiunto non migliora l'adattamento. τ = 0 è il primo minimo sulla griglia, a pari merito con altri τ in 13 profili R1 e 1 C2; l'insieme «entro 2 punti» è descrittivo. Valori completi per versione: <code>results/EQ8_BIC/BIC_TAU_BY_T_VERSION.csv</code>.</p>
+<figure><img src="../../figures/EQ8_NOTA/fig10_BIC_modelli_C2.png" style="max-height:170mm"><figcaption><b>Fig. 7.</b> ΔBIC per versione di T (livello C2): blu, forma 1 contro nessun quenching; rosso, forma 2 contro forma 1.</figcaption></figure>
+<figure><img src="../../figures/EQ8_NOTA/fig10_BIC_tau_C2.png" style="max-height:120mm"><figcaption><b>Fig. 8.</b> BIC della forma 2 in funzione di τ, riferito a M0, per ogni versione di T (C2). Tutte le curve stanno sopra lo zero e sono quasi piatte: il BIC non identifica τ.</figcaption></figure>
+
+<h2 class="pb">7. Gli altri test e previsioni della nota</h2>
+30
+01_SSN_mensile | T = ±√SSN mensile emisferico SILSO V2.0, segno + nei cicli pari applicato prima della lisciatura, SG su 7 mesi (S1; nota eq. 5)
+01b_SSN_mensile_segno_dopo_SG | T = ±√SSN mensile con SG su 7 mesi dell'ampiezza e segno applicato dopo la lisciatura (variante usata da S2 e S4)
+01c_SSN_ampiezza_alle_rotazioni | |T_after| (√SSN mensile, SG7 prima del segno) e segno × Ṫ_after interpolati al centro di ogni rotazione con le funzioni di S3 (rami HMI e MDI)
+02_SSN_per_rotazione | T = √(SSN/10) senza segno, SSN emisferica SILSO per rotazione, SG su 7 rotazioni (H6-SSN; nel fit il runner divide ancora per √10)
+03_Br_HMI_mascherato | T = √⟨|B_r|⟩ HMI 0–40°, pixel < 50 G a zero, regioni SHARP mascherate, SG 7 (variante A: primario di B, C1, A, fig. 8)
+04_Br_HMI_senza_maschera | T = √⟨|B_r|⟩ HMI 0–40°, pixel < 50 G a zero, senza maschera, SG 7 (H1, H7; «integral» in B)
+04b_Br_HMI_T_meno_Tmin | T − T_min: √⟨|B_r|⟩ HMI senza maschera meno il suo minimo per emisfero, sottratto prima della lisciatura (sensibilità del passo B)
+05_Br_MDI_HMI | T = √⟨|B_r|⟩ sinottiche MDI e HMI 0–40°, senza soglia, A_MDI/1,367, SG 7 per strumento (E-a2: E-b, A su ARISE, C esteso, test 5)
+06_Br_MDI_HMI_soglia | come E-a2 ma con soglia: 50 G su HMI e 68 G su MDI, raccordo MDI/1,36 (sensibilità di E-a2)
+07_Tsyn_diretto_variante_B | T = ⟨|B_r|⟩ senza radice (variante B, descrittiva), HMI mascherato, SG 7
+07b_Tsyn_integrale | T_syn integrale senza radice (passo SOURCES): ⟨|B_r|⟩ HMI 0–40° senza maschera, pixel sotto 50 G posti a zero, lisciato e derivato come nel file HMI_MAGNETIC_ACTIVITY_BY_CR.csv
+08_SHARP_giornaliero | T = √(somma giornaliera di USFLUX SHARP, media per rotazione / 10²¹ Mx), |lon| ≤ 60°, |lat| ≤ 40°, istante più vicino alle 12 TAI, ≥ 20 giorni validi, SG 7 (funzioni sharp_daily e tsharp_raw del passo B; qui senza l'esclusione delle famiglie R1 e delle HARP C2 usata nei fit)
+09_aree | T = √(area/100 μHem), aree Greenwich e USAF/NOAA 1874–2016, SG 7 (H6 aree, C lungo, Kodaikanal, B1)
+10_Bphi_vettoriale_pilota | B_φ dalle mappe vettoriali HMI (pilota VECTOR, soglia 0), per rotazione, lisciato con SG 7 qui per la figura; descrittivo
+11_SIGNED_globale | SIGNED_CR_FINAL: √SSN globale firmato per rotazione (repository MWO, sola lettura), proxy toroidale dei fit di dinamo D-L, M-AQ, D3; SG 7 qui per la figura; cicli delimitati dai cambi della colonna cycle_sign
+scripts/eq8_figures_nota.py:1042:    out["01c_SSN_ampiezza_alle_rotazioni"] = (pd.concat(rows), "rotazione", False, "|T_after| (√SSN mensile, SG7 prima del segno) e segno × Ṫ_after "
+scripts/eq8_figures_nota.py:1232:    f = Path("results/EQ8_BIC/BIC_TAU_BY_T_VERSION.csv")
+scripts/eq8_bic_tau_versions.py:135:    res.to_csv(OUT / "BIC_TAU_BY_T_VERSION.csv", index=False)
+
+exec
+/bin/bash -lc "sha256sum reports/RESOCONTO_EQ8_20261223/RESOCONTO_EQ8.pdf /home/gianluca/Desktop/RESOCONTO_BL_EQ8_23dic/RESOCONTO_EQ8.pdf
+pdftotext -layout /home/gianluca/Desktop/RESOCONTO_BL_EQ8_23dic/RESOCONTO_EQ8.pdf - | rg -n -C 3 'Tabella 6\\.3b|ΔBIC > 0|entro 2'" in /home/gianluca/BL_v8_3_stable
+ succeeded in 33ms:
+3b782737628b43579726b2baf1a644a4519a83830cb31f262ca29c2de1c0eaba  reports/RESOCONTO_EQ8_20261223/RESOCONTO_EQ8.pdf
+3b782737628b43579726b2baf1a644a4519a83830cb31f262ca29c2de1c0eaba  /home/gianluca/Desktop/RESOCONTO_BL_EQ8_23dic/RESOCONTO_EQ8.pdf
+18-     92,75%, mentre C1 R1 resta al 77%.
+19-     Analisi BIC nominale e descrittiva (15 versioni di T × 2 livelli): il BIC minimo è sempre quello del modello senza
+20-     quenching (M0, 30/30); la forma 1 costa 1,9–5,2 punti, la forma 2 altri 4,1–5,2; il primo minimo del BIC della forma 2
+21:     sulla griglia è a τ = 0 e l'insieme descrittivo dei τ entro 2 punti dal minimo copre tutta la griglia 0–3000 giorni (unica
+22-     eccezione: SIGNED in C2, 0–300 giorni).
+23-     Nei disegni esaminati i limiti sono: rumore intrinseco dell'efficienza molto maggiore di un calo del 20%, quasi
+24-     equivalenza delle due forme su un ciclo sinusoidale (τω ≤ 1, cioè τ ≲ 3,5 anni per un periodo magnetico di 22 anni),
+--
+213-campione cambia (da 822 a 1938 regioni, da 108 a 255 celle) e quindi ln n varia da 4,13 a 5,19. La replica del passo B coincide
+214-entro la precisione numerica. Analisi post hoc, nominale e descrittiva, rivista da Codex (tre giri, ACCETTO).
+215-
+216: Livello          BIC minimo                  ΔBIC(M1 − M0)         ΔBIC(M2 − M1)           τ di BIC minimo            τ entro 2 punti dal minimo di M2
+217-
+218- R1 (regioni)     M0 per tutti i 15 T         +3,7 … +5,2           +4,1 … +5,2             0 giorni                   0–3000 giorni (tutta la griglia)
+219-
+220- C2 (celle)       M0 per tutti i 15 T         +1,9 … +5,1           +4,1 … +5,1             0 giorni                   0–3000 giorni; SIGNED: 0–300
+221-
+222-
+223:Tabella 6.3b. BIC e τ per ciascuna versione di T (τ in giorni; in ogni versione Ṫ è la derivata dello stesso T; M0 ha il BIC
+224:minimo in tutte le righe; «τ entro 2»: valori di τ con BIC della forma 2 entro 2 punti dal suo minimo).
+225-
+226- T     fonte    definizione                        R1 (regioni)                                             C2 (celle)
+227-
+--
+264- 11    SSN      SIGNED_CR_FINAL globale          1938   +5,2          +5,2          0         0–3000     255   +1,9          +5,1          0         0–300
+265-
+266-
+267:ΔBIC > 0: il modello più semplice è preferito. Un ΔBIC vicino a ln n significa che il parametro aggiunto non migliora l'adattamento. τ = 0 è il primo
+268:minimo sulla griglia, a pari merito con altri τ in 13 profili R1 e 1 C2; l'insieme «entro 2 punti» è descrittivo. Valori completi per versione:
+269-results/EQ8_BIC/BIC_TAU_BY_T_VERSION.csv.
+270-
+271-
+
+exec
+/bin/bash -lc "sed -n '55,156p' scripts/eq8_bic_tau_versions.py
+sed -n '995,1050p' scripts/eq8_figures_nota.py" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+
+
+def predictors_for(d, unit, lv):
+    """T and Tdot (per day) of one version at the positions of the rows of level lv (R1: region x; C2: cell centre)."""
+    T = np.full(len(lv.x), np.nan)
+    R = np.full(len(lv.x), np.nan)
+    for h in ("N", "S"):
+        g = d[d.hemisphere == h] if (d.hemisphere == h).any() else d[d.hemisphere == "G"]
+        if g.empty:
+            continue
+        if unit == "rotazione":
+            pos = g.key.to_numpy() + 0.5
+        else:                                               # centre of the calendar month, exactly, in fractional CR
+            yy, mm = (g.key.to_numpy() - 1) // 12, (g.key.to_numpy() - 1) % 12 + 1
+            start = pd.to_datetime(dict(year=yy, month=mm, day=1))
+            end = start + pd.offsets.MonthBegin(1)
+            jd = (start.map(pd.Timestamp.to_julian_date).to_numpy() + end.map(pd.Timestamp.to_julian_date).to_numpy()) / 2
+            pos = (jd - JD0) / PERIOD
+        m = lv.hemisphere == h
+        T[m] = interp_series(pos, g["T"].to_numpy(), lv.x[m], 1.6 if unit == "rotazione" else 1.3)
+        R[m] = interp_series(pos, g.Tdot_per_year.to_numpy() / 365.25, lv.x[m], 1.6 if unit == "rotazione" else 1.3)
+    return T, R
+
+
+def bic_profile(y, lv, T, R, s, mask):
+    n_cr, p = len(np.unique(lv.cr[mask])), lv.C.shape[1]
+
+    def bic(sse, k):
+        return float(n_cr * np.log(sse / n_cr) + (p + k) * np.log(n_cr))
+    t2 = (T / s) ** 2
+    s0 = E.fit_denominator(np.zeros((len(y), 0)), y, lv, mask)[0]
+    s1, c1, _ = E.fit_denominator(t2[:, None], y, lv, mask)
+    prof = []
+    for tau in E.TAU_GRID:
+        u = t2 + (tau * R / s) ** 2
+        sse, c, _ = E.fit_denominator(u[:, None], y, lv, mask)
+        prof.append((tau, sse, float(c[0]), bic(sse, 2)))
+    return dict(n_rows=int(mask.sum()), n_cr=n_cr, bic_M0=bic(s0, 0), bic_M1=bic(s1, 1), a_M1=float(c1[0]),
+                profile=[dict(tau_days=t, sse=float(sv), a=a, bic=b) for t, sv, a, b in prof])
+
+
+def main():
+    OUT.mkdir(parents=True, exist_ok=True)
+    S = E.setup("masked")
+    lv = S["lv"]
+    rows = pd.read_csv(ROWS)
+    reg = S["regions"]
+    assert (rows.HARPNUM.to_numpy() == reg.HARPNUM.to_numpy()).all() and (rows.T_REC.to_numpy() == reg.T_REC.to_numpy()).all()
+    y = {"R1": rows.response_e_mm.to_numpy(float)}
+    y["C2"] = lv["C2"].aggregate(y["R1"])
+    versions = F.t_versions()
+    # common scale: s = sqrt(10) * median(|T_version|) / median(|T_variant_A|) on the rows of each level (the runner's fixed
+    # scale for variant A); BIC and tau do not depend on s, only the bound A_MAX of a does
+    TA = {k: predictors_for(versions["03_Br_HMI_mascherato"][0], "rotazione", lv[k])[0] for k in lv}
+    results, curves = [], []
+    for name, (d, unit, signed, desc, form, tunit) in versions.items():
+        for k in ("R1", "C2"):
+            T, R = predictors_for(d, unit, lv[k])
+            mask = np.isfinite(T) & np.isfinite(R) & np.isfinite(y[k])
+            if mask.sum() < 30 or len(np.unique(lv[k].cr[mask])) < 10:
+                results.append(dict(version=name, level=k, n_rows=int(mask.sum()), note="troppo poche righe con T e Ṫ"))
+                continue
+            ref = np.nanmedian(np.abs(TA[k][mask]))
+            s = np.sqrt(10.0) * np.nanmedian(np.abs(T[mask])) / ref if np.isfinite(ref) and ref > 0 else np.sqrt(10.0)
+            r = bic_profile(y[k], lv[k], T, R, s, mask)
+            pr = pd.DataFrame(r["profile"])
+            bmin = pr.bic.min()
+            tau_hat = int(pr.loc[pr.bic.idxmin(), "tau_days"])
+            supp = pr[pr.bic - bmin <= 2.0].tau_days
+            best_model = min((("M0", r["bic_M0"]), ("M1", r["bic_M1"]), ("M2", bmin)), key=lambda t: t[1])[0]
+            results.append(dict(version=name, level=k, T_definition=desc, n_rows=r["n_rows"], n_cr=r["n_cr"], scale_s=s,
+                                bic_M0=r["bic_M0"], bic_M1=r["bic_M1"], bic_M2_best=bmin, dBIC_M1_M0=r["bic_M1"] - r["bic_M0"],
+                                dBIC_M2_M1=bmin - r["bic_M1"], best_model=best_model, a_M1=r["a_M1"],
+                                tau_bic_days=tau_hat, a_at_tau=float(pr.loc[pr.bic.idxmin(), "a"]),
+                                tau_dBIC2_min_days=int(supp.min()), tau_dBIC2_max_days=int(supp.max()),
+                                bic_range_over_tau=float(pr.bic.max() - bmin)))
+            curves += [dict(version=name, level=k, tau_days=row.tau_days, bic_M2=row.bic, bic_M1=r["bic_M1"], bic_M0=r["bic_M0"],
+                            a=row.a) for row in pr.itertuples()]
+            print(name, k, "n", r["n_rows"], "M0 %.2f M1 %.2f M2 %.2f tau %d" % (r["bic_M0"], r["bic_M1"], bmin, tau_hat), flush=True)
+    res = pd.DataFrame(results)
+    res.to_csv(OUT / "BIC_TAU_BY_T_VERSION.csv", index=False)
+    pd.DataFrame(curves).to_csv(OUT / "BIC_TAU_CURVES.csv", index=False)
+    # validation against the published BIC of step B (variant A = masked HMI T)
+    ob = json.loads(OBSERVED.read_text())["A_primary"]
+    val = {}
+    for k in ("R1", "C2"):
+        row = res[(res.version == "03_Br_HMI_mascherato") & (res.level == k)].iloc[0]
+        val[k] = dict(M0=(row.bic_M0, ob[k]["bic"]["M0"]["bic"]), M1=(row.bic_M1, ob[k]["bic"]["M1"]["bic"]),
+                      M2=(row.bic_M2_best, ob[k]["bic"]["M2"]["bic"]))
+    (OUT / "VALIDATION.json").write_text(json.dumps(val, indent=1) + "\n")
+    print(json.dumps(val, indent=1))
+
+
+if __name__ == "__main__":
+    main()
+# ----------------------------------------------------------------------------- every T version used in the project
+EFF_CR = Path("results/EQ8_HMI/SOURCES/EFFICIENCIES_BY_CR.csv")
+MINIMA_YEARS = (1986.8, 1996.4, 2008.9, 2019.95)       # dates of the cycle minima, for the colours of the figures only
+
+
+def _cycle_by_year(y):
+    return 22 + np.searchsorted(np.array(MINIMA_YEARS), np.asarray(y), side="right") - 1
+
+
+def _sg_series(raw, w=7, delta=27.2753):
+    """Quadratic Savitzky-Golay on complete windows of consecutive units: value and derivative per day."""
+    from scipy.signal import savgol_coeffs
+    c0, c1 = savgol_coeffs(w, 2, use="dot"), savgol_coeffs(w, 2, deriv=1, delta=delta, use="dot")
+    v = raw.to_numpy(float)
+    T, D = np.full(len(v), np.nan), np.full(len(v), np.nan)
+    h = w // 2
+    for k in range(h, len(v) - h):
+        win = v[k - h:k + h + 1]
+        if np.isfinite(win).all():
+            T[k], D[k] = c0 @ win, c1 @ win
+    return T, D
+
+
+def t_versions():
+    """Every T used in the project, per hemisphere: dict name -> (DataFrame[key, hemisphere, year, T, Tdot_per_year, signed],
+    unit ('mese' or 'rotazione'), description, formula). Recomputed only where the series was not saved (descriptive)."""
+    import sys
+    sys.path.insert(0, "scripts")
+    out = {}
+    # 1. SSN monthly (S1)
+    s = s1_series()
+    d = pd.DataFrame(dict(key=(s.date.dt.year * 12 + s.date.dt.month).to_numpy(), hemisphere=s.channel.to_numpy(), year=s.year.to_numpy(),
+                          T=s.T_SG7.to_numpy(), Tdot_per_year=s.Tdot_SG7_per_year.to_numpy()))
+    out["01_SSN_mensile"] = (d, "mese", True, "T = ±√SSN mensile emisferico SILSO V2.0, segno + nei cicli pari applicato prima della "
+                             "lisciatura, SG su 7 mesi (S1; nota eq. 5)", r"$T=\pm\sqrt{SSN}$ (mensile, S1)", "√SSN")
+    d = pd.DataFrame(dict(key=(s.date.dt.year * 12 + s.date.dt.month).to_numpy(), hemisphere=s.channel.to_numpy(), year=s.year.to_numpy(),
+                          T=s.T_after.to_numpy(), Tdot_per_year=s.Tdot_after_per_day.to_numpy() * 365.25))
+    out["01b_SSN_mensile_segno_dopo_SG"] = (d, "mese", True, "T = ±√SSN mensile con SG su 7 mesi dell'ampiezza e segno applicato dopo la "
+                                            "lisciatura (variante usata da S2 e S4)", r"$T=\pm\,SG_7(\sqrt{SSN})$ (S2, S4)", "√SSN")
+    # S3: |T_after| and sign x Tdot_after interpolated at the centre of each CR, with the functions of S3 itself
+    import eq8_s3_ssn_yield as S3M
+    amp = S3M.ssn_amplitude()
+    rows = []
+    for h in "NS":
+        crs = np.arange(1909, 2317)
+        vals = np.array([S3M.amplitude_at_cr(amp, h, int(k)) for k in crs])
+        rows.append(pd.DataFrame(dict(key=crs, hemisphere=h, year=year_of_cr_bl(crs), T=vals[:, 0], Tdot_per_year=vals[:, 1] * 365.25)))
+    out["01c_SSN_ampiezza_alle_rotazioni"] = (pd.concat(rows), "rotazione", False, "|T_after| (√SSN mensile, SG7 prima del segno) e segno × Ṫ_after "
+                                              "interpolati al centro di ogni rotazione con le funzioni di S3 (rami HMI e MDI)", r"$|T|=\sqrt{SSN}$ alle rotazioni (S3)", "√SSN")
+    # 2. SSN per Carrington rotation (H6-SSN)
+    import eq8_h6_ssn as HS
+    fr, _, _ = HS.ssn_series()
+    d = pd.DataFrame(dict(key=fr.cr, hemisphere=fr.hemisphere, year=year_of_cr_bl(fr.cr), T=fr["T"], Tdot_per_year=fr.Tdot_per_day * 365.25))
+    out["02_SSN_per_rotazione"] = (d, "rotazione", False, "T = √(SSN/10) senza segno, SSN emisferica SILSO per rotazione, SG su 7 rotazioni (H6-SSN; "
+                                   "nel fit il runner divide ancora per √10)", r"$T=\sqrt{SSN/10}$ (per rotazione)", "√(SSN/10)")
+    # 3. B_r HMI, variant A (masked)
+
+exec
+/bin/bash -lc "python3 -B - <<'PY'
+import csv, re, html, subprocess
+from pathlib import Path
+src = Path('reports/RESOCONTO_EQ8_20261223/RESOCONTO_EQ8.html').read_text().split('Tabella 6.3b.',1)[1].split('</table>',1)[0]
+rows = [[html.unescape(re.sub('<["'^>]*>'"','',t)) for t in re.findall('<td>(.*?)</td>',row)] for row in re.findall('<tr>(.*?)</tr>',src,re.S) if '<td>' in row]
+with open('results/EQ8_BIC/BIC_TAU_BY_T_VERSION.csv') as f:
+    data = list(csv.DictReader(f))
+by_id = {(r['version'].split('_',1)[0],r['level']):r for r in data}
+assert len(rows) == 15 and len(data) == len(by_id) == 30
+assert set(row[0] for row in rows) == {k[0] for k in by_id}
+assert all(r['best_model']=='M0' for r in data)
+pdf_file='/home/gianluca/Desktop/RESOCONTO_BL_EQ8_23dic/RESOCONTO_EQ8.pdf'
+pdf=subprocess.check_output(['pdftotext','-layout',pdf_file,'-'], text=True).split('Tabella 6.3b.',1)[1].split('ΔBIC > 0',1)[0]
+pdf_rows = {t[0]:t[-10:] for line in pdf.splitlines() if (t:=line.split()) and t[0] in {row[0] for row in rows}}
+for label,source,definition,*values in rows:
+    expected=[]
+    for level in ('R1','C2'):
+        r=by_id[label,level]
+        expected += [r['n_rows'], *[f\"{float(r[k]):+.1f}\".replace('.',',') for k in ('dBIC_M1_M0','dBIC_M2_M1')],r['tau_bic_days'],r['tau_dBIC2_min_days']+'–'+r['tau_dBIC2_max_days']]
+    assert values == expected, (label,values,expected)
+    assert pdf_rows[label]==expected, (label,pdf_rows[label],expected)
+print('15 identificativi, 30/30 modelli M0, 150/150 celle numeriche in HTML e PDF')
+PY" in /home/gianluca/BL_v8_3_stable
+ succeeded in 46ms:
+15 identificativi, 30/30 modelli M0, 150/150 celle numeriche in HTML e PDF
+
+exec
+/bin/bash -lc "rg -n -A 20 'def amplitude_at_cr' scripts/eq8_s3_ssn_yield.py
+python3 -B -c 'import csv,math; a=list(csv.DictReader(open(\"results/EQ8_BIC/BIC_TAU_BY_T_VERSION.csv\"))); print([(k,min(int(r[k]) for r in a),max(int(r[k]) for r in a)) for k in (\"n_rows\",\"n_cr\")]); print(sorted({round(math.log(int(r[\"n_cr\"])),2) for r in a}))'
+ls results/EQ8_BIC" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+88:def amplitude_at_cr(amp, h, k):
+89-    """Linear interpolation between month centres at the date of the centre of CR k (runner convention)."""
+90-    t = S1.dec_year(S1.jd_to_ts(JD0 + P_CR * (k + 0.5)))
+91-    a = amp[h]
+92-    return float(np.interp(t, a.year, a.A, left=np.nan, right=np.nan)), \
+93-        float(np.interp(t, a.year, a.Adot, left=np.nan, right=np.nan))
+94-
+95-
+96-# ----------------------------------------------------------------------------- designs with the second form
+97-
+98-def transform(D, daily, amp, predictors, exclude, seed_boot, synthetic_dD=None):
+99-    """New design dict for TR.prepare/replicate: same cells and Dbar, yield ΔD / I, weight I / mean(I), SSN or magnetic
+100-    predictors; cells with mean SSN in the window < MIN_MEAN_SSN dropped if `exclude`. The frozen weights() functions read
+101-    phi_sum_mx, which is replaced by I (the original flux is kept in phi_flux_mx)."""
+102-    data, info = {}, {}
+103-    days = WINDOW_CR * P_CR
+104-    for lag, d in D["data"].items():
+105-        d = d.copy()
+106-        sign = d.cycle.map(C5.SIGN if D["name"] == "C" else CE.SIGN).to_numpy()
+107-        dD = sign * (d.d1_g - d.d0_g).to_numpy() if synthetic_dD is None else synthetic_dD[lag]
+108-        I = np.array([window_integral(daily, h, int(k)) or np.nan for k, h in zip(d.k, d.hemisphere)])
+[('n_rows', 108, 1938), ('n_cr', 62, 179)]
+[4.13, 4.14, 4.29, 4.3, 5.07, 5.08, 5.1, 5.16, 5.18, 5.19]
+BIC_TAU_BY_T_VERSION.csv
+BIC_TAU_CURVES.csv
+VALIDATION.json
+
+exec
+/bin/bash -lc "pdftotext -layout reports/RESOCONTO_EQ8_20261223/RESOCONTO_EQ8.pdf - | sed -n '220,268p'" in /home/gianluca/BL_v8_3_stable
+ succeeded in 83ms:
+ C2 (celle)       M0 per tutti i 15 T         +1,9 … +5,1           +4,1 … +5,1             0 giorni                   0–3000 giorni; SIGNED: 0–300
+
+
+Tabella 6.3b. BIC e τ per ciascuna versione di T (τ in giorni; in ogni versione Ṫ è la derivata dello stesso T; M0 ha il BIC
+minimo in tutte le righe; «τ entro 2»: valori di τ con BIC della forma 2 entro 2 punti dal suo minimo).
+
+ T     fonte    definizione                        R1 (regioni)                                             C2 (celle)
+
+                                                   n        ΔBIC        ΔBIC           τ BIC     τ entro    n        ΔBIC         ΔBIC          τ BIC     τ entro
+                                                            M1−M0       M2−M1          min       2                   M1−M0        M2−M1         min       2
+
+ 01    SSN      ±√SSN mensile emisferico, Ṫ da     1926     +5,2        +5,2           0         0–3000     254      +5,1         +5,1          0         0–3000
+                SG7 (S1)
+
+ 01b   SSN      come 01, segno dopo la             1931     +5,2        +5,2           0         0–3000     254      +5,1         +5,1          0         0–3000
+                lisciatura (S2)
+
+ 01c   SSN      ampiezza S3 ai centri delle        1926     +5,2        +5,2           0         0–3000     254      +5,1         +5,1          0         0–3000
+                rotazioni
+
+ 02    SSN      √(SSN/10) per rotazione (H6-       1938     +5,2        +5,2           0         0–3000     255      +5,1         +5,1          0         0–3000
+                SSN)
+
+ 03    Br       Br HMI mascherato (variante A,     1938     +5,2        +5,2           0         0–3000     255      +4,8         +5,1          0         0–3000
+                primaria)
+
+ 04    Br       Br HMI senza maschera (H7)         1938     +5,2        +5,2           0         0–3000     255      +4,8         +5,1          0         0–3000
+
+ 04b   Br       come 04, T − Tmin                  1938     +5,2        +5,2           0         0–3000     255      +4,9         +5,1          0         0–3000
+
+ 05    Br       Br MDI+HMI (E-a2)                  1938     +5,2        +5,2           0         0–3000     255      +4,6         +5,1          0         0–3000
+
+ 06    Br       E-a2 con soglie 50/68 G            1938     +5,2        +5,2           0         0–3000     255      +4,8         +5,1          0         0–3000
+
+ 07    Br       Tsyn senza radice (variante B)     1938     +5,2        +5,2           0         0–3000     255      +5,0         +5,1          0         0–3000
+
+ 07b   Br       Tsyn integrale (SOURCES)           1938     +5,2        +5,2           0         0–3000     255      +5,1         +5,1          0         0–3000
+
+ 08    SHARP    SHARP giornaliero, senza           1912     +5,1        +5,1           0         0–3000     253      +5,1         +5,1          0         0–3000
+                esclusioni
+ 09    aree     aree delle macchie               920    +4,1          +4,3          0         0–3000     125   +3,9          +4,3          0         0–3000
+
+ 10    Bφ       Bφ vettoriale (pilota)           822    +3,7          +4,1          0         0–3000     108   +2,2          +4,1          0         0–3000
+
+ 11    SSN      SIGNED_CR_FINAL globale          1938   +5,2          +5,2          0         0–3000     255   +1,9          +5,1          0         0–300
+
+
+ΔBIC > 0: il modello più semplice è preferito. Un ΔBIC vicino a ln n significa che il parametro aggiunto non migliora l'adattamento. τ = 0 è il primo
+minimo sulla griglia, a pari merito con altri τ in 13 profili R1 e 1 C2; l'insieme «entro 2 punti» è descrittivo. Valori completi per versione:
+
+exec
+/bin/bash -lc "sed -n '1050,1143p' scripts/eq8_figures_nota.py
+rg -n 'ln n|BIC.*rotaz|numero di rotazioni' reports/RESOCONTO_EQ8_20261223/RESOCONTO_EQ8.html" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+    # 3. B_r HMI, variant A (masked)
+    a = _t_magnetic_A()
+    d = pd.DataFrame(dict(key=a.cr, hemisphere=a.hemisphere, year=year_of_cr_bl(a.cr), T=a["T"], Tdot_per_year=a.Tdot_per_day * 365.25))
+    out["03_Br_HMI_mascherato"] = (d, "rotazione", False, "T = √⟨|B_r|⟩ HMI 0–40°, pixel < 50 G a zero, regioni SHARP mascherate, SG 7 (variante A: "
+                                   "primario di B, C1, A, fig. 8)", r"$T=\sqrt{\langle|B_r|\rangle}$ (HMI, mascherato)", "√G")
+    # 4. B_r HMI, unmasked (H1/H7)
+    import eq8_h1_h7_reversal_quadrature as H7
+    act = H7.activity("unmasked")
+    rows = []
+    for h in "NS":
+        t = act[h]
+        rows.append(pd.DataFrame(dict(key=t.index, hemisphere=h, year=year_of_cr_bl(t.index), T=t["T"].to_numpy(),
+                                      Tdot_per_year=t.rate_signed.to_numpy() * 365.25)))
+    out["04_Br_HMI_senza_maschera"] = (pd.concat(rows), "rotazione", False, "T = √⟨|B_r|⟩ HMI 0–40°, pixel < 50 G a zero, senza maschera, SG 7 "
+                                       "(H1, H7; «integral» in B)", r"$T=\sqrt{\langle|B_r|\rangle}$ (HMI, senza maschera)", "√G")
+    # T - T_min (B, integral proxy sensitivity): minimum of sqrt(raw) per hemisphere subtracted before smoothing
+    import eq8_hmi_r1_prechecks as PC
+    mi = pd.read_csv(PC.MASKED)
+    mi = mi[(mi.status == "ok") & (mi.method == "unmasked")]
+    rawi = PC.series(mi, "raw_activity_g")
+    rows = []
+    for h in "NS":
+        r = np.sqrt(rawi[h].clip(lower=0))
+        T, D = _sg_series(r - r.min())
+        rows.append(pd.DataFrame(dict(key=r.index, hemisphere=h, year=year_of_cr_bl(r.index), T=T, Tdot_per_year=D * 365.25)))
+    out["04b_Br_HMI_T_meno_Tmin"] = (pd.concat(rows), "rotazione", False, "T − T_min: √⟨|B_r|⟩ HMI senza maschera meno il suo minimo per emisfero, "
+                                     "sottratto prima della lisciatura (sensibilità del passo B)", r"$T-T_{min}$ (HMI, senza maschera)", "√G")
+    # 5-6. B_r MDI + HMI (E-a2), primary and 50 G threshold
+    for name, f, txt in (("05_Br_MDI_HMI", PRED_E, "T = √⟨|B_r|⟩ sinottiche MDI e HMI 0–40°, senza soglia, A_MDI/1,367, SG 7 per strumento (E-a2: E-b, "
+                          "A su ARISE, C esteso, test 5)"),
+                         ("06_Br_MDI_HMI_soglia", Path("results/EQ8_E/PREDICTORS_THRESHOLDED_SENSITIVITY.csv"),
+                          "come E-a2 ma con soglia: 50 G su HMI e 68 G su MDI, raccordo MDI/1,36 (sensibilità di E-a2)")):
+        e = pd.read_csv(f)
+        d = pd.DataFrame(dict(key=e.cr, hemisphere=e.hemisphere, year=year_of_cr_bl(e.cr), T=e["T"], Tdot_per_year=e.Tdot_per_day * 365.25))
+        out[name] = (d, "rotazione", False, txt, r"$T=\sqrt{\langle|B_r|\rangle}$ (MDI + HMI)", "√G, scala HMI")
+    # 7. T_syn direct (variant B, no square root)
+    import eq8_hmi_r1_prechecks as PC
+    m = pd.read_csv(PC.MASKED)
+    m = m[(m.status == "ok") & (m.method == "source_mask")]
+    raw = PC.series(m, "raw_activity_g")
+    rows = []
+    for h in "NS":
+        T, D = _sg_series(raw[h])
+        rows.append(pd.DataFrame(dict(key=raw[h].index, hemisphere=h, year=year_of_cr_bl(raw[h].index), T=T, Tdot_per_year=D * 365.25)))
+    out["07_Tsyn_diretto_variante_B"] = (pd.concat(rows), "rotazione", False, "T = ⟨|B_r|⟩ senza radice (variante B, descrittiva), HMI mascherato, SG 7",
+                                         r"$T=\langle|B_r|\rangle$ (senza radice, mascherato)", "G")
+    sy = pd.read_csv("results/EQ8_HMI/HMI_MAGNETIC_ACTIVITY_BY_CR.csv")
+    d = pd.DataFrame(dict(key=sy.cr, hemisphere=sy.hemisphere, year=year_of_cr_bl(sy.cr), T=sy.activity_smoothed_g,
+                          Tdot_per_year=sy.activity_rate_g_per_day * 365.25))
+    out["07b_Tsyn_integrale"] = (d, "rotazione", False, "T_syn integrale senza radice (passo SOURCES): ⟨|B_r|⟩ HMI 0–40° senza maschera, pixel sotto 50 G posti a zero, lisciato e derivato "
+                                 "come nel file HMI_MAGNETIC_ACTIVITY_BY_CR.csv", r"$T_{syn}=\langle|B_r|\rangle$ (integrale)", "G")
+    # 8. SHARP daily (T_sharp) with the functions of step B (sharp_daily, tsharp_raw), keeping every family and HARP
+    import eq8_hmi_r1_observed as OB
+    keep, days = OB.sharp_daily(lambda h: None)
+    raw = OB.tsharp_raw(keep, days)
+    rows = []
+    for h in "NS":
+        v = np.sqrt(raw[h].clip(lower=0))
+        T, D = _sg_series(v)
+        rows.append(pd.DataFrame(dict(key=v.index, hemisphere=h, year=year_of_cr_bl(v.index), T=T, Tdot_per_year=D * 365.25)))
+    out["08_SHARP_giornaliero"] = (pd.concat(rows), "rotazione", False, "T = √(somma giornaliera di USFLUX SHARP, media per rotazione / 10²¹ Mx), "
+                                   "|lon| ≤ 60°, |lat| ≤ 40°, istante più vicino alle 12 TAI, ≥ 20 giorni validi, SG 7 (funzioni sharp_daily e tsharp_raw "
+                                   "del passo B; qui senza l'esclusione delle famiglie R1 e delle HARP C2 usata nei fit)",
+                                   r"$T=\sqrt{\langle\sum USFLUX\rangle/10^{21}\,\mathrm{Mx}}$", "adimensionale")
+    # 9. sunspot areas
+    ar, _ = _t_areas()
+    d = pd.DataFrame(dict(key=ar.cr, hemisphere=ar.hemisphere, year=year_of_cr_bl(ar.cr), T=ar["T"], Tdot_per_year=ar.Tdot_per_day * 365.25,
+                          cyc=ar.cyc))                  # cycles from the area minima (H6 / C long), not from dates
+    out["09_aree"] = (d, "rotazione", False, "T = √(area/100 μHem), aree Greenwich e USAF/NOAA 1874–2016, SG 7 (H6 aree, C lungo, Kodaikanal, B1)",
+                      r"$T=\sqrt{\bar A/100\,\mu\mathrm{Hem}}$", "adimensionale")
+    # 10. vector B_phi pilot (VECTOR/PILOT), primary threshold, per CR window
+    v = pd.read_csv("results/EQ8_HMI/VECTOR/PILOT/VECTOR_BP_BY_CR.csv")
+    rows = []
+    for h in "NS":
+        q = v[v.hemisphere == h].set_index("cr").threshold_0.sort_index()
+        q = q.reindex(range(int(q.index.min()), int(q.index.max()) + 1))
+        T, D = _sg_series(q)
+        rows.append(pd.DataFrame(dict(key=q.index, hemisphere=h, year=year_of_cr_bl(q.index), T=T, Tdot_per_year=D * 365.25)))
+    out["10_Bphi_vettoriale_pilota"] = (pd.concat(rows), "rotazione", True, "B_φ dalle mappe vettoriali HMI (pilota VECTOR, soglia 0), per rotazione, "
+                                        "lisciato con SG 7 qui per la figura; descrittivo", r"$B_\varphi$ vettoriale (pilota)", "G")
+    # 11. SIGNED_CR_FINAL (MWO repository, global signed sqrt SSN per CR, the toroidal proxy of the dynamo fits)
+    sg = pd.read_csv(Path("/home/gianluca/MWO-HMI-MDI-Polar-Flux-Signed-Sunspots/results/MWO/DATA/SIGNED_CR_FINAL_AND_AUDIT_ALTERNATIVE.csv"), usecols=["cr", "SIGNED_CR_FINAL", "cycle_sign"]).set_index("cr")
+    sg = sg.reindex(range(int(sg.index.min()), int(sg.index.max()) + 1))
+    csign = sg.cycle_sign.ffill().to_numpy()
+    sg = sg.SIGNED_CR_FINAL
+    T, D = _sg_series(sg)
+    flips = np.concatenate([[0], np.cumsum(np.abs(np.diff(csign)) > 0)])
+    cyc = flips - flips[-1] + 25                       # cycles delimited by the changes of the file's cycle sign (cycle_sign)
+    d = pd.DataFrame(dict(key=sg.index, hemisphere="G", year=year_of_cr_bl(sg.index), T=T, Tdot_per_year=D * 365.25, cyc=cyc))
+    out["11_SIGNED_globale"] = (d, "rotazione", True, "SIGNED_CR_FINAL: √SSN globale firmato per rotazione (repository MWO, sola lettura), proxy toroidale "
+                                "dei fit di dinamo D-L, M-AQ, D3; SG 7 qui per la figura; cicli delimitati dai cambi della colonna cycle_sign", r"$b=\pm\sqrt{SSN}$ globale (SIGNED)", "√SSN")
+    return out
+
+
+95:<li><b>BIC nominale e descrittivo</b>: $\mathrm{BIC}=n\ln(\mathrm{SSE}/n)+k\ln n$ con $n$ = rotazioni distinte, $k$ = 8, 9, 10 per M0, M1, M2, SSE pesata per flusso in R1 e uniforme in C2 (§ 6.3). <b>Fattori di Bayes</b> nel confronto bayesiano A.</li>
+123:<p>Per ognuna delle 15 versioni di T si sono adattati M0, M1 e M2(τ) alla <b>stessa</b> risposta (efficienza HMI, R1 e C2), con la stessa composizione e lo stesso codice di fit congelato. I tre modelli condividono le stesse righe entro ciascun T; fra le versioni il campione cambia (da 822 a 1938 regioni, da 108 a 255 celle) e quindi ln n varia da 4,13 a 5,19. La replica del passo B coincide entro la precisione numerica. Analisi post hoc, nominale e descrittiva, rivista da Codex (tre giri, ACCETTO).</p>
+149:<p class="small">ΔBIC &gt; 0: il modello più semplice è preferito. Un ΔBIC vicino a ln n significa che il parametro aggiunto non migliora l'adattamento. τ = 0 è il primo minimo sulla griglia, a pari merito con altri τ in 13 profili R1 e 1 C2; l'insieme «entro 2 punti» è descrittivo. Valori completi per versione: <code>results/EQ8_BIC/BIC_TAU_BY_T_VERSION.csv</code>.</p>
+
+exec
+/bin/bash -lc "rg -n -A 35 'def activity\\(' scripts/eq8_h1_h7_reversal_quadrature.py
+rg -n -A 20 'def ssn_amplitude\\(' scripts/eq8_s3_ssn_yield.py" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+95:def activity(method="unmasked"):
+96-    """Variant A: T = SG7(sqrt(max(T_syn, 0))), |Tdot| and signed Tdot per hemisphere and for the total sqrt(T_N + T_S)."""
+97-    a = pd.read_csv(C.MASKED)
+98-    a = a[(a.method == method) & (a.status == "ok")]
+99-    raw = {h: a[a.hemisphere == h].set_index("cr").raw_activity_g.reindex(GRID) for h in "NS"}
+100-    raw["tot"] = raw["N"] + raw["S"]
+101-    out = {}
+102-    for key, s in raw.items():
+103-        t = np.sqrt(s.clip(lower=0).to_numpy())
+104-        d = C.sg(t, 1)
+105-        out[key] = pd.DataFrame(dict(T=C.sg(t, 0), rate=np.abs(d), rate_signed=d), index=GRID)
+106-    return out
+107-
+108-
+109-def boundaries(cat):
+110-    """Magnetic cycle boundary k* per hemisphere (H2 overlap rule) and for the total (same rule on N + S)."""
+111-    b = {h: H2.overlap_end(cat, h) for h in "NS"}
+112-    b["tot"] = H2.overlap_end(cat.assign(hemisphere="T"), "T")
+113-    return b
+114-
+115-
+116-def windows(bound, last):
+117-    """Search windows common to N, S and to HMI and WSO: cycle 24 [2099, k_b - 1] (closed by the cycle boundary), cycle 25
+118-    [k_b, last HMI CR] (closed by the end of the common coverage). Values: (lo, hi, hi_is_data_end)."""
+119-    k_b = max(bound["N"], bound["S"])
+120-    return {24: (CYCLE24_START, k_b - 1, False), 25: (k_b, last, True)}
+121-
+122-
+123-# ----------------------------------------------------------------------------- H1
+124-
+125-def crossings(x, lo, hi):
+126-    """Sign changes between consecutive defined values in [lo, hi]: fractional zero (None if the gap > MAX_GAP) and
+127-    the bracketing CRs."""
+128-    v = x.loc[lo:hi].dropna()
+129-    k, y = v.index.to_numpy(), v.to_numpy()
+130-    out = []
+76:def ssn_amplitude():
+77-    """Unsigned monthly amplitude A = SG7(sqrt SSN_h) and its derivative per day (S1 rules, provisional excluded)."""
+78-    mon = S1.read_monthly()
+79-    ser = S1.build_series(mon, {ch: S1.read_minima() for ch in S1.CHANNELS})
+80-    out = {}
+81-    for h in "NS":
+82-        s = ser[h]
+83-        out[h] = pd.DataFrame(dict(year=S1.YEARS_M, A=np.abs(s.T_after.to_numpy()),
+84-                                   Adot=s.sign.to_numpy() * s.Tdot_after_per_day.to_numpy()))
+85-    return out
+86-
+87-
+88-def amplitude_at_cr(amp, h, k):
+89-    """Linear interpolation between month centres at the date of the centre of CR k (runner convention)."""
+90-    t = S1.dec_year(S1.jd_to_ts(JD0 + P_CR * (k + 0.5)))
+91-    a = amp[h]
+92-    return float(np.interp(t, a.year, a.A, left=np.nan, right=np.nan)), \
+93-        float(np.interp(t, a.year, a.Adot, left=np.nan, right=np.nan))
+94-
+95-
+96-# ----------------------------------------------------------------------------- designs with the second form
+
+codex
+VERDETTO: MODIFICO  
+I 15 identificativi e tutti i 150 valori numerici di R1 e C2 coincidono con il CSV, con i ΔBIC arrotondati a 0,1. Verificato anche il PDF sulla scrivania.  
+Rinomina «n» in «n righe». Nel § 6.3, ln n usa le 62–179 rotazioni distinte.  
+Nell’introduzione precisa che «τ BIC min» è il primo minimo sulla griglia di M2. Per 01c, specifica che l’ampiezza S3 e la sua derivata sono interpolate separatamente.
+tokens used
+36,702
+VERDETTO: MODIFICO  
+I 15 identificativi e tutti i 150 valori numerici di R1 e C2 coincidono con il CSV, con i ΔBIC arrotondati a 0,1. Verificato anche il PDF sulla scrivania.  
+Rinomina «n» in «n righe». Nel § 6.3, ln n usa le 62–179 rotazioni distinte.  
+Nell’introduzione precisa che «τ BIC min» è il primo minimo sulla griglia di M2. Per 01c, specifica che l’ampiezza S3 e la sua derivata sono interpolate separatamente.
