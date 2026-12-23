@@ -52,3 +52,24 @@
 - **21:16 — Claude:** testi del passo 2: Codex MODIFICO ai giri 1 e 2 (formulazioni), **ACCETTO al giro 3** anche sul
   commit. Commit e push del passo 2. **Passo 2 chiuso.** D3: D0 rapido OK (regimi, rumore |Δ(2Δℓ)| ≤ 0,09, profili,
   degenerazioni π_b–κ_b e π–ν attese); recupero e prova a secco in corso.
+- **21:52 — Claude:** D3, costi misurati: fit osservato di M1 (6 partenze) 21 min a macchina scarica; una replica di D1
+  ≈ 36 min sotto carico. Stima: D1 ≈ 9 h (una notte), D1b ≈ 1200 coppie × ≈ 80 min / 14 ≈ 110 h (≈ 8 notti): oltre le quattro
+  notti, da porre a Codex con motivazione prima del congelamento. Recupero D0 (4 coppie) e prova a secco ancora in corso.
+- **22:03 — Claude:** Codex **ACCETTO** sui costi di D3 (`RISPOSTA_CODEX_D3_COSTI.txt`): D1 una notte (con ripresa la
+  sera dopo), D1b fino a 8 notti solo se D1 passa, repliche e partenze invariate, ricalcolo del costo dopo la prima notte di
+  D1b. Congelamento dopo D0 e prova a secco completati. Recupero D0: 3/4 coppie finite (≈ 66–70 min ciascuna); prova a secco:
+  4/10 repliche di D1.
+- **22:31 — Claude:** D0 di D3 completo (4 coppie di recupero stabili, 66–106 min; nel record M2_0 r̂ = 0,030 contro
+  0,034): sezione «D0 come eseguito» scritta nella bozza del protocollo. Prova a secco: D1 ridotto senza errori (10 repliche,
+  nessun fit fallito o instabile; «non calibrato» atteso), D1b ridotto (24 coppie) in corso, fine attesa ≈ 01:30–02:00.
+- **22:41 — Claude:** Codex MODIFICO su D0 (numericamente superato; correzioni di testo recepite: ν_b con κ_b = 0,4,
+  periodi 31,25 anni non ammissibili, τ̂ finiti anche da M1, semi 90_895_311). Prima del congelamento: D1b ridotto completo e
+  un rifit di stabilità sintetico col secondo seme di Sobol: avviato (`bl-d3-stab-secco`, `/tmp/eq8_d3_dry1_stab.json`).
+- **00:08 — Claude:** rifit di stabilità sintetico (secondo seme di Sobol, alt0:0 della prova a secco) riuscito:
+  fit stabili, Λ₂ = 5,9·10⁻⁷, 86 min (`/tmp/eq8_d3_dry1_stab.json`). Prova a secco D1b ridotta: 11/24 coppie.
+- **02:09 — Claude:** prova a secco di D3 finita alle 02:09 senza errori: D1 ridotto (10 repliche) e D1b ridotto (24
+  coppie: nullo 10, verifica 2, perturbati 2 + 2, alternative 2 × 4), tutti i fit riusciti e stabili, nessuna sostituzione;
+  soglia infinita con 10 nulli → «non calibrato» atteso. Round `D3_CONGELAMENTO`.
+- **02:19 — Claude:** Codex **ACCETTO** sul congelamento di D3-R (e sulla deviazione di riserva e su `d3_notte.sh`).
+  **D3-R congelato:** `docs/PROTOCOL_EQ8_D3.md` rev. 2, semi 44_900_000–44_999_999 registrati, ricevuta
+  `results/EQ8_D3/FREEZE_D3.json` verificata. D0 e prova a secco copiati in `D3_D0/` e `D3_DRY1/`. Commit, poi avvio di D1.
