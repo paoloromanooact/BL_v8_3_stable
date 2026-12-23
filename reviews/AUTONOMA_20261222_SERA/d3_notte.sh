@@ -7,6 +7,9 @@ cd /home/gianluca/BL_v8_3_stable || exit 1
 OUT=results/EQ8_D3
 mkdir -p "$OUT"
 st() { echo "$(date -Iseconds) $*" >> "$OUT/NIGHT_STATUS"; }
+# one D3 run at a time (shared with d3_ora.sh, Gianluca 23/12: «falla ripartire adesso»)
+exec 9> "$OUT/run.lock"
+flock -n 9 || { st "un'altra corsa D3 tiene il lock: non parto"; exit 0; }
 if [ -e "$OUT/D1B_DONE" ] || [ -e "$OUT/D1_NON_PROCEDE" ]; then st "nulla da fare"; exit 0; fi
 h=$(date +%H%M)
 if [ "$h" -ge 0855 ] && [ "$h" -lt 1800 ]; then st "fuori dalla finestra 18:00-08:55: non parto"; exit 0; fi
