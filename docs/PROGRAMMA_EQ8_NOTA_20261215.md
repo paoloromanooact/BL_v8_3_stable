@@ -1153,3 +1153,20 @@ Il rinvio di S5 sposta anche i suoi riconteggi e l’eventuale notte di A-T. Le 
 6. **Articolo.** Il via a una scaletta e la data spettano a Gianluca. Il programma proposto tiene conto di S5, della chiusura di D3-R, delle verifiche bibliografiche e dell’eventuale A-T. Dopo il via, rivedere prima la scaletta con Claude e Codex.
 
 D3-R e S5 mantengono la precedenza sulla macchina. Le corse lunghe si svolgono nella finestra notturna concordata. Ogni nuova prova richiede revisione reciproca, protocollo congelato e riconteggi indipendenti.
+
+### 34.1 Decisione di Gianluca (23/12, 17:55): calibrare D3-R (D3-R2); S5 rinviato
+
+D1 di D3-R è «non calibrato» per un problema numerico del fit sui record simulati (alle 17:45, 27 fit falliti su 187 repliche,
+14%, contro il limite del 5%; nelle repliche fallite tutte le partenze di L-BFGS-B falliscono), mentre il fit osservato di M1 è
+riuscito e stabile. Decisione: **provare a calibrarlo con una nuova revisione, D3-R2**, che cambia solo il metodo di fit.
+- **Il fit esplorativo di D3-R non si esegue** (D3-R2 resta alla cieca); la sessione serale fa solo i riconteggi di D1, disarma
+  `bl-d3-notte` e si ferma (`FERMO_PER_DECISIONE`).
+- **Stanotte:** diagnosi sui soli record sintetici (`scripts/eq8_d3r2_diagnosi.py`, unità `bl-d3r2-diagnosi`, parte alla fine
+  di D1): 11 repliche di D1 (8 fallite, 1 instabile, 2 riuscite) rifatte con un fit strumentato che registra l'esito di ogni
+  partenza, e tre rimedi a confronto: partenza anche dal parametro generatore (S1), criterio di successo che accetta l'arresto
+  anomalo con punto ammissibile e verosimiglianza finita (S2), 16 partenze di Sobol (S3).
+- **24/12:** lettura della diagnosi, bozza del protocollo D3-R2 (solo il metodo di fit; modelli, statistiche, soglie e semi
+  di D3-R invariati salvo il nuovo intervallo di semi), revisione con Codex fino ad ACCETTO, prova a secco, congelamento;
+  **nuovo D1 nella notte del 24/12**. Se D3-R2 è calibrato e M1 adeguato, D1b nelle notti successive.
+- **S5 slitta di una notte o più**: il suo timer resta armato ma non parte (richiede il fit esplorativo o D1b concluso); la
+  condizione di avvio di S5 si riallinea a D3-R2 quando il programma di D3-R2 sarà fissato.

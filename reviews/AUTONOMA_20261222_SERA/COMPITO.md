@@ -1,5 +1,7 @@
 # Compito della sessione Claude autonoma (22/12/2026 sera): chiusura di D, punti restanti della nota, terza famiglia
 
+> **23/12 17:55 — DECISIONE DI GIANLUCA:** si prova a calibrare D3-R (D3-R2). **NON eseguire il fit esplorativo di D3-R.** Vedi la sezione finale di `STATO.md`.
+
 Gianluca (22/12, 19:50, sessione interattiva), dopo aver letto gli esiti di D-L e M-AQ: «Chiudi D, passa ai punti della
 nota di 5 pagine che restano e poi apri una terza famiglia di modelli. revisionati sempre con codex mutuamente».
 Sei una sessione autonoma: nessuno risponde a domande; documenta tutto in `reviews/AUTONOMA_20261222_SERA/STATO.md`

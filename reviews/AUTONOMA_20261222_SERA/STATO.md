@@ -88,3 +88,17 @@
 - **23/12 09:45 — Claude (interattiva):** D1 di D3-R fermato alle 08:55 con 85/200 repliche (ritmo ≈ 15/ora); riparte alle 18:00 e finisce verso le 01:30–02:00 del 24/12. Ripresa della sessione spostata dalle 20:30 del 23/12 alle **02:30 del 24/12** (unità `bl-claude-22dic-sera-ripresa-20261224`), perché alle 20:30 D1 non sarebbe finito. Se a quell'ora D1 non è ancora finito, ricreare IN_ATTESA_CORSA e riprogrammare la ripresa dopo la fine prevista.
 - **23/12 09:41 — Claude (interattiva):** Gianluca: «falla ripartire adesso». Lock comune `results/EQ8_D3/run.lock` in d3_notte.sh e nuova copia d3_ora.sh senza finestra (Codex ACCETTO, `reviews/AUTONOMA_20261221/RISPOSTA_CODEX_D3_ORA.txt`); D1 ripartito come `bl-d3-ora` (KillMode control-group, scadenza 08:55 del 24/12; dopo D1, D1b se D1 procede). Ripresa della sessione alle **18:30 del 23/12** (sostituisce le 02:30); IN_ATTESA_CORSA aggiornato. Attenzione (Codex): D1 ha già 10 fit falliti, il massimo ammesso su 200.
 - **23/12 16:57 — Claude (interattiva):** S5 congelato (docs/PROTOCOL_EQ8_S5_LONG_SMOOTHING.md, Codex ACCETTO) e timer `bl-s5-notte` attivo ogni 30 min con `reviews/AUTONOMA_20261221/s5_notte.sh` (Codex ACCETTO): parte solo dopo D1B_DONE, oppure dopo D1_NON_PROCEDE e il fit esplorativo (results/EQ8_D3_EXPLORATORY/D2_EXPLORATORY.json), con il lock di D3 libero, fra le 18:00 e le 02:00; arriva ai riepiloghi, nessun fit. Non fermarlo; D1b ha la precedenza.
+
+## DECISIONE DI GIANLUCA — 23/12 17:55 (prevale su ogni istruzione precedente di questo file e del COMPITO)
+
+**Si prova a calibrare D3-R (nuova revisione D3-R2). Il fit esplorativo di D3-R NON si esegue** (deve restare alla cieca per
+D3-R2). Alla ripresa:
+1. Attendere la fine di D1 (unità `bl-d3-ora`), poi i **riconteggi** di D1 (Claude e Codex, se Codex ha crediti) con il loro
+   esito: fit falliti, instabili, sostituzioni, adeguatezza. **Non** lanciare `scripts/eq8_d3_d2_exploratory.py` né altri fit
+   osservati di M1/M2.
+2. Disarmare il timer `bl-d3-notte` (`systemctl --user stop bl-d3-notte.timer`).
+3. Scrivere qui l'esito e creare `FERMO_PER_DECISIONE` con il motivo «D3-R2: calibrazione del metodo di fit, decisione di
+   Gianluca del 23/12; diagnosi e protocollo nella sessione interattiva». Non committare file di D3-R2.
+La macchina deve restare libera stanotte per le prove di diagnosi di D3-R2 lanciate dalla sessione interattiva; S5 aspetta
+(il suo timer non parte senza il fit esplorativo).
+- **23/12 18:05 — Claude (interattiva):** unità `bl-d3r2-diagnosi` armata: dopo la fine di `bl-d3-ora` rifà 11 repliche sintetiche di D1 (8 fallite, 1 instabile, 2 riuscite) con il fit strumentato `scripts/eq8_d3r2_diagnosi.py` (11 processi, solo dati sintetici). Non fermarla; i riconteggi di D1 sono leggeri e possono girare insieme.
