@@ -1165,8 +1165,11 @@ riuscito e stabile. Decisione: **provare a calibrarlo con una nuova revisione, D
   di D1): 11 repliche di D1 (8 fallite, 1 instabile, 2 riuscite) rifatte con un fit strumentato che registra l'esito di ogni
   partenza, e tre rimedi a confronto: partenza anche dal parametro generatore (S1), criterio di successo che accetta l'arresto
   anomalo con punto ammissibile e verosimiglianza finita (S2), 16 partenze di Sobol (S3).
-- **24/12:** lettura della diagnosi, bozza del protocollo D3-R2 (solo il metodo di fit; modelli, statistiche, soglie e semi
+- **In sequenza, senza pause a orario fisso** (Gianluca: «fai tutto in sequenza»): la sessione autonoma D3-R2
+  (`reviews/AUTONOMA_20261224/COMPITO.md`, unità `bl-claude-24dic-catena`) parte appena finiscono la diagnosi e la sessione serale;
+  il nuovo D1 parte subito dopo il congelamento se si è nella finestra notturna; ogni ripresa avviene alla fine della corsa.
+- **Poi:** lettura della diagnosi, bozza del protocollo D3-R2 (solo il metodo di fit; modelli, statistiche, soglie e semi
   di D3-R invariati salvo il nuovo intervallo di semi), revisione con Codex fino ad ACCETTO, prova a secco, congelamento;
-  **nuovo D1 nella notte del 24/12**. Se D3-R2 è calibrato e M1 adeguato, D1b nelle notti successive.
+  **nuovo D1 appena congelato** (finestra 18:00–08:55). Se D3-R2 è calibrato e M1 adeguato, D1b nelle notti successive.
 - **S5 slitta di una notte o più**: il suo timer resta armato ma non parte (richiede il fit esplorativo o D1b concluso); la
   condizione di avvio di S5 si riallinea a D3-R2 quando il programma di D3-R2 sarà fissato.

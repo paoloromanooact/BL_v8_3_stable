@@ -1,7 +1,8 @@
 # Compito della sessione Claude autonoma del 24/12/2026: D3-R2 (calibrazione del metodo di fit di D3-R)
 
-Avviata dal timer `bl-claude-24dic` il 24/12 alle 07:00 (sorvegliante `bl-sorveglia-24dic` ogni 30 min dalle 07:30, rilancia
-solo dopo un limite d'uso). Gianluca ha chiuso la sessione interattiva il 23/12 alle 18:10 chiedendo di «procedere in
+Avviata dalla catena `bl-claude-24dic-catena` **appena finiscono la diagnosi notturna e la sessione serale** (Gianluca, 23/12:
+«fai tutto in sequenza invece di lasciare stacchi»); sorvegliante `bl-sorveglia-24dic` ogni 30 min, rilancia solo dopo un limite
+d'uso. **Niente attese a orario fisso:** ogni passo parte appena il precedente è chiuso. Gianluca ha chiuso la sessione interattiva il 23/12 alle 18:10 chiedendo di «procedere in
 automatico». Nessuno risponde a domande: documenta tutto in `reviews/AUTONOMA_20261224/STATO.md`.
 
 ## Regole permanenti (non negoziabili)
@@ -39,8 +40,8 @@ automatico». Nessuno risponde a domande: documenta tutto in `reviews/AUTONOMA_2
 
 0. **Stato.** Controlla `systemctl --user list-units --all 'bl-*'`, `reviews/D3R2_DIAGNOSI_20261223/STATO_DIAGNOSI`, la fine di
    STATO.md della sessione serale e `results/EQ8_D3/` (D1_ADEQUACY.json, D1_NON_PROCEDE). Se la diagnosi è ancora in corso,
-   crea `IN_ATTESA_CORSA`, programma la tua ripresa con un'unità systemd temporizzata dopo la fine stimata (come facevano le
-   sessioni precedenti) e termina.
+   crea `IN_ATTESA_CORSA`, programma la tua ripresa con un'unità systemd che **attende la fine della corsa** (ciclo di attesa su
+   `systemctl --user is-active`, come `catena.sh`) e ti rilancia subito dopo, e termina.
 1. **Lettura della diagnosi.** Per ciascuna replica: perché falliscono le partenze (messaggio di L-BFGS-B, ammissibilità,
    violazione di ω, verosimiglianza), quali rimedi recuperano il fit e con quale log-verosimiglianza rispetto al parametro
    generatore; le 2 repliche riuscite servono da controllo (un rimedio non deve cambiarne il risultato). Scrivi la sintesi in
@@ -54,15 +55,18 @@ automatico». Nessuno risponde a domande: documenta tutto in `reviews/AUTONOMA_2
 3. **Codice** `scripts/eq8_d3r2_dynamo.py`: importa `eq8_d3_dynamo` senza modificarlo e sostituisce `fit` (e ciò che serve) a
    tempo di esecuzione; percorsi `results/EQ8_D3R2/`; selftest; prova a secco ridotta su record sintetici fuori da `results/`
    con semi di prova; timing per stimare D1. Codex sul codice fino ad ACCETTO.
-4. **Congelamento** (ricevuta, semi registrati, copia congelata del protocollo con intestazione) e **avvio di D1 di D3-R2 alle
-   18:00 del 24/12** con un'unità systemd (finestra fino alle 08:55, ripresa per chiave la notte dopo, lock comune con D3 se
-   condiviso). Se D1 procede, D1b nelle notti successive (precedenza su S5). Commit e push.
+4. **Congelamento** (ricevuta, semi registrati, copia congelata del protocollo con intestazione) e **avvio di D1 di D3-R2 subito**
+   se si è nella finestra notturna (18:00–08:55) e la macchina è libera, altrimenti alle 18:00, con un'unità systemd (arresto alle
+   08:55, ripresa per chiave la sera stessa alle 18:00, lock comune con D3). Se D1 procede, D1b nelle notti successive (precedenza su S5). Commit e push.
 5. **S5** (congelato, timer `bl-s5-notte` armato): oggi la sua condizione aspetta il fit esplorativo di D3-R, che non si farà.
    Riallinea la condizione di `reviews/AUTONOMA_20261221/s5_notte.sh` a D3-R2 (S5 parte solo quando D3-R2 è chiuso: D1 non
    procede, o D1b concluso), con revisione di Codex; non far mai girare S5 insieme a D3-R2.
 6. **Testi:** § 34.2 del programma (esito della diagnosi, D3-R2, calendario), riga D3 della tabella D se cambia, STATO.md.
    Commit e push. Pilota B<sub>φ</sub> (Codex, timer delle 09:30): se Codex chiede la revisione di Claude sulla specifica della nuova
    prova (file `PER_CLAUDE_*` in `reviews/PILOTA_BPHI_20261224/`), rivedila e rispondi con un file; non avviarla tu.
-7. **Fine:** con D1 di D3-R2 avviato, crea `IN_ATTESA_CORSA`, programma la ripresa per il 25/12 alle 09:10 (lettura di D1,
-   riconteggi, decisione D1b o chiusura, poi S5) e termina. Se resta una decisione che spetta a Gianluca, scrivila in
+7. **In sequenza, senza stacchi:** con D1 di D3-R2 avviato, crea `IN_ATTESA_CORSA` e programma la tua ripresa **alla fine di D1**
+   (unità che attende la fine della corsa e ti rilancia), poi termina. Alla ripresa: riconteggi di D1 (Claude e Codex), poi
+   subito D1b se D1 procede (ripresa alla sua fine) oppure chiusura di D3-R2 (§ 33, tabella D), poi **S5** (condizione del timer
+   riallineata al punto 5: parte da solo appena D3-R2 è chiuso), poi i riconteggi di S5 alla sua fine. Continua così finché il
+   programma del § 34 non richiede una decisione di Gianluca (A-T, nuova famiglia, articolo): allora scrivi `FERMO_PER_DECISIONE`. Se resta una decisione che spetta a Gianluca, scrivila in
    `FERMO_PER_DECISIONE` con le opzioni e fermati.

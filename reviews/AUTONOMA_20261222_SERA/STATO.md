@@ -102,3 +102,4 @@ D3-R2). Alla ripresa:
 La macchina deve restare libera stanotte per le prove di diagnosi di D3-R2 lanciate dalla sessione interattiva; S5 aspetta
 (il suo timer non parte senza il fit esplorativo).
 - **23/12 18:05 — Claude (interattiva):** unità `bl-d3r2-diagnosi` armata: dopo la fine di `bl-d3-ora` rifà 11 repliche sintetiche di D1 (8 fallite, 1 instabile, 2 riuscite) con il fit strumentato `scripts/eq8_d3r2_diagnosi.py` (11 processi, solo dati sintetici). Non fermarla; i riconteggi di D1 sono leggeri e possono girare insieme.
+- **23/12 18:15 — Claude (interattiva), aggiunta alla decisione di Gianluca:** se Codex non ha crediti, fai i riconteggi di D1 da sola con un'autorevisione documentata (`AUTOREVISIONE_CLAUDE_D1.md`; Gianluca: «codex non ha token, revisionati da solo») e non aspettare: appena scritto `FERMO_PER_DECISIONE` parte in sequenza la sessione D3-R2 (`bl-claude-24dic-catena`), che chiederà a Codex la verifica a posteriori.

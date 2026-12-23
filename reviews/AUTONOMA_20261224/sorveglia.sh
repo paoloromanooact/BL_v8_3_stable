@@ -9,7 +9,7 @@ say() { echo "$(date -Is) $*" >> "$LOG"; }
 stop() { echo "$* ($(date -Is)); il sorvegliante non rilancia. Vedere sessione*.jsonl/err e STATO.md." > "$D/FERMO_PER_DECISIONE"; say "FERMO: $*"; exit 0; }
 exec 7> "$D/sorveglia.lock"; flock -n 7 || exit 0                    # one watchdog at a time (whole run under this lock)
 { [ -e "$D/FINITO" ] || [ -e "$D/FERMO_PER_DECISIONE" ] || [ -e "$D/IN_ATTESA_CORSA" ]; } && exit 0
-[ "$(date +%s)" -lt "$(date -d '2026-12-24 07:00' +%s)" ] && exit 0
+[ -e "$D/AVVIATA" ] || exit 0                                       # the chain launcher has not started the session yet
 exec 8> "$D/sessione.lock"
 flock -n 8 || { say "sessione attiva (lock occupato)"; exit 0; }
 flock -u 8; exec 8>&-
