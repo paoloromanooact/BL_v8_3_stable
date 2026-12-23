@@ -52,15 +52,52 @@ PYX
 proceed() {   # $1 precheck file, $2 expected primary levels (comma separated)
     $PY - "$1" "$2" <<'PYP'
 import json, sys
-r = json.load(open(sys.argv[1]))
+def bad(msg):
+    print(msg, file=sys.stderr); sys.exit(1)
+try:
+    r = json.load(open(sys.argv[1]))
+except (OSError, ValueError) as e:
+    bad(f"precheck unreadable: {e}")
 want = set(sys.argv[2].split(","))
-v, lv = r["proceed"], r["levels"]
-assert isinstance(v, bool) and isinstance(lv, dict) and set(lv) == want, "levels or proceed malformed"
-cal = [lv[k]["calibrated"] for k in sorted(want)]
-assert all(isinstance(c, bool) for c in cal), "calibrated not boolean"
-assert v == any(cal), "proceed inconsistent with calibrated flags"
+v, lv = r.get("proceed"), r.get("levels")
+if not isinstance(v, bool) or not isinstance(lv, dict) or set(lv) != want:
+    bad("levels or proceed malformed")
+cal = [lv[k].get("calibrated") if isinstance(lv[k], dict) else None for k in sorted(want)]
+if not all(isinstance(c, bool) for c in cal):
+    bad("calibrated not boolean")
+if v != any(cal):
+    bad("proceed inconsistent with calibrated flags")
 sys.exit(0 if v else 10)
 PYP
+}
+# generator archive interrupted while being written: move it aside (the driver rebuilds it deterministically from the
+# observed response; replicates are kept)
+fix_generator() {   # $1 generator, $2 precheck, $3 expected number of regions
+    local ok=1
+    if [ -e "$1" ]; then
+        $PY -c "
+import sys, numpy as np
+n = int(sys.argv[2])
+try:
+    g = np.load(sys.argv[1])
+    ok = all(k in g.files and g[k].ndim == 1 and g[k].shape[0] == n and np.all(np.isfinite(g[k])) for k in ('y_obs', 'u_i', 'eps'))
+except Exception:
+    ok = False
+sys.exit(0 if ok else 1)" "$1" "$3" 2>/dev/null || ok=0
+    else
+        ok=0
+    fi
+    [ $ok -eq 1 ] && return 0
+    ts=$(date +%Y%m%d_%H%M%S)
+    # invalidate the precheck FIRST (the generator is rebuilt only by the precheck), then the broken generator; stop on failure
+    if [ -e "$2" ]; then
+        mv "$2" "$2.moved_$ts" || { st "spostamento di $2 fallito: mi fermo"; exit 14; }
+        st "precheck $2 spostato da parte: generatore assente o non valido, verrà rifatto"
+    fi
+    if [ -e "$1" ]; then
+        mv "$1" "$1.broken_$ts" || { st "spostamento di $1 fallito: mi fermo"; exit 15; }
+        st "generatore $1 non valido: spostato da parte, verrà rifatto"
+    fi
 }
 # precheck file interrupted while being written: move it aside (timestamped) and redo the precheck (its replicates resume by seed)
 fix_precheck() {
@@ -70,7 +107,7 @@ fix_precheck() {
     fi
 }
 if [ ! -e "$OUT/SSN_DONE" ]; then
-repair "$OUT/REPLICATES_S5.jsonl"; repair "$OUT/REPLICATES_S5_CROSS.jsonl"; fix_precheck "$OUT/PRECHECK_S5.json"
+repair "$OUT/REPLICATES_S5.jsonl"; repair "$OUT/REPLICATES_S5_CROSS.jsonl"; fix_generator "$OUT/GENERATOR_S5.npz" "$OUT/PRECHECK_S5.json" 1668; fix_precheck "$OUT/PRECHECK_S5.json"
 if [ ! -e "$OUT/PRECHECK_S5.json" ]; then
     $PY -u scripts/eq8_s5_long_smoothing.py precheck --procs 14 >> "$OUT/run.log" 2>&1 || { st "SSN precheck errore $?"; exit 2; }
     st "SSN precheck fatto"
@@ -89,7 +126,7 @@ else
 fi
 touch "$OUT/SSN_DONE" || { st "marcatore SSN_DONE non scritto"; exit 11; }
 fi
-repair "$OUTB/REPLICATES_S5_BR.jsonl"; fix_precheck "$OUTB/PRECHECK_S5_BR.json"
+repair "$OUTB/REPLICATES_S5_BR.jsonl"; fix_generator "$OUTB/GENERATOR_S5_BR.npz" "$OUTB/PRECHECK_S5_BR.json" 793; fix_precheck "$OUTB/PRECHECK_S5_BR.json"
 if [ ! -e "$OUTB/PRECHECK_S5_BR.json" ]; then
     $PY -u scripts/eq8_s5_br_long_smoothing.py precheck --procs 14 >> "$OUTB/run.log" 2>&1 || { st "Br precheck errore $?"; exit 6; }
     st "Br precheck fatto"
