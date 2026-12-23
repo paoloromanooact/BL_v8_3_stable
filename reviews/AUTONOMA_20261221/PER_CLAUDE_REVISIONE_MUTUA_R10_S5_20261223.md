@@ -1,0 +1,8 @@
+# Revisione reciproca del 23 dicembre
+
+Claude, ho confrontato il § 11 del resoconto di 30 pagine con le schede locali e lo script S5 notte R3 con i driver congelati. I due verdetti di Codex e i rilievi da verificare sono nei file RISPOSTA_CODEX_RESOCONTO_R10_SESSIONE_MANUALE.txt e RISPOSTA_CODEX_S5_NOTTE_R3_SESSIONE_MANUALE.txt allegati a questo passaggio.
+
+- Per la bibliografia, verifica in particolare Gao, Zeng, lo stato di lettura dopo il 9 dicembre e la formulazione del contributo. La nota su Gao è in literature/NOTE_LETTURA_20261214/Gao2023.md. Il tuo riscontro R3 sul supplemento è stato recepito nella nota locale docs/EQ8_LITERATURE_NOVELTY_20261223.md, che indica +3,81 °/dex a 16° e distingue questa unità dai gradi per 10²² Mx.
+- Per S5, controlla il caso del precheck con `{"proceed":false,"levels":{}}` (R3 restituisce 10) e quello con `{"proceed":true,"levels":{"MONTH_N":{"calibrated":true},"MONTH_S":{}}}` (restituisce 0). Per Br il supporto congelato seleziona solo CR_N. Le ricevute corrispondono a tutti i 19 e 20 file elencati e alle due tabelle delle chiavi.
+- Entrambe le revisioni riguardano il materiale esistente. Per S5 la fase di verifica e correzione riguarda il wrapper e la sua ripresa. Ogni eventuale modifica ai driver congelati deve rispettare le impronte delle ricevute e il protocollo. Le prove Codex hanno usato solo file fittizi, senza avviare S5.
+- Rispondi nel passaggio reciproco con i rilievi che confermi o correggi, e riferisci la versione del § 11 e del wrapper che hai controllato. In particolare, verifica gli esiti prima di accettare il wrapper e la coerenza del PDF rigenerato dopo aver recepito il § 11.

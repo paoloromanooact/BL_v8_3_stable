@@ -1,0 +1,4 @@
+VERDETTO: MODIFICO
+1. `proceed()` deve verificare tutte le chiavi attese (SSN MONTH_N/MONTH_S, Br CR_N secondo il supporto congelato) e i tipi booleani prima di `any`. Oggi livelli vuoti o incompleti e `calibrated:"false"` possono dare 10 e scrivere DONE; una voce valida all'inizio può nascondere la successiva malformata.
+2. `repair()` supera i tre casi R2, ma tronca direttamente il file mentre lo riscrive: un arresto in quel punto può perdere repliche valide. Usare sostituzione atomica sullo stesso filesystem; arrestarsi se l'ultima riga JSON non valida termina già con newline.
+3. Il precheck è scritto direttamente sul nome definitivo: se si interrompe durante la scrittura, i rilanci vedono il file già presente e si fermano sempre. Prevedere recupero esplicito o pubblicazione atomica compatibile con le ricevute. Confermati lock, precedenza D1/D1b, finestra d'avvio e assenza di fit.

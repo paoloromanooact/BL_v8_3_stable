@@ -25,7 +25,7 @@ st "avvio"
 repair() {
     [ -e "$1" ] || return 0
     $PY - "$1" <<'PYX' || { st "riparazione di $1 fallita"; exit 9; }
-import json, sys
+import json, os, sys, tempfile
 p = sys.argv[1]
 text = open(p).read()
 lines = text.split("\n")
@@ -35,26 +35,47 @@ for i in idx:
     try:
         json.loads(lines[i]); good.append(lines[i])
     except ValueError:
-        if i == idx[-1]:
-            bad = 1                                   # only the last non-empty line may be truncated
+        if i == idx[-1] and not text.endswith("\n"):
+            bad = 1                                   # only an unterminated last line may be a truncated write
         else:
-            sys.exit(f"{p}: corrupted line {i} not at the end")
+            sys.exit(f"{p}: corrupted line {i} (complete or not final): manual check needed")
 if bad or (good and not text.endswith("\n")):
-    open(p, "w").write("\n".join(good) + "\n")
+    fd, tmp = tempfile.mkstemp(dir=os.path.dirname(os.path.abspath(p)), prefix=".repair_")
+    with os.fdopen(fd, "w") as fh:
+        fh.write("\n".join(good) + "\n")
+        fh.flush(); os.fsync(fh.fileno())
+    os.replace(tmp, p)                                # atomic on the same filesystem
     print(f"{p}: dropped {bad} truncated line(s), final newline ensured")
 PYX
 }
 # proceed flag of a precheck file: 0 = proceed, 10 = no hemisphere calibrated, anything else = read/validation error (stop)
-proceed() {
-    $PY -c "import json,sys; r=json.load(open('$1')); v=r['proceed']; assert isinstance(v,bool); assert v == any(l['calibrated'] is True for l in r['levels'].values()); sys.exit(0 if v else 10)"
+proceed() {   # $1 precheck file, $2 expected primary levels (comma separated)
+    $PY - "$1" "$2" <<'PYP'
+import json, sys
+r = json.load(open(sys.argv[1]))
+want = set(sys.argv[2].split(","))
+v, lv = r["proceed"], r["levels"]
+assert isinstance(v, bool) and isinstance(lv, dict) and set(lv) == want, "levels or proceed malformed"
+cal = [lv[k]["calibrated"] for k in sorted(want)]
+assert all(isinstance(c, bool) for c in cal), "calibrated not boolean"
+assert v == any(cal), "proceed inconsistent with calibrated flags"
+sys.exit(0 if v else 10)
+PYP
+}
+# precheck file interrupted while being written: move it aside (timestamped) and redo the precheck (its replicates resume by seed)
+fix_precheck() {
+    [ -e "$1" ] || return 0
+    if ! $PY -c "import json; json.load(open('$1'))" 2>/dev/null; then
+        mv "$1" "$1.broken_$(date +%Y%m%d_%H%M%S)" && st "precheck $1 illeggibile: spostato da parte, verrà rifatto"
+    fi
 }
 if [ ! -e "$OUT/SSN_DONE" ]; then
-repair "$OUT/REPLICATES_S5.jsonl"; repair "$OUT/REPLICATES_S5_CROSS.jsonl"
+repair "$OUT/REPLICATES_S5.jsonl"; repair "$OUT/REPLICATES_S5_CROSS.jsonl"; fix_precheck "$OUT/PRECHECK_S5.json"
 if [ ! -e "$OUT/PRECHECK_S5.json" ]; then
     $PY -u scripts/eq8_s5_long_smoothing.py precheck --procs 14 >> "$OUT/run.log" 2>&1 || { st "SSN precheck errore $?"; exit 2; }
     st "SSN precheck fatto"
 fi
-proceed "$OUT/PRECHECK_S5.json"; pr=$?
+proceed "$OUT/PRECHECK_S5.json" MONTH_N,MONTH_S; pr=$?
 if [ $pr -ne 0 ] && [ $pr -ne 10 ]; then st "SSN: PRECHECK_S5.json illeggibile o non valido (codice $pr): mi fermo"; exit 10; fi
 if [ $pr -eq 0 ]; then
     $PY -u scripts/eq8_s5_long_smoothing.py power --procs 14 >> "$OUT/run.log" 2>&1 || { st "SSN power errore $?"; exit 3; }
@@ -68,12 +89,12 @@ else
 fi
 touch "$OUT/SSN_DONE" || { st "marcatore SSN_DONE non scritto"; exit 11; }
 fi
-repair "$OUTB/REPLICATES_S5_BR.jsonl"
+repair "$OUTB/REPLICATES_S5_BR.jsonl"; fix_precheck "$OUTB/PRECHECK_S5_BR.json"
 if [ ! -e "$OUTB/PRECHECK_S5_BR.json" ]; then
     $PY -u scripts/eq8_s5_br_long_smoothing.py precheck --procs 14 >> "$OUTB/run.log" 2>&1 || { st "Br precheck errore $?"; exit 6; }
     st "Br precheck fatto"
 fi
-proceed "$OUTB/PRECHECK_S5_BR.json"; pr=$?
+proceed "$OUTB/PRECHECK_S5_BR.json" CR_N; pr=$?
 if [ $pr -ne 0 ] && [ $pr -ne 10 ]; then st "Br: PRECHECK_S5_BR.json illeggibile o non valido (codice $pr): mi fermo"; exit 12; fi
 if [ $pr -eq 0 ]; then
     $PY -u scripts/eq8_s5_br_long_smoothing.py power --procs 14 >> "$OUTB/run.log" 2>&1 || { st "Br power errore $?"; exit 7; }
