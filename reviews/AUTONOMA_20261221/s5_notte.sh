@@ -15,7 +15,10 @@ st() { echo "$(date -Iseconds) $*" >> "$OUT/NIGHT_STATUS"; }
 exec 8> "$OUT/run.lock"
 flock -n 8 || exit 0                                     # an S5 run is already going
 D3=results/EQ8_D3
-if [ ! -e "$D3/D1_NON_PROCEDE" ] && [ ! -e "$D3/D1B_DONE" ]; then exit 0; fi   # D1/D1b precedence
+# D3-R first: D1b done, or D1 not proceeding AND its declared exploratory fit written (order of the to-do list)
+if [ ! -e "$D3/D1B_DONE" ]; then
+    if [ ! -e "$D3/D1_NON_PROCEDE" ] || [ ! -e results/EQ8_D3_EXPLORATORY/D2_EXPLORATORY.json ]; then exit 0; fi
+fi
 exec 9> "$D3/run.lock"
 flock -n 9 || exit 0                                     # D3 still holds the machine
 h=$(date +%H)
