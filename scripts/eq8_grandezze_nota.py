@@ -414,11 +414,12 @@ def g14():
         g = c[c.hemisphere == h].set_index("cr").sort_index()
         for col, ls, lab in (("eps_map", "-", "da mappa (Di)"), ("eps_bmr", "--", "da bipolo (Di_bmr)")):
             sm = g[col].reindex(range(int(c.cr.min()), int(c.cr.max()) + 1)).rolling(13, center=True, min_periods=5).median()
+            sm = sm.where(sm.index.isin(g.index))                              # break at missing cells
             ax.plot(year_of_cr(sm.index), sm.values, ls, color=COL[h], lw=1.4, label=f"{LAB[h]}, {lab}")
     ax.axhline(0, color="k", lw=0.6)
     ax.set_ylabel("efficienza (Mm)")
     ax.set_title("Efficienza ARISE MDI + HMI per rotazione × emisfero, da mappa e da bipolo (mediane su 13 rotazioni)\n"
-                 r"$\epsilon=\sum_i\Phi_i e_i/\sum_i\Phi_i,\quad e_i=\sigma_c\,8\pi R^2R_{ref}D_i/(3\Phi_i)$", fontsize=10)
+                 r"$\epsilon=\sum_i\Phi_i e_i/\sum_i\Phi_i,\quad e_i=\sigma_c\,8\pi R^2R_{ref}D_i/(3\Phi_i)\times10^{-8}$ (cm → Mm)", fontsize=10)
     ax.legend(fontsize=7, ncol=2)
     save(fig, "G14_ARISE_mappa_e_bipolo", f"Stesse {len(c)} celle della fig. B7 (almeno 3 regioni, campione ARISE di H6-SSN, CR "
          "1912–2303): momento di dipolo del catalogo dalla mappa (linee continue) e dal bipolo (tratteggio). Descrittivo.",

@@ -100,6 +100,7 @@ def fig1():
             if h != "total":
                 ax.plot(g.date, g[col], ".", ms=3, color=c, alpha=0.8)
             sm = g.set_index("date")[col].rolling("365D", center=True, min_periods=6).median()
+            sm = sm.reindex(pd.date_range(sm.index.min(), sm.index.max(), freq="MS"))   # missing months break the line
             ax.plot(sm.index, sm.values, "-", color=c, lw=1.6 if h != "total" else 1.2, label=f"{lab}: mediana su 12 mesi")
         ax.axhline(0, color="k", lw=0.6)
         lo, hi = np.nanpercentile(e[col], 1), np.nanpercentile(e[col], 99)
@@ -154,6 +155,7 @@ def fig1_more():
         ax.plot(g.year, g.response_eps13_mm, ".", ms=4, color=col, alpha=0.8)
         sm = g.set_index("cr").response_eps13_mm.reindex(range(int(g.cr.min()), int(g.cr.max()) + 1)) \
             .rolling(13, center=True, min_periods=5).median()
+        sm = sm.where(sm.index.isin(g.cr))                                  # no line where the cell is missing
         ax.plot(year_of_cr_bl(sm.index), sm.values, "-", color=col, lw=1.6, label=f"{lab}: mediana su 13 rotazioni")
     ax.axhline(0, color="k", lw=0.6)
     ax.set_ylabel("efficienza (Mm)")
@@ -176,7 +178,9 @@ def fig1_more():
         for col, lab, st in (("e_ours", "nostra (e_i dell'eq. 13)", "k"), (cols[0], "catalogo, da mappa", "#ff7f0e"),
                              (cols[1], "catalogo, da bipolo", "#2ca02c")):
             med = m.groupby("cr")[col].median()
+            present = med.index
             med = med.reindex(range(int(m.cr.min()), int(m.cr.max()) + 1)).rolling(13, center=True, min_periods=5).median()
+            med = med.where(med.index.isin(present))                       # no line where no region
             ax.plot(year_of_cr_bl(med.index), med.values, "-", color=st, lw=1.6, label=lab)
         ax.plot(m.year, m[cols[0]], ".", ms=2, color="#ff7f0e", alpha=0.35)
         ax.axhline(0, color="k", lw=0.6)
@@ -224,6 +228,7 @@ def fig1_recalc():
         g = c[c.hemisphere == h].sort_values("cr")
         ax.plot(g.year, g.eps_map, ".", ms=3, color=col, alpha=0.7)
         sm = g.set_index("cr").eps_map.reindex(range(int(c.cr.min()), int(c.cr.max()) + 1)).rolling(13, center=True, min_periods=5).median()
+        sm = sm.where(sm.index.isin(g.cr))
         ax.plot(year_of_cr_bl(sm.index), sm.values, "-", color=col, lw=1.6, label=f"{lab}: da mappa, mediana su 13 rotazioni")
     ax.axvline(year_of_cr_bl(2097), color="#7f7f7f", ls="--", lw=1, label="passaggio MDI → HMI (CR 2097)")
     ax.axhline(0, color="k", lw=0.6)
@@ -257,10 +262,12 @@ def fig1_recalc():
         g = base[base.hemisphere == h].sort_values("CR")
         ax.plot(year_of_cr_bl(g.CR), g.eta, ".", ms=3, color=col, alpha=0.7)
         sm = g.set_index("CR").eta.reindex(range(int(base.CR.min()), int(base.CR.max()) + 1)).rolling(13, center=True, min_periods=5).median()
+        sm = sm.where(sm.index.isin(g.CR))
         ax.plot(year_of_cr_bl(sm.index), sm.values, "-", color=col, lw=1.6, label=f"{lab}: D*, mediana su 13 rotazioni")
     for (k, g), ls in zip([(k, v) for k, v in series.items() if k != "D*"], (":", "-.", "--")):
         tot = g.groupby("CR").apply(lambda x: (x.eta * x.phi).sum() / x.phi.sum())
         sm = tot.reindex(range(int(base.CR.min()), int(base.CR.max()) + 1)).rolling(13, center=True, min_periods=5).median()
+        sm = sm.where(sm.index.isin(tot.index))
         ax.plot(year_of_cr_bl(sm.index), sm.values, ls, color="k", lw=1.1, label=f"N + S (celle ammissibili, pesate in flusso), {k}")
     ax.axhline(0, color="k", lw=0.6)
     ax.set_ylabel("η (G/Mx)")

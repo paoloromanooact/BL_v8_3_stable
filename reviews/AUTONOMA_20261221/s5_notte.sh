@@ -24,10 +24,26 @@ flock -n 9 || exit 0                                     # D3 still holds the ma
 h=$(date +%H)
 if [ "$h" -lt 18 ] && [ "$h" -ge 2 ]; then exit 0; fi
 st "avvio"
+# hard stop at 08:55 (long runs only at night): every step runs under timeout; SIGINT lets the driver's Pool terminate its
+# workers, replicates are append-only by seed and resume the next night (a truncated last line is repaired at start)
+if [ "$(date +%H)" -ge 18 ]; then DEADLINE=$(date -d 'tomorrow 08:55' +%s); else DEADLINE=$(date -d 'today 08:55' +%s); fi
+run() {   # run a step until the deadline; exit 0 (resume next night) if the deadline stops it
+    local rem=$(( DEADLINE - $(date +%s) ))
+    if [ $rem -le 60 ]; then st "scadenza 08:55: mi fermo, riprendo la notte dopo"; exit 0; fi
+    timeout -s INT -k 120 $rem "$@"
+    local rc=$?
+    if [ $rc -eq 124 ] || [ $rc -eq 137 ]; then
+        if [ "$(date +%s)" -ge $(( DEADLINE - 5 )) ]; then
+            st "fermato dalla scadenza 08:55 durante: $*; riprende la notte dopo"; exit 0
+        fi
+        st "terminato in anticipo (codice $rc, non per scadenza) durante: $*: mi fermo"; exit 16
+    fi
+    return $rc
+}
 # repair: drop a truncated last line of an append-only replicate file (interruption during a write); counted in the status
 repair() {
     [ -e "$1" ] || return 0
-    $PY - "$1" <<'PYX' || { st "riparazione di $1 fallita"; exit 9; }
+    run $PY - "$1" <<'PYX' || { st "riparazione di $1 fallita"; exit 9; }
 import json, os, sys, tempfile
 p = sys.argv[1]
 text = open(p).read()
@@ -53,7 +69,7 @@ PYX
 }
 # proceed flag of a precheck file: 0 = proceed, 10 = no hemisphere calibrated, anything else = read/validation error (stop)
 proceed() {   # $1 precheck file, $2 expected primary levels (comma separated)
-    $PY - "$1" "$2" <<'PYP'
+    run $PY - "$1" "$2" <<'PYP'
 import json, sys
 def bad(msg):
     print(msg, file=sys.stderr); sys.exit(1)
@@ -78,7 +94,7 @@ PYP
 fix_generator() {   # $1 generator, $2 precheck, $3 expected number of regions
     local ok=1
     if [ -e "$1" ]; then
-        $PY -c "
+        run $PY -c "
 import sys, numpy as np
 n = int(sys.argv[2])
 try:
@@ -105,24 +121,24 @@ sys.exit(0 if ok else 1)" "$1" "$3" 2>/dev/null || ok=0
 # precheck file interrupted while being written: move it aside (timestamped) and redo the precheck (its replicates resume by seed)
 fix_precheck() {
     [ -e "$1" ] || return 0
-    if ! $PY -c "import json; json.load(open('$1'))" 2>/dev/null; then
+    if ! run $PY -c "import json; json.load(open('$1'))" 2>/dev/null; then
         mv "$1" "$1.broken_$(date +%Y%m%d_%H%M%S)" && st "precheck $1 illeggibile: spostato da parte, verrà rifatto"
     fi
 }
 if [ ! -e "$OUT/SSN_DONE" ]; then
 repair "$OUT/REPLICATES_S5.jsonl"; repair "$OUT/REPLICATES_S5_CROSS.jsonl"; fix_generator "$OUT/GENERATOR_S5.npz" "$OUT/PRECHECK_S5.json" 1668; fix_precheck "$OUT/PRECHECK_S5.json"
 if [ ! -e "$OUT/PRECHECK_S5.json" ]; then
-    $PY -u scripts/eq8_s5_long_smoothing.py precheck --procs 14 >> "$OUT/run.log" 2>&1 || { st "SSN precheck errore $?"; exit 2; }
+    run $PY -u scripts/eq8_s5_long_smoothing.py precheck --procs 14 >> "$OUT/run.log" 2>&1 || { st "SSN precheck errore $?"; exit 2; }
     st "SSN precheck fatto"
 fi
 proceed "$OUT/PRECHECK_S5.json" MONTH_N,MONTH_S; pr=$?
 if [ $pr -ne 0 ] && [ $pr -ne 10 ]; then st "SSN: PRECHECK_S5.json illeggibile o non valido (codice $pr): mi fermo"; exit 10; fi
 if [ $pr -eq 0 ]; then
-    $PY -u scripts/eq8_s5_long_smoothing.py power --procs 14 >> "$OUT/run.log" 2>&1 || { st "SSN power errore $?"; exit 3; }
+    run $PY -u scripts/eq8_s5_long_smoothing.py power --procs 14 >> "$OUT/run.log" 2>&1 || { st "SSN power errore $?"; exit 3; }
     st "SSN power fatto"
-    $PY -u scripts/eq8_s5_long_smoothing.py cross --procs 14 >> "$OUT/run.log" 2>&1 || { st "SSN cross errore $?"; exit 4; }
+    run $PY -u scripts/eq8_s5_long_smoothing.py cross --procs 14 >> "$OUT/run.log" 2>&1 || { st "SSN cross errore $?"; exit 4; }
     st "SSN cross fatto"
-    $PY -u scripts/eq8_s5_long_smoothing.py summary >> "$OUT/run.log" 2>&1 || { st "SSN summary errore $?"; exit 5; }
+    run $PY -u scripts/eq8_s5_long_smoothing.py summary >> "$OUT/run.log" 2>&1 || { st "SSN summary errore $?"; exit 5; }
     st "SSN riepiloghi fatti"
 else
     st "SSN: verifica preliminare non calibrata in entrambi gli emisferi, potenza non eseguita (esito registrato)"
@@ -131,15 +147,15 @@ touch "$OUT/SSN_DONE" || { st "marcatore SSN_DONE non scritto"; exit 11; }
 fi
 repair "$OUTB/REPLICATES_S5_BR.jsonl"; fix_generator "$OUTB/GENERATOR_S5_BR.npz" "$OUTB/PRECHECK_S5_BR.json" 793; fix_precheck "$OUTB/PRECHECK_S5_BR.json"
 if [ ! -e "$OUTB/PRECHECK_S5_BR.json" ]; then
-    $PY -u scripts/eq8_s5_br_long_smoothing.py precheck --procs 14 >> "$OUTB/run.log" 2>&1 || { st "Br precheck errore $?"; exit 6; }
+    run $PY -u scripts/eq8_s5_br_long_smoothing.py precheck --procs 14 >> "$OUTB/run.log" 2>&1 || { st "Br precheck errore $?"; exit 6; }
     st "Br precheck fatto"
 fi
 proceed "$OUTB/PRECHECK_S5_BR.json" CR_N; pr=$?
 if [ $pr -ne 0 ] && [ $pr -ne 10 ]; then st "Br: PRECHECK_S5_BR.json illeggibile o non valido (codice $pr): mi fermo"; exit 12; fi
 if [ $pr -eq 0 ]; then
-    $PY -u scripts/eq8_s5_br_long_smoothing.py power --procs 14 >> "$OUTB/run.log" 2>&1 || { st "Br power errore $?"; exit 7; }
+    run $PY -u scripts/eq8_s5_br_long_smoothing.py power --procs 14 >> "$OUTB/run.log" 2>&1 || { st "Br power errore $?"; exit 7; }
     st "Br power fatto"
-    $PY -u scripts/eq8_s5_br_long_smoothing.py summary >> "$OUTB/run.log" 2>&1 || { st "Br summary errore $?"; exit 8; }
+    run $PY -u scripts/eq8_s5_br_long_smoothing.py summary >> "$OUTB/run.log" 2>&1 || { st "Br summary errore $?"; exit 8; }
     st "Br riepiloghi fatti"
 else
     st "Br: verifica preliminare non calibrata, potenza non eseguita (esito registrato)"
