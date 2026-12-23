@@ -13,9 +13,10 @@ automatico». Nessuno risponde a domande: documenta tutto in `reviews/AUTONOMA_2
   spetta a Claude.
 - **Revisione mutua con Codex** per ogni protocollo, codice, riconteggio e testo: `bash reviews/AUTONOMA_20261224/codex_round.sh NOME`
   (legge `PROMPT_CODEX_NOME.txt`, scrive `RISPOSTA_CODEX_NOME.txt`), fino ad ACCETTO. **Se Codex non ha crediti** (out of credits,
-  usage limit): riprova ogni 30 minuti fino alle 15:00; se ancora assente, fai un'**autorevisione documentata**
-  (`AUTOREVISIONE_CLAUDE_<NOME>.md`, come indicato da Gianluca il 23/12: «codex non ha token, revisionati da solo») e procedi,
-  segnando in STATO.md che Codex dovrà verificare a posteriori.
+  usage limit): **aspetta Codex** (Gianluca, 23/12: le revisioni si fanno appena Codex è disponibile): crea
+  `IN_ATTESA_CORSA`, programma la tua ripresa fra 30 minuti con un'unità systemd temporizzata e termina; alla ripresa riprova.
+  Solo se Codex è ancora assente alle 12:00 del 24/12 fai un'**autorevisione documentata** (`AUTOREVISIONE_CLAUDE_<NOME>.md`)
+  e procedi, segnando in STATO.md che Codex dovrà verificare a posteriori.
 - **Pre-registrazione:** ogni regola nuova in un protocollo nuovo, congelato (ricevuta SHA-256, semi registrati in
   `docs/SEED_REGISTRY.md`) prima di qualunque corsa; via permanente di Gianluca dopo l'ACCETTO di Codex (o l'autorevisione sopra).
 - **Mai** toccare il repository MWO (`/home/gianluca/MWO-HMI-MDI-Polar-Flux-Signed-Sunspots`, sola lettura). Mai bozze di articolo.
