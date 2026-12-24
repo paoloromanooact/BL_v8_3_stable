@@ -1265,8 +1265,11 @@ il programma statistico R2, § 35.3).
   predittori (SG di riferimento e spline cubica su segnali con derivata nota, filtratura ripetuta in ogni replica; B_r HMI
   mascherato 03, C2 primario, R1 sensibilità); P10b test primario Λ₂₁ = 2(sup ℓ₂ − sup ℓ₁), senza χ² automatico, calibrato sul
   nullo composito con verifica indipendente (falsi positivi ≤ 5% e potenza ≥ 80%, incluso δ = 20%, come limiti simultanei al 95%;
-  specificità sotto M3 e M5), solo se manca una calibrazione equivalente; P10c regione congiunta calibrata al 95% di (a, b)
+  specificità sotto M3 e M5), solo se manca una calibrazione equivalente; P10c (**sempre eseguito**, decisione di Gianluca del
+  24/12 sera: costi e identificabilità fissano solo griglia e repliche; regione riportata anche se illimitata o con l'origine)
+  regione congiunta calibrata al 95% di (a, b)
   (costruzione di Neyman) proiettata su τ = √(b/a) per a > 0, con origine, limite di sola derivata e copertura dopo selezione; se τ
   non è informativo, si riportano gli eventuali limiti calibrati O2 su δ a T fissato.
 - Approfondimento post hoc: nessun calcolo senza protocollo congelato; se calibrazione o potenza falliscono, il nuovo test
-  osservato si ferma. Se P8 aspetta P10 lo decide Gianluca (D4).
+  osservato si ferma (P10c resta comunque in programma). D4 decisa da Gianluca il 24/12 sera: P8 esce dopo P7 senza attendere P10;
+  gli esiti di P10 integrano P7 e P8 con un addendum datato e versionato.

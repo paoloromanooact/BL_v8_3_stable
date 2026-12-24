@@ -46,3 +46,4 @@
   anche nel programma, ovviamente» → passo P10 nel § 2, righe P10a–c nel calendario, decisione D4 (P8 dopo P7 o dopo P10), § 35.3 del
   programma generale; file R2 e verbale nel repository. Codex MODIFICO al giro 6 (3 punti, applicati), **ACCETTO al giro 7**.
 - **24/12 sera — D4 decisa da Gianluca:** «va bene questo ordine» → P8 dopo P7, P10 come addendum datato e versionato.
+- **24/12 sera — programma rev. 7:** Gianluca: P10c «sì» sempre eseguito (costi e identificabilità fissano solo griglia e repliche; regione riportata anche se τ non è identificato). Codex MODIFICO al giro 8 (D4 nel § 35.3, regola di pubblicazione di τ esplicita nel § 7), **ACCETTO al giro 9**.
