@@ -102,3 +102,7 @@
   MODIFICO (quantili per verità, cascata e nodo zero, δ/τ parametri R1, BIC su n_CR e confronto con § 6.3, semi), **giro 2 ACCETTO sulla
   rev. 2**. Codice `scripts/eq8_atv_lik.py`: selftest OK (125 s), timing 0,04–0,2 s per replica (≈ 35 min con 12 processi), prova a secco
   con interruzione e ripresa OK; script di catena `atv_attende_al.sh` (dopo A-L). Revisione del codice con Codex in corso.
+- **24/12 ~20:34 — P5b chiuso: A-T-V congelato** (Codex ACCETTO sul codice al giro 2; copia congelata `docs/PROTOCOL_EQ8_ATV.md`, ricevuta
+  `results/EQ8_ATV/FREEZE_ATV.json`, semi 45_900_000–46_199_999 registrati; commit e392783). **Catena completa armata:** S5 (altra
+  sessione) → A-T (`bl-at-corsa`) → A-L (`bl-al-corsa`) → A-T-V (`bl-atv-corsa`), una corsa pesante alla volta, ciascuna con lock S5
+  bloccante e verifica del predecessore. In corso: revisione del codice B_φ (P3) con Codex, giro 2.

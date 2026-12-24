@@ -197,7 +197,7 @@ repository MWO (rinviato il 18/11), filoni non legati all'eq. (8).
 | 25/12, ≈ 06:00–06:30 (scenario a ritmo costante) | fine della potenza S5-SSN; verità incrociate, riepiloghi, poi S5-B_r Nord | S5 | automatico |
 | dopo la fine di S5 (stima: 25/12, metà mattina–sera) | A-T (≈ 5–10 min) → A-L (dal timing, se congelato e A-T riuscito) → A-T-V (se congelato e A-L riuscito) | catena in corsa | automatico |
 | dopo la fine di S5 | P4 (S5, sessione autonoma) e P5 (A-T): riconteggi e letture; P3: corsa e riconteggio B_φ | catena se in corsa | Claude, Codex |
-| 25/12, dopo il congelamento di A-L | P5b: protocollo e codice A-T-V, revisione, congelamento (condizioni di P2) | S5 o catena + 1 processo in tutto | Claude, Codex |
+| 25/12, dopo il congelamento di A-L (reale: 24/12, 20:10–20:34; Codex ACCETTO; catena `bl-atv-corsa` armata) | P5b: protocollo e codice A-T-V, revisione, congelamento (condizioni di P2) | S5 o catena + 1 processo in tutto | Claude, Codex |
 | subito dopo la corsa di A-L | P6 (A-L): riconteggi e letture | catena se in corsa | Claude, Codex |
 | dopo la corsa di A-T-V (stima: 26/12) | riconteggi di A-T-V, poi P7 (sintesi) | libera (catena conclusa) | Claude, Codex |
 | dopo P7 (stima: 26–27/12; D4 decisa: ordine del § 7) | P8 (resoconto), decisioni D1–D4 | libera | Claude, Codex, Gianluca |
