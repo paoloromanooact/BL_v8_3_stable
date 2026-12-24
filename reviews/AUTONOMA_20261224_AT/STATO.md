@@ -97,3 +97,8 @@
   con codice N» in `at_corsa.log`; con N ≠ 0 si ferma (codice 90); con 0 lancia la corsa a 12 processi, che attende e tiene il lock S5,
   verifica S5_DONE, ricevuta e prodotti di A-T. Stato S5 (altra sessione): verità incrociate 200/900 in 9401 s, poi S5-B_r Nord; A-T parte
   a S5 finito (stima: 25/12). Prossimi: P5b (protocollo e codice A-T-V) e P3 (pilota B_φ, codice in bozza).
+- **24/12 20:10–20:35 — P5b, A-T-V:** bozza `docs/PROTOCOL_EQ8_ATV_DRAFT.md` (verosimiglianza calibrata a rumore fisso con SSN 01b e aree
+  09, reticolo come A-L più le nulle con famiglia di A-T, generatore E-b con eccezione dichiarata a (i), O1 non valutato). Codex giro 1
+  MODIFICO (quantili per verità, cascata e nodo zero, δ/τ parametri R1, BIC su n_CR e confronto con § 6.3, semi), **giro 2 ACCETTO sulla
+  rev. 2**. Codice `scripts/eq8_atv_lik.py`: selftest OK (125 s), timing 0,04–0,2 s per replica (≈ 35 min con 12 processi), prova a secco
+  con interruzione e ripresa OK; script di catena `atv_attende_al.sh` (dopo A-L). Revisione del codice con Codex in corso.
