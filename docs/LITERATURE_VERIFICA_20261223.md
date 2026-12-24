@@ -47,6 +47,25 @@ Controllo del 23 dicembre 2026 per il punto 2 del § 34 del programma. Per ogni 
   BL solo in termini generali. **Nessuna misura di efficienza BL, di campo polare o di resa a T fissato**: il lavoro resta un
   precedente per la dipendenza del tilt dalla fase (test 2 e test 3 della nota), non per l'eq. (8). Scheda chiusa.
 
+## Controlli del 24 dicembre 2026, sera (programma P9, sessione autonoma; solo fonti locali)
+
+- **Fan, Fisher & McClymont 1994** (*ApJ* **436**, 907). Testo primario non consultato: in questa sessione l’accesso al web non è
+  disponibile e il PDF non è nell’archivio locale. L’attribuzione della scala del tilt è però riportata, con la formula completa, da due
+  fonti secondarie lette per intero nel progetto: Jha et al. 2020 (arXiv:1912.13223), eq. (2), γ ∝ sin λ · B₀^(−5/4) Φ^(1/4) «(Fan et al.
+  1994)» (scheda `literature/NOTE_LETTURA_20261209/1912.13223.md`); Stenflo & Kosovichev 2012 (arXiv:1112.5226), p. 17, «Fan et al.
+  1994 prevedono tilt ∝ Φ^{1/4}», esclusa dai loro dati (scheda `1112.5226.md`). Weber, Fan & Miesch 2013 citano Fan et al. 1994 solo per
+  l’attesa qualitativa, senza convezione, di un tilt crescente col flusso (scheda `1208.1292.md`). **Proposta per il § 11.5:** «α ∝ Φ^{1/4}
+  (a B₀ e latitudine fissati; Fan et al. 1994, come riportato da Jha et al. 2020, eq. 2, e da Stenflo & Kosovichev 2012; testo primario
+  non consultato)». La riserva si riduce da «da controllare» a «attribuzione secondaria concorde».
+- **Chang 2026** e **Worden & Harvey 2000**: nei testi del progetto non sostengono un’affermazione sull’effetto o sul meccanismo dell’eq.
+  (8) (Chang: giorni senza macchie vicino al minimo, pertinenza indiretta; Worden & Harvey: contesto della propagazione delle mappe ADAPT,
+  coerente con l’abstract). Nessuna lettura mirata necessaria per il criterio del § 11; lo stato «abstract» resta dichiarato.
+  **Correzione per P8 (Codex):** nel resoconto la citazione congiunta attribuisce anche a Worden & Harvey l’assimilazione d’insieme;
+  formulazione da usare: «ADAPT usa il modello di Worden & Harvey (2000) per propagare le mappe fotosferiche globali e l’assimilazione
+  d’insieme per aggiornarle con magnetogrammi reali (Hickmann et al. 2015)», distinguendo i contributi anche nella voce bibliografica.
+- Le altre voci parziali del § 11.5 (Ivanov 2012, Virtanen et al. 2017, Zharkova & Zharkov 2008) non sostengono affermazioni puntuali nei
+  testi P7–P8: stato invariato e dichiarato.
+
 ## Controlli residui
 
 Il corrigendum Dasi-Espuig e Gao 2023 sono stati letti integralmente il 24/12 (sezione sopra). Per Worden & Harvey, Chang, Fan e le altre voci parziali o non lette del § 11.5, aprire una lettura mirata se il testo sostiene una specifica affermazione sull’effetto o sul meccanismo. La verifica dei metadati sopra non implica la lettura integrale.
