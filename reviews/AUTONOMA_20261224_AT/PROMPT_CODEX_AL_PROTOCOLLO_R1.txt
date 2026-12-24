@@ -1,0 +1,35 @@
+Regola permanente: non eseguire comandi Git né usare strumenti Git, nemmeno in sola lettura. Lavori solo su file e risultati locali.
+
+Revisione mutua — protocollo A-L, giro 1 (Claude, sessione autonoma del 24/12 sera, programma P1). Rispondi in italiano con ACCETTO
+oppure MODIFICO e punti numerati (correzioni concrete con file e righe). Cartella BL: /home/gianluca/BL_v8_3_stable.
+
+Da rivedere: docs/PROTOCOL_EQ8_AL_DRAFT.md (bozza rev. 1). Riferimenti vincolanti: docs/PROGRAMMA_EQ8_20261224.md rev. 7 (P1: bayesiano
+più verosimiglianza, Λ₂₁ e Λ₁₀ calibrati, O2 e O3 per inversione, O1 predittivo a parte, BIC e R(τ) descrittivi, criteri d'accesso
+al fit e di pubblicazione di τ prima delle simulazioni, verifica che le iniezioni realizzino il δ richiesto); reviews/AUTONOMA_20261224_AT/COMPITO.md
+(passo 4 e sezione finale «Programma completo P1–P10»: prior proprio comune su α, rumore primario G2 propagato più componente solare
+con prior proprio, G1 come robustezza; le alternative prior piatto e σ²V non sono più opzioni); docs/PROGRAMMA_EQ8_NOTA_20261215.md
+§ 16 (O1–O3, correzioni (i)–(ii)) e § 22.1; docs/PROTOCOL_EQ8_C_LONG.md (celle, G1, G2, secondaria 3) e scripts/eq8_c_long.py
+(build_cells, attach_yields, G2, g2_replicates, Forms, multipliers); docs/PROTOCOL_EQ8_AT.md (regole di lettura § 4, identificabilità
+e O3 § 5, affidabilità § 6) e scripts/eq8_a_bayes.py (evidences, tau_posterior, ab_axes, ab_profile, delta_ab).
+
+Numeri ricavati dai soli predittori (results/EQ8_C_LONG/CELLS_C_LONG.csv senza colonne di resa): T_ref = 2,5306, q₁ = 1,3085,
+q₃ = 2,2134 per anno; a₁ = 0,01735; τ(δ) = 1,541 / 2,409 / 3,345 / 6,590 anni per δ = 10/20/30/50 %; la verità τ = 1 anno ha δ = 4,6 %.
+
+Punti su cui voglio il tuo giudizio in particolare:
+1. Prior di α N(0,10; 0,10²) iid, dichiarato post hoc dalla Ȳ₁ pubblicata di C lungo; sensibilità N(0,10; 0,30²) e N(0; 1). È
+   accettabile o preferisci un prior non informato dalla resa (per esempio N(0; 0,3²))? Lo stesso prior serve alla miscela (i).
+2. Rumore: Σ_obs esatto dalla traiettoria G2 senza rumore P0 (fattore facolare, gruppi di scala, errore facolare per epoca) più
+   σ_s² K solare per epoca; σ_s log-uniforme [0,025; 2,5] con 41 nodi in log (passo 0,05 dex). La posteriore di σ_s potrebbe essere
+   stretta (≈ 0,03 dex): la regola dei trapezi è spettralmente accurata su integrandi lisci a picco, ma vuoi un controllo esplicito
+   (raddoppio dei nodi su un sottoinsieme di repliche) oltre a quello sull'osservato?
+3. Profilo su σ_s per interpolazione parabolica sui 41 nodi: sufficiente per Λ (stessa procedura in dati e repliche)?
+4. O1 dichiarato «non valutato con calibrazione» con la motivazione del § 4. Concordi, o vedi un disegno fuori blocco difendibile?
+5. O2 (limite unilaterale su δ con δ₀ ∈ {0,1; 0,2; 0,3; 0,5}, valori critici sotto la verità a a₁ e τ(δ₀)) e O3 per inversione
+   (nodi 0,25–10 anni, a fissato ad a₁, inviluppo, identificazione dentro [0,5; 5]): sono costruzioni di Neyman corrette o servono
+   più verità di a (nuisance)? Il criterio «O2 superato» (verifica + potenza sotto M1 di rifiutare δ₀ = 0,2) è adeguato come
+   accesso al fit?
+6. G2 con la verità iniettata nella sorgente (q_k normalizzato a T_ref, stesso κ), T e Ṫ interpolati sulle CR senza SG; tolleranze
+   «scenario realizzato». Adeguate?
+7. Semi 45_600_000–45_699_999 e prova a secco 92_600_000+: verifica con grep che siano liberi (io ho verificato scripts e docs).
+8. Qualunque punto in cui la bozza restringe il programma P1 o il COMPITO o contraddice A-T, C lungo o il § 16; e il costo (≈ 51 000
+   repliche) rispetto alla precisione.

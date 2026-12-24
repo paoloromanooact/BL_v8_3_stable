@@ -55,3 +55,15 @@
   4**; prove su copie in scratchpad superate; prova d'avvio di `claude -p` via systemd superata (nessun blocco di permessi). Nota di
   coordinamento nello STATO della sessione del 24/12 (P4 resta a lei). Sessione avviata come unità `bl-claude-at-programma`,
   sorvegliante `bl-sorveglia-at-24dic` ogni 30 minuti. **Prossimo per la sessione autonoma: P1 (protocollo A-L).**
+- **24/12 16:49 — sessione autonoma (primo avvio):** letti COMPITO, programma rev. 7, C lungo, A-T, passo A. **P1 avviato.**
+- **24/12 16:50–17:05 — P1, protocollo A-L:** bozza `docs/PROTOCOL_EQ8_AL_DRAFT.md` rev. 1 (riferimenti dai soli predittori: T_ref 2,5306,
+  q₁ 1,3085, q₃ 2,2134 per anno; τ(20 %) 2,409, τ(30 %) 3,345 anni). Codex giro 1 **MODIFICO** (9 punti: prior di α centrato in zero;
+  residui di M1 e ristima di κ/P0/Σ_obs in ogni replica; controllo numerico; O1; nulle composte per Λ₂₁ e O2; nodi esatti e verità per
+  O3; calo effettivo su δ e verdetto robusto chiuso senza G2; ere con soglie proprie, Δ = 2, selftest e audit dei file; semi e costo).
+  Rev. 2 scritta (reticolo di ≈ 59 verità × G1/G2 × 1000 + 1000, semi 45_600_000–45_899_999); giro 2 in corso.
+- **24/12 17:05–17:25 — P1 chiuso: protocollo A-L concordato.** Codex giro 2 MODIFICO (5 punti: κ per Δ = 2 ed ere, griglia dei massimi
+  con frontiere esatte e «95 % calibrato» a cascata, niente equivalenza τ = 10 ↔ sola derivata, accesso al fit, soglie provvisorie e
+  controllo numerico); giro 3 MODIFICO (4 punti: stessa griglia estesa per massimo libero e vincoli, campione di controllo con soglia
+  zero, insiemi di scenari, ordine fit preliminare/statistiche osservate); **giro 4 ACCETTO sulla rev. 4** di
+  `docs/PROTOCOL_EQ8_AL_DRAFT.md`. Prossimo: P2, codice `scripts/eq8_al_bayes.py` (in scrittura), selftest, prova a secco e timing a un
+  processo, revisione del codice, congelamento, corsa in catena dopo A-T.
