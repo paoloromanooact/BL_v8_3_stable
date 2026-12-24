@@ -1,6 +1,6 @@
 # Compito della sessione Claude autonoma A-T + A-L (avviata il 24/12/2026 pomeriggio)
 
-**Aggiornamento 24/12 ~14:30:** l'avvio autonomo (`avvia.sh`, `sorveglia.sh`) è stato bloccato dai permessi di Claude Code e non
+**Aggiornamento 24/12 ~14:07:** l'avvio autonomo (`avvia.sh`, `sorveglia.sh`) è stato bloccato dai permessi di Claude Code e non
 è mai partito. Gianluca: «lavora qui» → il compito si svolge nella **sessione interattiva** di Claude, con le stesse regole; le
 parti sul sorvegliante e sulle riprese automatiche valgono solo se in futuro Gianluca lancerà la sessione autonoma.
 
@@ -31,12 +31,13 @@ analisi statistica» → «dobbiamo farle entrambe». È il **via ad A-T** (prog
 - **Mai** toccare il repository MWO (`/home/gianluca/MWO-HMI-MDI-Polar-Flux-Signed-Sunspots`, sola lettura). Mai bozze di articolo.
 - **Codice congelato non si modifica**: `scripts/eq8_a_bayes.py`, `scripts/eq8_c_long.py`, `scripts/eq8_e_power.py` (e le loro
   dipendenze con impronta in ricevute) si **importano**; codice nuovo in file nuovi (`scripts/eq8_at_*.py`, `scripts/eq8_al_*.py`).
-- **Macchina:** S5 (`bl-s5-ora`, avviato da Gianluca alle 13:57, lock `results/EQ8_SSN/S5_LONG/run.lock`) ha la precedenza e usa 14
+- **Macchina:** S5 (`bl-s5-continuo` dalle 14:23, prima `bl-s5-ora` dalle 13:57, lock `results/EQ8_SSN/S5_LONG/run.lock`) ha la precedenza e usa 14
   processi su 16. Mentre S5 gira: solo selftest, prove a secco e misure di tempo con **un processo**, brevi (< 15 min). Le corse di
   calibrazione partono solo con S5 finito (`results/EQ8_SSN/S5_LONG/S5_DONE`) o fermo (riga d'arresto in `NIGHT_STATUS`) e lock S5
   libero; mai due corse pesanti insieme. **Ogni corsa A-T/A-L acquisisce il lock S5 e lo tiene per tutta l'esecuzione**, e verifica i
-  marcatori di S5 dopo averlo acquisito (rev. 1, punto 7). A-T va nella prima notte libera dopo S5. Corse > 1 h solo nella finestra
-  notturna (avvio 18:00–02:00, arresto 08:55, ripresa per chiave); corse brevi (stima < 1 h) anche di giorno a macchina libera.
+  marcatori di S5 dopo averlo acquisito (rev. 1, punto 7). **Nessuna scadenza e nessuna finestra oraria (Gianluca, 24/12 14:20: «togli le scadenze per le
+  simulazioni e falle girare sempre»):** ogni corsa parte appena congelata e con la macchina libera (dopo S5), di giorno o di notte, e
+  gira fino alla fine; ripresa per chiave solo dopo un'interruzione.
   Unità systemd con `MemoryMax=12G` e `MemorySwapMax=0`. Prima di ogni corsa: selftest, prova breve, controllo delle risorse
   (`uptime`, `free -g`).
 - **Seconda sessione nello stesso repository:** la sessione del 24/12 (`reviews/AUTONOMA_20261224/`, in attesa della fine di S5;

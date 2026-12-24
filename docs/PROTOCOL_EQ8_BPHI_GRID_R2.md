@@ -6,7 +6,7 @@
 - **Provenienza:** bozza R1 di Codex (24/12, 14:01; copie identiche in `/tmp/PER_CLAUDE_SPEC_BPHI_20261224.md` e nella radice
   del repository MWO); revisione di Claude R1 MODIFICO (aliasing, stencil, verso, tempi); R2 di Codex (14:07), **ACCETTO di Claude**
   alle 14:07:46 (chiamata `claude -p` di Codex, registro locale di Codex del 24/12) e accettazione di Codex invariata
-  (`reviews/PILOTA_BPHI_20261224/REVISIONE_BPHI_R2.md`); seconda revisione di Claude (sessione interattiva, 24/12 ~15:00) e di Codex con **ACCETTO**
+  (`reviews/PILOTA_BPHI_20261224/REVISIONE_BPHI_R2.md`); seconda revisione di Claude (sessione interattiva, 24/12 14:14–14:15) e di Codex con **ACCETTO**
   (`reviews/AUTONOMA_20261224_AT/RISPOSTA_CODEX_NOTA_D3_BPHI_R1.txt`, punti 4–5).
 - **Impronte:** corpo R2 originale `reviews/PILOTA_BPHI_20261224/PROTOCOL_BPHI_R2_20261224.md` SHA-256 `fc6d3ddf31f3c2912fa443202ec4e55265cc7be76eba058075657f341c80d4dc` (il corpo qui sotto è identico); l'impronta di questo documento con
   intestazione è nella ricevuta `reviews/PILOTA_BPHI_20261224/RICEVUTA_CONGELAMENTO_BPHI_R2.md`.
