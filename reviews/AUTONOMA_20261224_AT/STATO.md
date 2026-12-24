@@ -31,3 +31,7 @@
   NaN), **giro 2 ACCETTO**. **Congelato alle 14:53** (`docs/PROTOCOL_EQ8_AT.md`, `results/EQ8_AT/FREEZE_AT.json`, semi registrati).
   Corsa armata: unità `bl-at-corsa` (`at_attende_s5.sh`), parte a S5_DONE e lock S5 libero, 8 processi, senza scadenza; log
   `results/EQ8_AT/run.log`. Programma § 35. Prossimo: bozza del protocollo A-L.
+- **24/12 15:00–15:20 — Claude ↔ Codex, programma:** su richiesta di Gianluca, programma dettagliato con calendario
+  `docs/PROGRAMMA_EQ8_20261224.md` (P1 protocollo A-L → P2 codice e congelamento A-L → P3 pilota B_φ → P4 esiti S5 → P5 esiti A-T →
+  P6 esiti A-L → P7 sintesi → P8 resoconto → P9 bibliografia; decisioni D0–D3). Codex MODIFICO (7 punti), **ACCETTO al giro 2**.
+  Prossimo: P1.

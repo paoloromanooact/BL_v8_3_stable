@@ -1234,6 +1234,8 @@ Gianluca, 24/12: «dobbiamo fare analisi statistica per poter dire forma 1 o for
 quindi BIC e prior e tutto il resto di analisi statistica» → «dobbiamo farle entrambe»; «togli le scadenze per le simulazioni e
 falle girare sempre». Piano: `reviews/AUTONOMA_20261224_AT/COMPITO.md` (Codex MODIFICO, poi ACCETTO al giro 2). Stato in
 `reviews/AUTONOMA_20261224_AT/STATO.md`.
+**Programma dettagliato con calendario:** [`docs/PROGRAMMA_EQ8_20261224.md`](PROGRAMMA_EQ8_20261224.md) (passi P1–P9, decisioni D0–D3;
+Codex MODIFICO, poi ACCETTO al giro 2).
 
 ### 35.1 A-T (eq. 1, 2, 8; τ: eq. 2, 4, 17) — calibrazione bayesiana con T da SSN mensile (01b) e dalle aree (09)
 
