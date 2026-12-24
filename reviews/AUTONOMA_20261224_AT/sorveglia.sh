@@ -8,8 +8,21 @@ LOG=$D/sorveglia.log
 say() { echo "$(date -Is) $*" >> "$LOG"; }
 stop() { echo "$* ($(date -Is)); il sorvegliante non rilancia. Vedere sessione*.jsonl/err e STATO.md." > "$D/FERMO_PER_DECISIONE"; say "FERMO: $*"; exit 0; }
 exec 7> "$D/sorveglia.lock"; flock -n 7 || exit 0                    # one watchdog at a time (whole run under this lock)
-{ [ -e "$D/FINITO" ] || [ -e "$D/FERMO_PER_DECISIONE" ] || [ -e "$D/IN_ATTESA_CORSA" ]; } && exit 0
+{ [ -e "$D/FINITO" ] || [ -e "$D/FERMO_PER_DECISIONE" ]; } && exit 0
 [ -e "$D/AVVIATA" ] || exit 0                                       # the chain launcher has not started the session yet
+relaunch() {  # single launch path: avvia.sh takes the session lock before rotating the logs
+    systemd-run --user --unit="bl-claude-at-rilancio-$(date +%Y%m%d_%H%M%S)_$$" --collect -p MemoryMax=12G -p MemorySwapMax=0 \
+      -E PATH="$HOME/.local/bin:/usr/bin:/bin" -E HOME="$HOME" "$D/avvia.sh" "$@" || stop "rilancio systemd non riuscito"
+    say "sessione rilanciata: $*"; exit 0; }
+if [ -e "$D/IN_ATTESA_CORSA" ]; then
+    # recovery of a wait left without a live watcher (failed start, or the session died before clearing IN_ATTESA_CORSA)
+    u=$(cat "$D/ATTESA_ID" 2>/dev/null); [ -n "$u" ] || stop "IN_ATTESA_CORSA senza ATTESA_ID"
+    st=$(systemctl --user show -p ActiveState --value "$u" 2>/dev/null) || { say "gestore systemd non interrogabile"; exit 0; }
+    case "$st" in inactive|failed) ;; *) exit 0 ;; esac
+    exec 8> "$D/sessione.lock"; flock -n 8 || exit 0; flock -u 8; exec 8>&-
+    relaunch recupero "$u" "attesa $u senza processo (ActiveState=$st) con IN_ATTESA_CORSA presente"
+fi
+true                                       # the chain launcher has not started the session yet
 exec 8> "$D/sessione.lock"
 flock -n 8 || { say "sessione attiva (lock occupato)"; exit 0; }
 flock -u 8; exec 8>&-
@@ -49,11 +62,4 @@ sys.exit(0 if ok else 1)
 PY
 if [ $? -ne 0 ]; then stop "sessione terminata senza FINITO e senza un limite d'uso riconoscibile"; fi
 if [ "$age" -lt 1800 ]; then say "limite d'uso, ultima scrittura ${age}s fa: attendo 30 minuti"; exit 0; fi
-ts=$(date +%Y%m%d_%H%M%S)_$$
-mv -n "$D/sessione.jsonl" "$D/sessione_$ts.jsonl" && [ ! -e "$D/sessione.jsonl" ] || stop "archiviazione del registro non riuscita"
-if [ -e "$D/sessione.err" ]; then mv -n "$D/sessione.err" "$D/sessione_$ts.err" && [ ! -e "$D/sessione.err" ] || stop "archiviazione di stderr non riuscita"; fi
-systemd-run --user --unit="bl-claude-at-rilancio-$ts" --collect -p MemoryMax=12G -p MemorySwapMax=0 \
-  -p StandardOutput=file:$D/sessione.jsonl -p StandardError=file:$D/sessione.err \
-  -E PATH="$HOME/.local/bin:/usr/bin:/bin" -E HOME="$HOME" "$D/avvia.sh" \
-  || stop "rilancio systemd non riuscito"
-say "limite d'uso superato da ${age}s: sessione rilanciata (bl-claude-at-rilancio-$ts)"
+relaunch rilancio "limite d'uso superato da ${age}s"

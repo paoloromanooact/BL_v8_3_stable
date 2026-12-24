@@ -1,0 +1,5 @@
+**MODIFICO**
+
+1. **Conservare il `dev:inode` usato per scegliere la prima riga da leggere.** Se il log ruota tra il primo `stat` e il calcolo dell’impronta, il secondo `stat` può associare al nuovo file sia l’impronta sia l’inode, mantenendo `base=n0` del vecchio file. Un errore nelle prime `n0` righe sfugge così a tutti i controlli successivi. Salvare `ino0[$a]=$ino` al primo `stat` ed eliminare il secondo rilevamento iniziale. [attesa_ripresa.sh](/home/gianluca/BL_v8_3_stable/reviews/AUTONOMA_20261224_AT/attesa_ripresa.sh:31)
+
+2. **Rilevare anche le righe vuote che soddisfano la regex.** Con `^$`, `grep` trova la riga vuota, ma la sostituzione di comando elimina l’a capo e `[ -n "$m" ]` fallisce. Usare `grep -nE` per conservare il numero di riga anche quando il testo è vuoto. [attesa_ripresa.sh](/home/gianluca/BL_v8_3_stable/reviews/AUTONOMA_20261224_AT/attesa_ripresa.sh:54)

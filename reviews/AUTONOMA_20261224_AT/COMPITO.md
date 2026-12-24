@@ -1,4 +1,10 @@
-# Compito della sessione Claude autonoma A-T + A-L (avviata il 24/12/2026 pomeriggio)
+# Compito della sessione Claude autonoma A-T + A-L e programma completo P1–P10 (24/12/2026)
+
+**Aggiornamento 24/12 sera — sessione autonoma per tutto il programma.** Gianluca, alla domanda «è tutto automatico?» e alla
+proposta di una sessione autonoma unica per il programma: «sì». La sessione autonoma (`avvia.sh`, sorvegliante `sorveglia.sh`,
+attese con `attesa_ripresa.sh`) esegue **tutto** `docs/PROGRAMMA_EQ8_20261224.md` (rev. 7, P1–P10): vedi la sezione finale
+«Programma completo P1–P10», che prevale sui passi 1–7 dove differisce. I passi 1–3 (A-T: protocollo, codice, congelamento,
+corsa armata `bl-at-corsa`) sono già fatti: lo stato è in `STATO.md`.
 
 **Aggiornamento 24/12 ~14:07:** l'avvio autonomo (`avvia.sh`, `sorveglia.sh`) è stato bloccato dai permessi di Claude Code e non
 è mai partito. Gianluca: «lavora qui» → il compito si svolge nella **sessione interattiva** di Claude, con le stesse regole; le
@@ -133,7 +139,7 @@ analisi statistica» → «dobbiamo farle entrambe». È il **via ad A-T** (prog
 7. **Sintesi per Gianluca** (`reviews/AUTONOMA_20261224_AT/SINTESI_AT_AL.md`, rivista da Codex): per ogni dato (HMI con B_r, SSN,
    aree; resa secolare) che cosa si può dire su forma 1 / forma 2 e su τ **con quale significatività calibrata** (falsi favori,
    potenza, copertura), con una tabella unica accanto al passo A e al § 6.6. Nessuna lettura oltre ciò che la calibrazione consente.
-   Poi `FINITO`.
+   (Aggiornamento 24/12 sera: la sintesi è il passo P7 del programma; `FINITO` solo alla fine di P10, vedi la sezione finale.)
 
 **Ordine e attese:** A-T e A-L si preparano in sequenza (1 → 2, poi 4 → 5 mentre A-T aspetta la macchina); le corse partono appena
 congelate e con la macchina libera. Quando l'unico passo possibile è attendere una corsa (o S5), crea `IN_ATTESA_CORSA` e programma
@@ -141,3 +147,72 @@ la ripresa **alla fine della corsa** (unità che attende `systemctl --user is-ac
 `reviews/AUTONOMA_20261224/attesa_ripresa.sh`, con il tuo lock `reviews/AUTONOMA_20261224_AT/sessione.lock`), poi termina. Se emerge
 una decisione che spetta a Gianluca (per esempio un cambio di dati o un esito che cambia il programma), scrivila in
 `FERMO_PER_DECISIONE` con le opzioni e fermati.
+
+## Programma completo P1–P10 (24/12 sera; prevale sui passi 1–7 dove differisce)
+
+**Riferimento unico:** `docs/PROGRAMMA_EQ8_20261224.md` rev. 7 (§ 2 passi, § 3 decisioni, § 4 calendario, § 5 catena, § 6 programma
+del 17/12 con O1–O3, § 7 programma statistico R2 e P10a–c) e il § 35 di `docs/PROGRAMMA_EQ8_NOTA_20261215.md`. Ogni passo con le sue
+condizioni, nell'ordine del programma; le regole permanenti sopra valgono tutte (italiano, Codex senza Git, revisione mutua fino ad
+ACCETTO per ogni protocollo, codice, riconteggio e testo, pre-registrazione, codice congelato importato e non modificato, una corsa
+pesante alla volta, nessuna scadenza, lock comune per commit e file condivisi compreso il calendario del programma, mai il repository
+MWO, mai bozze di articolo, mai `SIGNED_CR_FINAL`). In più: **per ogni corsa riconteggi indipendenti di Claude e di Codex**; in ogni
+testo il richiamo al punto e alle equazioni pertinenti della nota.
+
+**Il passo 4 sopra è superato dove il programma P1 ha già deciso:** prior proprio comune su α; rumore primario G2 propagato alle rese
+più componente solare con prior proprio, G1 come robustezza; le alternative elencate nel passo 4 (prior piatto su α, σ²V) non sono
+più opzioni del protocollo A-L.
+
+| Passo | Chi lo fa | Note |
+|---|---|---|
+| P1, P2 — A-L | questa sessione | protocollo come nel programma P1 (bayesiano più verosimiglianza: Λ₂₁ e Λ₁₀ calibrati, O2 e O3 per inversione, O1 predittivo a parte, BIC e R(τ) descrittivi), codice, prove, congelamento dopo ACCETTO |
+| P3 — pilota B_φ R2 | questa sessione | protocollo congelato `docs/PROTOCOL_EQ8_BPHI_GRID_R2.md`, ricevuta in `reviews/PILOTA_BPHI_20261224/`; riconteggio di Codex. **Non creare mai file `PER_CLAUDE_*` in `reviews/PILOTA_BPHI_20261224/`** (risvegliano l'altra sessione): prompt e risposte di Codex restano in questa cartella |
+| P4 — esiti di S5 | **NON questa sessione** | della sessione `reviews/AUTONOMA_20261224/` (D0, unità `bl-claude-24dic-attesa`): non toccare i suoi file né `results/EQ8_SSN/S5_LONG/`, `results/EQ8_HMI/S5_BR_LONG/` |
+| P5 — esiti di A-T | questa sessione | dopo la fine di A-T (vedi «Catena»); se A-T termina con errore: diagnosi con Codex, nessun rilancio senza ACCETTO |
+| P5b — A-T-V | questa sessione | protocollo e codice **appena A-L è congelato** (programma P5b), congelamento dopo ACCETTO, corsa in catena dopo A-L |
+| P6 — esiti di A-L | questa sessione | riconteggi di Claude e Codex, § 35.2, righe D |
+| P7 — sintesi | questa sessione | dopo A-T-V e i suoi riconteggi e dopo P4 (vedi «P4 → P7»); `SINTESI_AT_AL.md`, tabella unica del programma P7 |
+| P8 — resoconto | questa sessione | D4 decisa: dopo P7, senza aspettare P10; entrambi i PDF, copia nella cartella del Desktop |
+| P9 — bibliografia | questa sessione | in parallelo, priorità bassa |
+| P10a | questa sessione | dopo P7 e i riconteggi della catena; **Codex propone** la specifica dei predittori, Claude la rivede; sempre eseguito |
+| P10b | questa sessione | **Claude propone**, Codex rivede; si salta solo se P7 documenta una calibrazione equivalente di Λ₂₁ sullo stesso campione HMI 03 e con lo stesso disegno |
+| P10c | questa sessione | **Claude propone**, Codex rivede; sempre eseguito (programma § 7, rev. 7) |
+
+Gli esiti di P10 entrano in un addendum datato e versionato a P7 e P8, che distingue per ciascun passo «completato» da «fermato» (con
+il motivo d'arresto, per esempio «non calibrato» o «non decidibile per potenza» in P10b).
+
+**Catena (programma §§ 2 e 5).** S5 → A-T → A-L → A-T-V, una corsa pesante alla volta. A-L parte solo con: protocollo e codice
+congelati dopo ACCETTO; A-T terminato con codice 0 (riga «A-T terminato con codice 0» in `at_corsa.log`); `RUN_RECEIPT_AT.json`
+presente e impronte dei prodotti verificate contro i file; nessuna riga d'arresto nel log di A-T; lock di S5 acquisito e tenuto per
+tutta la corsa. A-T-V alle stesse condizioni rispetto ad A-L (codice d'uscita 0, ricevuta e impronte, nessun arresto, lock S5). Se il
+predecessore è già finito al congelamento, la corsa parte subito alle stesse condizioni. Le unità di corsa si armano con uno script
+sul modello di `at_attende_s5.sh` che verifica queste condizioni dopo aver acquisito il lock e scrive il codice d'uscita nel proprio
+log. **Durante S5, P2 e P3 usano in tutto un solo processo aggiuntivo** (mai due prove contemporanee). Se un anello fallisce
+(S5 senza `S5_DONE` e unità ferma, A-T o A-L con codice ≠ 0 o senza ricevuta), registra esito e diagnosi in STATO.md prima di
+sbloccare qualunque passo successivo; gli anelli a valle restano fermi; un errore di S5 spetta all'altra sessione (P4).
+
+**P4 → P7.** P7 parte solo quando lo STATO.md dell'altra sessione registra la chiusura dei riconteggi di S5 con ACCETTO di Codex e i
+prodotti esistono (riepiloghi di S5 e commit). Se l'altra sessione si ferma (`reviews/AUTONOMA_20261224/FERMO_PER_DECISIONE` o
+`FINITO`) senza quella chiusura, scrivilo in `DECISIONI_PER_GIANLUCA.md` e prosegui con i passi indipendenti.
+
+**Decisioni di Gianluca (§ 3 del programma).** D1 dopo P7; D2 dopo P7–P8; D3 quando A-T, A-L o A-T-V danno un favore calibrato o un τ
+identificato; ogni cambio di dati o di programma appena emerge. Non fermarti subito: scrivi la domanda con le opzioni in
+`DECISIONI_PER_GIANLUCA.md` (data, passo, opzioni, raccomandazione) e prosegui con i passi che non ne dipendono. Scrivi
+`FERMO_PER_DECISIONE` solo quando nessun passo restante può andare avanti senza la decisione.
+
+**Attese.** Quando l'unico passo possibile è attendere una corsa o l'altra sessione:
+1. scrivi `ATTESA_CONDIZIONI` (una condizione per riga; vale la prima che si verifica):
+   `file <percorso>` · `inattiva <unità>` · `riga <file> <n0> <inode> <regex>` con n0 = `wc -l < file` e inode = `stat -c %d:%i file` (oppure `-` se il file non esiste)
+   **al momento della registrazione**; l'ultima riga può anche non avere l'a capo;
+   includi sempre anche le condizioni d'errore di **ogni** anello ancora pendente (per esempio `inattiva bl-s5-continuo`,
+   `riga results/EQ8_SSN/S5_LONG/NIGHT_STATUS <n0> <inode> errore|mi fermo|fallit`, `inattiva bl-at-corsa`);
+2. `u=bl-claude-at-attesa-$(date +%Y%m%d_%H%M%S); echo "$u" > reviews/AUTONOMA_20261224_AT/ATTESA_ID; touch reviews/AUTONOMA_20261224_AT/IN_ATTESA_CORSA`;
+3. `systemd-run --user --unit="$u" --collect -p MemoryMax=12G -p MemorySwapMax=0 -E PATH="$HOME/.local/bin:/usr/bin:/bin" -E HOME="$HOME" /home/gianluca/BL_v8_3_stable/reviews/AUTONOMA_20261224_AT/attesa_ripresa.sh "$u"`,
+   poi verifica con `systemctl --user is-active "$u"` che l'unità sia attiva (altrimenti cancella `IN_ATTESA_CORSA` e registra
+   l'errore); registra l'attesa in STATO.md e termina.
+Alla ripresa (`avvia.sh` scrive il motivo in `MOTIVO_RIPRESA`): cancella `IN_ATTESA_CORSA`, leggi `MOTIVO_RIPRESA` e STATO.md,
+riprendi dal passo interrotto. Se un'attesa resta senza processo, il sorvegliante (ogni 30 min) rilancia la sessione in modo
+«recupero». Se Codex non ha crediti: attesa con un'unità temporizzata (`u=bl-claude-at-crediti-$(date +%Y%m%d_%H%M%S)`, scrivi `ATTESA_ID` = `$u` e `IN_ATTESA_CORSA`, poi `systemd-run --user
+--unit="$u" --on-active=30min --collect ... avvia.sh recupero "$u" "crediti Codex"`; `recupero` agisce solo con quell'ID).
+
+**Fine.** `FINITO` solo dopo l'addendum di P10 (P10c completato o fermato con motivo) con ACCETTO di Codex, P8 consegnato e P9
+chiuso; aggiorna il calendario § 4 del programma con gli orari reali a ogni passo chiuso (modifica puntuale sotto lock).

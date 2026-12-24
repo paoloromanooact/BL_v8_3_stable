@@ -30,3 +30,8 @@
   `bl-s5-continuo` con `reviews/AUTONOMA_20261224/s5_continuo.sh` (copia di `s5_ora.sh` senza `timeout` né scadenza; ripresa per chiave:
   «732 done, 23587 to run»). Timer `bl-s5-notte` **fermato** (avrebbe reintrodotto la scadenza delle 08:55 dopo un errore). Stima: circa
   15 h per la potenza SSN, poi cross, riepiloghi e la parte B_r. Protocollo S5 invariato.
+- **24/12 sera — Claude (interattiva), coordinamento:** su richiesta di Gianluca tutto il programma `docs/PROGRAMMA_EQ8_20261224.md`
+  (rev. 7, P1–P10) passa alla sessione autonoma `reviews/AUTONOMA_20261224_AT/`, **tranne P4 (riconteggi ed esiti di S5), che resta
+  a questa sessione** (D0). Il pilota B_φ (P3) è dell'altra sessione: se questa sessione riparte per un file `PER_CLAUDE_*` in
+  `reviews/PILOTA_BPHI_20261224/`, registra il file e torna in attesa senza rivedere né avviare nulla del pilota. La chiusura dei
+  riconteggi di S5 con ACCETTO di Codex va scritta esplicitamente qui: la sessione del programma la usa per far partire P7.

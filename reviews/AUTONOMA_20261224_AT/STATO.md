@@ -47,3 +47,11 @@
   programma generale; file R2 e verbale nel repository. Codex MODIFICO al giro 6 (3 punti, applicati), **ACCETTO al giro 7**.
 - **24/12 sera — D4 decisa da Gianluca:** «va bene questo ordine» → P8 dopo P7, P10 come addendum datato e versionato.
 - **24/12 sera — programma rev. 7:** Gianluca: P10c «sì» sempre eseguito (costi e identificabilità fissano solo griglia e repliche; regione riportata anche se τ non è identificato). Codex MODIFICO al giro 8 (D4 nel § 35.3, regola di pubblicazione di τ esplicita nel § 7), **ACCETTO al giro 9**.
+- **24/12 sera — Claude (interattiva): sessione autonoma per tutto il programma.** Gianluca: «è tutto automatico?» → proposta di una
+  sessione autonoma unica per P1–P10 → «sì». COMPITO esteso (sezione «Programma completo P1–P10»: catena, P4 → P7, decisioni in
+  `DECISIONI_PER_GIANLUCA.md`, attese, fine); `avvia.sh` unico percorso di lancio (lock prima della rotazione dei log; modi avvio,
+  ripresa, rilancio, recupero con verifica dell'ID d'attesa); nuovo `attesa_ripresa.sh` (condizioni file, inattiva, riga con n0 e
+  dev:inode); `sorveglia.sh` recupera le attese senza processo. Codex MODIFICO ai giri 1 (6 punti), 2 (3), 3 (2), **ACCETTO al giro
+  4**; prove su copie in scratchpad superate; prova d'avvio di `claude -p` via systemd superata (nessun blocco di permessi). Nota di
+  coordinamento nello STATO della sessione del 24/12 (P4 resta a lei). Sessione avviata come unità `bl-claude-at-programma`,
+  sorvegliante `bl-sorveglia-at-24dic` ogni 30 minuti. **Prossimo per la sessione autonoma: P1 (protocollo A-L).**

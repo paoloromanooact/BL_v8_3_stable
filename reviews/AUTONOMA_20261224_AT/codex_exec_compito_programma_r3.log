@@ -1,0 +1,278 @@
+Reading additional input from stdin. Close stdin to start the turn.
+WARNING: This thread is configured to ask a human for approval. `codex exec` runs non-interactively and immediately rejects approval requests it receives.
+- To review requests yourself, run this turn from the TUI.
+- To change the thread's saved reviewer, pass `--approvals-reviewer auto-review` to `codex exec resume`.
+- To disable approval prompts for this and future turns, pass `--config 'approval_policy="never"'` to `codex exec resume`.
+OpenAI Codex v0.180.0
+--------
+workdir: /home/gianluca/BL_v8_3_stable
+model: gpt-6.2-sol
+provider: openai
+approval: on-request
+sandbox: read-only
+reasoning effort: high
+reasoning summaries: none
+session id: 01a2a8bb-5074-7083-a36d-666c2b483638
+--------
+user
+Regola permanente: non eseguire comandi Git né usare strumenti Git, nemmeno in sola lettura. Lavori solo su file e risultati locali.
+
+Revisione mutua — sessione autonoma per tutto il programma, giro 3 (Claude). Applicati i tuoi 3 punti del giro 2: (1) recupero richiede l'ID dell'attesa (avvia.sh recupero <id> <motivo>) e verifica sotto lock IN_ATTESA_CORSA e ATTESA_ID come ripresa; lo passano sorveglia.sh, attesa_ripresa.sh e il timer dei crediti nel COMPITO (unità bl-claude-at-crediti-..., ATTESA_ID con quel nome); (2) entrambi i cicli leggono anche l'ultima riga senza a capo; zero condizioni valide porta al recupero; (3) riga ora è «riga <file> <n0> <dev:inode> <regex>»: se cambiano dev:inode, se le righe sono meno di n0 o se cambia l'impronta delle prime n0 righe (presa all'avvio), il file si rilegge dalla prima riga; COMPITO aggiornato. Prove superate: rotazione con ricrescita oltre n0 (errore alla riga 2 del nuovo file trovato), file di soli spazi porta al recupero, recupero con ID diverso esce, riga arrivata fra registrazione e avvio trovata. Nota: con il timer dei crediti l'unità servizio è inattiva finché il timer non scatta, quindi il sorvegliante può anticipare il recupero (stesso ID, al massimo 30 min prima): accettabile, Codex viene solo riprovato. Rispondi in italiano con ACCETTO oppure MODIFICO e punti numerati (solo difetti reali).
+codex
+Verifico sui file locali i tre interventi e il percorso di recupero del timer crediti.
+exec
+/bin/bash -lc 'head -5 docs/BL_WORK_PLAN.md' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+# Piano comune Codex–Claude — sorgente BL e quenching
+
+## Punti fissi del lavoro — decisione corrente dell'utente
+
+**Due pilastri, fase attuale solo HMI.** Questo riquadro prevale sugli ordini storici conservati sotto.
+
+exec
+/bin/bash -lc "rg --files --hidden /home/gianluca -g 'avvia.sh' -g 'sorveglia.sh' 2>/dev/null | head -20" in /home/gianluca/BL_v8_3_stable
+ succeeded in 548ms:
+/home/gianluca/BL_v8_3_stable/reviews/AUTONOMA_20261222/sorveglia.sh
+/home/gianluca/BL_v8_3_stable/reviews/AUTONOMA_20261222/avvia.sh
+/home/gianluca/BL_v8_3_stable/reviews/AUTONOMA_20261216_SERA/avvia.sh
+/home/gianluca/BL_v8_3_stable/reviews/AUTONOMA_20261224_AT/sorveglia.sh
+/home/gianluca/BL_v8_3_stable/reviews/AUTONOMA_20261224_AT/avvia.sh
+/home/gianluca/BL_v8_3_stable/reviews/AUTONOMA_20261221_SERA/sorveglia.sh
+/home/gianluca/BL_v8_3_stable/reviews/AUTONOMA_20261221_SERA/avvia.sh
+/home/gianluca/BL_v8_3_stable/reviews/AUTONOMA_20261216/avvia.sh
+/home/gianluca/BL_v8_3_stable/reviews/AUTONOMA_20261224/sorveglia.sh
+/home/gianluca/BL_v8_3_stable/reviews/AUTONOMA_20261224/avvia.sh
+/home/gianluca/BL_v8_3_stable/reviews/AUTONOMA_20261221/avvia.sh
+/home/gianluca/BL_v8_3_stable/reviews/AUTONOMA_20261222_SERA/sorveglia.sh
+/home/gianluca/BL_v8_3_stable/reviews/AUTONOMA_20261222_SERA/avvia.sh
+
+exec
+/bin/bash -lc 'head -4 docs/HANDOFF.md README.md docs/PROJECT_STATUS.md' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+==> docs/HANDOFF.md <==
+# Cold restart — SHARP BL
+
+## Ripresa — 24 dicembre 2026, sessione autonoma (D3-R2: diagnosi, tentativo di calibrazione, chiusura di D3)
+
+
+==> README.md <==
+# SHARP BL — sorgente Babcock–Leighton e quenching del tilt con HMI
+
+**Ultimo aggiornamento:** 11 dicembre 2026. Branch `v8.4-python-gianluca` (porting Python di Gianluca Santagati della
+pipeline SHARP BL v8.3 di Paolo Romano). Questo README spiega **che cosa abbiamo fatto, che cosa abbiamo ottenuto, come
+
+==> docs/PROJECT_STATUS.md <==
+# Stato del progetto
+
+## Punti fissi correnti — fase solo HMI
+
+
+exec
+/bin/bash -lc 'cat reviews/AUTONOMA_20261224_AT/attesa_ripresa.sh' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+#!/bin/bash
+# Generic resume watcher of the programme session (COMPITO, «Attese»). Usage: attesa_ripresa.sh <attesa-id> (= its unit name,
+# also written by the session in ATTESA_ID). Reads ATTESA_CONDIZIONI, one condition per line (paths relative to the BL repository
+# or absolute):
+#   file <path>                    the file exists
+#   inattiva <unit>                the systemd --user unit is inactive or failed (also when already collected: LoadState not-found);
+#                                  a manager that cannot be queried or an activating/reloading/deactivating unit is NOT a match
+#   riga <path> <n0> <inode> <regex>  a line matching the extended regex appears after the first <n0> lines of <path> (<n0> =
+#                                  `wc -l`, <inode> = `stat -c %d:%i` when the wait was registered, or - if the file did not
+#                                  exist). If the device:inode changes, the file has fewer than n0 lines, or its first n0
+#                                  lines change (fingerprint taken at start), the file was rotated or truncated: it is then
+#                                  scanned from the first line
+# Malformed conditions (unknown kind, missing fields, invalid regex, non-numeric n0) -> immediate recovery relaunch with the
+# reason; so does a file with no valid condition. On the first true condition: avvia.sh ripresa (which takes the session lock before touching the logs). No deadline.
+D=/home/gianluca/BL_v8_3_stable/reviews/AUTONOMA_20261224_AT
+cd /home/gianluca/BL_v8_3_stable || exit 1
+id="${1:?attesa-id mancante}"
+C="$D/ATTESA_CONDIZIONI"
+log() { echo "$(date -Is) attesa $id: $*" >> "$D/sorveglia.log"; }
+bad() { log "condizioni non valide: $*"; exec "$D/avvia.sh" recupero "$id" "attesa $id con condizioni non valide: $*"; }
+[ -e "$C" ] || bad "ATTESA_CONDIZIONI assente"
+fp() { head -n "$2" "$1" 2>/dev/null | sha256sum | cut -c1-64; }
+declare -A base h0
+nvalid=0
+while read -r kind a b c d || [ -n "$kind" ]; do
+    [ -z "$kind" ] && continue
+    case "$kind" in
+        file|inattiva) [ -n "$a" ] && [ -z "$b" ] || bad "riga «$kind $a $b $c $d»" ;;
+        riga) [ -n "$a" ] && [[ "$b" =~ ^[0-9]+$ ]] && [ -n "$c" ] && [ -n "$d" ] || bad "riga «$kind $a $b $c $d»"
+              grep -qE -- "$d" /dev/null 2>/dev/null; [ $? -eq 2 ] && bad "regex non valida «$d»"
+              ino=$(stat -c %d:%i "$a" 2>/dev/null || echo -); n=$(wc -l < "$a" 2>/dev/null || echo 0)
+              if [ "$ino" = "$c" ] && [ "$n" -ge "$b" ]; then base[$a]=$b; else base[$a]=0; fi
+              h0[$a]=$(fp "$a" "${base[$a]}") ;;
+        *) bad "tipo sconosciuto «$kind»" ;;
+    esac
+    nvalid=$((nvalid + 1))
+done < "$C"
+[ "$nvalid" -gt 0 ] || bad "nessuna condizione valida"
+declare -A ino0
+for f in "${!base[@]}"; do ino0[$f]=$(stat -c %d:%i "$f" 2>/dev/null || echo -); done
+log "in attesa ($(tr '\n' ';' < "$C"))"
+reason=""
+while [ -z "$reason" ]; do
+    while read -r kind a b c d || [ -n "$kind" ]; do
+        [ -z "$kind" ] && continue
+        case "$kind" in
+            file) [ -e "$a" ] && { reason="file presente: $a"; break; } ;;
+            inattiva)
+                st=$(systemctl --user show -p ActiveState -p LoadState -p Result "$a" 2>/dev/null) || continue
+                as=$(sed -n 's/^ActiveState=//p' <<< "$st"); ls_=$(sed -n 's/^LoadState=//p' <<< "$st"); rs=$(sed -n 's/^Result=//p' <<< "$st")
+                case "$as" in inactive|failed) reason="unità $a non più attiva (ActiveState=$as, LoadState=$ls_, Result=$rs)"; break ;; esac ;;
+            riga)
+                [ -e "$a" ] || continue
+                ino=$(stat -c %d:%i "$a" 2>/dev/null || echo -); n=$(wc -l < "$a")
+                if [ "$ino" != "${ino0[$a]}" ] || [ "$n" -lt "${base[$a]}" ] || [ "$(fp "$a" "${base[$a]}")" != "${h0[$a]}" ]; then
+                    log "$a ruotato o troncato: riletto dalla prima riga"; base[$a]=0; h0[$a]=$(fp "$a" 0); ino0[$a]=$ino
+                fi
+                m=$(tail -n +"$(( ${base[$a]} + 1 ))" "$a" | grep -E -- "$d" | tail -1)
+                [ -n "$m" ] && { reason="riga in $a: $m"; break; } ;;
+        esac
+    done < "$C"
+    [ -n "$reason" ] || sleep 60
+done
+log "condizione verificata: $reason"
+exec "$D/avvia.sh" ripresa "$id" "$reason"
+
+exec
+/bin/bash -lc 'ls reviews/AUTONOMA_20261224_AT' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+COMPITO.md
+PROMPT_CODEX_AT_AL_PIANO_R1.txt
+PROMPT_CODEX_AT_AL_PIANO_R2.txt
+PROMPT_CODEX_AT_CODICE_R1.txt
+PROMPT_CODEX_AT_CODICE_R2.txt
+PROMPT_CODEX_AT_PROTOCOLLO_R1.txt
+PROMPT_CODEX_AT_PROTOCOLLO_R2.txt
+PROMPT_CODEX_AT_PROTOCOLLO_R3.txt
+PROMPT_CODEX_COMPITO_PROGRAMMA_R1.txt
+PROMPT_CODEX_COMPITO_PROGRAMMA_R2.txt
+PROMPT_CODEX_COMPITO_PROGRAMMA_R3.txt
+PROMPT_CODEX_NOTA_D3_BPHI_R1.txt
+PROMPT_CODEX_PROGRAMMA_R1.txt
+PROMPT_CODEX_PROGRAMMA_R2.txt
+PROMPT_CODEX_PROGRAMMA_R3.txt
+PROMPT_CODEX_PROGRAMMA_R4.txt
+PROMPT_CODEX_PROGRAMMA_R5.txt
+PROMPT_CODEX_PROGRAMMA_R6.txt
+PROMPT_CODEX_PROGRAMMA_R7.txt
+PROMPT_CODEX_PROGRAMMA_R8.txt
+PROMPT_CODEX_PROGRAMMA_R9.txt
+PROVA_SECCO_AT
+RISPOSTA_CODEX_AT_AL_PIANO_R1.txt
+RISPOSTA_CODEX_AT_AL_PIANO_R2.txt
+RISPOSTA_CODEX_AT_CODICE_R1.txt
+RISPOSTA_CODEX_AT_CODICE_R2.txt
+RISPOSTA_CODEX_AT_PROTOCOLLO_R1.txt
+RISPOSTA_CODEX_AT_PROTOCOLLO_R2.txt
+RISPOSTA_CODEX_AT_PROTOCOLLO_R3.txt
+RISPOSTA_CODEX_COMPITO_PROGRAMMA_R1.txt
+RISPOSTA_CODEX_COMPITO_PROGRAMMA_R2.txt
+RISPOSTA_CODEX_COMPITO_PROGRAMMA_R3.txt
+RISPOSTA_CODEX_NOTA_D3_BPHI_R1.txt
+RISPOSTA_CODEX_PROGRAMMA_R1.txt
+RISPOSTA_CODEX_PROGRAMMA_R2.txt
+RISPOSTA_CODEX_PROGRAMMA_R3.txt
+RISPOSTA_CODEX_PROGRAMMA_R4.txt
+RISPOSTA_CODEX_PROGRAMMA_R5.txt
+RISPOSTA_CODEX_PROGRAMMA_R6.txt
+RISPOSTA_CODEX_PROGRAMMA_R7.txt
+RISPOSTA_CODEX_PROGRAMMA_R8.txt
+RISPOSTA_CODEX_PROGRAMMA_R9.txt
+STATO.md
+at_attende_s5.sh
+at_corsa.log
+attesa_ripresa.sh
+avvia.sh
+codex_exec_at_al_piano_r1.log
+codex_exec_at_al_piano_r2.log
+codex_exec_at_codice_r1.log
+codex_exec_at_codice_r2.log
+codex_exec_at_protocollo_r1.log
+codex_exec_at_protocollo_r2.log
+codex_exec_at_protocollo_r3.log
+codex_exec_compito_programma_r1.log
+codex_exec_compito_programma_r2.log
+codex_exec_compito_programma_r3.log
+codex_exec_nota_d3_bphi_r1.log
+codex_exec_programma_r1.log
+codex_exec_programma_r2.log
+codex_exec_programma_r3.log
+codex_exec_programma_r4.log
+codex_exec_programma_r5.log
+codex_exec_programma_r6.log
+codex_exec_programma_r7.log
+codex_exec_programma_r8.log
+codex_exec_programma_r9.log
+codex_round.sh
+sorveglia.sh
+
+exec
+/bin/bash -lc "rg -n 'recupero|ATTESA|lock|crediti' reviews/AUTONOMA_20261224_AT/{avvia,sorveglia}.sh" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+reviews/AUTONOMA_20261224_AT/avvia.sh:3:# Usage: avvia.sh [avvio | ripresa <attesa-id> <reason> | rilancio <reason> | recupero <attesa-id> <reason>]
+reviews/AUTONOMA_20261224_AT/avvia.sh:4:# ripresa and recupero act only if IN_ATTESA_CORSA exists and ATTESA_ID equals <attesa-id>, both checked under the lock.
+reviews/AUTONOMA_20261224_AT/avvia.sh:5:# Order: session lock first (kept by the claude process through fd 9 for its whole life) -> marker re-check under the lock ->
+reviews/AUTONOMA_20261224_AT/avvia.sh:6:# log rotation with verified mv -> new logs -> claude. Nothing is truncated before the lock is held.
+reviews/AUTONOMA_20261224_AT/avvia.sh:11:exec 9> "$D/sessione.lock"
+reviews/AUTONOMA_20261224_AT/avvia.sh:12:flock -n 9 || { say "un'altra sessione tiene il lock: uscita"; exit 0; }
+reviews/AUTONOMA_20261224_AT/avvia.sh:16:    ripresa) [ -e "$D/IN_ATTESA_CORSA" ] && [ "$(cat "$D/ATTESA_ID" 2>/dev/null)" = "$2" ] \
+reviews/AUTONOMA_20261224_AT/avvia.sh:17:                 || { say "attesa $2 superata (IN_ATTESA_CORSA assente o ATTESA_ID diverso): uscita"; exit 0; }
+reviews/AUTONOMA_20261224_AT/avvia.sh:19:    rilancio) [ -e "$D/IN_ATTESA_CORSA" ] && { say "in attesa: nessun rilancio"; exit 0; }; reason="rilancio del sorvegliante: $2" ;;
+reviews/AUTONOMA_20261224_AT/avvia.sh:20:    recupero) [ -e "$D/IN_ATTESA_CORSA" ] && [ "$(cat "$D/ATTESA_ID" 2>/dev/null)" = "$2" ] \
+reviews/AUTONOMA_20261224_AT/avvia.sh:21:                 || { say "recupero dell'attesa $2 superato (IN_ATTESA_CORSA assente o ATTESA_ID diverso): uscita"; exit 0; }
+reviews/AUTONOMA_20261224_AT/avvia.sh:22:              reason="recupero dell'attesa $2: $3" ;;
+reviews/AUTONOMA_20261224_AT/avvia.sh:36:exec claude -p "Esegui il compito descritto in reviews/AUTONOMA_20261224_AT/COMPITO.md (leggilo tutto prima di iniziare, compresa la sezione «Programma completo P1-P10»): tutto il programma docs/PROGRAMMA_EQ8_20261224.md (rev. 7, passi P1-P10: A-L, pilota B_phi, esiti di A-T, A-T-V, A-L, sintesi, resoconto, bibliografia, P10a-c), SEMPRE in revisione mutua con Codex. Sei una sessione autonoma: nessuno risponde a domande; documenta tutto in STATO.md. Se STATO.md mostra lavoro già fatto (sessione rilanciata dopo un limite o dopo un'attesa), cancella IN_ATTESA_CORSA se esiste e riprendi dal passo interrotto." \
+reviews/AUTONOMA_20261224_AT/sorveglia.sh:2:# Watchdog (Gianluca 21/12: «se finiscono i crediti a te o codex, aspettate che tornino per ripartire»), every 30 min.
+reviews/AUTONOMA_20261224_AT/sorveglia.sh:3:# Relaunch the evening session only if: after 20:00; FINITO / FERMO_PER_DECISIONE absent; session lock free; the last
+reviews/AUTONOMA_20261224_AT/sorveglia.sh:10:exec 7> "$D/sorveglia.lock"; flock -n 7 || exit 0                    # one watchdog at a time (whole run under this lock)
+reviews/AUTONOMA_20261224_AT/sorveglia.sh:13:relaunch() {  # single launch path: avvia.sh takes the session lock before rotating the logs
+reviews/AUTONOMA_20261224_AT/sorveglia.sh:17:if [ -e "$D/IN_ATTESA_CORSA" ]; then
+reviews/AUTONOMA_20261224_AT/sorveglia.sh:18:    # recovery of a wait left without a live watcher (failed start, or the session died before clearing IN_ATTESA_CORSA)
+reviews/AUTONOMA_20261224_AT/sorveglia.sh:19:    u=$(cat "$D/ATTESA_ID" 2>/dev/null); [ -n "$u" ] || stop "IN_ATTESA_CORSA senza ATTESA_ID"
+reviews/AUTONOMA_20261224_AT/sorveglia.sh:22:    exec 8> "$D/sessione.lock"; flock -n 8 || exit 0; flock -u 8; exec 8>&-
+reviews/AUTONOMA_20261224_AT/sorveglia.sh:23:    relaunch recupero "$u" "attesa $u senza processo (ActiveState=$st) con IN_ATTESA_CORSA presente"
+reviews/AUTONOMA_20261224_AT/sorveglia.sh:26:exec 8> "$D/sessione.lock"
+reviews/AUTONOMA_20261224_AT/sorveglia.sh:27:flock -n 8 || { say "sessione attiva (lock occupato)"; exit 0; }
+reviews/AUTONOMA_20261224_AT/sorveglia.sh:28:flock -u 8; exec 8>&-
+reviews/AUTONOMA_20261224_AT/sorveglia.sh:29:{ [ -e "$D/FINITO" ] || [ -e "$D/FERMO_PER_DECISIONE" ] || [ -e "$D/IN_ATTESA_CORSA" ]; } && exit 0  # re-checked after the lock test
+
+exec
+/bin/bash -lc 'cat reviews/AUTONOMA_20261224_AT/RISPOSTA_CODEX_COMPITO_PROGRAMMA_R2.txt' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+**MODIFICO**
+
+1. **Verificare l’identità dell’attesa anche in modalità `recupero`.** Il sorvegliante legge l’ID e rilascia il lock prima del lancio. Se nel frattempo la sessione registra una nuova attesa, il vecchio recupero può avviare Claude e cancellare il nuovo `IN_ATTESA_CORSA`. Passare l’ID atteso da tutti i chiamanti, incluso il timer dei crediti, e verificare sotto lock sia il marcatore sia l’ID, come per `ripresa`. [avvia.sh](/home/gianluca/BL_v8_3_stable/reviews/AUTONOMA_20261224_AT/avvia.sh:19) · [sorveglia.sh](/home/gianluca/BL_v8_3_stable/reviews/AUTONOMA_20261224_AT/sorveglia.sh:22)
+
+2. **Evitare attese indefinite per condizioni ignorate.** Entrambi i cicli `while read` saltano l’ultima riga se manca l’a capo finale. Un file di soli spazi supera inoltre `-s` e lascia il processo attivo senza condizioni. Gestire l’ultima riga in entrambi i cicli e attivare il recupero se il conteggio delle condizioni valide è zero. [attesa_ripresa.sh](/home/gianluca/BL_v8_3_stable/reviews/AUTONOMA_20261224_AT/attesa_ripresa.sh:19)
+
+3. **Rilevare la rotazione anche quando il nuovo log ha già raggiunto `n0`.** Con `n0=100`, se tra due controlli il log viene sostituito e cresce fino a 120 righe, lo script salta un eventuale errore alla riga 5. Registrare dispositivo e inode insieme a `n0` e ripartire dalla prima riga se cambiano. Per il troncamento sullo stesso inode, verificare anche un’impronta del prefisso registrato. [attesa_ripresa.sh](/home/gianluca/BL_v8_3_stable/reviews/AUTONOMA_20261224_AT/attesa_ripresa.sh:42)
+exec
+/bin/bash -lc "rg -n 'riga |crediti|ATTESA_ID' reviews/AUTONOMA_20261224_AT/COMPITO.md | tail -10" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+42:  calibrazione partono solo con S5 finito (`results/EQ8_SSN/S5_LONG/S5_DONE`) o fermo (riga d'arresto in `NIGHT_STATUS`) e lock S5
+136:   `SIGNED_CR_FINAL`: T e Ṫ dalle aree come in C lungo), selftest (verosimiglianza costante → BF = 1 e posteriore = prior; riga c = 0
+184:congelati dopo ACCETTO; A-T terminato con codice 0 (riga «A-T terminato con codice 0» in `at_corsa.log`); `RUN_RECEIPT_AT.json`
+185:presente e impronte dei prodotti verificate contro i file; nessuna riga d'arresto nel log di A-T; lock di S5 acquisito e tenuto per
+204:   `file <percorso>` · `inattiva <unità>` · `riga <file> <n0> <inode> <regex>` con n0 = `wc -l < file` e inode = `stat -c %d:%i file` (oppure `-` se il file non esiste)
+205:   **al momento della registrazione**; l'ultima riga può anche non avere l'a capo;
+207:   `riga results/EQ8_SSN/S5_LONG/NIGHT_STATUS <n0> <inode> errore|mi fermo|fallit`, `inattiva bl-at-corsa`);
+208:2. `u=bl-claude-at-attesa-$(date +%Y%m%d_%H%M%S); echo "$u" > reviews/AUTONOMA_20261224_AT/ATTESA_ID; touch reviews/AUTONOMA_20261224_AT/IN_ATTESA_CORSA`;
+214:«recupero». Se Codex non ha crediti: attesa con un'unità temporizzata (`u=bl-claude-at-crediti-$(date +%Y%m%d_%H%M%S)`, scrivi `ATTESA_ID` = `$u` e `IN_ATTESA_CORSA`, poi `systemd-run --user
+215:--unit="$u" --on-active=30min --collect ... avvia.sh recupero "$u" "crediti Codex"`; `recupero` agisce solo con quell'ID).
+
+codex
+**MODIFICO**
+
+1. **Conservare il `dev:inode` usato per scegliere la prima riga da leggere.** Se il log ruota tra il primo `stat` e il calcolo dell’impronta, il secondo `stat` può associare al nuovo file sia l’impronta sia l’inode, mantenendo `base=n0` del vecchio file. Un errore nelle prime `n0` righe sfugge così a tutti i controlli successivi. Salvare `ino0[$a]=$ino` al primo `stat` ed eliminare il secondo rilevamento iniziale. [attesa_ripresa.sh](/home/gianluca/BL_v8_3_stable/reviews/AUTONOMA_20261224_AT/attesa_ripresa.sh:31)
+
+2. **Rilevare anche le righe vuote che soddisfano la regex.** Con `^$`, `grep` trova la riga vuota, ma la sostituzione di comando elimina l’a capo e `[ -n "$m" ]` fallisce. Usare `grep -nE` per conservare il numero di riga anche quando il testo è vuoto. [attesa_ripresa.sh](/home/gianluca/BL_v8_3_stable/reviews/AUTONOMA_20261224_AT/attesa_ripresa.sh:54)
+tokens used
+6,611
+**MODIFICO**
+
+1. **Conservare il `dev:inode` usato per scegliere la prima riga da leggere.** Se il log ruota tra il primo `stat` e il calcolo dell’impronta, il secondo `stat` può associare al nuovo file sia l’impronta sia l’inode, mantenendo `base=n0` del vecchio file. Un errore nelle prime `n0` righe sfugge così a tutti i controlli successivi. Salvare `ino0[$a]=$ino` al primo `stat` ed eliminare il secondo rilevamento iniziale. [attesa_ripresa.sh](/home/gianluca/BL_v8_3_stable/reviews/AUTONOMA_20261224_AT/attesa_ripresa.sh:31)
+
+2. **Rilevare anche le righe vuote che soddisfano la regex.** Con `^$`, `grep` trova la riga vuota, ma la sostituzione di comando elimina l’a capo e `[ -n "$m" ]` fallisce. Usare `grep -nE` per conservare il numero di riga anche quando il testo è vuoto. [attesa_ripresa.sh](/home/gianluca/BL_v8_3_stable/reviews/AUTONOMA_20261224_AT/attesa_ripresa.sh:54)

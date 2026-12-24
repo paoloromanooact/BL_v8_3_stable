@@ -1,0 +1,839 @@
+Reading additional input from stdin. Close stdin to start the turn.
+WARNING: This thread is configured to ask a human for approval. `codex exec` runs non-interactively and immediately rejects approval requests it receives.
+- To review requests yourself, run this turn from the TUI.
+- To change the thread's saved reviewer, pass `--approvals-reviewer auto-review` to `codex exec resume`.
+- To disable approval prompts for this and future turns, pass `--config 'approval_policy="never"'` to `codex exec resume`.
+OpenAI Codex v0.180.0
+--------
+workdir: /home/gianluca/BL_v8_3_stable
+model: gpt-6.2-sol
+provider: openai
+approval: on-request
+sandbox: read-only
+reasoning effort: high
+reasoning summaries: none
+session id: 01a2a8b6-8881-7733-a81d-e8cb8ec6c47f
+--------
+user
+Regola permanente: non eseguire comandi Git né usare strumenti Git, nemmeno in sola lettura. Lavori solo su file e risultati locali.
+
+Revisione mutua — sessione autonoma per tutto il programma, giro 1 (Claude). Gianluca ha chiesto che il programma
+docs/PROGRAMMA_EQ8_20261224.md (rev. 7, P1–P10) proceda tutto in automatico («sì»). Riuso la sessione autonoma di
+reviews/AUTONOMA_20261224_AT/: (1) COMPITO.md: nuova intestazione e nuova sezione finale «Programma completo P1–P10» (tabella di chi
+fa ogni passo; P4 resta della sessione reviews/AUTONOMA_20261224/; decisioni D1–D3 in DECISIONI_PER_GIANLUCA.md senza fermarsi finché
+restano passi indipendenti; attese; FINITO solo dopo P10c, P8 e P9); (2) nuovo attesa_ripresa.sh (attesa generica su condizioni
+file/inattiva/riga, poi rilancio sotto il lock di sessione); (3) avvia.sh: prompt esteso a P1–P10. sorveglia.sh invariato (rilancia
+solo dopo un limite d'uso; si ferma con IN_ATTESA_CORSA, FINITO o FERMO_PER_DECISIONE).
+Rispondi in italiano con ACCETTO oppure MODIFICO e punti numerati. Verifica: fedeltà al programma rev. 7 (ordine, condizioni,
+catena S5 → A-T → A-L → A-T-V, P10 sempre eseguito, D4 decisa); conflitti con l'altra sessione (P4, file e lock); difetti dello script
+di attesa (condizioni, lock, rotazione dei log, casi d'errore delle corse); regole permanenti mancanti.
+codex
+Verifico la rev. 7 e gli script delle due sessioni sui file locali, con particolare attenzione alle riprese dopo un errore e alla convivenza con P4.
+exec
+/bin/bash -lc 'head -8 docs/BL_WORK_PLAN.md' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+# Piano comune Codex–Claude — sorgente BL e quenching
+
+## Punti fissi del lavoro — decisione corrente dell'utente
+
+**Due pilastri, fase attuale solo HMI.** Questo riquadro prevale sugli ordini storici conservati sotto.
+
+1. **Sorgente BL regione per regione:** P1 e il prodotto osservativo gia costruito. La sua verifica e ancora
+   un obiettivo: mappa–bipolo dentro lo stesso SFT; confronto con osservazioni successive e ripetibilita C;
+
+exec
+/bin/bash -lc 'head -3 README.md' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+# SHARP BL — sorgente Babcock–Leighton e quenching del tilt con HMI
+
+**Ultimo aggiornamento:** 11 dicembre 2026. Branch `v8.4-python-gianluca` (porting Python di Gianluca Santagati della
+
+exec
+/bin/bash -lc 'head -3 docs/PROJECT_STATUS.md' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+# Stato del progetto
+
+## Punti fissi correnti — fase solo HMI
+
+exec
+/bin/bash -lc 'wc -l docs/PROGRAMMA_EQ8_20261224.md reviews/AUTONOMA_20261224_AT/COMPITO.md' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+  263 docs/PROGRAMMA_EQ8_20261224.md
+  184 reviews/AUTONOMA_20261224_AT/COMPITO.md
+  447 total
+
+exec
+/bin/bash -lc 'ls reviews/AUTONOMA_20261224' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+AVVIATA
+COMPITO.md
+IN_ATTESA_CORSA
+PROMPT_CODEX_CHIUSURA_D3.txt
+PROMPT_CODEX_CHIUSURA_D3_R2.txt
+PROMPT_CODEX_D3R2_PROT_R1.txt
+PROMPT_CODEX_D3R2_PROT_R2.txt
+PROMPT_CODEX_D3R2_PROT_R3.txt
+PROMPT_CODEX_D3R2_PROT_R4.txt
+PROMPT_CODEX_DIAGNOSI_R1.txt
+PROMPT_CODEX_S4_ESITO.txt
+RISPOSTA_CODEX_CHIUSURA_D3.txt
+RISPOSTA_CODEX_CHIUSURA_D3_R2.txt
+RISPOSTA_CODEX_D3R2_PROT_R1.txt
+RISPOSTA_CODEX_D3R2_PROT_R2.txt
+RISPOSTA_CODEX_D3R2_PROT_R3.txt
+RISPOSTA_CODEX_D3R2_PROT_R4.txt
+RISPOSTA_CODEX_DIAGNOSI_R1.txt
+RISPOSTA_CODEX_S4_ESITO.txt
+STATO.md
+attesa_ripresa.sh
+avvia.sh
+catena.sh
+codex_exec_chiusura_d3.log
+codex_exec_chiusura_d3_r2.log
+codex_exec_d3r2_prot_r1.log
+codex_exec_d3r2_prot_r2.log
+codex_exec_d3r2_prot_r3.log
+codex_exec_d3r2_prot_r4.log
+codex_exec_diagnosi_r1.log
+codex_exec_s4_esito.log
+codex_round.sh
+d3r2_notte.sh
+s5_continuo.sh
+s5_ora.sh
+sessione.err
+sessione.jsonl
+sessione.lock
+sorveglia.lock
+sorveglia.log
+sorveglia.sh
+
+exec
+/bin/bash -lc 'head -5 docs/HANDOFF.md' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+# Cold restart — SHARP BL
+
+## Ripresa — 24 dicembre 2026, sessione autonoma (D3-R2: diagnosi, tentativo di calibrazione, chiusura di D3)
+
+- **D3-R** (terza famiglia di dinamo, programma § 33): D1 «non calibrato» (28/200 fit falliti) e M1 non adeguato; D1b non
+
+exec
+/bin/bash -lc 'head -3 docs/PROTOCOL_P2_QUENCHING.md' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+# Protocollo P2 — Test osservativi del quenching Babcock–Leighton (v8.4)
+
+Stato: **congelato il 2026-11-03** (commit), **prima** di calcolare
+
+exec
+/bin/bash -lc 'head -3 docs/PROTOCOL_P1_SBL_SERIES.md' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+# Protocollo P1 — Serie S_BL per regione e per rotazione di Carrington (v8.4)
+
+Stato: **congelato il 2026-11-03**, prima della selezione dei record, dello
+
+exec
+/bin/bash -lc 'cat reviews/AUTONOMA_20261224_AT/avvia.sh' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+#!/bin/bash
+cd /home/gianluca/BL_v8_3_stable
+# one session at a time: the lock is held by the claude process (fd 9 inherited) for its whole life
+exec 9> reviews/AUTONOMA_20261224_AT/sessione.lock
+flock -n 9 || { echo "$(date -Is) un'altra sessione tiene il lock: uscita" >> reviews/AUTONOMA_20261224_AT/sorveglia.log; exit 0; }
+exec claude -p "Esegui il compito descritto in reviews/AUTONOMA_20261224_AT/COMPITO.md (leggilo tutto prima di iniziare, compresa la sezione «Programma completo P1-P10»): tutto il programma docs/PROGRAMMA_EQ8_20261224.md (rev. 7, passi P1-P10: A-L, pilota B_phi, esiti di A-T, A-T-V, A-L, sintesi, resoconto, bibliografia, P10a-c), SEMPRE in revisione mutua con Codex. Sei una sessione autonoma: nessuno risponde a domande; documenta tutto in STATO.md. Se STATO.md mostra lavoro già fatto (sessione rilanciata dopo un limite o dopo un'attesa), cancella IN_ATTESA_CORSA se esiste e riprendi dal passo interrotto." \
+  --model claude-opus-5-5 \
+  --allowedTools "Bash" "Edit" "Write" "Read" "Glob" "Grep" \
+  --disallowedTools "Bash(git push --force*)" "Bash(git push -f*)" "Bash(git reset --hard*)" "Bash(rm -rf /*)" "Bash(git clean*)" "Bash(git add -A*)" \
+  --add-dir /storage/shared/gianluca /tmp /home/gianluca/MWO-HMI-MDI-Polar-Flux-Signed-Sunspots \
+  --output-format stream-json --verbose
+
+exec
+/bin/bash -lc 'cat reviews/AUTONOMA_20261224_AT/attesa_ripresa.sh' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+#!/bin/bash
+# Generic resume watcher of the programme session (COMPITO, «Attese»). Reads ATTESA_CONDIZIONI, one condition per line:
+#   file <path>            the file exists (path relative to the BL repository or absolute)
+#   inattiva <unit>        the systemd --user unit is no longer active (finished, failed or never existing)
+#   riga <path> <regex>    a line matching the extended regex appears in <path> (only lines added after this watcher started)
+# Polls every 60 s; on the first true condition waits for the session lock, writes MOTIVO_RIPRESA, archives the previous
+# session log and relaunches avvia.sh (this unit's limits apply to the session). No deadline.
+D=/home/gianluca/BL_v8_3_stable/reviews/AUTONOMA_20261224_AT
+cd /home/gianluca/BL_v8_3_stable || exit 1
+C="$D/ATTESA_CONDIZIONI"
+[ -s "$C" ] || { echo "$(date -Is) attesa: ATTESA_CONDIZIONI assente o vuoto, esco" >> "$D/sorveglia.log"; exit 1; }
+declare -A n0
+while read -r kind a b; do
+    [ "$kind" = riga ] && n0["$a"]=$(wc -l < "$a" 2>/dev/null || echo 0)
+done < "$C"
+reason=""
+while [ -z "$reason" ]; do
+    while read -r kind a b; do
+        case "$kind" in
+            file) [ -e "$a" ] && { reason="file presente: $a"; break; } ;;
+            inattiva) systemctl --user is-active --quiet "$a" || { reason="unità non più attiva: $a"; break; } ;;
+            riga) [ -e "$a" ] && m=$(tail -n +$(( ${n0[$a]:-0} + 1 )) "$a" | grep -E "$b" | tail -1) && [ -n "$m" ] \
+                     && { reason="riga in $a: $m"; break; } ;;
+        esac
+    done < "$C"
+    [ -n "$reason" ] || sleep 60
+done
+while true; do
+    exec 8> "$D/sessione.lock"
+    if flock -n 8; then flock -u 8; exec 8>&-; break; fi
+    exec 8>&-; sleep 60
+done
+echo "$(date -Is) ripresa: $reason" | tee -a "$D/sorveglia.log" > "$D/MOTIVO_RIPRESA"
+ts=$(date +%Y%m%d_%H%M%S)_$$
+[ -e "$D/sessione.jsonl" ] && mv -n "$D/sessione.jsonl" "$D/sessione_$ts.jsonl"
+[ -e "$D/sessione.err" ] && mv -n "$D/sessione.err" "$D/sessione_$ts.err"
+export PATH="$HOME/.local/bin:/usr/bin:/bin"
+exec "$D/avvia.sh" > "$D/sessione.jsonl" 2> "$D/sessione.err"
+
+exec
+/bin/bash -lc 'cat reviews/AUTONOMA_20261224_AT/sorveglia.sh' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+#!/bin/bash
+# Watchdog (Gianluca 21/12: «se finiscono i crediti a te o codex, aspettate che tornino per ripartire»), every 30 min.
+# Relaunch the evening session only if: after 20:00; FINITO / FERMO_PER_DECISIONE absent; session lock free; the last
+# session stopped on a usage/credit limit (terminal event only: last result, else last assistant text) at least 30 minutes ago (latest write of JSONL and
+# stderr). Any other stop, a missing log or a failed launch -> FERMO_PER_DECISIONE (no relaunch).
+D=/home/gianluca/BL_v8_3_stable/reviews/AUTONOMA_20261224_AT
+LOG=$D/sorveglia.log
+say() { echo "$(date -Is) $*" >> "$LOG"; }
+stop() { echo "$* ($(date -Is)); il sorvegliante non rilancia. Vedere sessione*.jsonl/err e STATO.md." > "$D/FERMO_PER_DECISIONE"; say "FERMO: $*"; exit 0; }
+exec 7> "$D/sorveglia.lock"; flock -n 7 || exit 0                    # one watchdog at a time (whole run under this lock)
+{ [ -e "$D/FINITO" ] || [ -e "$D/FERMO_PER_DECISIONE" ] || [ -e "$D/IN_ATTESA_CORSA" ]; } && exit 0
+[ -e "$D/AVVIATA" ] || exit 0                                       # the chain launcher has not started the session yet
+exec 8> "$D/sessione.lock"
+flock -n 8 || { say "sessione attiva (lock occupato)"; exit 0; }
+flock -u 8; exec 8>&-
+{ [ -e "$D/FINITO" ] || [ -e "$D/FERMO_PER_DECISIONE" ] || [ -e "$D/IN_ATTESA_CORSA" ]; } && exit 0  # re-checked after the lock test
+[ -s "$D/sessione.jsonl" ] || stop "registro della sessione assente dopo l avvio (lancio iniziale fallito?)"
+last=$(stat -c %Y "$D/sessione.jsonl"); [ -e "$D/sessione.err" ] && e=$(stat -c %Y "$D/sessione.err") && [ "$e" -gt "$last" ] && last=$e
+age=$(( $(date +%s) - last ))
+python3 - "$D/sessione.jsonl" <<'PY'
+# terminal event only, and only an API error: the last «result» must have is_error = true with a limit text; if the process
+# died without a result, the last assistant event must be an API error message (is_api_error_message, error = rate_limit or
+# a limit text)
+import json, re, sys
+pat = re.compile(r"^\s*(You've hit your (session|usage|weekly|daily) limit\b|Claude AI usage limit reached\b|API Error: (Overloaded|Rate limit|429|529)\b|(Error: )?(Your (workspace|account) is )?out of credits\b)", re.I)
+# explicit limit / transient-overload messages only, anchored at the start of the terminal message; «API Error: Overloaded»
+# is a transient API condition and is treated like a limit (retry after 30 minutes), not as a decision for Gianluca
+last_result, last_assistant = None, None
+for l in open(sys.argv[1], errors="replace"):
+    try:
+        d = json.loads(l)
+    except Exception:
+        continue
+    if d.get("type") == "result":
+        last_result = d
+    elif d.get("type") == "assistant":
+        last_assistant = d
+def text(d):
+    m = d.get("message") if isinstance(d.get("message"), dict) else {}
+    return " ".join(c.get("text", "") for c in (m.get("content") or []) if isinstance(c, dict) and c.get("type") == "text")
+if last_result is not None:
+    ok = last_result.get("is_error") is True and bool(pat.search(str(last_result.get("result", ""))))
+elif last_assistant is not None:
+    ok = last_assistant.get("is_api_error_message") is True and (
+        last_assistant.get("error") == "rate_limit" or bool(pat.search(text(last_assistant))))
+else:
+    ok = False
+sys.exit(0 if ok else 1)
+PY
+if [ $? -ne 0 ]; then stop "sessione terminata senza FINITO e senza un limite d'uso riconoscibile"; fi
+if [ "$age" -lt 1800 ]; then say "limite d'uso, ultima scrittura ${age}s fa: attendo 30 minuti"; exit 0; fi
+ts=$(date +%Y%m%d_%H%M%S)_$$
+mv -n "$D/sessione.jsonl" "$D/sessione_$ts.jsonl" && [ ! -e "$D/sessione.jsonl" ] || stop "archiviazione del registro non riuscita"
+if [ -e "$D/sessione.err" ]; then mv -n "$D/sessione.err" "$D/sessione_$ts.err" && [ ! -e "$D/sessione.err" ] || stop "archiviazione di stderr non riuscita"; fi
+systemd-run --user --unit="bl-claude-at-rilancio-$ts" --collect -p MemoryMax=12G -p MemorySwapMax=0 \
+  -p StandardOutput=file:$D/sessione.jsonl -p StandardError=file:$D/sessione.err \
+  -E PATH="$HOME/.local/bin:/usr/bin:/bin" -E HOME="$HOME" "$D/avvia.sh" \
+  || stop "rilancio systemd non riuscito"
+say "limite d'uso superato da ${age}s: sessione rilanciata (bl-claude-at-rilancio-$ts)"
+
+exec
+/bin/bash -lc 'cat reviews/AUTONOMA_20261224_AT/COMPITO.md' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+# Compito della sessione Claude autonoma A-T + A-L e programma completo P1–P10 (24/12/2026)
+
+**Aggiornamento 24/12 sera — sessione autonoma per tutto il programma.** Gianluca, alla domanda «è tutto automatico?» e alla
+proposta di una sessione autonoma unica per il programma: «sì». La sessione autonoma (`avvia.sh`, sorvegliante `sorveglia.sh`,
+attese con `attesa_ripresa.sh`) esegue **tutto** `docs/PROGRAMMA_EQ8_20261224.md` (rev. 7, P1–P10): vedi la sezione finale
+«Programma completo P1–P10», che prevale sui passi 1–7 dove differisce. I passi 1–3 (A-T: protocollo, codice, congelamento,
+corsa armata `bl-at-corsa`) sono già fatti: lo stato è in `STATO.md`.
+
+**Aggiornamento 24/12 ~14:07:** l'avvio autonomo (`avvia.sh`, `sorveglia.sh`) è stato bloccato dai permessi di Claude Code e non
+è mai partito. Gianluca: «lavora qui» → il compito si svolge nella **sessione interattiva** di Claude, con le stesse regole; le
+parti sul sorvegliante e sulle riprese automatiche valgono solo se in futuro Gianluca lancerà la sessione autonoma.
+
+**Decisione di Gianluca (24/12, ~14:10):** «io lo so che con i dati che abbiamo stimare τ è difficile, ma noi dobbiamo fare analisi
+statistica per poter dire forma 1 o forma 2 dell'eq. 8 e τ con una certa significatività, quindi BIC e prior e tutto il resto di
+analisi statistica» → «dobbiamo farle entrambe». È il **via ad A-T** (programma § 34, attività 1, decisione che spettava a lui) e il
+**via ad A-L** (nuovo: il confronto bayesiano calibrato sulla resa polare secolare). Sorvegliante `bl-sorveglia-at-24dic` ogni 30 min
+(rilancia solo dopo un limite d'uso). Nessuno risponde a domande: documenta tutto in `reviews/AUTONOMA_20261224_AT/STATO.md`.
+
+## Regole permanenti (non negoziabili)
+
+- Rispondi e scrivi **sempre in italiano** (commenti nel codice e messaggi di commit possono essere in inglese).
+- **Codex non usa mai Git**, nemmeno in sola lettura: ogni prompt per Codex inizia con «Regola permanente: non eseguire comandi
+  Git né usare strumenti Git, nemmeno in sola lettura. Lavori solo su file e risultati locali.» Git (commit e push, mai force)
+  spetta a Claude.
+- **Revisione mutua con Codex** per ogni protocollo, codice, riconteggio e testo: `bash reviews/AUTONOMA_20261224_AT/codex_round.sh NOME`
+  (legge `PROMPT_CODEX_NOME.txt`, scrive `RISPOSTA_CODEX_NOME.txt`), fino ad ACCETTO; anche Claude rivede i prodotti di Codex. Se
+  Codex non ha crediti: crea `IN_ATTESA_CORSA`, programma la tua ripresa fra 30 minuti con un'unità systemd temporizzata e termina;
+  alla ripresa riprova. **Nessuna deroga per autorevisione:** senza l'ACCETTO di Codex non si congela e non si corre (rev. 1, punto 7
+  di Codex).
+- **Pre-registrazione:** ogni regola nuova in un protocollo nuovo, congelato (ricevuta SHA-256, semi registrati in
+  `docs/SEED_REGISTRY.md`, intervalli verificati liberi con grep su `scripts/` e `docs/`) prima di qualunque corsa; via permanente di
+  Gianluca dopo l'ACCETTO di Codex (citarla nella ricevuta). La calibrazione si scrive (e se ne stampa l'impronta) **prima** di
+  calcolare i fattori di Bayes osservati. Dichiarare sempre lo stato post hoc (le risposte sono già state aperte in A, nel § 6.6 e in C lungo).
+- Letture neutre: «non decidibile per potenza», «non calibrato», «evidenza non decisiva» restano distinti; mai «escluso», mai
+  «assenza dell'effetto»; ogni probabilità «condizionata ai prior e al modello di rumore».
+- Citare sempre i numeri delle equazioni della nota (eq. 1, 2, 4, 5, 8, 15–17, 23) nei testi.
+- **Mai** toccare il repository MWO (`/home/gianluca/MWO-HMI-MDI-Polar-Flux-Signed-Sunspots`, sola lettura). Mai bozze di articolo.
+- **Codice congelato non si modifica**: `scripts/eq8_a_bayes.py`, `scripts/eq8_c_long.py`, `scripts/eq8_e_power.py` (e le loro
+  dipendenze con impronta in ricevute) si **importano**; codice nuovo in file nuovi (`scripts/eq8_at_*.py`, `scripts/eq8_al_*.py`).
+- **Macchina:** S5 (`bl-s5-continuo` dalle 14:23, prima `bl-s5-ora` dalle 13:57, lock `results/EQ8_SSN/S5_LONG/run.lock`) ha la precedenza e usa 14
+  processi su 16. Mentre S5 gira: solo selftest, prove a secco e misure di tempo con **un processo**, brevi (< 15 min). Le corse di
+  calibrazione partono solo con S5 finito (`results/EQ8_SSN/S5_LONG/S5_DONE`) o fermo (riga d'arresto in `NIGHT_STATUS`) e lock S5
+  libero; mai due corse pesanti insieme. **Ogni corsa A-T/A-L acquisisce il lock S5 e lo tiene per tutta l'esecuzione**, e verifica i
+  marcatori di S5 dopo averlo acquisito (rev. 1, punto 7). **Nessuna scadenza e nessuna finestra oraria (Gianluca, 24/12 14:20: «togli le scadenze per le
+  simulazioni e falle girare sempre»):** ogni corsa parte appena congelata e con la macchina libera (dopo S5), di giorno o di notte, e
+  gira fino alla fine; ripresa per chiave solo dopo un'interruzione.
+  Unità systemd con `MemoryMax=12G` e `MemorySwapMax=0`. Prima di ogni corsa: selftest, prova breve, controllo delle risorse
+  (`uptime`, `free -g`).
+- **Seconda sessione nello stesso repository:** la sessione del 24/12 (`reviews/AUTONOMA_20261224/`, in attesa della fine di S5;
+  fa i riconteggi di S5) può ripartire mentre lavori. Non toccare i suoi file né `results/EQ8_SSN/S5_LONG/`, `results/EQ8_HMI/S5_BR_LONG/`.
+  Ogni commit sotto lock comune: `flock /home/gianluca/BL_v8_3_stable/reviews/GIT_COMMIT.lock -c 'git add <file elencati> && git commit -m ... && git push origin HEAD'`;
+  mai `git add -A`, mai `git add .`; aggiungi solo i tuoi file. Lo stesso lock (`flock reviews/GIT_COMMIT.lock`) vale per ogni
+  modifica dei file condivisi: programma (`docs/PROGRAMMA_EQ8_NOTA_20261215.md`, solo il § 35 è di A-T/A-L), tabella D,
+  `docs/SEED_REGISTRY.md`, HANDOFF; modifiche puntuali, rileggendo il file subito prima. La regola è registrata anche nello STATO
+  della sessione del 24/12, insieme al via di Gianluca ad A-T (rev. 1, punto 7).
+- Commit e push dopo ogni passo chiuso; i file `*.jsonl` di sessione e `results/` pesanti non si committano (come nei passi precedenti).
+
+## Contesto (leggi prima)
+
+- Resoconto `reports/RESOCONTO_EQ8_20261223/RESOCONTO_EQ8.pdf` §§ 6.2–6.6 (BIC: M0 30/30; R(τ) quasi piatto; passo A: P(M2)
+  0,19–0,36, BF₂₁ 0,92–1,38, posteriore di τ ≈ prior; § 6.6 estensione descrittiva a 15 versioni di T).
+- `docs/PROTOCOL_EQ8_A_BAYES.md` (passo A, congelato) e `scripts/eq8_a_bayes.py`; `docs/EQ8_A_ALL_T_VERSIONS.md`,
+  `scripts/eq8_a_all_T.py` (come si cambia solo T), `docs/EQ8_A_ALL_T_RECOUNT_CODEX.md`.
+- `docs/PROGRAMMA_EQ8_NOTA_20261215.md` § 34, attività 1 (proposta A-T: è la specifica di partenza, già discussa con Codex).
+- `docs/PROTOCOL_EQ8_C_LONG.md` (C lungo, congelato) e `scripts/eq8_c_long.py`: celle, generatori G1/G2, secondaria 3 (forme
+  dell'eq. 8 sulla resa, frequentista: profilo piatto, τ non identificabile); esito nel programma § 22.1.
+- `docs/PROTOCOL_EQ8_E_POWER*.md` / `scripts/eq8_e_power.py` (generatore E-b) e la tabella D.
+
+## Passi
+
+1. **A-T — protocollo** `docs/PROTOCOL_EQ8_AT_DRAFT.md`, dalla proposta del § 34 attività 1, senza restringerla:
+   - proxy SSN mensile (01b, segno dopo SG) e aree (09); livello primario **C2 = cella rotazione × emisfero con almeno tre regioni**,
+     R1 sensibilità, sullo stesso campione HMI di ciascun proxy: numerosità attese dal § 6.6, **01b 254 celle C2 e 1931 regioni R1,
+     09 125 celle C2 e 920 regioni R1**; chiavi e maschere congelate per livello e verificate contro il § 6.6; verosimiglianza,
+     rumore fisso, prior (12 combinazioni), griglie e integrazione del passo A importati senza modifiche; **riferimento per entrambi
+     i livelli:** mediana delle medie di cella di |T| e quartili delle medie di cella di |Ṫ| sulle righe R1 valide (come il § 6.6);
+     selftest: riprodurre i fattori di Bayes descrittivi di 01b e 09 del § 6.6 (oltre a quelli del passo A con la versione 03);
+   - generatore E-b riusato, riferimenti d'ampiezza e tasso ricalcolati per proxy; **nelle simulazioni il ricentraggio E-b si fa
+     sulle righe originarie, poi si aggrega e si applicano le maschere come nell'analisi osservata**; verità M0, M1 al 10 %, M2 a
+     δ = 20 % e 30 %, M2 con τ = 1 anno, M0/M1 con effetto di famiglia; controllo che i τ impliciti cadano nel supporto del prior;
+   - **1000 repliche per verità** (soglia 62/1000). **Regole di lettura** (passo A, § 4): «favore a M2» se log₁₀ BF₂₁ > 1 e falsi
+     favori ≤ 62/1000 **in ciascuna** delle quattro nulle (M0, M1, M0 con famiglia, M1 con famiglia); «favore a M1» se
+     log₁₀ BF₂₁ < −1 e favori erronei ≤ 62/1000 sotto M2 a δ = 20 %; nella banda inclusiva [−1; 1] «evidenza non decisiva», con
+     «non decidibile per potenza» se il limite inferiore di Wilson 95 % della discriminazione a δ = 20 % è < 80 %; BF₁₀ con le stesse
+     regole e alternativa M1 al 10 %; **dichiarare la forma 1 richiede anche il sostegno calibrato a M1 contro M0**. **Due verdetti
+     separati** (SSN e aree), senza regola congiunta;
+   - **affidabilità di P(M | dati):** due esercizi distinti: (i) miscela generata **dai prior propri del modello** (P(M) = 1/3, c e τ dai
+     prior primari, coefficienti di composizione da una distribuzione dichiarata nel protocollo, coerente col prior piatto: per
+     esempio i coefficienti del fit osservato di M0), per classi di P: numerosità, probabilità media prevista, frequenza vera,
+     intervallo Monte Carlo; (ii) verifica sotto il generatore E-b (scenari fissi), riportata a parte;
+   - **τ sotto M2**, per scenario: copertura dell'intervallo 5°–95°, ampiezza, errore della mediana, frequenza degli intervalli più
+     stretti del prior; ripetuto dopo selezione di M2 (con denominatore). **Regola d'identificabilità congelata:** τ è «identificato»
+     solo se l'intervallo al 90 % è più stretto del prior (rapporto delle ampiezze in log τ fissato nel protocollo), stabile con i
+     quattro prior di τ, e il profilo (a, b = aτ²) non tocca assi né bordi (§ 3 del passo A); altrimenti «τ non identificato»
+     anche con buona copertura (un intervallo uguale al prior copre ma non informa);
+   - misura di precalcolo, tempo per replica e memoria (1 processo) prima di fissare il costo; semi nuovi liberi.
+   Codex fino ad ACCETTO.
+2. **A-T — codice** `scripts/eq8_at_bayes.py` (importa `eq8_a_bayes`, `eq8_a_all_T`, `eq8_bic_tau_versions`, `eq8_figures_nota`
+   senza modificarli): selftest (con la versione 03 deve riprodurre i fattori di Bayes del passo A), prova a secco su risposta
+   sintetica fuori da `results/`, timing. Codex sul codice fino ad ACCETTO. Congelamento (ricevuta, semi registrati, copia
+   congelata del protocollo con intestazione).
+3. **A-T — corsa** appena la macchina è libera secondo le regole sopra; poi riconteggio indipendente di Claude e di Codex, lettura
+   calibrata per proxy e livello, sezione § 35.1 del programma, righe della tabella D (forma 1, forma 2, τ), commit e push.
+4. **A-L — protocollo** `docs/PROTOCOL_EQ8_AL_DRAFT.md`: confronto bayesiano **calibrato** delle due forme dell'eq. (8) e posteriore
+   di τ sulla resa polare secolare (prima forma dell'eq. 23; celle del primario di C lungo, cicli 14–24, N e S, Δ = 1 primario,
+   Δ = 2 controllo). È la versione bayesiana della secondaria 3 di C lungo, su circa dieci cicli: le differenze fra cicli (forma,
+   ampiezza, velocità di salita e discesa) sono l'unica leva su τ (resoconto § 6.2). Punti di partenza da discutere con Codex:
+   - **media** (secondaria 3 di C lungo): YP_i = Σ_{c,h} α_{c,h} X_{i,ch}, con
+     **X_{i,ch} = 1_{i∈ch} · (1 + a T_ref²) · Forms.E_i(a, τ)**, Forms.E_i = Σ_k A_k ε_k / Σ_k A_k, ε_k = 1/(1 + a(T_k² + τ²Ṫ_k²)) per
+     CR; il fattore (1 + a T_ref²) rende α la resa quasi statica al riferimento e conta nell'integrazione. M0 (a = 0), M1 (τ = 0), M2.
+     Fissare nel protocollo popolazione e pesi di T_ref (mediana delle |T| di cella sul campione primario, pesi dichiarati), unità di
+     Ṫ (per anno) e prior dei modelli 1/3. **Prior su α:** preferito un prior proprio comune (gaussiano, dichiarato), che serve
+     anche a simulare la miscela; se si tiene quello piatto, stessi coefficienti e stessa misura in tutti i modelli, rango pieno
+     verificato, determinante dell'integrazione incluso. Selftest: SSE della secondaria 3 riprodotta **a pesi originali con α
+     profilati**; verificare che il caricamento escluda `SIGNED_CR_FINAL` e ogni SSN;
+   - **rumore** (la risposta è già stata aperta: post hoc, dichiarato). La covarianza di G1, r_i r_j (1 − |y_i − y_j|/3)₊, è singolare
+     quando più celle condividono l'anno: **non si usa come primario**. Primario: **covarianza osservativa di G2 propagata alle rese**
+     (differenze che condividono gli estremi polari; fattore facolare comune; gruppi di scala dei magnetografi con le incertezze
+     dichiarate) **più una componente solare** con scala positiva e prior proprio dichiarato. G1 come verifica di robustezza.
+     Alternativa difendibile, da decidere con Codex nel protocollo: σ²V con p(σ²) ∝ 1/σ² e V definita positiva, comune, con pesi
+     relativi motivati e controlli di condizionamento (dichiarando che si riscalano anche gli errori strumentali);
+   - **prior di τ:** 0,1–5 anni primario (confrontabilità con il passo A e A-T), sensibilità 1–5 e 1–10 anni con nodi esatti; la
+     massa sotto un anno si riporta in blocco (la risoluzione annuale non distingue τ < 1 anno);
+   - **calibrazione** sotto **G1 e G2** con le verità di A-T (M0, M1 10 %, M2 δ 20 % e 30 %, M2 τ = 1 anno): G1 generato attorno
+     alla media di ciascuna verità, con origine dei residui congelata; in G2 la sorgente di ogni CR è moltiplicata per il fattore
+     dell'eq. (8) **prima dell'accumulo** (funzione nuova: quella di C lungo inietta un effetto lineare in |Ṫ|); definire κ, CR
+     mancanti e calo effettivo sulla resa. Se G2 mescola cicli o introduce decadimento, la copertura del τ iniettato si legge come
+     verifica del recupero della memoria della sorgente. **Verdetto robusto solo se i criteri passano in entrambi i generatori.**
+     Stesse regole di lettura, regola d'identificabilità di τ e affidabilità di P(M | dati) di A-T; secondarie dichiarate (ere
+     separate, Δ = 2, τ_d = 10 anni in G2);
+   - **portata:** l'inferenza riguarda la resa polare dell'eq. (23), indiretta per l'efficienza dell'eq. (8). Esito possibile e
+     dichiarato in anticipo: «forme non decidibili, τ non identificato» (C lungo: potenza 23,9 % per γ a −20 % per deviazione standard;
+     secondaria 3: tutta la griglia 0–5 anni ammessa).
+   Codex fino ad ACCETTO.
+5. **A-L — codice** `scripts/eq8_al_bayes.py` (importa `eq8_c_long` e `eq8_a_bayes` senza modificarli; mai leggere SSN né
+   `SIGNED_CR_FINAL`: T e Ṫ dalle aree come in C lungo), selftest (verosimiglianza costante → BF = 1 e posteriore = prior; riga c = 0
+   di M2 = M0; coerenza con la SSE della secondaria 3 di C lungo), prova a secco, timing; Codex fino ad ACCETTO; congelamento.
+6. **A-L — corsa**, riconteggi di Claude e Codex, § 35.2, righe della tabella D, commit e push.
+7. **Sintesi per Gianluca** (`reviews/AUTONOMA_20261224_AT/SINTESI_AT_AL.md`, rivista da Codex): per ogni dato (HMI con B_r, SSN,
+   aree; resa secolare) che cosa si può dire su forma 1 / forma 2 e su τ **con quale significatività calibrata** (falsi favori,
+   potenza, copertura), con una tabella unica accanto al passo A e al § 6.6. Nessuna lettura oltre ciò che la calibrazione consente.
+   (Aggiornamento 24/12 sera: la sintesi è il passo P7 del programma; `FINITO` solo alla fine di P10, vedi la sezione finale.)
+
+**Ordine e attese:** A-T e A-L si preparano in sequenza (1 → 2, poi 4 → 5 mentre A-T aspetta la macchina); le corse partono appena
+congelate e con la macchina libera. Quando l'unico passo possibile è attendere una corsa (o S5), crea `IN_ATTESA_CORSA` e programma
+la ripresa **alla fine della corsa** (unità che attende `systemctl --user is-active` o il file marcatore e ti rilancia, sul modello di
+`reviews/AUTONOMA_20261224/attesa_ripresa.sh`, con il tuo lock `reviews/AUTONOMA_20261224_AT/sessione.lock`), poi termina. Se emerge
+una decisione che spetta a Gianluca (per esempio un cambio di dati o un esito che cambia il programma), scrivila in
+`FERMO_PER_DECISIONE` con le opzioni e fermati.
+
+## Programma completo P1–P10 (24/12 sera; prevale sui passi 1–7 dove differisce)
+
+**Riferimento unico:** `docs/PROGRAMMA_EQ8_20261224.md` rev. 7 (§ 2 passi, § 3 decisioni, § 4 calendario, § 6 programma del 17/12
+con O1–O3, § 7 programma statistico R2 e P10a–c) e il § 35 di `docs/PROGRAMMA_EQ8_NOTA_20261215.md`. Ogni passo con le sue condizioni,
+nell'ordine del programma; le regole permanenti sopra valgono tutte (italiano, Codex senza Git, revisione mutua fino ad ACCETTO per
+ogni protocollo, codice, riconteggio e testo, pre-registrazione, codice congelato importato e non modificato, una corsa pesante alla
+volta, nessuna scadenza, lock comune per commit e file condivisi, mai il repository MWO, mai bozze di articolo, mai SIGNED_CR_FINAL).
+
+| Passo | Chi lo fa | Note |
+|---|---|---|
+| P1, P2 — A-L | questa sessione | protocollo (passo 4 sopra, con verosimiglianza Λ₂₁/Λ₁₀ calibrata, O2/O3 per inversione, O1 predittivo a parte, BIC e R(τ) descrittivi come nel programma P1), codice, prove, congelamento; poi corsa in catena dopo A-T (attende `results/EQ8_AT/RUN_RECEIPT_AT.json` e il lock S5 libero, lo tiene per tutta la corsa) |
+| P3 — pilota B_φ R2 | questa sessione | protocollo congelato `docs/PROTOCOL_EQ8_BPHI_GRID_R2.md` e ricevuta in `reviews/PILOTA_BPHI_20261224/`; un processo mentre S5 o la catena girano; riconteggio di Codex |
+| P4 — esiti di S5 | **NON questa sessione** | è della sessione `reviews/AUTONOMA_20261224/` (decisione D0, unità `bl-claude-24dic-attesa`): non toccare i suoi file né `results/EQ8_SSN/S5_LONG/`, `results/EQ8_HMI/S5_BR_LONG/`; P7 usa i suoi esiti dopo che il suo STATO.md registra i riconteggi di S5 con ACCETTO di Codex |
+| P5 — esiti di A-T | questa sessione | dopo `results/EQ8_AT/RUN_RECEIPT_AT.json` (log `results/EQ8_AT/run.log`, `at_corsa.log`); se A-T termina con errore: diagnosi, nessun rilancio senza Codex |
+| P5b — A-T-V | questa sessione | protocollo nuovo e codice (programma P5b), congelamento, corsa in catena dopo A-L |
+| P6 — esiti di A-L | questa sessione | riconteggi di Claude e Codex, § 35.2, righe D |
+| P7 — sintesi | questa sessione | dopo A-T-V e i riconteggi (e dopo P4); `SINTESI_AT_AL.md`, tabella unica del programma P7 |
+| P8 — resoconto | questa sessione | D4 decisa: dopo P7, senza aspettare P10; entrambi i PDF, copia nella cartella del Desktop |
+| P9 — bibliografia | questa sessione | in parallelo, priorità bassa |
+| P10a, P10b, P10c | questa sessione | dopo P7 e i riconteggi della catena (programma § 7, rev. 7): P10a e P10c **sempre eseguiti**, P10b salvo calibrazione equivalente documentata in P7; esiti come addendum datato e versionato a P7 e P8 |
+
+**Decisioni di Gianluca (§ 3 del programma: D1, D2, D3, e ogni cambio di dati o di programma):** non fermarti subito. Scrivi la
+domanda con le opzioni in `DECISIONI_PER_GIANLUCA.md` (data, passo, opzioni, raccomandazione) e prosegui con i passi che non ne
+dipendono. Scrivi `FERMO_PER_DECISIONE` solo quando nessun passo restante può andare avanti senza la decisione.
+
+**Attese.** Quando l'unico passo possibile è attendere una corsa o un'altra sessione: scrivi in `ATTESA_CONDIZIONI` una o più
+condizioni (una per riga: `file <percorso>`, `inattiva <unità>`, `riga <file> <regex>`; vale la prima che si verifica; includi
+sempre anche la condizione d'errore della corsa, per esempio `inattiva <unità della corsa>`), crea `IN_ATTESA_CORSA`, registra
+l'attesa in STATO.md, avvia `systemd-run --user --unit=bl-claude-at-attesa-$(date +%Y%m%d_%H%M%S) --collect -p MemoryMax=12G
+-p MemorySwapMax=0 -E PATH="$HOME/.local/bin:/usr/bin:/bin" -E HOME="$HOME" reviews/AUTONOMA_20261224_AT/attesa_ripresa.sh` e
+termina. Alla ripresa: cancella `IN_ATTESA_CORSA`, leggi `MOTIVO_RIPRESA` e STATO.md, riprendi dal passo interrotto.
+
+**Fine.** `FINITO` solo dopo l'addendum di P10c (o il motivo d'arresto) con ACCETTO di Codex, P8 consegnato e P9 chiuso; aggiorna
+il calendario § 4 del programma con gli orari reali a ogni passo chiuso (modifica puntuale sotto lock).
+
+exec
+/bin/bash -lc 'head -4 README_V84.md' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+# SHARP BL — v8.4 (Python), branch `v8.4-python-gianluca`
+
+> **Priorita comuni Codex–Claude:** [piano di lavoro](docs/BL_WORK_PLAN.md).
+> **1.** Evoluzione della mappa HMI contro il bipolo del proxy nello stesso SFT.
+
+exec
+/bin/bash -lc 'cat reviews/AUTONOMA_20261224_AT/at_corsa.sh' in /home/gianluca/BL_v8_3_stable
+ exited 1 in 0ms:
+cat: reviews/AUTONOMA_20261224_AT/at_corsa.sh: No such file or directory
+
+exec
+/bin/bash -lc 'ls -l reviews/AUTONOMA_20261224_AT/*.sh' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+-rwxrwxr-x 1 gianluca gianluca  836 Dec 24 14:53 reviews/AUTONOMA_20261224_AT/at_attende_s5.sh
+-rwxrwxr-x 1 gianluca gianluca 2086 Dec 24 16:40 reviews/AUTONOMA_20261224_AT/attesa_ripresa.sh
+-rwxrwxr-x 1 gianluca gianluca 1326 Dec 24 16:40 reviews/AUTONOMA_20261224_AT/avvia.sh
+-rwxrwxr-x 1 gianluca gianluca 1249 Dec 24 14:06 reviews/AUTONOMA_20261224_AT/codex_round.sh
+-rwxrwxr-x 1 gianluca gianluca 4229 Dec 24 14:06 reviews/AUTONOMA_20261224_AT/sorveglia.sh
+
+exec
+/bin/bash -lc "sed -n '1,111p;234,"'$p'"' docs/PROGRAMMA_EQ8_20261224.md" in /home/gianluca/BL_v8_3_stable
+exec
+/bin/bash -lc 'rg -n "lock|S5_DONE|errore|attesa" reviews/AUTONOMA_20261224/{attesa_ripresa.sh,STATO.md} | tail -12' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+# Programma dettagliato dal 24/12/2026 — eq. (8): forma 1 o forma 2 e τ con significatività calibrata
+
+Claude, 24/12/2026 pomeriggio, su richiesta di Gianluca («vorrei che mi facessi un programma dettagliato e con la schedula delle
+cose da fare e che faremo»). Revisione con Codex: `reviews/AUTONOMA_20261224_AT/RISPOSTA_CODEX_PROGRAMMA_*.txt`. Si affianca al
+programma generale (`docs/PROGRAMMA_EQ8_NOTA_20261215.md`, §§ 34–35), che resta il registro degli esiti. Rev. 2 dopo il MODIFICO
+di Codex al giro 1 (`RISPOSTA_CODEX_PROGRAMMA_R1.txt`, 7 punti). **Rev. 3** (Gianluca: «con codex avevate fatto un programma
+concordato, cercalo e aggiungilo al tuo programma»; «hai messo nel programma anche la verosimiglianza?»): integrato il programma
+concordato del 17/12 (§ 6 sotto) e resa esplicita l'analisi di verosimiglianza (P1, P5b). Rev. 4 dopo il MODIFICO di Codex
+al giro 3 (`RISPOSTA_CODEX_PROGRAMMA_R3.txt`, 7 punti). Rev. 5 (Gianluca: «adesso c'è tutto?»): BIC e supporto relativo R(τ)
+resi espliciti in P1, P5b e P7, come nel resoconto (§§ 6.3–6.4). **Rev. 7** (Gianluca, 24/12 sera: P10c «sì» sempre eseguito): la verifica di costi e identificabilità fissa solo griglia e
+repliche di P10c (§§ 2, 4, 7, § 35.3 del programma generale). **Rev. 6** (Codex MODIFICO al giro 6, 3 punti, applicati; Gianluca, 24/12 sera: il programma statistico R2
+concordato da Codex e Claude «devi inserirlo anche nel programma, ovviamente»): il § 7 (P10a–c, aggiunto da Codex dopo due giri
+con Claude) entra fra i passi (P10 nel § 2), nel calendario (§ 4) e nelle decisioni (D4); file R2 e verbale nel repository.
+
+## 0. Obiettivo e regole
+
+- **Obiettivo (Gianluca, 24/12):** per ogni dato disponibile **valutare se i dati distinguono** la forma 1 (eq. 1) dalla forma 2
+  (eq. 2) dell'eq. (8) **e se consentono di stimare τ** (eq. 2, 4, 17), **con una significatività calibrata**: falsi favori ≤ 62/1000 sotto ogni nulla, potenza con limite di Wilson ≥ 80 % a un
+  calo del 20 %, copertura dell'intervallo di τ verificata (O3 del § 16), affidabilità delle probabilità P(M | dati) misurata.
+  Ogni esito si legge con le diciture concordate: «favore calibrato», «non calibrato», «evidenza non decisiva», «non decidibile
+  per potenza», «τ non identificato sul dato», «τ identificato sul dato, stima non riportabile».
+- **Punti della nota:** tutti già coperti (inventario del § 32, righe D concordate). Questo programma riguarda solo l'analisi
+  statistica delle due forme e di τ e le attività aperte del § 34.
+- **Regole:** revisione mutua con Codex di ogni protocollo, codice, riconteggio e testo, fino ad ACCETTO; protocollo congelato prima
+  di ogni corsa (via permanente di Gianluca dopo l'ACCETTO); riconteggi indipendenti di Claude e di Codex dopo ogni corsa; **nessuna
+  scadenza per le simulazioni** (girano giorno e notte fino alla fine, una corsa pesante alla volta, S5 ha la precedenza); lavoro
+  nella sessione interattiva di Claude (se la sessione si chiude, le corse systemd continuano, il lavoro di testo si ferma).
+
+## 1. Stato al 24/12 alle 15:00
+
+| Voce | Stato | Dove |
+|---|---|---|
+| S5 (lisciatura SG lunga; SSN SG49, B_r SG55 **solo Nord**) | in corsa senza scadenza (`bl-s5-continuo`), potenza SSN 900/23 587; ritmo misurato 2,4 s per replica con 14 processi | `results/EQ8_SSN/S5_LONG/run.log` |
+| A-T (calibrazione bayesiana con SSN 01b e aree 09) | **congelato** alle 14:53; corsa armata (`bl-at-corsa`), parte da sola a S5 finito | `docs/PROTOCOL_EQ8_AT.md`, § 35.1 |
+| A-L (bayesiano calibrato sulla resa polare 1907–2016) | piano concordato con Codex; protocollo da scrivere | COMPITO, passo 4; § 35.2 |
+| Pilota B_φ R2 (§ 6, eq. 15–17) | protocollo congelato (descrittivo); mancano manifest e codice | `docs/PROTOCOL_EQ8_BPHI_GRID_R2.md` |
+| D3 (terza famiglia di dinamo) | chiuso: D3-R non calibrato | § 33 |
+| Sessione autonoma del 24/12 | in attesa: l'unità `bl-claude-24dic-attesa` la rilancia a S5 finito per i riconteggi di S5 | `reviews/AUTONOMA_20261224/STATO.md` |
+
+**Stima di S5 (scenari, non limiti).** Il protocollo stimava 2,5–3 h per S5-SSN. Alle 15:00 restavano 22 687 repliche di potenza:
+a ritmo costante (2,4–2,46 s per replica) la potenza SSN finirebbe il 25/12 fra le 06:07 e le 06:30. Le prime 900 repliche
+alternano gruppi con e senza livelli secondari, concentrati all'inizio: il costo medio può cambiare molto, e la previsione si
+aggiorna dopo i primi gruppi con soli livelli primari. Poi le 900 verità incrociate (28 s × 900 / 14 ≈ 30 min con parallelismo
+ideale) e i riepiloghi, poi S5-B_r Nord (stima iniziale del protocollo ≈ 2 h; scenario prudenziale ≈ 10 h, senza valore di limite
+superiore). **Le date di P4–P8 sono condizionate alla fine di S5**, che si aggiorna qui appena S5-B_r parte.
+
+## 2. Passi
+
+### P1 — Protocollo A-L (24/12, pomeriggio e sera)
+
+- **Cosa:** `docs/PROTOCOL_EQ8_AL_DRAFT.md` secondo il COMPITO (passo 4) già concordato con Codex: media della secondaria 3 di
+  C lungo con α alla resa quasi statica del riferimento (X = 1(1 + a T_ref²) Forms.E), prior proprio comune su α, rumore G2
+  propagato alle rese più una componente solare con prior proprio (G1 come robustezza), calibrazione sotto G1 e G2 con le verità
+  di A-T (iniezione nella sorgente prima dell'accumulo), stesse regole di lettura, identificabilità e O3 di A-T, affidabilità di
+  P(M | dati); prior di τ 0,1–5 anni primario, 1–5 e 1–10 in sensibilità.
+- **Verosimiglianza, accanto al bayesiano (stessa verosimiglianza, senza prior): estensione del 24/12** (risposta alla domanda di
+  Gianluca sulla verosimiglianza; i test Λ non sono nel programma del 17/12, che resta il riferimento per O1–O3):
+  - **test del rapporto di verosimiglianza** Λ₂₁ = 2[ℓ̂(M2) − ℓ̂(M1)] e Λ₁₀ = 2[ℓ̂(M1) − ℓ̂(M0)] (parametri profilati), soglie dal
+    quantile simulato sotto le nulle (G1 e G2, repliche distinte per calibrazione e verifica, ripetendo l'intera procedura:
+    correzione (ii)); potenza di Λ₂₁ sotto M2 a δ = 20 % e 30 %, potenza di Λ₁₀ sotto M1. **Λ₂₁ misura il miglioramento del fit
+    sul campione e non sostituisce O1**, che richiede un guadagno predittivo fuori blocco calibrato anche contro M3 e M5;
+  - **O2:** limite sul calo dinamico δ ottenuto **invertendo** il test calibrato («nessun margine dichiarabile» è un esito ammesso);
+  - **O3:** insieme di confidenza di τ per inversione del test sul profilo di verosimiglianza (come la secondaria 3 di C lungo);
+    in ciascuno scenario limite inferiore di Wilson 95 % ≥ 80 % per rilevazione e identificazione congiunte, più la copertura
+    verificata; τ riportato solo con intervallo chiuso lontano dai bordi;
+  - **O1 nella forma predittiva** (fuori ciclo, M2 contro M1, M3 e M5): se il disegno lo consente; se resta descrittivo, la sintesi
+    scrive «O1 non valutato con calibrazione» (da decidere nel protocollo con Codex);
+  - **calibrazione:** si verifica che le iniezioni nella sorgente realizzino davvero il δ richiesto sulla resa; gli scenari
+    irraggiungibili si registrano;
+  - **accesso al fit osservato e pubblicazione di τ:** criteri fissati nel protocollo **prima delle simulazioni** (il § 16 lega il
+    fit a O1 oppure O2 e τ a O3); un eventuale uso di Λ₂₁ per aprire l'accesso al posto di O1 è una modifica da portare a Gianluca;
+  - **BIC e supporto relativo di τ** (come il resoconto, §§ 6.3–6.4): ΔBIC(M1 − M0), ΔBIC(M2 − M1) e il profilo
+    R(τ) = exp[−(BIC_M2(τ) − min BIC_M2)/2] riportati **descrittivi** accanto ai Λ calibrati (il BIC è un rapporto di
+    verosimiglianza con penalità fissa: la sua soglia non è calibrata; la lettura decisiva resta quella dei Λ e dei BF calibrati).
+- **Domanda:** sulla resa polare secolare (eq. 23; 11 cicli, 14–24, il primo e l'ultimo parziali; l'unica leva sulle differenze
+  fra cicli) i dati distinguono le due forme con significatività calibrata, con i fattori di Bayes e con il rapporto di
+  verosimiglianza, e consentono di identificare τ?
+- **Durata:** 2–4 h con i giri di Codex. **Uscita:** ACCETTO di Codex.
+
+### P2 — Codice A-L, prove, congelamento (24/12 sera → 25/12 mattina)
+
+- `scripts/eq8_al_bayes.py` (importa `eq8_c_long` e `eq8_a_bayes` senza modificarli; nessuna SSN né `SIGNED_CR_FINAL`): selftest
+  (SSE della secondaria 3 riprodotta a pesi originali con α profilati; verosimiglianza costante → BF = 1, posteriore = prior;
+  generatori G1/G2 coerenti con C lungo), prova a secco ridotta e timing **a un processo** (S5 in corsa).
+- Revisione del codice con Codex fino ad ACCETTO, congelamento, semi registrati.
+- Selftest anche: riga c = 0 di M2 uguale a M0.
+- **Corsa armata in catena** (una corsa pesante alla volta), con tre condizioni: protocollo A-L congelato dopo l'ACCETTO di Codex;
+  A-T **concluso con successo e verificato** (ricevuta di corsa presente, nessun arresto); lo stesso lock di S5 acquisito per tutta
+  la corsa. Se A-T è già finito quando A-L viene congelato, A-L parte subito alle stesse condizioni. **Durata:** dal timing.
+- **Durante S5, P2 e P3 usano in tutto un solo processo aggiuntivo** (mai due prove contemporanee).
+
+### P3 — Pilota B_φ R2 (25/12, mentre S5 gira: un processo, lettura di file locali)
+
+- **Prima delle misure:** riproduzione byte per byte del CSV storico con il driver originale e controllo su HARP 1028 (atteso
+  +1, entrambe le mediane positive); arresto in caso di incongruenze.
+- Manifest congelato (percorsi, identificativi, tempi, hash FITS B_r e B_p, metadati, geometrie, codice), codice delle misure A
+  (SHARP nativo), B (stesso ritaglio sulla griglia sinottica a istante fisso), C (sinottica originale) sulle 16 regioni, revisione
+  del codice con Codex, corsa, riconteggio indipendente di Codex, tabella descrittiva (transizioni A→B e B→C per ciclo).
+- **Domanda:** quanto del disaccordo SHARP–sinottica del ciclo 24 (7/8 contro 4/8) viene dal solo cambio di griglia a tempo fisso?
+  Descrittivo: nessun accesso a ε, nessun τ. **Durata:** 3–5 h.
+
+### P4 — Esiti di S5 (25/12, appena S5 è finito)
+
+- Riconteggi indipendenti di Claude e di Codex (protocollo S5); per emisfero: mancata calibrazione, potenza insufficiente o
+  assenza di margine; **fit osservato solo per gli emisferi con verifica preliminare superata e accesso tramite O1 oppure O2**;
+  τ solo se O3. Righe D di S5, § 34.4 del programma.
+- **Assegnazione già programmata:** la sessione autonoma del 24/12 riparte da sola a S5 finito (anche prima, per un errore di S5 o
+  per un nuovo file `PER_CLAUDE_*` del pilota B_φ) e fa questi riconteggi; vedi D0. **Durata:** 2–3 h dopo la fine di S5.
+
+### P5 — Esiti di A-T (25/12, dopo S5; la corsa dura ≈ 5–10 min)
+
+| Applicazioni successive degli stessi obiettivi: S2 (T = ±√SSN mensile, § 28) | fatto | O1 non superato (potenza 20,5 % N, 16,5 % S a δ = 20 %; al Nord fallisce anche il controllo dei falsi positivi in due scenari estremi); O2 nessun margine; O3 mai; fit non ammesso |
+| S5 (lisciatura lunga, SSN e B_r Nord) | in corsa | da leggere in P4 |
+| Rinviato: C lungo (resa polare secolare) | fatto il 21/12 (§ 22.1) | indeciso, non decidibile per potenza (23,9 % per un calo del 20 % per deviazione standard di \|Ṫ\|; sotto G2 il bersaglio era irraggiungibile); secondaria 3: tutta la griglia di τ 0–5 anni ammessa |
+| Rinviato: D (fit di dinamo) | fatto e chiuso (§§ 29–33) | modelli non adeguati o fit non calibrati; τ non stimato |
+
+**Prosecuzione in questo programma:** i passi nuovi usano gli stessi obiettivi e le stesse correzioni, **salvo le eccezioni
+dichiarate nei loro protocolli** (A-T: generatore E-b invece dei residui di M1). A-T (P5) **verifica la calibrazione** dei fattori di
+Bayes e l'O3 per SSN e aree (protocollo congelato: la lettura osservata segue la calibrazione registrata); A-T-V (P5b) e A-L
+(P1, P2, P6) aggiungono, come estensione del 24/12, i test del rapporto di verosimiglianza e O2, O3 per inversione, con O1
+predittivo valutato a parte. Per A-L e A-T-V i criteri d'accesso al fit osservato e alla pubblicazione di τ si fissano prima delle
+simulazioni (il § 16 li lega a O1 oppure O2 e a O3). La sintesi P7 tiene in colonne distinte BF, Λ₂₁, Λ₁₀, O1, O2, O3.
+
+## 7. Integrazione del programma statistico R2 del 24/12 — eq. (8) e τ
+
+Gianluca ha chiesto di inserire nel nuovo programma anche il lavoro concordato con Claude. Riferimenti: [programma statistico R2](../reviews/REVISIONE_MUTUA_EQ8_STAT_20261224/PROGRAMMA_EQ8_STAT_R2.md) e [verbale](../reviews/REVISIONE_MUTUA_EQ8_STAT_20261224/VERBALE.md). Questo paragrafo fissa l'ordine per l'integrazione. Restano validi i protocolli congelati, le decisioni D0–D3 e la catena S5 → A-T → A-L → A-T-V senza scadenze di calcolo. Il calendario del § 4 è indicativo.
+
+- **P7, sintesi già prevista.** Per M0, M1 e M2 riportare dove disponibili BIC nominale, massimi di log-verosimiglianza confrontabili, BF₁₀ e BF₂₁, probabilità a tre e condizionate alle due forme con sensibilità ai prior, punteggi fuori blocco e informazione su τ rispetto al prior. Distinguere le risposte e i campioni. R1 e C2 derivano dalle stesse regioni. Evitare prodotti di evidenze dipendenti. Registrare quali confronti HMI 03 sono già calibrati (A, B/C1, O1–O3, S5). Saltare i doppioni.
+- **P10a, dopo P7 e i riconteggi della catena.** Codex propone, Claude rivede. Per B_r HMI mascherato (03), C2 primario e R1 sensibilità, fissare campione comune e convenzioni prima delle prove. Confrontare Savitzky–Golay di riferimento e spline cubica su segnali con derivata nota, senza scegliere con l'efficienza BL. Ripetere la filtratura del proxy grezzo rumoroso in ogni replica, anche con M1 forte. Distinguere la sensibilità al filtro dall'inferenza a predittore fissato. Spazio di stato rinviato.
+- **P10b, solo se manca una calibrazione equivalente.** Claude propone, Codex rivede. Verificare prima in P7 se Λ₂₁ è già calibrato sullo stesso campione HMI 03 e con lo stesso disegno. Usare componenti A/E-b compatibili per verificare sui sintetici il test primario Λ₂₁ di HMI 03, compresi M0, M1 debole, intermedio e forte, assi, famiglie e persistenza. Calibrazione e verifica indipendenti. Verificare negli scenari prefissati limite superiore simultaneo al 95% dei falsi positivi ≤ 5% e limite inferiore simultaneo al 95% della potenza ≥ 80% negli scenari primari, incluso δ = 20%. Dimensionare prima margine e repliche. Controllare falsa attribuzione sotto M3 e M5. Se falliscono calibrazione o potenza, fermare il nuovo test osservato. Λ₂₁ resta distinto da O1 e il confronto M1 contro M0 resta necessario per dichiarare la forma 1.
+- **P10c, sempre eseguito (decisione di Gianluca del 24/12 sera, rev. 7; prima «subordinato alla verifica dei costi e
+  dell’identificabilità di (a,b) su HMI 03 prima del protocollo»).** La verifica preliminare di costi e identificabilità resta e
+  serve a fissare nel protocollo griglia, range, repliche e precisione Monte Carlo (senza scadenze, una corsa pesante alla volta),
+  non a decidere se fare il passo. Se (a,b) non è identificabile, la regione calibrata si calcola e si riporta comunque (anche
+  illimitata, disgiunta o comprendente l’origine): l’esito è allora «τ non identificato», insieme agli eventuali limiti O2 su δ.
+  Prima delle prove fissare la regola di pubblicazione di τ. Validare sui sintetici copertura e precisione a τ fisso, con effetti
+  deboli e sugli assi, verificando anche la copertura dopo selezione. Eseguire P10c indipendentemente dal p osservato e
+  dall'eventuale arresto del test osservato di P10b. Verificare fuori griglia ogni limite prima di attribuirgli significato fisico.
+  La decisione del 24/12 sera supera la condizione iniziale di R2 § 3 («solo se lo studio sintetico lo giustifica»); R2 resta storico. Claude propone, Codex rivede. Per HMI 03 verificare la regione congiunta al 95% di (a,b) nel dominio fisico a ≥ 0, b ≥ 0 per inversione dei test puntuali di verosimiglianza e proiettarla su τ = √(b/a) per a > 0, b ≥ 0. Valori negativi di b sono esclusi dal fit vincolato. Calibrare i valori critici per simulazione in ogni punto della griglia, inclusi i bordi (costruzione di Neyman), senza soglie asintotiche. Trattare origine, limite di sola derivata, insiemi disgiunti o illimitati e copertura dopo selezione. Riferire τ solo secondo i criteri di identificazione e pubblicazione verificati. Se τ non soddisfa questi criteri, riportare la regione di (a,b) e gli eventuali limiti calibrati O2 sul calo dinamico δ a T fissato, indicando risposta e campione. Integrare la sintesi P7 e il resoconto P8 mediante un addendum datato e versionato con gli esiti o con il motivo dell'arresto.
+
+**Responsabilità e tempi.** P10a–c sono nel programma come approfondimento post hoc, senza bloccare P8 e P9. Prima di nuovi calcoli servono protocollo specifico, controllo dei costi, revisione reciproca di testo e codice e congelamento. Riconteggi indipendenti dopo le corse. Nessun avvio con questa integrazione.
+
+ succeeded in 0ms:
+reviews/AUTONOMA_20261224/STATO.md:19:- **24/12 05:58 — Claude: ATTESA (passo 7).** `IN_ATTESA_CORSA` creato; unità `bl-claude-24dic-attesa` (`reviews/AUTONOMA_20261224/attesa_ripresa.sh`) mi rilancia appena: S5 è completato (`results/EQ8_SSN/S5_LONG/S5_DONE`), oppure lo script notturno di S5 scrive una riga di arresto (scadenza 08:55, errore), oppure compare un nuovo `PER_CLAUDE_*` in `reviews/PILOTA_BPHI_20261224/`; il motivo è scritto in `MOTIVO_RIPRESA`. **Alla ripresa:** cancellare `IN_ATTESA_CORSA`; leggere `MOTIVO_RIPRESA`; se S5 è finito: riconteggio indipendente di Claude e round Codex sui riconteggi (protocollo `docs/PROTOCOL_EQ8_S5_LONG_SMOOTHING.md`), poi fit osservato solo dove O1/O2 lo ammettono, testi (righe D, § 34), commit; se S5 si è fermato alla scadenza: ricreare l'attesa per la notte dopo; se `PER_CLAUDE_*`: rivedere la specifica Bφ e rispondere con un file, senza avviare la prova. Dopo S5: `FERMO_PER_DECISIONE` per A-T, quarta famiglia, articolo (decisioni di Gianluca).
+reviews/AUTONOMA_20261224/STATO.md:20:- **24/12 13:57 — Claude (interattiva): S5 avviata di giorno su richiesta di Gianluca** («fai partire S5 ora»). Macchina libera (carico 0,07, 15 GB disponibili), lock D3 libero, `D3R2_CHIUSO` presente. Lo script notturno congelato `reviews/AUTONOMA_20261221/s5_notte.sh` non è stato toccato: la copia `reviews/AUTONOMA_20261224/s5_ora.sh` differisce solo per (a) nessun controllo della finestra 18:00–02:00, (b) scadenza fissa domani 25/12 alle 08:55, (c) testo della riga d'avvio. Unità `bl-s5-ora` (MemoryMax 12 GiB, MemorySwapMax 0); stesso lock `results/EQ8_SSN/S5_LONG/run.lock`, quindi il timer `bl-s5-notte` non parte in parallelo. Il sorvegliante `bl-claude-24dic-attesa` resta valido (S5_DONE o riga d'arresto in NIGHT_STATUS).
+reviews/AUTONOMA_20261224/STATO.md:25:  (programma, tabella D, `docs/SEED_REGISTRY.md`, HANDOFF) **sotto lock comune** `flock /home/gianluca/BL_v8_3_stable/reviews/GIT_COMMIT.lock`;
+reviews/AUTONOMA_20261224/STATO.md:29:  `NIGHT_STATUS`, quindi l'attesa `bl-claude-24dic-attesa` resta valida per S5_DONE o per un errore vero) e rilanciata come
+reviews/AUTONOMA_20261224/STATO.md:31:  «732 done, 23587 to run»). Timer `bl-s5-notte` **fermato** (avrebbe reintrodotto la scadenza delle 08:55 dopo un errore). Stima: circa
+reviews/AUTONOMA_20261224/attesa_ripresa.sh:3:#  (1) S5 is done (results/EQ8_SSN/S5_LONG/S5_DONE), or
+reviews/AUTONOMA_20261224/attesa_ripresa.sh:6:# then relaunches the session (avvia.sh, which takes the session lock) once the session lock is free.
+reviews/AUTONOMA_20261224/attesa_ripresa.sh:15:    if [ -e "$S5/S5_DONE" ]; then reason="S5 completato (S5_DONE)"; break; fi
+reviews/AUTONOMA_20261224/attesa_ripresa.sh:17:        new=$(tail -n +$((nlines0 + 1)) "$S5/NIGHT_STATUS" | grep -E "errore|mi fermo|fallit|non valido|illeggibile|riprende la notte dopo|terminato in anticipo|non scritto" | tail -1)
+reviews/AUTONOMA_20261224/attesa_ripresa.sh:24:# wait for the session lock to be free (a running session keeps it for its whole life)
+reviews/AUTONOMA_20261224/attesa_ripresa.sh:26:    exec 8> "$D/sessione.lock"
+reviews/AUTONOMA_20261224/attesa_ripresa.sh:27:    if flock -n 8; then flock -u 8; exec 8>&-; break; fi
+
+exec
+/bin/bash -lc 'cat reviews/AUTONOMA_20261224_AT/at_attende_s5.sh' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+#!/bin/bash
+# A-T run (docs/PROTOCOL_EQ8_AT.md, frozen 24/12): waits for S5 to finish (S5_DONE, then the S5 lock free), then runs the frozen
+# script once, without deadline (Gianluca 24/12). The script itself holds the S5 lock for the whole run and refuses to start
+# without S5_DONE; resume by key after an interruption (rerun this script).
+cd /home/gianluca/BL_v8_3_stable || exit 1
+S5=results/EQ8_SSN/S5_LONG
+LOG=reviews/AUTONOMA_20261224_AT/at_corsa.log
+echo "$(date -Is) in attesa di S5_DONE" >> "$LOG"
+until [ -e "$S5/S5_DONE" ]; do sleep 60; done
+until flock -n "$S5/run.lock" true; do sleep 30; done
+echo "$(date -Is) S5 finito, lock libero: avvio di A-T" >> "$LOG"
+.venv/bin/python -u scripts/eq8_at_bayes.py run --procs 8 >> results/EQ8_AT/run.log 2>&1
+rc=$?
+echo "$(date -Is) A-T terminato con codice $rc" >> "$LOG"
+exit $rc
+
+exec
+/bin/bash -lc 'rg -n "RECEIPT|STOP|arresto" scripts/eq8_at_bayes.py | tail -8' in /home/gianluca/BL_v8_3_stable
+exec
+/bin/bash -lc 'cat reviews/AUTONOMA_20261224_AT/codex_round.sh' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+#!/bin/bash
+# Uso: bash codex_round.sh NOME  (legge PROMPT_CODEX_NOME.txt, scrive RISPOSTA_CODEX_NOME.txt e codex_exec_nome.log)
+# Ogni tentativo precedente viene archiviato con data e ora; esce con il codice di codex exec e con 3 se la risposta non è
+# stata scritta in questo tentativo. Stampa «exit N».
+set -u
+D=/home/gianluca/BL_v8_3_stable/reviews/AUTONOMA_20261224_AT
+N="$1"; low=$(echo "$N" | tr 'A-Z' 'a-z'); ts=$(date +%Y%m%d_%H%M%S)_$$
+R="$D/RISPOSTA_CODEX_${N}.txt"; L="$D/codex_exec_${low}.log"
+if [ -e "$R" ]; then mv -n "$R" "$D/RISPOSTA_CODEX_${N}_tentativo_$ts.txt" && [ ! -e "$R" ] || { echo "exit 4 (archiviazione della risposta non riuscita)"; exit 4; }; fi
+if [ -e "$L" ]; then mv -n "$L" "$D/codex_exec_${low}_tentativo_$ts.log" && [ ! -e "$L" ] || { echo "exit 4 (archiviazione del log non riuscita)"; exit 4; }; fi
+start=$(date +%s)
+/home/gianluca/.local/bin/codex exec -C /home/gianluca/BL_v8_3_stable -s read-only --skip-git-repo-check -o "$R" "$(cat "$D/PROMPT_CODEX_${N}.txt")" > "$L" 2>&1 < /dev/null
+rc=$?
+if [ $rc -eq 0 ] && { [ ! -s "$R" ] || [ "$(stat -c %Y "$R")" -lt "$start" ]; }; then rc=3; fi
+echo "exit $rc"; [ -e "$R" ] && cat "$R"; grep -iE "out of credits|usage limit|rate.?limit" "$L" | tail -1
+exit $rc
+
+ succeeded in 0ms:
+505:            Path("python/sharpbl/cycle.py"), Path("python/sharpbl/provenance.py"), A.GENERATOR, EB.RECEIPT, A.ROWS_R1,
+524:    eb = json.loads(EB.RECEIPT.read_text())["sha256"]
+800:        write_x(out / "RUN_RECEIPT_AT.json", dumps(rec, indent=1), dry)
+
+exec
+/bin/bash -lc 'rg -n "S5_DONE|flock" reviews/AUTONOMA_20261224/s5_continuo.sh' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+16:[ -e "$OUT/S5_DONE" ] && exit 0
+18:flock -n 8 || exit 0                                     # an S5 run is already going
+24:flock -n 9 || exit 0                                     # D3 still holds the machine
+165:touch "$OUT/S5_DONE" || { st "marcatore S5_DONE non scritto"; exit 13; }
+
+exec
+/bin/bash -lc "sed -n '112,176p' docs/PROGRAMMA_EQ8_20261224.md" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+- Riconteggio indipendente di Claude e di Codex delle calibrazioni (falsi favori, potenza, O3, affidabilità) e delle letture;
+  verdetti separati per SSN (01b) e aree (09), livello C2 primario; § 35.1 e righe D di forma 1, forma 2 e τ. A-T è **post hoc**
+  (fattori di Bayes osservati già noti dal § 6.6); τ si riporta solo con favore calibrato a M2, O3 superato e τ identificato sul
+  dato. **Durata:** ≈ 2 h.
+
+### P5b — A-T-V: verosimiglianza calibrata con SSN e aree (nuovo protocollo; protocollo e codice il 25/12, corsa in catena dopo A-L)
+
+- A-T è congelato e non si cambia: la parte di verosimiglianza è un **passo nuovo**, con protocollo proprio, sugli stessi dati
+  (efficienza HMI, T da SSN 01b e dalle aree 09, livelli C2 primario e R1), stessa verosimiglianza a rumore fisso, stesse verità.
+- **Contenuto (estensione del 24/12 con gli obiettivi del § 16):** test del rapporto di verosimiglianza Λ₂₁ (potenza sotto M2 a
+  δ = 20 % e 30 %) e Λ₁₀ (potenza sotto M1) con soglie simulate su repliche distinte per calibrazione e verifica, ripetendo
+  l'intera procedura; limite su δ per inversione del test (O2); insieme di confidenza di τ per inversione, con Wilson inferiore
+  ≥ 80 % per rilevazione e identificazione congiunte in ciascuno scenario e copertura verificata (O3); O1 predittivo fuori blocco
+  contro M1, M3 e M5 se calibrabile, altrimenti «O1 non valutato con calibrazione» (Λ₂₁ non lo sostituisce); BIC e R(τ)
+  descrittivi accanto (per SSN 01b e aree 09 già nel resoconto, §§ 6.3–6.4: si riportano e si confrontano); confronto con le
+  letture bayesiane di A-T. **Post hoc** (risposta già aperta in A e nel § 6.6), dichiarato.
+- **Generatore, da fissare nel protocollo prima della corsa:** la correzione (i) del § 16 chiede i residui di M1 dopo il
+  congelamento; A-T ha usato il generatore E-b con eccezione dichiarata. A-T-V o rispetta (i), o dichiara di nuovo l'eccezione per
+  restare confrontabile con A-T. Criteri d'accesso al fit e alla pubblicazione di τ fissati prima delle simulazioni (come in P1).
+- **Avvio:** le stesse condizioni di P2 (congelamento dopo ACCETTO, A-L concluso e verificato, lock di S5 per tutta la corsa).
+- **Costo atteso:** dell'ordine di A-T (decine di minuti di CPU), da misurare con il timing. Corsa in catena dopo A-L (§ 5).
+
+### P6 — Esiti di A-L (subito dopo la corsa di A-L)
+
+- Riconteggi di Claude e di Codex, letture sotto G1 e G2 (verdetto robusto solo se passa sotto entrambi), § 35.2, righe D.
+  La resa polare (eq. 23) è una verifica **indiretta** dell'efficienza dell'eq. (8); τ con le stesse tre condizioni di A-T.
+  **Durata:** ≈ 2 h dopo la corsa.
+
+### P7 — Sintesi della significatività (dopo la fine e i riconteggi di A-T-V)
+
+- `reviews/AUTONOMA_20261224_AT/SINTESI_AT_AL.md`, rivista da Codex: **una tabella unica** per dato (B_r HMI: passo A; SSN mensile:
+  A-T, A-T-V, S2, S5-SSN; B_r HMI lisciato a lungo: S5-B_r Nord; aree: A-T, A-T-V; resa polare secolare: C lungo, A-L), accanto ai
+  valori descrittivi dei §§ 6.3–6.6 (BIC, R(τ), P(M | dati) non calibrate), con **colonne distinte** per verdetto bayesiano sulle
+  due forme, Λ₂₁, Λ₁₀, ΔBIC (descrittivo), O1, O2, O3 (falsi favori, potenza, identificazione, copertura), R(τ) e posteriore di τ
+  accanto al prior, affidabilità di P(M | dati); «non applicabile» per le metriche estranee a un
+  metodo, «O1 non valutato con calibrazione» dove vale. Nessuna lettura oltre ciò che la calibrazione
+  consente. Dopo l'ACCETTO di Codex sulla sintesi: marcatore `FINITO` del lavoro A-T/A-L.
+
+### P8 — Resoconto aggiornato (26–27/12)
+
+- Nuova sezione del resoconto (`reports/RESOCONTO_EQ8_*`): significatività calibrata delle due forme e di τ (dopo i §§ 6.3–6.6),
+  sintesi in prima pagina aggiornata; **entrambi i PDF** (resoconto completo e sintesi) rigenerati, comprese le sezioni di S5;
+  revisione di Codex, copia nella cartella del Desktop.
+
+### P9 — Bibliografia (in parallelo, priorità bassa)
+
+- § 34, attività 2: voci parziali o non lette che sostengono un'affermazione precisa (Fan, Chang e altre), con il criterio del § 11
+  (anche se esterne ai testi di P7–P8).
+
+### P10 — Programma statistico R2 del 24/12: filtro, Λ₂₁ calibrato su HMI 03, regione di (a, b) e τ (dopo P7; dettagli nel § 7)
+
+- Programma concordato da Codex e Claude il 24/12 (`reviews/REVISIONE_MUTUA_EQ8_STAT_20261224/PROGRAMMA_EQ8_STAT_R2.md`, verbale
+  `VERBALE.md` nella stessa cartella; Claude MODIFICO, poi ACCETTO; Codex ACCETTO R2). Passi P10a (predittori: SG di riferimento e
+  spline su segnali con derivata nota, B_r HMI mascherato 03, C2 primario, R1 sensibilità), P10b (test primario Λ₂₁ calibrato sul
+  nullo composito e verificato con semi distinti, solo se P7 mostra che manca una calibrazione equivalente), P10c (regione congiunta
+  calibrata di (a, b) per inversione dei test e proiezione su τ, **sempre eseguita** dal 24/12 sera: costi e identificabilità ne
+  fissano solo griglia e repliche): testo nel § 7.
+- Ogni passo ha protocollo proprio, revisione reciproca di testo e codice, congelamento prima dei calcoli e riconteggi
+  indipendenti; le corse pesanti seguono la catena S5 → A-T → A-L → A-T-V, una alla volta e senza scadenze.
+
+## 3. Decisioni che spettano a Gianluca
+
+- **D0 (solo se si vuole cambiare):** i riconteggi di S5 restano alla sessione autonoma del 24/12 (assegnazione già programmata,
+  `bl-claude-24dic-attesa`); se Gianluca preferisce che li faccia questa sessione interattiva, si ferma l'unità di attesa.
+- **D1 (dopo P7):** quarta famiglia di dinamo o D3-R3 (un nuovo protocollo per l'instabilità del fit di D3-R), oppure fermarsi.
+
+exec
+/bin/bash -lc 'bash -n reviews/AUTONOMA_20261224_AT/attesa_ripresa.sh' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+exec
+/bin/bash -lc "sed -n '788,806p' scripts/eq8_at_bayes.py" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+    res = observed_analysis(y, cal)
+    check = None if dry else check_section_66(res)
+    if not dry and check > 1e-9:
+        raise SystemExit(f"A-T stopped: observed values differ from section 6.6 by {check} (> 1e-9); SUMMARY not written")
+    summary = dict(stage="A-T", dry_synthetic=dry, calibration_sha256=cal_sha, theta_fixed=A.S["theta"].tolist(),
+                   section_66_max_abs_diff=check, results=res,
+                   o3={s: {lv: cal[s]["o3"][lv]["passed"] for lv in ("R1", "C2")} for s in PROXIES})
+    write_x(out / "SUMMARY_AT.json", dumps(summary, indent=1), dry)
+    if not dry:
+        rec = dict(freeze_receipt_sha256=A.sha(OUT / "FREEZE_AT.json"),
+                   products={p.name: A.sha(p) for p in [rows_path, out / "SUMMARY_AT.json"]
+                             + [out / f"CALIBRATION_AT_{s}.json" for s in PROXIES]})
+        write_x(out / "RUN_RECEIPT_AT.json", dumps(rec, indent=1), dry)
+    for short in PROXIES:
+        for level in ("C2", "R1"):
+            r = res[short][level]
+            print(short, level, dumps(dict(verdict=r["verdict"], bf=r["bf"]["primary/primary"], P=r["P"]["primary/primary"],
+                                           o3=r["o3_passed"], tau=r["tau_reading"])), flush=True)
+    if lock is not None:
+
+exec
+/bin/bash -lc "sed -n '177,185p;208,218p' docs/PROGRAMMA_EQ8_20261224.md" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+- **D2 (dopo P7–P8):** via e **data** di una scaletta di articolo (nessuna bozza finché Gianluca non lo dice).
+- **D3:** se A-T o A-L dessero un favore calibrato o un τ identificato, quali verifiche aggiuntive aprire (nuovo protocollo).
+- **D4 (prima di P8) — DECISA da Gianluca il 24/12 sera: ordine del § 7** (P8 dopo P7, P10 come addendum datato e versionato).
+  Testo originale: il resoconto P8 esce dopo P7 senza aspettare P10, con P10 come addendum datato (ordine concordato nel
+  § 7), oppure aspetta e incorpora gli esiti di P10a–c (o il motivo dell'arresto); l'addendum datato e versionato serve solo se
+  il resoconto è già uscito.
+- Ogni cambio di dati o di programma che emerga strada facendo si porta a Gianluca appena emerge.
+
+**Fuori programma (rinviati da Gianluca):** test prospettici su anni (esclusi il 21/12), modello d'osservazione S42 del
+I tempi dipendono da S5-B_r (da rimisurare), dal costo di A-L (dal timing) e dalla disponibilità di Codex: se Codex non ha crediti,
+il passo aspetta (nessun congelamento senza ACCETTO).
+
+## 5. Nota sul calendario di P5b
+
+A-T-V (P5b) si prepara dopo il congelamento di A-L (25/12) e gira in catena dopo A-T e A-L: S5 → A-T → A-L → A-T-V, una corsa
+pesante alla volta. Il riconteggio di Claude e di Codex segue la corsa.
+
+## 6. Programma concordato del 17/12 (§ 16 del programma generale) — stato e prosecuzione
+
+Testo concordato: `reviews/NOTE_CODEX/PROGRAMMA_TAU_FORME_20261217_PER_CODEX.txt` (REV. 2, Codex ACCETTO; Gianluca «ok va bene»),
+
+exec
+/bin/bash -lc "ls -a reviews/AUTONOMA_20261224_AT/ | rg 'AVVIATA|STATO|ATTESA|FERMO'" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+STATO.md
+
+exec
+/bin/bash -lc "rg -n 'B.phi|B_φ|pilota|PER_CLAUDE' reviews/AUTONOMA_20261224/COMPITO.md | tail -5" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+67:   prova (file `PER_CLAUDE_*` in `reviews/PILOTA_BPHI_20261224/`), rivedila e rispondi con un file; non avviarla tu.
+
+codex
+**MODIFICO**
+
+1. **Rendere vincolante la catena S5 → A‑T → A‑L → A‑T‑V.** La tabella richiede per A‑L la presenza della ricevuta A‑T, che il codice scrive prima di terminare. Per A‑L e A‑T‑V richiedere il congelamento dopo ACCETTO, l’uscita con codice zero del predecessore, la verifica della ricevuta e delle impronte dei prodotti, l’assenza di arresti e il lock S5 tenuto per tutta la corsa. Preparare P5b appena congelato A‑L. Durante S5, P2 e P3 condividono **un solo processo aggiuntivo**. [Programma §§ 2 e 5](/home/gianluca/BL_v8_3_stable/docs/PROGRAMMA_EQ8_20261224.md:85) · [Ricevuta A‑T](/home/gianluca/BL_v8_3_stable/scripts/eq8_at_bayes.py:800)
+
+2. **Chiudere la finestra tra lock e rilancio.** L’attesa libera `sessione.lock` prima di ruotare i log. Le redirezioni troncano i file prima che `avvia.sh` tenti di riacquisire il lock. Due attese possono quindi sottrarsi i log e perdere una ripresa. Usare un unico percorso di lancio che acquisisca il lock prima della rotazione e lo mantenga fino a Claude, anche per il sorvegliante. Sotto lock ricontrollare l’identificativo dell’attesa, `IN_ATTESA_CORSA`, `FINITO` e `FERMO_PER_DECISIONE`. Verificare entrambi i `mv -n` e l’effettiva scomparsa degli originali prima di aprire i nuovi log. [Attesa](/home/gianluca/BL_v8_3_stable/reviews/AUTONOMA_20261224_AT/attesa_ripresa.sh:27) · [Avvio](/home/gianluca/BL_v8_3_stable/reviews/AUTONOMA_20261224_AT/avvia.sh:4)
+
+3. **Rendere affidabili le condizioni di attesa.** `inattiva` scatta anche se il gestore systemd è irraggiungibile o l’unità è in attivazione. Distinguere questi casi da fine, fallimento e unità già rimossa. Per `riga`, salvare la posizione quando si registra l’attesa, gestire rotazione e troncamento e validare la regex. Oggi si possono perdere righe già arrivate e ignorare indefinitamente condizioni malformate. Verificare anche la directory di lavoro dell’unità per il lancio con percorso relativo. [Script di attesa](/home/gianluca/BL_v8_3_stable/reviews/AUTONOMA_20261224_AT/attesa_ripresa.sh:10)
+
+4. **Gestire gli arresti dell’intera catena e della ripresa.** Se S5 fallisce senza `S5_DONE`, A‑T resta attiva in attesa. Sorvegliare anche S5 e ogni predecessore ancora pendente. Registrare esito e diagnosi prima di sbloccare il passo successivo. Se l’attesa fallisce o Claude esaurisce i crediti prima di cancellare `IN_ATTESA_CORSA`, il sorvegliante attuale resta disabilitato. Verificare l’avvio dell’unità e prevedere il recupero delle attese rimaste senza processo. Correggere anche il riferimento a `codex_round.sh`, assente nella directory AT, che contiene `codex_round.sh` **solo se presente con quel nome**. [Attesa A‑T](/home/gianluca/BL_v8_3_stable/reviews/AUTONOMA_20261224_AT/at_attende_s5.sh:9) · [Sorvegliante](/home/gianluca/BL_v8_3_stable/reviews/AUTONOMA_20261224_AT/sorveglia.sh:10)
+
+5. **Precisare il passaggio da P4 a P7.** L’assegnazione di P4 e i lock separati delle sessioni sono corretti. Conservare il lock comune per ogni modifica condivisa, compreso il calendario della rev. 7. Per P7 verificare in `STATO.md` la chiusura specifica dei riconteggi S5 con ACCETTO e i relativi prodotti. Gestire anche un arresto dell’altra sessione prima della consegna. L’altra sessione può risvegliarsi per `PER_CLAUDE_*` del pilota, quindi coordinare P3 per evitare revisioni duplicate. [Stato P4](/home/gianluca/BL_v8_3_stable/reviews/AUTONOMA_20261224/STATO.md:19)
+
+6. **Allineare le istruzioni permanenti alla rev. 7.** Eliminare dal passo 4 le alternative sul prior di α e sul rumore che P1 ha già risolto. Imporre per ogni corsa i riconteggi indipendenti di entrambi e per ogni passo il richiamo al punto pertinente della nota. Registrare D1 dopo P7, D2 dopo P7–P8 e D3 al verificarsi delle condizioni previste. Esplicitare che **Codex propone P10a**, Claude lo rivede e Claude propone P10b–c. D4 e l’obbligo di eseguire P10a e P10c sono recepiti correttamente. P10b si salta solo per equivalenza documentata in P7. Il motivo d’arresto nell’addendum deve distinguersi dal completamento di P10c. [Programma §§ 3 e 7](/home/gianluca/BL_v8_3_stable/docs/PROGRAMMA_EQ8_20261224.md:245)
+
+Revisione statica sui file locali. `bash -n` superato per `attesa_ripresa.sh`. Le riprese concorrenti e gli errori systemd restano da verificare in esecuzione.
+tokens used
+30,188
+**MODIFICO**
+
+1. **Rendere vincolante la catena S5 → A‑T → A‑L → A‑T‑V.** La tabella richiede per A‑L la presenza della ricevuta A‑T, che il codice scrive prima di terminare. Per A‑L e A‑T‑V richiedere il congelamento dopo ACCETTO, l’uscita con codice zero del predecessore, la verifica della ricevuta e delle impronte dei prodotti, l’assenza di arresti e il lock S5 tenuto per tutta la corsa. Preparare P5b appena congelato A‑L. Durante S5, P2 e P3 condividono **un solo processo aggiuntivo**. [Programma §§ 2 e 5](/home/gianluca/BL_v8_3_stable/docs/PROGRAMMA_EQ8_20261224.md:85) · [Ricevuta A‑T](/home/gianluca/BL_v8_3_stable/scripts/eq8_at_bayes.py:800)
+
+2. **Chiudere la finestra tra lock e rilancio.** L’attesa libera `sessione.lock` prima di ruotare i log. Le redirezioni troncano i file prima che `avvia.sh` tenti di riacquisire il lock. Due attese possono quindi sottrarsi i log e perdere una ripresa. Usare un unico percorso di lancio che acquisisca il lock prima della rotazione e lo mantenga fino a Claude, anche per il sorvegliante. Sotto lock ricontrollare l’identificativo dell’attesa, `IN_ATTESA_CORSA`, `FINITO` e `FERMO_PER_DECISIONE`. Verificare entrambi i `mv -n` e l’effettiva scomparsa degli originali prima di aprire i nuovi log. [Attesa](/home/gianluca/BL_v8_3_stable/reviews/AUTONOMA_20261224_AT/attesa_ripresa.sh:27) · [Avvio](/home/gianluca/BL_v8_3_stable/reviews/AUTONOMA_20261224_AT/avvia.sh:4)
+
+3. **Rendere affidabili le condizioni di attesa.** `inattiva` scatta anche se il gestore systemd è irraggiungibile o l’unità è in attivazione. Distinguere questi casi da fine, fallimento e unità già rimossa. Per `riga`, salvare la posizione quando si registra l’attesa, gestire rotazione e troncamento e validare la regex. Oggi si possono perdere righe già arrivate e ignorare indefinitamente condizioni malformate. Verificare anche la directory di lavoro dell’unità per il lancio con percorso relativo. [Script di attesa](/home/gianluca/BL_v8_3_stable/reviews/AUTONOMA_20261224_AT/attesa_ripresa.sh:10)
+
+4. **Gestire gli arresti dell’intera catena e della ripresa.** Se S5 fallisce senza `S5_DONE`, A‑T resta attiva in attesa. Sorvegliare anche S5 e ogni predecessore ancora pendente. Registrare esito e diagnosi prima di sbloccare il passo successivo. Se l’attesa fallisce o Claude esaurisce i crediti prima di cancellare `IN_ATTESA_CORSA`, il sorvegliante attuale resta disabilitato. Verificare l’avvio dell’unità e prevedere il recupero delle attese rimaste senza processo. Correggere anche il riferimento a `codex_round.sh`, assente nella directory AT, che contiene `codex_round.sh` **solo se presente con quel nome**. [Attesa A‑T](/home/gianluca/BL_v8_3_stable/reviews/AUTONOMA_20261224_AT/at_attende_s5.sh:9) · [Sorvegliante](/home/gianluca/BL_v8_3_stable/reviews/AUTONOMA_20261224_AT/sorveglia.sh:10)
+
+5. **Precisare il passaggio da P4 a P7.** L’assegnazione di P4 e i lock separati delle sessioni sono corretti. Conservare il lock comune per ogni modifica condivisa, compreso il calendario della rev. 7. Per P7 verificare in `STATO.md` la chiusura specifica dei riconteggi S5 con ACCETTO e i relativi prodotti. Gestire anche un arresto dell’altra sessione prima della consegna. L’altra sessione può risvegliarsi per `PER_CLAUDE_*` del pilota, quindi coordinare P3 per evitare revisioni duplicate. [Stato P4](/home/gianluca/BL_v8_3_stable/reviews/AUTONOMA_20261224/STATO.md:19)
+
+6. **Allineare le istruzioni permanenti alla rev. 7.** Eliminare dal passo 4 le alternative sul prior di α e sul rumore che P1 ha già risolto. Imporre per ogni corsa i riconteggi indipendenti di entrambi e per ogni passo il richiamo al punto pertinente della nota. Registrare D1 dopo P7, D2 dopo P7–P8 e D3 al verificarsi delle condizioni previste. Esplicitare che **Codex propone P10a**, Claude lo rivede e Claude propone P10b–c. D4 e l’obbligo di eseguire P10a e P10c sono recepiti correttamente. P10b si salta solo per equivalenza documentata in P7. Il motivo d’arresto nell’addendum deve distinguersi dal completamento di P10c. [Programma §§ 3 e 7](/home/gianluca/BL_v8_3_stable/docs/PROGRAMMA_EQ8_20261224.md:245)
+
+Revisione statica sui file locali. `bash -n` superato per `attesa_ripresa.sh`. Le riprese concorrenti e gli errori systemd restano da verificare in esecuzione.

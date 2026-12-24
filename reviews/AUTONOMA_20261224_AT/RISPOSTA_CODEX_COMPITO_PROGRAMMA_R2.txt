@@ -1,0 +1,7 @@
+**MODIFICO**
+
+1. **Verificare l’identità dell’attesa anche in modalità `recupero`.** Il sorvegliante legge l’ID e rilascia il lock prima del lancio. Se nel frattempo la sessione registra una nuova attesa, il vecchio recupero può avviare Claude e cancellare il nuovo `IN_ATTESA_CORSA`. Passare l’ID atteso da tutti i chiamanti, incluso il timer dei crediti, e verificare sotto lock sia il marcatore sia l’ID, come per `ripresa`. [avvia.sh](/home/gianluca/BL_v8_3_stable/reviews/AUTONOMA_20261224_AT/avvia.sh:19) · [sorveglia.sh](/home/gianluca/BL_v8_3_stable/reviews/AUTONOMA_20261224_AT/sorveglia.sh:22)
+
+2. **Evitare attese indefinite per condizioni ignorate.** Entrambi i cicli `while read` saltano l’ultima riga se manca l’a capo finale. Un file di soli spazi supera inoltre `-s` e lascia il processo attivo senza condizioni. Gestire l’ultima riga in entrambi i cicli e attivare il recupero se il conteggio delle condizioni valide è zero. [attesa_ripresa.sh](/home/gianluca/BL_v8_3_stable/reviews/AUTONOMA_20261224_AT/attesa_ripresa.sh:19)
+
+3. **Rilevare la rotazione anche quando il nuovo log ha già raggiunto `n0`.** Con `n0=100`, se tra due controlli il log viene sostituito e cresce fino a 120 righe, lo script salta un eventuale errore alla riga 5. Registrare dispositivo e inode insieme a `n0` e ripartire dalla prima riga se cambiano. Per il troncamento sullo stesso inode, verificare anche un’impronta del prefisso registrato. [attesa_ripresa.sh](/home/gianluca/BL_v8_3_stable/reviews/AUTONOMA_20261224_AT/attesa_ripresa.sh:42)
