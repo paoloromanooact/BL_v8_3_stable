@@ -40,3 +40,5 @@
   esplicita la verosimiglianza come estensione del 24/12: test del rapporto di verosimiglianza Λ₂₁ e Λ₁₀ calibrati, O2 e O3 per
   inversione, O1 predittivo distinto, in A-L (P1) e nel nuovo passo A-T-V (P5b, protocollo nuovo, corsa in catena dopo A-L). Codex
   MODIFICO al giro 3 (7 punti), **ACCETTO al giro 4**. Prossimo: P1 (protocollo A-L).
+- **24/12 — programma rev. 5:** aggiunti in modo esplicito BIC e supporto relativo R(τ) (descrittivi) in A-L, A-T-V e nella sintesi;
+  Codex, alla domanda «manca qualcosa di già concordato o richiesto da Gianluca?», **ACCETTO, nessuna mancanza**.

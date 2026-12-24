@@ -6,7 +6,8 @@ programma generale (`docs/PROGRAMMA_EQ8_NOTA_20261215.md`, §§ 34–35), che re
 di Codex al giro 1 (`RISPOSTA_CODEX_PROGRAMMA_R1.txt`, 7 punti). **Rev. 3** (Gianluca: «con codex avevate fatto un programma
 concordato, cercalo e aggiungilo al tuo programma»; «hai messo nel programma anche la verosimiglianza?»): integrato il programma
 concordato del 17/12 (§ 6 sotto) e resa esplicita l'analisi di verosimiglianza (P1, P5b). Rev. 4 dopo il MODIFICO di Codex
-al giro 3 (`RISPOSTA_CODEX_PROGRAMMA_R3.txt`, 7 punti).
+al giro 3 (`RISPOSTA_CODEX_PROGRAMMA_R3.txt`, 7 punti). Rev. 5 (Gianluca: «adesso c'è tutto?»): BIC e supporto relativo R(τ)
+resi espliciti in P1, P5b e P7, come nel resoconto (§§ 6.3–6.4).
 
 ## 0. Obiettivo e regole
 
@@ -64,7 +65,10 @@ superiore). **Le date di P4–P8 sono condizionate alla fine di S5**, che si agg
   - **calibrazione:** si verifica che le iniezioni nella sorgente realizzino davvero il δ richiesto sulla resa; gli scenari
     irraggiungibili si registrano;
   - **accesso al fit osservato e pubblicazione di τ:** criteri fissati nel protocollo **prima delle simulazioni** (il § 16 lega il
-    fit a O1 oppure O2 e τ a O3); un eventuale uso di Λ₂₁ per aprire l'accesso al posto di O1 è una modifica da portare a Gianluca.
+    fit a O1 oppure O2 e τ a O3); un eventuale uso di Λ₂₁ per aprire l'accesso al posto di O1 è una modifica da portare a Gianluca;
+  - **BIC e supporto relativo di τ** (come il resoconto, §§ 6.3–6.4): ΔBIC(M1 − M0), ΔBIC(M2 − M1) e il profilo
+    R(τ) = exp[−(BIC_M2(τ) − min BIC_M2)/2] riportati **descrittivi** accanto ai Λ calibrati (il BIC è un rapporto di
+    verosimiglianza con penalità fissa: la sua soglia non è calibrata; la lettura decisiva resta quella dei Λ e dei BF calibrati).
 - **Domanda:** sulla resa polare secolare (eq. 23; 11 cicli, 14–24, il primo e l'ultimo parziali; l'unica leva sulle differenze
   fra cicli) i dati distinguono le due forme con significatività calibrata, con i fattori di Bayes e con il rapporto di
   verosimiglianza, e consentono di identificare τ?
@@ -115,7 +119,8 @@ superiore). **Le date di P4–P8 sono condizionate alla fine di S5**, che si agg
   δ = 20 % e 30 %) e Λ₁₀ (potenza sotto M1) con soglie simulate su repliche distinte per calibrazione e verifica, ripetendo
   l'intera procedura; limite su δ per inversione del test (O2); insieme di confidenza di τ per inversione, con Wilson inferiore
   ≥ 80 % per rilevazione e identificazione congiunte in ciascuno scenario e copertura verificata (O3); O1 predittivo fuori blocco
-  contro M1, M3 e M5 se calibrabile, altrimenti «O1 non valutato con calibrazione» (Λ₂₁ non lo sostituisce); confronto con le
+  contro M1, M3 e M5 se calibrabile, altrimenti «O1 non valutato con calibrazione» (Λ₂₁ non lo sostituisce); BIC e R(τ)
+  descrittivi accanto (per SSN 01b e aree 09 già nel resoconto, §§ 6.3–6.4: si riportano e si confrontano); confronto con le
   letture bayesiane di A-T. **Post hoc** (risposta già aperta in A e nel § 6.6), dichiarato.
 - **Generatore, da fissare nel protocollo prima della corsa:** la correzione (i) del § 16 chiede i residui di M1 dopo il
   congelamento; A-T ha usato il generatore E-b con eccezione dichiarata. A-T-V o rispetta (i), o dichiara di nuovo l'eccezione per
@@ -133,8 +138,9 @@ superiore). **Le date di P4–P8 sono condizionate alla fine di S5**, che si agg
 
 - `reviews/AUTONOMA_20261224_AT/SINTESI_AT_AL.md`, rivista da Codex: **una tabella unica** per dato (B_r HMI: passo A; SSN mensile:
   A-T, A-T-V, S2, S5-SSN; B_r HMI lisciato a lungo: S5-B_r Nord; aree: A-T, A-T-V; resa polare secolare: C lungo, A-L), accanto ai
-  valori descrittivi del § 6.6, con **colonne distinte** per verdetto bayesiano sulle due forme, Λ₂₁, Λ₁₀, O1, O2, O3 (falsi
-  favori, potenza, identificazione, copertura) e affidabilità di P(M | dati); «non applicabile» per le metriche estranee a un
+  valori descrittivi dei §§ 6.3–6.6 (BIC, R(τ), P(M | dati) non calibrate), con **colonne distinte** per verdetto bayesiano sulle
+  due forme, Λ₂₁, Λ₁₀, ΔBIC (descrittivo), O1, O2, O3 (falsi favori, potenza, identificazione, copertura), R(τ) e posteriore di τ
+  accanto al prior, affidabilità di P(M | dati); «non applicabile» per le metriche estranee a un
   metodo, «O1 non valutato con calibrazione» dove vale. Nessuna lettura oltre ciò che la calibrazione
   consente. Dopo l'ACCETTO di Codex sulla sintesi: marcatore `FINITO` del lavoro A-T/A-L.
 
@@ -215,3 +221,14 @@ Bayes e l'O3 per SSN e aree (protocollo congelato: la lettura osservata segue la
 (P1, P2, P6) aggiungono, come estensione del 24/12, i test del rapporto di verosimiglianza e O2, O3 per inversione, con O1
 predittivo valutato a parte. Per A-L e A-T-V i criteri d'accesso al fit osservato e alla pubblicazione di τ si fissano prima delle
 simulazioni (il § 16 li lega a O1 oppure O2 e a O3). La sintesi P7 tiene in colonne distinte BF, Λ₂₁, Λ₁₀, O1, O2, O3.
+
+## 7. Integrazione del programma statistico R2 del 24/12 — eq. (8) e τ
+
+Gianluca ha chiesto di inserire nel nuovo programma anche il lavoro concordato con Claude. Riferimenti: [programma statistico R2](../reviews/REVISIONE_MUTUA_EQ8_STAT_20261224/PROGRAMMA_EQ8_STAT_R2.md) e [verbale](../reviews/REVISIONE_MUTUA_EQ8_STAT_20261224/VERBALE.md). Questo paragrafo fissa l'ordine per l'integrazione. Restano validi i protocolli congelati, le decisioni D0–D3 e la catena S5 → A-T → A-L → A-T-V senza scadenze di calcolo. Il calendario del § 4 è indicativo.
+
+- **P7, sintesi già prevista.** Per M0, M1 e M2 riportare dove disponibili BIC nominale, massimi di log-verosimiglianza confrontabili, BF₁₀ e BF₂₁, probabilità a tre e condizionate alle due forme con sensibilità ai prior, punteggi fuori blocco e informazione su τ rispetto al prior. Distinguere le risposte e i campioni. R1 e C2 derivano dalle stesse regioni. Evitare prodotti di evidenze dipendenti. Registrare quali confronti HMI 03 sono già calibrati (A, B/C1, O1–O3, S5). Saltare i doppioni.
+- **P10a, dopo P7 e i riconteggi della catena.** Codex propone, Claude rivede. Per B_r HMI mascherato (03), C2 primario e R1 sensibilità, fissare campione comune e convenzioni prima delle prove. Confrontare Savitzky–Golay di riferimento e spline cubica su segnali con derivata nota, senza scegliere con l'efficienza BL. Ripetere la filtratura del proxy grezzo rumoroso in ogni replica, anche con M1 forte. Distinguere la sensibilità al filtro dall'inferenza a predittore fissato. Spazio di stato rinviato.
+- **P10b, solo se manca una calibrazione equivalente.** Claude propone, Codex rivede. Verificare prima in P7 se Λ₂₁ è già calibrato sullo stesso campione HMI 03 e con lo stesso disegno. Usare componenti A/E-b compatibili per verificare sui sintetici il test primario Λ₂₁ di HMI 03, compresi M0, M1 debole, intermedio e forte, assi, famiglie e persistenza. Calibrazione e verifica indipendenti. Verificare negli scenari prefissati limite superiore simultaneo al 95% dei falsi positivi ≤ 5% e limite inferiore simultaneo al 95% della potenza ≥ 80% negli scenari primari, incluso δ = 20%. Dimensionare prima margine e repliche. Controllare falsa attribuzione sotto M3 e M5. Se falliscono calibrazione o potenza, fermare il nuovo test osservato. Λ₂₁ resta distinto da O1 e il confronto M1 contro M0 resta necessario per dichiarare la forma 1.
+- **P10c, subordinato alla verifica dei costi e dell’identificabilità di (a,b) su HMI 03 prima del protocollo.** Claude propone, Codex rivede. Per HMI 03 verificare la regione congiunta al 95% di (a,b) nel dominio fisico a ≥ 0, b ≥ 0 per inversione dei test puntuali di verosimiglianza e proiettarla su τ = √(b/a) per a > 0, b ≥ 0. Valori negativi di b sono esclusi dal fit vincolato. Calibrare i valori critici per simulazione in ogni punto della griglia, inclusi i bordi (costruzione di Neyman), senza soglie asintotiche. Trattare origine, limite di sola derivata, insiemi disgiunti o illimitati e copertura dopo selezione. Riferire τ solo secondo i criteri di identificazione e pubblicazione verificati. In alternativa riportare solo eventuali limiti calibrati O2 sul calo dinamico δ. Integrare la sintesi P7 e il resoconto P8 mediante un addendum datato e versionato con gli esiti o con il motivo dell'arresto.
+
+**Responsabilità e tempi.** P10a–c sono nel programma come approfondimento post hoc, senza bloccare P8 e P9. Prima di nuovi calcoli servono protocollo specifico, controllo dei costi, revisione reciproca di testo e codice e congelamento. Riconteggi indipendenti dopo le corse. Nessun avvio con questa integrazione.
