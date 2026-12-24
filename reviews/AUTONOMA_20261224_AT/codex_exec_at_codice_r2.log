@@ -1,0 +1,604 @@
+Reading additional input from stdin. Close stdin to start the turn.
+WARNING: This thread is configured to ask a human for approval. `codex exec` runs non-interactively and immediately rejects approval requests it receives.
+- To review requests yourself, run this turn from the TUI.
+- To change the thread's saved reviewer, pass `--approvals-reviewer auto-review` to `codex exec resume`.
+- To disable approval prompts for this and future turns, pass `--config 'approval_policy="never"'` to `codex exec resume`.
+OpenAI Codex v0.180.0
+--------
+workdir: /home/gianluca/BL_v8_3_stable
+model: gpt-6.2-sol
+provider: openai
+approval: on-request
+sandbox: read-only
+reasoning effort: high
+reasoning summaries: none
+session id: 01a2a852-eba9-7002-bd46-83c55a278439
+--------
+user
+Regola permanente: non eseguire comandi Git né usare strumenti Git, nemmeno in sola lettura. Lavori solo su file e risultati locali.
+
+Revisione mutua — codice A-T, giro 2 (Claude, 24/12). Rispondi in italiano con ACCETTO oppure MODIFICO e punti numerati.
+Tua risposta al giro 1: reviews/AUTONOMA_20261224_AT/RISPOSTA_CODEX_AT_CODICE_R1.txt (MODIFICO, 4 punti).
+
+Modifiche in scripts/eq8_at_bayes.py:
+1. tau_all(): per ciascuno dei quattro prior di τ (cmax = 0,5) anche median_yr, ci90_yr, P(τ > 1 anno) a posteriori e a priori da
+   eq8_tau_probabilities.posterior_tau (il costruttore del § 6.6; aggiunto alle impronte in inputs()); nelle righe delle repliche
+   anche P_gt_1yr. check_section_66() confronta ora BF, P(M) e la tabella di τ (mediana, intervallo al 90 %, P(τ > 1) a posteriori e
+   a priori) a precisione piena, rifiuta valori non finiti e righe mancanti. Selftest: max 1,28·10⁻¹² su tutti i campi.
+2. complete_tasks(): un compito è completo solo con una riga per ciascun livello atteso (truth e mix2: R1 e C2; mix1: il suo
+   livello) e il seme atteso in ogni riga; alla ripresa i compiti incompleti, duplicati o con seme errato si rifanno; prima della
+   calibrazione il controllo è esatto (chiavi complete e numero totale di righe).
+3. Calibrazioni scritte in modo atomico (file temporaneo, fsync, os.replace) con la stessa modalità nella corsa reale e nella prova
+   a secco; dopo un'interruzione una calibrazione esistente si riusa solo se identica al ricalcolo, altrimenti la corsa si ferma.
+   calibration() ordina le righe per chiave (risultato indipendente dall'ordine di completamento dei processi). Il controllo
+   § 6.6 (soglia 10⁻⁹) precede la scrittura di SUMMARY_AT.json. RESPONSE_OPENED resta esclusivo nella corsa reale.
+4. JSON con allow_nan=False ovunque (repliche, calibrazioni, riepilogo, ricevute); Wilson indefinito = null; in reliability()
+   salvati wilson_true_freq e signed_dev_wilson (estremi di Wilson meno mean_pred).
+
+Prove (prova a secco ridotta, --limit 100, 2 processi, fuori da results/):
+- corsa interrotta dopo la calibrazione di 01b (opzione di prova --test-stop-after, solo con --dry-synthetic);
+- guasti inseriti nel file delle repliche: per la verità M1 di 01b r = 5 la riga C2 sostituita da un duplicato della R1; per mix2 di
+  09 r = 7 il seme della riga R1 aumentato di 1;
+- ripresa: «1998 tasks done, 2 to run», «calibration 01b already written and identical: reused», poi 09, osservato, riepilogo;
+  3600 righe; nessun NaN nei JSON. Impronta della calibrazione di 01b identica con 1 e 2 processi (3a47ef57…).
+Prodotti della prova: reviews/AUTONOMA_20261224_AT/PROVA_SECCO_AT/.
+Se ACCETTO: copia congelata del protocollo (docs/PROTOCOL_EQ8_AT.md, testo rev. 3 con intestazione), congelamento con la via
+permanente di Gianluca, corsa appena S5 è finita (lock S5 tenuto per tutta la corsa).
+codex
+Verifico i quattro punti del giro 1 sul codice e sui prodotti locali della prova. Per l’eq. (8) controllo in particolare il confronto con il § 6.6 e la stima di τ.
+exec
+/bin/bash -lc 'head -12 docs/BL_WORK_PLAN.md' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+# Piano comune Codex–Claude — sorgente BL e quenching
+
+## Punti fissi del lavoro — decisione corrente dell'utente
+
+**Due pilastri, fase attuale solo HMI.** Questo riquadro prevale sugli ordini storici conservati sotto.
+
+1. **Sorgente BL regione per regione:** P1 e il prodotto osservativo gia costruito. La sua verifica e ancora
+   un obiettivo: mappa–bipolo dentro lo stesso SFT; confronto con osservazioni successive e ripetibilita C;
+   quindi BT, confronto bayesiano dei trasporti con un modello d'errore esplicito. Non presentare i piloti
+   pianificati o i test sintetici come validazione gia ottenuta contro il Sole. Il rapporto con i precedenti
+   bibliografici va dichiarato come replica/estensione, con le differenze di metodo documentate.
+2. **Quenching del tilt:** BQ-HMI confronta la dipendenza dall'attivita; BQ-D studia termini e forme predefiniti
+
+exec
+/bin/bash -lc 'head -5 README.md' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+# SHARP BL — sorgente Babcock–Leighton e quenching del tilt con HMI
+
+**Ultimo aggiornamento:** 11 dicembre 2026. Branch `v8.4-python-gianluca` (porting Python di Gianluca Santagati della
+pipeline SHARP BL v8.3 di Paolo Romano). Questo README spiega **che cosa abbiamo fatto, che cosa abbiamo ottenuto, come
+si confronta con la letteratura e che cosa si può migliorare**. La parte tecnica (installazione, avvio della pipeline,
+
+exec
+/bin/bash -lc 'head -6 docs/HANDOFF.md' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+# Cold restart — SHARP BL
+
+## Ripresa — 24 dicembre 2026, sessione autonoma (D3-R2: diagnosi, tentativo di calibrazione, chiusura di D3)
+
+- **D3-R** (terza famiglia di dinamo, programma § 33): D1 «non calibrato» (28/200 fit falliti) e M1 non adeguato; D1b non
+  eseguito. **D3-R2** (decisione di Gianluca del 23/12: calibrare cambiando solo il metodo di fit): la diagnosi su record
+
+exec
+/bin/bash -lc 'ls -R reviews/AUTONOMA_20261224_AT/PROVA_SECCO_AT' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+reviews/AUTONOMA_20261224_AT/PROVA_SECCO_AT:
+CALIBRATION_AT_01b.json
+CALIBRATION_AT_09.json
+SUMMARY_AT.json
+
+exec
+/bin/bash -lc "rg -n '"'^def |allow_nan|complete_tasks|check_section|replace|RESPONSE_OPENED'"' scripts/eq8_at_bayes.py" in /home/gianluca/BL_v8_3_stable
+exec
+/bin/bash -lc 'cat reviews/AUTONOMA_20261224_AT/RISPOSTA_CODEX_AT_CODICE_R1.txt' in /home/gianluca/BL_v8_3_stable
+exec
+/bin/bash -lc 'head -5 docs/PROJECT_STATUS.md' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+70:def proxy_series(short):
+84:def setup(profiles=True):
+120:def precompute(profiles=True):
+133:def truth_D(short, truth):
+142:def gen_y(rng, D, family):
+158:def level_values(y_r1, level):
+162:def seed_of(short, kind, i, r, dry):
+171:def mixture_draw(rng):
+182:def ab_profile_pre(y, d, ab):
+197:def tau_all(l2):
+209:def identification(taus, prof):
+225:def analyse_masked(short, level, y, profile=True):
+245:def tau_true_days(short, truth):
+253:def one_task(task):
+292:def _init(profiles=True):
+299:def wilson(k, n):
+304:def tau_metrics(rows, prior="primary"):
+328:def o3_summary(rows_truth, short):
+361:def reliability(rows):
+393:def per_truth_probabilities(rows_truth):
+403:def sort_key(x):
+408:def calibration(rows, short):
+422:def verdict(rd):
+435:def tau_reading(rd, ident, o3_passed, taus):
+451:def keys_tables():
+462:def nopred_in_valid_cells(short):
+481:def predictor_digest():
+491:def all_seeds(dry=False):
+500:def inputs():
+509:def design_record():
+520:def freeze(approval):
+545:def verify():
+559:    if (OUT / "RESPONSE_OPENED").exists():
+563:def hold_s5_lock():
+575:def read_rows(path):
+592:def task_key(t):
+597:def row_task_key(x):
+605:def expected_levels(key):
+609:def expected_seed(key, dry):
+614:def complete_tasks(rows, dry):
+627:def dumps(obj, **kw):
+628:    return json.dumps(obj, allow_nan=False, default=float, ensure_ascii=False, **kw)
+631:def write_atomic(path, text):
+637:    os.replace(tmp, path)
+640:def write_x(path, text, dry):
+648:def observed_values(dry):
+654:def check_section_66(results):
+689:def observed_surfaces(y):
+710:def observed_analysis(y, cal):
+729:def run(procs, out, dry=False, limit=None, test_stop_after=None):
+732:    interruption only if identical) -> RESPONSE_OPENED -> observed -> section 6.6 check -> SUMMARY_AT.json -> receipt."""
+742:    elif (out / "RESPONSE_OPENED").exists():
+743:        (out / "RESPONSE_OPENED").unlink()                            # dry runs may be repeated
+751:    complete = complete_tasks(rows, dry) & want
+765:    if complete_tasks(rows, dry) != want or len(rows) != sum(len(expected_levels(k)) for k in want):
+784:    write_x(out / "RESPONSE_OPENED", time.strftime("%Y-%m-%d %H:%M:%S") + "\n", dry)
+789:    check = None if dry else check_section_66(res)
+812:def selftest(observed=True):
+878:        w = check_section_66(res)
+884:def timing():
+913:def main():
+
+ succeeded in 0ms:
+**MODIFICO** — A-T, codice giro 1. Prima del congelamento servono quattro correzioni in [eq8_at_bayes.py](/home/gianluca/BL_v8_3_stable/scripts/eq8_at_bayes.py).
+
+1. **Posteriore di τ e riproduzione del § 6.6** — righe 196–197, 604–618, 639–647 e 796–815. `tau_all()` restituisce solo i quantili. Aggiungere **P(τ > 1 anno)** a posteriori e a priori per ciascuno dei quattro prior di τ, mantenendo `cmax = 0,5`. Estendere il confronto a precisione piena ad `A_ALL_T_TAU.csv` per i campi disponibili e rifiutare valori non finiti. Il massimo di 1,3·10⁻¹² comunicato riguarda BF e probabilità dei modelli. [Protocollo, righe 57–60](/home/gianluca/BL_v8_3_stable/docs/PROTOCOL_EQ8_AT_DRAFT.md:57) · [Calcolo di riferimento](/home/gianluca/BL_v8_3_stable/scripts/eq8_tau_probabilities.py:102)
+
+2. **Completezza delle repliche** — righe 573–587, 667–674 e 690–695. Per `truth` e `mix2` il controllo conta due righe senza verificarne i livelli. Due R1 della stessa replica superano il controllo anche se manca C2. Verificare alla ripresa e prima della calibrazione le chiavi complete, con **una sola riga per livello atteso** e il seme previsto. Aggiungere alla prova a secco un duplicato R1 al posto di C2 e un seme errato.
+
+3. **Ripresa e ordine di pubblicazione** — righe 590–595 e 697–721. Se la corsa si interrompe dopo la prima calibrazione, al riavvio l’apertura esclusiva `x` fallisce sul file già presente. La prova a secco usa la sovrascrittura e quindi salta questo caso. Prima di `RESPONSE_OPENED`, scrivere le calibrazioni atomicamente e riusare quelle già complete dopo averne verificato il contenuto. Spostare inoltre il controllo della soglia del § 6.6 **prima** della scrittura di `SUMMARY_AT.json`. Provare l’interruzione fra le due calibrazioni con la stessa modalità di scrittura della corsa reale.
+
+4. **JSON e affidabilità** — righe 290–291, 333–343, 373–375 e 701. Con zero repliche selezionate e identificate, la prova a secco produce `NaN` nell’intervallo di Wilson. Usare `null` per l’intervallo indefinito e `allow_nan=False` in scrittura. In `reliability()` il Wilson salvato riguarda la frequenza vera. Per lo scarto firmato richiesto dal § 6, salvare anche i due estremi di Wilson meno `mean_pred`. [Prova 01b, riga 720](/home/gianluca/BL_v8_3_stable/reviews/AUTONOMA_20261224_AT/PROVA_SECCO_AT/CALIBRATION_AT_01b.json:720) · [Protocollo, righe 150–153](/home/gianluca/BL_v8_3_stable/docs/PROTOCOL_EQ8_AT_DRAFT.md:150)
+
+5. **Parti conformi** — righe 83–157, 181–279, 294–348, 351–428 e 433–553. Confermo le due miscele, i tre criteri d’identificabilità con `cmax = 0,5`, i denominatori O3, la copertura primaria fra selezionate e identificate, la matrice dei supporti, il Brier multiclasse, la quota nelle classi sotto 30 e i tre esiti di τ. `freeze()` include le impronte richieste, le chiavi, i predittori e le regioni prive di predittori. Nella corsa reale il lock e `S5_DONE` precedono `verify()` e il lock resta acquisito fino alla fine.
+
+Ho svolto la revisione sul codice e sui prodotti sintetici locali. S5 era in corso e non ho ripetuto i calcoli né avviato la corsa osservata.
+ succeeded in 0ms:
+# Stato del progetto
+
+## Punti fissi correnti — fase solo HMI
+
+- **Sorgente BL:** P1 gia prodotto; mappa–bipolo, C ed evoluzione osservata in preparazione/verifica;
+
+exec
+/bin/bash -lc "rg -n '"'^#|lock'"' docs/PROTOCOL_EQ8_AT.md" in /home/gianluca/BL_v8_3_stable
+ exited 2 in 0ms:
+rg: docs/PROTOCOL_EQ8_AT.md: IO error for operation on docs/PROTOCOL_EQ8_AT.md: No such file or directory (os error 2)
+
+exec
+/bin/bash -lc 'head -3 README_V84.md docs/PROTOCOL_P1_SBL_SERIES.md docs/PROTOCOL_P2_QUENCHING.md' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+==> README_V84.md <==
+# SHARP BL — v8.4 (Python), branch `v8.4-python-gianluca`
+
+> **Priorita comuni Codex–Claude:** [piano di lavoro](docs/BL_WORK_PLAN.md).
+
+==> docs/PROTOCOL_P1_SBL_SERIES.md <==
+# Protocollo P1 — Serie S_BL per regione e per rotazione di Carrington (v8.4)
+
+Stato: **congelato il 2026-11-03**, prima della selezione dei record, dello
+
+==> docs/PROTOCOL_P2_QUENCHING.md <==
+# Protocollo P2 — Test osservativi del quenching Babcock–Leighton (v8.4)
+
+Stato: **congelato il 2026-11-03** (commit), **prima** di calcolare
+
+exec
+/bin/bash -lc "rg -n '6.6|Wilson|prior di τ|lock' docs/PROTOCOL_EQ8_AT_DRAFT.md" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+20:  radiale B_r. Il § 6.6 del resoconto ha esteso il confronto a 15 versioni di T **senza calibrazione**: per 01b e 09 le probabilità
+23:- **Stato: post hoc, non cieco (dichiarato).** I fattori di Bayes osservati di 01b e 09 sono già noti dal § 6.6 (prior primari):
+41:- **Maschere:** righe con T e Ṫ finiti (R1 e C2 separatamente, come `eq8_a_all_T.version_data`). **Numerosità attese** (§ 6.6):
+48:  delle medie di cella di |Ṫ| (`E.reference` su |T|, come il § 6.6). Il modello usa solo T², quindi il segno di 01b non entra.
+58:  5–50–95 %, P(τ > 1 anno) accanto al prior) per i 4 prior di τ; profilo (a, b) del passo A (§ 3) e convergenza a risoluzione
+59:  doppia; selftest di riproduzione dei valori del § 6.6 **a precisione piena** (`results/EQ8_A_ALL_T/A_ALL_T_BF.csv`,
+68:- **τ impliciti (calcolati da Codex, da ricontrollare nel selftest):** 01b 2,7514 anni (δ = 20 %) e 3,6366 anni (δ = 30 %); 09
+70:  **Matrice scenario × prior** (τ vero dentro o fuori da ciascuno dei quattro prior di τ) registrata al congelamento. **Solo la
+85:  famiglia. **Discriminazione:** log₁₀ BF₂₁ > 1 sotto ciascun M2; log₁₀ BF₁₀ > 1 sotto M1. Anche le frazioni < −1. Wilson 95 %;
+93:    inferiore di Wilson della discriminazione sotto M2 a δ = 20 % è < 80 %;
+111:  1. per **ciascuno** dei quattro prior di τ, l'intervallo 5–95 % della posteriore ha ampiezza in log₁₀ τ ≤ 0,5 volte l'ampiezza
+122:     inferiore di Wilson 95 % ≥ 80 %;
+124:     primario con intervallo di Wilson 95 % bilaterale di **limite inferiore ≥ 0,80 e limite superiore ≥ 0,90**; con meno di 50
+151:  prevista, frequenza vera del modello, **scarto firmato** (frequenza vera − probabilità media) con intervallo di Wilson 95 %; quota
+166:  valori del § 6.6 riprodotti per 01b e 09; numerosità e chiavi; riga c = 0 di M2 = M0; posteriore = prior con verosimiglianza
+173:- **Precisione Monte Carlo attesa (1000 repliche):** semiampiezza di Wilson ≈ ±1,4 punti a un tasso del 5 %, ≈ ±2,5 punti all'80 %;
+179:- **Esecuzione:** appena congelato e con la macchina libera (dopo S5; lock S5 tenuto per tutta la corsa, marcatori verificati dopo
+
+exec
+/bin/bash -lc 'head -c 350 reviews/AUTONOMA_20261224_AT/PROVA_SECCO_AT/SUMMARY_AT.json' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+{
+ "stage": "A-T",
+ "dry_synthetic": true,
+ "calibration_sha256": {
+  "01b": "3a47ef57a0890e5adcc76147d1e674e349affc30beda54330d194c125f26755b",
+  "09": "cde5e07d199d255990bcca9915f3b5257fea70268bcd624b1667fb488eea5b6d"
+ },
+ "theta_fixed": [
+  20.51727984396216,
+  0.13,
+  194.921875,
+  0.18,
+  97.4609375
+ ],
+ "section_66_max_abs_diff": null,
+ "resu
+exec
+/bin/bash -lc "sed -n '197,208p;275,286p;379,391p;500,508p;575,647p;654,687p;733,803p;913,954p' scripts/eq8_at_bayes.py" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+def tau_all(l2):
+    """Per tau prior (cmax = 0.5, as step A's tau_sensitivity): quantiles 5-50-95 % of posterior and prior, and
+    P(tau > 1 yr) posterior and prior (eq8_tau_probabilities.posterior_tau, the builder of section 6.6)."""
+    out = {}
+    for k, v in A.PRIORS_TAU.items():
+        q = A.tau_posterior(l2, A.PRIORS_C["primary"], v)
+        tp = TP.posterior_tau(l2, A.PRIORS_C["primary"], v)[0]
+        out[k] = dict(posterior_years=q["posterior_years"], prior_years=q["prior_years"], median_yr=tp["median_yr"],
+                      ci90_yr=tp["ci90_yr"], P_tau_gt_1yr=tp["P_tau_gt_1yr"], prior_P_tau_gt_1yr=tp["prior_P_tau_gt_1yr"])
+    return out
+
+
+        rec = analyse_masked(short, level, y)
+        out.append(dict(proxy=short, kind=kind, truth=f"M{m}", r=r, seed=seed, level=level, c_true=c,
+                        tau_true_days=tau if m == 2 else None, **rec))
+    else:
+        m, c, tau = mixture_draw(rng)
+        p = P[short]
+        a = c / ((1 - c) * p["t_med2"]) if m > 0 else 0.0
+        D = 1 + a * (p["t2_full"] + ((tau if m == 2 else 0.0) * p["r_full"]) ** 2)
+        y = gen_y(rng, D, False)
+        for level in ("R1", "C2"):
+            yy = level_values(y, level)[p["lev"][level]["ok"]]
+            rec = analyse_masked(short, level, yy)
+                if n == 0:
+                    continue
+                hit = int(onehot[m, k].sum())
+                mp = float(Pm[m, k].mean())
+                wl = wilson(hit, n)
+                classes.append(dict(cls=f"{b / 10:.1f}-{(b + 1) / 10:.1f}", n=n, mean_pred=mp, true_freq=hit / n,
+                                    wilson_true_freq=wl, signed_dev=hit / n - mp,
+                                    signed_dev_wilson=(wl[0] - mp, wl[1] - mp), compatible=bool(wl[0] <= mp <= wl[1])))
+                small += n if n < 30 else 0
+            rec["models"][f"M{k}"] = dict(classes=classes, share_in_small_classes=small / len(rs))
+        out[level] = rec
+    return out
+
+def inputs():
+    return [PROTOCOL, Path("scripts/eq8_at_bayes.py"), Path("scripts/eq8_a_bayes.py"), Path("scripts/eq8_a_all_T.py"),
+            Path("scripts/eq8_bic_tau_versions.py"), Path("scripts/eq8_figures_nota.py"),
+            Path("scripts/eq8_tau_probabilities.py"), Path("scripts/eq8_hmi_r1.py"),
+            Path("scripts/eq8_hmi_r1_prechecks.py"), Path("scripts/eq8_e_power.py"), Path("python/sharpbl/cycle_boundary.py"),
+            Path("python/sharpbl/cycle.py"), Path("python/sharpbl/provenance.py"), A.GENERATOR, EB.RECEIPT, A.ROWS_R1,
+            A.ROWS_C2, Path(F.S1)]
+
+
+def read_rows(path):
+    rows = []
+    if path.exists():
+        text = path.read_text()
+        lines = text.split("\n")
+        for i, line in enumerate(lines):
+            if not line.strip():
+                continue
+            try:
+                rows.append(json.loads(line))
+            except ValueError:
+                if i == len(lines) - 1 and not text.endswith("\n"):
+                    continue                        # truncated last line: the task is redone
+                raise SystemExit(f"A-T stopped: corrupted line {i} in {path}")
+    return rows
+
+
+def task_key(t):
+    kind, short, i, r, _ = t
+    return (short, kind, str(i), r)
+
+
+def row_task_key(x):
+    if x["kind"] == "truth":
+        i = str([A.truth_name(t) for t in TRUTHS].index(x["truth"]))
+    else:
+        i = x["level"] if x["kind"] == "mix1" else "None"
+    return (x["proxy"], x["kind"], i, x["r"])
+
+
+def expected_levels(key):
+    return [key[2]] if key[1] == "mix1" else ["R1", "C2"]
+
+
+def expected_seed(key, dry):
+    short, kind, i, r = key
+    return seed_of(short, kind, int(i) if kind == "truth" else (i if kind == "mix1" else None), r, dry)
+
+
+def complete_tasks(rows, dry):
+    """Task keys whose rows are exactly one per expected level, all with the expected seed (code review A-T, point 2)."""
+    by = {}
+    for x in rows:
+        by.setdefault(row_task_key(x), []).append(x)
+    ok = set()
+    for k, rs in by.items():
+        lv = sorted(x["level"] for x in rs)
+        if lv == sorted(expected_levels(k)) and all(x["seed"] == expected_seed(k, dry) for x in rs):
+            ok.add(k)
+    return ok
+
+
+def dumps(obj, **kw):
+    return json.dumps(obj, allow_nan=False, default=float, ensure_ascii=False, **kw)
+
+
+def write_atomic(path, text):
+    tmp = path.with_name(path.name + ".tmp")
+    with open(tmp, "w") as fh:
+        fh.write(text)
+        fh.flush()
+        os.fsync(fh.fileno())
+    os.replace(tmp, path)
+
+
+def write_x(path, text, dry):
+    if dry:
+        write_atomic(path, text)
+    else:
+        with open(path, "x") as f:
+            f.write(text)
+
+
+def check_section_66(results):
+    """Observed Bayes factors, P(M | y) and tau posteriors (median, 90 % interval, P(tau > 1 yr) posterior and prior) of
+    01b and 09 against section 6.6 at full precision (CSV); non-finite values refused."""
+    bf = pd.read_csv("results/EQ8_A_ALL_T/A_ALL_T_BF.csv")
+    pm = pd.read_csv("results/EQ8_A_ALL_T/A_ALL_T_MODEL_PROB.csv")
+    tc = pd.read_csv("results/EQ8_A_ALL_T/A_ALL_T_TAU.csv")
+    worst = 0.0
+
+    def d(a, b):
+        if not (np.isfinite(a) and np.isfinite(b)):
+            raise SystemExit("A-T stopped: non-finite value in the section 6.6 check")
+        return abs(float(a) - float(b))
+    for short, name in PROXIES.items():
+        for level in ("R1", "C2"):
+            r = results[short][level]
+            for key, v in r["bf"].items():
+                kc, kt = key.split("/")
+                row = bf[(bf.version == name) & (bf.level == level) & (bf.prior_c == kc) & (bf.prior_tau == kt)]
+                prow = pm[(pm.version == name) & (pm.level == level) & (pm.prior_c == kc) & (pm.prior_tau == kt)]
+                if len(row) != 1 or len(prow) != 1:
+                    raise SystemExit(f"A-T stopped: section 6.6 row missing for {name} {level} {key}")
+                row, prow = row.iloc[0], prow.iloc[0]
+                worst = max(worst, *(d(v[k], row[k]) for k in ("log10_BF10", "log10_BF21", "log10_BF20")))
+                worst = max(worst, *(d(a, b) for a, b in zip(r["P"][key], (prow.P_M0, prow.P_M1, prow.P_M2))))
+            for kt, v in r["tau"].items():
+                row = tc[(tc.version == name) & (tc.level == level) & (tc.prior_tau == kt)]
+                if len(row) != 1:
+                    raise SystemExit(f"A-T stopped: section 6.6 tau row missing for {name} {level} {kt}")
+                row = row.iloc[0]
+                ci = json.loads(row.ci90_yr)
+                worst = max(worst, d(v["median_yr"], row.median_yr), d(v["ci90_yr"][0], ci[0]), d(v["ci90_yr"][1], ci[1]),
+                            d(v["P_tau_gt_1yr"], row.P_tau_gt_1yr), d(v["prior_P_tau_gt_1yr"], row.prior_P_tau_gt_1yr))
+    return worst
+
+    out.mkdir(parents=True, exist_ok=True)
+    lock = None
+    setup()
+    if not dry:
+        lock = hold_s5_lock()
+        verify()
+        if not (out / "RUN_STARTED").exists():
+            with open(out / "RUN_STARTED", "x") as f:
+                f.write(time.strftime("%Y-%m-%d %H:%M:%S") + "\n")
+    elif (out / "RESPONSE_OPENED").exists():
+        (out / "RESPONSE_OPENED").unlink()                            # dry runs may be repeated
+    n, nm = (limit or N_SIM), (limit or N_MIX)
+    tasks = [("truth", s, i, r, dry) for s in PROXIES for i in range(len(TRUTHS)) for r in range(n)]
+    tasks += [("mix1", s, lv, r, dry) for s in PROXIES for lv in ("R1", "C2") for r in range(nm)]
+    tasks += [("mix2", s, None, r, dry) for s in PROXIES for r in range(nm)]
+    want = {task_key(t) for t in tasks}
+    rows_path = out / "REPLICATES_AT.jsonl"
+    rows = read_rows(rows_path)
+    complete = complete_tasks(rows, dry) & want
+    rows = [x for x in rows if row_task_key(x) in complete]           # partial, duplicated or wrong-seed tasks are redone
+    todo = [t for t in tasks if task_key(t) not in complete]
+    print(f"{len(tasks) - len(todo)} tasks done, {len(todo)} to run", flush=True)
+    t0 = time.time()
+    write_atomic(rows_path, "".join(dumps(x) + "\n" for x in rows))  # complete rows only, then append
+    if todo:
+        with Pool(procs, initializer=_init) as pool, open(rows_path, "a") as fh:
+            for k, res in enumerate(pool.imap_unordered(one_task, todo, chunksize=4)):
+                fh.write("".join(dumps(x) + "\n" for x in res))
+                fh.flush()
+                rows.extend(res)
+                if (k + 1) % 500 == 0:
+                    print(f"{k + 1}/{len(todo)} tasks, {time.time() - t0:.0f} s", flush=True)
+    if complete_tasks(rows, dry) != want or len(rows) != sum(len(expected_levels(k)) for k in want):
+        raise SystemExit("A-T stopped: replicate keys, levels or seeds differ from the expected set (response not opened)")
+    precompute(profiles=False)
+    cal, cal_sha = {}, {}
+    for short in PROXIES:
+        cal[short] = calibration(rows, short)
+        f = out / f"CALIBRATION_AT_{short}.json"
+        text = dumps(cal[short], indent=1)
+        if f.exists():
+            if f.read_text() != text:
+                raise SystemExit(f"A-T stopped: {f} exists and differs from the recomputed calibration")
+            print(f"calibration {short} already written and identical: reused", flush=True)
+        else:
+            write_atomic(f, text)
+        cal_sha[short] = A.sha(f)
+        print(f"calibration {short} written before the response is read:", cal_sha[short], flush=True)
+        if test_stop_after == short:
+            raise SystemExit(f"test interruption after the calibration of {short}")
+    # ---- the response (once) ----
+    write_x(out / "RESPONSE_OPENED", time.strftime("%Y-%m-%d %H:%M:%S") + "\n", dry)
+    y = observed_values(dry)
+    if not np.isfinite(y).all():
+        raise SystemExit(f"A-T stopped: {int((~np.isfinite(y)).sum())} non-finite responses")
+    res = observed_analysis(y, cal)
+    check = None if dry else check_section_66(res)
+    if not dry and check > 1e-9:
+        raise SystemExit(f"A-T stopped: observed values differ from section 6.6 by {check} (> 1e-9); SUMMARY not written")
+    summary = dict(stage="A-T", dry_synthetic=dry, calibration_sha256=cal_sha, theta_fixed=A.S["theta"].tolist(),
+                   section_66_max_abs_diff=check, results=res,
+                   o3={s: {lv: cal[s]["o3"][lv]["passed"] for lv in ("R1", "C2")} for s in PROXIES})
+    write_x(out / "SUMMARY_AT.json", dumps(summary, indent=1), dry)
+    if not dry:
+        rec = dict(freeze_receipt_sha256=A.sha(OUT / "FREEZE_AT.json"),
+                   products={p.name: A.sha(p) for p in [rows_path, out / "SUMMARY_AT.json"]
+                             + [out / f"CALIBRATION_AT_{s}.json" for s in PROXIES]})
+        write_x(out / "RUN_RECEIPT_AT.json", dumps(rec, indent=1), dry)
+    for short in PROXIES:
+        for level in ("C2", "R1"):
+            r = res[short][level]
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("cmd", choices=["selftest", "timing", "freeze", "run"])
+    ap.add_argument("--approval")
+    ap.add_argument("--procs", type=int, default=10)
+    ap.add_argument("--out")
+    ap.add_argument("--dry-synthetic", action="store_true")
+    ap.add_argument("--limit", type=int)
+    ap.add_argument("--no-observed", action="store_true", help="selftest without the section 6.6 reproduction")
+    ap.add_argument("--test-stop-after", choices=list(PROXIES), help="dry run only: stop after that calibration")
+    a = ap.parse_args()
+    if a.cmd == "selftest":
+        selftest(observed=not a.no_observed)
+    elif a.cmd == "timing":
+        timing()
+    elif a.cmd == "freeze":
+        if not a.approval:
+            raise SystemExit("--approval required")
+        freeze(a.approval)
+    elif a.cmd == "run":
+        if a.dry_synthetic:
+            out = Path(a.out or "/tmp/A_T_DRY")
+            if str(out.resolve()).startswith(str(Path("results").resolve())):
+                raise SystemExit("dry run must write outside results/")
+            run(a.procs, out, dry=True, limit=a.limit, test_stop_after=a.test_stop_after)
+        else:
+            if a.limit or a.test_stop_after:
+                raise SystemExit("--limit and --test-stop-after only with --dry-synthetic")
+            run(a.procs, OUT)
+
+
+if __name__ == "__main__":
+    main()
+
+exec
+/bin/bash -lc "sed -n '299,303p;403,420p;563,574p' scripts/eq8_at_bayes.py" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+def wilson(k, n):
+    """Wilson 95 % interval; None (JSON null) when undefined (n = 0)."""
+    return tuple(float(v) for v in E.wilson(k, n)) if n > 0 else (None, None)
+
+
+def sort_key(x):
+    k = row_task_key(x)
+    return (k[0], k[1], k[2], k[3], x["level"])
+
+
+def calibration(rows, short):
+    """Deterministic: rows sorted by task key and level, so the result does not depend on the completion order."""
+    rows = sorted(rows, key=sort_key)
+    rt = [x for x in rows if x["proxy"] == short and x["kind"] == "truth"]
+    return dict(proxy=short, version=PROXIES[short], bf=A.calibration_summary(rt), o3=o3_summary(rt, short),
+                per_truth_P=per_truth_probabilities(rt),
+                reliability_mix1=reliability([x for x in rows if x["proxy"] == short and x["kind"] == "mix1"]),
+                reliability_mix2=reliability([x for x in rows if x["proxy"] == short and x["kind"] == "mix2"]),
+                taus_true_years={str(k): v / YEAR for k, v in P[short]["taus"].items()}, a1=P[short]["a1"],
+                ref=P[short]["ref"])
+
+
+# ----------------------------------------------------------------------------- readings (protocol sections 4-5)
+def hold_s5_lock():
+    """Protocol section 7: S5 has precedence; the run holds the S5 lock for its whole life and needs S5_DONE."""
+    fh = open(S5_DIR / "run.lock", "w")
+    try:
+        fcntl.flock(fh, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        raise SystemExit("A-T: S5 is running (lock held); not started")
+    if not (S5_DIR / "S5_DONE").exists():
+        raise SystemExit("A-T: S5 not done (S5_DONE missing); not started")
+    return fh
+
+
+
+exec
+/bin/bash -lc 'head -1 results/EQ8_A_ALL_T/A_ALL_T_TAU.csv' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+version,level,prior_tau,T_med,median_yr,ci90_yr,P_tau_gt_1yr,prior_P_tau_gt_1yr,prior_median_yr
+
+exec
+/bin/bash -lc "python3 -B - <<'PY'
+import json,hashlib,pathlib
+p=pathlib.Path('reviews/AUTONOMA_20261224_AT/PROVA_SECCO_AT')
+s=json.loads((p/'SUMMARY_AT.json').read_text())
+for k,h in s['calibration_sha256'].items():
+ b=(p/f'CALIBRATION_AT_{k}.json').read_bytes()
+ assert hashlib.sha256(b).hexdigest()==h
+ c=json.loads(b)
+ print(k,c.keys(),len(s['results'][k]['R1']['tau']))
+ print(str(c.get('reliability'))[:400])
+PY" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+01b dict_keys(['proxy', 'version', 'bf', 'o3', 'per_truth_P', 'reliability_mix1', 'reliability_mix2', 'taus_true_years', 'a1', 'ref']) 4
+None
+09 dict_keys(['proxy', 'version', 'bf', 'o3', 'per_truth_P', 'reliability_mix1', 'reliability_mix2', 'taus_true_years', 'a1', 'ref']) 4
+None
+
+exec
+/bin/bash -lc 'head -2 results/EQ8_A_ALL_T/A_ALL_T_TAU.csv' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+version,level,prior_tau,T_med,median_yr,ci90_yr,P_tau_gt_1yr,prior_P_tau_gt_1yr,prior_median_yr
+01_SSN_mensile,R1,primary,6.093380866138869,0.6250091847485717,"[0.1205590445867222, 3.287332345051488]",0.36130534929006586,0.4114080899322211,0.7071067811865476
+
+exec
+/bin/bash -lc "rg -n 'prior_median|prior_years|posterior_years' scripts/eq8_tau_probabilities.py scripts/eq8_a_bayes.py" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+scripts/eq8_a_bayes.py:311:    return dict(posterior_years=q, prior_years=prior)
+scripts/eq8_a_bayes.py:450:                        tau_q50=res["tau"]["posterior_years"]["q50"], drop_q50=res["drop_M1"]["q50"]))
+scripts/eq8_a_bayes.py:747:                assert abs(tp["posterior_years"][q] / tp["prior_years"][q] - 1) < 1e-6
+scripts/eq8_tau_probabilities.py:103:                prior_median_yr=float(10 ** ((lo + hi) / 2))), x, dens
+
+codex
+**ACCETTO** — A‑T, codice giro 2. Chiudo i quattro punti del giro 1 per il confronto tra le due forme dell’eq. (8) e la stima di τ.
+
+1. `tau_all()` calcola i quantili e P(τ > 1 anno) a priori e a posteriori per i quattro prior, con `cmax = 0,5`. Il controllo del § 6.6 confronta BF, probabilità dei modelli, mediana e intervallo al 90% posteriori e le due probabilità di superamento. Rifiuta valori non finiti e righe mancanti o duplicate.
+2. `complete_tasks()` verifica livelli e semi alla ripresa. Prima della calibrazione il codice verifica anche l’insieme esatto delle chiavi e il totale delle righe. Entrambi i guasti descritti comportano il ricalcolo del compito.
+3. Le calibrazioni vengono ordinate e scritte atomicamente. Alla ripresa il codice le riusa solo se coincidono con il ricalcolo. Ho verificato entrambe le impronte SHA‑256 rispetto al riepilogo sintetico. La soglia di 10⁻⁹ precede la pubblicazione di `SUMMARY_AT.json`.
+4. La scrittura JSON rifiuta `NaN`. Gli estremi di Wilson indefiniti sono `null`. Per lo scarto firmato il codice sottrae `mean_pred` da entrambi gli estremi.
+
+Ho verificato il codice e i tre JSON sintetici disponibili. Le 3.600 righe delle repliche e il log della ripresa erano assenti dalla cartella della prova. Non ho ripetuto il selftest del § 6.6.
+
+Claude può procedere al congelamento della rev. 3 con la via permanente di Gianluca. La corsa osservata può partire dopo `S5_DONE`, mantenendo il lock S5 per tutta l’esecuzione.
+tokens used
+17,029
+**ACCETTO** — A‑T, codice giro 2. Chiudo i quattro punti del giro 1 per il confronto tra le due forme dell’eq. (8) e la stima di τ.
+
+1. `tau_all()` calcola i quantili e P(τ > 1 anno) a priori e a posteriori per i quattro prior, con `cmax = 0,5`. Il controllo del § 6.6 confronta BF, probabilità dei modelli, mediana e intervallo al 90% posteriori e le due probabilità di superamento. Rifiuta valori non finiti e righe mancanti o duplicate.
+2. `complete_tasks()` verifica livelli e semi alla ripresa. Prima della calibrazione il codice verifica anche l’insieme esatto delle chiavi e il totale delle righe. Entrambi i guasti descritti comportano il ricalcolo del compito.
+3. Le calibrazioni vengono ordinate e scritte atomicamente. Alla ripresa il codice le riusa solo se coincidono con il ricalcolo. Ho verificato entrambe le impronte SHA‑256 rispetto al riepilogo sintetico. La soglia di 10⁻⁹ precede la pubblicazione di `SUMMARY_AT.json`.
+4. La scrittura JSON rifiuta `NaN`. Gli estremi di Wilson indefiniti sono `null`. Per lo scarto firmato il codice sottrae `mean_pred` da entrambi gli estremi.
+
+Ho verificato il codice e i tre JSON sintetici disponibili. Le 3.600 righe delle repliche e il log della ripresa erano assenti dalla cartella della prova. Non ho ripetuto il selftest del § 6.6.
+
+Claude può procedere al congelamento della rev. 3 con la via permanente di Gianluca. La corsa osservata può partire dopo `S5_DONE`, mantenendo il lock S5 per tutta l’esecuzione.

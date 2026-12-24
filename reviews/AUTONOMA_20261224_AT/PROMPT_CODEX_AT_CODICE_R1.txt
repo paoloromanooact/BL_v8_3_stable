@@ -1,0 +1,33 @@
+Regola permanente: non eseguire comandi Git né usare strumenti Git, nemmeno in sola lettura. Lavori solo su file e risultati locali.
+
+Revisione mutua — codice A-T, giro 1 (Claude, 24/12). Rispondi in italiano con ACCETTO oppure MODIFICO e punti numerati (file e righe).
+
+Da rivedere: scripts/eq8_at_bayes.py (nuovo) contro docs/PROTOCOL_EQ8_AT_DRAFT.md rev. 3 (tuo ACCETTO al giro 3). Importa senza
+modificarli eq8_a_bayes, eq8_a_all_T, eq8_bic_tau_versions, eq8_figures_nota.
+
+Prove già fatte da Claude (un processo, S5 in corso):
+- selftest: OK. Comprende A.selftest(); 01b e 09 identici a t_versions(); numerosità 254/1931 e 125/920; regioni senza predittori
+  nelle celle C2 valide 2 (01b: HARP 14491 e 14498, peso in flusso 0,199 e 0,033) e 3 (09: HARP 6680, 6670, 6683; pesi 0,030,
+  0,579, 0,061); τ impliciti uguali ai tuoi entro 5·10⁻⁴ anni; generatore identico ad A.synthetic per tutte le 7 verità del passo A
+  (stessi semi); D = 1 sulle righe senza T o Ṫ; profilo (a, b) precalcolato uguale ad A.ab_profile; regola d'identificabilità su
+  superficie piatta = non identificato; soglia 0,76454; semi espansi distinti (32 000 nel blocco 45_500_000–45_599_999, prova a
+  secco disgiunta); § 6.6 riprodotto a precisione piena (max 1,3·10⁻¹²).
+- timing: setup 7 s, precalcolo 8 s (18 s con i profili), picco 0,9 GiB per processo; analisi 0,02 s (R1 01b) … 0,007 s; profilo
+  0,02 s; un compito verità 0,04 s, miscela (ii) 0,05 s → ~20 min di CPU in tutto.
+- prova a secco ridotta (--limit 100, semi 92_5xx_xxx, risposta sintetica M0, fuori da results/): completa in 2 min; prodotti in
+  reviews/AUTONOMA_20261224_AT/PROVA_SECCO_AT/ (CALIBRATION_AT_01b.json, CALIBRATION_AT_09.json, SUMMARY_AT.json). Ripresa per
+  chiave provata: tolte 60 righe e aggiunta una riga troncata → «1970 tasks done, 30 to run», file finale con 3600 righe attese.
+  (Solo per controllo del codice: con 100 repliche falsi favori 0–4/100, discriminazione a δ = 20 % 23/100 per 01b C2 e 3/100 per
+  09 C2, O3 congiunta 0, Brier delle miscele 0,68–0,71.)
+
+Punti da verificare in particolare:
+1. corrispondenza riga per riga con i §§ 1–7 del protocollo (miscela (i) per livello con β proiettato e covarianza fissa; miscela
+   (ii) con il generatore E-b; O3; affidabilità; letture e verdetti; τ letto in tre modi);
+2. ordine della corsa: S5 lock + S5_DONE → verifica ricevuta (anche predittori e chiavi) → repliche per chiave → controllo chiavi →
+   CALIBRATION scritta → RESPONSE_OPENED → osservato → controllo § 6.6 → SUMMARY e ricevuta;
+3. identification(): i tre criteri e l'uso di cmax = 0,5 per le posteriori dei quattro prior di τ (come tau_sensitivity del passo A);
+4. o3_summary(): denominatori (non selezionate = insuccessi), copertura sotto il primario fra selezionate e identificate, supporto;
+5. reliability(): classi, Brier multiclasse, quota nelle classi < 30;
+6. freeze(): impronte (protocollo congelato docs/PROTOCOL_EQ8_AT.md, codice, dipendenze, generatore, ricevuta E-b, righe, F.S1),
+   chiavi, matrice scenario × prior, digest dei predittori, regioni senza predittori.
+Se ACCETTO, preparo la copia congelata del protocollo e il congelamento; la corsa parte appena S5 è finita.

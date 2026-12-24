@@ -24,3 +24,10 @@
   MODIFICO (2 punti: prior primario decide la copertura di O3; «τ identificato sul dato, stima non riportabile»), **giro 3 ACCETTO
   sulla rev. 3**. Prossimo: `scripts/eq8_at_bayes.py` (selftest, prova a secco, timing a un processo mentre S5 gira), poi revisione
   del codice con Codex, poi congelamento; corsa dopo S5.
+- **24/12 14:30–14:53 — Claude ↔ Codex, codice A-T:** `scripts/eq8_at_bayes.py`; selftest OK (§ 6.6 riprodotto a 1,3·10⁻¹², generatore
+  identico al passo A, τ impliciti e regioni senza predittori come da Codex), timing (0,04 s per replica, 0,9 GiB per processo), prova
+  a secco ridotta (`PROVA_SECCO_AT/`, con interruzione dopo la prima calibrazione, guasti inseriti e ripresa); giro 1 MODIFICO (4 punti:
+  P(τ > 1 anno) e confronto § 6.6 esteso, completezza per livello e seme, calibrazioni atomiche e riuso solo se identiche, JSON senza
+  NaN), **giro 2 ACCETTO**. **Congelato alle 14:53** (`docs/PROTOCOL_EQ8_AT.md`, `results/EQ8_AT/FREEZE_AT.json`, semi registrati).
+  Corsa armata: unità `bl-at-corsa` (`at_attende_s5.sh`), parte a S5_DONE e lock S5 libero, 8 processi, senza scadenza; log
+  `results/EQ8_AT/run.log`. Programma § 35. Prossimo: bozza del protocollo A-L.

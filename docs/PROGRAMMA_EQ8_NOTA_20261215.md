@@ -1227,3 +1227,27 @@ riuscito e stabile. Decisione: **provare a calibrarlo con una nuova revisione, D
 | 24/12 dalle 13:57 (deroga oraria) | S5-SSN e S5-B<sub>r</sub> fino ai riepiloghi (nessun fit). **Deroga oraria autorizzata da Gianluca** (24/12, «fai partire S5 ora»): avvio diurno con la copia `reviews/AUTONOMA_20261224/s5_ora.sh` dello script congelato, che differisce solo per l'assenza della finestra 18:00–02:00, la scadenza fissa 25/12 08:55 e il testo della riga d'avvio; protocollo S5 invariato; registro in `reviews/AUTONOMA_20261224/STATO.md` (24/12 13:57); verifica di Codex `reviews/AUTONOMA_20261224_AT/RISPOSTA_CODEX_AT_AL_PIANO_R1.txt`, punto 8 | `bl-s5-ora.service`; dalle 14:23 **senza scadenza** (Gianluca: «togli le scadenze per le simulazioni e falle girare sempre»): `bl-s5-continuo.service` con `reviews/AUTONOMA_20261224/s5_continuo.sh`, ripresa per chiave dalle 732 repliche salvate; timer `bl-s5-notte` fermato |
 | Alla fine di S5 | Riconteggi indipendenti di Claude e Codex; poi fit osservato solo dove O1/O2 lo ammettono | [Protocollo S5](PROTOCOL_EQ8_S5_LONG_SMOOTHING.md) |
 | Decisioni di Gianluca | Eventuale quarta famiglia di dinamo, articolo. **A-T decisa il 24/12** (via di Gianluca ad A-T e ad A-L, confronto bayesiano calibrato sulla resa polare secolare; piano `reviews/AUTONOMA_20261224_AT/COMPITO.md`, Codex ACCETTO al giro 2; § 35) | § 34, attività 1, 5, 6 |
+
+## 35. A-T e A-L — significatività calibrata delle due forme dell'eq. (8) e di τ (24/12; decisione di Gianluca; revisione mutua con Codex)
+
+Gianluca, 24/12: «dobbiamo fare analisi statistica per poter dire forma 1 o forma 2 dell'eq. 8 e τ con una certa significatività,
+quindi BIC e prior e tutto il resto di analisi statistica» → «dobbiamo farle entrambe»; «togli le scadenze per le simulazioni e
+falle girare sempre». Piano: `reviews/AUTONOMA_20261224_AT/COMPITO.md` (Codex MODIFICO, poi ACCETTO al giro 2). Stato in
+`reviews/AUTONOMA_20261224_AT/STATO.md`.
+
+### 35.1 A-T (eq. 1, 2, 8; τ: eq. 2, 4, 17) — calibrazione bayesiana con T da SSN mensile (01b) e dalle aree (09)
+
+- **Protocollo** `docs/PROTOCOL_EQ8_AT.md`, **congelato il 24/12 alle 14:53** (rev. 3; Codex MODIFICO, MODIFICO, ACCETTO); codice
+  `scripts/eq8_at_bayes.py` (Codex MODIFICO, ACCETTO); ricevuta `results/EQ8_AT/FREEZE_AT.json`; semi 45_500_000–45_599_999.
+- Passo A importato senza modifiche; per proxy: 7 verità × 1000 repliche (falsi favori, discriminazione, copertura e
+  identificabilità di τ, criterio O3 del § 16), miscela nella forma del modello e miscela E-b (affidabilità di P(M | dati)),
+  calibrazione scritta prima dell'osservato; τ riportato solo con favore calibrato a M2, O3 superato e τ identificato sul dato.
+- Post hoc: i fattori di Bayes osservati sono già noti dal § 6.6 del resoconto (01b C2: log₁₀ BF₂₁ −0,05; 09 C2: −0,12).
+- **Corsa** `bl-at-corsa` armata il 24/12 alle 14:53: parte da sola appena S5 è finito (lock S5 tenuto per tutta la corsa;
+  ~20 min di CPU). Poi riconteggi di Claude e di Codex, righe D di forma 1, forma 2 e τ.
+
+### 35.2 A-L — confronto bayesiano calibrato sulla resa polare secolare (eq. 23, 1907–2016)
+
+- Da scrivere dopo A-T (`docs/PROTOCOL_EQ8_AL_DRAFT.md`), con il disegno concordato nel COMPITO (passo 4): media della secondaria 3
+  di C lungo con α al riferimento, rumore G2 propagato alle rese più componente solare, calibrazione sotto G1 e G2, stesse regole di
+  A-T. Esito possibile dichiarato in anticipo: «forme non decidibili, τ non identificato».

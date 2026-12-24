@@ -1,0 +1,1931 @@
+Reading additional input from stdin. Close stdin to start the turn.
+WARNING: This thread is configured to ask a human for approval. `codex exec` runs non-interactively and immediately rejects approval requests it receives.
+- To review requests yourself, run this turn from the TUI.
+- To change the thread's saved reviewer, pass `--approvals-reviewer auto-review` to `codex exec resume`.
+- To disable approval prompts for this and future turns, pass `--config 'approval_policy="never"'` to `codex exec resume`.
+OpenAI Codex v0.180.0
+--------
+workdir: /home/gianluca/BL_v8_3_stable
+model: gpt-6.2-sol
+provider: openai
+approval: on-request
+sandbox: read-only
+reasoning effort: high
+reasoning summaries: none
+session id: 01a2a849-d29f-7500-a6ad-c62de18175c7
+--------
+user
+Regola permanente: non eseguire comandi Git né usare strumenti Git, nemmeno in sola lettura. Lavori solo su file e risultati locali.
+
+Revisione mutua — codice A-T, giro 1 (Claude, 24/12). Rispondi in italiano con ACCETTO oppure MODIFICO e punti numerati (file e righe).
+
+Da rivedere: scripts/eq8_at_bayes.py (nuovo) contro docs/PROTOCOL_EQ8_AT_DRAFT.md rev. 3 (tuo ACCETTO al giro 3). Importa senza
+modificarli eq8_a_bayes, eq8_a_all_T, eq8_bic_tau_versions, eq8_figures_nota.
+
+Prove già fatte da Claude (un processo, S5 in corso):
+- selftest: OK. Comprende A.selftest(); 01b e 09 identici a t_versions(); numerosità 254/1931 e 125/920; regioni senza predittori
+  nelle celle C2 valide 2 (01b: HARP 14491 e 14498, peso in flusso 0,199 e 0,033) e 3 (09: HARP 6680, 6670, 6683; pesi 0,030,
+  0,579, 0,061); τ impliciti uguali ai tuoi entro 5·10⁻⁴ anni; generatore identico ad A.synthetic per tutte le 7 verità del passo A
+  (stessi semi); D = 1 sulle righe senza T o Ṫ; profilo (a, b) precalcolato uguale ad A.ab_profile; regola d'identificabilità su
+  superficie piatta = non identificato; soglia 0,76454; semi espansi distinti (32 000 nel blocco 45_500_000–45_599_999, prova a
+  secco disgiunta); § 6.6 riprodotto a precisione piena (max 1,3·10⁻¹²).
+- timing: setup 7 s, precalcolo 8 s (18 s con i profili), picco 0,9 GiB per processo; analisi 0,02 s (R1 01b) … 0,007 s; profilo
+  0,02 s; un compito verità 0,04 s, miscela (ii) 0,05 s → ~20 min di CPU in tutto.
+- prova a secco ridotta (--limit 100, semi 92_5xx_xxx, risposta sintetica M0, fuori da results/): completa in 2 min; prodotti in
+  reviews/AUTONOMA_20261224_AT/PROVA_SECCO_AT/ (CALIBRATION_AT_01b.json, CALIBRATION_AT_09.json, SUMMARY_AT.json). Ripresa per
+  chiave provata: tolte 60 righe e aggiunta una riga troncata → «1970 tasks done, 30 to run», file finale con 3600 righe attese.
+  (Solo per controllo del codice: con 100 repliche falsi favori 0–4/100, discriminazione a δ = 20 % 23/100 per 01b C2 e 3/100 per
+  09 C2, O3 congiunta 0, Brier delle miscele 0,68–0,71.)
+
+Punti da verificare in particolare:
+1. corrispondenza riga per riga con i §§ 1–7 del protocollo (miscela (i) per livello con β proiettato e covarianza fissa; miscela
+   (ii) con il generatore E-b; O3; affidabilità; letture e verdetti; τ letto in tre modi);
+2. ordine della corsa: S5 lock + S5_DONE → verifica ricevuta (anche predittori e chiavi) → repliche per chiave → controllo chiavi →
+   CALIBRATION scritta → RESPONSE_OPENED → osservato → controllo § 6.6 → SUMMARY e ricevuta;
+3. identification(): i tre criteri e l'uso di cmax = 0,5 per le posteriori dei quattro prior di τ (come tau_sensitivity del passo A);
+4. o3_summary(): denominatori (non selezionate = insuccessi), copertura sotto il primario fra selezionate e identificate, supporto;
+5. reliability(): classi, Brier multiclasse, quota nelle classi < 30;
+6. freeze(): impronte (protocollo congelato docs/PROTOCOL_EQ8_AT.md, codice, dipendenze, generatore, ricevuta E-b, righe, F.S1),
+   chiavi, matrice scenario × prior, digest dei predittori, regioni senza predittori.
+Se ACCETTO, preparo la copia congelata del protocollo e il congelamento; la corsa parte appena S5 è finita.
+codex
+Verifico il codice e i prodotti locali della prova a secco rispetto al protocollo, con particolare attenzione all’ordine di apertura della risposta osservata per l’eq. (8) e alla stima di τ.
+exec
+/bin/bash -lc 'head -c 480 docs/HANDOFF.md' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+# Cold restart — SHARP BL
+
+## Ripresa — 24 dicembre 2026, sessione autonoma (D3-R2: diagnosi, tentativo di calibrazione, chiusura di D3)
+
+- **D3-R** (terza famiglia di dinamo, programma § 33): D1 «non calibrato» (28/200 fit falliti) e M1 non adeguato; D1b non
+  eseguito. **D3-R2** (decisione di Gianluca del 23/12: calibrare cambiando solo il metodo di fit): la diagnosi su record
+  sintetici (`docs/EQ8_D3R2_DIAGNOSI.md`) mostra che i fit falliti arrivano in punti non am
+exec
+/bin/bash -lc 'head -c 480 docs/PROJECT_STATUS.md' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+# Stato del progetto
+
+## Punti fissi correnti — fase solo HMI
+
+- **Sorgente BL:** P1 gia prodotto; mappa–bipolo, C ed evoluzione osservata in preparazione/verifica;
+  BT successivo con modello d'errore. Nessuna nuova validazione contro il Sole gia ottenuta dai sintetici.
+- **Quenching:** BQ-HMI in preparazione e prove sintetiche; BQ-D successivo con specifica propria.
+- **Fuori dalla fase attuale:** BQ-M rinviato, nests sospesi; SINDy e S42 separati.
+- Claude completa imp
+exec
+/bin/bash -lc 'head -c 480 README.md' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+# SHARP BL — sorgente Babcock–Leighton e quenching del tilt con HMI
+
+**Ultimo aggiornamento:** 11 dicembre 2026. Branch `v8.4-python-gianluca` (porting Python di Gianluca Santagati della
+pipeline SHARP BL v8.3 di Paolo Romano). Questo README spiega **che cosa abbiamo fatto, che cosa abbiamo ottenuto, come
+si confronta con la letteratura e che cosa si può migliorare**. La parte tecnica (installazione, avvio della pipeline,
+parametri) è in [docs/README_TECNICO.md](docs/RE
+exec
+/bin/bash -lc 'head -c 480 docs/BL_WORK_PLAN.md' in /home/gianluca/BL_v8_3_stable
+exec
+/bin/bash -lc 'wc -l scripts/eq8_at_bayes.py docs/PROTOCOL_EQ8_AT_DRAFT.md' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+# Piano comune Codex–Claude — sorgente BL e quenching
+
+## Punti fissi del lavoro — decisione corrente dell'utente
+
+**Due pilastri, fase attuale solo HMI.** Questo riquadro prevale sugli ordini storici conservati sotto.
+
+1. **Sorgente BL regione per regione:** P1 e il prodotto osservativo gia costruito. La sua verifica e ancora
+   un obiettivo: mappa–bipolo dentro lo stesso SFT; confronto con osservazioni successive e ripetibilita C;
+   quindi BT, confronto bayesiano d
+ succeeded in 0ms:
+  880 scripts/eq8_at_bayes.py
+  183 docs/PROTOCOL_EQ8_AT_DRAFT.md
+ 1063 total
+
+exec
+/bin/bash -lc 'head -c 480 docs/PROGRAMMA_EQ8_NOTA_20261215.md' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+# Programma: la nota di aprile (5 pagine) e l'equazione (8) nelle sue due forme
+
+> **Scopo del progetto (Gianluca, 15/12):** tutti i punti delle 5 pagine della nota (elenco completo in cima ad `AGENTS.md`),
+> in particolare l'equazione (8) con le due forme e la stima di τ; revisione reciproca Claude–Codex a ogni passo.
+
+Bozza di Claude, 15/12/2026, rivista da Codex (MODIFICO, correzioni recepite: `reviews/REVISIONE_MUTUA_EQ8_20261215/RISPOSTA_CODEX_PROGRAMMA.txt`). Richies
+exec
+/bin/bash -lc 'rg -n "''^def " scripts/eq8_at_bayes.py' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+69:def proxy_series(short):
+83:def setup(profiles=True):
+119:def precompute(profiles=True):
+132:def truth_D(short, truth):
+141:def gen_y(rng, D, family):
+157:def level_values(y_r1, level):
+161:def seed_of(short, kind, i, r, dry):
+170:def mixture_draw(rng):
+181:def ab_profile_pre(y, d, ab):
+196:def tau_all(l2):
+200:def identification(taus, prof):
+216:def analyse_masked(short, level, y, profile=True):
+236:def tau_true_days(short, truth):
+244:def one_task(task):
+283:def _init(profiles=True):
+290:def wilson(k, n):
+294:def tau_metrics(rows, prior="primary"):
+318:def o3_summary(rows_truth, short):
+351:def reliability(rows):
+382:def per_truth_probabilities(rows_truth):
+392:def calibration(rows, short):
+404:def verdict(rd):
+417:def tau_reading(rd, ident, o3_passed, taus):
+433:def keys_tables():
+444:def nopred_in_valid_cells(short):
+463:def predictor_digest():
+473:def all_seeds(dry=False):
+482:def inputs():
+490:def design_record():
+501:def freeze(approval):
+526:def verify():
+544:def hold_s5_lock():
+556:def read_rows(path):
+573:def task_key(t):
+578:def row_task_key(x):
+586:def rows_per_task(key):
+590:def write_x(path, text, dry):
+598:def observed_values(dry):
+604:def check_section_66(results):
+621:def observed_analysis(y, cal):
+651:def run(procs, out, dry=False, limit=None):
+734:def selftest(observed=True):
+820:def timing():
+849:def main():
+
+exec
+/bin/bash -lc 'cat docs/PROTOCOL_EQ8_AT_DRAFT.md' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+# Equazione (8), A-T — calibrazione bayesiana delle due forme con T da SSN mensile e dalle aree (BOZZA rev. 3)
+
+Bozza di Claude, 24/12/2026 pomeriggio (sessione interattiva). **Non congelata.** Rev. 2: recepito il MODIFICO di Codex al giro 1
+(`reviews/AUTONOMA_20261224_AT/RISPOSTA_CODEX_AT_PROTOCOLLO_R1.txt`, otto punti: media della miscela (i) nella forma del modello,
+soglie esatte d'identificabilità, O3 scenario per scenario con copertura a due limiti, regioni senza predittori nelle celle C2,
+affidabilità senza verdetto globale, semi, matrice scenario × prior, completezza e costo). Rev. 3: recepito il MODIFICO del giro 2
+(`RISPOSTA_CODEX_AT_PROTOCOLLO_R2.txt`: il prior primario decide la copertura di O3; «τ identificato sul dato, stima non riportabile»). Via di Gianluca ad A-T il 24/12 («dobbiamo fare
+analisi statistica per poter dire forma 1 o forma 2 dell'eq. 8 e τ con una certa significatività […] dobbiamo farle entrambe»);
+piano concordato con Codex (`reviews/AUTONOMA_20261224_AT/COMPITO.md`, passo 1; `RISPOSTA_CODEX_AT_AL_PIANO_R1.txt` MODIFICO,
+`…_R2.txt` ACCETTO). Specifica di partenza: programma `docs/PROGRAMMA_EQ8_NOTA_20261215.md` § 34, attività 1; criteri O1–O3 del § 16.
+
+## 0. Punto della nota, domanda, stato
+
+- **Punti della nota.** Eq. (1)–(2) e (8): forma 1 (ε = f(T), M1) contro forma 2 (ε = f(T, τṪ), M2) contro nessun quenching (M0);
+  eq. (2), (4), (17): τ; eq. (5) e (15)–(16): T e Ṫ.
+- **Domanda.** Con T dalla SSN mensile (versione 01b) e dalle aree delle macchie (versione 09), sulla stessa efficienza BL di HMI:
+  (a) i dati favoriscono una delle due forme con una **significatività calibrata** (falsi favori e potenza misurati con simulazioni
+  fissate prima)? (b) τ è **identificato**, con copertura verificata? (c) quanto sono affidabili le probabilità P(M | dati)?
+- **Perché.** Il passo A (`docs/PROTOCOL_EQ8_A_BAYES.md`) ha calibrato le soglie dei fattori di Bayes solo per T dal campo
+  radiale B_r. Il § 6.6 del resoconto ha esteso il confronto a 15 versioni di T **senza calibrazione**: per 01b e 09 le probabilità
+  sono descrittive. A-T dà a questi due proxy la stessa calibrazione del passo A, più l'affidabilità delle probabilità e la
+  verifica di τ richiesta da O3.
+- **Stato: post hoc, non cieco (dichiarato).** I fattori di Bayes osservati di 01b e 09 sono già noti dal § 6.6 (prior primari):
+  01b C2 (254 celle) log₁₀ BF₁₀ −0,062, BF₂₁ −0,051, P(M0, M1, M2) = 0,38/0,33/0,29; R1 (1931 regioni) −0,167, −0,017,
+  0,43/0,29/0,28; 09 C2 (125 celle) −0,053, −0,124, 0,39/0,35/0,26; R1 (920 regioni) −0,007, −0,156, 0,37/0,37/0,26. La risposta HMI
+  è stata analizzata in B, C1, H3, H4, H8, A. Nessun esito di A-T è confermativo; A-T calibra la lettura di numeri già visti.
+- **SSN:** eccezione già autorizzata da Gianluca il 21/12 per i passi dell'eq. (8); `SIGNED_CR_FINAL` non si usa.
+- **Eccezione alla regola (i) del § 16** (generatore dai residui di M1 dopo il congelamento): come nel passo A si riusa il
+  generatore E-b congelato, con i riferimenti ricalcolati per proxy (§ 4). Dichiarata.
+
+## 1. Dati, livelli e predittori (fissi)
+
+- **Risposta:** efficienza BL HMI del passo A (R1: `ROWS_R1_sqrt_masked.csv`, 1938 regioni; composizione del runner: intercette
+  ciclo × emisfero, Joy per ciclo, log Φ, età), **usata solo in `observed()`** come nel passo A (`hmi_levels` legge il CSV C2
+  completo per le chiavi, ma la risposta entra nell'analisi solo in `observed()`).
+- **Livelli:** **C2 (primario)** = cella rotazione × emisfero con almeno tre regioni, risposta media pesata per Φ (chiavi del
+  runner, `ROWS_C2`); **R1 (sensibilità)** = regioni.
+- **Predittori:** T e Ṫ della versione (`scripts/eq8_figures_nota.t_versions()`, nomi `01b_SSN_mensile_segno_dopo_SG` e
+  `09_aree`), Ṫ derivata dello stesso T, valutati alle posizioni delle righe con `predictors_for` di
+  `scripts/eq8_bic_tau_versions.py` (valore esatto alla posizione, interpolazione lineare altrimenti, NaN se manca un vicino).
+- **Maschere:** righe con T e Ṫ finiti (R1 e C2 separatamente, come `eq8_a_all_T.version_data`). **Numerosità attese** (§ 6.6):
+  01b 254 celle C2 e 1931 regioni R1; 09 125 celle C2 e 920 regioni R1. Le chiavi (cr, emisfero, e per R1 l'identificativo di
+  regione) si congelano in `KEYS_AT_<proxy>_<livello>.csv` con impronta; una differenza dalle attese ferma la corsa.
+- **Regioni senza predittori nelle celle C2 valide** (verifica di Codex): le celle C2 si costruiscono sul genitore R1 completo,
+  con T e Ṫ al centro della rotazione, e poi si applica la maschera di cella; nelle 254 celle di 01b entrano 2 regioni prive di T o
+  Ṫ R1, nelle 125 celle di 09 ne entrano 3. Il selftest ne registra chiavi, numero e peso in flusso.
+- **Riferimento (per entrambi i livelli, dalle righe R1 valide):** T_med = mediana delle medie di cella di |T|, q₁ e q₃ = quartili
+  delle medie di cella di |Ṫ| (`E.reference` su |T|, come il § 6.6). Il modello usa solo T², quindi il segno di 01b non entra.
+
+## 2. Verosimiglianza, prior, integrazione (importati senza modifiche dal passo A)
+
+- `scripts/eq8_a_bayes.py` importato senza modifiche: media μ = (Cβ)·g, g = D_ref/D, D = 1 + a[t² + (τr)²]; calo c a T_med,
+  a = c/((1 − c) t_med²); β integrato con prior piatto; rumore fisso (s₀, q, v, φ) = (20,52 Mm; 0,13; 194,9 Mm²; 0,18), w = v/2
+  per la famiglia; C2 con la covarianza aggregata esatta di R1 (`A.subset` per le maschere).
+- Prior: c ~ U(0; 0,5) primario (sensibilità 0,3 e 0,8); τ log-uniforme 0,1–5 anni primario (sensibilità 0,1–2, 0,5–10,
+  0,05–10); P(M0) = P(M1) = P(M2) = 1/3. Griglie, nodi esatti dei supporti e regola dei trapezi del passo A.
+- **Uscite osservate:** log₁₀ BF₁₀, BF₂₁, BF₂₀ per le 12 combinazioni di prior; P(M | y); posteriore di τ sotto M2 (quantili
+  5–50–95 %, P(τ > 1 anno) accanto al prior) per i 4 prior di τ; profilo (a, b) del passo A (§ 3) e convergenza a risoluzione
+  doppia; selftest di riproduzione dei valori del § 6.6 **a precisione piena** (`results/EQ8_A_ALL_T/A_ALL_T_BF.csv`,
+  `A_ALL_T_MODEL_PROB.csv`, `A_ALL_T_TAU.csv`; i numeri arrotondati del § 0 sono solo indicativi) entro 10⁻⁹.
+
+## 3. Verità simulate (per proxy)
+
+- **Riferimenti per proxy:** a₁ dal calo del 10 % a T_med del proxy, a₁ = (1/0,9 − 1)/t_med² con t_med = T_med/T_SCALE;
+  τ(δ) = `tau_for(δ, a₁, ref)` di `scripts/eq8_hmi_r1.py` (importato come `E` nel passo A) con i quartili q₁, q₃ del proxy.
+- **Verità** (come il passo A, stadio `hmi`): M0; M1 (calo 10 %); M2 a δ = 20 % e 30 % (τ dalla formula); M2 con a₁ e τ = 1 anno;
+  M0 e M1 con effetto di famiglia.
+- **τ impliciti (calcolati da Codex, da ricontrollare nel selftest):** 01b 2,7514 anni (δ = 20 %) e 3,6366 anni (δ = 30 %); 09
+  1,4285 e 1,8829 anni. Tutti nel prior primario (0,1–5 anni); quelli di 01b sono **fuori dal prior corto** (0,1–2 anni).
+  **Matrice scenario × prior** (τ vero dentro o fuori da ciascuno dei quattro prior di τ) registrata al congelamento. **Solo la
+  copertura sotto il prior primario decide O3** (§ 5); per gli altri tre prior la copertura si registra prima e dopo selezione, con
+  zero quando il τ vero è fuori supporto e il denominatore è positivo; il prior corto concorre comunque all'identificabilità tramite
+  ampiezza e stabilità della mediana (§ 5, punti 1–2). Se il τ vero esce dal prior primario, O3 fallisce per quello scenario.
+- **Generatore E-b congelato** (`GENERATOR_E_B.json`, impronta della ricevuta E-b) sulle **1938 righe R1 originarie**:
+  y = μ₀/D_verità + σ(Φ)ε ricentrato entro cella + u_{h,CR} AR(1) (+ f_famiglia ~ N(0, v/2) nelle varianti con famiglia), con
+  D_verità calcolato da T e Ṫ **del proxy**. Righe senza T o Ṫ del proxy: D_verità = 1 (non entrano nell'analisi R1, ma entrano
+  nel ricentraggio e nelle medie di cella C2 come nei dati). **Ordine:** ricentraggio sulle righe originarie → aggregazione C2 con
+  `lv2.aggregate` → maschere del § 1 → analisi, esattamente come l'osservato.
+- **1000 repliche per verità e proxy**, analizzate con la stessa verosimiglianza, il rumore fisso e i prior primari; R1 e C2 dalla
+  stessa replica.
+
+## 4. Calibrazione dei fattori di Bayes e regole di lettura (per proxy e livello)
+
+- **Falsi favori:** frazione di log₁₀ BF₂₁ > 1 sotto M0, M1, M0 con famiglia, M1 con famiglia; di log₁₀ BF₁₀ > 1 sotto M0 e M0 con
+  famiglia. **Discriminazione:** log₁₀ BF₂₁ > 1 sotto ciascun M2; log₁₀ BF₁₀ > 1 sotto M1. Anche le frazioni < −1. Wilson 95 %;
+  mediane e quantili 5–95 % dei log₁₀ BF per verità.
+- **Regole (passo A, § 4; 62/1000 passa nel 96,2 % dei casi a tasso vero 5 %, nel 6,4 % a 7,5 %):**
+  - log₁₀ BF₂₁ > 1 → «favore a M2» solo se i falsi favori sono ≤ 62/1000 **in ciascuna** delle quattro nulle; altrimenti «favore
+    apparente a M2, non calibrato»;
+  - log₁₀ BF₂₁ < −1 → «favore a M1 rispetto a M2» solo se, sotto M2 a δ = 20 %, log₁₀ BF₂₁ < −1 accade ≤ 62/1000; altrimenti
+    «favore apparente a M1, non calibrato»;
+  - |log₁₀ BF₂₁| ≤ 1 (banda inclusiva) → banda descrittiva + «evidenza non decisiva», con «; non decidibile per potenza» se il limite
+    inferiore di Wilson della discriminazione sotto M2 a δ = 20 % è < 80 %;
+  - BF₁₀ con le stesse regole: nulle M0 e M0 con famiglia, alternativa M1 al 10 %;
+  - ogni lettura porta «(condizionato ai prior e al rumore fisso)»; «non calibrato» e «non decidibile per potenza» restano distinti.
+- **Verdetto per proxy sull'eq. (8) (livello C2; R1 come sensibilità):**
+  - **«forma 2 favorita (calibrata)»**: favore a M2 su M1 calibrato;
+  - **«forma 1 favorita (calibrata)»**: favore a M1 su M2 calibrato **e** favore a M1 su M0 calibrato (log₁₀ BF₁₀ > 1);
+  - «M1 favorita su M2, quenching non sostenuto contro M0»: favore a M1 su M2 calibrato, e BF₁₀ non decisivo, contrario, **oppure
+    log₁₀ BF₁₀ > 1 ma non calibrato** (in quel caso: «favore apparente a M1 su M0, non calibrato»);
+  - altrimenti la lettura del BF₂₁ (non decisiva / non calibrata / non decidibile per potenza).
+  **Due verdetti separati** (01b e 09), nessuna regola congiunta: le due analisi condividono la risposta HMI.
+
+## 5. τ: copertura e identificabilità (O3 del § 16)
+
+- **Per ogni replica sotto M2** (δ = 20 %, 30 %, τ = 1 anno), per proxy e livello, con i prior primari: quantili 5–50–95 % della
+  posteriore di τ; copertura (τ_vero fra q₀₅ e q₉₅); ampiezza dell'intervallo in log₁₀ τ; **errore della mediana** in log₁₀ τ;
+  frazione degli intervalli più stretti dell'intervallo 5–95 % del prior. Tutte queste grandezze **prima della selezione** (su tutte
+  le 1000 repliche) **e dopo** (solo repliche con log₁₀ BF₂₁ > 1, cioè BF₂₁ > 10), con il denominatore.
+- **Regola d'identificabilità (congelata), applicata a ogni replica selezionata e all'osservato.** τ è «identificato» se
+  1. per **ciascuno** dei quattro prior di τ, l'intervallo 5–95 % della posteriore ha ampiezza in log₁₀ τ ≤ 0,5 volte l'ampiezza
+     5–95 % **del proprio prior**, cioè ≤ 0,5 × 0,9 × log₁₀(τ_max/τ_min) (prior primario: 0,5 × 0,9 × log₁₀ 50 = 0,76454 dex;
+     formula esatta nel codice);
+  2. le **mediane a posteriori** ottenute con i prior corto, lungo e largo distano al più 0,15 dex dalla mediana a posteriori ottenuta
+     con il prior primario;
+  3. nel profilo (a, b) del passo A (§ 3), `set_touches_axes_or_limits == False` per l'insieme {Δ log L ≤ 3}.
+  Altrimenti «τ non identificato», anche con buona copertura: un intervallo uguale al prior copre ma non informa. Il profilo si
+  calcola nelle repliche solo dopo la selezione (log₁₀ BF₂₁ > 1); le repliche non selezionate contano come **insuccessi** nel
+  denominatore di 1000 del criterio O3.
+- **Criterio O3, per proxy, livello e scenario M2 (tre scenari):**
+  1. **rilevazione e identificazione congiunte**: frazione delle 1000 repliche con log₁₀ BF₂₁ > 1 **e** τ identificato, con limite
+     inferiore di Wilson 95 % ≥ 80 %;
+  2. **copertura verificata**: fra le repliche selezionate e identificate (almeno 50), copertura dell'intervallo 5–95 % del prior
+     primario con intervallo di Wilson 95 % bilaterale di **limite inferiore ≥ 0,80 e limite superiore ≥ 0,90**; con meno di 50
+     repliche «copertura non verificabile». **Decide solo il prior primario**; le coperture sotto gli altri prior si riportano
+     (prima e dopo selezione) senza entrare nel criterio.
+  O3 è superato per un proxy **solo se i punti 1 e 2 valgono in tutti e tre gli scenari M2 al livello C2**; R1 è sensibilità.
+- **Lettura osservata di τ.** Si distinguono due esiti:
+  - **calibrazione O3** (dalle simulazioni): superata o fallita, con lo scenario e il punto che falliscono;
+  - **identificabilità sull'osservato** (regola sopra, sui dati): τ identificato o no, con la condizione che manca.
+  τ (mediana e intervallo 5–95 %) si riporta come stima **solo se** (i) favore calibrato a M2 (§ 4), (ii) O3 superato, (iii) τ
+  identificato sull'osservato. Altrimenti si riportano posteriore e prior affiancati, con una di queste diciture:
+  - **«τ identificato sul dato, stima non riportabile»** se vale (iii) ma manca (i) o (ii), indicando quale requisito è fallito;
+  - **«τ non identificato sul dato»** se fallisce la regola d'identificabilità, indicando quale delle tre condizioni manca.
+
+## 6. Affidabilità delle probabilità P(M | dati)
+
+Tre uscite distinte, per proxy e livello.
+- **(i) Miscela nella forma del modello (verifica condizionata ai β fissati).** M estratto con probabilità 1/3; c ~ U(0; 0,5) sotto
+  M1 e M2; τ ~ log-uniforme 0,1–5 anni sotto M2. A **ciascun livello ℓ** si genera y = (C_ℓ β_ℓ)·g + ε, con g = D_ref/D (la
+  normalizzazione del modello, `g_of` del passo A), ε ~ N(0, Σ_ℓ) con la covarianza fissa del livello (C2: quella aggregata) e β_ℓ
+  **fissato** come proiezione ai minimi quadrati del segnale medio E-b congelato (`mean_signal`, nessuna lettura della risposta)
+  sulla composizione C_ℓ (R1: sulle regioni; C2: della media di cella pesata per Φ). Il prior piatto su β impedisce una verifica
+  predittiva completa: l'esercizio è **condizionato ai β fissati** (dichiarato). 3000 repliche per proxy e livello.
+- **(ii) Stessa miscela di (M, c, τ) con il generatore E-b** (μ₀/D sulle righe R1 originarie, ricentraggio, AR(1), senza famiglia;
+  poi aggregazione e maschere come nell'osservato): affidabilità sotto un modello d'errore diverso da quello assunto. 3000 repliche
+  per proxy (R1 e C2 dalla stessa replica).
+- **(iii) Verità fisse E-b** (le sette del § 3, stesse repliche del § 4): distribuzione di P(M0), P(M1), P(M2 | y) per verità
+  (media, quantili 5–50–95 %), separata dalla miscela.
+- **Uscite di (i) e (ii), per modello (M0, M1, M2):** classi di P(M | y) di ampiezza 0,1; per classe numerosità, probabilità media
+  prevista, frequenza vera del modello, **scarto firmato** (frequenza vera − probabilità media) con intervallo di Wilson 95 %; quota
+  delle repliche che cadono in classi con meno di 30 casi; punteggio di Brier. **Lettura descrittiva, classe per classe**, senza un
+  verdetto globale: un intervallo che contiene la previsione indica compatibilità alla precisione disponibile; si indicano le classi
+  in cui le probabilità risultano troppo sicure (scarto negativo per probabilità alte) o troppo prudenti.
+
+## 7. Semi, codice, prodotti, costo, ordine
+
+- **Semi:** 45_500_000–45_599_999 (verificati liberi con grep il 24/12; da registrare al congelamento). Proxy p = 0 (01b), 1 (09):
+  base B_p = 45_500_000 + 50_000·p. Verità i = 0–6 (ordine del § 3): B_p + 1000·i + r, r = 0–999. Miscela (i), livello R1:
+  B_p + 10_000 + r; livello C2: B_p + 30_000 + r; miscela (ii): B_p + 20_000 + r; r = 0–2999. Prova a secco: gli stessi scostamenti
+  con base 92_500_000 (fuori registro), risposta sintetica della prova a secco 92_590_000. `numpy.random.default_rng(seme)`, seme
+  scritto in ogni riga. Al congelamento: intervallo registrato in `docs/SEED_REGISTRY.md` e verifica che i semi **effettivamente
+  espansi** siano tutti distinti.
+- **Codice:** `scripts/eq8_at_bayes.py`, nuovo; importa senza modificarli `eq8_a_bayes`, `eq8_a_all_T`, `eq8_bic_tau_versions`,
+  `eq8_figures_nota`, `eq8_e_power` (e le dipendenze del passo A). Comandi: `selftest` (passo A riprodotto con la versione 03;
+  valori del § 6.6 riprodotti per 01b e 09; numerosità e chiavi; riga c = 0 di M2 = M0; posteriore = prior con verosimiglianza
+  costante; generatore con D_verità = 1 identico a quello del passo A sulle stesse righe), `timing`, `freeze`, `run`
+  (ricevuta con impronte di protocollo, codice, dipendenze e ricevuta E-b → repliche per chiave → controllo esatto delle chiavi →
+  `CALIBRATION_AT_<proxy>.json` scritto e impronta stampata **prima** di calcolare i fattori di Bayes osservati → osservato →
+  `SUMMARY_AT.json`), `run --dry-synthetic --out /tmp/...` (risposta sintetica, semi di prova).
+- **Prodotti:** `results/EQ8_AT/<proxy>/` (repliche `*.jsonl` per chiave, calibrazione, affidabilità, osservato), ricevute di
+  congelamento e di corsa, figure in `figures/EQ8_NOTA/tau_probabilita/AT_*.png`.
+- **Precisione Monte Carlo attesa (1000 repliche):** semiampiezza di Wilson ≈ ±1,4 punti a un tasso del 5 %, ≈ ±2,5 punti all'80 %;
+  per la copertura con 50 repliche identificate ≈ ±10 punti (per questo il criterio a due limiti del § 5); per le classi di
+  affidabilità dipende dalla numerosità (riportata).
+- **Costo:** misurato con `timing` (un processo) prima del congelamento e scritto qui: tempo di precalcolo per livello, tempo per
+  replica **senza e con** profilo (a, b), picco di memoria. Stima dal passo A: 0,03 s per replica e livello senza profilo
+  (≈ 2 × 13 000 repliche × 2 livelli ≈ 30 min di CPU), più i profili delle repliche selezionate.
+- **Esecuzione:** appena congelato e con la macchina libera (dopo S5; lock S5 tenuto per tutta la corsa, marcatori verificati dopo
+  l'acquisizione), senza scadenza né finestra oraria (Gianluca, 24/12), ripresa per chiave dopo un'interruzione.
+- **Ordine:** revisione di Codex del protocollo fino ad ACCETTO → codice, selftest, prova a secco, timing → revisione di Codex del
+  codice fino ad ACCETTO → congelamento (via permanente di Gianluca dopo l'ACCETTO) → corsa unica → riconteggi indipendenti di Claude e
+  di Codex → programma § 35.1 e righe D di forma 1, forma 2 e τ, solo con testo rivisto da Codex.
+
+exec
+/bin/bash -lc 'head -c 200 docs/PROTOCOL_P1_SBL_SERIES.md' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+# Protocollo P1 — Serie S_BL per regione e per rotazione di Carrington (v8.4)
+
+Stato: **congelato il 2026-11-03**, prima della selezione dei record, dello
+scaricamento dei FITS e di qualunque calcol
+exec
+/bin/bash -lc 'head -c 200 README_V84.md' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+# SHARP BL — v8.4 (Python), branch `v8.4-python-gianluca`
+
+> **Priorita comuni Codex–Claude:** [piano di lavoro](docs/BL_WORK_PLAN.md).
+> **1.** Evoluzione della mappa HMI contro il bipolo del pro
+exec
+/bin/bash -lc 'head -c 200 docs/PROTOCOL_P2_QUENCHING.md' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+# Protocollo P2 — Test osservativi del quenching Babcock–Leighton (v8.4)
+
+Stato: **congelato il 2026-11-03** (commit), **prima** di calcolare
+la serie P1. Dopo il congelamento questo file non si m
+exec
+/bin/bash -lc 'nl -ba scripts/eq8_at_bayes.py | head -733' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+     1	#!/usr/bin/env python3
+     2	"""Equation (8), step A-T: Bayesian calibration of the two forms of Eq. (8) (M0 no quenching, M1 = form 1, M2 = form 2 with
+     3	tau) with T from the monthly SSN (version 01b) and from the sunspot areas (version 09), on the HMI BL efficiency of step A.
+     4	Rules: docs/PROTOCOL_EQ8_AT.md (draft: docs/PROTOCOL_EQ8_AT_DRAFT.md, rev. 3, Codex ACCETTO). POST HOC (the observed Bayes
+     5	factors of 01b and 09 are known from section 6.6 of the report).
+     6	
+     7	Step A (scripts/eq8_a_bayes.py) is imported UNCHANGED: likelihood with fixed noise, priors, grids, integration, E-b
+     8	generator mechanics, calibration summary and reading rules. Only the toroidal proxy changes (as scripts/eq8_a_all_T.py).
+     9	Per proxy: 7 fixed truths x 1000 replicates (false favours, discrimination, tau coverage and identifiability, O3), the
+    10	mixture (i) in the form of the model (per level, beta fixed by projecting the E-b mean signal), the mixture (ii) with the
+    11	E-b generator, then CALIBRATION_AT_<proxy>.json written BEFORE the observed Bayes factors are computed.
+    12	
+    13	Run from the BL repository root.
+    14	  selftest                                  checks (reads the observed response only to reproduce published values)
+    15	  timing                                    setup, precomputation, cost per replicate with and without the (a, b) profile
+    16	  freeze --approval "<text>"                freeze receipt (protocol docs/PROTOCOL_EQ8_AT.md must exist)
+    17	  run [--procs N]                           calibration -> CALIBRATION_AT_*.json -> response -> readings -> SUMMARY_AT.json
+    18	  run --dry-synthetic --out DIR [--limit K] dry run: synthetic response, test seeds, output outside results/
+    19	"""
+    20	
+    21	import os
+    22	for _v in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS"):
+    23	    os.environ.setdefault(_v, "1")
+    24	import argparse  # noqa: E402
+    25	import fcntl  # noqa: E402
+    26	import json  # noqa: E402
+    27	import resource  # noqa: E402
+    28	import sys  # noqa: E402
+    29	import time  # noqa: E402
+    30	from multiprocessing import Pool  # noqa: E402
+    31	from pathlib import Path  # noqa: E402
+    32	
+    33	import numpy as np  # noqa: E402
+    34	import pandas as pd  # noqa: E402
+    35	
+    36	sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    37	import eq8_a_bayes as A  # noqa: E402
+    38	import eq8_a_all_T as AT  # noqa: E402
+    39	import eq8_bic_tau_versions as BV  # noqa: E402
+    40	import eq8_figures_nota as F  # noqa: E402
+    41	
+    42	E, EB = A.E, A.EB
+    43	YEAR = A.YEAR
+    44	
+    45	PROTOCOL = Path("docs/PROTOCOL_EQ8_AT.md")
+    46	OUT = Path("results/EQ8_AT")
+    47	S5_DIR = Path("results/EQ8_SSN/S5_LONG")
+    48	PROXIES = {"01b": "01b_SSN_mensile_segno_dopo_SG", "09": "09_aree"}
+    49	EXPECTED_N = {"01b": {"C2": 254, "R1": 1931}, "09": {"C2": 125, "R1": 920}}
+    50	EXPECTED_TAU_YR = {"01b": (2.7514, 3.6366), "09": (1.4285, 1.8829)}         # Codex, round 1 of the protocol review
+    51	EXPECTED_NOPRED_IN_C2 = {"01b": 2, "09": 3}                                  # idem
+    52	TRUTHS = A.TRUTHS["hmi"]                     # M0, M1, M2 0.2, M2 0.3, M2fix 1 yr, M0 fam, M1 fam (protocol section 3)
+    53	N_SIM = A.N_SIM                              # 1000 per truth
+    54	N_MIX = 3000
+    55	SEED0, DRY0, STRIDE = 45_500_000, 92_500_000, 50_000
+    56	OFF_MIX1 = {"R1": 10_000, "C2": 30_000}
+    57	OFF_MIX2 = 20_000
+    58	DRY_RESPONSE_SEED = 92_590_000
+    59	WIDTH_RATIO, MED_TOL = 0.5, 0.15            # identifiability (protocol section 5)
+    60	JOINT_MIN, COV_LO, COV_HI, COV_NMIN = 0.80, 0.80, 0.90, 50
+    61	TAU_TRUTHS = [i for i, t in enumerate(TRUTHS) if t["kind"] in ("M2", "M2fix")]
+    62	
+    63	P = {}                                       # per-proxy state (filled by setup)
+    64	G = {}                                       # generator constants on the 1938 original R1 rows
+    65	
+    66	
+    67	# ----------------------------------------------------------------------------- proxies and levels
+    68	
+    69	def proxy_series(short):
+    70	    """The two versions exactly as scripts/eq8_figures_nota.t_versions() builds them (checked in the selftest)."""
+    71	    if short == "01b":
+    72	        s = F.s1_series()
+    73	        d = pd.DataFrame(dict(key=(s.date.dt.year * 12 + s.date.dt.month).to_numpy(), hemisphere=s.channel.to_numpy(),
+    74	                              year=s.year.to_numpy(), T=s.T_after.to_numpy(),
+    75	                              Tdot_per_year=s.Tdot_after_per_day.to_numpy() * 365.25))
+    76	        return d, "mese"
+    77	    ar, _ = F._t_areas()
+    78	    d = pd.DataFrame(dict(key=ar.cr, hemisphere=ar.hemisphere, year=F.year_of_cr_bl(ar.cr), T=ar["T"],
+    79	                          Tdot_per_year=ar.Tdot_per_day * 365.25, cyc=ar.cyc))
+    80	    return d, "rotazione"
+    81	
+    82	
+    83	def setup(profiles=True):
+    84	    """Step A setup (stage hmi), then per proxy: T and Tdot at the rows (predictors_for), the masked levels of
+    85	    eq8_a_all_T.version_data (reference on |T|), the truth constants and the precomputations."""
+    86	    S = A.setup("hmi")
+    87	    P.clear()
+    88	    R = S["rows"].assign(phi_tilde=S["rows"].phi_mx, lat=S["rows"].lat_mean_deg, CR=S["rows"].cr, phi=S["rows"].phi_mx)
+    89	    gen = S["gen"]
+    90	    G.update(R=R, mu0=EB.mean_signal(R, gen), sigma=EB.sigma_of(R, gen), phi=R.phi.to_numpy(),
+    91	             keys=R.CR.to_numpy() * 2 + (R.hemisphere.to_numpy() == "S"),
+    92	             hidx=np.where(R.hemisphere.to_numpy() == "N", 0, 1), cidx=R.CR.to_numpy() - 1890)
+    93	    G["fam_codes"], G["fam_inv"] = np.unique(S["family"], return_inverse=True)
+    94	    for short, name in PROXIES.items():
+    95	        d, unit = proxy_series(short)
+    96	        T, Rt = {}, {}
+    97	        for k in ("R1", "C2"):
+    98	            T[k], Rt[k] = BV.predictors_for(d, unit, S["lv"][k])
+    99	        lev = {}
+   100	        ref = None
+   101	        for level in ("R1", "C2"):
+   102	            dv, ok, ref = AT.version_data(S, T, Rt, level)
+   103	            lev[level] = dict(d=dv, ok=ok)
+   104	        t_med2 = (ref["T_med"] / E.T_SCALE) ** 2
+   105	        a1 = (1 / 0.9 - 1) / t_med2
+   106	        taus = {t["delta"]: E.tau_for(t["delta"], a1, ref) for t in TRUTHS if t["kind"] == "M2"}
+   107	        mu0 = {"R1": G["mu0"][lev["R1"]["ok"]], "C2": S["lv"]["C2"].aggregate(G["mu0"])[lev["C2"]["ok"]]}
+   108	        for level in ("R1", "C2"):
+   109	            dv = lev[level]["d"]
+   110	            lev[level]["beta"] = np.linalg.lstsq(dv.C, mu0[level], rcond=None)[0]   # mixture (i): fixed beta
+   111	        bad = ~(np.isfinite(T["R1"]) & np.isfinite(Rt["R1"]))          # rows without T or Tdot: D_truth = 1
+   112	        t2_full = np.where(bad, 0.0, (np.nan_to_num(T["R1"]) / E.T_SCALE) ** 2)
+   113	        r_full = np.where(bad, 0.0, np.nan_to_num(Rt["R1"]) / E.T_SCALE)
+   114	        P[short] = dict(name=name, series=d, unit=unit, T=T, R=Rt, lev=lev, ref=ref, a1=a1, taus=taus, t_med2=t_med2,
+   115	                        t2_full=t2_full, r_full=r_full)
+   116	    return S
+   117	
+   118	
+   119	def precompute(profiles=True):
+   120	    th = A.S["theta"]
+   121	    for short in P:
+   122	        for level in ("R1", "C2"):
+   123	            lv = P[short]["lev"][level]
+   124	            lv["pre"] = A.Precomp(lv["d"], th, A.model_gs(lv["d"]))
+   125	            if profiles:
+   126	                a, b = A.ab_axes(lv["d"])
+   127	                lv["ab"] = (a, b, A.Precomp(lv["d"], th, [A.g_of(lv["d"], ai, b=bj) for ai in a for bj in b]))
+   128	
+   129	
+   130	# ----------------------------------------------------------------------------- generator and truths
+   131	
+   132	def truth_D(short, truth):
+   133	    """D on the 1938 original R1 rows with T and Tdot of the proxy (D = 1 where the proxy is missing)."""
+   134	    p = P[short]
+   135	    if truth["kind"] == "M0":
+   136	        return np.ones(len(p["t2_full"]))
+   137	    tau = truth["tau_days"] if truth["kind"] == "M2fix" else (p["taus"][truth["delta"]] if truth["kind"] == "M2" else 0.0)
+   138	    return 1 + p["a1"] * (p["t2_full"] + (tau * p["r_full"]) ** 2)
+   139	
+   140	
+   141	def gen_y(rng, D, family):
+   142	    """E-b generator, same draws and order as eq8_a_bayes.synthetic: mu0 / D + recentred sigma eps + cell AR(1) u
+   143	    (+ family term). Checked equal to A.synthetic in the selftest."""
+   144	    gen = A.S["gen"]
+   145	    eps = rng.standard_normal(len(G["mu0"]))
+   146	    z = rng.standard_normal((2, 2400 - 1890 + 1))
+   147	    u_grid = np.sqrt(gen["cell"]["v"]) * EB.ar1_unit(z, gen["cell"]["phi"])
+   148	    u = u_grid[G["hidx"], G["cidx"]]
+   149	    reg = EB.recentre(G["sigma"] * eps, G["phi"], G["keys"])
+   150	    y = G["mu0"] / D + reg + u
+   151	    if family:
+   152	        f = rng.standard_normal(len(G["fam_codes"])) * np.sqrt(gen["cell"]["v"] / 2)
+   153	        y = y + f[G["fam_inv"]]
+   154	    return y
+   155	
+   156	
+   157	def level_values(y_r1, level):
+   158	    return y_r1 if level == "R1" else A.S["lv"]["C2"].aggregate(y_r1)
+   159	
+   160	
+   161	def seed_of(short, kind, i, r, dry):
+   162	    base = (DRY0 if dry else SEED0) + STRIDE * list(PROXIES).index(short)
+   163	    if kind == "truth":
+   164	        return base + 1000 * i + r
+   165	    if kind == "mix1":
+   166	        return base + OFF_MIX1[i] + r
+   167	    return base + OFF_MIX2 + r
+   168	
+   169	
+   170	def mixture_draw(rng):
+   171	    """Model 1/3 each, drop c ~ U(0, 0.5), log10 tau ~ U(log10 0.1, log10 5) years: always all three draws."""
+   172	    m = int(rng.integers(3))
+   173	    c = float(rng.uniform(0.0, A.PRIORS_C["primary"]))
+   174	    lo, hi = np.log10(A.PRIORS_TAU["primary"][0]), np.log10(A.PRIORS_TAU["primary"][1])
+   175	    tau_days = float(10 ** rng.uniform(lo, hi) * YEAR)
+   176	    return m, c, tau_days
+   177	
+   178	
+   179	# ----------------------------------------------------------------------------- analysis of one dataset
+   180	
+   181	def ab_profile_pre(y, d, ab):
+   182	    """eq8_a_bayes.ab_profile with the (a, b) bases precomputed once per level (same output; checked in the selftest)."""
+   183	    a, b, pre = ab
+   184	    pl = pre.ll(y, profiled=True).reshape(len(a), len(b))
+   185	    m = pl.max()
+   186	    i, j = np.unravel_index(np.argmax(pl), pl.shape)
+   187	    inside = pl >= m - 3.0
+   188	    edges = bool(inside[0, :].any() or inside[:, 0].any() or inside[-1, :].any() or inside[:, -1].any())
+   189	    out = dict(a_max=float(a[i]), b_max_days2=float(b[j]), ll_max=float(m), ll_M0_minus_max=float(pl[0, 0] - m),
+   190	               ll_M1_axis_minus_max=float(pl[:, 0].max() - m), set_touches_axes_or_limits=edges)
+   191	    out["sqrt_b_over_a_years"] = (float(np.sqrt(b[j] / a[i]) / YEAR) if (not edges and a[i] > 0) else None)
+   192	    out["delta_at_max"] = A.delta_ab(a[i], b[j], d.ref)
+   193	    return out
+   194	
+   195	
+   196	def tau_all(l2):
+   197	    return {k: A.tau_posterior(l2, A.PRIORS_C["primary"], v) for k, v in A.PRIORS_TAU.items()}
+   198	
+   199	
+   200	def identification(taus, prof):
+   201	    """Protocol section 5: (1) for each tau prior, 5-95 % posterior width in log10 tau <= 0.5 x 0.9 x log10(max/min) of
+   202	    that prior; (2) posterior medians under short, long, wide within 0.15 dex of the posterior median under the primary;
+   203	    (3) the (a, b) set {Delta log L <= 3} touches neither axes nor grid limits."""
+   204	    c1 = {}
+   205	    for k, (lo, hi) in A.PRIORS_TAU.items():
+   206	        q = taus[k]["posterior_years"]
+   207	        c1[k] = bool(np.log10(q["q95"]) - np.log10(q["q05"]) <= WIDTH_RATIO * 0.9 * np.log10(hi / lo) + 1e-12)
+   208	    m0 = np.log10(taus["primary"]["posterior_years"]["q50"])
+   209	    c2 = {k: bool(abs(np.log10(taus[k]["posterior_years"]["q50"]) - m0) <= MED_TOL + 1e-12)
+   210	          for k in ("short", "long", "wide")}
+   211	    c3 = (not prof["set_touches_axes_or_limits"]) if prof is not None else None
+   212	    ok = all(c1.values()) and all(c2.values()) and bool(c3)
+   213	    return dict(identified=bool(ok), width_ok=c1, median_ok=c2, profile_ok=c3)
+   214	
+   215	
+   216	def analyse_masked(short, level, y, profile=True):
+   217	    """Primary-prior Bayes factors and P(M | y), tau posteriors under the four tau priors, drop posterior; the (a, b)
+   218	    profile and the identifiability rule only after selection (log10 BF21 > 1)."""
+   219	    lv = P[short]["lev"][level]
+   220	    l0, l1, l2 = A.surfaces(lv["pre"].ll(y))
+   221	    ev = A.evidences(l0, l1, l2, A.PRIORS_C["primary"], A.PRIORS_TAU["primary"])
+   222	    e = np.array([ev["M0"], ev["M1"], ev["M2"]])
+   223	    pm = np.exp(e - e.max())
+   224	    pm /= pm.sum()
+   225	    taus = tau_all(l2)
+   226	    rec = dict(bf=A.bayes_factors(ev), P=pm.tolist(), drop_q50=A.drop_posterior(l1)["q50"],
+   227	               tau={k: v["posterior_years"] for k, v in taus.items()})
+   228	    rec["selected"] = bool(rec["bf"]["log10_BF21"] > A.STRONG)
+   229	    if rec["selected"] and profile:
+   230	        prof = ab_profile_pre(y, lv["d"], lv["ab"])
+   231	        rec["ident"] = identification(taus, prof)
+   232	        rec["profile_touches"] = prof["set_touches_axes_or_limits"]
+   233	    return rec
+   234	
+   235	
+   236	def tau_true_days(short, truth):
+   237	    if truth["kind"] == "M2fix":
+   238	        return truth["tau_days"]
+   239	    if truth["kind"] == "M2":
+   240	        return P[short]["taus"][truth["delta"]]
+   241	    return None
+   242	
+   243	
+   244	def one_task(task):
+   245	    """('truth', short, i, r, dry) -> rows for R1 and C2; ('mix1', short, level, r, dry); ('mix2', short, None, r, dry)."""
+   246	    kind, short, i, r, dry = task
+   247	    seed = seed_of(short, kind, i, r, dry)
+   248	    rng = np.random.default_rng(seed)
+   249	    out = []
+   250	    if kind == "truth":
+   251	        t = TRUTHS[i]
+   252	        y = gen_y(rng, truth_D(short, t), bool(t.get("family")))
+   253	        for level in ("R1", "C2"):
+   254	            yy = level_values(y, level)[P[short]["lev"][level]["ok"]]
+   255	            rec = analyse_masked(short, level, yy)
+   256	            out.append(dict(proxy=short, kind=kind, truth=A.truth_name(t), r=r, seed=seed, level=level,
+   257	                            tau_true_days=tau_true_days(short, t), **rec))
+   258	    elif kind == "mix1":
+   259	        level = i
+   260	        lv = P[short]["lev"][level]
+   261	        d = lv["d"]
+   262	        m, c, tau = mixture_draw(rng)
+   263	        a = A.a_of_c(c, d.t2_med) if m > 0 else 0.0
+   264	        g = A.g_of(d, a, tau if m == 2 else 0.0)
+   265	        y = (d.C @ lv["beta"]) * g + lv["pre"].L @ rng.standard_normal(d.n)
+   266	        rec = analyse_masked(short, level, y)
+   267	        out.append(dict(proxy=short, kind=kind, truth=f"M{m}", r=r, seed=seed, level=level, c_true=c,
+   268	                        tau_true_days=tau if m == 2 else None, **rec))
+   269	    else:
+   270	        m, c, tau = mixture_draw(rng)
+   271	        p = P[short]
+   272	        a = c / ((1 - c) * p["t_med2"]) if m > 0 else 0.0
+   273	        D = 1 + a * (p["t2_full"] + ((tau if m == 2 else 0.0) * p["r_full"]) ** 2)
+   274	        y = gen_y(rng, D, False)
+   275	        for level in ("R1", "C2"):
+   276	            yy = level_values(y, level)[p["lev"][level]["ok"]]
+   277	            rec = analyse_masked(short, level, yy)
+   278	            out.append(dict(proxy=short, kind=kind, truth=f"M{m}", r=r, seed=seed, level=level, c_true=c,
+   279	                            tau_true_days=tau if m == 2 else None, **rec))
+   280	    return out
+   281	
+   282	
+   283	def _init(profiles=True):
+   284	    setup()
+   285	    precompute(profiles)
+   286	
+   287	
+   288	# ----------------------------------------------------------------------------- summaries
+   289	
+   290	def wilson(k, n):
+   291	    return E.wilson(k, n) if n > 0 else (float("nan"), float("nan"))
+   292	
+   293	
+   294	def tau_metrics(rows, prior="primary"):
+   295	    """Coverage, width, median error, narrower than the prior: all replicates and selected ones (log10 BF21 > 1)."""
+   296	    lo, hi = A.PRIORS_TAU[prior]
+   297	    pw = 0.9 * np.log10(hi / lo)
+   298	
+   299	    def block(rs):
+   300	        n = len(rs)
+   301	        if n == 0:
+   302	            return dict(n=0)
+   303	        tt = np.array([x["tau_true_days"] / YEAR for x in rs])
+   304	        q05 = np.array([x["tau"][prior]["q05"] for x in rs])
+   305	        q50 = np.array([x["tau"][prior]["q50"] for x in rs])
+   306	        q95 = np.array([x["tau"][prior]["q95"] for x in rs])
+   307	        cov = int(np.sum((q05 <= tt) & (tt <= q95)))
+   308	        w = np.log10(q95) - np.log10(q05)
+   309	        err = np.log10(q50) - np.log10(tt)
+   310	        narrow = int(np.sum(w < pw - 1e-12))
+   311	        return dict(n=n, coverage=cov, coverage_rate=cov / n, coverage_wilson=wilson(cov, n),
+   312	                    width_dex_median=float(np.median(w)), median_error_dex_median=float(np.median(err)),
+   313	                    median_error_dex_q05=float(np.quantile(err, .05)), median_error_dex_q95=float(np.quantile(err, .95)),
+   314	                    narrower_than_prior=narrow, narrower_rate=narrow / n)
+   315	    return dict(all=block(rows), selected=block([x for x in rows if x["selected"]]))
+   316	
+   317	
+   318	def o3_summary(rows_truth, short):
+   319	    """Per level and M2 scenario: joint detection + identification over all replicates (Wilson lower >= 0.80), coverage
+   320	    under the primary prior among selected and identified replicates (>= 50; Wilson lower >= 0.80 and upper >= 0.90); other
+   321	    priors' coverage recorded outside the criterion; O3 passed for a level only if both hold in all three scenarios."""
+   322	    out = {}
+   323	    for level in ("R1", "C2"):
+   324	        rec = {}
+   325	        for i in TAU_TRUTHS:
+   326	            name = A.truth_name(TRUTHS[i])
+   327	            rs = [x for x in rows_truth if x["level"] == level and x["truth"] == name]
+   328	            n = len(rs)
+   329	            joint = [x for x in rs if x["selected"] and x.get("ident", {}).get("identified")]
+   330	            tt = rs[0]["tau_true_days"] / YEAR if rs else float("nan")
+   331	            lo, hi = A.PRIORS_TAU["primary"]
+   332	            in_support = bool(lo <= tt <= hi)
+   333	            cov = sum(1 for x in joint if x["tau"]["primary"]["q05"] <= tt <= x["tau"]["primary"]["q95"])
+   334	            wj, wc = wilson(len(joint), n), wilson(cov, len(joint))
+   335	            joint_ok = bool(n > 0 and wj[0] >= JOINT_MIN)
+   336	            if len(joint) < COV_NMIN:
+   337	                cov_state, cov_ok = "copertura non verificabile", False
+   338	            else:
+   339	                cov_ok = bool(wc[0] >= COV_LO and wc[1] >= COV_HI)
+   340	                cov_state = "copertura verificata" if cov_ok else "copertura non verificata"
+   341	            rec[name] = dict(n=n, tau_true_years=tt, tau_true_in_primary_support=in_support, joint=len(joint),
+   342	                             joint_wilson=wj, joint_ok=joint_ok, coverage_identified=cov, coverage_wilson=wc,
+   343	                             coverage_state=cov_state, coverage_ok=cov_ok,
+   344	                             passed=bool(joint_ok and cov_ok and in_support),
+   345	                             metrics={k: tau_metrics(rs, k) for k in A.PRIORS_TAU},
+   346	                             support_matrix={k: bool(v[0] <= tt <= v[1]) for k, v in A.PRIORS_TAU.items()})
+   347	        out[level] = dict(scenarios=rec, passed=all(v["passed"] for v in rec.values()))
+   348	    return out
+   349	
+   350	
+   351	def reliability(rows):
+   352	    """Per level and model: classes of P(M | y) of width 0.1 with n, mean predicted, true frequency, signed deviation and
+   353	    Wilson interval; share of replicates in classes with fewer than 30 cases; multiclass Brier score."""
+   354	    out = {}
+   355	    for level in ("R1", "C2"):
+   356	        rs = [x for x in rows if x["level"] == level]
+   357	        if not rs:
+   358	            continue
+   359	        Pm = np.array([x["P"] for x in rs])
+   360	        truth = np.array([int(x["truth"][1]) for x in rs])
+   361	        onehot = np.eye(3)[truth]
+   362	        rec = dict(n=len(rs), brier=float(np.mean(np.sum((Pm - onehot) ** 2, axis=1))), models={})
+   363	        for k in range(3):
+   364	            cls = np.minimum((Pm[:, k] * 10).astype(int), 9)
+   365	            classes, small = [], 0
+   366	            for b in range(10):
+   367	                m = cls == b
+   368	                n = int(m.sum())
+   369	                if n == 0:
+   370	                    continue
+   371	                hit = int(onehot[m, k].sum())
+   372	                mp = float(Pm[m, k].mean())
+   373	                classes.append(dict(cls=f"{b / 10:.1f}-{(b + 1) / 10:.1f}", n=n, mean_pred=mp, true_freq=hit / n,
+   374	                                    signed_dev=hit / n - mp, wilson=wilson(hit, n),
+   375	                                    compatible=bool(wilson(hit, n)[0] <= mp <= wilson(hit, n)[1])))
+   376	                small += n if n < 30 else 0
+   377	            rec["models"][f"M{k}"] = dict(classes=classes, share_in_small_classes=small / len(rs))
+   378	        out[level] = rec
+   379	    return out
+   380	
+   381	
+   382	def per_truth_probabilities(rows_truth):
+   383	    out = {}
+   384	    for (level, truth), g in pd.DataFrame(rows_truth).groupby(["level", "truth"]):
+   385	        Pm = np.array(g.P.tolist())
+   386	        out[f"{level}/{truth}"] = {f"M{k}": dict(mean=float(Pm[:, k].mean()), q05=float(np.quantile(Pm[:, k], .05)),
+   387	                                                 q50=float(np.quantile(Pm[:, k], .5)),
+   388	                                                 q95=float(np.quantile(Pm[:, k], .95))) for k in range(3)}
+   389	    return out
+   390	
+   391	
+   392	def calibration(rows, short):
+   393	    rt = [x for x in rows if x["proxy"] == short and x["kind"] == "truth"]
+   394	    return dict(proxy=short, version=PROXIES[short], bf=A.calibration_summary(rt), o3=o3_summary(rt, short),
+   395	                per_truth_P=per_truth_probabilities(rt),
+   396	                reliability_mix1=reliability([x for x in rows if x["proxy"] == short and x["kind"] == "mix1"]),
+   397	                reliability_mix2=reliability([x for x in rows if x["proxy"] == short and x["kind"] == "mix2"]),
+   398	                taus_true_years={str(k): v / YEAR for k, v in P[short]["taus"].items()}, a1=P[short]["a1"],
+   399	                ref=P[short]["ref"])
+   400	
+   401	
+   402	# ----------------------------------------------------------------------------- readings (protocol sections 4-5)
+   403	
+   404	def verdict(rd):
+   405	    b21, b10 = rd["log10_BF21"], rd["log10_BF10"]
+   406	    if b21["value"] > A.STRONG and b21["calibrated_favour"]:
+   407	        return "forma 2 favorita (calibrata)"
+   408	    if b21["value"] < -A.STRONG and b21["calibrated_against"]:
+   409	        if b10["value"] > A.STRONG and b10["calibrated_favour"]:
+   410	            return "forma 1 favorita (calibrata)"
+   411	        if b10["value"] > A.STRONG:
+   412	            return ("M1 favorita su M2, quenching non sostenuto contro M0 (favore apparente a M1 su M0, non calibrato)")
+   413	        return "M1 favorita su M2, quenching non sostenuto contro M0"
+   414	    return b21["reading"]
+   415	
+   416	
+   417	def tau_reading(rd, ident, o3_passed, taus):
+   418	    favour = bool(rd["log10_BF21"]["value"] > A.STRONG and rd["log10_BF21"]["calibrated_favour"])
+   419	    q = taus["primary"]["posterior_years"]
+   420	    if favour and o3_passed and ident["identified"]:
+   421	        return dict(text="τ stimato", estimate_years=q)
+   422	    if ident["identified"]:
+   423	        miss = [s for s, ok in (("favore calibrato a M2", favour), ("calibrazione O3", o3_passed)) if not ok]
+   424	        return dict(text="τ identificato sul dato, stima non riportabile", missing=miss)
+   425	    fail = ([f"ampiezza ({k})" for k, v in ident["width_ok"].items() if not v]
+   426	            + [f"mediana ({k})" for k, v in ident["median_ok"].items() if not v]
+   427	            + (["profilo (a, b) su assi o bordi"] if not ident["profile_ok"] else []))
+   428	    return dict(text="τ non identificato sul dato", failing=fail)
+   429	
+   430	
+   431	# ----------------------------------------------------------------------------- receipts, keys, run
+   432	
+   433	def keys_tables():
+   434	    S = A.S
+   435	    out = {}
+   436	    for short, p in P.items():
+   437	        ok1, ok2 = p["lev"]["R1"]["ok"], p["lev"]["C2"]["ok"]
+   438	        out[(short, "R1")] = S["rows"].loc[ok1, ["HARPNUM", "T_REC", "cr", "hemisphere"]].reset_index(drop=True)
+   439	        lv2 = S["lv"]["C2"]
+   440	        out[(short, "C2")] = pd.DataFrame(dict(cr=lv2.cr[ok2], hemisphere=lv2.hemisphere[ok2]))
+   441	    return out
+   442	
+   443	
+   444	def nopred_in_valid_cells(short):
+   445	    """Regions without T or Tdot of the proxy that enter valid C2 cells (cells are built on the full R1 parent)."""
+   446	    S = A.S
+   447	    lv2 = S["lv"]["C2"]
+   448	    ok1, ok2 = P[short]["lev"]["R1"]["ok"], P[short]["lev"]["C2"]["ok"]
+   449	    idx = lv2.reg_index
+   450	    mem = np.asarray(lv2.member)
+   451	    regs = np.unique(idx[ok2[mem]])
+   452	    bad = regs[~ok1[regs]]
+   453	    phi = S["rows"].phi_mx.to_numpy()
+   454	    w = []
+   455	    for r in bad:
+   456	        cell = mem[np.where(idx == r)[0][0]]
+   457	        members = idx[mem == cell]
+   458	        w.append(float(phi[r] / phi[members].sum()))
+   459	    k = S["rows"].iloc[bad][["HARPNUM", "T_REC"]].astype(str).agg(" ".join, axis=1).tolist()
+   460	    return dict(n=int(len(bad)), keys=k, flux_weight_in_cell=w)
+   461	
+   462	
+   463	def predictor_digest():
+   464	    import hashlib
+   465	    out = {}
+   466	    for short, p in P.items():
+   467	        for k in ("R1", "C2"):
+   468	            h = hashlib.sha256(np.ascontiguousarray(p["T"][k]).tobytes() + np.ascontiguousarray(p["R"][k]).tobytes())
+   469	            out[f"{short}/{k}"] = h.hexdigest()
+   470	    return out
+   471	
+   472	
+   473	def all_seeds(dry=False):
+   474	    s = []
+   475	    for short in PROXIES:
+   476	        s += [seed_of(short, "truth", i, r, dry) for i in range(len(TRUTHS)) for r in range(N_SIM)]
+   477	        s += [seed_of(short, "mix1", lv, r, dry) for lv in ("R1", "C2") for r in range(N_MIX)]
+   478	        s += [seed_of(short, "mix2", None, r, dry) for r in range(N_MIX)]
+   479	    return s
+   480	
+   481	
+   482	def inputs():
+   483	    return [PROTOCOL, Path("scripts/eq8_at_bayes.py"), Path("scripts/eq8_a_bayes.py"), Path("scripts/eq8_a_all_T.py"),
+   484	            Path("scripts/eq8_bic_tau_versions.py"), Path("scripts/eq8_figures_nota.py"), Path("scripts/eq8_hmi_r1.py"),
+   485	            Path("scripts/eq8_hmi_r1_prechecks.py"), Path("scripts/eq8_e_power.py"), Path("python/sharpbl/cycle_boundary.py"),
+   486	            Path("python/sharpbl/cycle.py"), Path("python/sharpbl/provenance.py"), A.GENERATOR, EB.RECEIPT, A.ROWS_R1,
+   487	            A.ROWS_C2, Path(F.S1)]
+   488	
+   489	
+   490	def design_record():
+   491	    setup()
+   492	    keys = keys_tables()
+   493	    support = {short: {str(dl): {k: bool(v[0] <= t / YEAR <= v[1]) for k, v in A.PRIORS_TAU.items()}
+   494	                       for dl, t in list(p["taus"].items()) + [("1yr", YEAR)]} for short, p in P.items()}
+   495	    return keys, dict(n={f"{s}/{lv}": int(P[s]["lev"][lv]["ok"].sum()) for s in P for lv in ("R1", "C2")},
+   496	                      taus_true_years={s: {str(k): v / YEAR for k, v in P[s]["taus"].items()} for s in P},
+   497	                      support_matrix=support, predictors_sha256=predictor_digest(),
+   498	                      nopred_in_valid_C2={s: nopred_in_valid_cells(s) for s in P})
+   499	
+   500	
+   501	def freeze(approval):
+   502	    if not PROTOCOL.exists():
+   503	        raise SystemExit("A-T refused: the frozen protocol docs/PROTOCOL_EQ8_AT.md does not exist")
+   504	    OUT.mkdir(parents=True, exist_ok=True)
+   505	    eb = json.loads(EB.RECEIPT.read_text())["sha256"]
+   506	    if eb.get(str(A.GENERATOR)) != A.sha(A.GENERATOR):
+   507	        raise SystemExit("A-T refused: generator differs from the E-b freeze receipt")
+   508	    seeds = all_seeds()
+   509	    if len(set(seeds)) != len(seeds) or min(seeds) < 45_500_000 or max(seeds) > 45_599_999:
+   510	        raise SystemExit("A-T refused: expanded seeds not distinct or outside 45_500_000-45_599_999")
+   511	    keys, design = design_record()
+   512	    key_sha = {}
+   513	    for (short, lv), df in keys.items():
+   514	        f = OUT / f"KEYS_AT_{short}_{lv}.csv"
+   515	        with open(f, "x") as fh:
+   516	            df.to_csv(fh, index=False)
+   517	        key_sha[str(f)] = A.sha(f)
+   518	    rec = dict(stage="A-T", approval=approval, seed_range=[45_500_000, 45_599_999], n_seeds=len(seeds), n_sim=N_SIM,
+   519	               n_mix=N_MIX, frozen=time.strftime("%Y-%m-%d %H:%M:%S"),
+   520	               sha256={str(p): A.sha(p) for p in inputs()}, keys_sha256=key_sha, design=design)
+   521	    with open(OUT / "FREEZE_AT.json", "x") as f:
+   522	        f.write(json.dumps(rec, indent=1, ensure_ascii=False))
+   523	    print(json.dumps(rec, indent=1, ensure_ascii=False))
+   524	
+   525	
+   526	def verify():
+   527	    rec = json.loads((OUT / "FREEZE_AT.json").read_text())
+   528	    if rec.get("stage") != "A-T" or not rec.get("approval") or rec.get("n_sim") != N_SIM or rec.get("n_mix") != N_MIX:
+   529	        raise SystemExit("A-T refused: receipt stage, approval or sizes")
+   530	    if set(rec["sha256"]) != {str(p) for p in inputs()}:
+   531	        raise SystemExit("A-T refused: receipt inputs differ from the code")
+   532	    for p, h in list(rec["sha256"].items()) + list(rec["keys_sha256"].items()):
+   533	        if A.sha(p) != h:
+   534	            raise SystemExit(f"A-T refused: {p} differs from the receipt")
+   535	    if predictor_digest() != rec["design"]["predictors_sha256"]:
+   536	        raise SystemExit("A-T refused: predictors differ from the receipt")
+   537	    for (short, lv), df in keys_tables().items():
+   538	        if not df.astype(str).equals(pd.read_csv(OUT / f"KEYS_AT_{short}_{lv}.csv").astype(str)):
+   539	            raise SystemExit(f"A-T refused: keys {short}/{lv} differ from the frozen keys")
+   540	    if (OUT / "RESPONSE_OPENED").exists():
+   541	        raise SystemExit("A-T refused: the response was already opened (one run only)")
+   542	
+   543	
+   544	def hold_s5_lock():
+   545	    """Protocol section 7: S5 has precedence; the run holds the S5 lock for its whole life and needs S5_DONE."""
+   546	    fh = open(S5_DIR / "run.lock", "w")
+   547	    try:
+   548	        fcntl.flock(fh, fcntl.LOCK_EX | fcntl.LOCK_NB)
+   549	    except BlockingIOError:
+   550	        raise SystemExit("A-T: S5 is running (lock held); not started")
+   551	    if not (S5_DIR / "S5_DONE").exists():
+   552	        raise SystemExit("A-T: S5 not done (S5_DONE missing); not started")
+   553	    return fh
+   554	
+   555	
+   556	def read_rows(path):
+   557	    rows = []
+   558	    if path.exists():
+   559	        text = path.read_text()
+   560	        lines = text.split("\n")
+   561	        for i, line in enumerate(lines):
+   562	            if not line.strip():
+   563	                continue
+   564	            try:
+   565	                rows.append(json.loads(line))
+   566	            except ValueError:
+   567	                if i == len(lines) - 1 and not text.endswith("\n"):
+   568	                    continue                        # truncated last line: the task is redone
+   569	                raise SystemExit(f"A-T stopped: corrupted line {i} in {path}")
+   570	    return rows
+   571	
+   572	
+   573	def task_key(t):
+   574	    kind, short, i, r, _ = t
+   575	    return (short, kind, str(i), r)
+   576	
+   577	
+   578	def row_task_key(x):
+   579	    if x["kind"] == "truth":
+   580	        i = str([A.truth_name(t) for t in TRUTHS].index(x["truth"]))
+   581	    else:
+   582	        i = x["level"] if x["kind"] == "mix1" else "None"
+   583	    return (x["proxy"], x["kind"], i, x["r"])
+   584	
+   585	
+   586	def rows_per_task(key):
+   587	    return 1 if key[1] == "mix1" else 2
+   588	
+   589	
+   590	def write_x(path, text, dry):
+   591	    if dry:
+   592	        path.write_text(text)
+   593	    else:
+   594	        with open(path, "x") as f:
+   595	            f.write(text)
+   596	
+   597	
+   598	def observed_values(dry):
+   599	    if dry:
+   600	        return gen_y(np.random.default_rng(DRY_RESPONSE_SEED), np.ones(len(G["mu0"])), False)
+   601	    return A.observed("hmi", False)
+   602	
+   603	
+   604	def check_section_66(results):
+   605	    """The observed Bayes factors and P(M | y) of 01b and 09 reproduce section 6.6 at full precision (CSV)."""
+   606	    bf = pd.read_csv("results/EQ8_A_ALL_T/A_ALL_T_BF.csv")
+   607	    pm = pd.read_csv("results/EQ8_A_ALL_T/A_ALL_T_MODEL_PROB.csv")
+   608	    worst = 0.0
+   609	    for short, name in PROXIES.items():
+   610	        for level in ("R1", "C2"):
+   611	            r = results[short][level]
+   612	            for key, v in r["bf"].items():
+   613	                kc, kt = key.split("/")
+   614	                row = bf[(bf.version == name) & (bf.level == level) & (bf.prior_c == kc) & (bf.prior_tau == kt)].iloc[0]
+   615	                worst = max(worst, *(abs(v[k] - row[k]) for k in ("log10_BF10", "log10_BF21", "log10_BF20")))
+   616	                prow = pm[(pm.version == name) & (pm.level == level) & (pm.prior_c == kc) & (pm.prior_tau == kt)].iloc[0]
+   617	                worst = max(worst, *(abs(a - b) for a, b in zip(r["P"][key], (prow.P_M0, prow.P_M1, prow.P_M2))))
+   618	    return worst
+   619	
+   620	
+   621	def observed_analysis(y, cal):
+   622	    S = A.S
+   623	    res = {}
+   624	    for short in P:
+   625	        res[short] = {}
+   626	        for level in ("R1", "C2"):
+   627	            lv = P[short]["lev"][level]
+   628	            d = lv["d"]
+   629	            yy = level_values(y, level)[lv["ok"]]
+   630	            l0, l1, l2 = A.surfaces(lv["pre"].ll(yy))
+   631	            bf, pr = {}, {}
+   632	            for kc, cmax in A.PRIORS_C.items():
+   633	                for kt, tau in A.PRIORS_TAU.items():
+   634	                    ev = A.evidences(l0, l1, l2, cmax, tau)
+   635	                    bf[f"{kc}/{kt}"] = A.bayes_factors(ev)
+   636	                    e = np.array([ev["M0"], ev["M1"], ev["M2"]])
+   637	                    p = np.exp(e - e.max())
+   638	                    pr[f"{kc}/{kt}"] = (p / p.sum()).tolist()
+   639	            taus = tau_all(l2)
+   640	            prof = A.ab_profile(yy, d, S["theta"])
+   641	            ident = identification(taus, prof)
+   642	            rd = A.reading(bf["primary/primary"], cal[short]["bf"], level, "hmi")
+   643	            o3 = cal[short]["o3"][level]["passed"]
+   644	            res[short][level] = dict(n=int(d.n), bf=bf, P=pr, tau=taus, drop_M1=A.drop_posterior(l1), ab_profile=prof,
+   645	                                     identification=ident, reading=rd, verdict=verdict(rd), o3_passed=o3,
+   646	                                     tau_reading=tau_reading(rd, ident, o3, taus),
+   647	                                     convergence_max_abs_dlog10BF=A.convergence(yy, d, S["theta"]))
+   648	    return res
+   649	
+   650	
+   651	def run(procs, out, dry=False, limit=None):
+   652	    """Order (protocol section 7): receipt and S5 lock -> replicates by key -> key check -> CALIBRATION_AT_<proxy>.json
+   653	    written and printed -> RESPONSE_OPENED -> observed readings -> check against section 6.6 -> SUMMARY_AT.json, receipt."""
+   654	    out.mkdir(parents=True, exist_ok=True)
+   655	    lock = None
+   656	    setup()
+   657	    if not dry:
+   658	        lock = hold_s5_lock()
+   659	        verify()
+   660	        if not (out / "RUN_STARTED").exists():
+   661	            with open(out / "RUN_STARTED", "x") as f:
+   662	                f.write(time.strftime("%Y-%m-%d %H:%M:%S") + "\n")
+   663	    n, nm = (limit or N_SIM), (limit or N_MIX)
+   664	    tasks = [("truth", s, i, r, dry) for s in PROXIES for i in range(len(TRUTHS)) for r in range(n)]
+   665	    tasks += [("mix1", s, lv, r, dry) for s in PROXIES for lv in ("R1", "C2") for r in range(nm)]
+   666	    tasks += [("mix2", s, None, r, dry) for s in PROXIES for r in range(nm)]
+   667	    rows_path = out / "REPLICATES_AT.jsonl"
+   668	    rows = read_rows(rows_path)
+   669	    done = {}
+   670	    for x in rows:
+   671	        done[row_task_key(x)] = done.get(row_task_key(x), 0) + 1
+   672	    complete = {k for k, c in done.items() if c == rows_per_task(k)}
+   673	    rows = [x for x in rows if row_task_key(x) in complete]           # partial tasks are redone
+   674	    todo = [t for t in tasks if task_key(t) not in complete]
+   675	    print(f"{len(tasks) - len(todo)} tasks done, {len(todo)} to run", flush=True)
+   676	    t0 = time.time()
+   677	    tmp = rows_path.with_suffix(".jsonl.tmp")                         # atomic rewrite of the complete rows, then append
+   678	    with open(tmp, "w") as fh:
+   679	        fh.write("".join(json.dumps(x) + "\n" for x in rows))
+   680	        fh.flush()
+   681	        os.fsync(fh.fileno())
+   682	    os.replace(tmp, rows_path)
+   683	    with Pool(procs, initializer=_init) as pool, open(rows_path, "a") as fh:
+   684	        for k, res in enumerate(pool.imap_unordered(one_task, todo, chunksize=4)):
+   685	            fh.write("".join(json.dumps(x) + "\n" for x in res))
+   686	            fh.flush()
+   687	            rows.extend(res)
+   688	            if (k + 1) % 500 == 0:
+   689	                print(f"{k + 1}/{len(todo)} tasks, {time.time() - t0:.0f} s", flush=True)
+   690	    want = {task_key(t) for t in tasks}
+   691	    got = {}
+   692	    for x in rows:
+   693	        got[row_task_key(x)] = got.get(row_task_key(x), 0) + 1
+   694	    if set(got) != want or any(c != rows_per_task(k) for k, c in got.items()):
+   695	        raise SystemExit("A-T stopped: replicate keys differ from the expected set (response not opened)")
+   696	    precompute(profiles=False)
+   697	    cal, cal_sha = {}, {}
+   698	    for short in PROXIES:
+   699	        cal[short] = calibration(rows, short)
+   700	        f = out / f"CALIBRATION_AT_{short}.json"
+   701	        write_x(f, json.dumps(cal[short], indent=1, default=float, ensure_ascii=False), dry)
+   702	        cal_sha[short] = A.sha(f)
+   703	        print(f"calibration {short} written before the response is read:", cal_sha[short], flush=True)
+   704	    # ---- the response (once) ----
+   705	    write_x(out / "RESPONSE_OPENED", time.strftime("%Y-%m-%d %H:%M:%S") + "\n", dry)
+   706	    y = observed_values(dry)
+   707	    if not np.isfinite(y).all():
+   708	        raise SystemExit(f"A-T stopped: {int((~np.isfinite(y)).sum())} non-finite responses")
+   709	    res = observed_analysis(y, cal)
+   710	    check = None if dry else check_section_66(res)
+   711	    summary = dict(stage="A-T", dry_synthetic=dry, calibration_sha256=cal_sha, theta_fixed=A.S["theta"].tolist(),
+   712	                   section_66_max_abs_diff=check, results=res,
+   713	                   o3={s: {lv: cal[s]["o3"][lv]["passed"] for lv in ("R1", "C2")} for s in PROXIES})
+   714	    write_x(out / "SUMMARY_AT.json", json.dumps(summary, indent=1, default=float, ensure_ascii=False), dry)
+   715	    if not dry:
+   716	        if check is None or check > 1e-9:
+   717	            raise SystemExit(f"A-T: observed values differ from section 6.6 by {check} (> 1e-9): check before reading")
+   718	        rec = dict(freeze_receipt_sha256=A.sha(OUT / "FREEZE_AT.json"),
+   719	                   products={p.name: A.sha(p) for p in [rows_path, out / "SUMMARY_AT.json"]
+   720	                             + [out / f"CALIBRATION_AT_{s}.json" for s in PROXIES]})
+   721	        write_x(out / "RUN_RECEIPT_AT.json", json.dumps(rec, indent=1), dry)
+   722	    for short in PROXIES:
+   723	        for level in ("C2", "R1"):
+   724	            r = res[short][level]
+   725	            print(short, level, json.dumps(dict(verdict=r["verdict"], bf=r["bf"]["primary/primary"],
+   726	                                                P=r["P"]["primary/primary"], o3=r["o3_passed"], tau=r["tau_reading"]),
+   727	                                           default=float, ensure_ascii=False), flush=True)
+   728	    if lock is not None:
+   729	        lock.close()
+   730	
+   731	
+   732	# ----------------------------------------------------------------------------- selftest, timing
+   733	
+
+exec
+/bin/bash -lc 'rg -n "def reading|def calibration_summary|def observed|self.L =|PRIORS_C =|def tau_sensitivity" scripts/eq8_a_bayes.py -A30' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+50:PRIORS_C = {"primary": 0.5, "narrow": 0.3, "wide": 0.8}        # uniform drop priors U(0, c_max)
+51-PRIORS_TAU = {"primary": (0.1, 5.0), "short": (0.1, 2.0), "long": (0.5, 10.0), "wide": (0.05, 10.0)}  # years
+52-TAU_ENDS = sorted({v for t in PRIORS_TAU.values() for v in t})
+53-
+54-
+55-def tau_nodes(n):
+56-    """log10 tau nodes: n regular points on [0.05, 10] years plus the exact prior limits (no truncation)."""
+57-    return np.unique(np.concatenate([np.linspace(np.log10(0.05), np.log10(10.0), n), np.log10(TAU_ENDS)]))
+58-
+59-
+60-C_GRID = np.round(np.arange(0.0, 0.8001, 0.02), 4)            # amplitude drop at T_med (quasi-static), 41 nodes
+61-LOGTAU_GRID = tau_nodes(31)                                     # 31 regular + exact limits
+62-C_FINE = np.round(np.arange(0.0, 0.8001, 0.01), 4)             # convergence check: doubled resolution
+63-LOGTAU_FINE = tau_nodes(61)
+64-TRUTHS = {"hmi": ({"kind": "M0"}, {"kind": "M1"}, {"kind": "M2", "delta": 0.2}, {"kind": "M2", "delta": 0.3},
+65-                  {"kind": "M2fix", "tau_days": 365.25}, {"kind": "M0", "family": True},
+66-                  {"kind": "M1", "family": True}),
+67-          "arise": ({"kind": "M0"}, {"kind": "M1"}, {"kind": "M2", "delta": 0.2}, {"kind": "M2", "delta": 0.3},
+68-                    {"kind": "M2fix", "tau_days": 365.25})}
+69-N_SIM = 1000
+70-SEED_BASE = {"hmi": 37_760_000, "arise": 37_770_000}
+71-DRY_SEED = 90_760_000
+72-STRONG = 1.0                    # |log10 BF| > 1 (BF > 10 or < 1/10): "favour"
+73-FP_MAX = 62                     # per 1000 replicates (passes 96.2 % at a true 5 % rate, 6.4 % at 7.5 %)
+74-BOUNDS = [(1.0, 200.0), (-1.0, 0.5), (0.0, 4000.0), (0.0, 0.95), (0.0, 4000.0)]   # s0, q, v, phi, w_family
+75-
+76-
+77-def sha(path):
+78-    h = hashlib.sha256()
+79-    with open(path, "rb") as f:
+80-        for chunk in iter(lambda: f.read(1 << 20), b""):
+--
+225:        self.L = np.linalg.cholesky(d.cov(theta))
+226-        self.logdet = 2 * np.sum(np.log(np.diag(self.L)))
+227-        self.G = len(gs)
+228-        self.U = np.empty((d.n, self.G * d.p))
+229-        self.logdetA = np.empty(self.G)
+230-        for k, g in enumerate(gs):
+231-            LZ = solve_triangular(self.L, d.C * g[:, None], lower=True, check_finite=False)
+232-            R = np.linalg.cholesky(LZ.T @ LZ).T
+233-            self.U[:, k * d.p:(k + 1) * d.p] = solve_triangular(R, LZ.T, trans=1, lower=False, check_finite=False).T
+234-            self.logdetA[k] = 2 * np.sum(np.log(np.diag(R)))
+235-
+236-    def ll(self, y, profiled=False):
+237-        Ly = solve_triangular(self.L, y, lower=True, check_finite=False)
+238-        proj = (Ly @ self.U).reshape(self.G, self.d.p)
+239-        q = Ly @ Ly - np.sum(proj ** 2, axis=1)
+240-        if profiled:
+241-            return -0.5 * (q + self.logdet + self.d.n * LN2PI)
+242-        return -0.5 * (q + self.logdetA + self.logdet + (self.d.n - self.d.p) * LN2PI)
+243-
+244-
+245-def ll_stream(y, d, theta, gs):
+246-    """Integrated ll for many denominators without storing the bases (memory-light; convergence check)."""
+247-    L = np.linalg.cholesky(d.cov(theta))
+248-    logdet = 2 * np.sum(np.log(np.diag(L)))
+249-    Ly = solve_triangular(L, y, lower=True, check_finite=False)
+250-    out = np.empty(len(gs))
+251-    for k, g in enumerate(gs):
+252-        LZ = solve_triangular(L, d.C * g[:, None], lower=True, check_finite=False)
+253-        R = np.linalg.cholesky(LZ.T @ LZ)
+254-        proj = solve_triangular(R, LZ.T @ Ly, lower=True, check_finite=False)
+255-        out[k] = -0.5 * (Ly @ Ly - proj @ proj + 2 * np.sum(np.log(np.diag(R))) + logdet + (d.n - d.p) * LN2PI)
+--
+459:def calibration_summary(rows):
+460-    df = pd.DataFrame(rows)
+461-    out = {}
+462-    for (level, truth), g in df.groupby(["level", "truth"]):
+463-        rec = {}
+464-        for k in ("log10_BF10", "log10_BF21", "log10_BF20"):
+465-            v = g.bf.map(lambda b: b[k]).to_numpy(float)
+466-            fav, against = int(np.sum(v > STRONG)), int(np.sum(v < -STRONG))
+467-            rec[k] = dict(n=len(v), favour=fav, favour_wilson=E.wilson(fav, len(v)), against=against,
+468-                          against_wilson=E.wilson(against, len(v)), median=float(np.median(v)),
+469-                          q05=float(np.quantile(v, .05)), q95=float(np.quantile(v, .95)))
+470-        out[f"{level}/{truth}"] = rec
+471-    return out
+472-
+473-
+474-def band(v):
+475-    a = abs(v)
+476-    return "evidenza simile sotto i prior scelti" if a < 0.5 else ("moderata" if a <= 1 else "forte")
+477-
+478-
+479:def reading(bf, cal, level, stage):
+480-    """Protocol section 4. BF > 10 for the larger model read as favour only if its false favours under every null are
+481-    <= 62/1000; BF < 1/10 read as favour to the smaller model only if, under the reference alternative, BF < 1/10 occurs
+482-    <= 62/1000; otherwise 'apparente, non calibrato'. A non-decisive BF with discrimination (Wilson lower bound) < 80 %
+483-    under the reference alternative is 'non decidibile per potenza'."""
+484-    fam = stage == "hmi"
+485-    spec = (("log10_BF21", ["M0", "M1"] + (["M0_fam", "M1_fam"] if fam else []), "M2_0.2", "M2", "M1"),
+486-            ("log10_BF10", ["M0"] + (["M0_fam"] if fam else []), "M1", "M1", "M0"))
+487-    out = {}
+488-    for k, nulls, alt, big, small in spec:
+489-        cal_fav = all(cal[f"{level}/{n}"][k]["favour"] <= FP_MAX * cal[f"{level}/{n}"][k]["n"] / 1000 for n in nulls)
+490-        ra = cal[f"{level}/{alt}"][k]
+491-        cal_against = ra["against"] <= FP_MAX * ra["n"] / 1000
+492-        power = ra["favour_wilson"][0] >= 0.80
+493-        v = bf[k]
+494-        if v > STRONG:
+495-            txt = f"favore a {big}" if cal_fav else f"favore apparente a {big}, non calibrato"
+496-        elif v < -STRONG:
+497-            txt = f"favore a {small}" if cal_against else f"favore apparente a {small}, non calibrato"
+498-        else:
+499-            txt = (f"{band(v)} ({'verso ' + big if v > 0 else 'verso ' + small}); evidenza non decisiva"
+500-                   + ("" if power else "; non decidibile per potenza"))
+501-        out[k] = dict(value=float(v), calibrated_favour=cal_fav, calibrated_against=cal_against,
+502-                      power_adequate=power, reading=txt + " (condizionato ai prior)")
+503-    return out
+504-
+505-
+506-# ----------------------------------------------------------------------------- out-of-block predictive score (observed)
+507-
+508-def subset(d, m):
+509-    """Rows m of an R1 level (C2 subsets are built from the subset of their member regions: not needed, C2 is
+--
+555:def observed(stage, dry):
+556-    if dry:
+557-        return synthetic({"kind": "M0"}, DRY_SEED + 9000)
+558-    if stage == "hmi":
+559-        resp = pd.read_csv(ROWS_R1, usecols=["HARPNUM", "T_REC", "response_e_mm"])
+560-        m = S["rows"][["HARPNUM", "T_REC"]].merge(resp, on=["HARPNUM", "T_REC"], how="left", validate="one_to_one")
+561-        return m.response_e_mm.to_numpy(float)
+562-    import eq8_arise_efficiency_e1 as E1
+563-    v = E1.read_arise_values()
+564-    R = S["rows"]
+565-    m = R[["CR", "Label", "cycle"]].merge(v[["CR", "Label", "flux_pos", "flux_neg", "Di"]], on=["CR", "Label"],
+566-                                          how="left", validate="one_to_one")
+567-    sigma = m.cycle.map({23: -1.0, 24: 1.0, 25: -1.0})
+568-    return E1.efficiency(sigma, m.Di, m.flux_pos + m.flux_neg.abs(), E1.R_ARISE).to_numpy(float)
+569-
+570-
+571-def inputs(stage):
+572-    base = [PROTOCOL, Path("scripts/eq8_a_bayes.py"), Path("scripts/eq8_hmi_r1.py"), Path("scripts/eq8_hmi_r1_prechecks.py"),
+573-            Path("scripts/eq8_e_power.py"), Path("python/sharpbl/cycle_boundary.py"), Path("python/sharpbl/cycle.py"),
+574-            Path("python/sharpbl/provenance.py"), GENERATOR, EB.RECEIPT, ROWS_R1, ROWS_C2]
+575-    if stage == "arise":
+576-        base += [Path("scripts/eq8_arise_efficiency_e1.py"), Path("scripts/eq8_arise_match_p0.py"), EB.ARISE,
+577-                 EB.PREDICTORS, EB.CATALOG, EB.COMMON]
+578-    return base
+579-
+580-
+581-def freeze(stage, approval):
+582-    out = OUT / stage.upper()
+583-    out.mkdir(parents=True, exist_ok=True)
+584-    eb = json.loads(EB.RECEIPT.read_text())["sha256"]
+585-    if eb.get(str(GENERATOR)) != sha(GENERATOR) or (stage == "arise" and eb.get(str(EB.ARISE)) != sha(EB.ARISE)):
+
+exec
+/bin/bash -lc 'nl -ba scripts/eq8_at_bayes.py | sed -n "351,371p;820,880p"' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+   351	def reliability(rows):
+   352	    """Per level and model: classes of P(M | y) of width 0.1 with n, mean predicted, true frequency, signed deviation and
+   353	    Wilson interval; share of replicates in classes with fewer than 30 cases; multiclass Brier score."""
+   354	    out = {}
+   355	    for level in ("R1", "C2"):
+   356	        rs = [x for x in rows if x["level"] == level]
+   357	        if not rs:
+   358	            continue
+   359	        Pm = np.array([x["P"] for x in rs])
+   360	        truth = np.array([int(x["truth"][1]) for x in rs])
+   361	        onehot = np.eye(3)[truth]
+   362	        rec = dict(n=len(rs), brier=float(np.mean(np.sum((Pm - onehot) ** 2, axis=1))), models={})
+   363	        for k in range(3):
+   364	            cls = np.minimum((Pm[:, k] * 10).astype(int), 9)
+   365	            classes, small = [], 0
+   366	            for b in range(10):
+   367	                m = cls == b
+   368	                n = int(m.sum())
+   369	                if n == 0:
+   370	                    continue
+   371	                hit = int(onehot[m, k].sum())
+   820	def timing():
+   821	    t = time.time()
+   822	    setup()
+   823	    t1 = time.time()
+   824	    precompute(profiles=False)
+   825	    t2 = time.time()
+   826	    precompute(profiles=True)
+   827	    t3 = time.time()
+   828	    print(f"setup {t1 - t:.1f} s; precomputation without profiles {t2 - t1:.1f} s, with profiles {t3 - t2:.1f} s")
+   829	    print(f"peak memory after precomputation: {resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024:.0f} MiB")
+   830	    for short in PROXIES:
+   831	        for level in ("R1", "C2"):
+   832	            lv = P[short]["lev"][level]
+   833	            y = level_values(gen_y(np.random.default_rng(3), truth_D(short, TRUTHS[3]), False), level)[lv["ok"]]
+   834	            t = time.time()
+   835	            for _ in range(5):
+   836	                analyse_masked(short, level, y, profile=False)
+   837	            a = (time.time() - t) / 5
+   838	            t = time.time()
+   839	            for _ in range(3):
+   840	                ab_profile_pre(y, lv["d"], lv["ab"])
+   841	            b = (time.time() - t) / 3
+   842	            print(f"{short} {level} n={lv['d'].n}: analysis {a:.3f} s, (a, b) profile {b:.3f} s")
+   843	    for task in (("truth", "01b", 3, 0, True), ("mix2", "01b", None, 0, True)):
+   844	        t = time.time()
+   845	        one_task(task)
+   846	        print(f"task {task[:2]}: {time.time() - t:.2f} s")
+   847	
+   848	
+   849	def main():
+   850	    ap = argparse.ArgumentParser()
+   851	    ap.add_argument("cmd", choices=["selftest", "timing", "freeze", "run"])
+   852	    ap.add_argument("--approval")
+   853	    ap.add_argument("--procs", type=int, default=10)
+   854	    ap.add_argument("--out")
+   855	    ap.add_argument("--dry-synthetic", action="store_true")
+   856	    ap.add_argument("--limit", type=int)
+   857	    ap.add_argument("--no-observed", action="store_true", help="selftest without the section 6.6 reproduction")
+   858	    a = ap.parse_args()
+   859	    if a.cmd == "selftest":
+   860	        selftest(observed=not a.no_observed)
+   861	    elif a.cmd == "timing":
+   862	        timing()
+   863	    elif a.cmd == "freeze":
+   864	        if not a.approval:
+   865	            raise SystemExit("--approval required")
+   866	        freeze(a.approval)
+   867	    elif a.cmd == "run":
+   868	        if a.dry_synthetic:
+   869	            out = Path(a.out or "/tmp/A_T_DRY")
+   870	            if str(out.resolve()).startswith(str(Path("results").resolve())):
+   871	                raise SystemExit("dry run must write outside results/")
+   872	            run(a.procs, out, dry=True, limit=a.limit)
+   873	        else:
+   874	            if a.limit:
+   875	                raise SystemExit("--limit only with --dry-synthetic")
+   876	            run(a.procs, OUT)
+   877	
+   878	
+   879	if __name__ == "__main__":
+   880	    main()
+
+exec
+/bin/bash -lc 'rg -n "def _t_areas|''^import eq8" scripts/eq8_figures_nota.py -A12' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+719:def _t_areas():
+720-    """Hemispheric sunspot areas (Greenwich + USAF/NOAA), T = sqrt(A/100 uHem), SG 7 CR (recipe of H6 areas and C long)."""
+721-    import sys
+722-    sys.path.insert(0, "scripts")
+723-    import eq8_c_long as CL
+724-    fr = CL.area_frame()
+725-    mins = CL.minima(fr)
+726-    fr["cycle"] = [CL.cycle_of_cr(mins, h, k) for h, k in zip(fr.hemisphere, fr.cr)]
+727-    return fr[["cr", "hemisphere", "T", "Tdot_per_day", "cycle"]].rename(columns={"cycle": "cyc"}), mins
+728-
+729-
+730-def _ts_pair(df, xcol, name_T, name_Td, title_T, title_Td, formula_T, ylabT, cap_T, cap_Td, vline=None):
+731-    for col, name, title, ylab, cap, form in (("T", name_T, title_T, ylabT, cap_T, formula_T),
+
+exec
+/bin/bash -lc 'rg -n "NaN|coverage_wilson" reviews/AUTONOMA_20261224_AT/PROVA_SECCO_AT/CALIBRATION_AT_09.json | head' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+720:     "coverage_wilson": [
+721:      NaN,
+722:      NaN
+733:        "coverage_wilson": [
+748:        "coverage_wilson": [
+765:        "coverage_wilson": [
+780:        "coverage_wilson": [
+797:        "coverage_wilson": [
+812:        "coverage_wilson": [
+829:        "coverage_wilson": [
+
+exec
+/bin/bash -lc 'rg -n "def tau_posterior|def tau_sensitivity" scripts/eq8_a_bayes.py -A23' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+299:def tau_posterior(l2, cmax=0.5, tau=(0.1, 5.0)):
+300-    """Marginal posterior of log10 tau under M2 on the prior support, quantiles 5-50-95 % next to the prior's."""
+301-    mc = C_GRID <= cmax + 1e-12
+302-    lo, hi = np.log10(tau[0]), np.log10(tau[1])
+303-    mt = (LOGTAU_GRID >= lo - 1e-12) & (LOGTAU_GRID <= hi + 1e-12)
+304-    x = LOGTAU_GRID[mt]
+305-    inner = np.array([logsumexp_trapz(l2[mc][:, j], C_GRID[mc]) for j in np.where(mt)[0]])
+306-    w = np.exp(inner - inner.max())
+307-    cdf = np.concatenate([[0], np.cumsum(0.5 * (w[1:] + w[:-1]) * np.diff(x))])
+308-    cdf /= cdf[-1]
+309-    q = {f"q{int(p * 100):02d}": float(10 ** np.interp(p, cdf, x)) for p in (0.05, 0.5, 0.95)}
+310-    prior = {f"q{int(p * 100):02d}": float(10 ** (lo + p * (hi - lo))) for p in (0.05, 0.5, 0.95)}
+311-    return dict(posterior_years=q, prior_years=prior)
+312-
+313-
+314-def drop_posterior(l1, cmax=0.5):
+315-    mc = C_GRID <= cmax + 1e-12
+316-    x, lv = C_GRID[mc], l1[mc]
+317-    w = np.exp(lv - lv.max())
+318-    cdf = np.concatenate([[0], np.cumsum(0.5 * (w[1:] + w[:-1]) * np.diff(x))])
+319-    cdf /= cdf[-1]
+320-    return {f"q{int(p * 100):02d}": float(np.interp(p, cdf, x)) for p in (0.05, 0.5, 0.95)}
+321-
+322-
+
+exec
+/bin/bash -lc 'nl -ba scripts/eq8_at_bayes.py | sed -n "734,819p"' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+   734	def selftest(observed=True):
+   735	    A.selftest()                                                     # step A synthetic checks (unchanged)
+   736	    S = setup()
+   737	    precompute()
+   738	    # the two versions equal those of t_versions (descriptive builder of section 6.6)
+   739	    tv = F.t_versions()
+   740	    for short, name in PROXIES.items():
+   741	        d, unit = proxy_series(short)
+   742	        d0, unit0 = tv[name][0], tv[name][1]
+   743	        assert unit == unit0 and d.reset_index(drop=True).equals(d0.reset_index(drop=True)), short
+   744	    # sizes, keys and regions without predictors inside valid C2 cells
+   745	    for short in PROXIES:
+   746	        for level in ("R1", "C2"):
+   747	            n = int(P[short]["lev"][level]["ok"].sum())
+   748	            assert n == EXPECTED_N[short][level] and P[short]["lev"][level]["d"].n == n, (short, level, n)
+   749	        npr = nopred_in_valid_cells(short)
+   750	        assert npr["n"] == EXPECTED_NOPRED_IN_C2[short], (short, npr)
+   751	        print(short, "regions without predictors in valid C2 cells:", npr)
+   752	    # implied tau of the M2 truths (Codex) and support matrix
+   753	    for short in PROXIES:
+   754	        t = [P[short]["taus"][0.2] / YEAR, P[short]["taus"][0.3] / YEAR]
+   755	        assert all(abs(a - b) < 5e-4 for a, b in zip(t, EXPECTED_TAU_YR[short])), (short, t)
+   756	    # generator: same draws as step A (variant A data and truths of step A reproduce A.synthetic exactly)
+   757	    for ti, t in enumerate(TRUTHS):
+   758	        seed = 91_999_000 + ti
+   759	        mine = gen_y(np.random.default_rng(seed), A.truth_D(t), bool(t.get("family")))
+   760	        assert np.array_equal(mine, A.synthetic(t, seed)), t
+   761	    assert np.array_equal(gen_y(np.random.default_rng(7), np.ones(len(G["mu0"])), False),
+   762	                          A.synthetic({"kind": "M0"}, 7))
+   763	    # D = 1 where the proxy is missing
+   764	    for short in PROXIES:
+   765	        miss = ~P[short]["lev"]["R1"]["ok"]
+   766	        assert np.all(truth_D(short, TRUTHS[3])[miss] == 1.0) and np.all(truth_D(short, TRUTHS[1])[miss] == 1.0)
+   767	    # precomputed (a, b) profile equals step A's ab_profile; c = 0 row of M2 equals M0; identification rule on a flat surface
+   768	    for short in PROXIES:
+   769	        for level in ("R1", "C2"):
+   770	            lv = P[short]["lev"][level]
+   771	            y = level_values(gen_y(np.random.default_rng(11), truth_D(short, TRUTHS[3]), False), level)[lv["ok"]]
+   772	            a = ab_profile_pre(y, lv["d"], lv["ab"])
+   773	            b = A.ab_profile(y, lv["d"], S["theta"])
+   774	            assert a["set_touches_axes_or_limits"] == b["set_touches_axes_or_limits"] and abs(a["ll_max"] - b["ll_max"]) < 1e-8
+   775	            g0 = A.g_of(lv["d"], 0.0, 2 * YEAR)
+   776	            assert np.allclose(g0, 1.0)
+   777	    flat = {k: dict(posterior_years=A.tau_posterior(np.zeros((len(A.C_GRID), len(A.LOGTAU_GRID))), 0.5, v)["prior_years"])
+   778	            for k, v in A.PRIORS_TAU.items()}
+   779	    idf = identification(flat, dict(set_touches_axes_or_limits=False))
+   780	    assert not idf["identified"] and not any(idf["width_ok"].values())
+   781	    assert abs(WIDTH_RATIO * 0.9 * np.log10(50) - 0.76454) < 1e-5
+   782	    # mixture (i): beta projection and covariance factor are those of the level
+   783	    for short in PROXIES:
+   784	        for level in ("R1", "C2"):
+   785	            lv = P[short]["lev"][level]
+   786	            assert lv["beta"].shape == (lv["d"].p,) and np.allclose(lv["pre"].L @ lv["pre"].L.T, lv["d"].cov(S["theta"]))
+   787	    # seeds: expanded seeds distinct and inside the range
+   788	    s = all_seeds()
+   789	    assert len(set(s)) == len(s) == 2 * (len(TRUTHS) * N_SIM + 3 * N_MIX) and min(s) >= 45_500_000 and max(s) <= 45_599_999
+   790	    sd = all_seeds(dry=True)
+   791	    assert len(set(sd)) == len(sd) and DRY_RESPONSE_SEED not in sd and not set(sd) & set(s)
+   792	    # one task of each kind runs and has the expected keys
+   793	    for task in (("truth", "01b", 2, 0, True), ("mix1", "09", "C2", 0, True), ("mix2", "09", None, 0, True)):
+   794	        res = one_task(task)
+   795	        assert {row_task_key(x) for x in res} == {task_key(task)}, task
+   796	    # published values of section 6.6 (post hoc; the response is read only here and after the calibration in run)
+   797	    if observed:
+   798	        y = A.observed("hmi", False)
+   799	        res = {}
+   800	        for short in PROXIES:
+   801	            res[short] = {}
+   802	            for level in ("R1", "C2"):
+   803	                lv = P[short]["lev"][level]
+   804	                l0, l1, l2 = A.surfaces(lv["pre"].ll(level_values(y, level)[lv["ok"]]))
+   805	                bf, pr = {}, {}
+   806	                for kc, cmax in A.PRIORS_C.items():
+   807	                    for kt, tau in A.PRIORS_TAU.items():
+   808	                        ev = A.evidences(l0, l1, l2, cmax, tau)
+   809	                        bf[f"{kc}/{kt}"] = A.bayes_factors(ev)
+   810	                        e = np.array([ev["M0"], ev["M1"], ev["M2"]])
+   811	                        p = np.exp(e - e.max())
+   812	                        pr[f"{kc}/{kt}"] = (p / p.sum()).tolist()
+   813	                res[short][level] = dict(bf=bf, P=pr)
+   814	        w = check_section_66(res)
+   815	        assert w < 1e-9, w
+   816	        print("section 6.6 reproduced, max abs diff", w)
+   817	    print("selftest ok")
+   818	
+   819	
+
+exec
+/bin/bash -lc 'rg -n "S5_DONE|run.lock" scripts/*s5*.py' in /home/gianluca/BL_v8_3_stable
+ exited 1 in 0ms:
+exec
+/bin/bash -lc 'head -2 results/EQ8_A_ALL_T/A_ALL_T_TAU.csv' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+version,level,prior_tau,T_med,median_yr,ci90_yr,P_tau_gt_1yr,prior_P_tau_gt_1yr,prior_median_yr
+01_SSN_mensile,R1,primary,6.093380866138869,0.6250091847485717,"[0.1205590445867222, 3.287332345051488]",0.36130534929006586,0.4114080899322211,0.7071067811865476
+
+exec
+/bin/bash -lc 'sed -n "193,213p;482,487p;636,648p" scripts/eq8_at_bayes.py' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+    return out
+
+
+def tau_all(l2):
+    return {k: A.tau_posterior(l2, A.PRIORS_C["primary"], v) for k, v in A.PRIORS_TAU.items()}
+
+
+def identification(taus, prof):
+    """Protocol section 5: (1) for each tau prior, 5-95 % posterior width in log10 tau <= 0.5 x 0.9 x log10(max/min) of
+    that prior; (2) posterior medians under short, long, wide within 0.15 dex of the posterior median under the primary;
+    (3) the (a, b) set {Delta log L <= 3} touches neither axes nor grid limits."""
+    c1 = {}
+    for k, (lo, hi) in A.PRIORS_TAU.items():
+        q = taus[k]["posterior_years"]
+        c1[k] = bool(np.log10(q["q95"]) - np.log10(q["q05"]) <= WIDTH_RATIO * 0.9 * np.log10(hi / lo) + 1e-12)
+    m0 = np.log10(taus["primary"]["posterior_years"]["q50"])
+    c2 = {k: bool(abs(np.log10(taus[k]["posterior_years"]["q50"]) - m0) <= MED_TOL + 1e-12)
+          for k in ("short", "long", "wide")}
+    c3 = (not prof["set_touches_axes_or_limits"]) if prof is not None else None
+    ok = all(c1.values()) and all(c2.values()) and bool(c3)
+    return dict(identified=bool(ok), width_ok=c1, median_ok=c2, profile_ok=c3)
+def inputs():
+    return [PROTOCOL, Path("scripts/eq8_at_bayes.py"), Path("scripts/eq8_a_bayes.py"), Path("scripts/eq8_a_all_T.py"),
+            Path("scripts/eq8_bic_tau_versions.py"), Path("scripts/eq8_figures_nota.py"), Path("scripts/eq8_hmi_r1.py"),
+            Path("scripts/eq8_hmi_r1_prechecks.py"), Path("scripts/eq8_e_power.py"), Path("python/sharpbl/cycle_boundary.py"),
+            Path("python/sharpbl/cycle.py"), Path("python/sharpbl/provenance.py"), A.GENERATOR, EB.RECEIPT, A.ROWS_R1,
+            A.ROWS_C2, Path(F.S1)]
+                    e = np.array([ev["M0"], ev["M1"], ev["M2"]])
+                    p = np.exp(e - e.max())
+                    pr[f"{kc}/{kt}"] = (p / p.sum()).tolist()
+            taus = tau_all(l2)
+            prof = A.ab_profile(yy, d, S["theta"])
+            ident = identification(taus, prof)
+            rd = A.reading(bf["primary/primary"], cal[short]["bf"], level, "hmi")
+            o3 = cal[short]["o3"][level]["passed"]
+            res[short][level] = dict(n=int(d.n), bf=bf, P=pr, tau=taus, drop_M1=A.drop_posterior(l1), ab_profile=prof,
+                                     identification=ident, reading=rd, verdict=verdict(rd), o3_passed=o3,
+                                     tau_reading=tau_reading(rd, ident, o3, taus),
+                                     convergence_max_abs_dlog10BF=A.convergence(yy, d, S["theta"]))
+    return res
+
+exec
+/bin/bash -lc 'rg -n "S5_DONE|run.lock" scripts -g "*s5*" | head' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+exec
+/bin/bash -lc 'rg -n "NaN" reviews/AUTONOMA_20261224_AT/PROVA_SECCO_AT/CALIBRATION_AT_01b.json | head' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+721:      NaN,
+722:      NaN
+876:      NaN,
+877:      NaN
+1031:      NaN,
+1032:      NaN
+1191:      NaN,
+1192:      NaN
+1346:      NaN,
+1347:      NaN
+
+exec
+/bin/bash -lc 'rg -n "tau_sensitivity|prior_P_tau" scripts/eq8_a*.py' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+scripts/eq8_a_all_T.py:96:        ax[1, j].axhline(float(t.prior_P_tau_gt_1yr.dropna().iloc[0]), color="k", lw=1, ls="--", label="prior")
+scripts/eq8_a_bayes.py:334:        out["tau_sensitivity"] = {k: tau_posterior(l2, PRIORS_C["primary"], v) for k, v in PRIORS_TAU.items()}
+
+exec
+/bin/bash -lc 'sed -n "544,553p;665,675p;690,722p" scripts/eq8_at_bayes.py' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+def hold_s5_lock():
+    """Protocol section 7: S5 has precedence; the run holds the S5 lock for its whole life and needs S5_DONE."""
+    fh = open(S5_DIR / "run.lock", "w")
+    try:
+        fcntl.flock(fh, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        raise SystemExit("A-T: S5 is running (lock held); not started")
+    if not (S5_DIR / "S5_DONE").exists():
+        raise SystemExit("A-T: S5 not done (S5_DONE missing); not started")
+    return fh
+    tasks += [("mix1", s, lv, r, dry) for s in PROXIES for lv in ("R1", "C2") for r in range(nm)]
+    tasks += [("mix2", s, None, r, dry) for s in PROXIES for r in range(nm)]
+    rows_path = out / "REPLICATES_AT.jsonl"
+    rows = read_rows(rows_path)
+    done = {}
+    for x in rows:
+        done[row_task_key(x)] = done.get(row_task_key(x), 0) + 1
+    complete = {k for k, c in done.items() if c == rows_per_task(k)}
+    rows = [x for x in rows if row_task_key(x) in complete]           # partial tasks are redone
+    todo = [t for t in tasks if task_key(t) not in complete]
+    print(f"{len(tasks) - len(todo)} tasks done, {len(todo)} to run", flush=True)
+    want = {task_key(t) for t in tasks}
+    got = {}
+    for x in rows:
+        got[row_task_key(x)] = got.get(row_task_key(x), 0) + 1
+    if set(got) != want or any(c != rows_per_task(k) for k, c in got.items()):
+        raise SystemExit("A-T stopped: replicate keys differ from the expected set (response not opened)")
+    precompute(profiles=False)
+    cal, cal_sha = {}, {}
+    for short in PROXIES:
+        cal[short] = calibration(rows, short)
+        f = out / f"CALIBRATION_AT_{short}.json"
+        write_x(f, json.dumps(cal[short], indent=1, default=float, ensure_ascii=False), dry)
+        cal_sha[short] = A.sha(f)
+        print(f"calibration {short} written before the response is read:", cal_sha[short], flush=True)
+    # ---- the response (once) ----
+    write_x(out / "RESPONSE_OPENED", time.strftime("%Y-%m-%d %H:%M:%S") + "\n", dry)
+    y = observed_values(dry)
+    if not np.isfinite(y).all():
+        raise SystemExit(f"A-T stopped: {int((~np.isfinite(y)).sum())} non-finite responses")
+    res = observed_analysis(y, cal)
+    check = None if dry else check_section_66(res)
+    summary = dict(stage="A-T", dry_synthetic=dry, calibration_sha256=cal_sha, theta_fixed=A.S["theta"].tolist(),
+                   section_66_max_abs_diff=check, results=res,
+                   o3={s: {lv: cal[s]["o3"][lv]["passed"] for lv in ("R1", "C2")} for s in PROXIES})
+    write_x(out / "SUMMARY_AT.json", json.dumps(summary, indent=1, default=float, ensure_ascii=False), dry)
+    if not dry:
+        if check is None or check > 1e-9:
+            raise SystemExit(f"A-T: observed values differ from section 6.6 by {check} (> 1e-9): check before reading")
+        rec = dict(freeze_receipt_sha256=A.sha(OUT / "FREEZE_AT.json"),
+                   products={p.name: A.sha(p) for p in [rows_path, out / "SUMMARY_AT.json"]
+                             + [out / f"CALIBRATION_AT_{s}.json" for s in PROXIES]})
+        write_x(out / "RUN_RECEIPT_AT.json", json.dumps(rec, indent=1), dry)
+    for short in PROXIES:
+
+exec
+/bin/bash -lc 'rg -n "P_tau_gt_1yr|def .*tau" scripts/eq8_a_all_T.py' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+95:        ax[1, j].bar(x, t.P_tau_gt_1yr, color="#d62728", alpha=0.8, label="posteriore")
+96:        ax[1, j].axhline(float(t.prior_P_tau_gt_1yr.dropna().iloc[0]), color="k", lw=1, ls="--", label="prior")
+
+exec
+/bin/bash -lc 'rg -n "S5_DONE|S5_LONG" scripts | head -12' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+scripts/eq8_s5_br_long_smoothing.py:9:sensitivity levels, seeds, paths and receipts. Rules: docs/PROTOCOL_EQ8_S5_LONG_SMOOTHING_DRAFT.md § 4.
+scripts/eq8_s5_br_long_smoothing.py:36:PROTOCOL = Path("docs/PROTOCOL_EQ8_S5_LONG_SMOOTHING.md")
+scripts/eq8_s5_br_long_smoothing.py:247:STAGE = "EQ8_S5_LONG_SMOOTHING_BR"
+scripts/eq8_at_bayes.py:47:S5_DIR = Path("results/EQ8_SSN/S5_LONG")
+scripts/eq8_at_bayes.py:545:    """Protocol section 7: S5 has precedence; the run holds the S5 lock for its whole life and needs S5_DONE."""
+scripts/eq8_at_bayes.py:551:    if not (S5_DIR / "S5_DONE").exists():
+scripts/eq8_at_bayes.py:552:        raise SystemExit("A-T: S5 not done (S5_DONE missing); not started")
+scripts/eq8_s5_long_smoothing.py:10:Rules: docs/PROTOCOL_EQ8_S5_LONG_SMOOTHING_DRAFT.md (draft; a frozen copy is written before any run on the observed
+scripts/eq8_s5_long_smoothing.py:38:PROTOCOL = Path("docs/PROTOCOL_EQ8_S5_LONG_SMOOTHING.md")
+scripts/eq8_s5_long_smoothing.py:39:OUT = Path("results/EQ8_SSN/S5_LONG")
+scripts/eq8_s5_long_smoothing.py:385:STAGE = "EQ8_S5_LONG_SMOOTHING_SSN"
+
+exec
+/bin/bash -lc 'rg -n "def .*|wilson=" scripts/eq8_at_bayes.py | tail -34' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+283:def _init(profiles=True):
+290:def wilson(k, n):
+294:def tau_metrics(rows, prior="primary"):
+299:    def block(rs):
+311:        return dict(n=n, coverage=cov, coverage_rate=cov / n, coverage_wilson=wilson(cov, n),
+318:def o3_summary(rows_truth, short):
+342:                             joint_wilson=wj, joint_ok=joint_ok, coverage_identified=cov, coverage_wilson=wc,
+351:def reliability(rows):
+374:                                    signed_dev=hit / n - mp, wilson=wilson(hit, n),
+382:def per_truth_probabilities(rows_truth):
+392:def calibration(rows, short):
+404:def verdict(rd):
+417:def tau_reading(rd, ident, o3_passed, taus):
+433:def keys_tables():
+444:def nopred_in_valid_cells(short):
+463:def predictor_digest():
+473:def all_seeds(dry=False):
+482:def inputs():
+490:def design_record():
+501:def freeze(approval):
+526:def verify():
+544:def hold_s5_lock():
+556:def read_rows(path):
+573:def task_key(t):
+578:def row_task_key(x):
+586:def rows_per_task(key):
+590:def write_x(path, text, dry):
+598:def observed_values(dry):
+604:def check_section_66(results):
+621:def observed_analysis(y, cal):
+651:def run(procs, out, dry=False, limit=None):
+734:def selftest(observed=True):
+820:def timing():
+849:def main():
+
+exec
+/bin/bash -lc 'sed -n "350,380p;526,540p" scripts/eq8_at_bayes.py' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+
+def reliability(rows):
+    """Per level and model: classes of P(M | y) of width 0.1 with n, mean predicted, true frequency, signed deviation and
+    Wilson interval; share of replicates in classes with fewer than 30 cases; multiclass Brier score."""
+    out = {}
+    for level in ("R1", "C2"):
+        rs = [x for x in rows if x["level"] == level]
+        if not rs:
+            continue
+        Pm = np.array([x["P"] for x in rs])
+        truth = np.array([int(x["truth"][1]) for x in rs])
+        onehot = np.eye(3)[truth]
+        rec = dict(n=len(rs), brier=float(np.mean(np.sum((Pm - onehot) ** 2, axis=1))), models={})
+        for k in range(3):
+            cls = np.minimum((Pm[:, k] * 10).astype(int), 9)
+            classes, small = [], 0
+            for b in range(10):
+                m = cls == b
+                n = int(m.sum())
+                if n == 0:
+                    continue
+                hit = int(onehot[m, k].sum())
+                mp = float(Pm[m, k].mean())
+                classes.append(dict(cls=f"{b / 10:.1f}-{(b + 1) / 10:.1f}", n=n, mean_pred=mp, true_freq=hit / n,
+                                    signed_dev=hit / n - mp, wilson=wilson(hit, n),
+                                    compatible=bool(wilson(hit, n)[0] <= mp <= wilson(hit, n)[1])))
+                small += n if n < 30 else 0
+            rec["models"][f"M{k}"] = dict(classes=classes, share_in_small_classes=small / len(rs))
+        out[level] = rec
+    return out
+
+def verify():
+    rec = json.loads((OUT / "FREEZE_AT.json").read_text())
+    if rec.get("stage") != "A-T" or not rec.get("approval") or rec.get("n_sim") != N_SIM or rec.get("n_mix") != N_MIX:
+        raise SystemExit("A-T refused: receipt stage, approval or sizes")
+    if set(rec["sha256"]) != {str(p) for p in inputs()}:
+        raise SystemExit("A-T refused: receipt inputs differ from the code")
+    for p, h in list(rec["sha256"].items()) + list(rec["keys_sha256"].items()):
+        if A.sha(p) != h:
+            raise SystemExit(f"A-T refused: {p} differs from the receipt")
+    if predictor_digest() != rec["design"]["predictors_sha256"]:
+        raise SystemExit("A-T refused: predictors differ from the receipt")
+    for (short, lv), df in keys_tables().items():
+        if not df.astype(str).equals(pd.read_csv(OUT / f"KEYS_AT_{short}_{lv}.csv").astype(str)):
+            raise SystemExit(f"A-T refused: keys {short}/{lv} differ from the frozen keys")
+    if (OUT / "RESPONSE_OPENED").exists():
+
+exec
+/bin/bash -lc 'rg -n "1 anno|affidabilità|ripresa" docs/PROTOCOL_EQ8_AT_DRAFT.md' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+6:affidabilità senza verdetto globale, semi, matrice scenario × prior, completezza e costo). Rev. 3: recepito il MODIFICO del giro 2
+21:  sono descrittive. A-T dà a questi due proxy la stessa calibrazione del passo A, più l'affidabilità delle probabilità e la
+58:  5–50–95 %, P(τ > 1 anno) accanto al prior) per i 4 prior di τ; profilo (a, b) del passo A (§ 3) e convergenza a risoluzione
+66:- **Verità** (come il passo A, stadio `hmi`): M0; M1 (calo 10 %); M2 a δ = 20 % e 30 % (τ dalla formula); M2 con a₁ e τ = 1 anno;
+106:- **Per ogni replica sotto M2** (δ = 20 %, 30 %, τ = 1 anno), per proxy e livello, con i prior primari: quantili 5–50–95 % della
+146:  poi aggregazione e maschere come nell'osservato): affidabilità sotto un modello d'errore diverso da quello assunto. 3000 repliche
+171:- **Prodotti:** `results/EQ8_AT/<proxy>/` (repliche `*.jsonl` per chiave, calibrazione, affidabilità, osservato), ricevute di
+175:  affidabilità dipende dalla numerosità (riportata).
+180:  l'acquisizione), senza scadenza né finestra oraria (Gianluca, 24/12), ripresa per chiave dopo un'interruzione.
+
+exec
+/bin/bash -lc 'rg -n "1yr|logsumexp_trapz" scripts/eq8_a_all_T.py -C3' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+92-        ax[0, j].set_ylim(0, 1)
+93-        ax[0, j].set_title(f"{lev}: P(M | dati), prior dei modelli 1/3 (righe punteggiate), prior primari", fontsize=9)
+94-        t = tau[tau.level == lev].set_index("version").reindex(order)
+95:        ax[1, j].bar(x, t.P_tau_gt_1yr, color="#d62728", alpha=0.8, label="posteriore")
+96:        ax[1, j].axhline(float(t.prior_P_tau_gt_1yr.dropna().iloc[0]), color="k", lw=1, ls="--", label="prior")
+97-        ax[1, j].set_xticks(x, lab, rotation=70, ha="right", fontsize=7)
+98-        ax[1, j].set_ylim(0, 1)
+99-        ax[1, j].set_ylabel("P(τ > 1 anno | dati, M2)")
+
+codex
+Ho trovato due problemi che incidono sul congelamento. Il riepilogo omette P(τ > 1 anno) e il controllo delle repliche può accettare due righe R1 al posto della coppia R1/C2. Verifico anche la ripresa dopo la scrittura della prima calibrazione.
+exec
+/bin/bash -lc 'sed -n "288,293p;369,377p;575,596p;604,619p" scripts/eq8_at_bayes.py' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+# ----------------------------------------------------------------------------- summaries
+
+def wilson(k, n):
+    return E.wilson(k, n) if n > 0 else (float("nan"), float("nan"))
+
+
+                if n == 0:
+                    continue
+                hit = int(onehot[m, k].sum())
+                mp = float(Pm[m, k].mean())
+                classes.append(dict(cls=f"{b / 10:.1f}-{(b + 1) / 10:.1f}", n=n, mean_pred=mp, true_freq=hit / n,
+                                    signed_dev=hit / n - mp, wilson=wilson(hit, n),
+                                    compatible=bool(wilson(hit, n)[0] <= mp <= wilson(hit, n)[1])))
+                small += n if n < 30 else 0
+            rec["models"][f"M{k}"] = dict(classes=classes, share_in_small_classes=small / len(rs))
+    return (short, kind, str(i), r)
+
+
+def row_task_key(x):
+    if x["kind"] == "truth":
+        i = str([A.truth_name(t) for t in TRUTHS].index(x["truth"]))
+    else:
+        i = x["level"] if x["kind"] == "mix1" else "None"
+    return (x["proxy"], x["kind"], i, x["r"])
+
+
+def rows_per_task(key):
+    return 1 if key[1] == "mix1" else 2
+
+
+def write_x(path, text, dry):
+    if dry:
+        path.write_text(text)
+    else:
+        with open(path, "x") as f:
+            f.write(text)
+
+def check_section_66(results):
+    """The observed Bayes factors and P(M | y) of 01b and 09 reproduce section 6.6 at full precision (CSV)."""
+    bf = pd.read_csv("results/EQ8_A_ALL_T/A_ALL_T_BF.csv")
+    pm = pd.read_csv("results/EQ8_A_ALL_T/A_ALL_T_MODEL_PROB.csv")
+    worst = 0.0
+    for short, name in PROXIES.items():
+        for level in ("R1", "C2"):
+            r = results[short][level]
+            for key, v in r["bf"].items():
+                kc, kt = key.split("/")
+                row = bf[(bf.version == name) & (bf.level == level) & (bf.prior_c == kc) & (bf.prior_tau == kt)].iloc[0]
+                worst = max(worst, *(abs(v[k] - row[k]) for k in ("log10_BF10", "log10_BF21", "log10_BF20")))
+                prow = pm[(pm.version == name) & (pm.level == level) & (pm.prior_c == kc) & (pm.prior_tau == kt)].iloc[0]
+                worst = max(worst, *(abs(a - b) for a, b in zip(r["P"][key], (prow.P_M0, prow.P_M1, prow.P_M2))))
+    return worst
+
+
+exec
+/bin/bash -lc 'sed -n "717,725p" reviews/AUTONOMA_20261224_AT/PROVA_SECCO_AT/CALIBRATION_AT_01b.json' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+     ],
+     "joint_ok": false,
+     "coverage_identified": 0,
+     "coverage_wilson": [
+      NaN,
+      NaN
+     ],
+     "coverage_state": "copertura non verificabile",
+     "coverage_ok": false,
+
+exec
+/bin/bash -lc 'sed -n "148,153p" docs/PROTOCOL_EQ8_AT_DRAFT.md' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+- **(iii) Verità fisse E-b** (le sette del § 3, stesse repliche del § 4): distribuzione di P(M0), P(M1), P(M2 | y) per verità
+  (media, quantili 5–50–95 %), separata dalla miscela.
+- **Uscite di (i) e (ii), per modello (M0, M1, M2):** classi di P(M | y) di ampiezza 0,1; per classe numerosità, probabilità media
+  prevista, frequenza vera del modello, **scarto firmato** (frequenza vera − probabilità media) con intervallo di Wilson 95 %; quota
+  delle repliche che cadono in classi con meno di 30 casi; punteggio di Brier. **Lettura descrittiva, classe per classe**, senza un
+  verdetto globale: un intervallo che contiene la previsione indica compatibilità alla precisione disponibile; si indicano le classi
+
+exec
+/bin/bash -lc 'rg -n "def .*tau|P_tau_gt" scripts/eq8_a_all_T.py scripts/eq8_a_bayes.py' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+scripts/eq8_a_bayes.py:55:def tau_nodes(n):
+scripts/eq8_a_bayes.py:212:def g_of(d, a, tau_days=0.0, b=None):
+scripts/eq8_a_bayes.py:279:def evidences(l0, l1, l2, cmax=0.5, tau=(0.1, 5.0), cg=C_GRID, tg=LOGTAU_GRID):
+scripts/eq8_a_bayes.py:299:def tau_posterior(l2, cmax=0.5, tau=(0.1, 5.0)):
+scripts/eq8_a_all_T.py:95:        ax[1, j].bar(x, t.P_tau_gt_1yr, color="#d62728", alpha=0.8, label="posteriore")
+scripts/eq8_a_all_T.py:96:        ax[1, j].axhline(float(t.prior_P_tau_gt_1yr.dropna().iloc[0]), color="k", lw=1, ls="--", label="prior")
+
+exec
+/bin/bash -lc 'rg -n "png|figures/|condizionato|tau_gt" scripts/eq8_at_bayes.py' in /home/gianluca/BL_v8_3_stable
+ exited 1 in 0ms:
+exec
+/bin/bash -lc 'sed -n "320,347p;651,662p" scripts/eq8_at_bayes.py' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+    under the primary prior among selected and identified replicates (>= 50; Wilson lower >= 0.80 and upper >= 0.90); other
+    priors' coverage recorded outside the criterion; O3 passed for a level only if both hold in all three scenarios."""
+    out = {}
+    for level in ("R1", "C2"):
+        rec = {}
+        for i in TAU_TRUTHS:
+            name = A.truth_name(TRUTHS[i])
+            rs = [x for x in rows_truth if x["level"] == level and x["truth"] == name]
+            n = len(rs)
+            joint = [x for x in rs if x["selected"] and x.get("ident", {}).get("identified")]
+            tt = rs[0]["tau_true_days"] / YEAR if rs else float("nan")
+            lo, hi = A.PRIORS_TAU["primary"]
+            in_support = bool(lo <= tt <= hi)
+            cov = sum(1 for x in joint if x["tau"]["primary"]["q05"] <= tt <= x["tau"]["primary"]["q95"])
+            wj, wc = wilson(len(joint), n), wilson(cov, len(joint))
+            joint_ok = bool(n > 0 and wj[0] >= JOINT_MIN)
+            if len(joint) < COV_NMIN:
+                cov_state, cov_ok = "copertura non verificabile", False
+            else:
+                cov_ok = bool(wc[0] >= COV_LO and wc[1] >= COV_HI)
+                cov_state = "copertura verificata" if cov_ok else "copertura non verificata"
+            rec[name] = dict(n=n, tau_true_years=tt, tau_true_in_primary_support=in_support, joint=len(joint),
+                             joint_wilson=wj, joint_ok=joint_ok, coverage_identified=cov, coverage_wilson=wc,
+                             coverage_state=cov_state, coverage_ok=cov_ok,
+                             passed=bool(joint_ok and cov_ok and in_support),
+                             metrics={k: tau_metrics(rs, k) for k in A.PRIORS_TAU},
+                             support_matrix={k: bool(v[0] <= tt <= v[1]) for k, v in A.PRIORS_TAU.items()})
+        out[level] = dict(scenarios=rec, passed=all(v["passed"] for v in rec.values()))
+def run(procs, out, dry=False, limit=None):
+    """Order (protocol section 7): receipt and S5 lock -> replicates by key -> key check -> CALIBRATION_AT_<proxy>.json
+    written and printed -> RESPONSE_OPENED -> observed readings -> check against section 6.6 -> SUMMARY_AT.json, receipt."""
+    out.mkdir(parents=True, exist_ok=True)
+    lock = None
+    setup()
+    if not dry:
+        lock = hold_s5_lock()
+        verify()
+        if not (out / "RUN_STARTED").exists():
+            with open(out / "RUN_STARTED", "x") as f:
+                f.write(time.strftime("%Y-%m-%d %H:%M:%S") + "\n")
+
+exec
+/bin/bash -lc 'rg -n "P_tau_gt_1yr=" scripts | head' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+scripts/eq8_tau_probabilities.py:102:    return dict(median_yr=q[0.5], ci90_yr=[q[0.05], q[0.95]], P_tau_gt_1yr=p_gt1, prior_P_tau_gt_1yr=prior_gt1,
+
+codex
+**MODIFICO** — A-T, codice giro 1. Prima del congelamento servono quattro correzioni in [eq8_at_bayes.py](/home/gianluca/BL_v8_3_stable/scripts/eq8_at_bayes.py).
+
+1. **Posteriore di τ e riproduzione del § 6.6** — righe 196–197, 604–618, 639–647 e 796–815. `tau_all()` restituisce solo i quantili. Aggiungere **P(τ > 1 anno)** a posteriori e a priori per ciascuno dei quattro prior di τ, mantenendo `cmax = 0,5`. Estendere il confronto a precisione piena ad `A_ALL_T_TAU.csv` per i campi disponibili e rifiutare valori non finiti. Il massimo di 1,3·10⁻¹² comunicato riguarda BF e probabilità dei modelli. [Protocollo, righe 57–60](/home/gianluca/BL_v8_3_stable/docs/PROTOCOL_EQ8_AT_DRAFT.md:57) · [Calcolo di riferimento](/home/gianluca/BL_v8_3_stable/scripts/eq8_tau_probabilities.py:102)
+
+2. **Completezza delle repliche** — righe 573–587, 667–674 e 690–695. Per `truth` e `mix2` il controllo conta due righe senza verificarne i livelli. Due R1 della stessa replica superano il controllo anche se manca C2. Verificare alla ripresa e prima della calibrazione le chiavi complete, con **una sola riga per livello atteso** e il seme previsto. Aggiungere alla prova a secco un duplicato R1 al posto di C2 e un seme errato.
+
+3. **Ripresa e ordine di pubblicazione** — righe 590–595 e 697–721. Se la corsa si interrompe dopo la prima calibrazione, al riavvio l’apertura esclusiva `x` fallisce sul file già presente. La prova a secco usa la sovrascrittura e quindi salta questo caso. Prima di `RESPONSE_OPENED`, scrivere le calibrazioni atomicamente e riusare quelle già complete dopo averne verificato il contenuto. Spostare inoltre il controllo della soglia del § 6.6 **prima** della scrittura di `SUMMARY_AT.json`. Provare l’interruzione fra le due calibrazioni con la stessa modalità di scrittura della corsa reale.
+
+4. **JSON e affidabilità** — righe 290–291, 333–343, 373–375 e 701. Con zero repliche selezionate e identificate, la prova a secco produce `NaN` nell’intervallo di Wilson. Usare `null` per l’intervallo indefinito e `allow_nan=False` in scrittura. In `reliability()` il Wilson salvato riguarda la frequenza vera. Per lo scarto firmato richiesto dal § 6, salvare anche i due estremi di Wilson meno `mean_pred`. [Prova 01b, riga 720](/home/gianluca/BL_v8_3_stable/reviews/AUTONOMA_20261224_AT/PROVA_SECCO_AT/CALIBRATION_AT_01b.json:720) · [Protocollo, righe 150–153](/home/gianluca/BL_v8_3_stable/docs/PROTOCOL_EQ8_AT_DRAFT.md:150)
+
+5. **Parti conformi** — righe 83–157, 181–279, 294–348, 351–428 e 433–553. Confermo le due miscele, i tre criteri d’identificabilità con `cmax = 0,5`, i denominatori O3, la copertura primaria fra selezionate e identificate, la matrice dei supporti, il Brier multiclasse, la quota nelle classi sotto 30 e i tre esiti di τ. `freeze()` include le impronte richieste, le chiavi, i predittori e le regioni prive di predittori. Nella corsa reale il lock e `S5_DONE` precedono `verify()` e il lock resta acquisito fino alla fine.
+
+Ho svolto la revisione sul codice e sui prodotti sintetici locali. S5 era in corso e non ho ripetuto i calcoli né avviato la corsa osservata.
+tokens used
+37,741
+**MODIFICO** — A-T, codice giro 1. Prima del congelamento servono quattro correzioni in [eq8_at_bayes.py](/home/gianluca/BL_v8_3_stable/scripts/eq8_at_bayes.py).
+
+1. **Posteriore di τ e riproduzione del § 6.6** — righe 196–197, 604–618, 639–647 e 796–815. `tau_all()` restituisce solo i quantili. Aggiungere **P(τ > 1 anno)** a posteriori e a priori per ciascuno dei quattro prior di τ, mantenendo `cmax = 0,5`. Estendere il confronto a precisione piena ad `A_ALL_T_TAU.csv` per i campi disponibili e rifiutare valori non finiti. Il massimo di 1,3·10⁻¹² comunicato riguarda BF e probabilità dei modelli. [Protocollo, righe 57–60](/home/gianluca/BL_v8_3_stable/docs/PROTOCOL_EQ8_AT_DRAFT.md:57) · [Calcolo di riferimento](/home/gianluca/BL_v8_3_stable/scripts/eq8_tau_probabilities.py:102)
+
+2. **Completezza delle repliche** — righe 573–587, 667–674 e 690–695. Per `truth` e `mix2` il controllo conta due righe senza verificarne i livelli. Due R1 della stessa replica superano il controllo anche se manca C2. Verificare alla ripresa e prima della calibrazione le chiavi complete, con **una sola riga per livello atteso** e il seme previsto. Aggiungere alla prova a secco un duplicato R1 al posto di C2 e un seme errato.
+
+3. **Ripresa e ordine di pubblicazione** — righe 590–595 e 697–721. Se la corsa si interrompe dopo la prima calibrazione, al riavvio l’apertura esclusiva `x` fallisce sul file già presente. La prova a secco usa la sovrascrittura e quindi salta questo caso. Prima di `RESPONSE_OPENED`, scrivere le calibrazioni atomicamente e riusare quelle già complete dopo averne verificato il contenuto. Spostare inoltre il controllo della soglia del § 6.6 **prima** della scrittura di `SUMMARY_AT.json`. Provare l’interruzione fra le due calibrazioni con la stessa modalità di scrittura della corsa reale.
+
+4. **JSON e affidabilità** — righe 290–291, 333–343, 373–375 e 701. Con zero repliche selezionate e identificate, la prova a secco produce `NaN` nell’intervallo di Wilson. Usare `null` per l’intervallo indefinito e `allow_nan=False` in scrittura. In `reliability()` il Wilson salvato riguarda la frequenza vera. Per lo scarto firmato richiesto dal § 6, salvare anche i due estremi di Wilson meno `mean_pred`. [Prova 01b, riga 720](/home/gianluca/BL_v8_3_stable/reviews/AUTONOMA_20261224_AT/PROVA_SECCO_AT/CALIBRATION_AT_01b.json:720) · [Protocollo, righe 150–153](/home/gianluca/BL_v8_3_stable/docs/PROTOCOL_EQ8_AT_DRAFT.md:150)
+
+5. **Parti conformi** — righe 83–157, 181–279, 294–348, 351–428 e 433–553. Confermo le due miscele, i tre criteri d’identificabilità con `cmax = 0,5`, i denominatori O3, la copertura primaria fra selezionate e identificate, la matrice dei supporti, il Brier multiclasse, la quota nelle classi sotto 30 e i tre esiti di τ. `freeze()` include le impronte richieste, le chiavi, i predittori e le regioni prive di predittori. Nella corsa reale il lock e `S5_DONE` precedono `verify()` e il lock resta acquisito fino alla fine.
+
+Ho svolto la revisione sul codice e sui prodotti sintetici locali. S5 era in corso e non ho ripetuto i calcoli né avviato la corsa osservata.

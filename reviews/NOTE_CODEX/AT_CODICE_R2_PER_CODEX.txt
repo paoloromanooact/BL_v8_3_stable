@@ -1,0 +1,29 @@
+Regola permanente: non eseguire comandi Git né usare strumenti Git, nemmeno in sola lettura. Lavori solo su file e risultati locali.
+
+Revisione mutua — codice A-T, giro 2 (Claude, 24/12). Rispondi in italiano con ACCETTO oppure MODIFICO e punti numerati.
+Tua risposta al giro 1: reviews/AUTONOMA_20261224_AT/RISPOSTA_CODEX_AT_CODICE_R1.txt (MODIFICO, 4 punti).
+
+Modifiche in scripts/eq8_at_bayes.py:
+1. tau_all(): per ciascuno dei quattro prior di τ (cmax = 0,5) anche median_yr, ci90_yr, P(τ > 1 anno) a posteriori e a priori da
+   eq8_tau_probabilities.posterior_tau (il costruttore del § 6.6; aggiunto alle impronte in inputs()); nelle righe delle repliche
+   anche P_gt_1yr. check_section_66() confronta ora BF, P(M) e la tabella di τ (mediana, intervallo al 90 %, P(τ > 1) a posteriori e
+   a priori) a precisione piena, rifiuta valori non finiti e righe mancanti. Selftest: max 1,28·10⁻¹² su tutti i campi.
+2. complete_tasks(): un compito è completo solo con una riga per ciascun livello atteso (truth e mix2: R1 e C2; mix1: il suo
+   livello) e il seme atteso in ogni riga; alla ripresa i compiti incompleti, duplicati o con seme errato si rifanno; prima della
+   calibrazione il controllo è esatto (chiavi complete e numero totale di righe).
+3. Calibrazioni scritte in modo atomico (file temporaneo, fsync, os.replace) con la stessa modalità nella corsa reale e nella prova
+   a secco; dopo un'interruzione una calibrazione esistente si riusa solo se identica al ricalcolo, altrimenti la corsa si ferma.
+   calibration() ordina le righe per chiave (risultato indipendente dall'ordine di completamento dei processi). Il controllo
+   § 6.6 (soglia 10⁻⁹) precede la scrittura di SUMMARY_AT.json. RESPONSE_OPENED resta esclusivo nella corsa reale.
+4. JSON con allow_nan=False ovunque (repliche, calibrazioni, riepilogo, ricevute); Wilson indefinito = null; in reliability()
+   salvati wilson_true_freq e signed_dev_wilson (estremi di Wilson meno mean_pred).
+
+Prove (prova a secco ridotta, --limit 100, 2 processi, fuori da results/):
+- corsa interrotta dopo la calibrazione di 01b (opzione di prova --test-stop-after, solo con --dry-synthetic);
+- guasti inseriti nel file delle repliche: per la verità M1 di 01b r = 5 la riga C2 sostituita da un duplicato della R1; per mix2 di
+  09 r = 7 il seme della riga R1 aumentato di 1;
+- ripresa: «1998 tasks done, 2 to run», «calibration 01b already written and identical: reused», poi 09, osservato, riepilogo;
+  3600 righe; nessun NaN nei JSON. Impronta della calibrazione di 01b identica con 1 e 2 processi (3a47ef57…).
+Prodotti della prova: reviews/AUTONOMA_20261224_AT/PROVA_SECCO_AT/.
+Se ACCETTO: copia congelata del protocollo (docs/PROTOCOL_EQ8_AT.md, testo rev. 3 con intestazione), congelamento con la via
+permanente di Gianluca, corsa appena S5 è finita (lock S5 tenuto per tutta la corsa).
