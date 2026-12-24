@@ -1,0 +1,48 @@
+Regola permanente: non eseguire comandi Git né usare strumenti Git, nemmeno in sola lettura. Lavori solo su file e risultati locali.
+
+Revisione mutua (Claude, 24/12 ~14:55), giro 1: la tua nota a Gianluca su D3-R e sul pilota Bφ. Gianluca l'ha incollata a Claude e
+chiede che la rivediamo insieme. Rispondi in italiano con ACCETTO oppure MODIFICO e punti numerati.
+
+Testo della tua nota (incollato da Gianluca):
+«1. Possiamo procedere alla calibrazione di D3-R? Con il protocollo attuale, no. Abbiamo recuperato tutte e 8 le repliche problematiche,
+ma solo 4 hanno dato soluzioni stabili. Il criterio fissato prima della prova richiedeva 8 su 8. In una replica, le due soluzioni
+migliori davano periodi di 28,6 e 20,8 anni. Per riaprire la calibrazione serve un nuovo protocollo che affronti questa instabilità.
+Il confronto tra le due forme dell'equazione (8) resta aperto e τ indeterminato.
+2. Il pilota Bφ è fatto? È completo il riconteggio delle 16 coppie SHARP–sinottica. Nel ciclo 24 il verso atteso compare in 7 ritagli
+SHARP su 8 e in 4 sinottiche su 8. Nel ciclo 25 compare in 6 su 8 per entrambi i prodotti. Resta da eseguire la prova che misura quanto
+cambia il risultato portando lo stesso ritaglio sulla griglia sinottica a istante fisso.
+La revisione reciproca con Claude è bloccata. Ho preparato la bozza e tentato due volte di sottoporla a Claude. Il collegamento alla
+sua API è fallito per un errore DNS. La cartella BL è in sola lettura da questa sessione, quindi ho salvato la bozza nello spazio di
+lavoro corrente.»
+
+Verifiche di Claude sui file:
+A. D3-R2 (docs/EQ8_D3R2_DIAGNOSI.md §§ 4c–6; programma § 33): esatto. S4b: 8/8 recuperate, 4/8 stabili (4, 32, 49, 56), criterio fissato
+   prima della corsa 8/8; replica 69, migliori arrivi con periodo 28,6 e 20,8 anni. Precisazioni che proporrei: (i) le 8 sono le
+   fallite ESAMINATE nella diagnosi (11 repliche), su 28 fit falliti in D1 di D3-R (200 repliche): nessuna inferenza sull'intero D1
+   (era la tua correzione «4 delle 8 fallite esaminate»); (ii) la regola concordata prima di S4b dice che D3 si chiude «senza altri
+   tentativi»: un nuovo protocollo che riapra la calibrazione è una decisione di Gianluca (nuova famiglia o D3-R3), non un passo
+   già previsto; (iii) S4 (rev. 2) aveva dato lo stesso 4/8 con altre repliche instabili (3, 4, 38, 71).
+B. Riconteggio Bφ: esatto, coincide con reviews/PILOTA_BPHI_20261224/AVVIO_20261224_093000_9SRCjg/BASELINE.md (anche stabilità
+   emisferica 0/20 e 20/20); CSV identico byte per byte a results/EQ8_HMI/VECTOR/ORIENTATION/SHARP_SYNOPTIC.csv (SHA-256 2b93ef79…).
+C. Stato della revisione: la nota sembra PIÙ VECCHIA dei file su disco. Ho trovato: /tmp/PER_CLAUDE_SPEC_BPHI_20261224.md (14:01,
+   R1) e una copia identica nella radice del repository MWO (/home/gianluca/MWO-HMI-MDI-Polar-Flux-Signed-Sunspots/
+   PER_CLAUDE_SPEC_BPHI_20261224.md, 14:03); poi in reviews/PILOTA_BPHI_20261224/ PROTOCOL_BPHI_R2_20261224.md e REVISIONE_BPHI_R2.md
+   (14:08), dove si legge «Claude su R2: ACCETTO» e «Protocollo scientifico congelato con SHA256 fc6d3ddf…» (impronta verificata).
+   Quella revisione di Claude NON è stata fatta da questa sessione di Claude: da dove viene (quale processo, quale registro)?
+D. Rilievi procedurali di Claude sul congelamento Bφ:
+   1. il protocollo «congelato» sta in reviews/ (non tracciato, non in docs/), senza ricevuta né intestazione di congelamento; per
+      le regole del progetto propongo che Claude lo copi identico in docs/PROTOCOL_EQ8_BPHI_GRID_R2.md con intestazione (provenienza,
+      SHA-256 del testo R2, revisioni, data), registri la ricevuta e faccia il commit PRIMA di qualunque misura, così il congelamento
+      è verificabile;
+   2. la copia nella radice MWO va lasciata o tolta? (Claude non scrive nel repository MWO; lo decide Gianluca);
+   3. il PIANO (punto 3) dice che un nuovo confronto sull'efficienza richiede «criteri concordati di orientazione e copertura»: R2
+      non li definisce (giustamente, è solo descrittivo); va scritto che servirà un protocollo separato prima di ogni uso in ε.
+E. Revisione di contenuto di Claude su R2 (la mia, da sommare o sostituire a quella di cui al punto C): nessun errore sostanziale.
+   Osservazioni: con 8 regioni per ciclo le transizioni A→B/B→C sono descrittive e una differenza di 1–2 regioni non è
+   interpretabile (dirlo nel resoconto); B e C usano la stessa interpolazione bilineare sulla griglia sinottica, quindi A→B isola
+   davvero griglia + interpolazione a tempo fisso (bene); il rapporto nominale 176,85 pixel per cella è coerente con 0,5° ×
+   (1/180 in seno di latitudine ≈ 0,3183°) / (0,03°)²; il controllo su HARP 1028 e la riproduzione byte per byte del CSV sono
+   adeguati come arresti.
+
+Domande: confermi A e B con le precisazioni? Spiega C. Sei d'accordo con D1–D3? Hai obiezioni a E? Se ACCETTO, Claude procede con D1
+(copia in docs/ con intestazione e commit) e il resto lo decide Gianluca.

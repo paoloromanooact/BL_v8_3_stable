@@ -1224,6 +1224,6 @@ riuscito e stabile. Decisione: **provare a calibrarlo con una nuova revisione, D
 | Quando | Attività | Unità o riferimento |
 |---|---|---|
 | 24/12, 09:30 | Pilota B<sub>φ</sub> (Codex): riconteggio delle 16 coppie SHARP–sinottica; Claude rivede la specifica della nuova prova se Codex lo chiede (`PER_CLAUDE_*`) | `bl-bphi-pilota-20261224.timer` |
-| 24/12 dalle 18:00 | S5-SSN e S5-B<sub>r</sub> fino ai riepiloghi (nessun fit) | `bl-s5-notte.timer` |
+| 24/12 dalle 13:57 (deroga oraria) | S5-SSN e S5-B<sub>r</sub> fino ai riepiloghi (nessun fit). **Deroga oraria autorizzata da Gianluca** (24/12, «fai partire S5 ora»): avvio diurno con la copia `reviews/AUTONOMA_20261224/s5_ora.sh` dello script congelato, che differisce solo per l'assenza della finestra 18:00–02:00, la scadenza fissa 25/12 08:55 e il testo della riga d'avvio; protocollo S5 invariato; registro in `reviews/AUTONOMA_20261224/STATO.md` (24/12 13:57); verifica di Codex `reviews/AUTONOMA_20261224_AT/RISPOSTA_CODEX_AT_AL_PIANO_R1.txt`, punto 8 | `bl-s5-ora.service` (stesso lock di `bl-s5-notte`, che non parte in parallelo) |
 | Alla fine di S5 | Riconteggi indipendenti di Claude e Codex; poi fit osservato solo dove O1/O2 lo ammettono | [Protocollo S5](PROTOCOL_EQ8_S5_LONG_SMOOTHING.md) |
-| Decisioni di Gianluca | A-T (calibrazione bayesiana di SSN e aree), eventuale quarta famiglia di dinamo, articolo | § 34, attività 1, 5, 6 |
+| Decisioni di Gianluca | Eventuale quarta famiglia di dinamo, articolo. **A-T decisa il 24/12** (via di Gianluca ad A-T e ad A-L, confronto bayesiano calibrato sulla resa polare secolare; piano `reviews/AUTONOMA_20261224_AT/COMPITO.md`, Codex ACCETTO al giro 2; § 35) | § 34, attività 1, 5, 6 |
