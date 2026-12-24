@@ -192,7 +192,7 @@ repository MWO (rinviato il 18/11), filoni non legati all'eq. (8).
 | Quando | Attività | Macchina | Chi |
 |---|---|---|---|
 | 24/12, 15:00–19:00 (reale: 16:50–17:25, Codex ACCETTO al giro 4 sulla rev. 4) | P1: bozza A-L e giri di Codex | S5 (14 processi) | Claude, Codex |
-| 24/12, 19:00–24:00 | P2: codice A-L, selftest, prova a secco e timing, revisione del codice | S5 + 1 processo in tutto | Claude, Codex |
+| 24/12, 19:00–24:00 (reale: 17:25–20:05; Codex ACCETTO al giro 3; congelato alle 20:05, catena `bl-al-corsa` armata) | P2: codice A-L, selftest, prova a secco e timing, revisione del codice | S5 + 1 processo in tutto | Claude, Codex |
 | 25/12, mattina | P2: congelamento A-L e catena A-T → A-L armata; P3: manifest, controlli e codice B_φ | S5 + 1 processo in tutto | Claude, Codex |
 | 25/12, ≈ 06:00–06:30 (scenario a ritmo costante) | fine della potenza S5-SSN; verità incrociate, riepiloghi, poi S5-B_r Nord | S5 | automatico |
 | dopo la fine di S5 (stima: 25/12, metà mattina–sera) | A-T (≈ 5–10 min) → A-L (dal timing, se congelato e A-T riuscito) → A-T-V (se congelato e A-L riuscito) | catena in corsa | automatico |

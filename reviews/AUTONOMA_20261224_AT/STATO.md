@@ -90,3 +90,10 @@
   quantili di c sull'osservato prima di O2, pesi dei trapezi negli intervalli dopo O2, posizione di σ̂ coerente col massimo registrato;
   più la prova di ripresa). Correzioni applicate; prova a secco con interruzione e ripresa in corso (`/tmp/al_work/dry2*`). In parallelo:
   bozza del codice del pilota B_φ `scripts/eq8_bphi_grid_r2.py` (P3; da rivedere con Codex dopo il congelamento di A-L).
+- **24/12 20:05 — P2 chiuso: A-L congelato.** Codex ACCETTO sul codice al giro 3 (dopo selftest finale OK, 1034 s); prova a secco con
+  interruzione (rc 124 dopo 84 repliche) e ripresa (157 restanti, rc 0, 241 chiavi e semi distinti). Copia congelata
+  `docs/PROTOCOL_EQ8_AL.md` (rev. 4.1 con intestazione), ricevuta `results/EQ8_AL/FREEZE_AL.json`, chiavi `KEYS_AL.csv`, semi
+  45_600_000–45_899_999 nel registro; commit 0f9eb65. **Catena armata:** unità `bl-al-corsa` (`al_attende_at.sh`): attende «A-T terminato
+  con codice N» in `at_corsa.log`; con N ≠ 0 si ferma (codice 90); con 0 lancia la corsa a 12 processi, che attende e tiene il lock S5,
+  verifica S5_DONE, ricevuta e prodotti di A-T. Stato S5 (altra sessione): verità incrociate 200/900 in 9401 s, poi S5-B_r Nord; A-T parte
+  a S5 finito (stima: 25/12). Prossimi: P5b (protocollo e codice A-T-V) e P3 (pilota B_φ, codice in bozza).
