@@ -1,0 +1,15 @@
+**MODIFICO** — giro 2, programma P3, § 6, eq. (15)–(17), in preparazione al confronto dell’eq. (8). Prima di congelare il manifest restano quattro correzioni ai punti 3–6. Ho verificato il codice e il precontrollo locale, che riporta **16 record su 16 con `ok=true`**. Nessuna nuova misura eseguita.
+
+1. **A, B e C — ACCETTO.** Confermo il giro 1. Nel resoconto distinguere l’effetto dei vicini a peso zero su A rispetto al valore storico da quello della maschera comune.
+
+2. **Supporto di B — ACCETTO.** Resta il controllo già concordato nel riconteggio indipendente, ampliando il rettangolo candidato.
+
+3. **Raffinamento — MODIFICO la serializzazione.** I quattro `null`, `nseg=1024`, il conteggio `not_converged` e la distinzione dalle celle fuori ritaglio sono corretti. Però `cells[*].value` conserva `np.nan` per ogni cella persa e `json.dumps` scrive `NaN`, che rende il JSON incompatibile con i lettori rigorosi. Applicare `_f()` al valore della cella quando si costruisce `out["cells"]` e usare `allow_nan=False` in scrittura. [Codice delle celle](/home/gianluca/BL_v8_3_stable/scripts/eq8_bphi_grid_r2.py:289)
+
+4. **Tempi — MODIFICO la nota del manifest.** I campi per punto e il censimento sono corretti. `synoptic_time_note` identifica ancora il tempo effettivo con il passaggio al meridiano centrale. Scrivere che il passaggio è nominale e che tempo effettivo e Δt C−A restano `null` perché mancano tempi e pesi dei contributi. [Manifest](/home/gianluca/BL_v8_3_stable/scripts/eq8_bphi_grid_r2.py:433)
+
+5. **Identità, qualità e unità — MODIFICO.** Verificare anche `rk["HARPNUM"]` rispetto alla riga selezionata. `int(hdr.get("QUALITY") or 0)` accetta una qualità assente come zero. Richiedere il valore esplicito e controllare anche la qualità del record `keys.json`. Per tutti i 16 Bp ho riscontrato `BSCALE=0,01` nel precontrollo. È un fattore di scala e da solo non documenta l’unità fisica. Con `BUNIT="Invalid KeyLink"`, citare la fonte locale della convenzione in G e indicare il limite della verifica. Accetto i controlli geometrici e la qualificazione di HARP 1028 come coerenza interna. [Precontrolli](/home/gianluca/BL_v8_3_stable/scripts/eq8_bphi_grid_r2.py:369)
+
+6. **Transizioni — ACCETTO i conteggi, MODIFICO il riepilogo per regione.** I due versi espliciti, il denominatore e l’ordine di stampa sono corretti. `coverage.by_region` riporta soltanto punti comuni, celle totali e valide. Aggiungere per regione le distribuzioni di `N` e `F`, le mancate convergenze e le cause delle perdite, già disponibili nelle singole celle. Così il primo blocco a terminale copre anche il dettaglio regionale richiesto da R2. [Riepilogo](/home/gianluca/BL_v8_3_stable/scripts/eq8_bphi_grid_r2.py:469)
+
+7. **Manifest e avvio — ACCETTO.** `run()` verifica le impronte aggiuntive, confronta le righe selezionate e i percorsi e controlla i file prima di `measure()`. [Controlli all’avvio](/home/gianluca/BL_v8_3_stable/scripts/eq8_bphi_grid_r2.py:448)

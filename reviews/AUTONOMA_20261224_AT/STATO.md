@@ -106,3 +106,9 @@
   `results/EQ8_ATV/FREEZE_ATV.json`, semi 45_900_000–46_199_999 registrati; commit e392783). **Catena completa armata:** S5 (altra
   sessione) → A-T (`bl-at-corsa`) → A-L (`bl-al-corsa`) → A-T-V (`bl-atv-corsa`), una corsa pesante alla volta, ciascuna con lock S5
   bloccante e verifica del predecessore. In corso: revisione del codice B_φ (P3) con Codex, giro 2.
+- **24/12 20:30–20:40 — P3, pilota B_φ R2:** codice `scripts/eq8_bphi_grid_r2.py` (Codex MODIFICO ai giri 1–2, **ACCETTO al giro 3**);
+  controlli preliminari OK (driver originale riproduce SHARP_SYNOPTIC.csv byte per byte; HARP 1028 corretto; 16/16 record coerenti per
+  forme, WCS, qualità, unità e geometria). Manifest congelato alle 20:37 (`reviews/PILOTA_BPHI_20261224/MANIFEST_BPHI_R2.json`), misura
+  alle 20:39 (`BPHI_R2_RESULTS.json`, un processo). **Esito descrittivo:** ciclo 24 A 7/8, B 7/8, C 4/8 (A→B nessun cambiamento; i tre
+  disaccordi nascono in B→C); ciclo 25 A 6/8, B 7/8, C 6/8; A e C uguali ai valori storici; 11/11 punti comuni ovunque. Riconteggio
+  indipendente di Codex in corso.

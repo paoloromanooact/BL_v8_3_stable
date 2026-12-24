@@ -1,0 +1,23 @@
+Regola permanente: non eseguire comandi Git né usare strumenti Git, nemmeno in sola lettura. Lavori solo su file e risultati locali.
+
+Revisione mutua — codice del pilota B_φ R2, giro 1 (Claude, sessione autonoma del 24/12 sera, programma P3). Rispondi in italiano con
+ACCETTO oppure MODIFICO e punti numerati (correzioni concrete con file e righe). Cartella BL: /home/gianluca/BL_v8_3_stable.
+Nota: prompt e risposte di questa revisione restano in reviews/AUTONOMA_20261224_AT/ (nessun file PER_CLAUDE_* nella cartella del
+pilota); il manifest andrà in reviews/PILOTA_BPHI_20261224/MANIFEST_BPHI_R2.json.
+
+Da rivedere: scripts/eq8_bphi_grid_r2.py contro il protocollo congelato docs/PROTOCOL_EQ8_BPHI_GRID_R2.md (corpo R2, tuo e mio ACCETTO;
+ricevuta reviews/PILOTA_BPHI_20261224/RICEVUTA_CONGELAMENTO_BPHI_R2.md). Riferimenti: driver originale scripts/eq8_hmi_vector_bridge_check.py
+e scripts/eq8_hmi_vector_orientation.py (bridges, records), docs/PROTOCOL_EQ8_HMI_VECTOR_BRIDGES.md e la sua ricevuta (selected).
+Prove già fatte: `selftest` OK (clipping di Sutherland–Hodgman, bilineare con la regola dei vicini a peso positivo, impronte WCS di area
+uguale a 0,03° × 0,03·π/180 in (longitudine, seno della latitudine) anche per patch oblique con CRVAL2 = 21,7° e −35°); `prechecks` OK
+(/tmp/al_work/bphi_pre.json: il driver originale riproduce SHARP_SYNOPTIC.csv byte per byte; HARP 1028 atteso +1 con entrambe le mediane
+positive; per i 16 record: forme Br/Bp uguali, record Bp coerente con HARPNUM e T_REC, T_REC del Br, qualità, unità della sinottica
+Mx/cm² = G, CUNIT2 «Sine Latitude»). Nessuna misura nuova eseguita.
+Scelte da giudicare: (1) A con la regola dei vicini a peso positivo (il driver usava map_coordinates con cval NaN, che annulla anche con
+vicini a peso zero: la differenza si riporta); (2) per B solo le celle del supporto bilineare dei punti (e non l'intera mappa), con bbox in
+pixel SHARP più due pixel di margine; (3) raffinamento per cella con criterio Σ|Δarea|/area cella < 10⁻⁵ fra livelli successivi 1, 2,
+…, 1024, altrimenti cella mancante; (4) tempo effettivo sinottico per punto = passaggio al meridiano centrale della longitudine di
+Carrington (effemeride: JD 2398167,4 + 27,2753 (CR − 1) + (360 − L)/360 · 27,2753), differenza C − A in giorni; censimento delle altre
+epoche SHARP locali dello stesso HARP; (5) convenzione di orientazione registrata come quella del protocollo HMI vettoriale (non
+verificata fisicamente nei dati); (6) mediana zero → «indeterminato»; transizioni A→B e B→C per ciclo con discordanti e denominatori;
+(7) qualunque scostamento dal protocollo R2.
