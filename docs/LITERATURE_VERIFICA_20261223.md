@@ -24,6 +24,29 @@ Controllo del 23 dicembre 2026 per il punto 2 del § 34 del programma. Per ogni 
 - **Worden & Harvey 2000**, *Sol. Phys.* **195**, 247–268, DOI **10.1023/A:1005272502885**. Consultati la scheda e l’abstract. Il modello aggiorna nel tempo le aree non osservate di una mappa sinottica, sostituendo le stime quando arrivano nuove osservazioni. È alla base della propagazione fisica delle mappe ADAPT. [Editore](https://link.springer.com/article/10.1023/A:1005272502885) · [Provenienza ADAPT, NSO](https://nso.edu/data/nisp-data/adapt-maps/)
 - **Conseguenza per il § 11.6.** Il contributo specifico di BT è il confronto preregistrato sulle stesse 48 coppie HMI, a orizzonte di 1–4,5 giorni, con persistenza e sola rotazione, metrica locale e scala d’errore dalla ripetibilità. ADAPT riguarda invece l’aggiornamento di mappe fotosferiche globali tramite assimilazione. Dash et al. può restare come esempio specifico di esperimento con osservazioni simulate, accanto ai precedenti ADAPT su dati reali. [Sintesi locale su BT](SINTESI_RISULTATI_20261209.md) · [Descrizione operativa ADAPT, NSO](https://nso.edu/data/nisp-data/adapt-maps/)
 
+## Controlli del 24 dicembre 2026 (testi primari)
+
+- **Dasi-Espuig et al. 2013, corrigendum** (*A&A* **556**, C3, DOI 10.1051/0004-6361/201014301e; copia locale
+  `literature/pdf/DasiEspuig2013_corrigendum_aa14301e-10.pdf`, testo integrale letto, una pagina). L'errore riguardava la fig. 4a
+  e le correlazioni Mount Wilson del tilt normalizzato, semplice e ponderato per area, con la forza dello stesso ciclo: i tilt medi
+  venivano da Kodaikanal, le latitudini da Mount Wilson. Tabella 1 corretta (Mount
+  Wilson, cicli 16–20): ⟨α⟩/⟨λ⟩ contro **forza** S del ciclo r = −0,79 (P = 0,11), contro **ampiezza** A r = −0,80 (P = 0,10),
+  contro lunghezza r = −0,12; ⟨α_ω⟩/⟨λ⟩ −0,67, −0,68, −0,32. Il punto (3) del § 5 corretto riporta per la forza del ciclo
+  stesso r = −0,79 (Mount Wilson) e −0,93 (Kodaikanal, invariato). Restano invariati tutti i risultati di Kodaikanal e quelli
+  di Mount Wilson con il ciclo successivo. **Conseguenza per il § 11.2:** −0,79 e −0,93 sono i coefficienti del corrigendum con
+  la **forza** del ciclo (come riportati da Jiao et al. 2021); il −0,80 di Mount Wilson riportato da Gao & Xu (2024) per
+  l'**ampiezza** coincide con la colonna A del corrigendum. Le due citazioni sono coerenti e si riferiscono a grandezze diverse;
+  per Mount Wilson la significatività è bassa (5 cicli, P ≈ 0,1).
+- **Gao 2023** (*Sol. Phys.* **298**, 21; copia locale `literature/pdf/Gao2023_s11207-023-02117-6.pdf`, 16 pagine, testo integrale
+  letto). DPD (e SDD dove possibile), cicli 21–23, tutti i gruppi e gruppi con separazione > 2,5°. Le fasi si definiscono con il
+  gradiente annuo del numero di gruppi, Grad(t) = (N(t+1) − N(t−1))/2: massimo fra gli anni del gradiente massimo e minimo, salita
+  e declino negli anni prima e dopo (§ 3). Risultati: nei cicli 21 e 22 la frazione di gruppi con |tilt| ≥ 30° nel declino è circa
+  l'80% (60% con separazione) di quella del massimo; nel ciclo 23 la tabella 1 dà un rapporto declino/massimo di 1,14 per tutti
+  i gruppi e 1,07 con separazione > 2,5° (il testo sintetizza con ≈ 1,10 e, per il campione filtrato, «almeno pari»); pendenze negative del tilt medio annuo; il
+  coefficiente di Joy al massimo è più basso nel ciclo 23. La discussione collega il tilt alla conversione toroidale-poloidale di
+  BL solo in termini generali. **Nessuna misura di efficienza BL, di campo polare o di resa a T fissato**: il lavoro resta un
+  precedente per la dipendenza del tilt dalla fase (test 2 e test 3 della nota), non per l'eq. (8). Scheda chiusa.
+
 ## Controlli residui
 
-Servono il testo primario del corrigendum Dasi-Espuig per attribuire con precisione ciascun coefficiente e la copia integrale di Gao 2023 per chiudere quella scheda. Per Worden & Harvey, Chang, Fan e le altre voci parziali o non lette del § 11.5, aprire una lettura mirata se il testo sostiene una specifica affermazione sull’effetto o sul meccanismo. La verifica dei metadati sopra non implica la lettura integrale.
+Il corrigendum Dasi-Espuig e Gao 2023 sono stati letti integralmente il 24/12 (sezione sopra). Per Worden & Harvey, Chang, Fan e le altre voci parziali o non lette del § 11.5, aprire una lettura mirata se il testo sostiene una specifica affermazione sull’effetto o sul meccanismo. La verifica dei metadati sopra non implica la lettura integrale.

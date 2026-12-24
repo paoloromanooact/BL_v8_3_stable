@@ -1,8 +1,10 @@
 #!/bin/bash
 # S5 (docs/PROTOCOL_EQ8_S5_LONG_SMOOTHING.md, frozen 23/12): night run of S5-SSN and S5-Br up to the summaries (no fit:
 # the fit comes after the recounts of Claude and Codex). Launched every 30 min by the timer bl-s5-notte; does nothing unless
-#  - D3-R has nothing left to do (D1_NON_PROCEDE or D1B_DONE): D1b keeps the precedence (protocol § 5);
-#  - the D3 lock is free (never together with D3-R);
+#  - D3-R2 is closed (24/12, decision of Gianluca of 23/12 17:55: D3-R2 replaces the exploratory fit of D3-R, which is not
+#    run): results/EQ8_D3R2/D1_NON_PROCEDE, results/EQ8_D3R2/D1B_DONE or results/EQ8_D3R2/D3R2_CHIUSO (written by the
+#    session if D3-R2 is closed without D1, e.g. if it is not frozen); D1b of D3-R2 keeps the precedence (protocol § 5);
+#  - the common D3 lock results/EQ8_D3/run.lock is free (never together with D3-R or D3-R2);
 #  - the time is between 18:00 and 02:00 (start window; ~6 h of work).
 # Resumes by key (replicate files are append-only by seed). Status in results/EQ8_SSN/S5_LONG/NIGHT_STATUS.
 set -u
@@ -15,10 +17,9 @@ st() { echo "$(date -Iseconds) $*" >> "$OUT/NIGHT_STATUS"; }
 exec 8> "$OUT/run.lock"
 flock -n 8 || exit 0                                     # an S5 run is already going
 D3=results/EQ8_D3
-# D3-R first: D1b done, or D1 not proceeding AND its declared exploratory fit written (order of the to-do list)
-if [ ! -e "$D3/D1B_DONE" ]; then
-    if [ ! -e "$D3/D1_NON_PROCEDE" ] || [ ! -e results/EQ8_D3_EXPLORATORY/D2_EXPLORATORY.json ]; then exit 0; fi
-fi
+R2=results/EQ8_D3R2
+# D3-R2 first (realigned 24/12, Codex review D3R2_S5): D1 of D3-R2 not proceeding, D1b of D3-R2 done, or D3-R2 closed
+if [ ! -e "$R2/D1_NON_PROCEDE" ] && [ ! -e "$R2/D1B_DONE" ] && [ ! -e "$R2/D3R2_CHIUSO" ]; then exit 0; fi
 exec 9> "$D3/run.lock"
 flock -n 9 || exit 0                                     # D3 still holds the machine
 h=$(date +%H)

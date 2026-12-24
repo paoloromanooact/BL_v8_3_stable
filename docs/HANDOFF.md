@@ -1,5 +1,18 @@
 # Cold restart — SHARP BL
 
+## Ripresa — 24 dicembre 2026, sessione autonoma (D3-R2: diagnosi, tentativo di calibrazione, chiusura di D3)
+
+- **D3-R** (terza famiglia di dinamo, programma § 33): D1 «non calibrato» (28/200 fit falliti) e M1 non adeguato; D1b non
+  eseguito. **D3-R2** (decisione di Gianluca del 23/12: calibrare cambiando solo il metodo di fit): la diagnosi su record
+  sintetici (`docs/EQ8_D3R2_DIAGNOSI.md`) mostra che i fit falliti arrivano in punti non ammissibili; la ricerca penalizzata sul
+  dominio ammissibile (S4, S4b) li recupera ma non li rende stabili secondo il criterio concordato con Codex. **D3-R2 non
+  congelato, nessun fit esplorativo osservato, D3 chiuso.** Una quarta famiglia o un nuovo metodo richiedono una decisione di
+  Gianluca.
+- **S5** parte dalla sera del 24/12 (condizione di `reviews/AUTONOMA_20261221/s5_notte.sh` riallineata a D3-R2, marcatore
+  `results/EQ8_D3R2/D3R2_CHIUSO`); poi riconteggi di Claude e Codex.
+- Bibliografia: corrigendum Dasi-Espuig e Gao 2023 letti (`docs/LITERATURE_VERIFICA_20261223.md`).
+- Compito e stato dettagliato: `reviews/AUTONOMA_20261224/COMPITO.md` e `STATO.md`; programma §§ 33 e 34.2.
+
 ## Ripresa — 22 dicembre 2026 sera, sessione autonoma (chiusura di D, punti restanti della nota, terza famiglia)
 
 - **Fit di dinamo D chiuso** (decisione di Gianluca, 22/12, 19:50; programma § 31): D-L e M-AQ entrambi «modello

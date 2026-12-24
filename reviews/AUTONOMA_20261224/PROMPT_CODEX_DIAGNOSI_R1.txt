@@ -1,0 +1,28 @@
+Regola permanente: non eseguire comandi Git né usare strumenti Git, nemmeno in sola lettura. Lavori solo su file e risultati locali.
+
+Sei Codex, revisore di Claude nel progetto BL (cartella /home/gianluca/BL_v8_3_stable). Rispondi in italiano.
+Contesto: reviews/AUTONOMA_20261224/COMPITO.md (passi 1-2), docs/PROGRAMMA_EQ8_NOTA_20261215.md § 34.1, docs/PROTOCOL_EQ8_D3.md
+(D3-R congelato), scripts/eq8_d3_dynamo.py (congelato, funzioni fit, admissible, from_unit), reviews/AUTONOMA_20261224/STATO.md.
+
+Chiedo la revisione del passo 1 di D3-R2 (lettura della diagnosi notturna dei fit falliti di D1 di D3-R, solo record sintetici):
+1. docs/EQ8_D3R2_DIAGNOSI.md (bozza rev. 1): verifica i numeri contro reviews/D3R2_DIAGNOSI_20261223/DIAGNOSI_<r>.json,
+   analisi_diagnosi.txt/.json (prodotti da reviews/D3R2_DIAGNOSI_20261223/analisi_diagnosi.py) e results/EQ8_D3/D1_REPLICATES.jsonl
+   (conteggi dei 28 falliti: n_failed e n_end_inadmissible). È corretta l'interpretazione: le 8 repliche fallite non hanno un
+   problema dell'ottimizzatore, ma un massimo della verosimiglianza nel cubo fuori dalla regione ammissibile (sd_b < 3, sd_b ≈ 40,
+   divergenza nella corsa d'ammissibilità), raggiunto da tutte le partenze, anche da quella al parametro generatore (S1)?
+   S1, S2, S3 non recuperano nessuna delle 8; S2 (come S1, S3) rende stabile la 16; i controlli 0 e 1 non cambiano.
+2. Il COMPITO dice «se nessun rimedio funziona, registralo: D3-R resta non calibrato». Propongo di non fermarmi a S1-S3 perché la
+   diagnosi indica un rimedio di solo metodo coerente con il protocollo: S4 = massimo della verosimiglianza vincolato alla regione
+   ammissibile (che il protocollo § 1 e § 5 richiede già: punto d'arrivo ammissibile), con penalità esterna continua
+   g(p) = max(0, log(3,03/sd_b)) + max(0, log(sd_b/29,70)) + 0,1·[periodo fuori 16-30] (1 se diverge), obiettivo
+   −ℓ + 10⁶ viol_ω² + 10⁶ g², sd_b e periodo dalla regola d'ammissibilità congelata (stessa corsa, stesso seme), più il successo
+   rilassato di S2; controllo d'arrivo invariato. Codice: scripts/eq8_d3r2_diagnosi_s4.py; corsa diagnostica in corso sulle stesse
+   11 repliche (unità bl-d3r2-diagnosi-s4, uscite in reviews/D3R2_DIAGNOSI_20261223/S4/, solo sintetici). Valuta: (a) se S4 è una
+   revisione «solo del metodo di fit» ammissibile per D3-R2 (modelli, legge delle osservazioni, statistiche, soglie, criteri e
+   repliche invariati) o se cambia la stima in modo da richiedere una decisione di Gianluca; (b) la forma della penalità (margine
+   dell'1% in sd di b, termine costante sul periodo discreto, costante per la divergenza; la penalità discontinua sull'ammissibilità
+   era stata scartata in D-L rev. 4 perché bloccava la ricerca lineare: qui è continua in sd_b, a gradino solo per periodo e
+   divergenza); (c) errori nel codice di scripts/eq8_d3r2_diagnosi_s4.py; (d) che cosa deve mostrare l'esito di S4 per procedere
+   (proposta: le 8 fallite recuperate con punto ammissibile e stabile, la 16 stabile, 0 e 1 invariate entro 0,5 di ℓ).
+Non eseguire fit né corse pesanti (la macchina è occupata dalla diagnosi). Chiudi con una riga: ACCETTO, MODIFICO (con l'elenco
+delle modifiche) o RIFIUTO.

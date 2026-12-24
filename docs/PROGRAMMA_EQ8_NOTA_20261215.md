@@ -1124,6 +1124,40 @@ Post hoc e **non cieco** (scritto dopo D1 di D-L, il pilota sulla scala degli er
 - **Esito del passo 2:** ogni riga della tabella D è «concordato» o porta il motivo di non decidibilità. Prossimo: terza
   famiglia di modelli di dinamo (passo 3), estensione nuova e separata.
 
+## 33. D3-R — terza famiglia di dinamo: esito di D1 e tentativo di calibrazione D3-R2 (23–24/12; estensione dichiarata, non un punto della nota; Codex: CONFERMO al riconteggio di D1, ACCETTO sulla bozza D3-R2 condizionato alla diagnosi, regola di chiusura concordata prima di S4b)
+
+- **D3-R** (`docs/PROTOCOL_EQ8_D3.md` rev. 2, congelato il 23/12 alle 02:19; semi 44_900_000–44_999_999; ricevuta
+  `results/EQ8_D3/FREEZE_D3.json`): dinamica e chiusura di D-L (eq. 1–2 della nota sulla sorgente BL, B_φ ↔ T = ±√SSN), legge delle
+  osservazioni di M-AQ con errori a code pesanti (normale contaminata). Punti della nota: § 1, eq. (1)–(2); § 2, eq. (4); § 3,
+  eq. (8) nelle due forme e τ; § 12. Post hoc e non cieco.
+- **D1 di D3-R** (23/12, 02:19–08:55 e 09:41–18:32, 200 repliche): **28 fit falliti (14%, limite 5%)**, 3 instabili, 33 riserve, 0
+  sostituzioni; Z_oss = 5,988 (curtosi delle innovazioni di b) contro soglia 3,756, criterio calibrato; **tappa «non calibrata»** per i
+  fit falliti e **M1 non adeguato**; fit osservato di M1 stabile, regime «oscillazioni smorzate sostenute dal rumore» (q̂ = r̂ = 0);
+  D1b non eseguito. Riconteggi: Claude ALL_AGREE, Codex CONFERMO. **Esito del protocollo: (iv) non calibrato** (con M1 non adeguato
+  nella stessa tappa): nessun confronto fra le due forme dell'eq. (8), τ non stimato.
+- **Decisione di Gianluca (23/12, 17:55; § 34.1):** niente fit esplorativo di D3-R; tentativo di calibrazione con una revisione
+  del solo metodo di fit (D3-R2), alla cieca rispetto al confronto osservato M1/M2.
+- **Diagnosi** (`docs/EQ8_D3R2_DIAGNOSI.md`, solo record sintetici, 11 repliche di D1: 8 fallite, 1 instabile, 2 riuscite):
+  nelle 8 fallite tutte le partenze provate (anche dal parametro generatore e 32 di Sobol) arrivano in punti **non ammissibili**
+  (sd di b < 3, sd di b ≈ 40, divergenza nella corsa d'ammissibilità) con ℓ 8–21 unità sopra il generatore; in D1 214 arrivi su 224
+  dei 28 falliti sono dichiarati convergenti e non ammissibili. Più partenze (S3), la partenza dal generatore (S1) o il successo
+  rilassato (S2) non recuperano nessuna delle 8. Rimedio provato: **ricerca penalizzata sul dominio ammissibile** (S4, poi S4b
+  con penalità più morbida). **S4:** 8/8 recuperate con punto ammissibile e ℓ sopra il generatore, ma solo 4/8 stabili.
+  **S4b** (unico ulteriore tentativo concordato con Codex, regola di chiusura fissata prima della corsa): di nuovo 8/8 recuperate,
+  ℓ più alte in 7 casi su 8, ma ancora 4/8 stabili (instabili 3, 38, 69, 71; scarti 0,71–3,93 contro la tolleranza 0,5), quindi
+  il criterio (8/8 recuperate e stabili, 16 stabile, controlli invariati) non è soddisfatto.
+- **Esito finale:** **D3-R resta «non calibrato»**; il protocollo D3-R2 (`docs/PROTOCOL_EQ8_D3R2_DRAFT.md`, ACCETTO di Codex sulla
+  bozza, condizionato alla diagnosi) **non è stato congelato** e D1 di D3-R2 non si esegue; nessun fit esplorativo osservato di
+  D3-R né di D3-R2 (il confronto osservato M1/M2 della famiglia D3-R non è mai stato calcolato). Codice e script del tentativo
+  (`scripts/eq8_d3r2_dynamo.py`, `scripts/eq8_d3r2_diagnosi.py`, `scripts/eq8_d3r2_diagnosi_s4.py`,
+  `reviews/AUTONOMA_20261224/d3r2_notte.sh`) restano come documentazione. **D3 è chiuso**: con D-L e M-AQ (§ 31), le tre famiglie
+  di dinamo non arrivano a una tappa D1 superata; nessuna affermazione sull'eq. (8) o su τ dai fit di dinamo. Una quarta famiglia o
+  un nuovo metodo di fit richiedono una decisione di Gianluca.
+- **Lettura numerica (descrittiva):** con il fit osservato di M1 sotto soglia e vicino al bordo della regione ammissibile, nei
+  record simulati diagnosticati le partenze arrivano fuori dalla regione; la ricerca sul bordo (penalità) recupera i fit ma 4
+  delle 8 fallite esaminate restano instabili (arresti della ricerca lineare, arrivi con periodi diversi). Un ottimizzatore vincolato
+  diverso sarebbe un nuovo protocollo (decisione di Gianluca).
+
 ## 34. Stato del 23/12 e programma delle attività aperte
 
 **Risultati e documenti del 23/12.** Sono disponibili il BIC per le 15 versioni di T e i due livelli R1/C2 (`results/EQ8_BIC/`), il supporto relativo R(τ) (`results/EQ8_TAU_PROB/`) e l’estensione bayesiana del passo A ai 15 T (`results/EQ8_A_ALL_T/`, [metodo e limiti](EQ8_A_ALL_T_VERSIONS.md)). Sono analisi post hoc e descrittive. Il BIC nominale è minimo in M0 in 30/30 confronti. I disegni verificati lasciano indeciso il confronto fra le due forme dell’eq. (8) e τ indeterminato. Le grandezze della nota sono in `figures/EQ8_NOTA/grandezze/`. Il resoconto di 31 pagine con il § 11 bibliografico e la sintesi (ora di 6 pagine, con T e Ṫ anche da B<sub>r</sub>) hanno ricevuto l’ACCETTO di Codex e coincidono con le copie sulla Scrivania. S5 rev. 4 è congelato e il suo script notturno è stato revisionato.
@@ -1173,3 +1207,23 @@ riuscito e stabile. Decisione: **provare a calibrarlo con una nuova revisione, D
   **nuovo D1 appena congelato** (finestra 18:00–08:55). Se D3-R2 è calibrato e M1 adeguato, D1b nelle notti successive.
 - **S5 slitta di una notte o più**: il suo timer resta armato ma non parte (richiede il fit esplorativo o D1b concluso); la
   condizione di avvio di S5 si riallinea a D3-R2 quando il programma di D3-R2 sarà fissato.
+
+### 34.2 Esito di D3-R2 e calendario (24/12, sessione autonoma; revisione con Codex)
+
+- **D3-R2 non procede** (§ 33): la diagnosi su record sintetici mostra che i fit falliti di D1 di D3-R arrivano in punti non
+  ammissibili; la ricerca penalizzata (S4, S4b) li recupera tutti ma ne lascia instabili 4 su 8 in entrambe le forme, contro il
+  criterio concordato (8/8 stabili). D3-R resta «non calibrato», nessun fit esplorativo, protocollo D3-R2 non congelato. **D3 chiuso.**
+- **S5** (congelato il 23/12): la condizione dello script notturno `reviews/AUTONOMA_20261221/s5_notte.sh` è riallineata a D3-R2
+  (parte con `results/EQ8_D3R2/D1_NON_PROCEDE`, `D1B_DONE` o `D3R2_CHIUSO`, lock D3 libero; tolto il ramo del fit esplorativo di
+  D3-R; Codex ACCETTO). Con `D3R2_CHIUSO` scritto il 24/12, **S5 parte stasera dalle 18:00** (timer `bl-s5-notte`, avvio entro le
+  02:00, arresto alle 08:55 con ripresa la notte dopo).
+- **Bibliografia (attività 2 del § 34):** corrigendum Dasi-Espuig 2013 e Gao 2023 letti integralmente il 24/12
+  (`docs/LITERATURE_VERIFICA_20261223.md`): −0,79/−0,93 sono i coefficienti con la forza del ciclo, −0,80 (Mount Wilson) quello con
+  l'ampiezza, entrambi dal corrigendum; Gao 2023 non misura efficienza BL né resa polare (precedente per tilt e fase).
+
+| Quando | Attività | Unità o riferimento |
+|---|---|---|
+| 24/12, 09:30 | Pilota B<sub>φ</sub> (Codex): riconteggio delle 16 coppie SHARP–sinottica; Claude rivede la specifica della nuova prova se Codex lo chiede (`PER_CLAUDE_*`) | `bl-bphi-pilota-20261224.timer` |
+| 24/12 dalle 18:00 | S5-SSN e S5-B<sub>r</sub> fino ai riepiloghi (nessun fit) | `bl-s5-notte.timer` |
+| Alla fine di S5 | Riconteggi indipendenti di Claude e Codex; poi fit osservato solo dove O1/O2 lo ammettono | [Protocollo S5](PROTOCOL_EQ8_S5_LONG_SMOOTHING.md) |
+| Decisioni di Gianluca | A-T (calibrazione bayesiana di SSN e aree), eventuale quarta famiglia di dinamo, articolo | § 34, attività 1, 5, 6 |

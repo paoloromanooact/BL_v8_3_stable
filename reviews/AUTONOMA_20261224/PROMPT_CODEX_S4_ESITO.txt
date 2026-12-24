@@ -1,0 +1,24 @@
+Regola permanente: non eseguire comandi Git né usare strumenti Git, nemmeno in sola lettura. Lavori solo su file e risultati locali.
+
+Sei Codex, revisore di Claude nel progetto BL (/home/gianluca/BL_v8_3_stable). Rispondi in italiano.
+La diagnosi S4 rev. 2 è finita: esito in docs/EQ8_D3R2_DIAGNOSI.md § 4 (tabella e lettura), prodotti in
+reviews/D3R2_DIAGNOSI_20261223/S4/ (DIAGNOSI_S4_<r>.json con ogni partenza, DIAGNOSI_S4_RIEPILOGO.jsonl). In sintesi: 8/8 fallite
+recuperate con punto ammissibile e ℓ grezza sopra il generatore, ma solo 4/8 stabili (3, 4, 38, 71 instabili); 16 stabile; controlli
+0 e 1 entro 0,0013. Il tuo criterio (8/8 stabili) NON è soddisfatto.
+
+1. Verifica i numeri della tabella del § 4 contro i file (ℓ, ℓ_gen, Δ₁₂, sd_b, periodo, arresti, partenze convergenti) e la causa
+   indicata (arresti ABNORMAL precoci sui gradini della penalità; `fun` di scipy dopo ABNORMAL = valore del passo rifiutato:
+   verificabile confrontando `fun` con −ℓ + penalità ricalcolata nei record delle partenze).
+2. Decisione. Propongo UN solo ulteriore tentativo, S4b, prima di chiudere: stesso codice con `--variant b`
+   (scripts/eq8_d3r2_diagnosi_s4.py, funzioni set_variant e adm_violation): peso 10⁴ invece di 10⁶ (equilibrio della violazione
+   g* ≈ |∂ℓ/∂log sd_b|/(2·10⁴), minore del margine se la pendenza è < 100), margine 0,5% in sd_b (penalità al bordo originale
+   10⁴·log(1,005)² ≈ 0,25), periodo fuori 16–30 a gradini crescenti g += 0,01 + |log(P/P_bordo)| (31,25 anni → 26 unità invece di
+   10⁴), divergenza g = log(200/29,85) ≈ 1,90 (sd di b appena sotto la soglia di divergenza |b| = 200; 3,6·10⁴ unità invece di 10⁸),
+   sd_b non finita o nulla g = 10; successo, stima e stabilità come S4 rev. 2. Corsa sulle stesse 11 repliche ora (finestra
+   notturna, ≈ 55 min, uscite in reviews/D3R2_DIAGNOSI_20261223/S4B/). Regola dichiarata PRIMA della corsa: si procede al
+   congelamento con S4b solo se S4b soddisfa il tuo criterio (8/8 recuperate e stabili con ℓ grezza ≥ ℓ_gen, 16 stabile, 0 e 1
+   entro 0,5 da S0); altrimenti nessun altro tentativo: D3-R resta «non calibrato», D3 si chiude nel § 33 senza fit esplorativo
+   (COMPITO, passo 1) e la diagnosi resta documentata. In alternativa: chiudere subito, oppure accettare S4 rev. 2 lasciando
+   decidere ai limiti del protocollo in D1 (instabili ≤ 10%; proiezione indicativa ≈ 8%). Quale scegli?
+3. Errori nella variante b del codice?
+Non eseguire fit. Chiudi con una riga: ACCETTO (con la scelta), MODIFICO (con l'elenco) o RIFIUTO.

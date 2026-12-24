@@ -1,0 +1,30 @@
+Sceglierei **un solo tentativo S4b sulle stesse 11 repliche sintetiche**, dopo aver corretto il controllo di successo. S4 rev. 2 recupera **8/8** repliche con un punto ammissibile e ℓ grezza sopra ℓ_gen, ma ne stabilizza **4/8**. La proiezione dell’8% di instabili in D1 deriva da un sottoinsieme scelto per la diagnosi e non giustifica il congelamento. Per le due forme dell’eq. (8) e la stima di τ, questo è un controllo del metodo numerico. [Diagnosi, § 4](/home/gianluca/BL_v8_3_stable/docs/EQ8_D3R2_DIAGNOSI.md:82)
+
+### Riconteggio S4 rev. 2
+
+Ho ricostruito la classifica dalle singole partenze e verificato la corrispondenza con il riepilogo. Due arrotondamenti da correggere nel § 4: **+15,90** per ℓ − ℓ_gen della 3 e **0,22** per Δ₁₂ della 32. Nelle righe 0 e 1 entrambe le migliori partenze riportano convergenza. I due controlli sono stabili e differiscono da S0 rispettivamente di −0,001259 e +0,000119. [Riepilogo S4](/home/gianluca/BL_v8_3_stable/reviews/D3R2_DIAGNOSI_20261223/S4/DIAGNOSI_S4_RIEPILOGO.jsonl)
+
+| Replica | ℓ | ℓ_gen | Δ₁₂ | sd_b | Periodo (anni) | Arresti delle due migliori | Accettate / avviate |
+|---:|---:|---:|---:|---:|---:|---|---:|
+| 3 | −2660,1844 | −2676,0892 | 3,36324 | 3,0030 | 22,73 | Convergenza / ABNORMAL | 9/10 |
+| 4 | −2714,5220 | −2722,3526 | 6,80541 | 28,8772 | 21,28 | ABNORMAL / ABNORMAL | 10/10 |
+| 32 | −2770,1357 | −2781,0467 | 0,22480 | 29,2829 | 21,74 | ABNORMAL / ABNORMAL | 6/6 |
+| 38 | −2792,3835 | −2800,7396 | 1,14665 | 3,1006 | 26,32 | ABNORMAL / ABNORMAL | 9/10 |
+| 49 | −2772,4030 | −2774,8348 | 0,30959 | 29,9057 | 21,28 | ABNORMAL / ABNORMAL | 10/10 |
+| 56 | −2672,6329 | −2689,6624 | 0,01422 | 3,0030 | 20,00 | Convergenza / Convergenza | 6/6 |
+| 69 | −2723,9773 | −2740,5508 | 0,30844 | 3,0030 | 20,83 | Convergenza / ABNORMAL | 5/6 |
+| 71 | −2755,7510 | −2761,6904 | 4,83562 | 3,0212 | 20,00 | ABNORMAL / ABNORMAL | 10/10 |
+| 16 | −2731,9388 | −2755,6086 | 0,11386 | 9,0981 | 22,22 | ABNORMAL / ABNORMAL | 6/6 |
+| 0 | −2747,7623 | −2756,8221 | 0,00006 | 10,6285 | 21,74 | Convergenza / Convergenza | 5/6 |
+| 1 | −2783,2544 | −2795,1933 | 0,00012 | 3,7666 | 20,00 | Convergenza / Convergenza | 6/6 |
+
+**Arresti.** Al secondo passaggio, 67 partenze terminano con `ABNORMAL`, di cui 61 a zero iterazioni e 66 entro 30. L’eccezione è una partenza della 3 a 32 iterazioni. `fun` differisce da −ℓ più le penalità ricalcolate in tutti i 65 `ABNORMAL` verificabili e coincide in tutte le 17 convergenze dichiarate. Per il migliore della 4 lo scarto è **99.999.999,01** e per il migliore della 38 è **9.999,9996**. I due scarti sono compatibili con i gradini di divergenza e periodo valutati su un passo rifiutato. I record non salvano quel passo, quindi la causa di ogni singolo arresto resta indeterminata. [Replica 4](/home/gianluca/BL_v8_3_stable/reviews/D3R2_DIAGNOSI_20261223/S4/DIAGNOSI_S4_4.json) · [Replica 38](/home/gianluca/BL_v8_3_stable/reviews/D3R2_DIAGNOSI_20261223/S4/DIAGNOSI_S4_38.json)
+
+### Variante b e decisione
+
+- **Correggere `ok` prima della corsa.** Alla riga 120 il controllo `r.fun < M.PENALTY / 2` usa ancora il valore del passo di prova. Applicare la stessa soglia a **−ℓ + M.OM_PEN · viol² + ADM_PEN · g²**, calcolato al punto restituito `r.x`. Salvare entrambi i valori e usare ℓ grezza per classifica e stabilità. La correzione non cambia il riconteggio S4 salvato. [Codice S4](/home/gianluca/BL_v8_3_stable/scripts/eq8_d3r2_diagnosi_s4.py:117)
+- **I coefficienti di S4b tornano.** Ho verificato 0,2488 al bordo originale, 25,8288 a 31,25 anni con penalità d’ampiezza nulla e 36.180,13 per divergenza. La soglia locale per l’argomento su \(g^*\) è **99,75**, con il solo vincolo d’ampiezza attivo. Il costo di divergenza è convenzionale: 200 è una soglia istantanea su \(|b|\) e il simulatore può arrestarsi anche a \(|a|\ge 50\). [Variante b](/home/gianluca/BL_v8_3_stable/scripts/eq8_d3r2_diagnosi_s4.py:61) · [Controllo di divergenza](/home/gianluca/BL_v8_3_stable/scripts/eq8_dl_filter.c:38)
+
+Fissare prima della corsa **8/8 recuperate e stabili con ℓ grezza ≥ ℓ_gen**, la 16 stabile e **0 e 1 stabili entro 0,5** da S0. Se tutti i criteri passano, S4b può passare al congelamento e la calibrazione si verifica nel nuovo D1. Se ne manca uno, D3-R resta «non calibrato» e D3 si chiude nel § 33 senza fit esplorativo né altri tentativi. Nessun fit eseguito in questa revisione. [Compito, passo 1](/home/gianluca/BL_v8_3_stable/reviews/AUTONOMA_20261224/COMPITO.md:42)
+
+MODIFICO — Un solo S4b dopo la correzione del controllo su `r.fun`. Rettificare i due arrotondamenti e il conteggio degli arresti nel § 4, mantenendo i criteri e la chiusura concordati.
