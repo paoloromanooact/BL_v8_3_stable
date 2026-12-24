@@ -45,3 +45,4 @@
 - **24/12 sera — programma rev. 6:** Gianluca: il programma statistico R2 concordato da Codex e Claude (§ 7, P10a–c) «devi inserirlo
   anche nel programma, ovviamente» → passo P10 nel § 2, righe P10a–c nel calendario, decisione D4 (P8 dopo P7 o dopo P10), § 35.3 del
   programma generale; file R2 e verbale nel repository. Codex MODIFICO al giro 6 (3 punti, applicati), **ACCETTO al giro 7**.
+- **24/12 sera — D4 decisa da Gianluca:** «va bene questo ordine» → P8 dopo P7, P10 come addendum datato e versionato.

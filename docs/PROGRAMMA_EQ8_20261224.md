@@ -174,7 +174,8 @@ superiore). **Le date di P4–P8 sono condizionate alla fine di S5**, che si agg
 - **D1 (dopo P7):** quarta famiglia di dinamo o D3-R3 (un nuovo protocollo per l'instabilità del fit di D3-R), oppure fermarsi.
 - **D2 (dopo P7–P8):** via e **data** di una scaletta di articolo (nessuna bozza finché Gianluca non lo dice).
 - **D3:** se A-T o A-L dessero un favore calibrato o un τ identificato, quali verifiche aggiuntive aprire (nuovo protocollo).
-- **D4 (prima di P8):** il resoconto P8 esce dopo P7 senza aspettare P10, con P10 come addendum datato (ordine concordato nel
+- **D4 (prima di P8) — DECISA da Gianluca il 24/12 sera: ordine del § 7** (P8 dopo P7, P10 come addendum datato e versionato).
+  Testo originale: il resoconto P8 esce dopo P7 senza aspettare P10, con P10 come addendum datato (ordine concordato nel
   § 7), oppure aspetta e incorpora gli esiti di P10a–c (o il motivo dell'arresto); l'addendum datato e versionato serve solo se
   il resoconto è già uscito.
 - Ogni cambio di dati o di programma che emerga strada facendo si porta a Gianluca appena emerge.
@@ -197,7 +198,7 @@ repository MWO (rinviato il 18/11), filoni non legati all'eq. (8).
 | 25/12, dopo il congelamento di A-L | P5b: protocollo e codice A-T-V, revisione, congelamento (condizioni di P2) | S5 o catena + 1 processo in tutto | Claude, Codex |
 | subito dopo la corsa di A-L | P6 (A-L): riconteggi e letture | catena se in corsa | Claude, Codex |
 | dopo la corsa di A-T-V (stima: 26/12) | riconteggi di A-T-V, poi P7 (sintesi) | libera (catena conclusa) | Claude, Codex |
-| dopo P7 (stima: 26–27/12 se Gianluca conferma l'ordine del § 7 in D4; altrimenti dopo P10) | P8 (resoconto), decisioni D1–D4 | libera | Claude, Codex, Gianluca |
+| dopo P7 (stima: 26–27/12; D4 decisa: ordine del § 7) | P8 (resoconto), decisioni D1–D4 | libera | Claude, Codex, Gianluca |
 | dopo P7 e i riconteggi della catena (stima: dal 27/12) | P10a: specifica dei predittori (Codex propone, Claude rivede), protocollo, congelamento, poi prove su segnali sintetici con derivata nota | libera, un processo | Codex, Claude |
 | dopo P10a (stima: 28–29/12; durata dal timing) | P10b, solo se P7 non trova una calibrazione equivalente di Λ₂₁ su HMI 03: protocollo, dimensionamento di repliche e margine, congelamento, corsa (calibrazione e verifica con semi distinti), riconteggi | una corsa pesante alla volta | Claude, Codex |
 | dopo P10b, oppure dopo P10a se P7 documenta una calibrazione equivalente di Λ₂₁, previa verifica di costi e identificabilità di (a, b) | P10c: protocollo, griglia di Neyman, corsa, riconteggi; addendum datato a P7 e P8 (o motivo dell'arresto) | una corsa pesante alla volta | Claude, Codex |
