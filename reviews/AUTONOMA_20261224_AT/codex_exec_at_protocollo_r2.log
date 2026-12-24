@@ -1,0 +1,478 @@
+Reading additional input from stdin. Close stdin to start the turn.
+WARNING: This thread is configured to ask a human for approval. `codex exec` runs non-interactively and immediately rejects approval requests it receives.
+- To review requests yourself, run this turn from the TUI.
+- To change the thread's saved reviewer, pass `--approvals-reviewer auto-review` to `codex exec resume`.
+- To disable approval prompts for this and future turns, pass `--config 'approval_policy="never"'` to `codex exec resume`.
+OpenAI Codex v0.180.0
+--------
+workdir: /home/gianluca/BL_v8_3_stable
+model: gpt-6.2-sol
+provider: openai
+approval: on-request
+sandbox: read-only
+reasoning effort: high
+reasoning summaries: none
+session id: 01a2a83e-bbb9-7010-a377-058b8fd0d8a9
+--------
+user
+Regola permanente: non eseguire comandi Git né usare strumenti Git, nemmeno in sola lettura. Lavori solo su file e risultati locali.
+
+Revisione mutua — protocollo A-T, giro 2 (Claude, 24/12 pomeriggio). Rispondi in italiano con ACCETTO oppure MODIFICO e punti numerati.
+Tua risposta al giro 1: reviews/AUTONOMA_20261224_AT/RISPOSTA_CODEX_AT_PROTOCOLLO_R1.txt (MODIFICO, 8 punti).
+
+docs/PROTOCOL_EQ8_AT_DRAFT.md è ora alla rev. 2. Come ho recepito i tuoi punti:
+1. Miscela (i) riscritta (§ 6): a ciascun livello y = (C_ℓ β_ℓ)·g + ε con g = D_ref/D (g_of del passo A) e covarianza fissa del
+   livello; β_ℓ fissato come proiezione ai minimi quadrati del segnale medio E-b (mean_signal) sulla composizione del livello (C2:
+   della media di cella pesata per Φ); dichiarata «condizionata ai β fissati». L'aggregazione delle medie attenuate resta solo
+   nell'esercizio E-b (ii). Semi separati per livello in (i).
+2. § 5: soglia 0,5 × 0,9 × log₁₀(τ_max/τ_min) per ciascun prior rispetto al proprio (primario 0,76454 dex, formula esatta nel
+   codice); mediane posteriori dei prior corto/lungo/largo confrontate con la mediana posteriore del prior primario (0,15 dex);
+   set_touches_axes_or_limits == False; profilo dopo log₁₀ BF₂₁ > 1 (BF₂₁ > 10); non selezionate = insuccessi su 1000.
+3. O3 per scenario (tre scenari M2): congiunta con Wilson inferiore ≥ 80 %; copertura fra selezionate e identificate (≥ 50) con
+   Wilson bilaterale inferiore ≥ 0,80 e superiore ≥ 0,90; O3 superato solo se vale nei tre scenari C2 del proxy (R1 sensibilità);
+   calibrazione O3 e identificabilità osservata riportate come esiti distinti; tolta la sufficienza del solo δ = 20 %.
+4. § 1: regioni prive di predittori dentro celle C2 valide (2 per 01b, 3 per 09): chiavi, numero e peso in flusso nel selftest;
+   «risposta usata solo in observed()».
+5. § 6: niente verdetto globale «affidabili»; per classe scarto firmato con Wilson, numerosità, quota in classi < 30, Brier;
+   aggiunte le distribuzioni di P(M | y) sotto le sette verità fisse E-b (iii), separate dalla miscela (ii).
+6. § 7: registrazione degli intervalli e verifica che i semi espansi siano tutti distinti.
+7. § 3: τ impliciti (tuoi valori, da ricontrollare nel selftest), matrice scenario × prior registrata al congelamento, copertura
+   misurata anche fuori supporto (zero) con O3 fallito per quello scenario e prior; tau_for di eq8_hmi_r1.py (alias E), t_med esplicito.
+8. § 5 errore della mediana e frazione più stretta del prior prima e dopo selezione; § 7 precisione Monte Carlo attesa e voci di
+   costo (precalcolo, replica con e senza profilo, picco di memoria); § 4 caso BF₁₀ > 1 non calibrato; § 2 confronto col § 6.6 a
+   precisione piena dai CSV.
+
+Verifica il testo intero della rev. 2 (anche coerenza interna fra §§ 3–7) e dimmi se è pronto per passare al codice.
+codex
+Leggo i documenti locali nell’ordine indicato, poi confronto la rev. 2 con gli otto punti del primo giro e con il codice richiamato.
+exec
+/bin/bash -lc 'head -4 docs/HANDOFF.md' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+# Cold restart — SHARP BL
+
+## Ripresa — 24 dicembre 2026, sessione autonoma (D3-R2: diagnosi, tentativo di calibrazione, chiusura di D3)
+
+
+exec
+/bin/bash -lc 'head -4 docs/BL_WORK_PLAN.md' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+# Piano comune Codex–Claude — sorgente BL e quenching
+
+## Punti fissi del lavoro — decisione corrente dell'utente
+
+
+exec
+/bin/bash -lc 'cat docs/PROTOCOL_EQ8_AT_DRAFT.md' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+# Equazione (8), A-T — calibrazione bayesiana delle due forme con T da SSN mensile e dalle aree (BOZZA rev. 2)
+
+Bozza di Claude, 24/12/2026 pomeriggio (sessione interattiva). **Non congelata.** Rev. 2: recepito il MODIFICO di Codex al giro 1
+(`reviews/AUTONOMA_20261224_AT/RISPOSTA_CODEX_AT_PROTOCOLLO_R1.txt`, otto punti: media della miscela (i) nella forma del modello,
+soglie esatte d'identificabilità, O3 scenario per scenario con copertura a due limiti, regioni senza predittori nelle celle C2,
+affidabilità senza verdetto globale, semi, matrice scenario × prior, completezza e costo). Via di Gianluca ad A-T il 24/12 («dobbiamo fare
+analisi statistica per poter dire forma 1 o forma 2 dell'eq. 8 e τ con una certa significatività […] dobbiamo farle entrambe»);
+piano concordato con Codex (`reviews/AUTONOMA_20261224_AT/COMPITO.md`, passo 1; `RISPOSTA_CODEX_AT_AL_PIANO_R1.txt` MODIFICO,
+`…_R2.txt` ACCETTO). Specifica di partenza: programma `docs/PROGRAMMA_EQ8_NOTA_20261215.md` § 34, attività 1; criteri O1–O3 del § 16.
+
+## 0. Punto della nota, domanda, stato
+
+- **Punti della nota.** Eq. (1)–(2) e (8): forma 1 (ε = f(T), M1) contro forma 2 (ε = f(T, τṪ), M2) contro nessun quenching (M0);
+  eq. (2), (4), (17): τ; eq. (5) e (15)–(16): T e Ṫ.
+- **Domanda.** Con T dalla SSN mensile (versione 01b) e dalle aree delle macchie (versione 09), sulla stessa efficienza BL di HMI:
+  (a) i dati favoriscono una delle due forme con una **significatività calibrata** (falsi favori e potenza misurati con simulazioni
+  fissate prima)? (b) τ è **identificato**, con copertura verificata? (c) quanto sono affidabili le probabilità P(M | dati)?
+- **Perché.** Il passo A (`docs/PROTOCOL_EQ8_A_BAYES.md`) ha calibrato le soglie dei fattori di Bayes solo per T dal campo
+  radiale B_r. Il § 6.6 del resoconto ha esteso il confronto a 15 versioni di T **senza calibrazione**: per 01b e 09 le probabilità
+  sono descrittive. A-T dà a questi due proxy la stessa calibrazione del passo A, più l'affidabilità delle probabilità e la
+  verifica di τ richiesta da O3.
+- **Stato: post hoc, non cieco (dichiarato).** I fattori di Bayes osservati di 01b e 09 sono già noti dal § 6.6 (prior primari):
+  01b C2 (254 celle) log₁₀ BF₁₀ −0,062, BF₂₁ −0,051, P(M0, M1, M2) = 0,38/0,33/0,29; R1 (1931 regioni) −0,167, −0,017,
+  0,43/0,29/0,28; 09 C2 (125 celle) −0,053, −0,124, 0,39/0,35/0,26; R1 (920 regioni) −0,007, −0,156, 0,37/0,37/0,26. La risposta HMI
+  è stata analizzata in B, C1, H3, H4, H8, A. Nessun esito di A-T è confermativo; A-T calibra la lettura di numeri già visti.
+- **SSN:** eccezione già autorizzata da Gianluca il 21/12 per i passi dell'eq. (8); `SIGNED_CR_FINAL` non si usa.
+- **Eccezione alla regola (i) del § 16** (generatore dai residui di M1 dopo il congelamento): come nel passo A si riusa il
+  generatore E-b congelato, con i riferimenti ricalcolati per proxy (§ 4). Dichiarata.
+
+## 1. Dati, livelli e predittori (fissi)
+
+- **Risposta:** efficienza BL HMI del passo A (R1: `ROWS_R1_sqrt_masked.csv`, 1938 regioni; composizione del runner: intercette
+  ciclo × emisfero, Joy per ciclo, log Φ, età), **usata solo in `observed()`** come nel passo A (`hmi_levels` legge il CSV C2
+  completo per le chiavi, ma la risposta entra nell'analisi solo in `observed()`).
+- **Livelli:** **C2 (primario)** = cella rotazione × emisfero con almeno tre regioni, risposta media pesata per Φ (chiavi del
+  runner, `ROWS_C2`); **R1 (sensibilità)** = regioni.
+- **Predittori:** T e Ṫ della versione (`scripts/eq8_figures_nota.t_versions()`, nomi `01b_SSN_mensile_segno_dopo_SG` e
+  `09_aree`), Ṫ derivata dello stesso T, valutati alle posizioni delle righe con `predictors_for` di
+  `scripts/eq8_bic_tau_versions.py` (valore esatto alla posizione, interpolazione lineare altrimenti, NaN se manca un vicino).
+- **Maschere:** righe con T e Ṫ finiti (R1 e C2 separatamente, come `eq8_a_all_T.version_data`). **Numerosità attese** (§ 6.6):
+  01b 254 celle C2 e 1931 regioni R1; 09 125 celle C2 e 920 regioni R1. Le chiavi (cr, emisfero, e per R1 l'identificativo di
+  regione) si congelano in `KEYS_AT_<proxy>_<livello>.csv` con impronta; una differenza dalle attese ferma la corsa.
+- **Regioni senza predittori nelle celle C2 valide** (verifica di Codex): le celle C2 si costruiscono sul genitore R1 completo,
+  con T e Ṫ al centro della rotazione, e poi si applica la maschera di cella; nelle 254 celle di 01b entrano 2 regioni prive di T o
+  Ṫ R1, nelle 125 celle di 09 ne entrano 3. Il selftest ne registra chiavi, numero e peso in flusso.
+- **Riferimento (per entrambi i livelli, dalle righe R1 valide):** T_med = mediana delle medie di cella di |T|, q₁ e q₃ = quartili
+  delle medie di cella di |Ṫ| (`E.reference` su |T|, come il § 6.6). Il modello usa solo T², quindi il segno di 01b non entra.
+
+## 2. Verosimiglianza, prior, integrazione (importati senza modifiche dal passo A)
+
+- `scripts/eq8_a_bayes.py` importato senza modifiche: media μ = (Cβ)·g, g = D_ref/D, D = 1 + a[t² + (τr)²]; calo c a T_med,
+  a = c/((1 − c) t_med²); β integrato con prior piatto; rumore fisso (s₀, q, v, φ) = (20,52 Mm; 0,13; 194,9 Mm²; 0,18), w = v/2
+  per la famiglia; C2 con la covarianza aggregata esatta di R1 (`A.subset` per le maschere).
+- Prior: c ~ U(0; 0,5) primario (sensibilità 0,3 e 0,8); τ log-uniforme 0,1–5 anni primario (sensibilità 0,1–2, 0,5–10,
+  0,05–10); P(M0) = P(M1) = P(M2) = 1/3. Griglie, nodi esatti dei supporti e regola dei trapezi del passo A.
+- **Uscite osservate:** log₁₀ BF₁₀, BF₂₁, BF₂₀ per le 12 combinazioni di prior; P(M | y); posteriore di τ sotto M2 (quantili
+  5–50–95 %, P(τ > 1 anno) accanto al prior) per i 4 prior di τ; profilo (a, b) del passo A (§ 3) e convergenza a risoluzione
+  doppia; selftest di riproduzione dei valori del § 6.6 **a precisione piena** (`results/EQ8_A_ALL_T/A_ALL_T_BF.csv`,
+  `A_ALL_T_MODEL_PROB.csv`, `A_ALL_T_TAU.csv`; i numeri arrotondati del § 0 sono solo indicativi) entro 10⁻⁹.
+
+## 3. Verità simulate (per proxy)
+
+- **Riferimenti per proxy:** a₁ dal calo del 10 % a T_med del proxy, a₁ = (1/0,9 − 1)/t_med² con t_med = T_med/T_SCALE;
+  τ(δ) = `tau_for(δ, a₁, ref)` di `scripts/eq8_hmi_r1.py` (importato come `E` nel passo A) con i quartili q₁, q₃ del proxy.
+- **Verità** (come il passo A, stadio `hmi`): M0; M1 (calo 10 %); M2 a δ = 20 % e 30 % (τ dalla formula); M2 con a₁ e τ = 1 anno;
+  M0 e M1 con effetto di famiglia.
+- **τ impliciti (calcolati da Codex, da ricontrollare nel selftest):** 01b 2,7514 anni (δ = 20 %) e 3,6366 anni (δ = 30 %); 09
+  1,4285 e 1,8829 anni. Tutti nel prior primario (0,1–5 anni); quelli di 01b sono **fuori dal prior corto** (0,1–2 anni).
+  **Matrice scenario × prior** (τ vero dentro o fuori da ciascuno dei quattro prior di τ) registrata al congelamento. Se un τ vero è
+  fuori da un prior, la copertura sotto quel prior si misura comunque (è necessariamente zero) e O3 è fallito per quello scenario
+  sotto quel prior; la stabilità fra prior del § 5 ne tiene conto.
+- **Generatore E-b congelato** (`GENERATOR_E_B.json`, impronta della ricevuta E-b) sulle **1938 righe R1 originarie**:
+  y = μ₀/D_verità + σ(Φ)ε ricentrato entro cella + u_{h,CR} AR(1) (+ f_famiglia ~ N(0, v/2) nelle varianti con famiglia), con
+  D_verità calcolato da T e Ṫ **del proxy**. Righe senza T o Ṫ del proxy: D_verità = 1 (non entrano nell'analisi R1, ma entrano
+  nel ricentraggio e nelle medie di cella C2 come nei dati). **Ordine:** ricentraggio sulle righe originarie → aggregazione C2 con
+  `lv2.aggregate` → maschere del § 1 → analisi, esattamente come l'osservato.
+- **1000 repliche per verità e proxy**, analizzate con la stessa verosimiglianza, il rumore fisso e i prior primari; R1 e C2 dalla
+  stessa replica.
+
+## 4. Calibrazione dei fattori di Bayes e regole di lettura (per proxy e livello)
+
+- **Falsi favori:** frazione di log₁₀ BF₂₁ > 1 sotto M0, M1, M0 con famiglia, M1 con famiglia; di log₁₀ BF₁₀ > 1 sotto M0 e M0 con
+  famiglia. **Discriminazione:** log₁₀ BF₂₁ > 1 sotto ciascun M2; log₁₀ BF₁₀ > 1 sotto M1. Anche le frazioni < −1. Wilson 95 %;
+  mediane e quantili 5–95 % dei log₁₀ BF per verità.
+- **Regole (passo A, § 4; 62/1000 passa nel 96,2 % dei casi a tasso vero 5 %, nel 6,4 % a 7,5 %):**
+  - log₁₀ BF₂₁ > 1 → «favore a M2» solo se i falsi favori sono ≤ 62/1000 **in ciascuna** delle quattro nulle; altrimenti «favore
+    apparente a M2, non calibrato»;
+  - log₁₀ BF₂₁ < −1 → «favore a M1 rispetto a M2» solo se, sotto M2 a δ = 20 %, log₁₀ BF₂₁ < −1 accade ≤ 62/1000; altrimenti
+    «favore apparente a M1, non calibrato»;
+  - |log₁₀ BF₂₁| ≤ 1 (banda inclusiva) → banda descrittiva + «evidenza non decisiva», con «; non decidibile per potenza» se il limite
+    inferiore di Wilson della discriminazione sotto M2 a δ = 20 % è < 80 %;
+  - BF₁₀ con le stesse regole: nulle M0 e M0 con famiglia, alternativa M1 al 10 %;
+  - ogni lettura porta «(condizionato ai prior e al rumore fisso)»; «non calibrato» e «non decidibile per potenza» restano distinti.
+- **Verdetto per proxy sull'eq. (8) (livello C2; R1 come sensibilità):**
+  - **«forma 2 favorita (calibrata)»**: favore a M2 su M1 calibrato;
+  - **«forma 1 favorita (calibrata)»**: favore a M1 su M2 calibrato **e** favore a M1 su M0 calibrato (log₁₀ BF₁₀ > 1);
+  - «M1 favorita su M2, quenching non sostenuto contro M0»: favore a M1 su M2 calibrato, e BF₁₀ non decisivo, contrario, **oppure
+    log₁₀ BF₁₀ > 1 ma non calibrato** (in quel caso: «favore apparente a M1 su M0, non calibrato»);
+  - altrimenti la lettura del BF₂₁ (non decisiva / non calibrata / non decidibile per potenza).
+  **Due verdetti separati** (01b e 09), nessuna regola congiunta: le due analisi condividono la risposta HMI.
+
+## 5. τ: copertura e identificabilità (O3 del § 16)
+
+- **Per ogni replica sotto M2** (δ = 20 %, 30 %, τ = 1 anno), per proxy e livello, con i prior primari: quantili 5–50–95 % della
+  posteriore di τ; copertura (τ_vero fra q₀₅ e q₉₅); ampiezza dell'intervallo in log₁₀ τ; **errore della mediana** in log₁₀ τ;
+  frazione degli intervalli più stretti dell'intervallo 5–95 % del prior. Tutte queste grandezze **prima della selezione** (su tutte
+  le 1000 repliche) **e dopo** (solo repliche con log₁₀ BF₂₁ > 1, cioè BF₂₁ > 10), con il denominatore.
+- **Regola d'identificabilità (congelata), applicata a ogni replica selezionata e all'osservato.** τ è «identificato» se
+  1. per **ciascuno** dei quattro prior di τ, l'intervallo 5–95 % della posteriore ha ampiezza in log₁₀ τ ≤ 0,5 volte l'ampiezza
+     5–95 % **del proprio prior**, cioè ≤ 0,5 × 0,9 × log₁₀(τ_max/τ_min) (prior primario: 0,5 × 0,9 × log₁₀ 50 = 0,76454 dex;
+     formula esatta nel codice);
+  2. le **mediane a posteriori** ottenute con i prior corto, lungo e largo distano al più 0,15 dex dalla mediana a posteriori ottenuta
+     con il prior primario;
+  3. nel profilo (a, b) del passo A (§ 3), `set_touches_axes_or_limits == False` per l'insieme {Δ log L ≤ 3}.
+  Altrimenti «τ non identificato», anche con buona copertura: un intervallo uguale al prior copre ma non informa. Il profilo si
+  calcola nelle repliche solo dopo la selezione (log₁₀ BF₂₁ > 1); le repliche non selezionate contano come **insuccessi** nel
+  denominatore di 1000 del criterio O3.
+- **Criterio O3, per proxy, livello e scenario M2 (tre scenari):**
+  1. **rilevazione e identificazione congiunte**: frazione delle 1000 repliche con log₁₀ BF₂₁ > 1 **e** τ identificato, con limite
+     inferiore di Wilson 95 % ≥ 80 %;
+  2. **copertura verificata**: fra le repliche selezionate e identificate (almeno 50), copertura dell'intervallo 5–95 % del prior
+     primario con intervallo di Wilson 95 % bilaterale di **limite inferiore ≥ 0,80 e limite superiore ≥ 0,90**; con meno di 50
+     repliche «copertura non verificabile».
+  O3 è superato per un proxy **solo se i punti 1 e 2 valgono in tutti e tre gli scenari M2 al livello C2**; R1 è sensibilità.
+- **Lettura osservata di τ.** Si distinguono due esiti:
+  - **calibrazione O3** (dalle simulazioni): superata o fallita, con lo scenario e il punto che falliscono;
+  - **identificabilità sull'osservato** (regola sopra, sui dati): τ identificato o no, con la condizione che manca.
+  τ (mediana e intervallo 5–95 %) si riporta come stima **solo se** (i) favore calibrato a M2 (§ 4), (ii) O3 superato, (iii) τ
+  identificato sull'osservato. Altrimenti si riportano posteriore e prior affiancati, con «τ non identificato» e il motivo.
+
+## 6. Affidabilità delle probabilità P(M | dati)
+
+Tre uscite distinte, per proxy e livello.
+- **(i) Miscela nella forma del modello (verifica condizionata ai β fissati).** M estratto con probabilità 1/3; c ~ U(0; 0,5) sotto
+  M1 e M2; τ ~ log-uniforme 0,1–5 anni sotto M2. A **ciascun livello ℓ** si genera y = (C_ℓ β_ℓ)·g + ε, con g = D_ref/D (la
+  normalizzazione del modello, `g_of` del passo A), ε ~ N(0, Σ_ℓ) con la covarianza fissa del livello (C2: quella aggregata) e β_ℓ
+  **fissato** come proiezione ai minimi quadrati del segnale medio E-b congelato (`mean_signal`, nessuna lettura della risposta)
+  sulla composizione C_ℓ (R1: sulle regioni; C2: della media di cella pesata per Φ). Il prior piatto su β impedisce una verifica
+  predittiva completa: l'esercizio è **condizionato ai β fissati** (dichiarato). 3000 repliche per proxy e livello.
+- **(ii) Stessa miscela di (M, c, τ) con il generatore E-b** (μ₀/D sulle righe R1 originarie, ricentraggio, AR(1), senza famiglia;
+  poi aggregazione e maschere come nell'osservato): affidabilità sotto un modello d'errore diverso da quello assunto. 3000 repliche
+  per proxy (R1 e C2 dalla stessa replica).
+- **(iii) Verità fisse E-b** (le sette del § 3, stesse repliche del § 4): distribuzione di P(M0), P(M1), P(M2 | y) per verità
+  (media, quantili 5–50–95 %), separata dalla miscela.
+- **Uscite di (i) e (ii), per modello (M0, M1, M2):** classi di P(M | y) di ampiezza 0,1; per classe numerosità, probabilità media
+  prevista, frequenza vera del modello, **scarto firmato** (frequenza vera − probabilità media) con intervallo di Wilson 95 %; quota
+  delle repliche che cadono in classi con meno di 30 casi; punteggio di Brier. **Lettura descrittiva, classe per classe**, senza un
+  verdetto globale: un intervallo che contiene la previsione indica compatibilità alla precisione disponibile; si indicano le classi
+  in cui le probabilità risultano troppo sicure (scarto negativo per probabilità alte) o troppo prudenti.
+
+## 7. Semi, codice, prodotti, costo, ordine
+
+- **Semi:** 45_500_000–45_599_999 (verificati liberi con grep il 24/12; da registrare al congelamento). Proxy p = 0 (01b), 1 (09):
+  base B_p = 45_500_000 + 50_000·p. Verità i = 0–6 (ordine del § 3): B_p + 1000·i + r, r = 0–999. Miscela (i), livello R1:
+  B_p + 10_000 + r; livello C2: B_p + 30_000 + r; miscela (ii): B_p + 20_000 + r; r = 0–2999. Prova a secco: gli stessi scostamenti
+  con base 92_500_000 (fuori registro), risposta sintetica della prova a secco 92_590_000. `numpy.random.default_rng(seme)`, seme
+  scritto in ogni riga. Al congelamento: intervallo registrato in `docs/SEED_REGISTRY.md` e verifica che i semi **effettivamente
+  espansi** siano tutti distinti.
+- **Codice:** `scripts/eq8_at_bayes.py`, nuovo; importa senza modificarli `eq8_a_bayes`, `eq8_a_all_T`, `eq8_bic_tau_versions`,
+  `eq8_figures_nota`, `eq8_e_power` (e le dipendenze del passo A). Comandi: `selftest` (passo A riprodotto con la versione 03;
+  valori del § 6.6 riprodotti per 01b e 09; numerosità e chiavi; riga c = 0 di M2 = M0; posteriore = prior con verosimiglianza
+  costante; generatore con D_verità = 1 identico a quello del passo A sulle stesse righe), `timing`, `freeze`, `run`
+  (ricevuta con impronte di protocollo, codice, dipendenze e ricevuta E-b → repliche per chiave → controllo esatto delle chiavi →
+  `CALIBRATION_AT_<proxy>.json` scritto e impronta stampata **prima** di calcolare i fattori di Bayes osservati → osservato →
+  `SUMMARY_AT.json`), `run --dry-synthetic --out /tmp/...` (risposta sintetica, semi di prova).
+- **Prodotti:** `results/EQ8_AT/<proxy>/` (repliche `*.jsonl` per chiave, calibrazione, affidabilità, osservato), ricevute di
+  congelamento e di corsa, figure in `figures/EQ8_NOTA/tau_probabilita/AT_*.png`.
+- **Precisione Monte Carlo attesa (1000 repliche):** semiampiezza di Wilson ≈ ±1,4 punti a un tasso del 5 %, ≈ ±2,5 punti all'80 %;
+  per la copertura con 50 repliche identificate ≈ ±10 punti (per questo il criterio a due limiti del § 5); per le classi di
+  affidabilità dipende dalla numerosità (riportata).
+- **Costo:** misurato con `timing` (un processo) prima del congelamento e scritto qui: tempo di precalcolo per livello, tempo per
+  replica **senza e con** profilo (a, b), picco di memoria. Stima dal passo A: 0,03 s per replica e livello senza profilo
+  (≈ 2 × 13 000 repliche × 2 livelli ≈ 30 min di CPU), più i profili delle repliche selezionate.
+- **Esecuzione:** appena congelato e con la macchina libera (dopo S5; lock S5 tenuto per tutta la corsa, marcatori verificati dopo
+  l'acquisizione), senza scadenza né finestra oraria (Gianluca, 24/12), ripresa per chiave dopo un'interruzione.
+- **Ordine:** revisione di Codex del protocollo fino ad ACCETTO → codice, selftest, prova a secco, timing → revisione di Codex del
+  codice fino ad ACCETTO → congelamento (via permanente di Gianluca dopo l'ACCETTO) → corsa unica → riconteggi indipendenti di Claude e
+  di Codex → programma § 35.1 e righe D di forma 1, forma 2 e τ, solo con testo rivisto da Codex.
+
+exec
+/bin/bash -lc 'head -3 README.md' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+# SHARP BL — sorgente Babcock–Leighton e quenching del tilt con HMI
+
+**Ultimo aggiornamento:** 11 dicembre 2026. Branch `v8.4-python-gianluca` (porting Python di Gianluca Santagati della
+
+exec
+/bin/bash -lc 'head -3 docs/PROJECT_STATUS.md' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+# Stato del progetto
+
+## Punti fissi correnti — fase solo HMI
+
+exec
+/bin/bash -lc 'cat reviews/AUTONOMA_20261224_AT/RISPOSTA_CODEX_AT_PROTOCOLLO_R1.txt' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+**MODIFICO — giro 1.** Prima del congelamento servono tre correzioni decisive per l’eq. (8) e la stima di τ. O3 va verificato scenario per scenario, la copertura richiede anche un limite inferiore e la miscela gaussiana deve riprodurre la media del modello a ciascun livello.
+
+1. **μ₀ e verifica condizionata.** Accetto il segnale E‑b congelato come riferimento fisso. Nella miscela (i) fissare esplicitamente i coefficienti β di `mean_signal` e generare a ciascun livello \(y=(Cβ)g+\varepsilon\), con \(g=D_\mathrm{ref}/D\) e la covarianza del livello. Con \(\mu_0/D\), il coefficiente al riferimento varia con il calo. Inoltre aggregare le medie R1 attenuate produce in generale una media diversa da quella modellata al centro di C2. Riservare questa aggregazione all’esercizio E‑b. Descrivere (i) come verifica condizionata ai β fissati, perché il prior piatto impedisce una verifica predittiva completa. [Bozza, righe 115–121](docs/PROTOCOL_EQ8_AT_DRAFT.md:115) · [Media E‑b](scripts/eq8_e_power.py:385) · [Normalizzazione A](scripts/eq8_a_bayes.py:212)
+
+2. **Identificabilità di τ.** Accetto 0,5, 0,15 dex e \(\Delta\log L\le3\) come soglie operative. Correggere il riferimento numerico del prior primario in \(0,5\times0,9\log_{10}(50)=0,76454\) dex, usando la formula esatta nel codice. Fissare per ciascun prior il rapporto rispetto alla propria ampiezza 5–95% e specificare che si confrontano le **mediane posteriori** con quella ottenuta sotto il prior primario. Usare `set_touches_axes_or_limits == False`. Basta calcolare il profilo dopo **log₁₀ BF₂₁ > 1**, equivalente a **BF₂₁ > 10**. Le repliche escluse contano come insuccessi nel denominatore O3 di 1.000. [Bozza, righe 96–111](docs/PROTOCOL_EQ8_AT_DRAFT.md:96) · [Profilo A, righe 342–363](scripts/eq8_a_bayes.py:342)
+
+3. **O3 e copertura.** Richiedo entrambi i limiti di Wilson bilaterali al 95% per la copertura fra le repliche selezionate e identificate, con almeno 50 casi, **inferiore ≥ 0,80 e superiore ≥ 0,90**. Il solo limite superiore può promuovere una copertura di 41/50, pari all’82%. Per ogni proxy e livello calcolare separatamente nei tre scenari M2 il limite inferiore Wilson 95% della frequenza congiunta di rilevazione e identificazione, richiesto ≥ 80%. Alla riga 108 eliminare la sufficienza del solo δ = 20% per pubblicare una stima generale di τ. Richiedere il superamento nei tre scenari C2 del proxy, mantenendo R1 come sensibilità. Distinguere il fallimento della calibrazione O3 dall’esito del criterio di identificabilità sul dato osservato. [Bozza, righe 104–109](docs/PROTOCOL_EQ8_AT_DRAFT.md:104) · [Programma, righe 524–526](docs/PROGRAMMA_EQ8_NOTA_20261215.md:524)
+
+4. **Maschere e generatore.** Confermo le 1.938 R1 originarie per il ricentraggio E‑b. Ho ricostruito le maschere locali. Nelle **254 C2 valide di 01b entrano 2 regioni prive di predittori R1**, nelle **125 C2 di 09 ne entrano 3**. `version_data` costruisce C2 sul genitore completo, usa T e Ṫ al centro della rotazione e poi applica `ok2`. Accetto \(D=1\) come convenzione simulativa per quelle righe. Registrare nel selftest chiavi, numero e peso in flusso delle regioni interessate. Correggere anche la riga 30 in «risposta usata solo in `observed()`», perché `hmi_levels` legge il CSV C2 completo. [Bozza, righe 29–38 e 61–65](docs/PROTOCOL_EQ8_AT_DRAFT.md:29) · [Maschere, righe 36–55](scripts/eq8_a_all_T.py:36) · [Costruzione C2, righe 125–145](scripts/eq8_a_bayes.py:125) · [Posizioni, righe 57–76](scripts/eq8_bic_tau_versions.py:57)
+
+5. **Affidabilità delle probabilità.** Accetto 3.000 repliche per proxy ed esercizio e classi da 0,1 per una lettura descrittiva. Eliminare il verdetto globale «affidabili» basato sulla simultanea inclusione in tutti gli intervalli puntuali. Riportare per classe lo scarto firmato frequenza vera meno probabilità media, Wilson 95%, numerosità e quota delle repliche nelle classi con meno di 30 casi. Un intervallo che contiene la previsione indica compatibilità alla precisione disponibile. Conservare Brier e aggiungere i risultati per verità fissa E‑b previsti dal piano, separati dalla seconda miscela. [Bozza, righe 115–125](docs/PROTOCOL_EQ8_AT_DRAFT.md:115) · [Compito, righe 81–84](reviews/AUTONOMA_20261224_AT/COMPITO.md:81)
+
+6. **Semi.** La ricerca testuale locale in `scripts`, `docs` e `reviews` per 45 500 000–45 599 999 e 92 500 000–92 599 999, con e senza separatori `_`, ha trovato solo riferimenti alla proposta A‑T e coincidenze numeriche estranee ai semi. Nessuna sovrapposizione nelle assegnazioni della bozza, incluso 92 590 000. Registrare gli intervalli al congelamento e verificare l’unicità dei semi effettivamente espansi. [Bozza, righe 129–132](docs/PROTOCOL_EQ8_AT_DRAFT.md:129)
+
+7. **Supporto dei prior e riferimenti.** Ho ricalcolato i τ impliciti per δ = 20% e 30%. Per 01b valgono **2,7514 e 3,6366 anni**, per 09 **1,4285 e 1,8829 anni**. Tutti rientrano nel primario. Entrambi i valori di 01b superano il limite di 2 anni del prior corto, circostanza rilevante per la stabilità fra prior. Registrare la matrice scenario × prior prima della corsa. Se una verità esce dal primario, misurare comunque la frequenza empirica di copertura, necessariamente zero, e dichiarare O3 fallito per quello scenario. Correggere `E.tau_for` in `E.tau_for` secondo il nome effettivo della funzione locale e indicare esplicitamente \(t_\mathrm{med}=T_\mathrm{med}/T_\mathrm{SCALE}\). [Bozza, righe 55–60](docs/PROTOCOL_EQ8_AT_DRAFT.md:55) · [Formula, righe 504–507](scripts/eq8_hmi_r1.py:504) · [Prior A, righe 64–65](docs/PROTOCOL_EQ8_A_BAYES.md:64)
+
+8. **Completezza rispetto al passo A e al § 34.** Aggiungere per ogni scenario M2 l’errore della **mediana** in log τ e la frequenza di intervalli più stretti del prior, prima e dopo selezione. Fissare la precisione Monte Carlo attesa per livello, il tempo di precalcolo, il tempo per replica con e senza profilo e il picco di memoria a un processo. Alla riga 86 includere il caso BF₁₀ positivo ma non calibrato. Alla riga 51 confrontare i valori a precisione piena dei CSV, perché i numeri arrotondati alle righe 20–21 non consentono una tolleranza di \(10^{-9}\). Confermo l’esecuzione dopo S5 con lock per tutta la corsa, senza scadenza né finestra oraria. [Bozza, righe 49–51](docs/PROTOCOL_EQ8_AT_DRAFT.md:49) · [Verdetti e metriche, righe 83–95](docs/PROTOCOL_EQ8_AT_DRAFT.md:83) · [Costo e corsa, righe 142–145](docs/PROTOCOL_EQ8_AT_DRAFT.md:142) · [Programma, righe 1180–1182](docs/PROGRAMMA_EQ8_NOTA_20261215.md:1180) · [BF locali](results/EQ8_A_ALL_T/A_ALL_T_BF.csv)
+exec
+/bin/bash -lc "sed -n '520,527p;1178,1185p' docs/PROGRAMMA_EQ8_NOTA_20261215.md" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+- **O1.** La derivata migliora la previsione dell'efficienza BL a pari T? Il criterio è il guadagno fuori blocco di M2 su M1,
+  calibrato anche contro il ritardo (M3) e la memoria (M5).
+- **O2.** Quanto vale il calo dinamico δ (dal 1° al 3° quartile di |Ṫ| a T mediano), oppure fino a quanto lo escludiamo? I
+  limiti vengono da test calibrati invertiti; «nessun margine dichiarabile» è un esito ammesso.
+- **O3.** Quanto vale τ, con il suo intervallo? Serve un limite inferiore di Wilson al 95% ≥ 80% per rilevazione e
+  identificazione congiunte, scenario per scenario, con copertura verificata. τ = √(b/a) si riporta solo con entrambi i
+  coefficienti vincolati e un intervallo chiuso lontano dai bordi della griglia.
+
+**Attività aperte.**
+
+1. **Calibrazione bayesiana di SSN e aree (proposta A-T).** Il passo A ha calibrato il comportamento delle soglie dei fattori di Bayes per il proxy magnetico. Le probabilità riportate per le nuove versioni di T sono descrittive. Se Gianluca dà il via, predisporre un nuovo protocollo per SSN mensile (01b) e aree (09), con C2 per rotazione come primario e R1 come sensibilità sullo stesso campione HMI di ciascun proxy. I campioni attuali sono 254 celle/1.931 regioni per 01b e 125 celle/920 regioni per 09. Congelare maschere, aggregazione, numerosità Monte Carlo, soglie e precisione richiesta per ciascun livello.
+   - Riutilizzare il generatore E-b e ricalcolare i riferimenti di ampiezza e tasso per ogni proxy. Scenari proposti: M0, M1 con calo d’ampiezza del 10%, M2 con cali dinamici del 20% e 30%, M2 con τ = 1 anno come scenario distinto e M0/M1 con effetto di famiglia. Verificare che i τ impliciti rientrino nel supporto del prior.
+   - Misurare falsi favori e potenza nei due versi di BF₂₁ con intervalli di Wilson e copertura degli intervalli credibili al 90% di τ sotto M2. Fra le uscite previste c'è anche l’affidabilità di P(M | dati): sotto una miscela simulata con pesi e distribuzioni dichiarati nel protocollo, le repliche con P(M) ≈ p devono avere quel modello come verità nella frazione p; questo esercizio resta distinto dalle frequenze nei singoli scenari fissi. Misurare precalcolo, tempo per replica e memoria in C2 e R1 prima di fissare il costo. Dopo revisione reciproca e congelamento, corsa in una notte libera dopo S5. Il via ad A-T spetta a Gianluca.
+2. **Verifica documentale della bibliografia (§ 11).** Prima verifica del 23/12 registrata in [LITERATURE_VERIFICA_20261223.md](LITERATURE_VERIFICA_20261223.md). Verificati i dati editoriali di McClintock & Norton, Will et al., Wang et al. sulla previsione del 2026, Ulrich et al. e Weber et al. Verificata anche la distinzione articolo/dataset BARD e documentato il precedente ADAPT sull’assimilazione di magnetogrammi osservati. Proseguire con il testo primario del corrigendum Dasi-Espuig e con il testo integrale di Gao 2023. Per Fan, Chang e le altre voci parziali o non lette, approfondire quelle che sostengono una precisa affermazione. I riscontri sono pronti per un successivo aggiornamento editoriale dei PDF.
+3. **Pilota B<sub>φ</sub>.** Dopo il riconteggio automatico, Claude e Codex rivedono la specifica della nuova prova di orientazione prima del congelamento. Un eventuale nuovo confronto sull’efficienza richiede che orientazione e copertura del ciclo 24 soddisfino i criteri concordati.
+4. **Esiti di S5.** S5-SSN usa SG49 mesi e S5-B<sub>r</sub> SG55 rotazioni (solo Nord). Dopo i riconteggi distinguere per ciascun emisfero mancata calibrazione, potenza insufficiente o assenza di un margine dichiarabile e accesso al fit. Eseguire il fit osservato solo dove ammesso da O1 oppure O2, a verifica preliminare superata. Riportare τ solo se O3 lo consente. Aggiornare le righe D pertinenti e le sezioni dei due PDF a partire dagli esiti.
+
+exec
+/bin/bash -lc 'rg -n "def |D_ref|touches" scripts/eq8_a_bayes.py | head -42' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+55:def tau_nodes(n):
+77:def sha(path):
+92:    def __init__(self, C, t2, r, phi, cr, hemi, fam, ref, parent=None, agg=None):
+105:    def cov(self, theta):
+117:def aggregation(lv, phi):
+125:def hmi_levels():
+148:def arise_levels():
+164:def fixed_theta(stage):
+174:def restricted_ll(y, d, theta, g=None):
+191:def fit_noise(y, d):
+208:def a_of_c(c, t2_med):
+212:def g_of(d, a, tau_days=0.0, b=None):
+213:    """Quenching factor normalised at (T_med, zero rate): g = D_ref / D, D = 1 + a t^2 + b r^2, b = a tau^2."""
+223:    def __init__(self, d, theta, gs):
+236:    def ll(self, y, profiled=False):
+245:def ll_stream(y, d, theta, gs):
+259:def model_gs(d, cg=C_GRID, tg=LOGTAU_GRID):
+266:def surfaces(ll, cg=C_GRID, tg=LOGTAU_GRID):
+274:def logsumexp_trapz(lv, x):
+279:def evidences(l0, l1, l2, cmax=0.5, tau=(0.1, 5.0), cg=C_GRID, tg=LOGTAU_GRID):
+293:def bayes_factors(ev):
+299:def tau_posterior(l2, cmax=0.5, tau=(0.1, 5.0)):
+314:def drop_posterior(l1, cmax=0.5):
+323:def analyse(y, pre, full=True):
+342:def ab_axes(d):
+349:def ab_profile(y, d, theta):
+360:               ll_M1_axis_minus_max=float(pl[:, 0].max() - m), set_touches_axes_or_limits=edges)
+366:def delta_ab(a, b, ref):
+379:def setup(stage):
+393:def precompute():
+397:def truth_D(truth):
+410:def synthetic(truth, seed):
+432:def truth_name(t):
+437:def seed_of(ti, r, dry=False):
+441:def one_sim(task):
+454:def _init(stage):
+459:def calibration_summary(rows):
+474:def band(v):
+479:def reading(bf, cal, level, stage):
+508:def subset(d, m):
+525:def oob_task(args):
+549:def _init_oob(stage):
+
+exec
+/bin/bash -lc 'rg -n "prior primario|identificato|Wilson|13 000" docs/PROTOCOL_EQ8_AT_DRAFT.md' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+17:  fissate prima)? (b) τ è **identificato**, con copertura verificata? (c) quanto sono affidabili le probabilità P(M | dati)?
+68:  1,4285 e 1,8829 anni. Tutti nel prior primario (0,1–5 anni); quelli di 01b sono **fuori dal prior corto** (0,1–2 anni).
+83:  famiglia. **Discriminazione:** log₁₀ BF₂₁ > 1 sotto ciascun M2; log₁₀ BF₁₀ > 1 sotto M1. Anche le frazioni < −1. Wilson 95 %;
+91:    inferiore di Wilson della discriminazione sotto M2 a δ = 20 % è < 80 %;
+108:- **Regola d'identificabilità (congelata), applicata a ogni replica selezionata e all'osservato.** τ è «identificato» se
+110:     5–95 % **del proprio prior**, cioè ≤ 0,5 × 0,9 × log₁₀(τ_max/τ_min) (prior primario: 0,5 × 0,9 × log₁₀ 50 = 0,76454 dex;
+113:     con il prior primario;
+115:  Altrimenti «τ non identificato», anche con buona copertura: un intervallo uguale al prior copre ma non informa. Il profilo si
+119:  1. **rilevazione e identificazione congiunte**: frazione delle 1000 repliche con log₁₀ BF₂₁ > 1 **e** τ identificato, con limite
+120:     inferiore di Wilson 95 % ≥ 80 %;
+122:     primario con intervallo di Wilson 95 % bilaterale di **limite inferiore ≥ 0,80 e limite superiore ≥ 0,90**; con meno di 50
+127:  - **identificabilità sull'osservato** (regola sopra, sui dati): τ identificato o no, con la condizione che manca.
+129:  identificato sull'osservato. Altrimenti si riportano posteriore e prior affiancati, con «τ non identificato» e il motivo.
+146:  prevista, frequenza vera del modello, **scarto firmato** (frequenza vera − probabilità media) con intervallo di Wilson 95 %; quota
+168:- **Precisione Monte Carlo attesa (1000 repliche):** semiampiezza di Wilson ≈ ±1,4 punti a un tasso del 5 %, ≈ ±2,5 punti all'80 %;
+173:  (≈ 2 × 13 000 repliche × 2 livelli ≈ 30 min di CPU), più i profili delle repliche selezionate.
+
+exec
+/bin/bash -lc 'head -4 docs/PROTOCOL_P1_SBL_SERIES.md docs/PROTOCOL_P2_QUENCHING.md README_V84.md' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+==> docs/PROTOCOL_P1_SBL_SERIES.md <==
+# Protocollo P1 — Serie S_BL per regione e per rotazione di Carrington (v8.4)
+
+Stato: **congelato il 2026-11-03**, prima della selezione dei record, dello
+scaricamento dei FITS e di qualunque calcolo della serie. Dopo il congelamento
+
+==> docs/PROTOCOL_P2_QUENCHING.md <==
+# Protocollo P2 — Test osservativi del quenching Babcock–Leighton (v8.4)
+
+Stato: **congelato il 2026-11-03** (commit), **prima** di calcolare
+la serie P1. Dopo il congelamento questo file non si modifica: ogni
+
+==> README_V84.md <==
+# SHARP BL — v8.4 (Python), branch `v8.4-python-gianluca`
+
+> **Priorita comuni Codex–Claude:** [piano di lavoro](docs/BL_WORK_PLAN.md).
+> **1.** Evoluzione della mappa HMI contro il bipolo del proxy nello stesso SFT.
+
+exec
+/bin/bash -lc 'rg -n "prior|O3|τ" reviews/AUTONOMA_20261224_AT/RISPOSTA_CODEX_AT_AL_PIANO_R2.txt' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+1:**ACCETTO — giro 2.** Il piano è pronto per la bozza del protocollo A‑T sul confronto fra le due forme dell’eq. (8) e sulla stima di τ. Il congelamento e la corsa richiedono ancora la revisione del protocollo e del codice.
+7:3. **Probabilità e τ.** Nella bozza precisare che, con prior piatto sui coefficienti di composizione, fissarli al fit M0 osservato produce una verifica condizionata a quei valori. Per τ fissare il rapporto tra le ampiezze in log τ, la tolleranza di stabilità fra prior e quale regione del profilo \((a,b)\) deve restare lontana da assi e bordi. [COMPITO.md](/home/gianluca/BL_v8_3_stable/reviews/AUTONOMA_20261224_AT/COMPITO.md:77)
+9:4. **A‑L, media.** Accetto la normalizzazione di \(X_{i,ch}\), la preferenza per un prior proprio comune su α e i controlli sulla SSE e sulle serie escluse. Popolazione e pesi di \(T_\mathrm{ref}\) restano da fissare nel protocollo A‑L. [COMPITO.md](/home/gianluca/BL_v8_3_stable/reviews/AUTONOMA_20261224_AT/COMPITO.md:100)
+13:6. **A‑L, portata.** Confermo l’iniezione prima dell’accumulo, le sensibilità sui prior di τ e il requisito di superare i criteri con entrambi i generatori. La resa polare dell’eq. (23) dà una verifica indiretta dell’eq. (8). [COMPITO.md](/home/gianluca/BL_v8_3_stable/reviews/AUTONOMA_20261224_AT/COMPITO.md:114)
+
+exec
+/bin/bash -lc "sed -n '323,362p' scripts/eq8_a_bayes.py" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+def analyse(y, pre, full=True):
+    """Bayes factors (all prior combinations if full), posteriors of the drop (M1) and of tau (M2)."""
+    l0, l1, l2 = surfaces(pre.ll(y))
+    out = {"bf": {}}
+    for kc, cmax in PRIORS_C.items():
+        for kt, tau in PRIORS_TAU.items():
+            if full or (kc == "primary" and kt == "primary"):
+                out["bf"][f"{kc}/{kt}"] = bayes_factors(evidences(l0, l1, l2, cmax, tau))
+    out["drop_M1"] = drop_posterior(l1, PRIORS_C["primary"])
+    out["tau"] = tau_posterior(l2)
+    if full:
+        out["tau_sensitivity"] = {k: tau_posterior(l2, PRIORS_C["primary"], v) for k, v in PRIORS_TAU.items()}
+        out["grids"] = dict(c=C_GRID.tolist(), log10_tau_years=LOGTAU_GRID.tolist(), l0=float(l0), l1=l1.tolist(),
+                            l2=l2.tolist())
+    return out
+
+
+# ----------------------------------------------------------------------------- joint (a, b) profile (descriptive)
+
+def ab_axes(d):
+    a = np.array([a_of_c(c, d.t2_med) for c in C_GRID])                    # includes a = 0
+    amin, amax = a[1], a[-1]
+    b = np.concatenate([[0.0], np.logspace(np.log10(amin * (0.05 * YEAR) ** 2), np.log10(amax * (10 * YEAR) ** 2), 40)])
+    return a, b
+
+
+def ab_profile(y, d, theta):
+    """beta-profiled log-likelihood on the joint (a, b = a tau^2) grid including the axes a = 0 and b = 0; set
+    {Delta log L <= 3}; sqrt(b/a) reported only if that set avoids both axes and the grid limits."""
+    a, b = ab_axes(d)
+    gs = [g_of(d, ai, b=bj) for ai in a for bj in b]
+    pl = Precomp(d, theta, gs).ll(y, profiled=True).reshape(len(a), len(b))
+    m = pl.max()
+    i, j = np.unravel_index(np.argmax(pl), pl.shape)
+    inside = pl >= m - 3.0
+    edges = bool(inside[0, :].any() or inside[:, 0].any() or inside[-1, :].any() or inside[:, -1].any())
+    out = dict(a_max=float(a[i]), b_max_days2=float(b[j]), ll_max=float(m), ll_M0_minus_max=float(pl[0, 0] - m),
+               ll_M1_axis_minus_max=float(pl[:, 0].max() - m), set_touches_axes_or_limits=edges)
+    out["sqrt_b_over_a_years"] = (float(np.sqrt(b[j] / a[i]) / YEAR) if (not edges and a[i] > 0) else None)
+    out["delta_at_max"] = delta_ab(a[i], b[j], d.ref)
+
+exec
+/bin/bash -lc 'rg -n "6.6|observed|def " scripts/eq8_a_all_T.py | head -22' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+36:def version_data(S, T, R, level):
+58:def analyse(l0, l1, l2):
+71:def figure():
+114:def main():
+124:    y1 = A.observed("hmi", False)
+
+exec
+/bin/bash -lc 'rg -n "calibra|prior|copertura" reviews/AUTONOMA_20261224_AT/COMPITO.md | head -10' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+8:statistica per poter dire forma 1 o forma 2 dell'eq. 8 e τ con una certa significatività, quindi BIC e prior e tutto il resto di
+10:**via ad A-L** (nuovo: il confronto bayesiano calibrato sulla resa polare secolare). Sorvegliante `bl-sorveglia-at-24dic` ogni 30 min
+26:  Gianluca dopo l'ACCETTO di Codex (citarla nella ricevuta). La calibrazione si scrive (e se ne stampa l'impronta) **prima** di
+28:- Letture neutre: «non decidibile per potenza», «non calibrato», «evidenza non decisiva» restano distinti; mai «escluso», mai
+29:  «assenza dell'effetto»; ogni probabilità «condizionata ai prior e al modello di rumore».
+36:  calibrazione partono solo con S5 finito (`results/EQ8_SSN/S5_LONG/S5_DONE`) o fermo (riga d'arresto in `NIGHT_STATUS`) e lock S5
+55:  0,19–0,36, BF₂₁ 0,92–1,38, posteriore di τ ≈ prior; § 6.6 estensione descrittiva a 15 versioni di T).
+69:     rumore fisso, prior (12 combinazioni), griglie e integrazione del passo A importati senza modifiche; **riferimento per entrambi
+74:     δ = 20 % e 30 %, M2 con τ = 1 anno, M0/M1 con effetto di famiglia; controllo che i τ impliciti cadano nel supporto del prior;
+79:     regole e alternativa M1 al 10 %; **dichiarare la forma 1 richiede anche il sostegno calibrato a M1 contro M0**. **Due verdetti
+
+codex
+**MODIFICO — giro 2.** Prima di passare al codice restano due correzioni al § 5. La prima può cambiare il verdetto O3 per 01b. La seconda può produrre due conclusioni opposte sullo stesso dato osservato.
+
+1. **Fissare quale prior decide O3.** Il § 3 dichiara O3 fallito sotto ogni prior che esclude il τ vero. Il § 5 valuta la copertura solo sotto il primario e richiede stabilità fra tutti e quattro i prior. Per 01b, i due τ di 2,7514 e 3,6366 anni superano il limite di 2 anni del prior corto. Specificare che **solo la copertura sotto il primario decide il punto 2 di O3**. Per gli altri prior registrare la copertura prima e dopo selezione, indicando zero fuori supporto quando il denominatore è positivo. Il prior corto concorre comunque all’identificabilità tramite ampiezza e stabilità della mediana. Se il τ vero esce dal primario, O3 fallisce per quello scenario. [Bozza § 3](/home/gianluca/BL_v8_3_stable/docs/PROTOCOL_EQ8_AT_DRAFT.md:68) · [Bozza § 5](/home/gianluca/BL_v8_3_stable/docs/PROTOCOL_EQ8_AT_DRAFT.md:104)
+
+2. **Correggere la frase finale sulla stima osservata.** Il § 5 impone «τ non identificato» anche quando il dato supera tutte e tre le condizioni d’identificabilità e fallisce soltanto la calibrazione O3 o il favore calibrato a M2. In quel caso scrivere **«τ identificato sul dato, stima non riportabile»**, indicando quale requisito è fallito e affiancando posteriore e prior. Riservare «τ non identificato sul dato» al fallimento della regola d’identificabilità. [Bozza § 5](/home/gianluca/BL_v8_3_stable/docs/PROTOCOL_EQ8_AT_DRAFT.md:125)
+
+3. **Accetto il resto della rev. 2.** La miscela gaussiana per livello, le maschere, le soglie dei fattori di Bayes, i denominatori O3, i due limiti di Wilson, i semi e l’ordine di esecuzione recepiscono il primo giro. Il conteggio del costo è coerente con 16.000 semi distinti e 26.000 analisi per proxy, circa 26 minuti di CPU complessivi a 0,03 secondi per analisi, più i profili. Il costo effettivo resta da misurare prima del congelamento. [Bozza §§ 6–7](/home/gianluca/BL_v8_3_stable/docs/PROTOCOL_EQ8_AT_DRAFT.md:131)
+tokens used
+21,483
+**MODIFICO — giro 2.** Prima di passare al codice restano due correzioni al § 5. La prima può cambiare il verdetto O3 per 01b. La seconda può produrre due conclusioni opposte sullo stesso dato osservato.
+
+1. **Fissare quale prior decide O3.** Il § 3 dichiara O3 fallito sotto ogni prior che esclude il τ vero. Il § 5 valuta la copertura solo sotto il primario e richiede stabilità fra tutti e quattro i prior. Per 01b, i due τ di 2,7514 e 3,6366 anni superano il limite di 2 anni del prior corto. Specificare che **solo la copertura sotto il primario decide il punto 2 di O3**. Per gli altri prior registrare la copertura prima e dopo selezione, indicando zero fuori supporto quando il denominatore è positivo. Il prior corto concorre comunque all’identificabilità tramite ampiezza e stabilità della mediana. Se il τ vero esce dal primario, O3 fallisce per quello scenario. [Bozza § 3](/home/gianluca/BL_v8_3_stable/docs/PROTOCOL_EQ8_AT_DRAFT.md:68) · [Bozza § 5](/home/gianluca/BL_v8_3_stable/docs/PROTOCOL_EQ8_AT_DRAFT.md:104)
+
+2. **Correggere la frase finale sulla stima osservata.** Il § 5 impone «τ non identificato» anche quando il dato supera tutte e tre le condizioni d’identificabilità e fallisce soltanto la calibrazione O3 o il favore calibrato a M2. In quel caso scrivere **«τ identificato sul dato, stima non riportabile»**, indicando quale requisito è fallito e affiancando posteriore e prior. Riservare «τ non identificato sul dato» al fallimento della regola d’identificabilità. [Bozza § 5](/home/gianluca/BL_v8_3_stable/docs/PROTOCOL_EQ8_AT_DRAFT.md:125)
+
+3. **Accetto il resto della rev. 2.** La miscela gaussiana per livello, le maschere, le soglie dei fattori di Bayes, i denominatori O3, i due limiti di Wilson, i semi e l’ordine di esecuzione recepiscono il primo giro. Il conteggio del costo è coerente con 16.000 semi distinti e 26.000 analisi per proxy, circa 26 minuti di CPU complessivi a 0,03 secondi per analisi, più i profili. Il costo effettivo resta da misurare prima del congelamento. [Bozza §§ 6–7](/home/gianluca/BL_v8_3_stable/docs/PROTOCOL_EQ8_AT_DRAFT.md:131)

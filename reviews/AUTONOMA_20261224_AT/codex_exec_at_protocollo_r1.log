@@ -1,0 +1,1251 @@
+Reading additional input from stdin. Close stdin to start the turn.
+WARNING: This thread is configured to ask a human for approval. `codex exec` runs non-interactively and immediately rejects approval requests it receives.
+- To review requests yourself, run this turn from the TUI.
+- To change the thread's saved reviewer, pass `--approvals-reviewer auto-review` to `codex exec resume`.
+- To disable approval prompts for this and future turns, pass `--config 'approval_policy="never"'` to `codex exec resume`.
+OpenAI Codex v0.180.0
+--------
+workdir: /home/gianluca/BL_v8_3_stable
+model: gpt-6.2-sol
+provider: openai
+approval: on-request
+sandbox: read-only
+reasoning effort: high
+reasoning summaries: none
+session id: 01a2a83b-ba3b-7091-a23d-74f7bf36e8da
+--------
+user
+Regola permanente: non eseguire comandi Git né usare strumenti Git, nemmeno in sola lettura. Lavori solo su file e risultati locali.
+
+Revisione mutua — protocollo A-T, giro 1 (Claude, 24/12 pomeriggio). Rispondi in italiano con ACCETTO oppure MODIFICO e punti
+numerati (correzioni concrete con file e righe). Cartella BL: /home/gianluca/BL_v8_3_stable.
+
+Da rivedere: docs/PROTOCOL_EQ8_AT_DRAFT.md (bozza rev. 1). Piano concordato: reviews/AUTONOMA_20261224_AT/COMPITO.md (passo 1) e le
+tue risposte RISPOSTA_CODEX_AT_AL_PIANO_R1/R2.txt (in R2 chiedevi di fissare: verifica condizionata ai coefficienti; rapporto delle
+ampiezze di τ; tolleranza fra prior; regione del profilo (a, b)). Riferimenti: docs/PROTOCOL_EQ8_A_BAYES.md, scripts/eq8_a_bayes.py
+(setup, truth_D, synthetic, calibration_summary, reading), scripts/eq8_a_all_T.py (version_data), scripts/eq8_hmi_r1.py (reference,
+tau_for), docs/PROGRAMMA_EQ8_NOTA_20261215.md § 16 (O1–O3) e § 34 attività 1, results/EQ8_A_ALL_T/*.csv.
+
+Nuove novità della giornata da tenere presenti: Gianluca ha tolto le scadenze alle simulazioni (girano giorno e notte fino alla fine,
+una corsa pesante alla volta; S5 ora gira senza scadenza come bl-s5-continuo); il § 16 (O3) chiede rilevazione e identificazione
+congiunte con Wilson ≥ 80 % e copertura verificata.
+
+Punti su cui voglio il tuo giudizio in particolare:
+1. Scelte di μ₀ nella miscela (i): uso il segnale medio del generatore E-b (nessuna lettura della risposta) invece del fit M0
+   osservato; è coerente con «verifica condizionata» e con la tua osservazione del giro 2?
+2. Regola d'identificabilità: 0,5 × ampiezza 5–95 del prior (0,764 dex); tolleranza 0,15 dex fra mediane dei quattro prior; profilo
+   {Δ log L ≤ 3} lontano da assi e bordi. Soglie ragionevoli? Il profilo solo nelle repliche selezionate (BF₂₁ > 1) va bene?
+3. Copertura verificata: fra le repliche identificate (≥ 50), limite superiore di Wilson ≥ 0,90. Va bene o serve anche un limite
+   inferiore (per esempio ≥ 0,80)?
+4. Generatore sulle 1938 righe R1 originarie con D_verità = 1 dove il proxy manca (righe fuori maschera): corretto rispetto
+   all'osservato (ricentraggio e medie di cella C2 includono quelle righe)? Verifica in eq8_a_all_T.version_data come sono costruite
+   le celle C2 per le versioni con T mancante (09 fino al 2016).
+5. Affidabilità: 3000 repliche per proxy ed esercizio, classi da 0,1, criterio descrittivo (Wilson contiene la media prevista nelle
+   classi con ≥ 30 repliche). Sufficiente?
+6. Semi 45_500_000–45_599_999 e prova a secco 92_500_000+ : verifica con grep che siano liberi (io ho verificato scripts, docs, reviews).
+7. Qualunque punto in cui la bozza restringe il § 34 attività 1 o contraddice il passo A.
+codex
+Verifico la bozza contro il piano concordato, il codice locale e i risultati A. Controllo anche i semi e la regola congiunta di O3.
+exec
+/bin/bash -lc 'head -4 README.md' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+# SHARP BL — sorgente Babcock–Leighton e quenching del tilt con HMI
+
+**Ultimo aggiornamento:** 11 dicembre 2026. Branch `v8.4-python-gianluca` (porting Python di Gianluca Santagati della
+pipeline SHARP BL v8.3 di Paolo Romano). Questo README spiega **che cosa abbiamo fatto, che cosa abbiamo ottenuto, come
+
+exec
+/bin/bash -lc 'head -6 docs/BL_WORK_PLAN.md' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+# Piano comune Codex–Claude — sorgente BL e quenching
+
+## Punti fissi del lavoro — decisione corrente dell'utente
+
+**Due pilastri, fase attuale solo HMI.** Questo riquadro prevale sugli ordini storici conservati sotto.
+
+
+exec
+/bin/bash -lc 'cat -n docs/PROTOCOL_EQ8_AT_DRAFT.md' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+     1	# Equazione (8), A-T — calibrazione bayesiana delle due forme con T da SSN mensile e dalle aree (BOZZA rev. 1)
+     2	
+     3	Bozza di Claude, 24/12/2026 pomeriggio (sessione interattiva). **Non congelata.** Via di Gianluca ad A-T il 24/12 («dobbiamo fare
+     4	analisi statistica per poter dire forma 1 o forma 2 dell'eq. 8 e τ con una certa significatività […] dobbiamo farle entrambe»);
+     5	piano concordato con Codex (`reviews/AUTONOMA_20261224_AT/COMPITO.md`, passo 1; `RISPOSTA_CODEX_AT_AL_PIANO_R1.txt` MODIFICO,
+     6	`…_R2.txt` ACCETTO). Specifica di partenza: programma `docs/PROGRAMMA_EQ8_NOTA_20261215.md` § 34, attività 1; criteri O1–O3 del § 16.
+     7	
+     8	## 0. Punto della nota, domanda, stato
+     9	
+    10	- **Punti della nota.** Eq. (1)–(2) e (8): forma 1 (ε = f(T), M1) contro forma 2 (ε = f(T, τṪ), M2) contro nessun quenching (M0);
+    11	  eq. (2), (4), (17): τ; eq. (5) e (15)–(16): T e Ṫ.
+    12	- **Domanda.** Con T dalla SSN mensile (versione 01b) e dalle aree delle macchie (versione 09), sulla stessa efficienza BL di HMI:
+    13	  (a) i dati favoriscono una delle due forme con una **significatività calibrata** (falsi favori e potenza misurati con simulazioni
+    14	  fissate prima)? (b) τ è **identificato**, con copertura verificata? (c) quanto sono affidabili le probabilità P(M | dati)?
+    15	- **Perché.** Il passo A (`docs/PROTOCOL_EQ8_A_BAYES.md`) ha calibrato le soglie dei fattori di Bayes solo per T dal campo
+    16	  radiale B_r. Il § 6.6 del resoconto ha esteso il confronto a 15 versioni di T **senza calibrazione**: per 01b e 09 le probabilità
+    17	  sono descrittive. A-T dà a questi due proxy la stessa calibrazione del passo A, più l'affidabilità delle probabilità e la
+    18	  verifica di τ richiesta da O3.
+    19	- **Stato: post hoc, non cieco (dichiarato).** I fattori di Bayes osservati di 01b e 09 sono già noti dal § 6.6 (prior primari):
+    20	  01b C2 (254 celle) log₁₀ BF₁₀ −0,062, BF₂₁ −0,051, P(M0, M1, M2) = 0,38/0,33/0,29; R1 (1931 regioni) −0,167, −0,017,
+    21	  0,43/0,29/0,28; 09 C2 (125 celle) −0,053, −0,124, 0,39/0,35/0,26; R1 (920 regioni) −0,007, −0,156, 0,37/0,37/0,26. La risposta HMI
+    22	  è stata analizzata in B, C1, H3, H4, H8, A. Nessun esito di A-T è confermativo; A-T calibra la lettura di numeri già visti.
+    23	- **SSN:** eccezione già autorizzata da Gianluca il 21/12 per i passi dell'eq. (8); `SIGNED_CR_FINAL` non si usa.
+    24	- **Eccezione alla regola (i) del § 16** (generatore dai residui di M1 dopo il congelamento): come nel passo A si riusa il
+    25	  generatore E-b congelato, con i riferimenti ricalcolati per proxy (§ 4). Dichiarata.
+    26	
+    27	## 1. Dati, livelli e predittori (fissi)
+    28	
+    29	- **Risposta:** efficienza BL HMI del passo A (R1: `ROWS_R1_sqrt_masked.csv`, 1938 regioni; composizione del runner: intercette
+    30	  ciclo × emisfero, Joy per ciclo, log Φ, età), letta solo in `observed()` come nel passo A.
+    31	- **Livelli:** **C2 (primario)** = cella rotazione × emisfero con almeno tre regioni, risposta media pesata per Φ (chiavi del
+    32	  runner, `ROWS_C2`); **R1 (sensibilità)** = regioni.
+    33	- **Predittori:** T e Ṫ della versione (`scripts/eq8_figures_nota.t_versions()`, nomi `01b_SSN_mensile_segno_dopo_SG` e
+    34	  `09_aree`), Ṫ derivata dello stesso T, valutati alle posizioni delle righe con `predictors_for` di
+    35	  `scripts/eq8_bic_tau_versions.py` (valore esatto alla posizione, interpolazione lineare altrimenti, NaN se manca un vicino).
+    36	- **Maschere:** righe con T e Ṫ finiti (R1 e C2 separatamente, come `eq8_a_all_T.version_data`). **Numerosità attese** (§ 6.6):
+    37	  01b 254 celle C2 e 1931 regioni R1; 09 125 celle C2 e 920 regioni R1. Le chiavi (cr, emisfero, e per R1 l'identificativo di
+    38	  regione) si congelano in `KEYS_AT_<proxy>_<livello>.csv` con impronta; una differenza dalle attese ferma la corsa.
+    39	- **Riferimento (per entrambi i livelli, dalle righe R1 valide):** T_med = mediana delle medie di cella di |T|, q₁ e q₃ = quartili
+    40	  delle medie di cella di |Ṫ| (`E.reference` su |T|, come il § 6.6). Il modello usa solo T², quindi il segno di 01b non entra.
+    41	
+    42	## 2. Verosimiglianza, prior, integrazione (importati senza modifiche dal passo A)
+    43	
+    44	- `scripts/eq8_a_bayes.py` importato senza modifiche: media μ = (Cβ)·g, g = D_ref/D, D = 1 + a[t² + (τr)²]; calo c a T_med,
+    45	  a = c/((1 − c) t_med²); β integrato con prior piatto; rumore fisso (s₀, q, v, φ) = (20,52 Mm; 0,13; 194,9 Mm²; 0,18), w = v/2
+    46	  per la famiglia; C2 con la covarianza aggregata esatta di R1 (`A.subset` per le maschere).
+    47	- Prior: c ~ U(0; 0,5) primario (sensibilità 0,3 e 0,8); τ log-uniforme 0,1–5 anni primario (sensibilità 0,1–2, 0,5–10,
+    48	  0,05–10); P(M0) = P(M1) = P(M2) = 1/3. Griglie, nodi esatti dei supporti e regola dei trapezi del passo A.
+    49	- **Uscite osservate:** log₁₀ BF₁₀, BF₂₁, BF₂₀ per le 12 combinazioni di prior; P(M | y); posteriore di τ sotto M2 (quantili
+    50	  5–50–95 %, P(τ > 1 anno) accanto al prior) per i 4 prior di τ; profilo (a, b) del passo A (§ 3) e convergenza a risoluzione
+    51	  doppia; selftest di riproduzione dei valori del § 6.6 (sopra) entro 10⁻⁹.
+    52	
+    53	## 3. Verità simulate (per proxy)
+    54	
+    55	- **Riferimenti per proxy:** a₁ dal calo del 10 % a T_med del proxy, a₁ = (1/0,9 − 1)/t_med²; τ(δ) = `E.tau_for(δ, a₁, ref)` con i
+    56	  quartili q₁, q₃ del proxy.
+    57	- **Verità** (come il passo A, stadio `hmi`): M0; M1 (calo 10 %); M2 a δ = 20 % e 30 % (τ dalla formula); M2 con a₁ e τ = 1 anno;
+    58	  M0 e M1 con effetto di famiglia. **Controllo d'appoggio:** i τ impliciti di δ = 20 % e 30 % si registrano; se uno cade fuori dal
+    59	  supporto del prior primario (36,5–1826 giorni) lo scenario resta, ma la sua copertura di τ è «non definita» e la potenza si legge
+    60	  dichiarandolo.
+    61	- **Generatore E-b congelato** (`GENERATOR_E_B.json`, impronta della ricevuta E-b) sulle **1938 righe R1 originarie**:
+    62	  y = μ₀/D_verità + σ(Φ)ε ricentrato entro cella + u_{h,CR} AR(1) (+ f_famiglia ~ N(0, v/2) nelle varianti con famiglia), con
+    63	  D_verità calcolato da T e Ṫ **del proxy**. Righe senza T o Ṫ del proxy: D_verità = 1 (non entrano nell'analisi R1, ma entrano
+    64	  nel ricentraggio e nelle medie di cella C2 come nei dati). **Ordine:** ricentraggio sulle righe originarie → aggregazione C2 con
+    65	  `lv2.aggregate` → maschere del § 1 → analisi, esattamente come l'osservato.
+    66	- **1000 repliche per verità e proxy**, analizzate con la stessa verosimiglianza, il rumore fisso e i prior primari; R1 e C2 dalla
+    67	  stessa replica.
+    68	
+    69	## 4. Calibrazione dei fattori di Bayes e regole di lettura (per proxy e livello)
+    70	
+    71	- **Falsi favori:** frazione di log₁₀ BF₂₁ > 1 sotto M0, M1, M0 con famiglia, M1 con famiglia; di log₁₀ BF₁₀ > 1 sotto M0 e M0 con
+    72	  famiglia. **Discriminazione:** log₁₀ BF₂₁ > 1 sotto ciascun M2; log₁₀ BF₁₀ > 1 sotto M1. Anche le frazioni < −1. Wilson 95 %;
+    73	  mediane e quantili 5–95 % dei log₁₀ BF per verità.
+    74	- **Regole (passo A, § 4; 62/1000 passa nel 96,2 % dei casi a tasso vero 5 %, nel 6,4 % a 7,5 %):**
+    75	  - log₁₀ BF₂₁ > 1 → «favore a M2» solo se i falsi favori sono ≤ 62/1000 **in ciascuna** delle quattro nulle; altrimenti «favore
+    76	    apparente a M2, non calibrato»;
+    77	  - log₁₀ BF₂₁ < −1 → «favore a M1 rispetto a M2» solo se, sotto M2 a δ = 20 %, log₁₀ BF₂₁ < −1 accade ≤ 62/1000; altrimenti
+    78	    «favore apparente a M1, non calibrato»;
+    79	  - |log₁₀ BF₂₁| ≤ 1 (banda inclusiva) → banda descrittiva + «evidenza non decisiva», con «; non decidibile per potenza» se il limite
+    80	    inferiore di Wilson della discriminazione sotto M2 a δ = 20 % è < 80 %;
+    81	  - BF₁₀ con le stesse regole: nulle M0 e M0 con famiglia, alternativa M1 al 10 %;
+    82	  - ogni lettura porta «(condizionato ai prior e al rumore fisso)»; «non calibrato» e «non decidibile per potenza» restano distinti.
+    83	- **Verdetto per proxy sull'eq. (8) (livello C2; R1 come sensibilità):**
+    84	  - **«forma 2 favorita (calibrata)»**: favore a M2 su M1 calibrato;
+    85	  - **«forma 1 favorita (calibrata)»**: favore a M1 su M2 calibrato **e** favore a M1 su M0 calibrato (log₁₀ BF₁₀ > 1);
+    86	  - «M1 favorita su M2, quenching non sostenuto contro M0»: favore a M1 su M2 calibrato, BF₁₀ non decisivo o contrario;
+    87	  - altrimenti la lettura del BF₂₁ (non decisiva / non calibrata / non decidibile per potenza).
+    88	  **Due verdetti separati** (01b e 09), nessuna regola congiunta: le due analisi condividono la risposta HMI.
+    89	
+    90	## 5. τ: copertura e identificabilità (O3 del § 16)
+    91	
+    92	- **Per ogni replica sotto M2** (δ = 20 %, 30 %, τ = 1 anno), prior primari: quantili 5–50–95 % della posteriore di τ; copertura
+    93	  (τ_vero fra q₀₅ e q₉₅, solo se τ_vero è nel supporto); ampiezza in log₁₀ τ; errore della mediana in log₁₀ τ; frazione degli
+    94	  intervalli più stretti dell'intervallo 5–95 % del prior. Le stesse grandezze **dopo selezione** (solo repliche con log₁₀ BF₂₁ > 1),
+    95	  con il denominatore.
+    96	- **Regola d'identificabilità (congelata), applicata a ogni replica selezionata e all'osservato:** τ è «identificato» se
+    97	  1. l'intervallo 5–95 % della posteriore (prior primari) ha ampiezza in log₁₀ τ **≤ 0,5 volte** quella dell'intervallo 5–95 % del
+    98	     prior primario (0,5 × 1,529 = 0,764 dex);
+    99	  2. le mediane a posteriori con i quattro prior di τ distano **al più 0,15 dex** da quella del prior primario, e ciascuno dei quattro
+   100	     intervalli soddisfa il punto 1 rispetto al proprio prior;
+   101	  3. nel profilo (a, b) del passo A l'insieme {Δ log L ≤ 3} **non tocca** gli assi a = 0 e b = 0 né i bordi della griglia (b minimo e
+   102	     massimo, a massimo).
+   103	  Altrimenti «τ non identificato», anche con buona copertura: un intervallo uguale al prior copre ma non informa.
+   104	- **Criterio O3 per scenario:** frazione delle repliche con **rilevazione e identificazione congiunte** (log₁₀ BF₂₁ > 1 **e** τ
+   105	  identificato) con limite inferiore di Wilson ≥ 80 %; **copertura verificata** se, fra le repliche identificate (almeno 50), la
+   106	  copertura dell'intervallo 5–95 % ha limite superiore di Wilson ≥ 0,90; altrimenti «copertura non verificata».
+   107	- **Lettura osservata di τ:** τ (mediana e intervallo 5–95 %) si riporta **solo se** (i) favore calibrato a M2, (ii) τ identificato
+   108	  sull'osservato, (iii) O3 superato sotto M2 a δ = 20 % con copertura verificata. Altrimenti si riportano posteriore e prior affiancati
+   109	  con «τ non identificato» e il motivo (quale delle condizioni manca).
+   110	- Il profilo (a, b) costa più dei fattori di Bayes: nelle repliche si calcola solo per le repliche selezionate (log₁₀ BF₂₁ > 1) e
+   111	  sempre sull'osservato. Dichiarato.
+   112	
+   113	## 6. Affidabilità delle probabilità P(M | dati)
+   114	
+   115	Due esercizi distinti dalle frequenze negli scenari fissi del § 4, ciascuno con **3000 repliche per proxy**:
+   116	- **(i) miscela dai prior del modello:** M estratto con probabilità 1/3; c ~ U(0; 0,5) sotto M1 e M2; τ ~ log-uniforme 0,1–5 anni
+   117	  sotto M2; media μ₀/D con μ₀ = segnale medio del generatore E-b congelato (la composizione non si estrae dal prior piatto: la
+   118	  verifica è **condizionata a μ₀**, dichiarato); rumore gaussiano con la covarianza fissa del modello (§ 2). Controllo di coerenza
+   119	  interna (l'analisi è quella giusta per questi dati, a meno della condizione su μ₀).
+   120	- **(ii) stessa miscela con il rumore del generatore E-b** (ricentraggio, AR(1), senza famiglia): affidabilità sotto un modello
+   121	  d'errore diverso da quello assunto.
+   122	- **Uscite, per livello e per modello (M0, M1, M2):** classi di P(M | y) di ampiezza 0,1; per classe numerosità, probabilità media
+   123	  prevista, frequenza vera del modello e intervallo di Wilson 95 %; punteggio di Brier. **Lettura (descrittiva):** «affidabili» se in
+   124	  ogni classe con almeno 30 repliche l'intervallo di Wilson della frequenza vera contiene la probabilità media prevista; altrimenti
+   125	  si indicano le classi in cui le probabilità sono troppo sicure o troppo prudenti.
+   126	
+   127	## 7. Semi, codice, prodotti, costo, ordine
+   128	
+   129	- **Semi:** 45_500_000–45_599_999 (verificati liberi con grep il 24/12; da registrare al congelamento). Proxy p = 0 (01b), 1 (09):
+   130	  base B_p = 45_500_000 + 50_000·p. Verità i = 0–6 (ordine del § 3): B_p + 1000·i + r, r = 0–999. Miscela (i): B_p + 10_000 + r,
+   131	  miscela (ii): B_p + 20_000 + r, r = 0–2999. Prova a secco: gli stessi scostamenti con base 92_500_000 (fuori registro), risposta
+   132	  sintetica della prova a secco 92_590_000. `numpy.random.default_rng(seme)`, seme scritto in ogni riga.
+   133	- **Codice:** `scripts/eq8_at_bayes.py`, nuovo; importa senza modificarli `eq8_a_bayes`, `eq8_a_all_T`, `eq8_bic_tau_versions`,
+   134	  `eq8_figures_nota`, `eq8_e_power` (e le dipendenze del passo A). Comandi: `selftest` (passo A riprodotto con la versione 03;
+   135	  valori del § 6.6 riprodotti per 01b e 09; numerosità e chiavi; riga c = 0 di M2 = M0; posteriore = prior con verosimiglianza
+   136	  costante; generatore con D_verità = 1 identico a quello del passo A sulle stesse righe), `timing`, `freeze`, `run`
+   137	  (ricevuta con impronte di protocollo, codice, dipendenze e ricevuta E-b → repliche per chiave → controllo esatto delle chiavi →
+   138	  `CALIBRATION_AT_<proxy>.json` scritto e impronta stampata **prima** di calcolare i fattori di Bayes osservati → osservato →
+   139	  `SUMMARY_AT.json`), `run --dry-synthetic --out /tmp/...` (risposta sintetica, semi di prova).
+   140	- **Prodotti:** `results/EQ8_AT/<proxy>/` (repliche `*.jsonl` per chiave, calibrazione, affidabilità, osservato), ricevute di
+   141	  congelamento e di corsa, figure in `figures/EQ8_NOTA/tau_probabilita/AT_*.png`.
+   142	- **Costo:** misurato con `timing` (un processo) prima del congelamento e scritto qui; stima dal passo A: 0,03 s per replica e
+   143	  livello senza profilo (≈ 2 × 13 000 repliche × 2 livelli ≈ 30 min di CPU), più i profili delle repliche selezionate.
+   144	- **Esecuzione:** appena congelato e con la macchina libera (dopo S5; lock S5 tenuto per tutta la corsa, marcatori verificati dopo
+   145	  l'acquisizione), senza scadenza né finestra oraria (Gianluca, 24/12), ripresa per chiave dopo un'interruzione.
+   146	- **Ordine:** revisione di Codex del protocollo fino ad ACCETTO → codice, selftest, prova a secco, timing → revisione di Codex del
+   147	  codice fino ad ACCETTO → congelamento (via permanente di Gianluca dopo l'ACCETTO) → corsa unica → riconteggi indipendenti di Claude e
+   148	  di Codex → programma § 35.1 e righe D di forma 1, forma 2 e τ, solo con testo rivisto da Codex.
+
+exec
+/bin/bash -lc 'head -4 docs/HANDOFF.md' in /home/gianluca/BL_v8_3_stable
+exec
+/bin/bash -lc 'ls reviews/AUTONOMA_20261224_AT' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+# Cold restart — SHARP BL
+
+## Ripresa — 24 dicembre 2026, sessione autonoma (D3-R2: diagnosi, tentativo di calibrazione, chiusura di D3)
+
+
+ succeeded in 0ms:
+COMPITO.md
+PROMPT_CODEX_AT_AL_PIANO_R1.txt
+PROMPT_CODEX_AT_AL_PIANO_R2.txt
+PROMPT_CODEX_AT_PROTOCOLLO_R1.txt
+PROMPT_CODEX_NOTA_D3_BPHI_R1.txt
+RISPOSTA_CODEX_AT_AL_PIANO_R1.txt
+RISPOSTA_CODEX_AT_AL_PIANO_R2.txt
+RISPOSTA_CODEX_AT_PROTOCOLLO_R1.txt
+RISPOSTA_CODEX_NOTA_D3_BPHI_R1.txt
+STATO.md
+avvia.sh
+codex_exec_at_al_piano_r1.log
+codex_exec_at_al_piano_r2.log
+codex_exec_at_protocollo_r1.log
+codex_exec_nota_d3_bphi_r1.log
+codex_round.sh
+sorveglia.sh
+
+exec
+/bin/bash -lc 'head -4 docs/PROJECT_STATUS.md' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+# Stato del progetto
+
+## Punti fissi correnti — fase solo HMI
+
+
+exec
+/bin/bash -lc 'cat reviews/AUTONOMA_20261224_AT/RISPOSTA_CODEX_AT_AL_PIANO_R{1,2}.txt' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+**MODIFICO — giro 1.** A‑T riprende tutti gli scenari del § 34. Per A‑L vale la pena procedere, ma prima del congelamento servono una specifica del rumore e una regola per decidere quando τ è stimabile. La copia diurna di S5 è coerente con la richiesta di Gianluca, con una deviazione operativa da registrare.
+
+1. **A‑T, campioni e riferimenti.** In [COMPITO.md, righe 61–65](/home/gianluca/BL_v8_3_stable/reviews/AUTONOMA_20261224_AT/COMPITO.md:61) correggere le numerosità attese. Il § 6.6 riporta **01b = 254 celle C2 e 1.931 regioni R1**, **09 = 125 celle C2 e 920 regioni R1**. Congelare chiavi e maschere per livello e verificare che coincidano con il § 6.6. Sostituire «C2 per rotazione» con «C2 per rotazione × emisfero, almeno tre regioni». Usare per entrambi i livelli la mediana delle medie di cella di |T| e i quartili delle medie di cella di |Ṫ| sulle R1 valide. Nelle simulazioni conservare il ricentraggio E‑b sulle righe originarie, poi aggregare e applicare le maschere come nell’analisi osservata. Verificare anche la riproduzione dei BF descrittivi di 01b e 09. [Resoconto, righe 201 e 212](/home/gianluca/BL_v8_3_stable/reports/RESOCONTO_EQ8_20261223/RESOCONTO_EQ8.html:201) · [eq8_a_all_T.py, righe 36–55](/home/gianluca/BL_v8_3_stable/scripts/eq8_a_all_T.py:36) · [eq8_a_bayes.py, righe 410–450](/home/gianluca/BL_v8_3_stable/scripts/eq8_a_bayes.py:410)
+
+2. **A‑T, regola di decisione sull’eq. (8).** In [COMPITO.md, righe 66–70](/home/gianluca/BL_v8_3_stable/reviews/AUTONOMA_20261224_AT/COMPITO.md:66) fissare 1.000 repliche per verità se si conserva 62/1.000. Per favorire M2 richiedere log₁₀ BF₂₁ > 1 e ≤ 62 falsi favori **in ciascuna** delle quattro nulle M0/M1 con e senza famiglia. Per favorire M1 richiedere log₁₀ BF₂₁ < −1 e ≤ 62 favori erronei sotto M2 a δ = 20%. Nella banda inclusiva [−1, 1] aggiungere «non decidibile per potenza» se il limite inferiore Wilson 95% della discriminazione a δ = 20% è < 80%. Applicare a BF₁₀ la sua alternativa M1 al 10%. Per dichiarare la forma 1 occorre anche sostegno a M1 contro M0. Se si vuole un verdetto unico fra i due proxy, congelare e simulare la regola congiunta sulla stessa replica HMI. Altrimenti dare due verdetti separati. [Protocollo A, righe 87–105](/home/gianluca/BL_v8_3_stable/docs/PROTOCOL_EQ8_A_BAYES.md:87)
+
+3. **A‑T e A‑L, probabilità e τ.** Alle [righe 67–69 e 90–92](/home/gianluca/BL_v8_3_stable/reviews/AUTONOMA_20261224_AT/COMPITO.md:67) distinguere la miscela generata dai prior propri del modello, con P(M) = 1/3, dalla verifica sotto E‑b, G1 e G2. Fissare anche come generare i coefficienti con prior piatto. Per ogni classe riportare numerosità, probabilità media prevista, frequenza vera e intervallo Monte Carlo. Sotto M2 misurare per scenario copertura 5°–95° percentile, ampiezza, errore della mediana e frequenza di intervalli che si restringono rispetto al prior. Ripetere dopo selezione di M2, indicando il denominatore. Congelare una regola di identificabilità che includa sensibilità ai prior e degenerazione fra \(a\) e \(b=aτ²\). Un intervallo che replica il prior può avere buona copertura e lasciare τ indeterminato. [Protocollo A, righe 73–81](/home/gianluca/BL_v8_3_stable/docs/PROTOCOL_EQ8_A_BAYES.md:73) · [Resoconto, righe 117–121](/home/gianluca/BL_v8_3_stable/reports/RESOCONTO_EQ8_20261223/RESOCONTO_EQ8.html:117)
+
+4. **A‑L, media e prior.** Alle [righe 79–85](/home/gianluca/BL_v8_3_stable/reviews/AUTONOMA_20261224_AT/COMPITO.md:79) scrivere esplicitamente \(X_{i,ch}=1_{i\in ch}(1+aT_\mathrm{ref}^2)\,\mathrm{Forms.E}_i(a,τ)\). Il fattore davanti a `Forms.E` rende α la resa quasi statica al riferimento e conta nell’integrazione con prior piatto. Fissare popolazione e pesi di \(T_\mathrm{ref}\), unità di Ṫ per anno e prior dei modelli a 1/3. Preferisco un prior proprio comune su α per simulare anche la miscela. Se si mantiene quello piatto, usare gli stessi coefficienti e la stessa misura in tutti i modelli, verificare rango pieno e includere il determinante dell’integrazione. Il confronto con la SSE congelata va fatto a pesi originali e α profilati. Verificare anche che il caricamento escluda `SIGNED_CR_FINAL`. [Protocollo C lungo, righe 239–244](/home/gianluca/BL_v8_3_stable/docs/PROTOCOL_EQ8_C_LONG.md:239) · [eq8_c_long.py, righe 640–662](/home/gianluca/BL_v8_3_stable/scripts/eq8_c_long.py:640)
+
+5. **A‑L, rumore.** Modificare le [righe 86–89](/home/gianluca/BL_v8_3_stable/reviews/AUTONOMA_20261224_AT/COMPITO.md:86). In G1 la covarianza è \(r_i r_j(1-|y_i-y_j|/3)_+\). Il moltiplicatore comune rende la matrice singolare quando più celle condividono l’anno. In G2 le differenze condividono estremi polari e gli errori di scala dipendono dalla traiettoria. Propongo come primario una covarianza osservativa G2 propagata alle rese, con scale strumentali dichiarate, più una componente solare con scala positiva e prior proprio. Usare G1 come verifica di robustezza. È difendibile anche \(σ²V\) con \(p(σ²)\propto1/σ²\) se si congela una \(V\) definita positiva, comune, con pesi relativi motivati e controlli di condizionamento. In quel caso dichiarare che si riscalano anche gli errori strumentali. [Protocollo C lungo, righe 155–189](/home/gianluca/BL_v8_3_stable/docs/PROTOCOL_EQ8_C_LONG.md:155)
+
+6. **A‑L, calibrazione e risoluzione.** Alle [righe 90–96](/home/gianluca/BL_v8_3_stable/reviews/AUTONOMA_20261224_AT/COMPITO.md:90) generare G1 attorno alla media di ciascuna verità, congelando l’origine dei residui. In G2 moltiplicare la sorgente per CR per il fattore dell’eq. (8) prima dell’accumulo. La funzione esistente inietta un effetto lineare in |Ṫ|. Definire κ, CR mancanti e calo effettivo sulla resa. Se G2 mescola cicli o introduce decadimento, trattare la copertura del τ iniettato come verifica del recupero della memoria della sorgente. Richiedere il superamento dei criteri in entrambi i generatori per un verdetto robusto. Terrei **0,1–5 anni primario** per confrontabilità, aggiungendo 1–5 e 1–10 come sensibilità con nodi esatti. Riportare la massa sotto un anno in blocco. Il 23,9% riguarda γ a −20% per deviazione standard. La secondaria 3 ammetteva tutta la griglia 0–5 anni. A‑L merita la calibrazione specifica, con esito possibile «forme non decidibili, τ non identificato». L’inferenza riguarda la resa polare dell’eq. (23), indiretta per l’efficienza dell’eq. (8). [eq8_c_long.py, righe 587–599](/home/gianluca/BL_v8_3_stable/scripts/eq8_c_long.py:587) · [Programma, righe 785–791](/home/gianluca/BL_v8_3_stable/docs/PROGRAMMA_EQ8_NOTA_20261215.md:785)
+
+7. **Regole operative e script A‑T.** Alle [righe 19–27, 34–45 e 103–108](/home/gianluca/BL_v8_3_stable/reviews/AUTONOMA_20261224_AT/COMPITO.md:19) eliminare la deroga per autorevisione dopo 12 ore, uniformare `FERMO_PER_DECISIONE` e `FINITO` ai nomi del sorvegliante e usare `MemoryMax` e `MemorySwapMax`. Riservare il § 35 e registrare il via di Gianluca anche nelle istruzioni della sessione precedente, che considera ancora A‑T in attesa. Il lock comune compare solo nel nuovo piano. Estenderlo a entrambe le sessioni prima di modificare programma, tabella D, registro semi e HANDOFF. Per le corse trattenere il lock S5 per tutta l’esecuzione, verificando i marcatori dopo l’acquisizione. A‑T va nella prima notte libera dopo S5. Confermo il limite di un processo per meno di 15 minuti durante S5. `avvia.sh` cambia anche il testo del compito. `sorveglia.sh` richiede `AVVIATA` e conserva il vincolo serale. `codex_round.sh` cambia solo cartella. [Sorvegliante, righe 9–16](/home/gianluca/BL_v8_3_stable/reviews/AUTONOMA_20261224_AT/sorveglia.sh:9) · [Sessione precedente, righe 25 e 72](/home/gianluca/BL_v8_3_stable/reviews/AUTONOMA_20261224/COMPITO.md:25) · [Programma, riga 1182](/home/gianluca/BL_v8_3_stable/docs/PROGRAMMA_EQ8_NOTA_20261215.md:1182)
+
+8. **S5, copia diurna.** Confermo le tre differenze dichiarate e i due lock. `bl-s5-ora` risultava attiva, con avvio alle 13:57:18 e verifica preliminare SSN completata alle 14:01:58. La scadenza è calcolata come «domani alle 08:55», quindi vale il 25/12 per questo avvio. Registrare nel programma § 34.2 e nella ricevuta di esecuzione la deroga oraria autorizzata, con rinvio a `STATO.md:20`. Conservare il protocollo congelato. La verifica aggiuntiva dei limiti di memoria dell’unità è stata bloccata dalla sandbox e la richiesta di autorizzazione è stata respinta. [s5_ora.sh, righe 16–38](/home/gianluca/BL_v8_3_stable/reviews/AUTONOMA_20261224/s5_ora.sh:16) · [Protocollo S5, righe 127–130](/home/gianluca/BL_v8_3_stable/docs/PROTOCOL_EQ8_S5_LONG_SMOOTHING.md:127) · [Registro, riga 20](/home/gianluca/BL_v8_3_stable/reviews/AUTONOMA_20261224/STATO.md:20)**ACCETTO — giro 2.** Il piano è pronto per la bozza del protocollo A‑T sul confronto fra le due forme dell’eq. (8) e sulla stima di τ. Il congelamento e la corsa richiedono ancora la revisione del protocollo e del codice.
+
+1. **A‑T, campioni.** Confermo le numerosità, la definizione di C2, i riferimenti comuni a C2 e R1, l’ordine del ricentraggio E‑b e i controlli sui BF del § 6.6. La verifica effettiva di chiavi, maschere e BF è prevista nei selftest. [COMPITO.md](/home/gianluca/BL_v8_3_stable/reviews/AUTONOMA_20261224_AT/COMPITO.md:61)
+
+2. **A‑T, verdetti.** Accetto le 1.000 repliche per verità, le soglie nei due versi, la banda inclusiva e i verdetti separati per proxy. Per dichiarare la forma 1 serve anche il sostegno calibrato di M1 contro M0. [COMPITO.md](/home/gianluca/BL_v8_3_stable/reviews/AUTONOMA_20261224_AT/COMPITO.md:71)
+
+3. **Probabilità e τ.** Nella bozza precisare che, con prior piatto sui coefficienti di composizione, fissarli al fit M0 osservato produce una verifica condizionata a quei valori. Per τ fissare il rapporto tra le ampiezze in log τ, la tolleranza di stabilità fra prior e quale regione del profilo \((a,b)\) deve restare lontana da assi e bordi. [COMPITO.md](/home/gianluca/BL_v8_3_stable/reviews/AUTONOMA_20261224_AT/COMPITO.md:77)
+
+4. **A‑L, media.** Accetto la normalizzazione di \(X_{i,ch}\), la preferenza per un prior proprio comune su α e i controlli sulla SSE e sulle serie escluse. Popolazione e pesi di \(T_\mathrm{ref}\) restano da fissare nel protocollo A‑L. [COMPITO.md](/home/gianluca/BL_v8_3_stable/reviews/AUTONOMA_20261224_AT/COMPITO.md:100)
+
+5. **A‑L, rumore.** Accetto come primario G2 propagato alle rese con componente solare e G1 come controllo di robustezza. Se si sceglie Jeffreys per la scala, la miscela simulata richiederà una distribuzione propria dichiarata per generarla. [COMPITO.md](/home/gianluca/BL_v8_3_stable/reviews/AUTONOMA_20261224_AT/COMPITO.md:108)
+
+6. **A‑L, portata.** Confermo l’iniezione prima dell’accumulo, le sensibilità sui prior di τ e il requisito di superare i criteri con entrambi i generatori. La resa polare dell’eq. (23) dà una verifica indiretta dell’eq. (8). [COMPITO.md](/home/gianluca/BL_v8_3_stable/reviews/AUTONOMA_20261224_AT/COMPITO.md:114)
+
+7. **Coordinamento.** Confermo i vincoli di revisione, i lock e la precedenza di S5. L’ultima voce di `STATO.md` registra il via ad A‑T e A‑L e riserva il § 35. Alla prossima modifica condivisa, aggiornare anche la riga «Decisioni di Gianluca» del § 34.2, che elenca ancora A‑T fra le decisioni aperte. [STATO.md](/home/gianluca/BL_v8_3_stable/reviews/AUTONOMA_20261224/STATO.md:21) · [Programma](/home/gianluca/BL_v8_3_stable/docs/PROGRAMMA_EQ8_NOTA_20261215.md:1229)
+
+8. **S5, deroga oraria.** Bastano la voce delle 13:57 in `STATO.md` e la riga di calendario con rinvio alla revisione. Conservare la ricevuta generata dallo script. `DEROGA_ORARIA.md` è superfluo. [Programma § 34.2](/home/gianluca/BL_v8_3_stable/docs/PROGRAMMA_EQ8_NOTA_20261215.md:1227) · [STATO.md](/home/gianluca/BL_v8_3_stable/reviews/AUTONOMA_20261224/STATO.md:20)
+exec
+/bin/bash -lc "rg -n 'def (reference|tau_for)' -A14 scripts/eq8_hmi_r1.py" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+504:def tau_for(delta, a1, ref):
+505-    t2 = (ref["T_med"] / T_SCALE) ** 2
+506-    q1, q3 = ref["q1"] / T_SCALE, ref["q3"] / T_SCALE
+507-    return float(np.sqrt(-delta * (1 + a1 * t2) / (a1 * (q1 ** 2 - (1 - delta) * q3 ** 2))))
+508-
+509-
+510-def simulate(rng, regions, raw, Pstar_reg, truth, variant, ref):
+511-    """One synthetic region response and one observed predictor series (errors in variables)."""
+512-    lat = regions.lat_mean_deg.to_numpy()
+513-    alat = np.abs(lat)
+514-    phi = regions.phi_mx.to_numpy()
+515-    d = regions.d_cm.to_numpy() / 1e8  # Mm
+516-    if variant.get("joy") == "sqrt":
+517-        joy = JOY_GAMMA0 * np.sin(np.radians(15)) / np.sqrt(15) * np.sqrt(alat)
+518-    elif variant.get("joy") == "phase":
+--
+557:def reference(lv_r1, P):
+558-    cells = pd.DataFrame({"cr": lv_r1.cr, "h": lv_r1.hemisphere, "T": P["T0"].to_numpy(),
+559-                          "r": np.abs(P[f"R{W}"].to_numpy())}).groupby(["cr", "h"]).mean()
+560-    return dict(T_med=float(cells["T"].median()), q1=float(cells.r.quantile(.25)), q3=float(cells.r.quantile(.75)))
+561-
+562-
+563-SETUP = {}
+564-
+565-
+566-def setup(proxy="masked"):
+567-    regions, raw, _ = load_design(proxy)
+568-    lv = {"R1": Level("R1", regions, raw), "C2": Level("C2", regions, raw)}
+569-    P_obs = {k: v.predictors(raw) for k, v in lv.items()}
+570-    ref = reference(lv["R1"], P_obs["R1"])
+571-    star = latent(raw)
+
+exec
+/bin/bash -lc 'ls results/EQ8_A_ALL_T' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+ALL_T_CONVERGENZA_CODEX.json
+ATTEMPT1_REF_SIGNED
+A_ALL_T_BF.csv
+A_ALL_T_MODEL_PROB.csv
+A_ALL_T_POSTERIOR_DENSITIES.csv
+A_ALL_T_RECOUNT_PROBABILITIES.csv
+A_ALL_T_TAU.csv
+GRIDS.json
+RECOUNT_CODEX_SHA256SUMS
+RECOUNT_VALIDATION.json
+VALIDATION.json
+run.log
+
+exec
+/bin/bash -lc 'head -23 reviews/AUTONOMA_20261224_AT/COMPITO.md' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+# Compito della sessione Claude autonoma A-T + A-L (avviata il 24/12/2026 pomeriggio)
+
+**Aggiornamento 24/12 ~14:07:** l'avvio autonomo (`avvia.sh`, `sorveglia.sh`) è stato bloccato dai permessi di Claude Code e non
+è mai partito. Gianluca: «lavora qui» → il compito si svolge nella **sessione interattiva** di Claude, con le stesse regole; le
+parti sul sorvegliante e sulle riprese automatiche valgono solo se in futuro Gianluca lancerà la sessione autonoma.
+
+**Decisione di Gianluca (24/12, ~14:10):** «io lo so che con i dati che abbiamo stimare τ è difficile, ma noi dobbiamo fare analisi
+statistica per poter dire forma 1 o forma 2 dell'eq. 8 e τ con una certa significatività, quindi BIC e prior e tutto il resto di
+analisi statistica» → «dobbiamo farle entrambe». È il **via ad A-T** (programma § 34, attività 1, decisione che spettava a lui) e il
+**via ad A-L** (nuovo: il confronto bayesiano calibrato sulla resa polare secolare). Sorvegliante `bl-sorveglia-at-24dic` ogni 30 min
+(rilancia solo dopo un limite d'uso). Nessuno risponde a domande: documenta tutto in `reviews/AUTONOMA_20261224_AT/STATO.md`.
+
+## Regole permanenti (non negoziabili)
+
+- Rispondi e scrivi **sempre in italiano** (commenti nel codice e messaggi di commit possono essere in inglese).
+- **Codex non usa mai Git**, nemmeno in sola lettura: ogni prompt per Codex inizia con «Regola permanente: non eseguire comandi
+  Git né usare strumenti Git, nemmeno in sola lettura. Lavori solo su file e risultati locali.» Git (commit e push, mai force)
+  spetta a Claude.
+- **Revisione mutua con Codex** per ogni protocollo, codice, riconteggio e testo: `bash reviews/AUTONOMA_20261224_AT/codex_round.sh NOME`
+  (legge `PROMPT_CODEX_NOME.txt`, scrive `RISPOSTA_CODEX_NOME.txt`), fino ad ACCETTO; anche Claude rivede i prodotti di Codex. Se
+  Codex non ha crediti: crea `IN_ATTESA_CORSA`, programma la tua ripresa fra 30 minuti con un'unità systemd temporizzata e termina;
+  alla ripresa riprova. **Nessuna deroga per autorevisione:** senza l'ACCETTO di Codex non si congela e non si corre (rev. 1, punto 7
+  di Codex).
+
+exec
+/bin/bash -lc "sed -n '1,85p' scripts/eq8_a_all_T.py" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+#!/usr/bin/env python3
+"""Equation (8) of the April note, Bayesian comparison of the two forms for EVERY version of T (Gianluca, 23 Dec 2026:
+«la probabilità che serva la forma dinamica»). Post hoc, descriptive: the frozen step A (docs/PROTOCOL_EQ8_A_BAYES.md,
+scripts/eq8_a_bayes.py imported unchanged) with the same HMI response (R1 regions and C2 cells), the same composition, the
+same fixed noise (s0, q, v, phi, w), the same priors (drop c ~ U(0, c_max), tau log-uniform; 12 combinations) and the same
+grids; ONLY the toroidal proxy changes: T and Tdot (eq. 15-16, Tdot the derivative of the same T) of each of the 15
+versions of scripts/eq8_figures_nota.t_versions(), at the positions of the rows (as scripts/eq8_bic_tau_versions.py).
+Rows without T or Tdot are dropped (restriction of the fixed covariance, A.subset). No calibration is run for the new
+versions: the Bayes factors and probabilities are read descriptively, conditioned on the priors. Declaration of the choices:
+docs/EQ8_A_ALL_T_VERSIONS.md.
+
+Outputs: results/EQ8_A_ALL_T/A_ALL_T_BF.csv, A_ALL_T_MODEL_PROB.csv, A_ALL_T_TAU.csv, VALIDATION.json;
+figures/EQ8_NOTA/tau_probabilita/T3_*.png.
+  .venv/bin/python scripts/eq8_a_all_T.py [--only VERSION]
+"""
+import argparse
+import json
+import os
+import sys
+import time
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import eq8_a_bayes as A  # noqa: E402
+import eq8_bic_tau_versions as BV  # noqa: E402
+import eq8_figures_nota as F  # noqa: E402
+import eq8_tau_probabilities as TP  # noqa: E402
+
+E = A.E
+OUT = Path("results/EQ8_A_ALL_T")
+
+
+def version_data(S, T, R, level):
+    """Data of one level with the version's T and Tdot (per day), restricted to the rows where both are finite."""
+    d1 = S["data"]["R1"]
+    lv1 = S["lv"]["R1"]
+    T1, R1 = T["R1"], R["R1"]
+    ok1 = np.isfinite(T1) & np.isfinite(R1)
+    # reference on |T|: the models use T^2 only; for signed versions (SSN +-sqrt, SIGNED, B_phi) the median of the signed
+    # cell means would be near zero and the drop parameter c (defined at T_med) would degenerate. Unchanged for variant A.
+    ref = E.reference(lv1, pd.DataFrame({"T0": np.where(ok1, np.abs(T1), np.nan), f"R{E.W}": np.where(ok1, R1, np.nan)}))
+    phi = S["rows"].phi_mx.to_numpy()
+    full1 = A.Data(lv1.C, (np.nan_to_num(T1) / E.T_SCALE) ** 2, np.nan_to_num(R1) / E.T_SCALE, phi, d1.cr, d1.hemi,
+                   S["family"], ref)
+    if level == "R1":
+        return A.subset(full1, ok1), ok1, ref
+    lv2 = S["lv"]["C2"]
+    T2, R2 = T["C2"], R["C2"]
+    ok2 = np.isfinite(T2) & np.isfinite(R2)
+    full2 = A.Data(lv2.C, (np.nan_to_num(T2) / E.T_SCALE) ** 2, np.nan_to_num(R2) / E.T_SCALE, None, lv2.cr,
+                   lv2.hemisphere, None, ref, parent=full1, agg=A.aggregation(lv2, phi))
+    return A.subset(full2, ok2), ok2, ref
+
+
+def analyse(l0, l1, l2):
+    bf, prob = {}, {}
+    for kc, cmax in A.PRIORS_C.items():
+        for kt, tau in A.PRIORS_TAU.items():
+            ev = A.evidences(l0, l1, l2, cmax, tau)
+            bf[f"{kc}/{kt}"] = A.bayes_factors(ev)
+            e = np.array([ev["M0"], ev["M1"], ev["M2"]])
+            p = np.exp(e - e.max())
+            prob[f"{kc}/{kt}"] = (p / p.sum()).tolist()
+    tau = {kt: TP.posterior_tau(l2, A.PRIORS_C["primary"], v)[0] for kt, v in A.PRIORS_TAU.items()}
+    return bf, prob, tau
+
+
+def figure():
+    """Model probabilities and P(tau > 1 yr) for every version of T (primary priors), R1 and C2."""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    pm = pd.read_csv(OUT / "A_ALL_T_MODEL_PROB.csv")
+    tau = pd.read_csv(OUT / "A_ALL_T_TAU.csv")
+    pm = pm[(pm.prior_c == "primary") & (pm.prior_tau == "primary")]
+    tau = tau[tau.prior_tau == "primary"]
+    order = list(dict.fromkeys(pm.version))
+    lab = [TP.LABEL.get(v, v) for v in order]
+    fig, ax = plt.subplots(2, 2, figsize=(12, 8.2), gridspec_kw=dict(height_ratios=[1.3, 1]))
+    for j, lev in enumerate(("R1", "C2")):
+        g = pm[pm.level == lev].set_index("version").reindex(order)
+        x = np.arange(len(order))
+
+exec
+/bin/bash -lc "rg -n 'def |profile|geomspace|mu0|Dref' scripts/eq8_a_bayes.py" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+55:def tau_nodes(n):
+77:def sha(path):
+92:    def __init__(self, C, t2, r, phi, cr, hemi, fam, ref, parent=None, agg=None):
+105:    def cov(self, theta):
+117:def aggregation(lv, phi):
+125:def hmi_levels():
+148:def arise_levels():
+164:def fixed_theta(stage):
+174:def restricted_ll(y, d, theta, g=None):
+191:def fit_noise(y, d):
+208:def a_of_c(c, t2_med):
+212:def g_of(d, a, tau_days=0.0, b=None):
+220:    the integrated ll(g) = -0.5 (|Ly|^2 - |U_g' Ly|^2 + log|A_g| + log|S| + (n - p) log 2 pi) and the beta-profiled
+223:    def __init__(self, d, theta, gs):
+236:    def ll(self, y, profiled=False):
+240:        if profiled:
+245:def ll_stream(y, d, theta, gs):
+259:def model_gs(d, cg=C_GRID, tg=LOGTAU_GRID):
+266:def surfaces(ll, cg=C_GRID, tg=LOGTAU_GRID):
+274:def logsumexp_trapz(lv, x):
+279:def evidences(l0, l1, l2, cmax=0.5, tau=(0.1, 5.0), cg=C_GRID, tg=LOGTAU_GRID):
+293:def bayes_factors(ev):
+299:def tau_posterior(l2, cmax=0.5, tau=(0.1, 5.0)):
+314:def drop_posterior(l1, cmax=0.5):
+323:def analyse(y, pre, full=True):
+340:# ----------------------------------------------------------------------------- joint (a, b) profile (descriptive)
+342:def ab_axes(d):
+349:def ab_profile(y, d, theta):
+350:    """beta-profiled log-likelihood on the joint (a, b = a tau^2) grid including the axes a = 0 and b = 0; set
+354:    pl = Precomp(d, theta, gs).ll(y, profiled=True).reshape(len(a), len(b))
+366:def delta_ab(a, b, ref):
+379:def setup(stage):
+393:def precompute():
+397:def truth_D(truth):
+410:def synthetic(truth, seed):
+411:    """E-b generator on the R1 rows of the stage: mu0 / D + recentred sigma(Phi~) eps + cell AR(1) u (frozen values);
+432:def truth_name(t):
+437:def seed_of(ti, r, dry=False):
+441:def one_sim(task):
+454:def _init(stage):
+459:def calibration_summary(rows):
+474:def band(v):
+479:def reading(bf, cal, level, stage):
+508:def subset(d, m):
+525:def oob_task(args):
+549:def _init_oob(stage):
+555:def observed(stage, dry):
+571:def inputs(stage):
+581:def freeze(stage, approval):
+594:def verify(stage, out):
+607:def write_x(path, text, dry):
+615:def convergence(y, d, theta):
+628:def run(stage, procs, out, dry=False, limit=None):
+630:    response -> Bayes factors -> joint (a, b) profile -> convergence -> sensitivities (noise by REML under M0, w = 0) ->
+669:        res["ab_profile"] = ab_profile(yy, d, S["theta"])
+700:                                     oob=r["oob_log_score"]["total_nats"], ab=r["ab_profile"],
+706:def selftest():
+725:    # profiled likelihood equals -0.5 (min GLS residual + log|S| + n log 2 pi)
+731:    assert abs(pre.ll(y0, profiled=True)[40] - direct) < 1e-6
+759:    # joint profile: the M0 corner and the axes are on the grid
+768:def timing(stage):
+777:def main():
+
+exec
+/bin/bash -lc "rg -n 'O3|"'^## 34|''^### 34|A-T'"' docs/PROGRAMMA_EQ8_NOTA_20261215.md" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+524:- **O3.** Quanto vale τ, con il suo intervallo? Serve un limite inferiore di Wilson al 95% ≥ 80% per rilevazione e
+536:- La stima di τ è subordinata, separatamente, a O3.
+576:    sceglie la soglia con la stessa regola usata sui dati; rumore osservato fuori griglia → decadono O2 e O3;
+891:  - prima del fit osservativo: adeguatezza del modello, calibrazione e potenza su dati sintetici; τ pubblicato solo con O3.
+920:- **O3 (τ con intervallo): non superato** in nessuno dei 16 scenari, in nessun emisfero: nelle simulazioni il criterio di pubblicabilità di τ è
+1161:## 34. Stato del 23/12 e programma delle attività aperte
+1176:Il rinvio di S5 sposta anche i suoi riconteggi e l’eventuale notte di A-T. Le attività diurne già previste sono il riconteggio magnetico B<sub>φ</sub> e la verifica documentale della bibliografia.
+1180:1. **Calibrazione bayesiana di SSN e aree (proposta A-T).** Il passo A ha calibrato il comportamento delle soglie dei fattori di Bayes per il proxy magnetico. Le probabilità riportate per le nuove versioni di T sono descrittive. Se Gianluca dà il via, predisporre un nuovo protocollo per SSN mensile (01b) e aree (09), con C2 per rotazione come primario e R1 come sensibilità sullo stesso campione HMI di ciascun proxy. I campioni attuali sono 254 celle/1.931 regioni per 01b e 125 celle/920 regioni per 09. Congelare maschere, aggregazione, numerosità Monte Carlo, soglie e precisione richiesta per ciascun livello.
+1182:   - Misurare falsi favori e potenza nei due versi di BF₂₁ con intervalli di Wilson e copertura degli intervalli credibili al 90% di τ sotto M2. Fra le uscite previste c'è anche l’affidabilità di P(M | dati): sotto una miscela simulata con pesi e distribuzioni dichiarati nel protocollo, le repliche con P(M) ≈ p devono avere quel modello come verità nella frazione p; questo esercizio resta distinto dalle frequenze nei singoli scenari fissi. Misurare precalcolo, tempo per replica e memoria in C2 e R1 prima di fissare il costo. Dopo revisione reciproca e congelamento, corsa in una notte libera dopo S5. Il via ad A-T spetta a Gianluca.
+1185:4. **Esiti di S5.** S5-SSN usa SG49 mesi e S5-B<sub>r</sub> SG55 rotazioni (solo Nord). Dopo i riconteggi distinguere per ciascun emisfero mancata calibrazione, potenza insufficiente o assenza di un margine dichiarabile e accesso al fit. Eseguire il fit osservato solo dove ammesso da O1 oppure O2, a verifica preliminare superata. Riportare τ solo se O3 lo consente. Aggiornare le righe D pertinenti e le sezioni dei due PDF a partire dagli esiti.
+1187:6. **Articolo.** Il via a una scaletta e la data spettano a Gianluca. Il programma proposto tiene conto di S5, della chiusura di D3-R, delle verifiche bibliografiche e dell’eventuale A-T. Dopo il via, rivedere prima la scaletta con Claude e Codex.
+1191:### 34.1 Decisione di Gianluca (23/12, 17:55): calibrare D3-R (D3-R2); S5 rinviato
+1211:### 34.2 Esito di D3-R2 e calendario (24/12, sessione autonoma; revisione con Codex)
+1229:| Decisioni di Gianluca | Eventuale quarta famiglia di dinamo, articolo. **A-T decisa il 24/12** (via di Gianluca ad A-T e ad A-L, confronto bayesiano calibrato sulla resa polare secolare; piano `reviews/AUTONOMA_20261224_AT/COMPITO.md`, Codex ACCETTO al giro 2; § 35) | § 34, attività 1, 5, 6 |
+
+exec
+/bin/bash -lc "rg -n --no-ignore --hidden -g '"'!**/.git/**'"' -g '"'!*.log'"' -g '"'!*.csv'"' -g '"'!*.jsonl'"' '\\b(45|92)_?5[0-9]{2}_?[0-9]{3}\\b' scripts docs reviews | head -15" in /home/gianluca/BL_v8_3_stable
+ succeeded in 8ms:
+reviews/AUTONOMA_20261224_AT/PROMPT_CODEX_AT_PROTOCOLLO_R1.txt:28:6. Semi 45_500_000–45_599_999 e prova a secco 92_500_000+ : verifica con grep che siano liberi (io ho verificato scripts, docs, reviews).
+reviews/NOTE_CODEX/AT_PROTOCOLLO_R1_PER_CODEX.txt:28:6. Semi 45_500_000–45_599_999 e prova a secco 92_500_000+ : verifica con grep che siano liberi (io ho verificato scripts, docs, reviews).
+docs/PROTOCOL_EQ8_AT_DRAFT.md:129:- **Semi:** 45_500_000–45_599_999 (verificati liberi con grep il 24/12; da registrare al congelamento). Proxy p = 0 (01b), 1 (09):
+docs/PROTOCOL_EQ8_AT_DRAFT.md:130:  base B_p = 45_500_000 + 50_000·p. Verità i = 0–6 (ordine del § 3): B_p + 1000·i + r, r = 0–999. Miscela (i): B_p + 10_000 + r,
+docs/PROTOCOL_EQ8_AT_DRAFT.md:131:  miscela (ii): B_p + 20_000 + r, r = 0–2999. Prova a secco: gli stessi scostamenti con base 92_500_000 (fuori registro), risposta
+docs/PROTOCOL_EQ8_AT_DRAFT.md:132:  sintetica della prova a secco 92_590_000. `numpy.random.default_rng(seme)`, seme scritto in ogni riga.
+
+exec
+/bin/bash -lc "sed -n '342,365p;379,431p;479,506p' scripts/eq8_a_bayes.py" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+def ab_axes(d):
+    a = np.array([a_of_c(c, d.t2_med) for c in C_GRID])                    # includes a = 0
+    amin, amax = a[1], a[-1]
+    b = np.concatenate([[0.0], np.logspace(np.log10(amin * (0.05 * YEAR) ** 2), np.log10(amax * (10 * YEAR) ** 2), 40)])
+    return a, b
+
+
+def ab_profile(y, d, theta):
+    """beta-profiled log-likelihood on the joint (a, b = a tau^2) grid including the axes a = 0 and b = 0; set
+    {Delta log L <= 3}; sqrt(b/a) reported only if that set avoids both axes and the grid limits."""
+    a, b = ab_axes(d)
+    gs = [g_of(d, ai, b=bj) for ai in a for bj in b]
+    pl = Precomp(d, theta, gs).ll(y, profiled=True).reshape(len(a), len(b))
+    m = pl.max()
+    i, j = np.unravel_index(np.argmax(pl), pl.shape)
+    inside = pl >= m - 3.0
+    edges = bool(inside[0, :].any() or inside[:, 0].any() or inside[-1, :].any() or inside[:, -1].any())
+    out = dict(a_max=float(a[i]), b_max_days2=float(b[j]), ll_max=float(m), ll_M0_minus_max=float(pl[0, 0] - m),
+               ll_M1_axis_minus_max=float(pl[:, 0].max() - m), set_touches_axes_or_limits=edges)
+    out["sqrt_b_over_a_years"] = (float(np.sqrt(b[j] / a[i]) / YEAR) if (not edges and a[i] > 0) else None)
+    out["delta_at_max"] = delta_ab(a[i], b[j], d.ref)
+    return out
+
+
+def setup(stage):
+    S.clear()
+    S["stage"] = stage
+    S.update(hmi_levels() if stage == "hmi" else arise_levels())
+    if sha(GENERATOR) != GENERATOR_SHA:
+        raise SystemExit("A refused: E-b generator differs from its receipt")
+    S["gen"] = json.loads(GENERATOR.read_text())
+    ref = S["ref"]
+    S["a1"] = (1 / 0.9 - 1) / (ref["T_med"] / E.T_SCALE) ** 2
+    S["taus"] = {t["delta"]: E.tau_for(t["delta"], S["a1"], ref) for t in TRUTHS[stage] if t["kind"] == "M2"}
+    S["theta"] = fixed_theta(stage)
+    return S
+
+
+def precompute():
+    S["pre"] = {k: Precomp(S["data"][k], S["theta"], model_gs(S["data"][k])) for k in ("R1", "C2")}
+
+
+def truth_D(truth):
+    d = S["data"]["R1"]
+    if truth["kind"] == "M0":
+        return np.ones(d.n)
+    if truth["kind"] == "M2fix":
+        tau = truth["tau_days"]
+    elif truth["kind"] == "M2":
+        tau = S["taus"][truth["delta"]]
+    else:
+        tau = 0.0
+    return 1 + S["a1"] * (d.t2 + (tau * d.r) ** 2)
+
+
+def synthetic(truth, seed):
+    """E-b generator on the R1 rows of the stage: mu0 / D + recentred sigma(Phi~) eps + cell AR(1) u (frozen values);
+    family variant: + f_family, f ~ N(0, v / 2) per family (our HMI R1)."""
+    gen = S["gen"]
+    rng = np.random.default_rng(seed)
+    R = S["rows"]
+    if S["stage"] == "hmi":
+        R = R.assign(phi_tilde=R.phi_mx, lat=R.lat_mean_deg, CR=R.cr, phi=R.phi_mx)
+    eps = rng.standard_normal(len(R))
+    z = rng.standard_normal((2, 2400 - 1890 + 1))
+    u_grid = np.sqrt(gen["cell"]["v"]) * EB.ar1_unit(z, gen["cell"]["phi"])
+    u = u_grid[np.where(R.hemisphere.to_numpy() == "N", 0, 1), R.CR.to_numpy() - 1890]
+    keys = R.CR.to_numpy() * 2 + (R.hemisphere.to_numpy() == "S")
+    reg = EB.recentre(EB.sigma_of(R, gen) * eps, R.phi.to_numpy(), keys)
+    y = EB.mean_signal(R, gen) / truth_D(truth) + reg + u
+    if truth.get("family"):
+        fam_codes, inv = np.unique(S["family"], return_inverse=True)
+        f = rng.standard_normal(len(fam_codes)) * np.sqrt(gen["cell"]["v"] / 2)
+        y = y + f[inv]
+    return y
+
+
+def reading(bf, cal, level, stage):
+    """Protocol section 4. BF > 10 for the larger model read as favour only if its false favours under every null are
+    <= 62/1000; BF < 1/10 read as favour to the smaller model only if, under the reference alternative, BF < 1/10 occurs
+    <= 62/1000; otherwise 'apparente, non calibrato'. A non-decisive BF with discrimination (Wilson lower bound) < 80 %
+    under the reference alternative is 'non decidibile per potenza'."""
+    fam = stage == "hmi"
+    spec = (("log10_BF21", ["M0", "M1"] + (["M0_fam", "M1_fam"] if fam else []), "M2_0.2", "M2", "M1"),
+            ("log10_BF10", ["M0"] + (["M0_fam"] if fam else []), "M1", "M1", "M0"))
+    out = {}
+    for k, nulls, alt, big, small in spec:
+        cal_fav = all(cal[f"{level}/{n}"][k]["favour"] <= FP_MAX * cal[f"{level}/{n}"][k]["n"] / 1000 for n in nulls)
+        ra = cal[f"{level}/{alt}"][k]
+        cal_against = ra["against"] <= FP_MAX * ra["n"] / 1000
+        power = ra["favour_wilson"][0] >= 0.80
+        v = bf[k]
+        if v > STRONG:
+            txt = f"favore a {big}" if cal_fav else f"favore apparente a {big}, non calibrato"
+        elif v < -STRONG:
+            txt = f"favore a {small}" if cal_against else f"favore apparente a {small}, non calibrato"
+        else:
+            txt = (f"{band(v)} ({'verso ' + big if v > 0 else 'verso ' + small}); evidenza non decisiva"
+                   + ("" if power else "; non decidibile per potenza"))
+        out[k] = dict(value=float(v), calibrated_favour=cal_fav, calibrated_against=cal_against,
+                      power_adequate=power, reading=txt + " (condizionato ai prior)")
+    return out
+
+
+# ----------------------------------------------------------------------------- out-of-block predictive score (observed)
+
+exec
+/bin/bash -lc "rg -n 'def |masked' scripts/eq8_e_power.py | head -23" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+44:ROWS_R1 = Path("results/EQ8_HMI/R1/OBSERVED/ROWS_R1_sqrt_masked.csv")
+74:def sha(path):
+84:def read_arise(path=ARISE):
+113:def assign_cycles(f):
+147:def ea_series():
+158:def predictor_table(series, hemisphere, x):
+179:    def __init__(self, kind, regions):
+215:    def aggregate(self, e_regions):
+225:def our_r1():
+230:def phi_map(regions):
+248:    def __init__(self, w, C):
+252:def mu0_coefficients(r1):
+262:def helmert(n):
+272:def sigma_model(r1):
+324:def ar1_unit(z, phi):
+339:def setup(generator=True):
+372:def check_centres():
+385:def mean_signal(regions, gen):
+391:def sigma_of(regions, gen, scale=1.0):
+396:def recentre(noise, w, cell_keys):
+405:def draws(seed, n_regions):
+414:def response(truth, eps, z, config, gen):
+435:def r1_tuning_design(gen_partial):
+
+exec
+/bin/bash -lc "sed -n '61,84p' reviews/AUTONOMA_20261224_AT/COMPITO.md" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+- `docs/PROTOCOL_EQ8_E_POWER*.md` / `scripts/eq8_e_power.py` (generatore E-b) e la tabella D.
+
+## Passi
+
+1. **A-T — protocollo** `docs/PROTOCOL_EQ8_AT_DRAFT.md`, dalla proposta del § 34 attività 1, senza restringerla:
+   - proxy SSN mensile (01b, segno dopo SG) e aree (09); livello primario **C2 = cella rotazione × emisfero con almeno tre regioni**,
+     R1 sensibilità, sullo stesso campione HMI di ciascun proxy: numerosità attese dal § 6.6, **01b 254 celle C2 e 1931 regioni R1,
+     09 125 celle C2 e 920 regioni R1**; chiavi e maschere congelate per livello e verificate contro il § 6.6; verosimiglianza,
+     rumore fisso, prior (12 combinazioni), griglie e integrazione del passo A importati senza modifiche; **riferimento per entrambi
+     i livelli:** mediana delle medie di cella di |T| e quartili delle medie di cella di |Ṫ| sulle righe R1 valide (come il § 6.6);
+     selftest: riprodurre i fattori di Bayes descrittivi di 01b e 09 del § 6.6 (oltre a quelli del passo A con la versione 03);
+   - generatore E-b riusato, riferimenti d'ampiezza e tasso ricalcolati per proxy; **nelle simulazioni il ricentraggio E-b si fa
+     sulle righe originarie, poi si aggrega e si applicano le maschere come nell'analisi osservata**; verità M0, M1 al 10 %, M2 a
+     δ = 20 % e 30 %, M2 con τ = 1 anno, M0/M1 con effetto di famiglia; controllo che i τ impliciti cadano nel supporto del prior;
+   - **1000 repliche per verità** (soglia 62/1000). **Regole di lettura** (passo A, § 4): «favore a M2» se log₁₀ BF₂₁ > 1 e falsi
+     favori ≤ 62/1000 **in ciascuna** delle quattro nulle (M0, M1, M0 con famiglia, M1 con famiglia); «favore a M1» se
+     log₁₀ BF₂₁ < −1 e favori erronei ≤ 62/1000 sotto M2 a δ = 20 %; nella banda inclusiva [−1; 1] «evidenza non decisiva», con
+     «non decidibile per potenza» se il limite inferiore di Wilson 95 % della discriminazione a δ = 20 % è < 80 %; BF₁₀ con le stesse
+     regole e alternativa M1 al 10 %; **dichiarare la forma 1 richiede anche il sostegno calibrato a M1 contro M0**. **Due verdetti
+     separati** (SSN e aree), senza regola congiunta;
+   - **affidabilità di P(M | dati):** due esercizi distinti: (i) miscela generata **dai prior propri del modello** (P(M) = 1/3, c e τ dai
+     prior primari, coefficienti di composizione da una distribuzione dichiarata nel protocollo, coerente col prior piatto: per
+     esempio i coefficienti del fit osservato di M0), per classi di P: numerosità, probabilità media prevista, frequenza vera,
+     intervallo Monte Carlo; (ii) verifica sotto il generatore E-b (scenari fissi), riportata a parte;
+
+exec
+/bin/bash -lc "rg -n 'profile|profilo|convergenza|sensibilità' docs/PROTOCOL_EQ8_A_BAYES.md" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+12:calibrato con la stessa scelta, REML solo sensibilità; supporti esatti dei prior su τ e convergenza; profilo (a, b) con β
+64:- **Calo d'ampiezza c ~ U(0, 0,5)** (primario; sensibilità U(0, 0,3) e U(0, 0,8)), uguale in M1 e M2.
+65:- **τ log-uniforme su [0,1; 5] anni** (primario, 36,5–1826 d); sensibilità ai limiti: [0,1; 2], [0,5; 10], [0,05; 10] anni.
+81:  profilo, **anche sugli assi** (per a = 0, b > 0 δ è definito mentre τ resta indeterminato), descrittivo.
+132:  osservati → profilo (a, b) → convergenza → sensibilità di rumore → punteggio fuori blocco → `SUMMARY_A.json` e ricevuta di
+135:- **Costo:** precalcolo ≈ 6 s, 0,03 s per replica, REML (sensibilità) ≈ 1 min per livello, convergenza ≈ 1–2 min,
+
+exec
+/bin/bash -lc "rg -n 'def predictors_for' -A18 scripts/eq8_bic_tau_versions.py" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+57:def predictors_for(d, unit, lv):
+58-    """T and Tdot (per day) of one version at the positions of the rows of level lv (R1: region x; C2: cell centre)."""
+59-    T = np.full(len(lv.x), np.nan)
+60-    R = np.full(len(lv.x), np.nan)
+61-    for h in ("N", "S"):
+62-        g = d[d.hemisphere == h] if (d.hemisphere == h).any() else d[d.hemisphere == "G"]
+63-        if g.empty:
+64-            continue
+65-        if unit == "rotazione":
+66-            pos = g.key.to_numpy() + 0.5
+67-        else:                                               # centre of the calendar month, exactly, in fractional CR
+68-            yy, mm = (g.key.to_numpy() - 1) // 12, (g.key.to_numpy() - 1) % 12 + 1
+69-            start = pd.to_datetime(dict(year=yy, month=mm, day=1))
+70-            end = start + pd.offsets.MonthBegin(1)
+71-            jd = (start.map(pd.Timestamp.to_julian_date).to_numpy() + end.map(pd.Timestamp.to_julian_date).to_numpy()) / 2
+72-            pos = (jd - JD0) / PERIOD
+73-        m = lv.hemisphere == h
+74-        T[m] = interp_series(pos, g["T"].to_numpy(), lv.x[m], 1.6 if unit == "rotazione" else 1.3)
+75-        R[m] = interp_series(pos, g.Tdot_per_year.to_numpy() / 365.25, lv.x[m], 1.6 if unit == "rotazione" else 1.3)
+
+exec
+/bin/bash -lc 'head -3 results/EQ8_A_ALL_T/A_ALL_T_BF.csv' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+version,T_definition,level,n,prior_c,prior_tau,log10_BF10,log10_BF21,log10_BF20
+01_SSN_mensile,"T = ±√SSN mensile emisferico SILSO V2.0, segno + nei cicli pari applicato prima della lisciatura, SG su 7 mesi (S1; nota eq. 5)",R1,1926,primary,primary,-0.18729729011196375,-0.018303423444772052,-0.2056007135567358
+01_SSN_mensile,"T = ±√SSN mensile emisferico SILSO V2.0, segno + nei cicli pari applicato prima della lisciatura, SG su 7 mesi (S1; nota eq. 5)",R1,1926,primary,short,-0.18729729011196375,0.02375560340854512,-0.16354168670341862
+
+exec
+/bin/bash -lc "sed -n '517,535p;1181p' docs/PROGRAMMA_EQ8_NOTA_20261215.md" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+`reviews/REVISIONE_MUTUA_EQ8_20261217/RISPOSTA_CODEX_PROGRAMMA_R1.txt` (MODIFICO) e `…_R2.txt` (ACCETTO).
+
+**Obiettivi, in ordine di difficoltà**
+- **O1.** La derivata migliora la previsione dell'efficienza BL a pari T? Il criterio è il guadagno fuori blocco di M2 su M1,
+  calibrato anche contro il ritardo (M3) e la memoria (M5).
+- **O2.** Quanto vale il calo dinamico δ (dal 1° al 3° quartile di |Ṫ| a T mediano), oppure fino a quanto lo escludiamo? I
+  limiti vengono da test calibrati invertiti; «nessun margine dichiarabile» è un esito ammesso.
+- **O3.** Quanto vale τ, con il suo intervallo? Serve un limite inferiore di Wilson al 95% ≥ 80% per rilevazione e
+  identificazione congiunte, scenario per scenario, con copertura verificata. τ = √(b/a) si riporta solo con entrambi i
+  coefficienti vincolati e un intervallo chiuso lontano dai bordi della griglia.
+
+**Correzioni di metodo, per ogni passo nuovo**
+- **(i)** Il generatore usa i residui di M1 calcolati dopo il congelamento. Deve riprodurre dispersione, dipendenza temporale,
+  eteroschedasticità e selezione. Va verificato anche su statistiche diverse da quelle usate per tararlo.
+- **(ii)** Le soglie sono simulate, con repliche indipendenti per calibrazione e verifica. Ogni replica ripete l'intera
+  procedura, compresa la stima del rumore. «Non calibrato» resta distinto da «potenza insufficiente».
+
+**Accesso al fit (modifica del vincolo del § 14, approvata da Gianluca il 17/12)**
+- Il fit unico si fa se almeno uno fra O1 e O2 supera i propri criteri, fissati nel protocollo prima delle simulazioni.
+   - Riutilizzare il generatore E-b e ricalcolare i riferimenti di ampiezza e tasso per ogni proxy. Scenari proposti: M0, M1 con calo d’ampiezza del 10%, M2 con cali dinamici del 20% e 30%, M2 con τ = 1 anno come scenario distinto e M0/M1 con effetto di famiglia. Verificare che i τ impliciti rientrino nel supporto del prior.
+
+exec
+/bin/bash -lc "rg --files | rg 'ROWS_(R1|C2)_sqrt_masked|REGISTRO.*SEM'" in /home/gianluca/BL_v8_3_stable
+exec
+/bin/bash -lc "rg -n 'def t_versions|09_aree|01b_' scripts/eq8_figures_nota.py" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+1025:def t_versions():
+1039:    out["01b_SSN_mensile_segno_dopo_SG"] = (d, "mese", True, "T = ±√SSN mensile con SG su 7 mesi dell'ampiezza e segno applicato dopo la "
+1125:    out["09_aree"] = (d, "rotazione", False, "T = √(area/100 μHem), aree Greenwich e USAF/NOAA 1874–2016, SG 7 (H6 aree, C lungo, Kodaikanal, B1)",
+
+ succeeded in 6ms:
+results/EQ8_HMI/R1/OBSERVED/ROWS_R1_sqrt_masked.csv
+results/EQ8_HMI/R1/OBSERVED/ROWS_C2_sqrt_masked.csv
+
+exec
+/bin/bash -lc "sed -n '125,147p;208,217p' scripts/eq8_a_bayes.py" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+def hmi_levels():
+    """Our R1 rows (variant A, runner composition) and C2 cells rebuilt with the runner's Level (>= 3 regions,
+    flux-weighted means; keys equal to ROWS_C2); predictors T0 and R7 of the frozen exports."""
+    header = pd.read_csv(ROWS_R1, nrows=0).columns
+    r1 = pd.read_csv(ROWS_R1, usecols=[c for c in header if c not in RESPONSE_COLUMNS])   # response read in observed()
+    lv1 = E.Level("R1", r1, None)
+    cols = [f"T{k}" for k in range(7)] + ["R7"] + [f"M{k}" for k in (1, 2, 3, 5, 8)]
+    P1 = r1[cols]
+    ref = E.reference(lv1, P1)
+    lv2 = E.Level("C2", r1, None)
+    c2 = pd.read_csv(ROWS_C2)
+    if not (np.array_equal(c2.cr.to_numpy(), lv2.cr) and np.array_equal(c2.hemisphere.to_numpy(), lv2.hemisphere)):
+        raise SystemExit("A refused: C2 cells differ from the frozen ROWS_C2 keys")
+    P2 = c2[cols]
+    phi = r1.phi_mx.to_numpy()
+    d1 = Data(lv1.C, (P1.T0.to_numpy() / E.T_SCALE) ** 2, P1.R7.to_numpy() / E.T_SCALE, phi, r1.cr.to_numpy(),
+              r1.hemisphere.to_numpy(), r1.family_id.to_numpy(), ref)
+    d2 = Data(lv2.C, (P2.T0.to_numpy() / E.T_SCALE) ** 2, P2.R7.to_numpy() / E.T_SCALE, None, lv2.cr, lv2.hemisphere,
+              None, ref, parent=d1, agg=aggregation(lv2, phi))
+    return dict(rows=r1, lv={"R1": lv1, "C2": lv2}, data={"R1": d1, "C2": d2}, ref=ref,
+                family=r1.family_id.to_numpy())
+
+
+def a_of_c(c, t2_med):
+    return c / ((1 - c) * t2_med)
+
+
+def g_of(d, a, tau_days=0.0, b=None):
+    """Quenching factor normalised at (T_med, zero rate): g = D_ref / D, D = 1 + a t^2 + b r^2, b = a tau^2."""
+    b = a * tau_days ** 2 if b is None else b
+    return (1 + a * d.t2_med) / (1 + a * d.t2 + b * d.r ** 2)
+
+
+
+exec
+/bin/bash -lc "sed -n '385,390p' scripts/eq8_e_power.py" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+def mean_signal(regions, gen):
+    m = gen["mu0"]
+    return m["b0"] + m["bJ"] * (regions.lat.abs().to_numpy() - 15) + m["bPhi"] * np.log(regions.phi_tilde.to_numpy()
+                                                                                          / m["phi_med"])
+
+
+
+exec
+/bin/bash -lc "sed -n '1115,1128p' scripts/eq8_figures_nota.py" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+        T, D = _sg_series(v)
+        rows.append(pd.DataFrame(dict(key=v.index, hemisphere=h, year=year_of_cr_bl(v.index), T=T, Tdot_per_year=D * 365.25)))
+    out["08_SHARP_giornaliero"] = (pd.concat(rows), "rotazione", False, "T = √(somma giornaliera di USFLUX SHARP, media per rotazione / 10²¹ Mx), "
+                                   "|lon| ≤ 60°, |lat| ≤ 40°, istante più vicino alle 12 TAI, ≥ 20 giorni validi, SG 7 (funzioni sharp_daily e tsharp_raw "
+                                   "del passo B; qui senza l'esclusione delle famiglie R1 e delle HARP C2 usata nei fit)",
+                                   r"$T=\sqrt{\langle\sum USFLUX\rangle/10^{21}\,\mathrm{Mx}}$", "adimensionale")
+    # 9. sunspot areas
+    ar, _ = _t_areas()
+    d = pd.DataFrame(dict(key=ar.cr, hemisphere=ar.hemisphere, year=year_of_cr_bl(ar.cr), T=ar["T"], Tdot_per_year=ar.Tdot_per_day * 365.25,
+                          cyc=ar.cyc))                  # cycles from the area minima (H6 / C long), not from dates
+    out["09_aree"] = (d, "rotazione", False, "T = √(area/100 μHem), aree Greenwich e USAF/NOAA 1874–2016, SG 7 (H6 aree, C lungo, Kodaikanal, B1)",
+                      r"$T=\sqrt{\bar A/100\,\mu\mathrm{Hem}}$", "adimensionale")
+    # 10. vector B_phi pilot (VECTOR/PILOT), primary threshold, per CR window
+    v = pd.read_csv("results/EQ8_HMI/VECTOR/PILOT/VECTOR_BP_BY_CR.csv")
+
+exec
+/bin/bash -lc "sed -n '40,56p' scripts/eq8_bic_tau_versions.py" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+    """Linear interpolation of (pos, val) at x; NaN if a neighbour is missing or the neighbours are farther than max_gap units."""
+    o = np.argsort(pos)
+    pos, val = np.asarray(pos, float)[o], np.asarray(val, float)[o]
+    ok = np.isfinite(val)
+    out = np.full(len(x), np.nan)
+    j = np.searchsorted(pos, x)
+    for i, (xx, jj) in enumerate(zip(x, j)):
+        if jj < len(pos) and abs(pos[jj] - xx) < 1e-9:       # exactly at a sample position: its value, neighbours not needed
+            out[i] = val[jj] if ok[jj] else np.nan
+        elif 0 < jj < len(pos):
+            a, b = jj - 1, jj
+            if ok[a] and ok[b] and pos[b] - pos[a] <= max_gap:
+                f = (xx - pos[a]) / (pos[b] - pos[a])
+                out[i] = (1 - f) * val[a] + f * val[b]
+    return out
+
+
+
+exec
+/bin/bash -lc "rg -n 'SEMI|seed' docs/PROTOCOL_EQ8_A_BAYES.md" in /home/gianluca/BL_v8_3_stable
+ exited 1 in 0ms:
+exec
+/bin/bash -lc "sed -n '81,88p' reviews/AUTONOMA_20261224_AT/COMPITO.md" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+   - **affidabilità di P(M | dati):** due esercizi distinti: (i) miscela generata **dai prior propri del modello** (P(M) = 1/3, c e τ dai
+     prior primari, coefficienti di composizione da una distribuzione dichiarata nel protocollo, coerente col prior piatto: per
+     esempio i coefficienti del fit osservato di M0), per classi di P: numerosità, probabilità media prevista, frequenza vera,
+     intervallo Monte Carlo; (ii) verifica sotto il generatore E-b (scenari fissi), riportata a parte;
+   - **τ sotto M2**, per scenario: copertura dell'intervallo 5°–95°, ampiezza, errore della mediana, frequenza degli intervalli più
+     stretti del prior; ripetuto dopo selezione di M2 (con denominatore). **Regola d'identificabilità congelata:** τ è «identificato»
+     solo se l'intervallo al 90 % è più stretto del prior (rapporto delle ampiezze in log τ fissato nel protocollo), stabile con i
+     quattro prior di τ, e il profilo (a, b = aτ²) non tocca assi né bordi (§ 3 del passo A); altrimenti «τ non identificato»
+
+exec
+/bin/bash -lc "sed -n '533,541p' docs/PROGRAMMA_EQ8_NOTA_20261215.md" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+
+**Accesso al fit (modifica del vincolo del § 14, approvata da Gianluca il 17/12)**
+- Il fit unico si fa se almeno uno fra O1 e O2 supera i propri criteri, fissati nel protocollo prima delle simulazioni.
+- La stima di τ è subordinata, separatamente, a O3.
+- Il riconteggio indipendente di Codex è obbligatorio.
+
+**Passi**
+- **P0.** H6 SSN (in corsa) e riconteggi di Codex di A-HMI e di H6 SSN.
+- **P1.** A, stadio `arise`: secondario e post hoc, con congelamento proprio dopo H6 e 5000 repliche. Dichiara l'eccezione
+
+exec
+/bin/bash -lc 'ls .venv/bin/python' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+.venv/bin/python
+
+exec
+/bin/bash -lc "rg '"'^(01b|09).*primary,primary'"' results/EQ8_A_ALL_T/A_ALL_T_BF.csv" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+01b_SSN_mensile_segno_dopo_SG,T = ±√SSN mensile con SG su 7 mesi dell'ampiezza e segno applicato dopo la lisciatura (variante usata da S2 e S4),R1,1931,primary,primary,-0.167313774229843,-0.017312794411655175,-0.18462656864149818
+01b_SSN_mensile_segno_dopo_SG,T = ±√SSN mensile con SG su 7 mesi dell'ampiezza e segno applicato dopo la lisciatura (variante usata da S2 e S4),C2,254,primary,primary,-0.06178070439216737,-0.05144942387135579,-0.11323012826352316
+09_aree,"T = √(area/100 μHem), aree Greenwich e USAF/NOAA 1874–2016, SG 7 (H6 aree, C lungo, Kodaikanal, B1)",R1,920,primary,primary,-0.007004077425189884,-0.15612661570089897,-0.16313069312608885
+09_aree,"T = √(area/100 μHem), aree Greenwich e USAF/NOAA 1874–2016, SG 7 (H6 aree, C lungo, Kodaikanal, B1)",C2,125,primary,primary,-0.05295768356687701,-0.12402193098916714,-0.17697961455604416
+
+exec
+/bin/bash -lc "rg -n 'def _t_areas' -A11 scripts/eq8_figures_nota.py" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+719:def _t_areas():
+720-    """Hemispheric sunspot areas (Greenwich + USAF/NOAA), T = sqrt(A/100 uHem), SG 7 CR (recipe of H6 areas and C long)."""
+721-    import sys
+722-    sys.path.insert(0, "scripts")
+723-    import eq8_c_long as CL
+724-    fr = CL.area_frame()
+725-    mins = CL.minima(fr)
+726-    fr["cycle"] = [CL.cycle_of_cr(mins, h, k) for h, k in zip(fr.hemisphere, fr.cr)]
+727-    return fr[["cr", "hemisphere", "T", "Tdot_per_day", "cycle"]].rename(columns={"cycle": "cyc"}), mins
+728-
+729-
+730-def _ts_pair(df, xcol, name_T, name_Td, title_T, title_Td, formula_T, ylabT, cap_T, cap_Td, vline=None):
+
+exec
+/bin/bash -lc "rg -n 'T_SCALE|self.x =' scripts/eq8_hmi_r1.py | head" in /home/gianluca/BL_v8_3_stable
+exec
+/bin/bash -lc "sed -n '518,529p' scripts/eq8_a_bayes.py" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+    keep = np.abs(out.C).sum(axis=0) > 0
+    out.C = out.C[:, keep]
+    out.n, out.p = out.C.shape
+    out.keep = keep
+    return out
+
+
+def oob_task(args):
+    level, b, y_list = args
+    d_full = S["data"][level]
+    y = np.asarray(y_list)
+    lv = S["lv"][level]
+
+ succeeded in 0ms:
+43:SCALES = {"sqrt": (float(np.sqrt(10.0)), 0.01), "direct": (10.0, 0.05)}  # fixed (T_SCALE, RATE_SCALE), no centring
+45:T_SCALE, RATE_SCALE = SCALES[SCALE]
+49:    global SCALE, T_SCALE, RATE_SCALE
+51:    T_SCALE, RATE_SCALE = SCALES[name]
+153:            self.x = regions.x.to_numpy()
+168:            self.x = cells.cr.to_numpy() + 0.5
+245:    t2 = {lag: (P[f"T{lag}"].to_numpy() / T_SCALE) ** 2 for lag in LAGS}
+252:    return t2 + (tau * rate / T_SCALE) ** 2
+275:    mem = [(k, *fit_denominator(((P[f"M{k}"].to_numpy() / T_SCALE) ** 2)[:, None], y, lv, mask, C)) for k in KAPPAS]
+299:        return 1 + params[0] * (P[f"M{extra['kappa']}"].to_numpy() / T_SCALE) ** 2
+
+exec
+/bin/bash -lc "sed -n '87,91p' reviews/AUTONOMA_20261224_AT/COMPITO.md" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+     solo se l'intervallo al 90 % è più stretto del prior (rapporto delle ampiezze in log τ fissato nel protocollo), stabile con i
+     quattro prior di τ, e il profilo (a, b = aτ²) non tocca assi né bordi (§ 3 del passo A); altrimenti «τ non identificato»
+     anche con buona copertura (un intervallo uguale al prior copre ma non informa);
+   - misura di precalcolo, tempo per replica e memoria (1 processo) prima di fissare il costo; semi nuovi liberi.
+   Codex fino ad ACCETTO.
+
+exec
+/bin/bash -lc "rg -n '01b|09_aree' results/EQ8_A_ALL_T/A_ALL_T_TAU.csv | head -2" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+10:01b_SSN_mensile_segno_dopo_SG,R1,primary,6.069779489842128,0.6262072269872788,"[0.12060707316438254, 3.2772418401361976]",0.3614788516477453,0.4114080899322211,0.7071067811865476
+11:01b_SSN_mensile_segno_dopo_SG,R1,short,6.069779489842128,0.47597724583262535,"[0.11713949986713681, 1.7184645453877]",0.2437249903367925,0.23137821315975918,0.447213595499958
+
+exec
+/bin/bash -lc "rg -n '45_?5[0-9]{2}_?000|92_?5[0-9]{2}_?000' scripts docs reviews -g '"'!*.log'"' -g '"'!*.txt'"' | head -10" in /home/gianluca/BL_v8_3_stable
+ succeeded in 35ms:
+reviews/SFT_VERIFY_RUN_20261207/MAIN.csv:42:6006,259199.0,2.6272790283721696,3.5768610365207296,p1_source,raw,56.02134891848304,ok,0,16784,1.4110047719764397e+21,0.056029037588203386,3.9363036507251844e+21,6.49916840860816e+21,-2.562864757882976e+21,-20.95693553066926,-138.23441421557342,-23.07847286252057,-141.01061678794449,3.3352196023045915,-140.4923705430091,-22.283467984137292,1834122541323.4556,0.05905418571203389,2.475970032999772e+21,5.247994346367537e+21,-2.772024313367765e+21,-20.64465900855502,-137.59024504808428,-23.27973958730085,-140.8721088958193,4.025541558584378,-139.10272564696538,-22.441749580375458,0.03948797445872718,2.545720652194412e+21,4.3954649822914633e+21,-1.849744330097051e+21,-20.538564363138747,-138.4912957793332,-22.71062666404828,-142.164937328239,4.046981550634599,-147.53199128927142,-21.922859289794683,0.03948797445872718,2.545720652194412e+21,4.3954649822914633e+21,-1.849744330097051e+21,-20.538564363138747,-138.4912957793332,-22.71062666404828,-142.164937328239,4.046981550634599,-147.53199128927142,-21.922859289794683,0.016541063129476202,1.3905829985307722e+21,2.103703426316697e+21,-7.131204277859249e+20,-0.4183711675305126,0.25688156375977655,-0.3678461984722894,1.1543205402945205,-0.7117619483300075,7.0396207462623295,-0.3606086943426092,1990718857815.6177,2403557706291.1313,0.1999444817327638,0.037747758434528315,2.541624126573574e+21,4.304895985166648e+21,-1.7632718585930737e+21,-20.537606527000662,-137.88008742016703,-22.676960567489605,-142.18748700043741,4.539915246454465,-151.87652513291135,-21.8953799361678,0.01828127915367507,1.3946795241516103e+21,2.1942724234415125e+21,-7.995928992899022e+20,-0.41932900366859727,-0.35432679540639356,-0.4015122950309653,1.1768702124929291,-1.204695644149874,11.384154589902266,-0.38808804796949303,1810624732261.011,2174265292375.9016,0.2767146354146868,0.029673775249360265,1.7078119610870873e+21,3.115046479951487e+21,-1.4072345188643994e+21,-20.6428341927481,-137.78348801633186,-22.76499431302366,-142.76828028107352,5.093920276762795,-155.36892501962683,-22.030482537377882,0.02635526233884312,2.228491689638097e+21,3.3841219286566736e+21,-1.1556302390185765e+21,-0.3141013379211586,-0.4509261992415645,-0.3134785494969101,1.75766349312903,-1.7587006744582032,14.876554476617741,-0.2529854467594106,675071279645.8394,1560043143970.3845,0.5452917495264203,0.027382531439023493,1.7622148522296633e+21,3.041008347222604e+21,-1.2787934949929407e+21,-20.70325057668643,-137.77561227354073,-22.826697747996345,-142.78615323593138,5.114406908131929,-155.45813134671062,-22.065073913331148,0.028646506149179893,2.174088798495521e+21,3.4581600613855564e+21,-1.2840712628900352e+21,-0.2536849539828303,-0.458801942032693,-0.2517751145242251,1.7755364479868945,-1.779187305827338,14.965760803701528,-0.21839407080614492,673591169510.5186,1557145547000.1167,0.5502043136209693,0.027861554530598853,1.5243773317090766e+21,2.859382815032222e+21,-1.3350054833231453e+21,-20.665671796175783,-137.78059526454442,-22.718911096787597,-142.86891787678996,5.154031747502122,-156.51292840963242,-22.02251907664837,0.028167483057604532,2.411926319016108e+21,3.6397855935759385e+21,-1.2278592745598306e+21,-0.29126373449347653,-0.4538189510290067,-0.35956176573297327,1.8583010888454794,-1.8188121451975308,16.020557866623335,-0.26094890748892396,600736252056.5441,1582056000876.853,0.5395461460580142,0.025685894291924725,1.5758451988365168e+21,2.789266553595039e+21,-1.213421354758522e+21,-20.72289822027185,-137.77474781635493,-22.774924948524767,-142.89054889648546,5.175256311907948,-156.62950558154668,-22.05222898855955,0.03034314329627866,2.3604584518886676e+21,3.7099018550131216e+21,-1.349443403124454e+21,-0.23403731039740805,-0.4596663992184915,-0.3035479139958035,1.8799321085409701,-1.840036709603357,16.137135038537593,-0.23123899557774408,599128232478.8887,1580369105226.235,0.5432754009511969,,,,,,,ok,466.8,0.041,600.0,1.8337161369750517e-14,8.195321519334847e-15,1.684384054204305e-14,2.5039162061377896e-14,5.684341886080802e-14,1.2079226507921703e-13,1.1368683772161603e-13,1.7763568394002505e-14,8.526512829121202e-14,2.1316282072803006e-14,1.1937117960769683e-12,2.0810586782222587e-14,tilt_deg,1.1937117960769683e-12,True,0.0,2.0646514121047925e-05,1.6808547031138677e-09,0.05904847823284621,2.517147184127716e+21,5.288399746599341e+21,-2.771252562471625e+21,-20.735915300120592,-137.4580364804153,-23.305325396556576,-140.80391862193767,4.027433677412385,-140.35022248665592,-22.48377950176134,-0.0030194406446428235,0.2520178400797996
+reviews/SFT_VERIFY_RUN_20261207/PAIRS/6006.json:1:{"HARPNUM": 6006, "T_REC_p": "2015.10.15_05:00:00_TAI", "T_REC_c": "2015.10.18_05:00:00_TAI", "config_sha256": "1eaa3155c96316486ae37259c848b55f87c3b34b3feaa2442104a638309e8325", "ident": {"set": "verification", "register_receipt_sha256": "f03b3501f5a3307d63dac2a4953d0bb4707885f2e17639a63a393f992b891df1", "sample_meta_sha256": "8db559e5b211f63e6036afb6e497f913b89401d63cf4b1b3c83fe6874d83d1d3", "receipt_sha256": "8c9e840342d0b88a3f0e7d672affa6eb772a9314fcbd8087e7da04c1cc018312"}, "inputs": {"hmi.sharp_cea_720s.6006.20151015_050000_TAI.Br.fits": "a47c35525fdc3e9471bedf89b729c8d12a336a7425ce6959f8848e4d94f9918b", "hmi.sharp_cea_720s.6006.20151015_050000_TAI.bitmap.fits": "7505a860a6fd6bb91a14f56cb90688892d3649be2a758a963b6dd566d46ae707", "hmi.sharp_cea_720s.6006.20151015_050000_TAI.keys.json": "a99bf022677bc60d50d6380aa4a8f770e870d275b1876747f301aba02e08c8f0", "hmi.sharp_cea_720s.6006.20151018_050000_TAI.Br.fits": "592ad3075aa54e6d3b320987424102c0079ad01297ccc4d4c20a76546090ae0b", "hmi.sharp_cea_720s.6006.20151018_050000_TAI.bitmap.fits": "0c80039273d04572592651be1cd4595638bb1ece9307c41d3286d3e259709c6b", "hmi.sharp_cea_720s.6006.20151018_050000_TAI.keys.json": "ceff35c6272d6006126a35a61233e3de67cb24a462874331f7b6e6e61eaf57b9"}, "main": [{"HARPNUM": 6006, "gap_s": 259199.0, "m_lat": 2.6272790283721696, "m_lon": 3.5768610365207296, "kind": "raw", "obs_kind": "raw", "area_C": 56.02134891848304, "status": "ok", "t1_pixels_outside_box": 0, "C_cells": 16784, "C_flux_initial_out": 7.150783907282059e+21, "obs_D_g": 0.056029037588203386, "obs_phi_pos": 3.9363036507251844e+21, "obs_phi_neg": 6.49916840860816e+21, "obs_phi_net": -2.562864757882976e+21, "obs_lat_pos": -20.95693553066926, "obs_lon_pos": -138.23441421557342, "obs_lat_neg": -23.07847286252057, "obs_lon_neg": -141.01061678794449, "obs_sep_deg": 3.3352196023045915, "obs_tilt_deg": -140.4923705430091, "obs_lat_mean": -22.283467984137292, "obs_L2": 1834122541323.4556, "obs100_D_g": 0.05905418571203389, "obs100_phi_pos": 2.475970032999772e+21, "obs100_phi_neg": 5.247994346367537e+21, "obs100_phi_net": -2.772024313367765e+21, "obs100_lat_pos": -20.64465900855502, "obs100_lon_pos": -137.59024504808428, "obs100_lat_neg": -23.27973958730085, "obs100_lon_neg": -140.8721088958193, "obs100_sep_deg": 4.025541558584378, "obs100_tilt_deg": -139.10272564696538, "obs100_lat_mean": -22.441749580375458, "init_D_g": 0.05145789279981972, "init_phi_pos": 3.275973166641752e+21, "init_phi_neg": 5.729658634012218e+21, "init_phi_net": -2.453685467370466e+21, "init_lat_pos": -20.69804677030562, "init_lon_pos": -138.79032762255093, "init_lat_neg": -22.63797061637037, "init_lon_neg": -141.82775913731834, "init_sep_deg": 3.424930089197239, "init_tilt_deg": -145.4936823485488, "init_lat_mean": -21.938222030734664, "persistence_D_g": 0.05145789279981972, "persistence_phi_pos": 3.275973166641752e+21, "persistence_phi_neg": 5.729658634012218e+21, "persistence_phi_net": -2.453685467370466e+21, "persistence_lat_pos": -20.69804677030562, "persistence_lon_pos": -138.79032762255093, "persistence_lat_neg": -22.63797061637037, "persistence_lon_neg": -141.82775913731834, "persistence_sep_deg": 3.424930089197239, "persistence_tilt_deg": -145.4936823485488, "persistence_lat_mean": -21.938222030734664, "err_persistence_D_g": 0.004571144788383663, "err_persistence_phi_pos": 6.603304840834324e+20, "err_persistence_phi_neg": 7.695097745959425e+20, "err_persistence_phi_net": -1.0917929051251016e+20, "err_persistence_lat_pos": -0.2588887603636394, "err_persistence_lon_pos": 0.5559134069775098, "err_persistence_lat_neg": -0.4405022461501993, "err_persistence_lon_neg": 0.817142349373853, "err_persistence_sep_deg": -0.08971048689264771, "err_persistence_tilt_deg": 5.0013118055397, "err_persistence_lat_mean": -0.3452459534026282, "persistence_L2": 2028070890183.426, "err_persistence_L2": 2384371624829.2803, "corr_persistence": 0.22505817101293388, "rotation_D_g": 0.04880636199102416, "rotation_phi_pos": 3.177338986925671e+21, "rotation_phi_neg": 5.492274124515236e+21, "rotation_phi_net": -2.3149351375895653e+21, "rotation_lat_pos": -20.65652084365042, "rotation_lon_pos": -138.30095820350192, "rotation_lat_neg": -22.636153242386342, "rotation_lon_neg": -141.86092216269353, "rotation_sep_deg": 3.8556121787846367, "rotation_tilt_deg": -149.0996249413181, "rotation_lat_mean": -21.919143459291433, "err_rotation_D_g": 0.0072226755971792275, "err_rotation_phi_pos": 7.589646637995136e+20, "err_rotation_phi_neg": 1.0068942840929242e+21, "err_rotation_phi_net": -2.4792962029341062e+20, "err_rotation_lat_pos": -0.30041468701884, "err_rotation_lon_pos": 0.06654398792849747, "err_rotation_lat_neg": -0.4423196201342279, "err_rotation_lon_neg": 0.8503053747490412, "err_rotation_sep_deg": -0.5203925764800452, "err_rotation_tilt_deg": 8.60725439830901, "err_rotation_lat_mean": -0.3643245248458591, "rotation_L2": 1864072957474.45, "err_rotation_L2": 2164607561323.9954, "corr_rotation": 0.3002560997794563, "eta350_du0.025_D_g": 0.03708288587012258, "eta350_du0.025_phi_pos": 1.9447576442275868e+21, "eta350_du0.025_phi_neg": 3.7053573171914505e+21, "eta350_du0.025_phi_net": -1.7605996729638637e+21, "eta350_du0.025_lat_pos": -20.58295219331102, "eta350_du0.025_lon_pos": -137.95233196253253, "eta350_du0.025_lat_neg": -22.833528885060648, "eta350_du0.025_lon_neg": -142.37926704987052, "eta350_du0.025_sep_deg": 4.6879942134733, "eta350_du0.025_tilt_deg": -151.29993145921063, "eta350_du0.025_lat_mean": -22.07193059158071, "err_eta350_du0.025_D_g": 0.018946151718080805, "err_eta350_du0.025_phi_pos": 1.9915460064975976e+21, "err_eta350_du0.025_phi_neg": 2.79381109141671e+21, "err_eta350_du0.025_phi_net": -8.022650849191123e+20, "err_eta350_du0.025_lat_pos": -0.37398333735823996, "err_eta350_du0.025_lon_pos": -0.2820822530408975, "err_eta350_du0.025_lat_neg": -0.24494397745992202, "err_eta350_du0.025_lon_neg": 1.3686502619260352, "err_eta350_du0.025_sep_deg": -1.3527746111687087, "err_eta350_du0.025_tilt_deg": 10.807560916201538, "err_eta350_du0.025_lat_mean": -0.21153739255658266, "eta350_du0.025_L2": 767473904420.8507, "err_eta350_du0.025_L2": 1531137733099.5857, "corr_eta350_du0.025": 0.557044849965254, "eta350_du0.041_D_g": 0.03388976157529476, "eta350_du0.041_phi_pos": 2.0179139861586127e+21, "eta350_du0.041_phi_neg": 3.6005313773677906e+21, "eta350_du0.041_phi_net": -1.582617391209178e+21, "eta350_du0.041_lat_pos": -20.638106941395183, "eta350_du0.041_lon_pos": -137.95392897930944, "eta350_du0.041_lat_neg": -22.89095884102221, "eta350_du0.041_lon_neg": -142.41213174663457, "eta350_du0.041_sep_deg": 4.713153562151503, "eta350_du0.041_tilt_deg": -151.4355992390602, "eta350_du0.041_lat_mean": -22.095341896872984, "err_eta350_du0.041_D_g": 0.022139276012908625, "err_eta350_du0.041_phi_pos": 1.9183896645665717e+21, "err_eta350_du0.041_phi_neg": 2.8986370312403697e+21, "err_eta350_du0.041_phi_net": -9.80247366673798e+20, "err_eta350_du0.041_lat_pos": -0.31882858927407653, "err_eta350_du0.041_lon_pos": -0.2804852362639849, "err_eta350_du0.041_lat_neg": -0.18751402149835883, "err_eta350_du0.041_lon_neg": 1.4015149586900861, "err_eta350_du0.041_sep_deg": -1.3779339598469118, "err_eta350_du0.041_tilt_deg": 10.943228696051108, "err_eta350_du0.041_lat_mean": -0.18812608726430824, "eta350_du0.041_L2": 765646055767.7291, "err_eta350_du0.041_L2": 1527685628244.752, "corr_eta350_du0.041": 0.561791942170217, "eta466.8_du0.025_D_g": 0.03494044119387753, "eta466.8_du0.025_phi_pos": 1.723455134585767e+21, "eta466.8_du0.025_phi_neg": 3.3957224584319557e+21, "eta466.8_du0.025_phi_net": -1.6722673238461886e+21, "eta466.8_du0.025_lat_pos": -20.58724486409131, "eta466.8_du0.025_lon_pos": -137.93886561469247, "eta466.8_du0.025_lat_neg": -22.811680885475138, "eta466.8_du0.025_lon_neg": -142.44829814942582, "eta466.8_du0.025_sep_deg": 4.743278001662276, "eta466.8_du0.025_tilt_deg": -152.02280039571878, "eta466.8_du0.025_lat_mean": -22.076229365064687, "err_eta466.8_du0.025_D_g": 0.021088596394325858, "err_eta466.8_du0.025_phi_pos": 2.2128485161394173e+21, "err_eta466.8_du0.025_phi_neg": 3.1034459501762047e+21, "err_eta466.8_du0.025_phi_net": -8.905974340367873e+20, "err_eta466.8_du0.025_lat_pos": -0.3696906665779487, "err_eta466.8_du0.025_lon_pos": -0.2955486008809487, "err_eta466.8_du0.025_lat_neg": -0.26679197704543256, "err_eta466.8_du0.025_lon_neg": 1.4376813614813386, "err_eta466.8_du0.025_sep_deg": -1.4080583993576843, "err_eta466.8_du0.025_tilt_deg": 11.530429852709688, "err_eta466.8_du0.025_lat_mean": -0.207238619072605, "eta466.8_du0.025_L2": 684339306569.3702, "err_eta466.8_du0.025_L2": 1549750268564.2883, "corr_eta466.8_du0.025": 0.5553707065728484, "eta466.8_du0.041_D_g": 0.031904978044821834, "eta466.8_du0.041_phi_pos": 1.791309305325735e+21, "eta466.8_du0.041_phi_neg": 3.294915273475584e+21, "eta466.8_du0.041_phi_net": -1.503605968149849e+21, "eta466.8_du0.041_lat_pos": -20.64007368465876, "eta466.8_du0.041_lon_pos": -137.9392235669781, "eta466.8_du0.041_lat_neg": -22.8645678271985, "eta466.8_du0.041_lon_neg": -142.48512688247476, "eta466.8_du0.041_sep_deg": 4.771879981136114, "eta466.8_du0.041_tilt_deg": -152.20411212189907, "eta466.8_du0.041_lat_mean": -22.095104565362753, "err_eta466.8_du0.041_D_g": 0.02412405954338155, "err_eta466.8_du0.041_phi_pos": 2.1449943453994493e+21, "err_eta466.8_du0.041_phi_neg": 3.204253135132576e+21, "err_eta466.8_du0.041_phi_net": -1.0592587897331269e+21, "err_eta466.8_du0.041_lat_pos": -0.31686184601050016, "err_eta466.8_du0.041_lon_pos": -0.2951906485953373, "err_eta466.8_du0.041_lat_neg": -0.21390503532207106, "err_eta466.8_du0.041_lon_neg": 1.4745100945302738, "err_eta466.8_du0.041_sep_deg": -1.4366603788315224, "err_eta466.8_du0.041_tilt_deg": 11.711741578889985, "err_eta466.8_du0.041_lat_mean": -0.18836341877453933, "eta466.8_du0.041_L2": 682293556301.7046, "err_eta466.8_du0.041_L2": 1547720308945.3047, "corr_eta466.8_du0.041": 0.5588452330593262, "obs_flux_outside_advected": 5.5900113776550124e+20, "obs_flux_on_C": 1.0435472059333345e+22, "p1_D_t0": 0.046213796307331766, "p1_D_t1": 0.06776896153132031, "p1_phi_t0": 8.352401638497815e+21, "p1_phi_t1": 1.1540190748559454e+22, "boundary_status": "ok", "boundary_eta": 466.8, "boundary_du": 0.041, "boundary_dt": 600.0, "boundary_res_D_g": 1.776075732829236e-14, "boundary_res_phi_pos": 8.17959979161604e-15, "boundary_res_phi_neg": 1.595167503845406e-14, "boundary_res_phi_net": 2.4131274830070098e-14, "boundary_res_lon_pos": 8.526512829121202e-14, "boundary_res_lat_pos": 3.197442310920451e-14, "boundary_res_lon_neg": 8.526512829121202e-14, "boundary_res_lat_neg": 1.5631940186722204e-13, "boundary_res_lat_mean": 1.7408297026122455e-13, "boundary_res_sep_deg": 7.105427357601002e-14, "boundary_res_tilt_deg": 1.1937117960769683e-12, "boundary_res_L2": 2.372149948801852e-14, "boundary_worst": "tilt_deg", "boundary_worst_value": 1.1937117960769683e-12, "boundary_passes": true, "band_flux_t0_rel": 0.0, "band_flux_t1_rel": 0.0010920908643327163, "unsigned_flux_outside_box_t1_rel": 8.850147002374735e-07}, {"HARPNUM": 6006, "gap_s": 259199.0, "m_lat": 2.6272790283721696, "m_lon": 3.5768610365207296, "kind": "p1_source", "obs_kind": "raw", "area_C": 56.02134891848304, "status": "ok", "t1_pixels_outside_box": 0, "C_cells": 16784, "C_flux_initial_out": 1.4110047719764397e+21, "obs_D_g": 0.056029037588203386, "obs_phi_pos": 3.9363036507251844e+21, "obs_phi_neg": 6.49916840860816e+21, "obs_phi_net": -2.562864757882976e+21, "obs_lat_pos": -20.95693553066926, "obs_lon_pos": -138.23441421557342, "obs_lat_neg": -23.07847286252057, "obs_lon_neg": -141.01061678794449, "obs_sep_deg": 3.3352196023045915, "obs_tilt_deg": -140.4923705430091, "obs_lat_mean": -22.283467984137292, "obs_L2": 1834122541323.4556, "obs100_D_g": 0.05905418571203389, "obs100_phi_pos": 2.475970032999772e+21, "obs100_phi_neg": 5.247994346367537e+21, "obs100_phi_net": -2.772024313367765e+21, "obs100_lat_pos": -20.64465900855502, "obs100_lon_pos": -137.59024504808428, "obs100_lat_neg": -23.27973958730085, "obs100_lon_neg": -140.8721088958193, "obs100_sep_deg": 4.025541558584378, "obs100_tilt_deg": -139.10272564696538, "obs100_lat_mean": -22.441749580375458, "init_D_g": 0.03948797445872718, "init_phi_pos": 2.545720652194412e+21, "init_phi_neg": 4.3954649822914633e+21, "init_phi_net": -1.849744330097051e+21, "init_lat_pos": -20.538564363138747, "init_lon_pos": -138.4912957793332, "init_lat_neg": -22.71062666404828, "init_lon_neg": -142.164937328239, "init_sep_deg": 4.046981550634599, "init_tilt_deg": -147.53199128927142, "init_lat_mean": -21.922859289794683, "obsP1_D_g": 0.05904847823284621, "obsP1_phi_pos": 2.517147184127716e+21, "obsP1_phi_neg": 5.288399746599341e+21, "obsP1_phi_net": -2.771252562471625e+21, "obsP1_lat_pos": -20.735915300120592, "obsP1_lon_pos": -137.4580364804153, "obsP1_lat_neg": -23.305325396556576, "obsP1_lon_neg": -140.80391862193767, "obsP1_sep_deg": 4.027433677412385, "obsP1_tilt_deg": -140.35022248665592, "obsP1_lat_mean": -22.48377950176134, "weak_field_D_g": -0.0030194406446428235, "weak_field_unsigned_rel": 0.2520178400797996, "persistence_D_g": 0.03948797445872718, "persistence_phi_pos": 2.545720652194412e+21, "persistence_phi_neg": 4.3954649822914633e+21, "persistence_phi_net": -1.849744330097051e+21, "persistence_lat_pos": -20.538564363138747, "persistence_lon_pos": -138.4912957793332, "persistence_lat_neg": -22.71062666404828, "persistence_lon_neg": -142.164937328239, "persistence_sep_deg": 4.046981550634599, "persistence_tilt_deg": -147.53199128927142, "persistence_lat_mean": -21.922859289794683, "err_persistence_D_g": 0.016541063129476202, "err_persistence_phi_pos": 1.3905829985307722e+21, "err_persistence_phi_neg": 2.103703426316697e+21, "err_persistence_phi_net": -7.131204277859249e+20, "err_persistence_lat_pos": -0.4183711675305126, "err_persistence_lon_pos": 0.25688156375977655, "err_persistence_lat_neg": -0.3678461984722894, "err_persistence_lon_neg": 1.1543205402945205, "err_persistence_sep_deg": -0.7117619483300075, "err_persistence_tilt_deg": 7.0396207462623295, "err_persistence_lat_mean": -0.3606086943426092, "persistence_L2": 1990718857815.6177, "err_persistence_L2": 2403557706291.1313, "corr_persistence": 0.1999444817327638, "rotation_D_g": 0.037747758434528315, "rotation_phi_pos": 2.541624126573574e+21, "rotation_phi_neg": 4.304895985166648e+21, "rotation_phi_net": -1.7632718585930737e+21, "rotation_lat_pos": -20.537606527000662, "rotation_lon_pos": -137.88008742016703, "rotation_lat_neg": -22.676960567489605, "rotation_lon_neg": -142.18748700043741, "rotation_sep_deg": 4.539915246454465, "rotation_tilt_deg": -151.87652513291135, "rotation_lat_mean": -21.8953799361678, "err_rotation_D_g": 0.01828127915367507, "err_rotation_phi_pos": 1.3946795241516103e+21, "err_rotation_phi_neg": 2.1942724234415125e+21, "err_rotation_phi_net": -7.995928992899022e+20, "err_rotation_lat_pos": -0.41932900366859727, "err_rotation_lon_pos": -0.35432679540639356, "err_rotation_lat_neg": -0.4015122950309653, "err_rotation_lon_neg": 1.1768702124929291, "err_rotation_sep_deg": -1.204695644149874, "err_rotation_tilt_deg": 11.384154589902266, "err_rotation_lat_mean": -0.38808804796949303, "rotation_L2": 1810624732261.011, "err_rotation_L2": 2174265292375.9016, "corr_rotation": 0.2767146354146868, "eta350_du0.025_D_g": 0.029673775249360265, "eta350_du0.025_phi_pos": 1.7078119610870873e+21, "eta350_du0.025_phi_neg": 3.115046479951487e+21, "eta350_du0.025_phi_net": -1.4072345188643994e+21, "eta350_du0.025_lat_pos": -20.6428341927481, "eta350_du0.025_lon_pos": -137.78348801633186, "eta350_du0.025_lat_neg": -22.76499431302366, "eta350_du0.025_lon_neg": -142.76828028107352, "eta350_du0.025_sep_deg": 5.093920276762795, "eta350_du0.025_tilt_deg": -155.36892501962683, "eta350_du0.025_lat_mean": -22.030482537377882, "err_eta350_du0.025_D_g": 0.02635526233884312, "err_eta350_du0.025_phi_pos": 2.228491689638097e+21, "err_eta350_du0.025_phi_neg": 3.3841219286566736e+21, "err_eta350_du0.025_phi_net": -1.1556302390185765e+21, "err_eta350_du0.025_lat_pos": -0.3141013379211586, "err_eta350_du0.025_lon_pos": -0.4509261992415645, "err_eta350_du0.025_lat_neg": -0.3134785494969101, "err_eta350_du0.025_lon_neg": 1.75766349312903, "err_eta350_du0.025_sep_deg": -1.7587006744582032, "err_eta350_du0.025_tilt_deg": 14.876554476617741, "err_eta350_du0.025_lat_mean": -0.2529854467594106, "eta350_du0.025_L2": 675071279645.8394, "err_eta350_du0.025_L2": 1560043143970.3845, "corr_eta350_du0.025": 0.5452917495264203, "eta350_du0.041_D_g": 0.027382531439023493, "eta350_du0.041_phi_pos": 1.7622148522296633e+21, "eta350_du0.041_phi_neg": 3.041008347222604e+21, "eta350_du0.041_phi_net": -1.2787934949929407e+21, "eta350_du0.041_lat_pos": -20.70325057668643, "eta350_du0.041_lon_pos": -137.77561227354073, "eta350_du0.041_lat_neg": -22.826697747996345, "eta350_du0.041_lon_neg": -142.78615323593138, "eta350_du0.041_sep_deg": 5.114406908131929, "eta350_du0.041_tilt_deg": -155.45813134671062, "eta350_du0.041_lat_mean": -22.065073913331148, "err_eta350_du0.041_D_g": 0.028646506149179893, "err_eta350_du0.041_phi_pos": 2.174088798495521e+21, "err_eta350_du0.041_phi_neg": 3.4581600613855564e+21, "err_eta350_du0.041_phi_net": -1.2840712628900352e+21, "err_eta350_du0.041_lat_pos": -0.2536849539828303, "err_eta350_du0.041_lon_pos": -0.458801942032693, "err_eta350_du0.041_lat_neg": -0.2517751145242251, "err_eta350_du0.041_lon_neg": 1.7755364479868945, "err_eta350_du0.041_sep_deg": -1.779187305827338, "err_eta350_du0.041_tilt_deg": 14.965760803701528, "err_eta350_du0.041_lat_mean": -0.21839407080614492, "eta350_du0.041_L2": 673591169510.5186, "err_eta350_du0.041_L2": 1557145547000.1167, "corr_eta350_du0.041": 0.5502043136209693, "eta466.8_du0.025_D_g": 0.027861554530598853, "eta466.8_du0.025_phi_pos": 1.5243773317090766e+21, "eta466.8_du0.025_phi_neg": 2.859382815032222e+21, "eta466.8_du0.025_phi_net": -1.3350054833231453e+21, "eta466.8_du0.025_lat_pos": -20.665671796175783, "eta466.8_du0.025_lon_pos": -137.78059526454442, "eta466.8_du0.025_lat_neg": -22.718911096787597, "eta466.8_du0.025_lon_neg": -142.86891787678996, "eta466.8_du0.025_sep_deg": 5.154031747502122, "eta466.8_du0.025_tilt_deg": -156.51292840963242, "eta466.8_du0.025_lat_mean": -22.02251907664837, "err_eta466.8_du0.025_D_g": 0.028167483057604532, "err_eta466.8_du0.025_phi_pos": 2.411926319016108e+21, "err_eta466.8_du0.025_phi_neg": 3.6397855935759385e+21, "err_eta466.8_du0.025_phi_net": -1.2278592745598306e+21, "err_eta466.8_du0.025_lat_pos": -0.29126373449347653, "err_eta466.8_du0.025_lon_pos": -0.4538189510290067, "err_eta466.8_du0.025_lat_neg": -0.35956176573297327, "err_eta466.8_du0.025_lon_neg": 1.8583010888454794, "err_eta466.8_du0.025_sep_deg": -1.8188121451975308, "err_eta466.8_du0.025_tilt_deg": 16.020557866623335, "err_eta466.8_du0.025_lat_mean": -0.26094890748892396, "eta466.8_du0.025_L2": 600736252056.5441, "err_eta466.8_du0.025_L2": 1582056000876.853, "corr_eta466.8_du0.025": 0.5395461460580142, "eta466.8_du0.041_D_g": 0.025685894291924725, "eta466.8_du0.041_phi_pos": 1.5758451988365168e+21, "eta466.8_du0.041_phi_neg": 2.789266553595039e+21, "eta466.8_du0.041_phi_net": -1.213421354758522e+21, "eta466.8_du0.041_lat_pos": -20.72289822027185, "eta466.8_du0.041_lon_pos": -137.77474781635493, "eta466.8_du0.041_lat_neg": -22.774924948524767, "eta466.8_du0.041_lon_neg": -142.89054889648546, "eta466.8_du0.041_sep_deg": 5.175256311907948, "eta466.8_du0.041_tilt_deg": -156.62950558154668, "eta466.8_du0.041_lat_mean": -22.05222898855955, "err_eta466.8_du0.041_D_g": 0.03034314329627866, "err_eta466.8_du0.041_phi_pos": 2.3604584518886676e+21, "err_eta466.8_du0.041_phi_neg": 3.7099018550131216e+21, "err_eta466.8_du0.041_phi_net": -1.349443403124454e+21, "err_eta466.8_du0.041_lat_pos": -0.23403731039740805, "err_eta466.8_du0.041_lon_pos": -0.4596663992184915, "err_eta466.8_du0.041_lat_neg": -0.3035479139958035, "err_eta466.8_du0.041_lon_neg": 1.8799321085409701, "err_eta466.8_du0.041_sep_deg": -1.840036709603357, "err_eta466.8_du0.041_tilt_deg": 16.137135038537593, "err_eta466.8_du0.041_lat_mean": -0.23123899557774408, "eta466.8_du0.041_L2": 599128232478.8887, "err_eta466.8_du0.041_L2": 1580369105226.235, "corr_eta466.8_du0.041": 0.5432754009511969, "boundary_status": "ok", "boundary_eta": 466.8, "boundary_du": 0.041, "boundary_dt": 600.0, "boundary_res_D_g": 1.8337161369750517e-14, "boundary_res_phi_pos": 8.195321519334847e-15, "boundary_res_phi_neg": 1.684384054204305e-14, "boundary_res_phi_net": 2.5039162061377896e-14, "boundary_res_lon_pos": 5.684341886080802e-14, "boundary_res_lat_pos": 1.2079226507921703e-13, "boundary_res_lon_neg": 1.1368683772161603e-13, "boundary_res_lat_neg": 1.7763568394002505e-14, "boundary_res_lat_mean": 8.526512829121202e-14, "boundary_res_sep_deg": 2.1316282072803006e-14, "boundary_res_tilt_deg": 1.1937117960769683e-12, "boundary_res_L2": 2.0810586782222587e-14, "boundary_worst": "tilt_deg", "boundary_worst_value": 1.1937117960769683e-12, "boundary_passes": true, "band_flux_t0_rel": 0.0, "band_flux_t1_rel": 2.0646514121047925e-05, "unsigned_flux_outside_box_t1_rel": 1.6808547031138677e-09}, {"HARPNUM": 6006, "gap_s": 259199.0, "m_lat": 2.6272790283721696, "m_lon": 3.5768610365207296, "kind": "balanced", "obs_kind": "balanced", "area_C": 56.02134891848304, "status": "ok", "t1_pixels_outside_box": 0, "C_cells": 16784, "C_flux_initial_out": 7.304136467694114e+21, "obs_D_g": 0.03397572567467025, "obs_phi_pos": 4.453679270440424e+21, "obs_phi_neg": 5.828014140991545e+21, "obs_phi_net": -1.374334870551121e+21, "obs_lat_pos": -20.96230500235474, "obs_lon_pos": -138.24626499900023, "obs_lat_neg": -23.082914827409777, "obs_lon_neg": -141.01154800558464, "obs_sep_deg": 3.3267561362067557, "obs_tilt_deg": -140.39286109198525, "obs_lat_mean": -22.16973621554572, "obs_L2": 1798377806135.015, "obs100_D_g": 0.03793822228313186, "obs100_phi_pos": 2.9677859214044126e+21, "obs100_phi_neg": 4.604031956726939e+21, "obs100_phi_net": -1.6362460353225262e+21, "obs100_lat_pos": -20.674721264319214, "obs100_lon_pos": -137.6328169800304, "obs100_lat_neg": -23.284544621875476, "obs100_lon_neg": -140.87810881204373, "obs100_sep_deg": 3.98309938633575, "obs100_tilt_deg": -139.0548378773031, "obs100_lat_mean": -22.26871464047936, "init_D_g": 0.024627337613051185, "init_phi_pos": 3.9284728489254065e+21, "init_phi_neg": 4.913370705366234e+21, "init_phi_net": -9.848978564408279e+20, "init_lat_pos": -20.705636355587956, "init_lon_pos": -138.79661663303506, "init_lat_neg": -22.640058325925285, "init_lon_neg": -141.83567788347924, "init_sep_deg": 3.422988757896203, "init_tilt_deg": -145.58306085275998, "init_lat_mean": -21.786863111168365, "persistence_D_g": 0.024627337613051185, "persistence_phi_pos": 3.9284728489254065e+21, "persistence_phi_neg": 4.913370705366234e+21, "persistence_phi_net": -9.848978564408279e+20, "persistence_lat_pos": -20.705636355587956, "persistence_lon_pos": -138.79661663303506, "persistence_lat_neg": -22.640058325925285, "persistence_lon_neg": -141.83567788347924, "persistence_sep_deg": 3.422988757896203, "persistence_tilt_deg": -145.58306085275998, "persistence_lat_mean": -21.786863111168365, "err_persistence_D_g": 0.009348388061619063, "err_persistence_phi_pos": 5.252064215150174e+20, "err_persistence_phi_neg": 9.146434356253106e+20, "err_persistence_phi_net": -3.894370141102932e+20, "err_persistence_lat_pos": -0.2566686467667836, "err_persistence_lon_pos": 0.5503516340348256, "err_persistence_lat_neg": -0.44285650148449207, "err_persistence_lon_neg": 0.8241298778945918, "err_persistence_sep_deg": -0.09623262168944713, "err_persistence_tilt_deg": 5.190199760774732, "err_persistence_lat_mean": -0.382873104377353, "persistence_L2": 2056376584237.3604, "err_persistence_L2": 2405315638945.727, "corr_persistence": 0.22344878559308293, "rotation_D_g": 0.022090073413531204, "rotation_phi_pos": 3.836163826802111e+21, "rotation_phi_neg": 4.6869887761975707e+21, "rotation_phi_net": -8.508249493954599e+20, "rotation_lat_pos": -20.668361722038423, "rotation_lon_pos": -138.32331773902644, "rotation_lat_neg": -22.640215565284276, "rotation_lon_neg": -141.87646146754943, "rotation_sep_deg": 3.846026095774639, "rotation_tilt_deg": -149.14924445783927, "rotation_lat_mean": -21.761662853422088, "err_rotation_D_g": 0.011885652261139044, "err_rotation_phi_pos": 6.175154436383132e+20, "err_rotation_phi_neg": 1.1410253647939743e+21, "err_rotation_phi_net": -5.235099211556612e+20, "err_rotation_lat_pos": -0.29394328031631645, "err_rotation_lon_pos": 0.07705274002620399, "err_rotation_lat_neg": -0.44269926212550104, "err_rotation_lon_neg": 0.8649134619647896, "err_rotation_sep_deg": -0.5192699595678834, "err_rotation_tilt_deg": 8.75638336585402, "err_rotation_lat_mean": -0.40807336212363055, "rotation_L2": 1888648816766.2896, "err_rotation_L2": 2155058241571.1956, "corr_rotation": 0.31484973992975646, "eta350_du0.025_D_g": 0.01213987691654638, "eta350_du0.025_phi_pos": 2.5515077591985475e+21, "eta350_du0.025_phi_neg": 2.95174376970366e+21, "eta350_du0.025_phi_net": -4.0023601050511265e+20, "eta350_du0.025_lat_pos": -20.648788077804067, "eta350_du0.025_lon_pos": -138.00618724466153, "eta350_du0.025_lat_neg": -22.87117596647385, "eta350_du0.025_lon_neg": -142.48767278590256, "eta350_du0.025_sep_deg": 4.717852834885865, "eta350_du0.025_tilt_deg": -151.88698090785425, "eta350_du0.025_lat_mean": -21.855386911101075, "err_eta350_du0.025_D_g": 0.021835848758123867, "err_eta350_du0.025_phi_pos": 1.9021715112418764e+21, "err_eta350_du0.025_phi_neg": 2.876270371287885e+21, "err_eta350_du0.025_phi_net": -9.740988600460085e+20, "err_eta350_du0.025_lat_pos": -0.31351692455067237, "err_eta350_du0.025_lon_pos": -0.24007775433869938, "err_eta350_du0.025_lat_neg": -0.21173886093592742, "err_eta350_du0.025_lon_neg": 1.4761247803179174, "err_eta350_du0.025_sep_deg": -1.3910966986791093, "err_eta350_du0.025_tilt_deg": 11.494119815868999, "err_eta350_du0.025_lat_mean": -0.3143493044446437, "eta350_du0.025_L2": 753918645309.7991, "err_eta350_du0.025_L2": 1502556435864.386, "corr_eta350_du0.025": 0.5677840350218547, "eta350_du0.041_D_g": 0.008914404937466135, "eta350_du0.041_phi_pos": 2.644128557966159e+21, "eta350_du0.041_phi_neg": 2.866288434765225e+21, "eta350_du0.041_phi_net": -2.221598767990655e+20, "eta350_du0.041_lat_pos": -20.70347079533109, "eta350_du0.041_lon_pos": -138.01300092790035, "eta350_du0.041_lat_neg": -22.929590023290096, "eta350_du0.041_lon_neg": -142.5232615460927, "eta350_du0.041_sep_deg": 4.74172766937306, "eta350_du0.041_tilt_deg": -151.98978076321785, "eta350_du0.041_lat_mean": -21.876263868322482, "err_eta350_du0.041_D_g": 0.025061320737204115, "err_eta350_du0.041_phi_pos": 1.8095507124742647e+21, "err_eta350_du0.041_phi_neg": 2.9617257062263203e+21, "err_eta350_du0.041_phi_net": -1.1521749937520556e+21, "err_eta350_du0.041_lat_pos": -0.25883420702365, "err_eta350_du0.041_lon_pos": -0.23326407109988168, "err_eta350_du0.041_lat_neg": -0.15332480411968064, "err_eta350_du0.041_lon_neg": 1.5117135405080546, "err_eta350_du0.041_sep_deg": -1.4149715331663044, "err_eta350_du0.041_tilt_deg": 11.596919671232598, "err_eta350_du0.041_lat_mean": -0.29347234722323634, "eta350_du0.041_L2": 755782282620.9325, "err_eta350_du0.041_L2": 1500412518962.3718, "corr_eta350_du0.041": 0.571317727143831, "eta466.8_du0.025_D_g": 0.010665371133271262, "eta466.8_du0.025_phi_pos": 2.3066457353355149e+21, "eta466.8_du0.025_phi_neg": 2.6556515504801013e+21, "eta466.8_du0.025_phi_net": -3.490058151445864e+20, "eta466.8_du0.025_lat_pos": -20.66787501211511, "eta466.8_du0.025_lon_pos": -137.98869110424795, "eta466.8_du0.025_lat_neg": -22.856010447214064, "eta466.8_du0.025_lon_neg": -142.58604894672555, "eta466.8_du0.025_sep_deg": 4.797267907417445, "eta466.8_du0.025_tilt_deg": -152.85285713785677, "eta466.8_du0.025_lat_mean": -21.85431378779521, "err_eta466.8_du0.025_D_g": 0.023310354541398987, "err_eta466.8_du0.025_phi_pos": 2.147033535104909e+21, "err_eta466.8_du0.025_phi_neg": 3.172362590511444e+21, "err_eta466.8_du0.025_phi_net": -1.0253290554065347e+21, "err_eta466.8_du0.025_lat_pos": -0.2944299902396281, "err_eta466.8_du0.025_lon_pos": -0.25757389475228365, "err_eta466.8_du0.025_lat_neg": -0.22690438019571246, "err_eta466.8_du0.025_lon_neg": 1.5745009411409114, "err_eta466.8_du0.025_sep_deg": -1.4705117712106892, "err_eta466.8_du0.025_tilt_deg": 12.45999604587152, "err_eta466.8_du0.025_lat_mean": -0.31542242775050866, "eta466.8_du0.025_L2": 669478987007.689, "err_eta466.8_du0.025_L2": 1521505768675.4995, "corr_eta466.8_du0.025": 0.5659734775149906, "eta466.8_du0.041_D_g": 0.0076053636208408834, "eta466.8_du0.041_phi_pos": 2.3929480333277927e+21, "eta466.8_du0.041_phi_neg": 2.573470799775008e+21, "eta466.8_du0.041_phi_net": -1.805227664472151e+20, "eta466.8_du0.041_lat_pos": -20.720440034855635, "eta466.8_du0.041_lon_pos": -137.9943304188548, "eta466.8_du0.041_lat_neg": -22.91046745559484, "eta466.8_du0.041_lon_neg": -142.62638927632153, "eta466.8_du0.041_sep_deg": 4.825390258145907, "eta466.8_du0.041_tilt_deg": -152.9985676461913, "eta466.8_du0.041_lat_mean": -21.870995527055584, "err_eta466.8_du0.041_D_g": 0.026370362053829366, "err_eta466.8_du0.041_phi_pos": 2.0607312371126313e+21, "err_eta466.8_du0.041_phi_neg": 3.254543341216537e+21, "err_eta466.8_du0.041_phi_net": -1.193812104103906e+21, "err_eta466.8_du0.041_lat_pos": -0.24186496749910447, "err_eta466.8_du0.041_lon_pos": -0.2519345801454449, "err_eta466.8_du0.041_lat_neg": -0.1724473718149362, "err_eta466.8_du0.041_lon_neg": 1.614841270736889, "err_eta466.8_du0.041_sep_deg": -1.4986341219391512, "err_eta466.8_du0.041_tilt_deg": 12.605706554206051, "err_eta466.8_du0.041_lat_mean": -0.2987406884901347, "eta466.8_du0.041_L2": 671242210489.7092, "err_eta466.8_du0.041_L2": 1520577465161.4956, "corr_eta466.8_du0.041": 0.5682919237235314, "boundary_status": "ok", "boundary_eta": 466.8, "boundary_du": 0.041, "boundary_dt": 600.0, "boundary_res_D_g": 1.764786810525936e-14, "boundary_res_phi_pos": 1.0910506548510013e-14, "boundary_res_phi_neg": 1.3045170873218494e-14, "boundary_res_phi_net": 2.395567742172851e-14, "boundary_res_lon_pos": 2.842170943040401e-14, "boundary_res_lat_pos": 3.552713678800501e-14, "boundary_res_lon_neg": 1.4210854715202004e-13, "boundary_res_lat_neg": 1.0302869668521453e-13, "boundary_res_lat_mean": 6.394884621840902e-14, "boundary_res_sep_deg": 1.3855583347321954e-13, "boundary_res_tilt_deg": 1.4210854715202004e-13, "boundary_res_L2": 2.3075340690548494e-14, "boundary_worst": "lon_neg", "boundary_worst_value": 1.4210854715202004e-13, "boundary_passes": true, "band_flux_t0_rel": 0.0, "band_flux_t1_rel": 0.0009507092335696788, "unsigned_flux_outside_box_t1_rel": 7.116165975092971e-07}], "convergence": [], "timing": {"seconds_main": 1006.241507768631, "seconds_convergence": {}, "seconds_total": 1006.241512298584, "max_rss_mb": 2237.8984375}, "finished": "2026-12-07T21:17:27"}
+reviews/BMAX_PREDICTION_CODEX_20261207/BMAX_RADIALE_COMPLETO.csv:144:740,2011.07.24_10:00:00_TAI,24,N,136644,1562.32,580.5455000000011
+reviews/BMAX_PREDICTION_CODEX_20261207/BMAX_RADIALE_COMPLETO.csv:226:1124,2011.12.05_12:00:00_TAI,24,S,766446,2653.89,815.8455000000005
+reviews/BMAX_PREDICTION_CODEX_20261207/BMAX_RADIALE_COMPLETO.csv:837:4810,2014.11.16_19:00:00_TAI,24,N,178703,1003.22,324.9258000000022
+reviews/BMAX_PREDICTION_CODEX_20261207/BMAX_RADIALE_COMPLETO.csv:1894:10907,2024.03.07_04:00:00_TAI,25,N,128346,2555.26,717.4555000000007
+reviews/BMAX_PREDICTION_CODEX_20261207/BMAX_RADIALE_COMPLETO.csv:1921:11087,2024.04.16_00:00:00_TAI,25,N,153606,2234.53,1023.545500000008
+reviews/BMAX_PREDICTION_CODEX_20261207/BMAX_RADIALE_COMPLETO.csv:2360:14337,2026.02.01_19:00:00_TAI,25,N,112832,1632.77,598.9252000000002
+reviews/BL_HANDOFF_CODEX_20261205/tilt_giornaliero/risultati/EPOCHS.csv:1404:1016,2011.11.01_12:00:00_TAI,0,18.284546,-9.114655,8.424286e+20,ok,4.363439,1.9129826423129993e+21,18.354552200007685,0.350041870559453,159.5101238741806,1,2054,2852,4067846100.7170663,1,24
+docs/PROTOCOL_EQ8_AT_DRAFT.md:129:- **Semi:** 45_500_000–45_599_999 (verificati liberi con grep il 24/12; da registrare al congelamento). Proxy p = 0 (01b), 1 (09):
+
+codex
+Ho verificato che C2 conserva le regioni originarie e applica una maschera propria. Controllo ora quante regioni senza proxy entrano nelle celle valide e se i τ simulati cadono nei supporti dei prior.
+exec
+/bin/bash -lc "sed -n '1028,1040p' scripts/eq8_figures_nota.py" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+    import sys
+    sys.path.insert(0, "scripts")
+    out = {}
+    # 1. SSN monthly (S1)
+    s = s1_series()
+    d = pd.DataFrame(dict(key=(s.date.dt.year * 12 + s.date.dt.month).to_numpy(), hemisphere=s.channel.to_numpy(), year=s.year.to_numpy(),
+                          T=s.T_SG7.to_numpy(), Tdot_per_year=s.Tdot_SG7_per_year.to_numpy()))
+    out["01_SSN_mensile"] = (d, "mese", True, "T = ±√SSN mensile emisferico SILSO V2.0, segno + nei cicli pari applicato prima della "
+                             "lisciatura, SG su 7 mesi (S1; nota eq. 5)", r"$T=\pm\sqrt{SSN}$ (mensile, S1)", "√SSN")
+    d = pd.DataFrame(dict(key=(s.date.dt.year * 12 + s.date.dt.month).to_numpy(), hemisphere=s.channel.to_numpy(), year=s.year.to_numpy(),
+                          T=s.T_after.to_numpy(), Tdot_per_year=s.Tdot_after_per_day.to_numpy() * 365.25))
+    out["01b_SSN_mensile_segno_dopo_SG"] = (d, "mese", True, "T = ±√SSN mensile con SG su 7 mesi dell'ampiezza e segno applicato dopo la "
+                                            "lisciatura (variante usata da S2 e S4)", r"$T=\pm\,SG_7(\sqrt{SSN})$ (S2, S4)", "√SSN")
+
+exec
+/bin/bash -lc "rg -n 'def |import' scripts/eq8_figures_nota.py | head -22" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+19:import json
+20:from pathlib import Path
+22:import matplotlib
+24:import matplotlib.pyplot as plt  # noqa: E402
+25:import numpy as np  # noqa: E402
+26:import pandas as pd  # noqa: E402
+44:def save(fig, name, caption):
+53:def s1_series():
+60:def efficiency_cells():
+87:def all_efficiency_cells():
+94:def fig1():
+143:def year_of_cr_bl(cr):
+148:def fig1_more():
+198:def fig1_recalc():
+201:    import sys
+204:    import eq8_h6_ssn as HS
+205:    import eq8_h6_areas as H
+206:    import eq8_arise_efficiency_e1 as E1
+248:    from sharpbl import run_p2
+283:def fig2():
+324:def _common_monthly_cells():
+336:def fig3():
+
+exec
+/bin/bash -lc "rg -n 'def area_frame' -A12 scripts/eq8_c_long.py" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+84:def area_frame():
+85-    """Per CR x hemisphere: mean area, validity (H6 area_by_cr with the secular start), SG value and derivative per day
+86-    on 7 consecutive valid CR (H6 area_series), T < 0 set to 0."""
+87-    old = H.CR_FIRST
+88-    H.CR_FIRST = CR_AREA_FIRST
+89-    try:
+90-        frame, last = H.area_by_cr()
+91-    finally:
+92-        H.CR_FIRST = old
+93-    if last != CR_AREA_LAST:
+94-        raise SystemExit(f"C long refused: last valid area CR {last} != {CR_AREA_LAST}")
+95-    c0 = savgol_coeffs(H.W, 2, use="dot")
+96-    c1 = savgol_coeffs(H.W, 2, deriv=1, delta=H.CARRINGTON_DAYS, use="dot")
+
+exec
+/bin/bash -lc "rg -n 'def |import' scripts/eq8_bic_tau_versions.py | head -15" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+16:import json
+17:import os
+18:import sys
+19:from pathlib import Path
+21:import numpy as np
+22:import pandas as pd
+25:import eq8_hmi_r1 as E  # noqa: E402
+26:import eq8_figures_nota as F  # noqa: E402
+34:def frac_cr_of_year(y):
+39:def interp_series(pos, val, x, max_gap=1.6):
+57:def predictors_for(d, unit, lv):
+79:def bic_profile(y, lv, T, R, s, mask):
+82:    def bic(sse, k):
+96:def main():
+
+exec
+/bin/bash -lc "OPENBLAS_NUM_THREADS=1 .venv/bin/python -B -c '
+import sys
+sys.path.insert(0,\"scripts\")
+import eq8_a_all_T as X
+import numpy as np
+S=X.A.hmi_levels()
+s=X.F.s1_series()
+import pandas as pd
+d=pd.DataFrame(dict(key=s.date.dt.year*12+s.date.dt.month,hemisphere=s.channel,T=s.T_after,Tdot_per_year=s.Tdot_after_per_day*365.25))
+ar,_=X.F._t_areas()
+for g,u in [(d,\"mese\"),(ar.rename(columns={\"cr\":\"key\"}).assign(Tdot_per_year=ar.Tdot_per_day*365.25),\"rotazione\")]:
+ t,r=zip(*(X.BV.predictors_for(g,u,S[\"lv\"][l]) for l in [\"R1\",\"C2\"]))
+ T,R=dict(zip([\"R1\",\"C2\"],t)),dict(zip([\"R1\",\"C2\"],r))
+ a,m,ref=X.version_data(S,T,R,\"R1\")
+ b,n,_=X.version_data(S,T,R,\"C2\")
+ print(u,m.sum(),n.sum(),b.agg.shape,(b.agg[:,~m]>0).sum(),[X.E.tau_for(z,X.A.a_of_c(.1,a.t2_med),ref)/365.25 for z in [.2,.3]])
+'" in /home/gianluca/BL_v8_3_stable
+ exited 1 in 1193ms:
+Traceback (most recent call last):
+  File "/home/gianluca/BL_v8_3_stable/.venv/lib/python3.10/site-packages/matplotlib/__init__.py", line 534, in _get_config_or_cache_dir
+    tmpdir = tempfile.mkdtemp(prefix="matplotlib-")
+  File "/usr/lib/python3.10/tempfile.py", line 512, in mkdtemp
+    prefix, suffix, dir, output_type = _sanitize_params(prefix, suffix, dir)
+  File "/usr/lib/python3.10/tempfile.py", line 265, in _sanitize_params
+    dir = gettempdir()
+  File "/usr/lib/python3.10/tempfile.py", line 454, in gettempdir
+    return _os.fsdecode(_gettempdir())
+  File "/usr/lib/python3.10/tempfile.py", line 447, in _gettempdir
+    tempdir = _get_default_tempdir()
+  File "/usr/lib/python3.10/tempfile.py", line 362, in _get_default_tempdir
+    raise FileNotFoundError(_errno.ENOENT,
+FileNotFoundError: [Errno 2] No usable temporary directory found in ['/tmp', '/var/tmp', '/usr/tmp', '/home/gianluca/BL_v8_3_stable']
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "<string>", line 4, in <module>
+  File "/home/gianluca/BL_v8_3_stable/scripts/eq8_a_all_T.py", line 28, in <module>
+    import eq8_bic_tau_versions as BV  # noqa: E402
+  File "/home/gianluca/BL_v8_3_stable/scripts/eq8_bic_tau_versions.py", line 26, in <module>
+    import eq8_figures_nota as F  # noqa: E402
+  File "/home/gianluca/BL_v8_3_stable/scripts/eq8_figures_nota.py", line 22, in <module>
+    import matplotlib
+  File "/home/gianluca/BL_v8_3_stable/.venv/lib/python3.10/site-packages/matplotlib/__init__.py", line 977, in <module>
+    dict.update(rcParams, _rc_params_in_file(matplotlib_fname()))
+  File "/home/gianluca/BL_v8_3_stable/.venv/lib/python3.10/site-packages/matplotlib/__init__.py", line 625, in matplotlib_fname
+    for fname in gen_candidates():
+  File "/home/gianluca/BL_v8_3_stable/.venv/lib/python3.10/site-packages/matplotlib/__init__.py", line 622, in gen_candidates
+    yield os.path.join(get_configdir(), 'matplotlibrc')
+  File "/home/gianluca/BL_v8_3_stable/.venv/lib/python3.10/site-packages/matplotlib/__init__.py", line 335, in wrapper
+    ret = func(**kwargs)
+  File "/home/gianluca/BL_v8_3_stable/.venv/lib/python3.10/site-packages/matplotlib/__init__.py", line 568, in get_configdir
+    return _get_config_or_cache_dir(_get_xdg_config_dir)
+  File "/home/gianluca/BL_v8_3_stable/.venv/lib/python3.10/site-packages/matplotlib/__init__.py", line 536, in _get_config_or_cache_dir
+    raise OSError(
+OSError: Matplotlib requires access to a writable cache directory, but the default path (/home/gianluca/.config/matplotlib) is not a writable directory, and a temporary directory could not be created; set the MPLCONFIGDIR environment variable to a writable directory
+
+exec
+/bin/bash -lc "OPENBLAS_NUM_THREADS=1 .venv/bin/python -B -c '
+import sys
+sys.path.insert(0,\"scripts\")
+from unittest.mock import MagicMock
+sys.modules[\"matplotlib\"]=MagicMock()
+sys.modules[\"matplotlib.pyplot\"]=MagicMock()
+import eq8_a_all_T as X
+import numpy as np
+S=X.A.hmi_levels()
+s=X.F.s1_series()
+import pandas as pd
+d=pd.DataFrame(dict(key=s.date.dt.year*12+s.date.dt.month,hemisphere=s.channel,T=s.T_after,Tdot_per_year=s.Tdot_after_per_day*365.25))
+ar,_=X.F._t_areas()
+for g,u in [(d,\"mese\"),(ar.rename(columns={\"cr\":\"key\"}).assign(Tdot_per_year=ar.Tdot_per_day*365.25),\"rotazione\")]:
+ t,r=zip(*(X.BV.predictors_for(g,u,S[\"lv\"][l]) for l in [\"R1\",\"C2\"]))
+ T,R=dict(zip([\"R1\",\"C2\"],t)),dict(zip([\"R1\",\"C2\"],r))
+ a,m,ref=X.version_data(S,T,R,\"R1\")
+ b,n,_=X.version_data(S,T,R,\"C2\")
+ print(u,m.sum(),n.sum(),b.agg.shape,(b.agg[:,~m]>0).sum(),[X.E.tau_for(z,X.A.a_of_c(.1,a.t2_med),ref)/365.25 for z in [.2,.3]])
+'" in /home/gianluca/BL_v8_3_stable
+ exited 1 in 6041ms:
+Traceback (most recent call last):
+  File "<string>", line 17, in <module>
+  File "/home/gianluca/BL_v8_3_stable/scripts/eq8_a_all_T.py", line 49, in version_data
+    return A.subset(full1, ok1), ok1, ref
+  File "/home/gianluca/BL_v8_3_stable/scripts/eq8_a_bayes.py", line 516, in subset
+    full_cov = d.cov(S["theta"])[np.ix_(m, m)]
+KeyError: 'theta'
+
+exec
+/bin/bash -lc "OPENBLAS_NUM_THREADS=1 .venv/bin/python -B -c '
+import sys
+sys.path.insert(0,\"scripts\")
+from unittest.mock import MagicMock
+sys.modules[\"matplotlib\"]=MagicMock()
+sys.modules[\"matplotlib.pyplot\"]=MagicMock()
+import eq8_a_all_T as X
+import numpy as np
+S=X.A.setup(\"hmi\")
+s=X.F.s1_series()
+import pandas as pd
+d=pd.DataFrame(dict(key=s.date.dt.year*12+s.date.dt.month,hemisphere=s.channel,T=s.T_after,Tdot_per_year=s.Tdot_after_per_day*365.25))
+ar,_=X.F._t_areas()
+for g,u in [(d,\"mese\"),(ar.rename(columns={\"cr\":\"key\"}).assign(Tdot_per_year=ar.Tdot_per_day*365.25),\"rotazione\")]:
+ t,r=zip(*(X.BV.predictors_for(g,u,S[\"lv\"][l]) for l in [\"R1\",\"C2\"]))
+ T,R=dict(zip([\"R1\",\"C2\"],t)),dict(zip([\"R1\",\"C2\"],r))
+ a,m,ref=X.version_data(S,T,R,\"R1\")
+ b,n,_=X.version_data(S,T,R,\"C2\")
+ print(u,m.sum(),n.sum(),b.agg.shape,(b.agg[:,~m]>0).sum(),[X.E.tau_for(z,X.A.a_of_c(.1,a.t2_med),ref)/365.25 for z in [.2,.3]])
+'" in /home/gianluca/BL_v8_3_stable
+ exited 1 in 6720ms:
+Traceback (most recent call last):
+  File "<string>", line 19, in <module>
+AttributeError: 'NoneType' object has no attribute 'shape'
+
+exec
+/bin/bash -lc "OPENBLAS_NUM_THREADS=1 .venv/bin/python -B -c '
+import sys
+sys.path.insert(0,\"scripts\")
+from unittest.mock import MagicMock
+sys.modules[\"matplotlib\"]=MagicMock()
+sys.modules[\"matplotlib.pyplot\"]=MagicMock()
+import eq8_a_all_T as X
+import numpy as np
+S=X.A.setup(\"hmi\")
+s=X.F.s1_series()
+import pandas as pd
+d=pd.DataFrame(dict(key=s.date.dt.year*12+s.date.dt.month,hemisphere=s.channel,T=s.T_after,Tdot_per_year=s.Tdot_after_per_day*365.25))
+ar,_=X.F._t_areas()
+for g,u in [(d,\"mese\"),(ar.rename(columns={\"cr\":\"key\"}).assign(Tdot_per_year=ar.Tdot_per_day*365.25),\"rotazione\")]:
+ t,r=zip(*(X.BV.predictors_for(g,u,S[\"lv\"][l]) for l in [\"R1\",\"C2\"]))
+ T,R=dict(zip([\"R1\",\"C2\"],t)),dict(zip([\"R1\",\"C2\"],r))
+ a,m,ref=X.version_data(S,T,R,\"R1\")
+ b,n,_=X.version_data(S,T,R,\"C2\")
+ print(u,m.sum(),n.sum(),S[\"data\"][\"C2\"].agg[n].shape,(S[\"data\"][\"C2\"].agg[n][:,~m]>0).sum(),[X.E.tau_for(z,X.A.a_of_c(.1,a.t2_med),ref)/365.25 for z in [.2,.3]])
+'" in /home/gianluca/BL_v8_3_stable
+ succeeded in 7777ms:
+mese 1931 254 (254, 1938) 2 [2.7514389391779384, 3.6365906548268234]
+rotazione 920 125 (125, 1938) 3 [1.4285067092777994, 1.882868875441339]
+
+codex
+**MODIFICO — giro 1.** Prima del congelamento servono tre correzioni decisive per l’eq. (8) e la stima di τ. O3 va verificato scenario per scenario, la copertura richiede anche un limite inferiore e la miscela gaussiana deve riprodurre la media del modello a ciascun livello.
+
+1. **μ₀ e verifica condizionata.** Accetto il segnale E‑b congelato come riferimento fisso. Nella miscela (i) fissare esplicitamente i coefficienti β di `mean_signal` e generare a ciascun livello \(y=(Cβ)g+\varepsilon\), con \(g=D_\mathrm{ref}/D\) e la covarianza del livello. Con \(\mu_0/D\), il coefficiente al riferimento varia con il calo. Inoltre aggregare le medie R1 attenuate produce in generale una media diversa da quella modellata al centro di C2. Riservare questa aggregazione all’esercizio E‑b. Descrivere (i) come verifica condizionata ai β fissati, perché il prior piatto impedisce una verifica predittiva completa. [Bozza, righe 115–121](docs/PROTOCOL_EQ8_AT_DRAFT.md:115) · [Media E‑b](scripts/eq8_e_power.py:385) · [Normalizzazione A](scripts/eq8_a_bayes.py:212)
+
+2. **Identificabilità di τ.** Accetto 0,5, 0,15 dex e \(\Delta\log L\le3\) come soglie operative. Correggere il riferimento numerico del prior primario in \(0,5\times0,9\log_{10}(50)=0,76454\) dex, usando la formula esatta nel codice. Fissare per ciascun prior il rapporto rispetto alla propria ampiezza 5–95% e specificare che si confrontano le **mediane posteriori** con quella ottenuta sotto il prior primario. Usare `set_touches_axes_or_limits == False`. Basta calcolare il profilo dopo **log₁₀ BF₂₁ > 1**, equivalente a **BF₂₁ > 10**. Le repliche escluse contano come insuccessi nel denominatore O3 di 1.000. [Bozza, righe 96–111](docs/PROTOCOL_EQ8_AT_DRAFT.md:96) · [Profilo A, righe 342–363](scripts/eq8_a_bayes.py:342)
+
+3. **O3 e copertura.** Richiedo entrambi i limiti di Wilson bilaterali al 95% per la copertura fra le repliche selezionate e identificate, con almeno 50 casi, **inferiore ≥ 0,80 e superiore ≥ 0,90**. Il solo limite superiore può promuovere una copertura di 41/50, pari all’82%. Per ogni proxy e livello calcolare separatamente nei tre scenari M2 il limite inferiore Wilson 95% della frequenza congiunta di rilevazione e identificazione, richiesto ≥ 80%. Alla riga 108 eliminare la sufficienza del solo δ = 20% per pubblicare una stima generale di τ. Richiedere il superamento nei tre scenari C2 del proxy, mantenendo R1 come sensibilità. Distinguere il fallimento della calibrazione O3 dall’esito del criterio di identificabilità sul dato osservato. [Bozza, righe 104–109](docs/PROTOCOL_EQ8_AT_DRAFT.md:104) · [Programma, righe 524–526](docs/PROGRAMMA_EQ8_NOTA_20261215.md:524)
+
+4. **Maschere e generatore.** Confermo le 1.938 R1 originarie per il ricentraggio E‑b. Ho ricostruito le maschere locali. Nelle **254 C2 valide di 01b entrano 2 regioni prive di predittori R1**, nelle **125 C2 di 09 ne entrano 3**. `version_data` costruisce C2 sul genitore completo, usa T e Ṫ al centro della rotazione e poi applica `ok2`. Accetto \(D=1\) come convenzione simulativa per quelle righe. Registrare nel selftest chiavi, numero e peso in flusso delle regioni interessate. Correggere anche la riga 30 in «risposta usata solo in `observed()`», perché `hmi_levels` legge il CSV C2 completo. [Bozza, righe 29–38 e 61–65](docs/PROTOCOL_EQ8_AT_DRAFT.md:29) · [Maschere, righe 36–55](scripts/eq8_a_all_T.py:36) · [Costruzione C2, righe 125–145](scripts/eq8_a_bayes.py:125) · [Posizioni, righe 57–76](scripts/eq8_bic_tau_versions.py:57)
+
+5. **Affidabilità delle probabilità.** Accetto 3.000 repliche per proxy ed esercizio e classi da 0,1 per una lettura descrittiva. Eliminare il verdetto globale «affidabili» basato sulla simultanea inclusione in tutti gli intervalli puntuali. Riportare per classe lo scarto firmato frequenza vera meno probabilità media, Wilson 95%, numerosità e quota delle repliche nelle classi con meno di 30 casi. Un intervallo che contiene la previsione indica compatibilità alla precisione disponibile. Conservare Brier e aggiungere i risultati per verità fissa E‑b previsti dal piano, separati dalla seconda miscela. [Bozza, righe 115–125](docs/PROTOCOL_EQ8_AT_DRAFT.md:115) · [Compito, righe 81–84](reviews/AUTONOMA_20261224_AT/COMPITO.md:81)
+
+6. **Semi.** La ricerca testuale locale in `scripts`, `docs` e `reviews` per 45 500 000–45 599 999 e 92 500 000–92 599 999, con e senza separatori `_`, ha trovato solo riferimenti alla proposta A‑T e coincidenze numeriche estranee ai semi. Nessuna sovrapposizione nelle assegnazioni della bozza, incluso 92 590 000. Registrare gli intervalli al congelamento e verificare l’unicità dei semi effettivamente espansi. [Bozza, righe 129–132](docs/PROTOCOL_EQ8_AT_DRAFT.md:129)
+
+7. **Supporto dei prior e riferimenti.** Ho ricalcolato i τ impliciti per δ = 20% e 30%. Per 01b valgono **2,7514 e 3,6366 anni**, per 09 **1,4285 e 1,8829 anni**. Tutti rientrano nel primario. Entrambi i valori di 01b superano il limite di 2 anni del prior corto, circostanza rilevante per la stabilità fra prior. Registrare la matrice scenario × prior prima della corsa. Se una verità esce dal primario, misurare comunque la frequenza empirica di copertura, necessariamente zero, e dichiarare O3 fallito per quello scenario. Correggere `E.tau_for` in `E.tau_for` secondo il nome effettivo della funzione locale e indicare esplicitamente \(t_\mathrm{med}=T_\mathrm{med}/T_\mathrm{SCALE}\). [Bozza, righe 55–60](docs/PROTOCOL_EQ8_AT_DRAFT.md:55) · [Formula, righe 504–507](scripts/eq8_hmi_r1.py:504) · [Prior A, righe 64–65](docs/PROTOCOL_EQ8_A_BAYES.md:64)
+
+8. **Completezza rispetto al passo A e al § 34.** Aggiungere per ogni scenario M2 l’errore della **mediana** in log τ e la frequenza di intervalli più stretti del prior, prima e dopo selezione. Fissare la precisione Monte Carlo attesa per livello, il tempo di precalcolo, il tempo per replica con e senza profilo e il picco di memoria a un processo. Alla riga 86 includere il caso BF₁₀ positivo ma non calibrato. Alla riga 51 confrontare i valori a precisione piena dei CSV, perché i numeri arrotondati alle righe 20–21 non consentono una tolleranza di \(10^{-9}\). Confermo l’esecuzione dopo S5 con lock per tutta la corsa, senza scadenza né finestra oraria. [Bozza, righe 49–51](docs/PROTOCOL_EQ8_AT_DRAFT.md:49) · [Verdetti e metriche, righe 83–95](docs/PROTOCOL_EQ8_AT_DRAFT.md:83) · [Costo e corsa, righe 142–145](docs/PROTOCOL_EQ8_AT_DRAFT.md:142) · [Programma, righe 1180–1182](docs/PROGRAMMA_EQ8_NOTA_20261215.md:1180) · [BF locali](results/EQ8_A_ALL_T/A_ALL_T_BF.csv)
+tokens used
+45,615
+**MODIFICO — giro 1.** Prima del congelamento servono tre correzioni decisive per l’eq. (8) e la stima di τ. O3 va verificato scenario per scenario, la copertura richiede anche un limite inferiore e la miscela gaussiana deve riprodurre la media del modello a ciascun livello.
+
+1. **μ₀ e verifica condizionata.** Accetto il segnale E‑b congelato come riferimento fisso. Nella miscela (i) fissare esplicitamente i coefficienti β di `mean_signal` e generare a ciascun livello \(y=(Cβ)g+\varepsilon\), con \(g=D_\mathrm{ref}/D\) e la covarianza del livello. Con \(\mu_0/D\), il coefficiente al riferimento varia con il calo. Inoltre aggregare le medie R1 attenuate produce in generale una media diversa da quella modellata al centro di C2. Riservare questa aggregazione all’esercizio E‑b. Descrivere (i) come verifica condizionata ai β fissati, perché il prior piatto impedisce una verifica predittiva completa. [Bozza, righe 115–121](docs/PROTOCOL_EQ8_AT_DRAFT.md:115) · [Media E‑b](scripts/eq8_e_power.py:385) · [Normalizzazione A](scripts/eq8_a_bayes.py:212)
+
+2. **Identificabilità di τ.** Accetto 0,5, 0,15 dex e \(\Delta\log L\le3\) come soglie operative. Correggere il riferimento numerico del prior primario in \(0,5\times0,9\log_{10}(50)=0,76454\) dex, usando la formula esatta nel codice. Fissare per ciascun prior il rapporto rispetto alla propria ampiezza 5–95% e specificare che si confrontano le **mediane posteriori** con quella ottenuta sotto il prior primario. Usare `set_touches_axes_or_limits == False`. Basta calcolare il profilo dopo **log₁₀ BF₂₁ > 1**, equivalente a **BF₂₁ > 10**. Le repliche escluse contano come insuccessi nel denominatore O3 di 1.000. [Bozza, righe 96–111](docs/PROTOCOL_EQ8_AT_DRAFT.md:96) · [Profilo A, righe 342–363](scripts/eq8_a_bayes.py:342)
+
+3. **O3 e copertura.** Richiedo entrambi i limiti di Wilson bilaterali al 95% per la copertura fra le repliche selezionate e identificate, con almeno 50 casi, **inferiore ≥ 0,80 e superiore ≥ 0,90**. Il solo limite superiore può promuovere una copertura di 41/50, pari all’82%. Per ogni proxy e livello calcolare separatamente nei tre scenari M2 il limite inferiore Wilson 95% della frequenza congiunta di rilevazione e identificazione, richiesto ≥ 80%. Alla riga 108 eliminare la sufficienza del solo δ = 20% per pubblicare una stima generale di τ. Richiedere il superamento nei tre scenari C2 del proxy, mantenendo R1 come sensibilità. Distinguere il fallimento della calibrazione O3 dall’esito del criterio di identificabilità sul dato osservato. [Bozza, righe 104–109](docs/PROTOCOL_EQ8_AT_DRAFT.md:104) · [Programma, righe 524–526](docs/PROGRAMMA_EQ8_NOTA_20261215.md:524)
+
+4. **Maschere e generatore.** Confermo le 1.938 R1 originarie per il ricentraggio E‑b. Ho ricostruito le maschere locali. Nelle **254 C2 valide di 01b entrano 2 regioni prive di predittori R1**, nelle **125 C2 di 09 ne entrano 3**. `version_data` costruisce C2 sul genitore completo, usa T e Ṫ al centro della rotazione e poi applica `ok2`. Accetto \(D=1\) come convenzione simulativa per quelle righe. Registrare nel selftest chiavi, numero e peso in flusso delle regioni interessate. Correggere anche la riga 30 in «risposta usata solo in `observed()`», perché `hmi_levels` legge il CSV C2 completo. [Bozza, righe 29–38 e 61–65](docs/PROTOCOL_EQ8_AT_DRAFT.md:29) · [Maschere, righe 36–55](scripts/eq8_a_all_T.py:36) · [Costruzione C2, righe 125–145](scripts/eq8_a_bayes.py:125) · [Posizioni, righe 57–76](scripts/eq8_bic_tau_versions.py:57)
+
+5. **Affidabilità delle probabilità.** Accetto 3.000 repliche per proxy ed esercizio e classi da 0,1 per una lettura descrittiva. Eliminare il verdetto globale «affidabili» basato sulla simultanea inclusione in tutti gli intervalli puntuali. Riportare per classe lo scarto firmato frequenza vera meno probabilità media, Wilson 95%, numerosità e quota delle repliche nelle classi con meno di 30 casi. Un intervallo che contiene la previsione indica compatibilità alla precisione disponibile. Conservare Brier e aggiungere i risultati per verità fissa E‑b previsti dal piano, separati dalla seconda miscela. [Bozza, righe 115–125](docs/PROTOCOL_EQ8_AT_DRAFT.md:115) · [Compito, righe 81–84](reviews/AUTONOMA_20261224_AT/COMPITO.md:81)
+
+6. **Semi.** La ricerca testuale locale in `scripts`, `docs` e `reviews` per 45 500 000–45 599 999 e 92 500 000–92 599 999, con e senza separatori `_`, ha trovato solo riferimenti alla proposta A‑T e coincidenze numeriche estranee ai semi. Nessuna sovrapposizione nelle assegnazioni della bozza, incluso 92 590 000. Registrare gli intervalli al congelamento e verificare l’unicità dei semi effettivamente espansi. [Bozza, righe 129–132](docs/PROTOCOL_EQ8_AT_DRAFT.md:129)
+
+7. **Supporto dei prior e riferimenti.** Ho ricalcolato i τ impliciti per δ = 20% e 30%. Per 01b valgono **2,7514 e 3,6366 anni**, per 09 **1,4285 e 1,8829 anni**. Tutti rientrano nel primario. Entrambi i valori di 01b superano il limite di 2 anni del prior corto, circostanza rilevante per la stabilità fra prior. Registrare la matrice scenario × prior prima della corsa. Se una verità esce dal primario, misurare comunque la frequenza empirica di copertura, necessariamente zero, e dichiarare O3 fallito per quello scenario. Correggere `E.tau_for` in `E.tau_for` secondo il nome effettivo della funzione locale e indicare esplicitamente \(t_\mathrm{med}=T_\mathrm{med}/T_\mathrm{SCALE}\). [Bozza, righe 55–60](docs/PROTOCOL_EQ8_AT_DRAFT.md:55) · [Formula, righe 504–507](scripts/eq8_hmi_r1.py:504) · [Prior A, righe 64–65](docs/PROTOCOL_EQ8_A_BAYES.md:64)
+
+8. **Completezza rispetto al passo A e al § 34.** Aggiungere per ogni scenario M2 l’errore della **mediana** in log τ e la frequenza di intervalli più stretti del prior, prima e dopo selezione. Fissare la precisione Monte Carlo attesa per livello, il tempo di precalcolo, il tempo per replica con e senza profilo e il picco di memoria a un processo. Alla riga 86 includere il caso BF₁₀ positivo ma non calibrato. Alla riga 51 confrontare i valori a precisione piena dei CSV, perché i numeri arrotondati alle righe 20–21 non consentono una tolleranza di \(10^{-9}\). Confermo l’esecuzione dopo S5 con lock per tutta la corsa, senza scadenza né finestra oraria. [Bozza, righe 49–51](docs/PROTOCOL_EQ8_AT_DRAFT.md:49) · [Verdetti e metriche, righe 83–95](docs/PROTOCOL_EQ8_AT_DRAFT.md:83) · [Costo e corsa, righe 142–145](docs/PROTOCOL_EQ8_AT_DRAFT.md:142) · [Programma, righe 1180–1182](docs/PROGRAMMA_EQ8_NOTA_20261215.md:1180) · [BF locali](results/EQ8_A_ALL_T/A_ALL_T_BF.csv)

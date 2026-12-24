@@ -1,0 +1,185 @@
+Reading additional input from stdin. Close stdin to start the turn.
+WARNING: This thread is configured to ask a human for approval. `codex exec` runs non-interactively and immediately rejects approval requests it receives.
+- To review requests yourself, run this turn from the TUI.
+- To change the thread's saved reviewer, pass `--approvals-reviewer auto-review` to `codex exec resume`.
+- To disable approval prompts for this and future turns, pass `--config 'approval_policy="never"'` to `codex exec resume`.
+OpenAI Codex v0.180.0
+--------
+workdir: /home/gianluca/BL_v8_3_stable
+model: gpt-6.2-sol
+provider: openai
+approval: on-request
+sandbox: read-only
+reasoning effort: high
+reasoning summaries: none
+session id: 01a2a83f-9fa6-71d0-89a2-3f4dd86ad802
+--------
+user
+Regola permanente: non eseguire comandi Git né usare strumenti Git, nemmeno in sola lettura. Lavori solo su file e risultati locali.
+
+Revisione mutua — protocollo A-T, giro 3 (Claude). Rispondi in italiano con ACCETTO oppure MODIFICO e punti numerati.
+Tua risposta al giro 2: reviews/AUTONOMA_20261224_AT/RISPOSTA_CODEX_AT_PROTOCOLLO_R2.txt (MODIFICO, 2 punti).
+
+docs/PROTOCOL_EQ8_AT_DRAFT.md è alla rev. 3:
+1. § 3 e § 5: solo la copertura sotto il prior primario decide il punto 2 di O3; per gli altri prior copertura registrata prima e
+   dopo selezione (zero fuori supporto con denominatore positivo), fuori dal criterio; il prior corto concorre all'identificabilità
+   via ampiezza e stabilità della mediana; O3 fallisce se il τ vero esce dal primario.
+2. § 5, lettura osservata: «τ identificato sul dato, stima non riportabile» (vale (iii), manca (i) o (ii), con il requisito fallito)
+   distinto da «τ non identificato sul dato» (fallisce la regola, con la condizione mancante).
+Se ACCETTO, passo al codice scripts/eq8_at_bayes.py (selftest, prova a secco, timing) e te lo porto in revisione.
+codex
+Verifico i due punti del giro 2 sul testo della rev. 3 e controllo che i criteri siano coerenti in tutto il protocollo.
+exec
+/bin/bash -lc 'head -4 docs/HANDOFF.md' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+# Cold restart — SHARP BL
+
+## Ripresa — 24 dicembre 2026, sessione autonoma (D3-R2: diagnosi, tentativo di calibrazione, chiusura di D3)
+
+
+exec
+/bin/bash -lc 'head -3 README.md' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+# SHARP BL — sorgente Babcock–Leighton e quenching del tilt con HMI
+
+**Ultimo aggiornamento:** 11 dicembre 2026. Branch `v8.4-python-gianluca` (porting Python di Gianluca Santagati della
+
+exec
+/bin/bash -lc 'rg -n "copertura|identificat|riportabil|O3|supporto|mediana|''^#" docs/PROTOCOL_EQ8_AT_DRAFT.md' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+1:# Equazione (8), A-T — calibrazione bayesiana delle due forme con T da SSN mensile e dalle aree (BOZZA rev. 3)
+5:soglie esatte d'identificabilità, O3 scenario per scenario con copertura a due limiti, regioni senza predittori nelle celle C2,
+7:(`RISPOSTA_CODEX_AT_PROTOCOLLO_R2.txt`: il prior primario decide la copertura di O3; «τ identificato sul dato, stima non riportabile»). Via di Gianluca ad A-T il 24/12 («dobbiamo fare
+10:`…_R2.txt` ACCETTO). Specifica di partenza: programma `docs/PROGRAMMA_EQ8_NOTA_20261215.md` § 34, attività 1; criteri O1–O3 del § 16.
+12:## 0. Punto della nota, domanda, stato
+18:  fissate prima)? (b) τ è **identificato**, con copertura verificata? (c) quanto sono affidabili le probabilità P(M | dati)?
+22:  verifica di τ richiesta da O3.
+31:## 1. Dati, livelli e predittori (fissi)
+42:  01b 254 celle C2 e 1931 regioni R1; 09 125 celle C2 e 920 regioni R1. Le chiavi (cr, emisfero, e per R1 l'identificativo di
+47:- **Riferimento (per entrambi i livelli, dalle righe R1 valide):** T_med = mediana delle medie di cella di |T|, q₁ e q₃ = quartili
+50:## 2. Verosimiglianza, prior, integrazione (importati senza modifiche dal passo A)
+62:## 3. Verità simulate (per proxy)
+71:  copertura sotto il prior primario decide O3** (§ 5); per gli altri tre prior la copertura si registra prima e dopo selezione, con
+72:  zero quando il τ vero è fuori supporto e il denominatore è positivo; il prior corto concorre comunque all'identificabilità tramite
+73:  ampiezza e stabilità della mediana (§ 5, punti 1–2). Se il τ vero esce dal prior primario, O3 fallisce per quello scenario.
+82:## 4. Calibrazione dei fattori di Bayes e regole di lettura (per proxy e livello)
+104:## 5. τ: copertura e identificabilità (O3 del § 16)
+107:  posteriore di τ; copertura (τ_vero fra q₀₅ e q₉₅); ampiezza dell'intervallo in log₁₀ τ; **errore della mediana** in log₁₀ τ;
+110:- **Regola d'identificabilità (congelata), applicata a ogni replica selezionata e all'osservato.** τ è «identificato» se
+114:  2. le **mediane a posteriori** ottenute con i prior corto, lungo e largo distano al più 0,15 dex dalla mediana a posteriori ottenuta
+117:  Altrimenti «τ non identificato», anche con buona copertura: un intervallo uguale al prior copre ma non informa. Il profilo si
+119:  denominatore di 1000 del criterio O3.
+120:- **Criterio O3, per proxy, livello e scenario M2 (tre scenari):**
+121:  1. **rilevazione e identificazione congiunte**: frazione delle 1000 repliche con log₁₀ BF₂₁ > 1 **e** τ identificato, con limite
+123:  2. **copertura verificata**: fra le repliche selezionate e identificate (almeno 50), copertura dell'intervallo 5–95 % del prior
+125:     repliche «copertura non verificabile». **Decide solo il prior primario**; le coperture sotto gli altri prior si riportano
+127:  O3 è superato per un proxy **solo se i punti 1 e 2 valgono in tutti e tre gli scenari M2 al livello C2**; R1 è sensibilità.
+129:  - **calibrazione O3** (dalle simulazioni): superata o fallita, con lo scenario e il punto che falliscono;
+130:  - **identificabilità sull'osservato** (regola sopra, sui dati): τ identificato o no, con la condizione che manca.
+131:  τ (mediana e intervallo 5–95 %) si riporta come stima **solo se** (i) favore calibrato a M2 (§ 4), (ii) O3 superato, (iii) τ
+132:  identificato sull'osservato. Altrimenti si riportano posteriore e prior affiancati, con una di queste diciture:
+133:  - **«τ identificato sul dato, stima non riportabile»** se vale (iii) ma manca (i) o (ii), indicando quale requisito è fallito;
+134:  - **«τ non identificato sul dato»** se fallisce la regola d'identificabilità, indicando quale delle tre condizioni manca.
+136:## 6. Affidabilità delle probabilità P(M | dati)
+156:## 7. Semi, codice, prodotti, costo, ordine
+174:  per la copertura con 50 repliche identificate ≈ ±10 punti (per questo il criterio a due limiti del § 5); per le classi di
+
+exec
+/bin/bash -lc 'cat reviews/AUTONOMA_20261224_AT/RISPOSTA_CODEX_AT_PROTOCOLLO_R2.txt' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+**MODIFICO — giro 2.** Prima di passare al codice restano due correzioni al § 5. La prima può cambiare il verdetto O3 per 01b. La seconda può produrre due conclusioni opposte sullo stesso dato osservato.
+
+1. **Fissare quale prior decide O3.** Il § 3 dichiara O3 fallito sotto ogni prior che esclude il τ vero. Il § 5 valuta la copertura solo sotto il primario e richiede stabilità fra tutti e quattro i prior. Per 01b, i due τ di 2,7514 e 3,6366 anni superano il limite di 2 anni del prior corto. Specificare che **solo la copertura sotto il primario decide il punto 2 di O3**. Per gli altri prior registrare la copertura prima e dopo selezione, indicando zero fuori supporto quando il denominatore è positivo. Il prior corto concorre comunque all’identificabilità tramite ampiezza e stabilità della mediana. Se il τ vero esce dal primario, O3 fallisce per quello scenario. [Bozza § 3](/home/gianluca/BL_v8_3_stable/docs/PROTOCOL_EQ8_AT_DRAFT.md:68) · [Bozza § 5](/home/gianluca/BL_v8_3_stable/docs/PROTOCOL_EQ8_AT_DRAFT.md:104)
+
+2. **Correggere la frase finale sulla stima osservata.** Il § 5 impone «τ non identificato» anche quando il dato supera tutte e tre le condizioni d’identificabilità e fallisce soltanto la calibrazione O3 o il favore calibrato a M2. In quel caso scrivere **«τ identificato sul dato, stima non riportabile»**, indicando quale requisito è fallito e affiancando posteriore e prior. Riservare «τ non identificato sul dato» al fallimento della regola d’identificabilità. [Bozza § 5](/home/gianluca/BL_v8_3_stable/docs/PROTOCOL_EQ8_AT_DRAFT.md:125)
+
+3. **Accetto il resto della rev. 2.** La miscela gaussiana per livello, le maschere, le soglie dei fattori di Bayes, i denominatori O3, i due limiti di Wilson, i semi e l’ordine di esecuzione recepiscono il primo giro. Il conteggio del costo è coerente con 16.000 semi distinti e 26.000 analisi per proxy, circa 26 minuti di CPU complessivi a 0,03 secondi per analisi, più i profili. Il costo effettivo resta da misurare prima del congelamento. [Bozza §§ 6–7](/home/gianluca/BL_v8_3_stable/docs/PROTOCOL_EQ8_AT_DRAFT.md:131)
+exec
+/bin/bash -lc 'head -4 docs/BL_WORK_PLAN.md' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+# Piano comune Codex–Claude — sorgente BL e quenching
+
+## Punti fissi del lavoro — decisione corrente dell'utente
+
+
+exec
+/bin/bash -lc 'head -3 docs/PROJECT_STATUS.md' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+# Stato del progetto
+
+## Punti fissi correnti — fase solo HMI
+
+exec
+/bin/bash -lc 'head -4 README_V84.md docs/PROTOCOL_P1_SBL_SERIES.md docs/PROTOCOL_P2_QUENCHING.md' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+==> README_V84.md <==
+# SHARP BL — v8.4 (Python), branch `v8.4-python-gianluca`
+
+> **Priorita comuni Codex–Claude:** [piano di lavoro](docs/BL_WORK_PLAN.md).
+> **1.** Evoluzione della mappa HMI contro il bipolo del proxy nello stesso SFT.
+
+==> docs/PROTOCOL_P1_SBL_SERIES.md <==
+# Protocollo P1 — Serie S_BL per regione e per rotazione di Carrington (v8.4)
+
+Stato: **congelato il 2026-11-03**, prima della selezione dei record, dello
+scaricamento dei FITS e di qualunque calcolo della serie. Dopo il congelamento
+
+==> docs/PROTOCOL_P2_QUENCHING.md <==
+# Protocollo P2 — Test osservativi del quenching Babcock–Leighton (v8.4)
+
+Stato: **congelato il 2026-11-03** (commit), **prima** di calcolare
+la serie P1. Dopo il congelamento questo file non si modifica: ogni
+
+exec
+/bin/bash -lc "sed -n '104,127p;176,"'$p'"' docs/PROTOCOL_EQ8_AT_DRAFT.md" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+## 5. τ: copertura e identificabilità (O3 del § 16)
+
+- **Per ogni replica sotto M2** (δ = 20 %, 30 %, τ = 1 anno), per proxy e livello, con i prior primari: quantili 5–50–95 % della
+  posteriore di τ; copertura (τ_vero fra q₀₅ e q₉₅); ampiezza dell'intervallo in log₁₀ τ; **errore della mediana** in log₁₀ τ;
+  frazione degli intervalli più stretti dell'intervallo 5–95 % del prior. Tutte queste grandezze **prima della selezione** (su tutte
+  le 1000 repliche) **e dopo** (solo repliche con log₁₀ BF₂₁ > 1, cioè BF₂₁ > 10), con il denominatore.
+- **Regola d'identificabilità (congelata), applicata a ogni replica selezionata e all'osservato.** τ è «identificato» se
+  1. per **ciascuno** dei quattro prior di τ, l'intervallo 5–95 % della posteriore ha ampiezza in log₁₀ τ ≤ 0,5 volte l'ampiezza
+     5–95 % **del proprio prior**, cioè ≤ 0,5 × 0,9 × log₁₀(τ_max/τ_min) (prior primario: 0,5 × 0,9 × log₁₀ 50 = 0,76454 dex;
+     formula esatta nel codice);
+  2. le **mediane a posteriori** ottenute con i prior corto, lungo e largo distano al più 0,15 dex dalla mediana a posteriori ottenuta
+     con il prior primario;
+  3. nel profilo (a, b) del passo A (§ 3), `set_touches_axes_or_limits == False` per l'insieme {Δ log L ≤ 3}.
+  Altrimenti «τ non identificato», anche con buona copertura: un intervallo uguale al prior copre ma non informa. Il profilo si
+  calcola nelle repliche solo dopo la selezione (log₁₀ BF₂₁ > 1); le repliche non selezionate contano come **insuccessi** nel
+  denominatore di 1000 del criterio O3.
+- **Criterio O3, per proxy, livello e scenario M2 (tre scenari):**
+  1. **rilevazione e identificazione congiunte**: frazione delle 1000 repliche con log₁₀ BF₂₁ > 1 **e** τ identificato, con limite
+     inferiore di Wilson 95 % ≥ 80 %;
+  2. **copertura verificata**: fra le repliche selezionate e identificate (almeno 50), copertura dell'intervallo 5–95 % del prior
+     primario con intervallo di Wilson 95 % bilaterale di **limite inferiore ≥ 0,80 e limite superiore ≥ 0,90**; con meno di 50
+     repliche «copertura non verificabile». **Decide solo il prior primario**; le coperture sotto gli altri prior si riportano
+     (prima e dopo selezione) senza entrare nel criterio.
+  O3 è superato per un proxy **solo se i punti 1 e 2 valgono in tutti e tre gli scenari M2 al livello C2**; R1 è sensibilità.
+- **Costo:** misurato con `timing` (un processo) prima del congelamento e scritto qui: tempo di precalcolo per livello, tempo per
+  replica **senza e con** profilo (a, b), picco di memoria. Stima dal passo A: 0,03 s per replica e livello senza profilo
+  (≈ 2 × 13 000 repliche × 2 livelli ≈ 30 min di CPU), più i profili delle repliche selezionate.
+- **Esecuzione:** appena congelato e con la macchina libera (dopo S5; lock S5 tenuto per tutta la corsa, marcatori verificati dopo
+  l'acquisizione), senza scadenza né finestra oraria (Gianluca, 24/12), ripresa per chiave dopo un'interruzione.
+- **Ordine:** revisione di Codex del protocollo fino ad ACCETTO → codice, selftest, prova a secco, timing → revisione di Codex del
+  codice fino ad ACCETTO → congelamento (via permanente di Gianluca dopo l'ACCETTO) → corsa unica → riconteggi indipendenti di Claude e
+  di Codex → programma § 35.1 e righe D di forma 1, forma 2 e τ, solo con testo rivisto da Codex.
+
+codex
+**ACCETTO — protocollo A‑T, rev. 3.**
+
+1. Solo la copertura sotto il prior primario decide il punto 2 di O3. Se il τ vero esce dal suo supporto, O3 fallisce per quello scenario. Per gli altri prior si registra la copertura prima e dopo la selezione, pari a zero fuori supporto quando il denominatore è positivo. Il prior corto concorre all’identificabilità tramite ampiezza dell’intervallo e stabilità della mediana. [§ 3](/home/gianluca/BL_v8_3_stable/docs/PROTOCOL_EQ8_AT_DRAFT.md:71) · [§ 5](/home/gianluca/BL_v8_3_stable/docs/PROTOCOL_EQ8_AT_DRAFT.md:120)
+
+2. Il § 5 distingue correttamente «τ identificato sul dato, stima non riportabile» quando vale (iii) ma manca (i) o (ii), da «τ non identificato sul dato» quando fallisce (iii). In entrambi i casi si indica quale requisito o condizione è venuto meno e si affiancano posteriore e prior. [§ 5](/home/gianluca/BL_v8_3_stable/docs/PROTOCOL_EQ8_AT_DRAFT.md:131)
+
+3. Claude può procedere con `scripts/eq8_at_bayes.py`, selftest, prova a secco e misura dei tempi. La revisione del codice precede il congelamento. [§ 7](/home/gianluca/BL_v8_3_stable/docs/PROTOCOL_EQ8_AT_DRAFT.md:180)
+tokens used
+11,222
+**ACCETTO — protocollo A‑T, rev. 3.**
+
+1. Solo la copertura sotto il prior primario decide il punto 2 di O3. Se il τ vero esce dal suo supporto, O3 fallisce per quello scenario. Per gli altri prior si registra la copertura prima e dopo la selezione, pari a zero fuori supporto quando il denominatore è positivo. Il prior corto concorre all’identificabilità tramite ampiezza dell’intervallo e stabilità della mediana. [§ 3](/home/gianluca/BL_v8_3_stable/docs/PROTOCOL_EQ8_AT_DRAFT.md:71) · [§ 5](/home/gianluca/BL_v8_3_stable/docs/PROTOCOL_EQ8_AT_DRAFT.md:120)
+
+2. Il § 5 distingue correttamente «τ identificato sul dato, stima non riportabile» quando vale (iii) ma manca (i) o (ii), da «τ non identificato sul dato» quando fallisce (iii). In entrambi i casi si indica quale requisito o condizione è venuto meno e si affiancano posteriore e prior. [§ 5](/home/gianluca/BL_v8_3_stable/docs/PROTOCOL_EQ8_AT_DRAFT.md:131)
+
+3. Claude può procedere con `scripts/eq8_at_bayes.py`, selftest, prova a secco e misura dei tempi. La revisione del codice precede il congelamento. [§ 7](/home/gianluca/BL_v8_3_stable/docs/PROTOCOL_EQ8_AT_DRAFT.md:180)

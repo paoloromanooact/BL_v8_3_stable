@@ -20,3 +20,7 @@
   (anche nell'intestazione del protocollo Bφ: corpo R2 invariato, ricevuta aggiornata). A-T deve allinearsi a O3 del programma § 16
   (rilevazione e identificazione congiunte con Wilson ≥ 80 %, copertura verificata, τ solo con entrambi i coefficienti vincolati e
   intervallo chiuso lontano dai bordi). Prossimo: bozza `docs/PROTOCOL_EQ8_AT_DRAFT.md`.
+- **24/12 14:31 — Claude ↔ Codex, protocollo A-T:** bozza `docs/PROTOCOL_EQ8_AT_DRAFT.md`; giro 1 MODIFICO (8 punti), giro 2
+  MODIFICO (2 punti: prior primario decide la copertura di O3; «τ identificato sul dato, stima non riportabile»), **giro 3 ACCETTO
+  sulla rev. 3**. Prossimo: `scripts/eq8_at_bayes.py` (selftest, prova a secco, timing a un processo mentre S5 gira), poi revisione
+  del codice con Codex, poi congelamento; corsa dopo S5.
