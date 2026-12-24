@@ -112,3 +112,8 @@
   alle 20:39 (`BPHI_R2_RESULTS.json`, un processo). **Esito descrittivo:** ciclo 24 A 7/8, B 7/8, C 4/8 (A→B nessun cambiamento; i tre
   disaccordi nascono in B→C); ciclo 25 A 6/8, B 7/8, C 6/8; A e C uguali ai valori storici; 11/11 punti comuni ovunque. Riconteggio
   indipendente di Codex in corso.
+- **24/12 20:40–21:00 — P3 chiuso** (riconteggio di Codex CONFERMO; testo `reviews/PILOTA_BPHI_20261224/ESITO_BPHI_R2.md` ACCETTO al
+  giro 2). **P9:** verifica mirata con le sole fonti locali (WebFetch non autorizzato in questa sessione): Fan et al. 1994 →
+  «attribuzione secondaria concorde» (Jha et al. 2020 eq. 2; Stenflo & Kosovichev 2012 p. 17), testo primario non consultato; Chang e
+  Worden & Harvey senza lettura mirata; correzione della formulazione su Worden & Harvey/ADAPT da applicare in P8 (Codex ACCETTO su Fan,
+  MODIFICO su Worden recepito; conferma finale in corso).
