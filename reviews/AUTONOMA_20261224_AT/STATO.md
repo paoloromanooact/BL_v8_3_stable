@@ -117,3 +117,10 @@
   «attribuzione secondaria concorde» (Jha et al. 2020 eq. 2; Stenflo & Kosovichev 2012 p. 17), testo primario non consultato; Chang e
   Worden & Harvey senza lettura mirata; correzione della formulazione su Worden & Harvey/ADAPT da applicare in P8 (Codex ACCETTO su Fan,
   MODIFICO su Worden recepito; conferma finale in corso).
+- **24/12 ~21:05 — P9 chiuso** (Codex ACCETTO al giro 2: Fan 1994 «attribuzione secondaria concorde», correzione Worden & Harvey/ADAPT
+  da applicare in P8). **Attesa registrata:** tutti i passi indipendenti sono fatti (P1, P2, P3, P5b, P9); P5 (esiti A-T), P6 (A-L), P7
+  e successivi dipendono dalla catena S5 → A-T → A-L → A-T-V (S5: verità incrociate 200/900 in 9401 s alle ~20:50, poi S5-B_r Nord; stima
+  fine di S5 il 25/12 in giornata, A-T ≈ 20 min, A-L ≈ 10–20 h, A-T-V ≈ 35 min). Condizioni in `ATTESA_CONDIZIONI`: fine di A-T, A-L o
+  A-T-V (righe nei log di catena), unità di catena o di S5 inattive, errori in NIGHT_STATUS di S5, FERMO della sessione del 24/12.
+  **Alla ripresa:** se A-T è finito con codice 0 → P5 (riconteggi di Claude e Codex delle calibrazioni A-T, § 35.1, righe D) mentre A-L
+  gira; se finisce A-L → P6; se A-T-V → riconteggi; con un anello fallito → diagnosi in STATO, nessun rilancio senza ACCETTO di Codex.
