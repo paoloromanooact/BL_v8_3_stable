@@ -67,3 +67,26 @@
   zero, insiemi di scenari, ordine fit preliminare/statistiche osservate); **giro 4 ACCETTO sulla rev. 4** di
   `docs/PROTOCOL_EQ8_AL_DRAFT.md`. Prossimo: P2, codice `scripts/eq8_al_bayes.py` (in scrittura), selftest, prova a secco e timing a un
   processo, revisione del codice, congelamento, corsa in catena dopo A-T.
+- **24/12 17:30–18:30 — P2, codice A-L:** `scripts/eq8_al_bayes.py` scritto (verosimiglianza veloce con diagonalizzazione simultanea
+  di (Σ_f, K) ed effetto casuale di rango 6 per le scale, ristima di κ in ogni analisi, generatori G1/G2 con verità nella sorgente,
+  reticolo di 59 verità, soglie e letture, controllo numerico, osservato dopo la calibrazione, catena A-T → A-L con
+  `al_attende_at.sh`). Selftest **OK** (786 s, un processo): riferimenti e τ impliciti, 247 000 semi distinti, BF = 1 con
+  verosimiglianza costante, verosimiglianze veloci = calcolo diretto (tolleranza resa relativa 10⁻⁸ + 10⁻¹¹|ℓ|, perché |ℓ| arriva a
+  ~10⁵ ai σ_s più piccoli: annotato nella bozza del protocollo, da far vedere a Codex), SSE = `Forms.grid_sse` su tutta la griglia
+  (8·10⁻¹⁵), G1/G2 = C lungo, covarianza d'osservazione = empirica di 20 000 estrazioni (|z| ≤ 4,1), nessun file SSN aperto. In
+  corso: timing a un processo, poi prova a secco ridotta e revisione del codice con Codex.
+- **24/12 18:00–18:55 — P2, ottimizzazioni e prova a secco:** primo timing 10 s per analisi → (i) Cholesky 7 × 7 aumentata, (ii) finestra
+  di σ_s con guardia (bordi ≥ 25 unità di log sotto il massimo di ogni nodo; uguale alla griglia intera a 10⁻¹³), (iii) τ di frontiera
+  solo nella griglia estesa: ~1–2 s per analisi. Prova a secco ridotta (3 repliche per verità, `/tmp/al_work/dry1/`) completata: controllo
+  numerico entro tolleranza, calibrazione scritta prima dell'osservato, accesso al fit chiuso. **Trovato:** nel G2 senza rumore M0 dà un
+  calo d'ampiezza apparente (ĉ₀ ≈ 0,06; sfasamento di mezzo anno fra finestra della sorgente e intervallo polare, più accumulo) e
+  l'ampiezza iniettata è amplificata, mentre δ è in buona parte riprodotto; con la regola «realizzato» assoluta ogni criterio G2 sarebbe
+  chiuso → proposta a Codex (rev. 4.1, § 5): M0 nulla fisica, realizzazione come contrasto rispetto a M0, per ruolo (dinamica/ampiezza).
+  In corso: revisione del codice con Codex (giro 1) e timing con risposta sintetica realistica.
+- **24/12 19:00–19:30 — P2, revisione del codice:** Codex giro 1 MODIFICO (7 punti: chiavi a byte, accesso al fit, raffinamento fine
+  fino a stabilità, nodi equivalenti, letture BF₁₀ per Δ = 2 ed ere, controlli della catena e lock bloccante, testo della finestra);
+  accettate da Codex la regola di realizzazione per ruolo (M0 nulla fisica di G2) e le modifiche numeriche. Selftest aggiornato OK
+  (1039 s; finestra uguale alla griglia intera a 2·10⁻¹³ su finestre interne). Giro 2 MODIFICO (3 punti: niente argomenti dei massimi né
+  quantili di c sull'osservato prima di O2, pesi dei trapezi negli intervalli dopo O2, posizione di σ̂ coerente col massimo registrato;
+  più la prova di ripresa). Correzioni applicate; prova a secco con interruzione e ripresa in corso (`/tmp/al_work/dry2*`). In parallelo:
+  bozza del codice del pilota B_φ `scripts/eq8_bphi_grid_r2.py` (P3; da rivedere con Codex dopo il congelamento di A-L).

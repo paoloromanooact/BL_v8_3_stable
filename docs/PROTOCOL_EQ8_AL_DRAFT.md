@@ -1,4 +1,4 @@
-# Equazione (8), A-L — confronto bayesiano e di verosimiglianza, calibrato, delle due forme sulla resa polare secolare (BOZZA rev. 4)
+# Equazione (8), A-L — confronto bayesiano e di verosimiglianza, calibrato, delle due forme sulla resa polare secolare (BOZZA rev. 4.1)
 
 Bozza di Claude, 24/12/2026 sera (sessione autonoma per il programma P1–P10). **Non congelata.** Programma
 `docs/PROGRAMMA_EQ8_20261224.md` rev. 7, passo P1; compito `reviews/AUTONOMA_20261224_AT/COMPITO.md` (passo 4 e sezione «Programma
@@ -16,7 +16,11 @@ insieme vuoto; profilo SSE di C lungo e massimi destinati alle stime solo dopo O
 calibrazione definitiva prima dell'osservato). **Rev. 4:** recepito il MODIFICO del giro 3 (`RISPOSTA_CODEX_AL_PROTOCOLLO_R3.txt`,
 quattro punti: stessa griglia estesa per il massimo libero e per i vincoli di O2, con arresto per Λ < −10⁻⁹; campione di controllo con
 soglia zero; insiemi di scenari definiti una volta; ordine fra fit preliminare e statistiche osservate, posteriore di c come densità e
-intervalli di c e δ dopo O2).
+intervalli di c e δ dopo O2). **Rev. 4.1 (revisione del codice, `RISPOSTA_CODEX_AL_CODICE_R1..R3.txt`):** quattro modifiche
+numeriche e di disegno emerse da timing e prova a secco e accettate da Codex: finestra di σ_s con guardia (§ 2); τ di frontiera solo come
+nodi della griglia estesa (§ 3); tolleranza del selftest 10⁻⁸ + 10⁻¹¹|ℓ| (§§ 2, 9); calo effettivo di G2 misurato come contrasto
+rispetto a M0, nulla fisica, per ruolo dinamico o d'ampiezza, con tutte le coppie di nodi equivalenti (§ 5); più il raffinamento fine
+fino a stabilità e il bordo di σ_s su tutti i massimi (§ 8).
 
 ## 0. Punto della nota, domanda, stato, portata
 
@@ -78,7 +82,12 @@ intervalli di c e δ dopo O2).
   - **K, componente solare:** un termine N(0, 1) per emisfero ed epoca, in entrambe le ere, propagato alle rese (K = D Dᵀ,
     D_{i,e} = ± s_c/(Ā_i/100) sulle due epoche della cella). **σ_s incognita**, prior proprio log-uniforme su [0,025; 2,5] (10²² Mx),
     due decadi centrate sul σ_sol = 0,2526 di C lungo (post hoc, dichiarato), 41 nodi equispaziati in log₁₀ σ_s (passo 0,05 dex,
-    estremi compresi), trapezi.
+    estremi compresi), trapezi. **Finestra di calcolo (approssimazione controllata, rev. 4.1):** per ogni analisi si valutano i nodi
+    di σ_s entro ±0,25 dex dal massimo profilato di M0 (5 nodi per lato con 41 nodi, 10 con 81), allargando per lato di 2 nodi (0,10 dex)
+    con 41 nodi e di 5 nodi (0,125 dex) con 81 finché, per ogni nodo (a, τ), i valori ai bordi interni della finestra stanno almeno 25
+    unità di log-verosimiglianza sotto il massimo del nodo (marginale e profilo); i nodi esterni non entrano nei trapezi né nei massimi.
+    Il controllo ai bordi non esclude in sé massimi esterni alla finestra: il selftest verifica l'uguaglianza con la griglia intera
+    (≤ 10⁻⁹ su BF e Λ) su analisi sintetiche con finestre interne.
   - **Ristima in ogni analisi (correzione (ii) del § 16):** κ e quindi P0(κ) e U(κ) si ricavano **dalla risposta analizzata** (dati e
     ogni replica) con la stessa procedura: fit di M1 ai minimi quadrati pesati (§ 5) → κ per minimi quadrati pesati (mappa lineare
     fissa dal disegno, come `eq8_c_long.G2.fit_kappa`, che usa le rese a Δ = 1) → U(κ). **Per Δ = 2** la mappa si costruisce sulle
@@ -88,7 +97,7 @@ intervalli di c e δ dopo O2).
   - Controlli bloccanti: K definita positiva; Σ_f semidefinita positiva; Σ definita positiva a ogni nodo di σ_s.
   - **Calcolo:** diagonalizzazione simultanea di (Σ_f, K), poi U(κ) Ω U(κ)ᵀ trattata come effetto casuale gaussiano di rango 6
     (disegno aumentato [Z, U] con prior N(0, Ω) sulle sei componenti: matrici 28 × 28 per nodo (a, τ) e nodo di σ_s, con i blocchi di Z
-    precalcolati). Il selftest confronta marginale e profilo con il calcolo diretto della densità gaussiana (scarto ≤ 10⁻⁸).
+    precalcolati). Il selftest confronta marginale e profilo con il calcolo diretto della densità gaussiana (scarto ≤ 10⁻⁸ + 10⁻¹¹ |ℓ|: precisione doppia, perché |ℓ| arriva a ~10⁵ ai nodi più piccoli di σ_s).
 - **Robustezza (G1):** la calibrazione sotto il generatore dei residui G1 (§ 5), con dipendenza ed eteroschedasticità diverse da quelle
   assunte, verifica la robustezza del modello di rumore. La covarianza di G1 non si usa come primaria (singolare quando più celle
   condividono l'anno).
@@ -102,8 +111,9 @@ intervalli di c e δ dopo O2).
   delle verità (§ 5); trapezi su nodi non equispaziati.
 - **τ log-uniforme** su [0,1; 5] anni primario. Altri prior: corto [0,1; 2], lungo [0,5; 10], largo [0,05; 10] (i quattro di A-T, nella
   regola d'identificabilità del § 7) e, come sensibilità del COMPITO, [1; 5] e [1; 10]. Griglia: 31 nodi regolari in log₁₀ τ su
-  [0,05; 10] più i nodi esatti {0,05; 0,1; 0,25; 0,5; 1; 2; 3; 5; 10}, τ(δ = 0,20) e τ(δ = 0,30) a c = 0,10 a precisione piena e i τ
-  delle verità di frontiera di O2 (§ 5); trapezi in log₁₀ τ. **Massa sotto un anno:** P(τ < 1 anno | y, M2) in blocco accanto a quella
+  [0,05; 10] più i nodi esatti {0,05; 0,1; 0,25; 0,5; 1; 2; 3; 5; 10}, τ(δ = 0,20) e τ(δ = 0,30) a c = 0,10 a precisione piena; i τ
+  delle verità di frontiera di O2 (§ 5) sono nodi esatti della griglia estesa dei massimi (§ 4), non della griglia prodotto; trapezi
+  in log₁₀ τ. **Massa sotto un anno:** P(τ < 1 anno | y, M2) in blocco accanto a quella
   del prior (la risoluzione annuale non distingue τ < 1 anno).
 - **P(M0) = P(M1) = P(M2) = 1/3.** p(y | M) = ∫ p(σ_s) ∫ p(c) [∫ p(τ)] p(y | c, τ, σ_s) dσ_s dc dτ, con α e le sei componenti di scala
   integrate (gaussiane).
@@ -206,11 +216,19 @@ intervalli di c e δ dopo O2).
   numero di queste CR e quota della sorgente |s κ A|/100 che vi cade registrati per emisfero. τ_d = ∞ (primario); errori d'osservazione e
   termine solare N(0, σ_sol²) per epoca come `eq8_c_long.g2_replicates`, con σ_sol = 1,4826 · MAD dei residui r_i sulle celle dei
   magnetografi × mediana(Ā/100)/√2. G2 fornisce entrambi i ritardi dalla stessa traiettoria.
-- **Calo effettivo sulla resa (G2).** Per ogni verità (M0 compresa) si adatta il modello del § 2 (profilo, σ_s = σ_sol, κ della verità)
-  alla resa G2 senza rumore: ĉ, τ̂ (nodo, con i nodi equivalenti entro 10⁻⁶ relativo), δ̂. M0: si riporta il calo apparente ĉ, δ̂ dovuto
-  all'accumulo. Scenario **realizzato** se |ĉ − c| ≤ max(0,25 c; 0,02) e |δ̂ − δ| ≤ max(0,25 δ; 0,01). **Se uno scenario necessario a un
-  criterio non è realizzato in G2, si riporta il risultato G1 e il verdetto robusto per quel criterio resta chiuso** (nessuna deroga).
-  Se G2 mescola cicli nella stessa differenza polare, la copertura del τ iniettato si legge come recupero della memoria della sorgente.
+- **Calo effettivo sulla resa (G2; rev. 4.1).** Per ogni verità si adatta il modello del § 2 (profilo, σ_s = σ_sol, κ della verità)
+  alla resa G2 senza rumore: ĉ, τ̂ (nodo, con i nodi equivalenti entro 10⁻⁶ relativo sulla forma quadratica GLS), δ̂. **M0 sotto G2 è la
+  nulla fisica** (sorgente senza dipendenza da T e Ṫ, accumulo, sfasamento di mezzo anno fra la finestra della sorgente
+  [t − 0,5; t + 0,5) e l'intervallo polare [t, t + Δ]): il suo calo apparente ĉ₀, δ̂₀ si riporta e non richiede realizzazione. Per le
+  altre verità la realizzazione si misura come **contrasto rispetto a M0**, per ruolo: **dinamica** |(δ̂ − δ̂₀) − δ| ≤ max(0,25 δ; 0,01);
+  **ampiezza** |(x̂ − x̂₀) − x| ≤ max(0,25 x; 0,02) con x = c/(1 − c) (= a T_ref²). Le nulle della forma 2 (M0 e M1 con c ∈ C_N, in BF₂₁ e
+  Λ₂₁, e M1 come nulla δ = 0 nella potenza di O2) e tutte le verità M2 (O2, O3, potenza della forma 2) richiedono la realizzazione
+  dinamica; l'alternativa M1 a c = 0,10 di BF₁₀ e Λ₁₀ richiede quella d'ampiezza; M0 come nulla di BF₁₀ e Λ₁₀ è la nulla fisica.
+  Con nodi equivalenti, la condizione deve valere per **tutte** le coppie di nodi equivalenti della verità e di M0 (regola prudenziale).
+  **Se uno scenario necessario a un criterio non è realizzato in G2 nel ruolo richiesto, si riporta il risultato G1 e il verdetto robusto
+  per quel criterio resta chiuso** (nessuna deroga). Se G2 mescola cicli nella stessa differenza polare, la copertura del τ iniettato si
+  legge come recupero della memoria della sorgente. (Prova a secco: sotto M0 il G2 senza rumore dà ĉ₀ ≈ 0,06 con δ̂₀ = 0 e amplifica
+  l'ampiezza iniettata; la regola assoluta della rev. 4 avrebbe chiuso ogni criterio G2.)
 - **Repliche:** per ogni verità e generatore 1000 di calibrazione e 1000 di verifica (≈ 59 × 2 × 2000 ≈ 236 000 analisi). Ogni replica
   calcola tutte le statistiche (BF, Λ₂₁, Λ₁₀, Λ_up, Λ_τ, posteriori); le soglie usano solo le repliche di calibrazione, letture e
   frequenze solo quelle di verifica. **Δ = 2 (controllo descrittivo):** BF e Λ₂₁, Λ₁₀ a Δ = 2 nelle repliche dell'insieme di Δ = 2
@@ -295,7 +313,9 @@ intervalli di c e δ dopo O2).
   scenario dell'insieme del controllo numerico (§ 5) e generatore, più le repliche di verifica di questi scenari con massimo di σ_s al
   bordo della griglia o con statistica vicina a una soglia (|log₁₀ BF − (±1)| < 0,1; per i Λ, dopo la regola sugli zeri: |Λ − c|/c < 0,1
   se c > 0, Λ ≤ 0,02 se c = 0), fino a 200 per scenario e generatore (le prime in ordine di r). Su di esse si ricalcolano BF e Λ con 81 nodi di σ_s e con ottimizzazione continua
-  limitata di log σ_s (Brent su [log 0,025; log 2,5]). Tolleranze: 0,01 sui log₁₀ BF, 0,02 sui Λ; si riportano gli scarti massimi e i
+  limitata di log σ_s (Brent su [log 0,025; log 2,5]) sui primi tre nodi di ogni massimo (libero e vincolati) e poi su ogni nuovo
+  vincitore di un massimo, finché ogni vincitore è raffinato; il bordo di σ_s nel campione considera tutti i massimi, compresi quelli
+  vincolati di O2 e dell'inversione. Tolleranze: 0,01 sui log₁₀ BF, 0,02 sui Λ; si riportano gli scarti massimi e i
   cambi di classificazione. **Ordine:** le soglie calcolate con la procedura a griglia sono **provvisorie**; il controllo usa queste soglie;
   le classificazioni confrontate sono: log₁₀ BF₂₁ e BF₁₀ rispetto a ±1, Λ₂₁ e Λ₁₀ rispetto alle soglie, Λ_up(δ₀) rispetto a c(δ₀),
   Λ_τ(τ_j) rispetto a c(τ_j), identificazione bayesiana (intervalli posteriori dei quattro prior e profilo (a, b)) e identificazione per
@@ -327,16 +347,17 @@ intervalli di c e δ dopo O2).
   --out /tmp/...` (risposta sintetica, semi di prova, repliche ridotte).
 - **Selftest:** semi distinti e nell'intervallo; celle e predittori uguali a `CELLS_C_LONG.csv` (senza rese); T_ref, q₁, q₃, reticolo e τ
   impliciti; verosimiglianza costante → BF = 1 e posteriore = prior; riga c = 0 di M2 uguale a M0; marginale e profilo contro il calcolo
-  diretto (≤ 10⁻⁸); SSE a pesi w con α profilati uguale a `Forms.grid_sse` di C lungo **su tutta la griglia** di C lungo (200 valori di a più
+  diretto (≤ 10⁻⁸ + 10⁻¹¹ |ℓ|); SSE a pesi w con α profilati uguale a `Forms.grid_sse` di C lungo **su tutta la griglia** di C lungo (200 valori di a più
   0, sette τ) per risposte sintetiche (≤ 10⁻⁹ relativo); G2 con q = 1 uguale alle traiettorie di C lungo; G1 con g = 1 uguale a quello di C
   lungo a parità di seme; U(κ)ΩU(κ)ᵀ + Σ_f uguale alla covarianza empirica di 20 000 estrazioni del rumore d'osservazione di G2 (tolleranza
   statistica dichiarata nel codice); nessun file SSN/SILSO/SIGNED aperto dall'avvio.
 - **Prodotti:** `results/EQ8_AL/` (repliche `*.jsonl` per chiave, `CALIBRATION_AL.json`, `RELIABILITY_AL.json`, `NUMERIC_CHECK_AL.json`,
   `OBSERVED_AL.json`, `SUMMARY_AL.json`, `KEYS_AL.csv`), ricevute `FREEZE_AL.json`, `RUN_RECEIPT_AL.json`.
 - **Precisione Monte Carlo (1000 repliche):** Wilson ≈ ±1,4 punti al 5 %, ≈ ±2,5 punti all'80 %; copertura con 50 repliche ≈ ±10 punti.
-- **Costo:** misurato con `timing` (un processo, mentre S5 gira) prima del congelamento e scritto qui: precalcolo, tempo per replica (con e
-  senza Δ = 2 ed ere, con e senza profilo (a, b)), picco di memoria; ≈ 245 000 analisi a Δ = 1. Nessuna scadenza: il numero di repliche non
-  si riduce per il costo.
+- **Costo (misurato con `timing`, un processo, macchina satura da S5; `/tmp/al_work/timing2.log`):** impostazione 35 s, precalcolo dei
+  livelli 130–200 s, picco di memoria 2,4 GiB (livelli fini compresi); per replica 2,3–2,7 s (Δ = 1), ~12 s con Δ = 2 ed ere o con il
+  profilo (a, b), 3–4 s per le miscele; procedura fine ~7 s per analisi. In tutto ≈ 247 000 repliche, ≈ 950 000 s di CPU: ~20 h con 12
+  processi a macchina satura, meno a macchina libera. Nessuna scadenza: il numero di repliche non si riduce per il costo.
 - **Esecuzione:** corsa in catena dopo A-T (programma §§ 2 e 5): parte solo con protocollo e codice congelati dopo l'ACCETTO di Codex, A-T
   terminato con codice 0 (riga in `at_corsa.log`), `RUN_RECEIPT_AT.json` presente con impronte verificate, nessuna riga d'arresto nel log di
   A-T, lock di S5 acquisito e tenuto per tutta la corsa; unità systemd con `MemoryMax=12G`, `MemorySwapMax=0`; senza scadenza; ripresa per

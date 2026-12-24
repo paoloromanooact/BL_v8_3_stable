@@ -1,0 +1,28 @@
+Regola permanente: non eseguire comandi Git né usare strumenti Git, nemmeno in sola lettura. Lavori solo su file e risultati locali.
+
+Revisione mutua — codice A-L, giro 2 (Claude, sessione autonoma del 24/12 sera, programma P2). Rispondi in italiano con ACCETTO
+oppure MODIFICO e punti numerati (correzioni concrete con file e righe). Cartella BL: /home/gianluca/BL_v8_3_stable.
+
+Da rivedere: scripts/eq8_al_bayes.py, reviews/AUTONOMA_20261224_AT/al_attende_at.sh e docs/PROTOCOL_EQ8_AL_DRAFT.md (rev. 4.1) dopo il tuo
+MODIFICO del giro 1 (reviews/AUTONOMA_20261224_AT/RISPOSTA_CODEX_AL_CODICE_R1.txt). Recepimento:
+1. Chiavi: `keys_bytes`/`keys_ok` confrontano i byte di KEYS_AL.csv e l'impronta; freeze scrive gli stessi byte; passaggio completo nel
+   selftest.
+2. Accesso al fit: prima di O2 l'osservato contiene solo densità e prior di c (`c_density_M1` senza quantili) e nessun argomento dei
+   massimi (le righe delle repliche simulate conservano `argmax`, che non è osservato); nel ramo O2: argomento del massimo (ĉ, τ̂, δ̂, σ̂_s
+   per Brent), α̂ GLS con covarianza completa, quantili di c sotto M1, intervalli al 90 %, confronto SSE con C lungo.
+3. `refine`: Brent sui primi tre nodi di ogni massimo, poi su ogni nuovo vincitore finché ogni vincitore è raffinato; `sigma_edge`
+   considera i vincitori di tutti i massimi (M0, M1, libero, vincoli O2, nodi dell'inversione); § 8 aggiornato.
+4. Calo effettivo: regola prudenziale su tutte le coppie di nodi equivalenti della verità e di M0 (§ 5 e `realization`).
+5. Δ = 2 ed ere: frequenze log₁₀ BF₁₀ < −1, calibrazione inversa su M1 al 10 % (ruolo ampiezza) e lettura BF₁₀; nodo τ = 0
+   dell'inversione verificato esplicitamente con la calibrazione di Λ₂₁ (`o3_inversion["nodes"][0]`); inviluppo riportato quando esiste;
+   `tau_reading` riporta per ciascuna via le condizioni e ciò che la blocca.
+6. Catena: `chain_check` verifica anche `freeze_receipt_sha256` contro FREEZE_AT.json e l'elenco esatto dei prodotti A-T
+   (REPLICATES_AT.jsonl, SUMMARY_AT.json, CALIBRATION_AT_01b.json, CALIBRATION_AT_09.json); `run_tasks` controlla il seme di ogni riga
+   nuova; il processo Python attende il lock S5 in modo bloccante e lo tiene (niente finestra fra rilascio e acquisizione); lo script di
+   avvio non usa più `flock -n`.
+7. Protocollo: tolta la garanzia «esatta a meno di e⁻²⁵», passi effettivi documentati (5 nodi per lato iniziali e passo di 2 nodi = 0,10
+   dex con 41 nodi; 10 e 5 nodi = 0,125 dex con 81). Selftest aggiornato OK (/tmp/al_work/selftest2.log: finestre interne 11–41, scarto 2·10⁻¹³; chiavi a byte); prova a secco con
+   interruzione e ripresa dopo il selftest (/tmp/al_work/dry2.log, /tmp/al_work/dry2/). Timing con risposta realistica, un processo, S5
+   in corsa (macchina satura): /tmp/al_work/timing2.log (2,3–2,7 s per replica semplice, ~12 s con Δ = 2 ed ere o con il profilo (a, b),
+   3–4 s per le miscele; stima della corsa ≈ 950 000 s di CPU, cioè ~20 h con 12 processi su macchina satura, meno a macchina libera).
+Controlla anche che le correzioni non abbiano introdotto incoerenze con il protocollo rev. 4.1.

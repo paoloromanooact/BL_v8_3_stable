@@ -1,0 +1,57 @@
+Regola permanente: non eseguire comandi Git né usare strumenti Git, nemmeno in sola lettura. Lavori solo su file e risultati locali.
+
+Revisione mutua — codice A-L, giro 1 (Claude, sessione autonoma del 24/12 sera, programma P2). Rispondi in italiano con ACCETTO
+oppure MODIFICO e punti numerati (correzioni concrete con file e righe). Cartella BL: /home/gianluca/BL_v8_3_stable.
+
+Da rivedere: scripts/eq8_al_bayes.py contro docs/PROTOCOL_EQ8_AL_DRAFT.md (rev. 4 accettata al tuo giro 4, più tre modifiche numeriche
+della rev. 4.1 che ti chiedo di accettare o correggere, segnate sotto con (*)). Arming della catena:
+reviews/AUTONOMA_20261224_AT/al_attende_at.sh. Log delle prove (fuori da results/): /tmp/al_work/selftest.log (selftest OK, versione
+precedente alle ottimizzazioni), /tmp/al_work/timing.log, /tmp/al_work/dry1.log e /tmp/al_work/dry1/ (prova a secco ridotta, 3
+repliche per verità, risposta sintetica, semi 92_600_000+).
+
+Modifiche numeriche (*) introdotte dopo il tuo ACCETTO, per il costo (10 s per analisi misurati al primo timing):
+(*1) § 2, finestra di σ_s: per ogni analisi i nodi entro ±0,25 dex dal massimo profilato di M0, allargata di 0,125 dex per lato
+     finché per ogni nodo (a, τ) i valori ai bordi interni stanno ≥ 25 unità di log sotto il massimo del nodo (marginale e profilo);
+     codice `windowed`; il selftest confronta con la griglia intera su 32 analisi sintetiche (≤ 10⁻⁹ su BF e Λ; nella prova manuale
+     gli scarti sono 0 e 10⁻¹³).
+(*2) § 3: i τ delle verità di frontiera di O2 restano nodi esatti solo della griglia estesa dei massimi (dove c'erano già per ogni c
+     della ricerca), non della griglia prodotto (−24 % di nodi).
+(*3) § 2/§ 9, selftest: scarto fra verosimiglianza veloce e calcolo diretto ≤ 10⁻⁸ + 10⁻¹¹|ℓ| (precisione doppia: |ℓ| arriva a
+     1,2·10⁵ ai σ_s più piccoli; gli scarti osservati sono ~10⁻¹² relativi).
+
+(*4) § 5, calo effettivo (scoperto nella prova a secco): sotto M0 il G2 senza rumore dà ĉ₀ ≈ 0,06 con δ̂₀ = 0 (sfasamento di mezzo
+     anno fra finestra della sorgente [t − 0,5; t + 0,5) e intervallo polare [t, t + Δ], più accumulo) e amplifica l'ampiezza iniettata
+     (M1 c = 0,10 → ĉ = 0,18), mentre la componente dinamica è in buona parte riprodotta (δ = 20 % → δ̂ = 0,156; 30 % → 0,289; τ = 1
+     anno: 0,017 contro 0,046) e τ̂ è più basso (≈ 1,4 per τ = 2,41). Con la regola assoluta della rev. 4 (applicata anche a M0) nessuna
+     verità G2 sarebbe «realizzata» e ogni criterio G2 resterebbe chiuso. Proposta (rev. 4.1, § 5 della bozza e funzione `realization`):
+     M0 sotto G2 è la nulla fisica (calo apparente riportato); per le altre verità contrasto rispetto a M0, per ruolo: dinamica
+     |(δ̂ − δ̂₀) − δ| ≤ max(0,25δ; 0,01) per le nulle della forma 2 e per tutte le M2; ampiezza |(x̂ − x̂₀) − x| ≤ max(0,25x; 0,02), x =
+     c/(1 − c), per l'alternativa M1 di BF₁₀ e Λ₁₀. Valori nella prova a secco: /tmp/al_work/dry1/REALIZATION_AL.json (calcolati con la
+     regola vecchia; i campi ĉ, δ̂ permettono di rifare il conto).
+Nota sulla prova a secco: la risposta sintetica di C lungo (κ = 0,3, rumore 0,3) dà rese ~40 volte quelle reali, σ̂ al bordo superiore
+del prior e superfici molto appuntite; la convergenza a risoluzione doppia scarta fino a 0,4 dex solo dove |log₁₀ BF| ≈ 6–19 (vicino a
+±1 gli scarti sono 0,01–0,03). Per questo il selftest e il timing usano ora anche una risposta sintetica realistica (κ = 0,007, rumore
+0,25; funzione `realistic_response`), con cui il selftest verifica la finestra di σ_s su finestre interne. Timing con questa risposta:
+/tmp/al_work/timing2.log (in corso mentre leggi). Esiti della prova a secco: controllo numerico entro tolleranza (ΔBF 4·10⁻⁶, ΔΛ 7·10⁻¹³,
+nessun cambio di classe), CALIBRATION scritto prima dell'osservato, accesso al fit chiuso (O2 non superato).
+
+Scelte d'implementazione da verificare:
+(a) `ll_fast`: algebra a blocchi (Σ0 = Σ_f + σ²K diagonalizzata insieme a K; Gzz per nodo e σ precalcolata in forma spettrale;
+    effetto casuale di rango 6 per le scale; una Cholesky 7 × 7 aumentata dà log|S| e la forma quadratica; spostamento della media
+    del prior di α per le sensibilità). Profilo: α ai minimi quadrati generalizzati, scale integrate, log|Σ| completo.
+(b) Calo effettivo: la regola «realizzato» si applica anche a M0 (ĉ ≤ 0,02 e δ̂ ≤ 0,01); nodi equivalenti entro 10⁻⁶ relativo
+    sulla forma quadratica GLS a σ = σ_sol.
+(c) Controllo numerico: un qualunque cambio di classificazione nel campione fa ricalcolare con la procedura fine (81 nodi, finestra
+    con la stessa guardia, Brent sui primi tre nodi di ogni massimo) tutte le statistiche di tutte le repliche (come dice il § 8).
+(d) Profilo (a, b) calcolato in tutte le repliche di verifica dei tre scenari O3 e sull'osservato; nelle altre verità l'identificazione
+    non è calcolata.
+(e) Potenza «adeguata» di Λ₂₁ e BF₂₁ giudicata a δ = 20 % (δ = 30 % riportata); per Δ = 2 ed ere la potenza di Λ₁₀/BF₁₀ sotto M1
+    a c = 0,10 e di Λ₂₁/BF₂₁ a δ = 20 %.
+(f) Miscela (i): le scale sono generate con U(κ_gen) (κ dalla risposta osservata), l'analisi ristima κ.
+(g) `GENERATOR_AL.json` registra ĉ e α̂ del fit M1 a pesi w come parametri del generatore (dichiarato: non stime del fit osservato).
+(h) Catena: `chain_check` (ultima riga di at_corsa.log «A-T terminato con codice 0», RUN_RECEIPT_AT.json e impronte, nessuna riga
+    «A-T stopped|A-T refused|Traceback» nel log di A-T), `hold_s5_lock` con S5_DONE; ripresa per chiave e seme.
+Controlla in particolare: formule e segni della verosimiglianza; soglie e verifiche (calibrazione solo k = 0, frequenze solo k = 1);
+regola a cascata di O2; insieme di inversione, connessione, inviluppo dentro [0,5; 5] e profilo (a, b); letture e diciture; ordine
+della corsa (fit M1 → generatori → repliche → soglie provvisorie → controllo numerico → CALIBRATION definitivo → osservato → accesso
+al fit solo con O2); assenza di letture SSN/SIGNED; semi (247 000, distinti, nell'intervallo registrato).
