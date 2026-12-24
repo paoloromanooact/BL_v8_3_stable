@@ -3,12 +3,15 @@
 Claude, 24/12/2026 pomeriggio, su richiesta di Gianluca («vorrei che mi facessi un programma dettagliato e con la schedula delle
 cose da fare e che faremo»). Revisione con Codex: `reviews/AUTONOMA_20261224_AT/RISPOSTA_CODEX_PROGRAMMA_*.txt`. Si affianca al
 programma generale (`docs/PROGRAMMA_EQ8_NOTA_20261215.md`, §§ 34–35), che resta il registro degli esiti. Rev. 2 dopo il MODIFICO
-di Codex al giro 1 (`RISPOSTA_CODEX_PROGRAMMA_R1.txt`, 7 punti).
+di Codex al giro 1 (`RISPOSTA_CODEX_PROGRAMMA_R1.txt`, 7 punti). **Rev. 3** (Gianluca: «con codex avevate fatto un programma
+concordato, cercalo e aggiungilo al tuo programma»; «hai messo nel programma anche la verosimiglianza?»): integrato il programma
+concordato del 17/12 (§ 6 sotto) e resa esplicita l'analisi di verosimiglianza (P1, P5b). Rev. 4 dopo il MODIFICO di Codex
+al giro 3 (`RISPOSTA_CODEX_PROGRAMMA_R3.txt`, 7 punti).
 
 ## 0. Obiettivo e regole
 
-- **Obiettivo (Gianluca, 24/12):** per ogni dato disponibile dire forma 1 (eq. 1) o forma 2 (eq. 2) dell'eq. (8), e τ (eq. 2, 4,
-  17), **con una significatività calibrata**: falsi favori ≤ 62/1000 sotto ogni nulla, potenza con limite di Wilson ≥ 80 % a un
+- **Obiettivo (Gianluca, 24/12):** per ogni dato disponibile **valutare se i dati distinguono** la forma 1 (eq. 1) dalla forma 2
+  (eq. 2) dell'eq. (8) **e se consentono di stimare τ** (eq. 2, 4, 17), **con una significatività calibrata**: falsi favori ≤ 62/1000 sotto ogni nulla, potenza con limite di Wilson ≥ 80 % a un
   calo del 20 %, copertura dell'intervallo di τ verificata (O3 del § 16), affidabilità delle probabilità P(M | dati) misurata.
   Ogni esito si legge con le diciture concordate: «favore calibrato», «non calibrato», «evidenza non decisiva», «non decidibile
   per potenza», «τ non identificato sul dato», «τ identificato sul dato, stima non riportabile».
@@ -46,8 +49,25 @@ superiore). **Le date di P4–P8 sono condizionate alla fine di S5**, che si agg
   propagato alle rese più una componente solare con prior proprio (G1 come robustezza), calibrazione sotto G1 e G2 con le verità
   di A-T (iniezione nella sorgente prima dell'accumulo), stesse regole di lettura, identificabilità e O3 di A-T, affidabilità di
   P(M | dati); prior di τ 0,1–5 anni primario, 1–5 e 1–10 in sensibilità.
-- **Domanda:** sulla resa polare secolare (eq. 23, dieci cicli, l'unica leva sulle differenze fra cicli) le due forme si
-  distinguono con significatività calibrata, e τ è identificato?
+- **Verosimiglianza, accanto al bayesiano (stessa verosimiglianza, senza prior): estensione del 24/12** (risposta alla domanda di
+  Gianluca sulla verosimiglianza; i test Λ non sono nel programma del 17/12, che resta il riferimento per O1–O3):
+  - **test del rapporto di verosimiglianza** Λ₂₁ = 2[ℓ̂(M2) − ℓ̂(M1)] e Λ₁₀ = 2[ℓ̂(M1) − ℓ̂(M0)] (parametri profilati), soglie dal
+    quantile simulato sotto le nulle (G1 e G2, repliche distinte per calibrazione e verifica, ripetendo l'intera procedura:
+    correzione (ii)); potenza di Λ₂₁ sotto M2 a δ = 20 % e 30 %, potenza di Λ₁₀ sotto M1. **Λ₂₁ misura il miglioramento del fit
+    sul campione e non sostituisce O1**, che richiede un guadagno predittivo fuori blocco calibrato anche contro M3 e M5;
+  - **O2:** limite sul calo dinamico δ ottenuto **invertendo** il test calibrato («nessun margine dichiarabile» è un esito ammesso);
+  - **O3:** insieme di confidenza di τ per inversione del test sul profilo di verosimiglianza (come la secondaria 3 di C lungo);
+    in ciascuno scenario limite inferiore di Wilson 95 % ≥ 80 % per rilevazione e identificazione congiunte, più la copertura
+    verificata; τ riportato solo con intervallo chiuso lontano dai bordi;
+  - **O1 nella forma predittiva** (fuori ciclo, M2 contro M1, M3 e M5): se il disegno lo consente; se resta descrittivo, la sintesi
+    scrive «O1 non valutato con calibrazione» (da decidere nel protocollo con Codex);
+  - **calibrazione:** si verifica che le iniezioni nella sorgente realizzino davvero il δ richiesto sulla resa; gli scenari
+    irraggiungibili si registrano;
+  - **accesso al fit osservato e pubblicazione di τ:** criteri fissati nel protocollo **prima delle simulazioni** (il § 16 lega il
+    fit a O1 oppure O2 e τ a O3); un eventuale uso di Λ₂₁ per aprire l'accesso al posto di O1 è una modifica da portare a Gianluca.
+- **Domanda:** sulla resa polare secolare (eq. 23; 11 cicli, 14–24, il primo e l'ultimo parziali; l'unica leva sulle differenze
+  fra cicli) i dati distinguono le due forme con significatività calibrata, con i fattori di Bayes e con il rapporto di
+  verosimiglianza, e consentono di identificare τ?
 - **Durata:** 2–4 h con i giri di Codex. **Uscita:** ACCETTO di Codex.
 
 ### P2 — Codice A-L, prove, congelamento (24/12 sera → 25/12 mattina)
@@ -87,18 +107,35 @@ superiore). **Le date di P4–P8 sono condizionate alla fine di S5**, che si agg
   (fattori di Bayes osservati già noti dal § 6.6); τ si riporta solo con favore calibrato a M2, O3 superato e τ identificato sul
   dato. **Durata:** ≈ 2 h.
 
-### P6 — Esiti di A-L (25–26/12, dopo A-T)
+### P5b — A-T-V: verosimiglianza calibrata con SSN e aree (nuovo protocollo; protocollo e codice il 25/12, corsa in catena dopo A-L)
+
+- A-T è congelato e non si cambia: la parte di verosimiglianza è un **passo nuovo**, con protocollo proprio, sugli stessi dati
+  (efficienza HMI, T da SSN 01b e dalle aree 09, livelli C2 primario e R1), stessa verosimiglianza a rumore fisso, stesse verità.
+- **Contenuto (estensione del 24/12 con gli obiettivi del § 16):** test del rapporto di verosimiglianza Λ₂₁ (potenza sotto M2 a
+  δ = 20 % e 30 %) e Λ₁₀ (potenza sotto M1) con soglie simulate su repliche distinte per calibrazione e verifica, ripetendo
+  l'intera procedura; limite su δ per inversione del test (O2); insieme di confidenza di τ per inversione, con Wilson inferiore
+  ≥ 80 % per rilevazione e identificazione congiunte in ciascuno scenario e copertura verificata (O3); O1 predittivo fuori blocco
+  contro M1, M3 e M5 se calibrabile, altrimenti «O1 non valutato con calibrazione» (Λ₂₁ non lo sostituisce); confronto con le
+  letture bayesiane di A-T. **Post hoc** (risposta già aperta in A e nel § 6.6), dichiarato.
+- **Generatore, da fissare nel protocollo prima della corsa:** la correzione (i) del § 16 chiede i residui di M1 dopo il
+  congelamento; A-T ha usato il generatore E-b con eccezione dichiarata. A-T-V o rispetta (i), o dichiara di nuovo l'eccezione per
+  restare confrontabile con A-T. Criteri d'accesso al fit e alla pubblicazione di τ fissati prima delle simulazioni (come in P1).
+- **Avvio:** le stesse condizioni di P2 (congelamento dopo ACCETTO, A-L concluso e verificato, lock di S5 per tutta la corsa).
+- **Costo atteso:** dell'ordine di A-T (decine di minuti di CPU), da misurare con il timing. Corsa in catena dopo A-L (§ 5).
+
+### P6 — Esiti di A-L (subito dopo la corsa di A-L)
 
 - Riconteggi di Claude e di Codex, letture sotto G1 e G2 (verdetto robusto solo se passa sotto entrambi), § 35.2, righe D.
   La resa polare (eq. 23) è una verifica **indiretta** dell'efficienza dell'eq. (8); τ con le stesse tre condizioni di A-T.
   **Durata:** ≈ 2 h dopo la corsa.
 
-### P7 — Sintesi della significatività (26/12)
+### P7 — Sintesi della significatività (dopo la fine e i riconteggi di A-T-V)
 
 - `reviews/AUTONOMA_20261224_AT/SINTESI_AT_AL.md`, rivista da Codex: **una tabella unica** per dato (B_r HMI: passo A; SSN mensile:
-  A-T, S2, S5-SSN; B_r HMI lisciato a lungo: S5-B_r Nord; aree: A-T; resa polare secolare: C lungo, A-L), accanto ai valori
-  descrittivi del § 6.6, con verdetto sulle due forme, falsi favori, potenza, stato di τ (identificazione, O3, copertura) e
-  affidabilità di P(M | dati); «non applicabile» per le metriche estranee a un metodo. Nessuna lettura oltre ciò che la calibrazione
+  A-T, A-T-V, S2, S5-SSN; B_r HMI lisciato a lungo: S5-B_r Nord; aree: A-T, A-T-V; resa polare secolare: C lungo, A-L), accanto ai
+  valori descrittivi del § 6.6, con **colonne distinte** per verdetto bayesiano sulle due forme, Λ₂₁, Λ₁₀, O1, O2, O3 (falsi
+  favori, potenza, identificazione, copertura) e affidabilità di P(M | dati); «non applicabile» per le metriche estranee a un
+  metodo, «O1 non valutato con calibrazione» dove vale. Nessuna lettura oltre ciò che la calibrazione
   consente. Dopo l'ACCETTO di Codex sulla sintesi: marcatore `FINITO` del lavoro A-T/A-L.
 
 ### P8 — Resoconto aggiornato (26–27/12)
@@ -126,16 +163,55 @@ repository MWO (rinviato il 18/11), filoni non legati all'eq. (8).
 
 ## 4. Calendario (Europe/Rome; stime, da aggiornare)
 
+(La tabella del calendario include ora P5b; vedi anche il § 6 per i passi del programma concordato del 17/12.)
+
 | Quando | Attività | Macchina | Chi |
 |---|---|---|---|
 | 24/12, 15:00–19:00 | P1: bozza A-L e giri di Codex | S5 (14 processi) | Claude, Codex |
 | 24/12, 19:00–24:00 | P2: codice A-L, selftest, prova a secco e timing, revisione del codice | S5 + 1 processo in tutto | Claude, Codex |
 | 25/12, mattina | P2: congelamento A-L e catena A-T → A-L armata; P3: manifest, controlli e codice B_φ | S5 + 1 processo in tutto | Claude, Codex |
 | 25/12, ≈ 06:00–06:30 (scenario a ritmo costante) | fine della potenza S5-SSN; verità incrociate, riepiloghi, poi S5-B_r Nord | S5 | automatico |
-| dopo la fine di S5 (stima: 25/12, metà mattina–sera) | A-T (≈ 5–10 min) → A-L (dal timing, se congelato e A-T riuscito) | A-T/A-L in corsa | automatico |
-| dopo la fine di S5 | P4 (S5, sessione autonoma) e P5 (A-T): riconteggi e letture; P3: corsa e riconteggio B_φ | A-T/A-L se in corsa | Claude, Codex |
-| dopo A-L (stima: 26/12) | P6 (A-L), P7 (sintesi) | libera | Claude, Codex |
+| dopo la fine di S5 (stima: 25/12, metà mattina–sera) | A-T (≈ 5–10 min) → A-L (dal timing, se congelato e A-T riuscito) → A-T-V (se congelato e A-L riuscito) | catena in corsa | automatico |
+| dopo la fine di S5 | P4 (S5, sessione autonoma) e P5 (A-T): riconteggi e letture; P3: corsa e riconteggio B_φ | catena se in corsa | Claude, Codex |
+| 25/12, dopo il congelamento di A-L | P5b: protocollo e codice A-T-V, revisione, congelamento (condizioni di P2) | S5 o catena + 1 processo in tutto | Claude, Codex |
+| subito dopo la corsa di A-L | P6 (A-L): riconteggi e letture | catena se in corsa | Claude, Codex |
+| dopo la corsa di A-T-V (stima: 26/12) | riconteggi di A-T-V, poi P7 (sintesi) | libera (catena conclusa) | Claude, Codex |
 | dopo P7 (stima: 26–27/12) | P8 (resoconto), decisioni D1–D3 | libera | Claude, Codex, Gianluca |
 
 I tempi dipendono da S5-B_r (da rimisurare), dal costo di A-L (dal timing) e dalla disponibilità di Codex: se Codex non ha crediti,
 il passo aspetta (nessun congelamento senza ACCETTO).
+
+## 5. Nota sul calendario di P5b
+
+A-T-V (P5b) si prepara dopo il congelamento di A-L (25/12) e gira in catena dopo A-T e A-L: S5 → A-T → A-L → A-T-V, una corsa
+pesante alla volta. Il riconteggio di Claude e di Codex segue la corsa.
+
+## 6. Programma concordato del 17/12 (§ 16 del programma generale) — stato e prosecuzione
+
+Testo concordato: `reviews/NOTE_CODEX/PROGRAMMA_TAU_FORME_20261217_PER_CODEX.txt` (REV. 2, Codex ACCETTO; Gianluca «ok va bene»),
+nato dal piano del 16/12 (`reviews/NOTE_CODEX/TAU_E_FORME_EQ8_PROPOSTA_20261216_PER_CODEX.txt`: A bayesiano, B linea di base
+lunga, C resa polare, D dinamo). **Obiettivi:** O1 (la derivata migliora la previsione dell'efficienza a pari T: guadagno fuori
+blocco di M2 su M1, calibrato anche contro il ritardo M3 e la memoria M5), O2 (calo dinamico δ fra il 1° e il 3° quartile di |Ṫ|
+a T mediano, o limite per inversione di test calibrati; «nessun margine dichiarabile» ammesso), O3 (τ con intervallo: Wilson
+inferiore ≥ 80 % per rilevazione e identificazione congiunte, copertura verificata, τ = √(b/a) solo con entrambi i coefficienti
+vincolati e intervallo chiuso lontano dai bordi). **Correzioni di metodo** valide per ogni passo nuovo: (i) generatore dai residui
+di M1 dopo il congelamento; (ii) soglie simulate con repliche distinte per calibrazione e verifica, ripetendo l'intera procedura.
+
+| Passo del 17/12 | Stato | Esito per O1–O3 |
+|---|---|---|
+| P0: H6 SSN; riconteggio di A su HMI | fatto (§§ 17, 20) | H6 SSN: 18/18 verdetti «non calibrato»; A-HMI: BF₂₁ non decisivi, potenza insufficiente |
+| P1: A, stadio `arise` (5000 repliche, eccezione a (i) dichiarata) | fatto (§ 20; Codex ACCETTO) | BF₂₁ non decisivi, potenza insufficiente (resoconto § 6.5) |
+| P2: audit DPD (B0) | fatto (ACCETTO del 17/12) | — (disegno) |
+| P3: B1, Mount Wilson 1976–2012, T dalle aree, C2 governa | fatto (§ 19) | O1 potenza 45,5 % a δ = 20 %; O2 nessun margine; O3 mai; fit chiuso |
+| P4: fit unico B2 | non eseguito | accesso chiuso (né O1 né O2) |
+| Applicazioni successive degli stessi obiettivi: S2 (T = ±√SSN mensile, § 28) | fatto | O1 non superato (potenza 20,5 % N, 16,5 % S a δ = 20 %; al Nord fallisce anche il controllo dei falsi positivi in due scenari estremi); O2 nessun margine; O3 mai; fit non ammesso |
+| S5 (lisciatura lunga, SSN e B_r Nord) | in corsa | da leggere in P4 |
+| Rinviato: C lungo (resa polare secolare) | fatto il 21/12 (§ 22.1) | indeciso, non decidibile per potenza (23,9 % per un calo del 20 % per deviazione standard di \|Ṫ\|; sotto G2 il bersaglio era irraggiungibile); secondaria 3: tutta la griglia di τ 0–5 anni ammessa |
+| Rinviato: D (fit di dinamo) | fatto e chiuso (§§ 29–33) | modelli non adeguati o fit non calibrati; τ non stimato |
+
+**Prosecuzione in questo programma:** i passi nuovi usano gli stessi obiettivi e le stesse correzioni, **salvo le eccezioni
+dichiarate nei loro protocolli** (A-T: generatore E-b invece dei residui di M1). A-T (P5) **verifica la calibrazione** dei fattori di
+Bayes e l'O3 per SSN e aree (protocollo congelato: la lettura osservata segue la calibrazione registrata); A-T-V (P5b) e A-L
+(P1, P2, P6) aggiungono, come estensione del 24/12, i test del rapporto di verosimiglianza e O2, O3 per inversione, con O1
+predittivo valutato a parte. Per A-L e A-T-V i criteri d'accesso al fit osservato e alla pubblicazione di τ si fissano prima delle
+simulazioni (il § 16 li lega a O1 oppure O2 e a O3). La sintesi P7 tiene in colonne distinte BF, Λ₂₁, Λ₁₀, O1, O2, O3.

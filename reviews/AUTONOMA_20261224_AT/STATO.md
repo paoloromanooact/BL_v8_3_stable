@@ -35,3 +35,8 @@
   `docs/PROGRAMMA_EQ8_20261224.md` (P1 protocollo A-L → P2 codice e congelamento A-L → P3 pilota B_φ → P4 esiti S5 → P5 esiti A-T →
   P6 esiti A-L → P7 sintesi → P8 resoconto → P9 bibliografia; decisioni D0–D3). Codex MODIFICO (7 punti), **ACCETTO al giro 2**.
   Prossimo: P1.
+- **24/12 pomeriggio — Claude ↔ Codex, programma rev. 3–4:** su richiesta di Gianluca integrato il programma concordato del 17/12
+  («Programma per τ e le due forme», REV. 2, § 16: O1–O3 e correzioni (i)–(ii)) con tabella di stato dei suoi passi, e resa
+  esplicita la verosimiglianza come estensione del 24/12: test del rapporto di verosimiglianza Λ₂₁ e Λ₁₀ calibrati, O2 e O3 per
+  inversione, O1 predittivo distinto, in A-L (P1) e nel nuovo passo A-T-V (P5b, protocollo nuovo, corsa in catena dopo A-L). Codex
+  MODIFICO al giro 3 (7 punti), **ACCETTO al giro 4**. Prossimo: P1 (protocollo A-L).
