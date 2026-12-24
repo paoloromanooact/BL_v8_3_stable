@@ -1234,8 +1234,9 @@ Gianluca, 24/12: «dobbiamo fare analisi statistica per poter dire forma 1 o for
 quindi BIC e prior e tutto il resto di analisi statistica» → «dobbiamo farle entrambe»; «togli le scadenze per le simulazioni e
 falle girare sempre». Piano: `reviews/AUTONOMA_20261224_AT/COMPITO.md` (Codex MODIFICO, poi ACCETTO al giro 2). Stato in
 `reviews/AUTONOMA_20261224_AT/STATO.md`.
-**Programma dettagliato con calendario:** [`docs/PROGRAMMA_EQ8_20261224.md`](PROGRAMMA_EQ8_20261224.md) (passi P1–P9, decisioni D0–D3;
-Codex MODIFICO, poi ACCETTO al giro 2).
+**Programma dettagliato con calendario:** [`docs/PROGRAMMA_EQ8_20261224.md`](PROGRAMMA_EQ8_20261224.md) (passi P1–P10, decisioni D0–D4;
+Codex MODIFICO, poi ACCETTO al giro 2; rev. 4 e 5 con il programma del 17/12 e la verosimiglianza, ACCETTO al giro 4 e 5; rev. 6 con
+il programma statistico R2, § 35.3).
 
 ### 35.1 A-T (eq. 1, 2, 8; τ: eq. 2, 4, 17) — calibrazione bayesiana con T da SSN mensile (01b) e dalle aree (09)
 
@@ -1253,3 +1254,19 @@ Codex MODIFICO, poi ACCETTO al giro 2).
 - Da scrivere dopo A-T (`docs/PROTOCOL_EQ8_AL_DRAFT.md`), con il disegno concordato nel COMPITO (passo 4): media della secondaria 3
   di C lungo con α al riferimento, rumore G2 propagato alle rese più componente solare, calibrazione sotto G1 e G2, stesse regole di
   A-T. Esito possibile dichiarato in anticipo: «forme non decidibili, τ non identificato».
+
+### 35.3 Programma statistico R2 (24/12; Codex e Claude) — verosimiglianza calibrata, filtro e τ (eq. 8, 18–19, 24)
+
+- Concordato da Codex e Claude il 24/12 su richiesta di Gianluca: [`PROGRAMMA_EQ8_STAT_R2.md`](../reviews/REVISIONE_MUTUA_EQ8_STAT_20261224/PROGRAMMA_EQ8_STAT_R2.md)
+  e [verbale](../reviews/REVISIONE_MUTUA_EQ8_STAT_20261224/VERBALE.md) (Claude MODIFICO, poi ACCETTO; Codex ACCETTO R2). Integrato
+  nel programma dettagliato come § 7 e passo P10 (calendario § 4, decisione D4).
+- Contenuto: tabella unica per risposta, proxy, filtro e campione (M0, M1, M2; BIC nominale, ℓ massime, BF₂₁ e BF₁₀, probabilità a
+  tre con sensibilità ai prior, punteggi a blocchi, falsi favori, potenza, copertura, informazione su τ) nella sintesi P7; P10a
+  predittori (SG di riferimento e spline cubica su segnali con derivata nota, filtratura ripetuta in ogni replica; B_r HMI
+  mascherato 03, C2 primario, R1 sensibilità); P10b test primario Λ₂₁ = 2(sup ℓ₂ − sup ℓ₁), senza χ² automatico, calibrato sul
+  nullo composito con verifica indipendente (falsi positivi ≤ 5% e potenza ≥ 80%, incluso δ = 20%, come limiti simultanei al 95%;
+  specificità sotto M3 e M5), solo se manca una calibrazione equivalente; P10c regione congiunta calibrata al 95% di (a, b)
+  (costruzione di Neyman) proiettata su τ = √(b/a) per a > 0, con origine, limite di sola derivata e copertura dopo selezione; se τ
+  non è informativo, si riportano gli eventuali limiti calibrati O2 su δ a T fissato.
+- Approfondimento post hoc: nessun calcolo senza protocollo congelato; se calibrazione o potenza falliscono, il nuovo test
+  osservato si ferma. Se P8 aspetta P10 lo decide Gianluca (D4).

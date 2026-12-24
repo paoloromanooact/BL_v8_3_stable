@@ -7,7 +7,9 @@ di Codex al giro 1 (`RISPOSTA_CODEX_PROGRAMMA_R1.txt`, 7 punti). **Rev. 3** (Gia
 concordato, cercalo e aggiungilo al tuo programma»; «hai messo nel programma anche la verosimiglianza?»): integrato il programma
 concordato del 17/12 (§ 6 sotto) e resa esplicita l'analisi di verosimiglianza (P1, P5b). Rev. 4 dopo il MODIFICO di Codex
 al giro 3 (`RISPOSTA_CODEX_PROGRAMMA_R3.txt`, 7 punti). Rev. 5 (Gianluca: «adesso c'è tutto?»): BIC e supporto relativo R(τ)
-resi espliciti in P1, P5b e P7, come nel resoconto (§§ 6.3–6.4).
+resi espliciti in P1, P5b e P7, come nel resoconto (§§ 6.3–6.4). **Rev. 6** (Codex MODIFICO al giro 6, 3 punti, applicati; Gianluca, 24/12 sera: il programma statistico R2
+concordato da Codex e Claude «devi inserirlo anche nel programma, ovviamente»): il § 7 (P10a–c, aggiunto da Codex dopo due giri
+con Claude) entra fra i passi (P10 nel § 2), nel calendario (§ 4) e nelle decisioni (D4); file R2 e verbale nel repository.
 
 ## 0. Obiettivo e regole
 
@@ -155,6 +157,16 @@ superiore). **Le date di P4–P8 sono condizionate alla fine di S5**, che si agg
 - § 34, attività 2: voci parziali o non lette che sostengono un'affermazione precisa (Fan, Chang e altre), con il criterio del § 11
   (anche se esterne ai testi di P7–P8).
 
+### P10 — Programma statistico R2 del 24/12: filtro, Λ₂₁ calibrato su HMI 03, regione di (a, b) e τ (dopo P7; dettagli nel § 7)
+
+- Programma concordato da Codex e Claude il 24/12 (`reviews/REVISIONE_MUTUA_EQ8_STAT_20261224/PROGRAMMA_EQ8_STAT_R2.md`, verbale
+  `VERBALE.md` nella stessa cartella; Claude MODIFICO, poi ACCETTO; Codex ACCETTO R2). Passi P10a (predittori: SG di riferimento e
+  spline su segnali con derivata nota, B_r HMI mascherato 03, C2 primario, R1 sensibilità), P10b (test primario Λ₂₁ calibrato sul
+  nullo composito e verificato con semi distinti, solo se P7 mostra che manca una calibrazione equivalente), P10c (regione congiunta
+  calibrata di (a, b) per inversione dei test e proiezione su τ, subordinata a costi e identificabilità): testo nel § 7.
+- Ogni passo ha protocollo proprio, revisione reciproca di testo e codice, congelamento prima dei calcoli e riconteggi
+  indipendenti; le corse pesanti seguono la catena S5 → A-T → A-L → A-T-V, una alla volta e senza scadenze.
+
 ## 3. Decisioni che spettano a Gianluca
 
 - **D0 (solo se si vuole cambiare):** i riconteggi di S5 restano alla sessione autonoma del 24/12 (assegnazione già programmata,
@@ -162,6 +174,9 @@ superiore). **Le date di P4–P8 sono condizionate alla fine di S5**, che si agg
 - **D1 (dopo P7):** quarta famiglia di dinamo o D3-R3 (un nuovo protocollo per l'instabilità del fit di D3-R), oppure fermarsi.
 - **D2 (dopo P7–P8):** via e **data** di una scaletta di articolo (nessuna bozza finché Gianluca non lo dice).
 - **D3:** se A-T o A-L dessero un favore calibrato o un τ identificato, quali verifiche aggiuntive aprire (nuovo protocollo).
+- **D4 (prima di P8):** il resoconto P8 esce dopo P7 senza aspettare P10, con P10 come addendum datato (ordine concordato nel
+  § 7), oppure aspetta e incorpora gli esiti di P10a–c (o il motivo dell'arresto); l'addendum datato e versionato serve solo se
+  il resoconto è già uscito.
 - Ogni cambio di dati o di programma che emerga strada facendo si porta a Gianluca appena emerge.
 
 **Fuori programma (rinviati da Gianluca):** test prospettici su anni (esclusi il 21/12), modello d'osservazione S42 del
@@ -169,7 +184,7 @@ repository MWO (rinviato il 18/11), filoni non legati all'eq. (8).
 
 ## 4. Calendario (Europe/Rome; stime, da aggiornare)
 
-(La tabella del calendario include ora P5b; vedi anche il § 6 per i passi del programma concordato del 17/12.)
+(La tabella del calendario include ora P5b e P10; vedi anche il § 6 per i passi del programma concordato del 17/12 e il § 7 per R2.)
 
 | Quando | Attività | Macchina | Chi |
 |---|---|---|---|
@@ -182,7 +197,10 @@ repository MWO (rinviato il 18/11), filoni non legati all'eq. (8).
 | 25/12, dopo il congelamento di A-L | P5b: protocollo e codice A-T-V, revisione, congelamento (condizioni di P2) | S5 o catena + 1 processo in tutto | Claude, Codex |
 | subito dopo la corsa di A-L | P6 (A-L): riconteggi e letture | catena se in corsa | Claude, Codex |
 | dopo la corsa di A-T-V (stima: 26/12) | riconteggi di A-T-V, poi P7 (sintesi) | libera (catena conclusa) | Claude, Codex |
-| dopo P7 (stima: 26–27/12) | P8 (resoconto), decisioni D1–D3 | libera | Claude, Codex, Gianluca |
+| dopo P7 (stima: 26–27/12 se Gianluca conferma l'ordine del § 7 in D4; altrimenti dopo P10) | P8 (resoconto), decisioni D1–D4 | libera | Claude, Codex, Gianluca |
+| dopo P7 e i riconteggi della catena (stima: dal 27/12) | P10a: specifica dei predittori (Codex propone, Claude rivede), protocollo, congelamento, poi prove su segnali sintetici con derivata nota | libera, un processo | Codex, Claude |
+| dopo P10a (stima: 28–29/12; durata dal timing) | P10b, solo se P7 non trova una calibrazione equivalente di Λ₂₁ su HMI 03: protocollo, dimensionamento di repliche e margine, congelamento, corsa (calibrazione e verifica con semi distinti), riconteggi | una corsa pesante alla volta | Claude, Codex |
+| dopo P10b, oppure dopo P10a se P7 documenta una calibrazione equivalente di Λ₂₁, previa verifica di costi e identificabilità di (a, b) | P10c: protocollo, griglia di Neyman, corsa, riconteggi; addendum datato a P7 e P8 (o motivo dell'arresto) | una corsa pesante alla volta | Claude, Codex |
 
 I tempi dipendono da S5-B_r (da rimisurare), dal costo di A-L (dal timing) e dalla disponibilità di Codex: se Codex non ha crediti,
 il passo aspetta (nessun congelamento senza ACCETTO).

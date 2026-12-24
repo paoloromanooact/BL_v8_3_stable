@@ -42,3 +42,6 @@
   MODIFICO al giro 3 (7 punti), **ACCETTO al giro 4**. Prossimo: P1 (protocollo A-L).
 - **24/12 — programma rev. 5:** aggiunti in modo esplicito BIC e supporto relativo R(τ) (descrittivi) in A-L, A-T-V e nella sintesi;
   Codex, alla domanda «manca qualcosa di già concordato o richiesto da Gianluca?», **ACCETTO, nessuna mancanza**.
+- **24/12 sera — programma rev. 6:** Gianluca: il programma statistico R2 concordato da Codex e Claude (§ 7, P10a–c) «devi inserirlo
+  anche nel programma, ovviamente» → passo P10 nel § 2, righe P10a–c nel calendario, decisione D4 (P8 dopo P7 o dopo P10), § 35.3 del
+  programma generale; file R2 e verbale nel repository. Codex MODIFICO al giro 6 (3 punti, applicati), **ACCETTO al giro 7**.
