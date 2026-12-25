@@ -1,0 +1,665 @@
+Reading additional input from stdin. Close stdin to start the turn.
+WARNING: This thread is configured to ask a human for approval. `codex exec` runs non-interactively and immediately rejects approval requests it receives.
+- To review requests yourself, run this turn from the TUI.
+- To change the thread's saved reviewer, pass `--approvals-reviewer auto-review` to `codex exec resume`.
+- To disable approval prompts for this and future turns, pass `--config 'approval_policy="never"'` to `codex exec resume`.
+OpenAI Codex v0.180.0
+--------
+workdir: /home/gianluca/BL_v8_3_stable
+model: gpt-6.2-sol
+provider: openai
+approval: on-request
+sandbox: read-only
+reasoning effort: high
+reasoning summaries: none
+session id: 01a2abba-6dee-75e1-94c8-c3ffa96540cf
+--------
+user
+Regola permanente: non eseguire comandi Git né usare strumenti Git, nemmeno in sola lettura. Lavori solo su file e risultati locali.
+
+Sei Codex, revisore di Claude nel progetto BL (/home/gianluca/BL_v8_3_stable). Rispondi in italiano.
+Dopo il tuo CONFERMO/ACCETTO sul riconteggio di S5 (reviews/AUTONOMA_20261224/RISPOSTA_CODEX_S5_RICONTEGGIO.txt; lacune dello
+script di Claude corrette e riconteggio rieseguito senza discordanze, claude_riconteggio_s5.out), Claude ha scritto i testi
+dell'esito. Rivedili contro i riepiloghi (results/EQ8_SSN/S5_LONG/, results/EQ8_HMI/S5_BR_LONG/), contro il protocollo congelato
+docs/PROTOCOL_EQ8_S5_LONG_SMOOTHING.md e contro la tua risposta al riconteggio (inclusi i tuoi due rilievi: confronto con S2 non
+attribuibile alla sola lisciatura; 0,19 è del secondario CR_CELLS, sensibilità SSN al più 0,07):
+1. docs/PROGRAMMA_EQ8_NOTA_20261215.md: nuovo «### 34.4 Esito di S5» (prima del § 35) e la riga «Alla fine di S5» della tabella
+   del § 34.2.
+2. docs/TABELLA_D_EQ8_NOTA_BOZZA_20261216.md: nuova riga «Forme 1–2 dell'eq. (8) e τ con T lisciato a lungo … (S5)» (dopo la
+   riga S2) e le aggiunte di S5 nelle righe «Stima di τ», § 9.5, § 9.6, § 9.7 (robustezza a bin, finestra e τ), § 10.5.
+3. docs/PROGRAMMA_EQ8_20261224.md: righe S5 e «Sessione autonoma del 24/12» della tabella di stato, titolo di P4, riga S5 della
+   tabella degli obiettivi.
+4. docs/HANDOFF.md: nuova sezione «Ripresa — 25 dicembre 2026».
+Per ogni numero controlla il file; per ogni parola controlla che non dica più dei dati (post hoc, descrittivo, «non decidibile per
+potenza» non prova l'assenza, nessun fit). Verifica in particolare: 119/86 celle e 93 celle CR (protocollo § 1 e § 4), Wilson,
+FP «al più 7,7% nei nulli e 8,3% negli angoli» sui tre primari, O2 8%/0%/4%, O3 2/12/1 su 200, specificità 1,9/3,6/2,8%,
+secondari 3/19/15% (SSN) e 10/15% (B_r), verità incrociata 6% (10% con SG49), 24%/16%, FP 11,2%/13,7%.
+Chiudi con una riga: ACCETTO, MODIFICO (con l'elenco delle correzioni) o RIFIUTO.
+codex
+Verifico i testi sui file locali, partendo dal piano e dal passaggio di consegne. Per il § 7.1 e l’eq. (8) controllerò anche i denominatori e i limiti delle conclusioni su τ.
+exec
+/bin/bash -lc 'head -4 docs/PROJECT_STATUS.md' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+# Stato del progetto
+
+## Punti fissi correnti — fase solo HMI
+
+
+exec
+/bin/bash -lc 'rg --files results/EQ8_SSN/S5_LONG results/EQ8_HMI/S5_BR_LONG | head -30' in /home/gianluca/BL_v8_3_stable
+exec
+/bin/bash -lc 'head -10 docs/BL_WORK_PLAN.md' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+results/EQ8_SSN/S5_LONG/SUMMARY_S2_SG25_N.json
+results/EQ8_SSN/S5_LONG/SUMMARY_S2_SG7_N.json
+results/EQ8_SSN/S5_LONG/PRECHECK_S5.json
+results/EQ8_SSN/S5_LONG/SUMMARY_S2_SG7_S.json
+results/EQ8_SSN/S5_LONG/SUMMARY_S5_CROSS.json
+results/EQ8_SSN/S5_LONG/SSN_DONE
+results/EQ8_SSN/S5_LONG/SUMMARY_S2_SG49o2_N.json
+results/EQ8_SSN/S5_LONG/SUMMARY_S2_SG13_S.json
+results/EQ8_SSN/S5_LONG/GENERATOR_S5.npz
+results/EQ8_SSN/S5_LONG/SUMMARY_S2_CR_CELLS.json
+results/EQ8_SSN/S5_LONG/KEYS_S5.csv
+results/EQ8_SSN/S5_LONG/SUMMARY_S2_SG49after_S.json
+results/EQ8_SSN/S5_LONG/SUMMARY_S2_SG49o2_S.json
+results/EQ8_SSN/S5_LONG/NIGHT_STATUS
+results/EQ8_SSN/S5_LONG/SUMMARY_S2_SG25_S.json
+results/EQ8_SSN/S5_LONG/SUMMARY_S2_R1.json
+results/EQ8_SSN/S5_LONG/SUMMARY_S2_SG13_N.json
+results/EQ8_SSN/S5_LONG/SUMMARY_S2_SG49after_N.json
+results/EQ8_SSN/S5_LONG/run.log
+results/EQ8_SSN/S5_LONG/run.lock
+results/EQ8_SSN/S5_LONG/REPLICATES_S5.jsonl
+results/EQ8_SSN/S5_LONG/SUMMARY_S2_MONTH.json
+results/EQ8_SSN/S5_LONG/SUMMARY_S2_MONTH_S.json
+results/EQ8_SSN/S5_LONG/S5_DONE
+results/EQ8_SSN/S5_LONG/FREEZE_S5.json
+results/EQ8_SSN/S5_LONG/REPLICATES_S5_CROSS.jsonl
+results/EQ8_SSN/S5_LONG/SUMMARY_S2_MONTH_N.json
+results/EQ8_HMI/S5_BR_LONG/REPLICATES_S5_BR.jsonl
+results/EQ8_HMI/S5_BR_LONG/SUMMARY_S2_SG55o2_N.json
+results/EQ8_HMI/S5_BR_LONG/PRECHECK_S5_BR.json
+
+ succeeded in 0ms:
+# Piano comune Codex–Claude — sorgente BL e quenching
+
+## Punti fissi del lavoro — decisione corrente dell'utente
+
+**Due pilastri, fase attuale solo HMI.** Questo riquadro prevale sugli ordini storici conservati sotto.
+
+1. **Sorgente BL regione per regione:** P1 e il prodotto osservativo gia costruito. La sua verifica e ancora
+   un obiettivo: mappa–bipolo dentro lo stesso SFT; confronto con osservazioni successive e ripetibilita C;
+   quindi BT, confronto bayesiano dei trasporti con un modello d'errore esplicito. Non presentare i piloti
+   pianificati o i test sintetici come validazione gia ottenuta contro il Sole. Il rapporto con i precedenti
+
+exec
+/bin/bash -lc 'head -4 README.md' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+# SHARP BL — sorgente Babcock–Leighton e quenching del tilt con HMI
+
+**Ultimo aggiornamento:** 11 dicembre 2026. Branch `v8.4-python-gianluca` (porting Python di Gianluca Santagati della
+pipeline SHARP BL v8.3 di Paolo Romano). Questo README spiega **che cosa abbiamo fatto, che cosa abbiamo ottenuto, come
+
+exec
+/bin/bash -lc 'head -22 docs/HANDOFF.md' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+# Cold restart — SHARP BL
+
+## Ripresa — 25 dicembre 2026, sessione autonoma del 24/12 (P4: esiti di S5)
+
+- **S5** (lisciatura lunga di T come nella ricostruzione SINDy; protocollo congelato rev. 4) finito il 25/12 alle 06:34; riconteggi
+  indipendenti di Claude e Codex concordi (CONFERMO/ACCETTO). **Non decidibile per potenza** con SSN al Nord e al Sud e con B<sub>r</sub>
+  al Nord (O1 a δ = 20%: 8,5%, 6,5%, 12,5%); nessun margine, O3 mai, **fit non ammesso**, τ non stimato; B<sub>r</sub> Sud senza
+  supporto. Programma della nota § 34.4, tabella D (riga S5; τ; §§ 9.5–9.7; § 10.5).
+- La catena S5 → A-T → A-L → A-T-V prosegue da sola (sessione `reviews/AUTONOMA_20261224_AT/`).
+
+## Ripresa — 24 dicembre 2026, sessione autonoma (D3-R2: diagnosi, tentativo di calibrazione, chiusura di D3)
+
+- **D3-R** (terza famiglia di dinamo, programma § 33): D1 «non calibrato» (28/200 fit falliti) e M1 non adeguato; D1b non
+  eseguito. **D3-R2** (decisione di Gianluca del 23/12: calibrare cambiando solo il metodo di fit): la diagnosi su record
+  sintetici (`docs/EQ8_D3R2_DIAGNOSI.md`) mostra che i fit falliti arrivano in punti non ammissibili; la ricerca penalizzata sul
+  dominio ammissibile (S4, S4b) li recupera ma non li rende stabili secondo il criterio concordato con Codex. **D3-R2 non
+  congelato, nessun fit esplorativo osservato, D3 chiuso.** Una quarta famiglia o un nuovo metodo richiedono una decisione di
+  Gianluca.
+- **S5** parte dalla sera del 24/12 (condizione di `reviews/AUTONOMA_20261221/s5_notte.sh` riallineata a D3-R2, marcatore
+  `results/EQ8_D3R2/D3R2_CHIUSO`); poi riconteggi di Claude e Codex.
+- Bibliografia: corrigendum Dasi-Espuig e Gao 2023 letti (`docs/LITERATURE_VERIFICA_20261223.md`).
+- Compito e stato dettagliato: `reviews/AUTONOMA_20261224/COMPITO.md` e `STATO.md`; programma §§ 33 e 34.2.
+
+exec
+/bin/bash -lc 'cat reviews/AUTONOMA_20261224/RISPOSTA_CODEX_S5_RICONTEGGIO.txt' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+**Confermo i verdetti di S5 per l’eq. (8).** Tutti e tre i primari con supporto superano il precheck. Nessuno supera O1, O2 o O3. L’accesso al fit resta chiuso e τ indeterminato. Per Bᵣ Sud la ricevuta registra **17 celle su 60 richieste**, quindi «senza supporto». Ho lavorato in memoria sulle repliche sintetiche, senza eseguire fit né leggere risposte osservate.
+
+| Primario | Soglia O1 centrale | Potenza a δ = 20% [Wilson 95%] | A δ = 30% | S2 a δ = 20% |
+|---|---:|---:|---:|---:|
+| MONTH_N | 10⁻⁸ | 0,085 [0,054; 0,132] | 0,185 | 0,205 |
+| MONTH_S | 0,189451 | 0,065 [0,038; 0,108] | 0,035 | 0,165 |
+| CR_N | 10⁻⁸ | 0,125 [0,086; 0,178] | 0,200 | — |
+
+Ho verificato i valori S2 nei due riepiloghi emisferici. **A δ = 20% la potenza SSN scende in entrambi gli emisferi.** La correlazione −0,47 riportata nell’audit del § 1 è coerente con questa perdita. Il confronto con S2 cambia anche il campione e la verità simulata, quindi non consente di attribuire il calo alla sola lisciatura. S5 resta esplorativo e non dimostra l’assenza dell’effetto.
+
+**Riconteggio indipendente.** Concordano le soglie O1 dei nove nodi per primario, i centri, le scale, gli involucri e gli intervalli di adeguatezza. Per O1 riporto i superamenti su 200, nell’ordine degli slot indicati.
+
+| Primario | Slot 0–8 | Slot 50–57 |
+|---|---|---|
+| MONTH_N | 7, 6, 4, 4, 5, 4, 10, 17, 37 | 3, 35, 6, 33, 7, 18, 9, 20 |
+| MONTH_S | 1, 7, 5, 4, 8, 6, 16, 13, 7 | 3, 11, 3, 14, 9, 12, 8, 13 |
+| CR_N | 4, 5, 3, 4, 3, 6, 13, 25, 40 | 8, 25, 7, 26, 3, 21, 5, 26 |
+
+Per O2 ho verificato tutti i 36 incroci tra primario, margine e controllo. La tabella riporta le esclusioni sotto M1 su 200 nell’ordine **centrale / bootstrap a blocchi / errore su T**. La soglia richiesta è 160 su 200.
+
+| Primario | 5% | 10% | 20% | 30% |
+|---|---:|---:|---:|---:|
+| MONTH_N | 1 / 0 / 3 | 1 / 0 / 3 | 4 / 0 / 4 | 16 / 3 / 11 |
+| MONTH_S | 0 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 0 |
+| CR_N | 0 / 0 / 0 | 0 / 0 / 0 | 1 / 0 / 0 | 8 / 8 / 6 |
+
+Per O3, il massimo di repliche con τ pubblicabile negli slot 5–20 è rispettivamente 2, 12 e 1 su 200. Concordano tutte le **270 celle della verità incrociata**, inclusi conteggi e intervalli. Confermo 0,06 per MONTH_N e 0,24 per SG7_N con verità SG7 a δ = 20%. Il massimo 0,19 con verità SG49 riguarda il secondario CR_CELLS. Tra le sole sensibilità SSN il massimo è 0,07.
+
+**Semi e ricevute.** Ho verificato la corrispondenza esatta di ogni seme con slot, fase, nodo, verità, variante e livelli. Sono complete e uniche 24.319 repliche per batteria più 900 incrociate. Confermo i prefissi di 100 e 99. Ho verificato anche le impronte delle due tabelle `KEYS` e degli altri file consentiti. Per rispettare il vincolo sulle risposte osservate ho escluso dal ricalcolo diretto quattro file per ricevuta, quelli in `SOURCES/`, `OBSERVED/` e `COMMON_SAMPLE.csv`. Per questi otto confronti mi baso sull’uscita di Claude.
+
+**Revisione di Claude.** Nessuna discordanza nei verdetti. Lo script controlla la regolarità dei gruppi presenti, ma può lasciar passare un gruppo assente, un prefisso troncato o uno scambio di indici. Omette `keys_sha256`, confronta O2 aggregato e stampa l’accesso effettivo senza includerlo tra le discordanze. Inoltre `zip` può ignorare elementi in più e la lista vuota degli O3 superati non garantisce la presenza di tutti gli scenari. La tolleranza numerica di 10⁻¹² è adeguata. Il riconteggio indipendente copre queste lacune per i prodotti richiesti.
+
+CONFERMO/ACCETTO
+exec
+/bin/bash -lc 'rg --files results/EQ8_HMI/S5_BR_LONG | rg SUMMARY' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+results/EQ8_HMI/S5_BR_LONG/SUMMARY_S2_SG55o2_N.json
+results/EQ8_HMI/S5_BR_LONG/SUMMARY_S2_CR_N.json
+results/EQ8_HMI/S5_BR_LONG/SUMMARY_S2_CR_CELLS.json
+results/EQ8_HMI/S5_BR_LONG/SUMMARY_S2_SG7s_N.json
+results/EQ8_HMI/S5_BR_LONG/SUMMARY_S2_R1.json
+results/EQ8_HMI/S5_BR_LONG/SUMMARY_S2_SG27_N.json
+
+exec
+/bin/bash -lc 'cat docs/PROTOCOL_EQ8_S5_LONG_SMOOTHING.md' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+# Equazione (8), passo S5 — le due forme con T lisciato a lungo (Savitzky–Golay come nella ricostruzione SINDy)
+
+**CONGELATO il 23/12/2026, rev. 4** (Claude e Codex; ACCETTO registrato in `reviews/AUTONOMA_20261221/RISPOSTA_CODEX_S5_R6.txt`, dopo MODIFICO ai giri 1–5). Testo identico alla bozza rev. 4 (`docs/PROTOCOL_EQ8_S5_LONG_SMOOTHING_DRAFT.md`), salvo questa intestazione. Non si modifica: una regola nuova richiede un nuovo protocollo. Semi registrati in `docs/SEED_REGISTRY.md`. Corsa solo in una notte libera, dopo D1/D1b di D3-R.
+
+**BOZZA rev. 4** (Claude, 23/12/2026 pomeriggio), da rivedere con Codex fino ad ACCETTO. Rev. 4: recepiti i 4 punti operativi del MODIFICO di Codex sulla rev. 3 (`RISPOSTA_CODEX_S5_R3.txt`): nuovo intervallo di produzione di S5-SSN (il precedente è stato consumato dalla prima prova a secco), cartella vuota obbligatoria per le prove a secco, 900 repliche incrociate obbligatorie prima di riepiloghi e fit, verifica di slot, fase, nodo, verità, variante e livelli per ogni seme (§ 5). Rev. 3: recepiti gli 8 punti del MODIFICO di Codex sulla rev. 2 (`RISPOSTA_CODEX_S5_R2.txt`): semi di prova separati da quelli di produzione (§ 5), soglia O1 centrale fissa nella verità incrociata (§ 3), controlli di approvazione, registrazione dei semi, completezza e unicità delle repliche prima dei riepiloghi e del fit (§ 5), filtro esplicito sui centri di S5-Br (§ 4), sovrapposizione delle finestre misurata (§ 6), quantili di S5-Br e prova a secco completa di S5-Br (§ 4). Rev. 2: recepiti gli otto punti del MODIFICO di Codex sulla rev. 1 (`reviews/AUTONOMA_20261221/RISPOSTA_CODEX_S5_R1.txt`): definizione di «salita» (§ 1), chiavi congelate (§ 1), verità incrociata con le soglie di ciascun livello (§ 3), guardia e sovrapposizione delle finestre (§ 6), ordine di selezione, indice e segno di S5-Br (§ 4), semi (§ 5), precedenza di D1b (§ 5). Decisione di Gianluca del 23/12:
+«sì, S5 con SSN primario e Br (no controllo)». Parere preliminare di Codex sulla proposta:
+`reviews/AUTONOMA_20261221/PROPOSTA_S5_REVISIONE_CODEX_20261223.md` (MODIFICO sul metodo, ACCETTO sull'opportunità);
+i suoi cinque punti sono recepiti qui (§ 7). Congelamento dopo ACCETTO di Codex (via permanente di Gianluca per i passi
+dell'eq. 8 dopo ACCETTO); corsa lunga solo a macchina libera, in sequenza: **D1b di D3-R, se parte, ha la precedenza**.
+
+## 0. Domanda, punti della nota, stato
+
+- **Domanda.** In S2 (T = ±√SSN mensile, Ṫ da Savitzky–Golay su 7 mesi) il confronto fra le due forme dell'eq. (8) è
+  risultato non decidibile per potenza (O1 al 20,5% al Nord e al 16,5% al Sud a δ = 20%) e τ indeterminato. S5 verifica se
+  una lisciatura lunga di T e Ṫ, come quella della ricostruzione SINDy (SG su 49 mesi, ordine 3, sulla serie con segno;
+  `docs/SINDY_PROTOCOL_S0.md` del repository MWO), cambia la capacità del disegno di separare le due forme e di stimare τ.
+  Non è una promessa di stima di τ: è una verifica del motivo della mancata identificazione.
+- **Punti della nota:** gli stessi di S2 (§ 3, eq. 8 nelle due forme e τ; § 7.1, eq. 18 contro 19; § 10.4–10.5; § 11,
+  previsione 1; § 12, eq. 24).
+- **Due versioni primarie, per decisione di Gianluca:** **S5-SSN** (T = ±√SSN mensile, SG49 ordine 3) e **S5-Br** (T dal
+  campo radiale HMI mascherato, variante A, SG55 per rotazione, ordine 3). Ciascuna ha verdetti propri; nessuna è il
+  controllo dell'altra.
+- **Post hoc.** La risposta HMI è già stata messa in relazione con entrambe le fonti di T (B, C1, A, H6-SSN, S2) e con il
+  BIC per 15 versioni di T (`results/EQ8_BIC/`). Nessun esito di S5 è confermativo. SSN: eccezione già autorizzata (21/12).
+  `SIGNED_CR_FINAL` non è usato.
+- **Obiettivi:** O1, O2, O3 e accesso al fit come in S2 (§§ 4–5 di S2, regole di B1), per emisfero.
+
+## 1. S5-SSN
+
+- **Macchina:** quella congelata di S2 (`scripts/eq8_s2_ssn_forms.py`, con B1, runner, codice veloce e S1 importati
+  **senza modifiche**); lo script `scripts/eq8_s5_long_smoothing.py` sostituisce a tempo di esecuzione solo predittori,
+  campione, livelli di sensibilità, semi, percorsi e ricevute. Tutto ciò che qui non è detto è S2.
+- **Predittori primari:** T_s(m) = SG₄₉⁽³⁾[s(m)·√SSN_h](m), Ṫ_s = derivata dello stesso polinomio (per giorno), s(m) il
+  segno temporale di S2 (minimi SILSO ufficiali, +1 nei cicli pari): **il segno si applica prima del filtro**, che quindi
+  attraversa i minimi in modo continuo (come SINDy). Nelle colonne del runner A = s·T_s e Ȧ = s·Ṫ_s (così le colonne firmate
+  delle eq. 18–19 di S2 sono T_s e Ṫ_s); T{ℓ} = A(m − ℓ), ℓ = 0–6 mesi; R7 = Ȧ; memorie M_κ invariate (media esponenziale
+  causale di √SSN). Solo finestre complete di mesi definitivi (regola di S1), nessun riempimento.
+- **«Salita» (M4 e specificità della forma 2):** come in S2, una riga è in salita se Ȧ > 0, cioè s·Ṫ_s > 0 (crescita
+  dell'ampiezza nel verso del ciclo corrente). Vicino al minimo, dove T_s non ha ancora cambiato segno (A < 0), il segno di
+  s·Ṫ_s può differire da quello della derivata di |T_s|: l'audit conta queste righe (0 celle mensili, 3 regioni R1 su 1668).
+- **Campione comune:** le regioni R1 il cui mese ha, nel proprio emisfero, tutte le colonne definite **per il primario e
+  per tutte le sensibilità** (§ 2). Conteggi dall'audit sui soli metadati e predittori (23/12,
+  `/tmp/eq8_s5_audit/AUDIT_S5.json`): **1668 regioni**; **MONTH_N 119 celle** (2011-02…2024-06), **MONTH_S 86**
+  (2011-02…2023-11); MONTH 205; celle CR × emisfero 223 (una cella esclusa per predittori mancanti). Tutti i blocchi annuali
+  hanno rango pieno (13 al Nord, 11 al Sud). La risposta osservata è quella del campione R1 congelato, ristretta alle
+  stesse regioni (posizioni registrate), letta solo dopo il congelamento.
+- **Chiavi congelate:** al congelamento si scrivono le chiavi delle regioni (HARPNUM, T_REC) e delle celle (mese o CR ×
+  emisfero) di ogni livello (`KEYS_S5.csv`, con impronta nella ricevuta); ogni risposta aggregata, del primario e delle
+  sensibilità, si ricostruisce dagli stessi membri. La sensibilità sul file mensile completo ereditata da S2 (solo con
+  accesso al fit) perde i mesi senza predittori SG49 (dopo 2024-06): si dichiara a parte con i suoi conteggi.
+- **Correlazione fra T² e Ṫ² sulle celle** (descrittiva, dall'audit): −0,47 al Nord e al Sud con SG49, +0,17/+0,14 con SG7.
+  Con la lisciatura lunga Ṫ² è più legato a T² (fase del ciclo): la leva per separare le due forme può diminuire. È proprio
+  ciò che lo studio di potenza misura.
+- **Livelli primari:** MONTH_N e MONTH_S, macchina completa di B1 (9 nodi, soglie, verifiche, O1–O3), come S2.
+  **Secondari** (nodo centrale, tabelle, nessun verdetto): MONTH, CR_CELLS, R1, e le sensibilità del § 2.
+
+## 2. Sensibilità di S5-SSN (stesse righe, nessun verdetto)
+
+Sulle stesse celle MONTH_N e MONTH_S, con predittori da altre lisciature, valutate nelle stesse repliche dei secondari
+(slot di verifica 0–8 e calibrazione al nodo centrale, 99–100 repliche, come i secondari di S2):
+
+| Nome | Finestra | Ordine | Segno |
+|---|---|---|---|
+| SG13 | 13 mesi | 3 | prima del filtro |
+| SG25 | 25 mesi | 3 | prima del filtro |
+| SG49o2 | 49 mesi | 2 | prima del filtro (separa l'effetto dell'ordine da quello della finestra) |
+| SG49after | 49 mesi | 3 | dopo il filtro (ampiezza senza segno, come S2) |
+| SG7 | 7 mesi | 2 | dopo il filtro (i predittori di S2, sullo stesso campione ridotto) |
+
+Nessuna finestra si sceglie guardando i fit osservati: il primario è fissato (SG49 ordine 3) e le sensibilità sono
+prestabilite. **Verità delle simulazioni:** il denominatore vero si costruisce con i predittori del primario (SG49) sulle
+regioni, come in S2 con i suoi; le sensibilità misurano quindi la perdita di un fit con una lisciatura diversa da quella
+della verità. **Verità incrociata** (§ 3): per non dare al primario un vantaggio di costruzione, una seconda batteria ridotta
+usa come verità i predittori SG7 di S2.
+
+## 3. Verità incrociata (S5-SSN)
+
+Slot aggiuntivi 300–308: le verità degli slot 0–8 (nulli M0, M1, M3 ℓ = 3, M5 κ = 3 e 8; M2 con δ = 5, 10, 20, 30%), nodo
+centrale, 100 repliche, con il denominatore vero costruito dai predittori **SG7** di S2 sulle stesse regioni (δ e la
+corrispondenza δ → τ calcolati con il riferimento di SG7). Campione e generatore dei residui restano quelli della batteria principale; solo la verità cambia. Si valutano tutti i livelli (primari, secondari e sensibilità), ciascuno con la **propria soglia O1 al nodo centrale già calibrata** sotto la verità SG49, applicata in modo fisso (O1 > soglia del nodo centrale, senza la scelta adattiva del nodo di `B1.decide`). Si riportano, per livello, conteggi e intervalli di Wilson di falsi positivi e potenza di O1 **per entrambe le verità** (SG49: slot 0–8 della batteria principale; SG7: slot 300–308).
+Descrittivo: nessun verdetto cambia. Prodotto separato `REPLICATES_S5_CROSS.jsonl`.
+
+## 4. S5-Br
+
+- **Predittori:** dal campo radiale HMI mascherato del runner (`MASKED_ACTIVITY.csv`, `source_mask`, status ok,
+  `raw_activity_g`, scala √ del runner), per rotazione ed emisfero. T_s(k) = SG₅₅⁽³⁾[s(k)·√T_syn](k), passo una rotazione,
+  Ṫ_s per giorno; s(k) = +1 per CR < 2223 e −1 per CR ≥ 2223 (inizio del ciclo 25 nel runner, `CYCLE_START_CR`). T_s e
+  Ṫ_s si interpolano alla posizione richiesta (`interp_at`: centro della CR per le celle, CR frazionaria per le regioni,
+  anche per i ritardi ℓ = 0–6 rotazioni) e **poi** si moltiplicano per il segno s della posizione: A = s·T_s, Ȧ = s·Ṫ_s;
+  R7 = Ȧ; memorie M_κ del runner (κ in rotazioni) invariate. Finestre complete, nessun riempimento.
+- **Indice temporale:** CR intera per blocchi, componente di cella, residui e autocorrelazioni; CR frazionaria solo per i
+  predittori delle regioni.
+- **Livelli primari:** CR_N e CR_S, celle CR × emisfero con almeno 3 regioni (regola C2), composizione e pesi di S2; indice
+  temporale la CR; blocchi di 12 CR con origine 2100; guardia di 3 CR e famiglie come S2.
+- **Ordine di selezione** (fissato): (i) centri di CR validi per famiglia di colonne (T_s e Ṫ_s con finestra completa per tutte
+  le lisciature, memorie secondo il runner: al Nord 111/111/211 centri, al Sud 34/34/199); (ii) regioni R1 i cui nodi di
+  interpolazione (per ogni ritardo) sono centri validi, verificato contro la tabella dei predittori; (iii) celle CR × emisfero con almeno 3 di
+  queste regioni. **Supporto** (conteggio di Codex con quest'ordine, 23/12): **93 celle al Nord e 17 al Sud** (686 e 96
+  regioni membri). **Regola di supporto, fissata prima di ogni simulazione:** un emisfero entra nella macchina completa solo con almeno
+  60 celle e tutti i blocchi di addestramento a rango pieno con ogni intercetta sostenuta; altrimenti è **«senza supporto»**:
+  nessuna simulazione, nessun verdetto, conteggi registrati. Il Sud, con 17 celle, si registra «senza supporto» (nessuna simulazione).
+- **Quantili** (audit, celle CR_N): |T| 1,57–2,30–3,00 (5–50–95%, scala √G), |Ṫ| 0,001–0,018–0,079 per rotazione; correlazione
+  fra T² e Ṫ² −0,38.
+- **Sensibilità** (stesse righe del primario, nodo centrale, nessun verdetto): SG27 ordine 3 e SG55 ordine 2 con il segno
+  prima del filtro; SG7 ordine 2 con il segno prima del filtro, che è una sensibilità **distinta** dal filtro del passo B
+  (SG7 sull'ampiezza senza segno).
+- **Generatore e verità:** come S2 con indice temporale la CR (residui di M1 sulle regioni supportate di entrambi gli
+  emisferi, componente di cella CR × emisfero, Bartlett su 3, 6, 12 rotazioni, Rademacher per famiglia); errore di T:
+  AR(1) sulla serie grezza per rotazione (5% della mediana, φ = 0,25). Verifica preliminare del generatore come S2.
+- **Codice:** `scripts/eq8_s5_br_long_smoothing.py`, stesse regole di importazione senza modifiche; selftest e prova a
+  secco prima della revisione del codice.
+
+## 5. Semi, costi, prodotti, ordine
+
+- **Semi:** S5-SSN `45_200_000–45_299_999`: seme = 45_200_000 + 400·indice dello slot di B1 + (0 calibrazione | 200
+  verifica) + r, r indice della replica (massimo 45_259_398); verità incrociata 45_290_000 + 100·j + r, j = 0–8, r = 0–99
+  (24 319 + 900 semi, disgiunti, verificato); bootstrap della stabilità di O2 45_299_000. **L'intervallo
+  `45_000_000–45_099_999` è consumato** (la prima prova a secco del 23/12, `/tmp/eq8_s5_dry`, ha usato 131 semi di
+  produzione prima della separazione): si registra come occupato e non si usa. S5-Br `45_100_000–45_199_999` con
+  la stessa regola (base 45_100_000, bootstrap O2 45_199_000). Prove a secco e timing: repliche 91_000_000 + …, verità
+  incrociata 91_090_000 + …, bootstrap O2 91_099_000, risposta sintetica 91_099_500 (S5-SSN); 91_100_000 + …, 91_199_000,
+  91_199_500 (S5-Br): mai semi di produzione (verificato nel codice). **Controlli:** riepiloghi e fit rifiutati senza
+  approvazione nella ricevuta, senza gli intervalli registrati in `docs/SEED_REGISTRY.md`, o con repliche (principali e
+  le 900 incrociate) incomplete, duplicate o con slot, fase, nodo, verità, variante o livelli diversi dal compito del seme.
+  Le prove a secco scrivono solo in una cartella vuota (predefinita con data e ora). Intervalli verificati
+  liberi con grep su `scripts/` e `docs/` (23/12); da registrare in `docs/SEED_REGISTRY.md` al congelamento.
+- **Costo** (da misurare con `timing`): S2 ha richiesto 2 h 18 min su 14 processi; S5-SSN ha meno righe ma 10 livelli di
+  sensibilità in più nei 1791 compiti con secondari: stima 2,5–3 h. S5-Br al Nord: stima ≈ 2 h. Unità systemd con
+  `MemoryMax=12G`, `MemorySwapMax=0`, in una finestra notturna libera verificata, in sequenza: precedenza a D1b di D3-R se
+  D1 procede; mai in parallelo con D3-R. Il timing include le 900 repliche incrociate (≈ 28 s ciascuna su un processo).
+- **Prodotti:** `results/EQ8_SSN/S5_LONG/` e `results/EQ8_HMI/S5_BR_LONG/` (generatore, verifica preliminare, repliche,
+  riepiloghi, eventuale fit, ricevute). I riepiloghi di S5-SSN conservano il nome di file di S2 (`SUMMARY_S2_<livello>.json`)
+  perché la funzione di S2 è importata senza modifiche; la cartella li distingue.
+- **Ordine:** revisione di Codex fino ad ACCETTO → codice (selftest, prova a secco su risposta sintetica, timing) →
+  revisione del codice → congelamento → verifica preliminare del generatore → potenza → riepiloghi → fit se ammesso →
+  riconteggio indipendente di Codex e di Claude → sezione del programma, righe D e resoconto.
+
+## 6. Limiti dichiarati
+
+**Guardia e finestre.** La guardia di 3 CR (regola di S2) separa i blocchi di risposta; i predittori sono filtri centrati
+già disponibili, la cui finestra (±24 mesi per SG49, ±27 rotazioni per SG55) si sovrappone ai blocchi di verifica: la
+verifica fuori blocco valuta la previsione su risposte separate con un proxy centrato, non una previsione causale. Una
+guardia di ±24 mesi farebbe perdere il rango a 2 blocchi per emisfero (conteggio di Codex). Frazione media della finestra
+centrata delle righe di verifica che cade nel proprio blocco: 0,23 (MONTH_N), 0,21 (MONTH_S), 0,20 (CR_N di S5-Br).
+
+La lisciatura lunga riduce il rumore di Ṫ ma può cancellare informazione reale dentro il ciclo, e lega Ṫ² alla fase
+(correlazione con T² più forte); perde i bordi (S5-SSN fino a 2024-06; S5-Br perde il Sud); la verità delle simulazioni
+dipende dalla lisciatura scelta (da qui la verità incrociata del § 3); un esito «insensibile», «non calibrato» o «senza
+supporto» non prova l'assenza dell'effetto. τ nell'espressione istantanea dell'eq. (8) non impone una finestra di durata τ.
+
+## 7. Recepimento del parere di Codex (`PROPOSTA_S5_REVISIONE_CODEX_20261223.md`)
+
+1. SSN primario con SG49 ordine 3 sul T firmato: sì (§ 1). B_r non come controllo ma come seconda versione primaria, per
+   decisione di Gianluca, subordinata alla regola di supporto (§ 4).
+2. SG7, SG13, SG25, SG49 e SG49 ordine 2; segno prima e dopo: § 2, sul campione comune.
+3. Audit preliminare su soli predittori (celle, rango per blocco, distribuzioni, legame Ṫ²–T²): § 1 e § 4; da completare
+   nell'audit del codice con i quantili di T e Ṫ e l'autocorrelazione delle risposte sintetiche.
+4. Potenza prima del fit, generatore di S2, errore nel predittore (variante di B1), verità comune: § 1–3 (verità incrociata
+   SG7). Nessuna selezione della finestra migliore.
+5. Aggregazione trimestrale/annuale: non inclusa (riduce supporto e risoluzione); eventualmente in un passo successivo,
+   verificata con simulazione.
+
+exec
+/bin/bash -lc "sed -n '/"'^### 34.4/,/''^## 35/p; /Alla fine di S5/p'"' docs/PROGRAMMA_EQ8_NOTA_20261215.md" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+| Alla fine di S5 (reale: 25/12, 06:34; riconteggi concordi alle 07:20) | Riconteggi indipendenti di Claude e Codex; poi fit osservato solo dove O1/O2 lo ammettono (**nessun accesso**: § 34.4) | [Protocollo S5](PROTOCOL_EQ8_S5_LONG_SMOOTHING.md) |
+### 34.4 Esito di S5 — le due forme dell'eq. (8) con T lisciato a lungo (25/12, sessione autonoma del 24/12; Codex: CONFERMO/ACCETTO al riconteggio)
+
+**Stato:** protocollo `docs/PROTOCOL_EQ8_S5_LONG_SMOOTHING.md` rev. 4 congelato il 23/12 (ricevute `results/EQ8_SSN/S5_LONG/FREEZE_S5.json`
+e `results/EQ8_HMI/S5_BR_LONG/FREEZE_S5_BR.json`); corsa dal 24/12 alle 13:57 al 25/12 alle 06:34 (deroga oraria e poi senza
+scadenza, § 34.2): verifica preliminare, 24 319 repliche per S5-SSN più 900 della verità incrociata, 24 319 per S5-B<sub>r</sub>,
+riepiloghi; **nessun fit eseguito**. Riconteggio indipendente di Claude (`reviews/AUTONOMA_20261224/claude_riconteggio_s5.py` e
+`.out`) e di Codex (`reviews/AUTONOMA_20261224/RISPOSTA_CODEX_S5_RICONTEGGIO.txt`, in memoria): nessuna discordanza con i
+riepiloghi (soglie dei nove nodi, centri, involucri, intervalli d'adeguatezza, O1 negli slot 0–8 e 50–57, O2 su 36 incroci, O3,
+accesso, 270 celle della verità incrociata; semi completi e unici; impronte delle ricevute e delle chiavi). Analisi post hoc.
+
+- **Punti della nota:** gli stessi di S2 (§ 3, eq. 8 nelle due forme e τ; § 7.1, eq. 18 contro 19; §§ 10.4–10.5; § 11,
+  previsione 1; § 12, eq. 24) e §§ 9.5–9.7 (lisciatura prima della derivata, Ṫ come nella ricostruzione SINDy, robustezza alla
+  finestra). **S5-SSN:** T = ±√SSN mensile emisferica con il segno applicato prima di SG su 49 mesi, ordine 3; 119 celle mensili
+  al Nord e 86 al Sud (S2: 140 e 92; si perdono i bordi). **S5-B<sub>r</sub>:** T dal campo radiale HMI mascherato, SG su 55
+  rotazioni, ordine 3; 93 celle CR al Nord; **Sud «senza supporto»** (17 celle, meno delle 60 richieste: nessuna simulazione).
+- **Verifica preliminare del generatore:** superata in MONTH_N, MONTH_S e CR_N.
+- **O1 non superato in nessun primario.** Potenza a δ = 20%: **8,5% al Nord** (Wilson 5,4–13,2%), **6,5% al Sud** (3,8–10,8%)
+  con SSN, **12,5% al Nord con B<sub>r</sub>** (8,6–17,8%), contro l'80% richiesto; a δ = 30% 18,5%, 3,5% e 20,0%. I falsi
+  positivi restano entro il 10% (Wilson superiore al più 7,7% nei nulli e 8,3% negli angoli).
+- **O2: nessun margine dichiarabile** (esclusioni quando il vero δ è zero al più 8% al Nord SSN, 0% al Sud, 4% con B<sub>r</sub>,
+  contro l'80%). **O3: non superato** in nessuno dei 16 scenari (τ pubblicabile al più in 2, 12 e 1 repliche su 200).
+  Specificità della forma 2 sotto M4 superata (Wilson superiore 1,9%, 3,6%, 2,8%), senza uso in assenza di potenza.
+- **Accesso al fit: assente in tutti e tre i primari** (né O1 né O2) → nessun fit osservato, nessuna statistica dinamica
+  osservata, τ non stimato.
+- **Secondari e sensibilità** (nodo centrale, 100 repliche, nessun verdetto): a δ = 20% potenza di O1 3% (MONTH), 19% (celle CR),
+  15% (R1) con SSN; 10% e 15% con B<sub>r</sub>; le sensibilità di lisciatura al più 7% con SSN (SG13, SG25, SG49 ordine 2,
+  segno dopo il filtro, SG7) e 12% con B<sub>r</sub> (SG27, SG55 ordine 2, SG7).
+- **Verità incrociata** (descrittiva, verità costruita con i predittori SG7 di S2): con la soglia centrale fissa la potenza di
+  MONTH_N a δ = 20% è 6% (10% con la verità SG49); il fit SG7 sulla verità SG7 raggiunge 24% al Nord e 16% al Sud, vicino a S2.
+  Sotto la verità SG7 il limite superiore di Wilson dei falsi positivi arriva all'11,2% (MONTH_N) e al 13,7% (MONTH_S): la
+  calibrazione vale per la verità SG49 del protocollo.
+- **Lettura:** la lisciatura lunga, come nella ricostruzione SINDy, **non rende decidibile** il confronto fra le due forme
+  dell'eq. (8) in nessun emisfero, né con SSN né con B<sub>r</sub>; τ resta indeterminato; la previsione 1 non è verificabile. La
+  potenza con SSN è più bassa che in S2, in accordo con il legame più stretto fra Ṫ² e T² (correlazione −0,47 contro +0,17 con
+  SG7, § 1 del protocollo); poiché cambiano anche campione e verità simulata, il calo non si attribuisce alla sola lisciatura. Un
+  esito «non decidibile per potenza» non prova l'assenza dell'effetto (§ 6 del protocollo). Stesso tipo di esito di S2, C1, A,
+  E-b e B1.
+- **Prossimi passi:** S5 non apre fit. La catena S5 → A-T → A-L → A-T-V prosegue da sola (A-T, § 35.1, parte a S5 finito); la
+  sintesi P7 del programma `docs/PROGRAMMA_EQ8_20261224.md` registra S5 tra i confronti calibrati.
+
+## 35. A-T e A-L — significatività calibrata delle due forme dell'eq. (8) e di τ (24/12; decisione di Gianluca; revisione mutua con Codex)
+
+exec
+/bin/bash -lc 'head -c 850 results/EQ8_SSN/S5_LONG/SUMMARY_S2_MONTH_N.json' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+{
+ "level": "MONTH_N",
+ "thresholds": {
+  "0": {
+   "O1": 1e-08,
+   "detect_general": 0.022123776161257824,
+   "form2": 1e-08,
+   "s0": 0.054547413889614635,
+   "pred1": 0.11627715183217224,
+   "eq19": 1e-08,
+   "m1_over_m0": 0.04959388045550461,
+   "margin": {
+    "0.05": 0.1393723202744364,
+    "0.1": 0.09384030483004066,
+    "0.2": 0.12967221974214177,
+    "0.3": 0.09223456488457102
+   },
+   "tau": 0.06781277088650421
+  },
+  "1": {
+   "O1": 1e-08,
+   "detect_general": 0.011739624145500227,
+   "form2": 1e-08,
+   "s0": 0.04662933274542019,
+   "pred1": 0.103043365955936,
+   "eq19": 1e-08,
+   "m1_over_m0": 0.05185403416724765,
+   "margin": {
+    "0.05": 0.10112493553106915,
+    "0.1": 0.09258871377255402,
+    "0.2": 0.08287252559678158,
+    "0.3": 0.08540207949382352
+   },
+   "tau": 0.07243218575452533
+  },
+  "2": {
+   "O1": 1e-08,
+   "det
+exec
+/bin/bash -lc "rg 'S5' docs/TABELLA_D_EQ8_NOTA_BOZZA_20261216.md docs/PROGRAMMA_EQ8_20261224.md --no-filename" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+| **Stima di τ** | «La stima osservativa di τ resta indeterminata, con 1 rilevazione con τ identificato su 200 repliche ARISE MDI+HMI dei cicli 23–25 nel primario R1 a δ = 20 % (0,5 %, Wilson 95 % 0,088–2,777 %) e copertura di 3/4 fra le repliche con τ identificato (limite inferiore Wilson 30,06 %, soglia 80 %).» E-c ed E-d non si fanno. S2 (T = ±√SSN mensile, efficienza HMI mensile, N e S): O3 non superato in nessuno dei 16 scenari, criterio di pubblicabilità di τ soddisfatto al massimo nel 7% delle repliche sintetiche (Sud), τ non stimato. S5 (T lisciato a lungo, SSN Nord e Sud e B<sub>r</sub> Nord): O3 non superato, τ pubblicabile al più in 12 repliche su 200 (Sud SSN), τ non stimato. **Motivo della non decidibilità, circoscritto ai disegni verificati** (S2, C1, E-b, B1, A, C lungo; il fit di dinamo, estensione, è chiuso ai §§ 31 e 33): nessuna serie di efficienza BL più lunga sul PC; con le celle HMI in più del catalogo SOURCES (148 al Nord e 134 al Sud con almeno tre regioni, contro 140 e 92 di S2) la potenza attesa di O1 a δ = 20 % sarebbe ≈ 20–21 % (proiezione approssimata, crescita con √n; non eseguita) | E-b; S2, programma § 28; S5, § 34.4 | concordato (E-b); riconteggi 21/12 (S2) e 25/12 (S5) |
+| **Forme 1–2 dell'eq. (8) e τ con T lisciato a lungo, come nella ricostruzione SINDy (S5)** | Stesse regole di S2 con T e Ṫ da Savitzky–Golay lunga applicata al T con segno: **S5-SSN** (T = ±√SSN mensile, SG su 49 mesi, ordine 3; 119 celle al Nord e 86 al Sud) e **S5-B<sub>r</sub>** (campo radiale HMI mascherato, SG su 55 rotazioni, ordine 3; 93 celle CR al Nord; Sud «senza supporto», 17 celle su 60 richieste). Generatore calibrato nei tre primari. **Non decidibile per potenza** in tutti: potenza di O1 a δ = 20% dell'8,5% al Nord (Wilson 5,4–13,2%) e del 6,5% al Sud (3,8–10,8%) con SSN, del 12,5% al Nord con B<sub>r</sub> (8,6–17,8%), soglia 80%; falsi positivi entro il 10%; nessun margine su δ; O3 non superato in nessuno dei 16 scenari; **fit non ammesso**, τ non stimato. Sensibilità di lisciatura (SG7–SG49, ordine 2, segno dopo il filtro) al più 7% (SSN) e 12% (B<sub>r</sub>) a δ = 20%. Con SSN la potenza è minore che in S2 (Ṫ² più legato a T² con la lisciatura lunga; cambiano anche campione e verità simulata). Post hoc | S5, programma § 34.4 | riconteggi di Claude e di Codex (CONFERMO/ACCETTO), 25/12 |
+| § 9.5, lisciatura di T prima della derivata | Applicata (SG su 7 CR; SG su 7 mesi per T = ±√SSN in S1). Con lisciatura lunga sul T con segno (S5: SG su 49 mesi per SSN, su 55 rotazioni per B<sub>r</sub>) il confronto delle due forme resta non decidibile per potenza (O1 all'8,5% e al 6,5% con SSN, al 12,5% con B<sub>r</sub> Nord, a δ = 20%) | A, S1; S5, programma § 34.4 | concordato (verifica 22/12); riconteggi 25/12 (S5) |
+| § 9.6, Ṫ come nella ricostruzione SINDy | Savitzky–Golay, come nella nota. S5 usa la stessa lisciatura della ricostruzione SINDy (SG su 49 mesi, ordine 3, segno prima del filtro): non decidibile per potenza, fit non ammesso | A; S5, programma § 34.4 | concordato (verifica 22/12); riconteggi 25/12 (S5) |
+| § 9.7, robustezza a bin, finestra e τ | «§ 9.7 — Verifica post hoc e descrittiva su HMI con finestre SG di 82–409 d, bin CR o mese civile, predittore sinottico o SHARP giornaliero con esclusione delle famiglie della risposta, e τ fissato fra 0 e 3000 d. Nessuna variante supera i riferimenti di B e C1, calibrati solo per il primario. Fuori blocco M1 non migliora su M0. Il calo stimato a T mediano è 0 % in R1 e 0–33,6 % nelle analisi aggregate, incluso il mese civile. In C2, a τ fissato, M2 resta dietro M0 fuori blocco. τ non identificato.» Nella forma letterale con T = ±√SSN mensile (S5) le finestre SG 7, 13, 25 e 49 mesi (ordine 2 o 3, segno prima o dopo il filtro) danno potenza di O1 al più del 7% a δ = 20% sulle stesse celle; con B<sub>r</sub> (SG 7, 27, 55 rotazioni) al più del 12%; descrittivo, nessun verdetto | H4; S5, programma § 34.4 | concordato; riconteggi 25/12 (S5) |
+| § 10.5, N e S separati | S2, verdetti propri per emisfero con T = ±√SSN mensile emisferica: Nord (140 celle) e Sud (92 celle) entrambi calibrati e entrambi non decidibili per potenza (20,5% e 16,5% a δ = 20%), nessun margine, τ non stimato, nessun fit. Fit descrittivi precedenti sul proxy magnetico HMI, in `OBSERVED.json`, Nord e Sud separati: a = 0 in R1 in entrambi gli emisferi. In C2, a = 0,73 al Nord e 0,67 al Sud, con la stessa SSE per M1 e M2 in ciascun emisfero; test 4 indeciso | S2, programma § 28; S5, § 34.4 (Nord e Sud con SSN, solo Nord con B<sub>r</sub>: non decidibile per potenza, nessun fit); `OBSERVED.json`, B | riconteggi 21/12 (S2); concordato (verifica 22/12) (resto) |
+  scadenza per le simulazioni** (girano giorno e notte fino alla fine, una corsa pesante alla volta, S5 ha la precedenza); lavoro
+| S5 (lisciatura SG lunga; SSN SG49, B_r SG55 **solo Nord**) | **finito** il 25/12 alle 06:34 (nessun fit); riconteggi di Claude e Codex concordi alle 07:20 (P4): calibrato, non decidibile per potenza nei tre primari, accesso al fit assente | programma della nota § 34.4 |
+| A-T (calibrazione bayesiana con SSN 01b e aree 09) | **congelato** alle 14:53; corsa armata (`bl-at-corsa`), parte da sola a S5 finito | `docs/PROTOCOL_EQ8_AT.md`, § 35.1 |
+| Sessione autonoma del 24/12 | ripresa il 25/12 alle 06:35 per P4; riconteggi di S5 chiusi con ACCETTO di Codex (07:20) | `reviews/AUTONOMA_20261224/STATO.md` |
+**Stima di S5 (scenari, non limiti).** Il protocollo stimava 2,5–3 h per S5-SSN. Alle 15:00 restavano 22 687 repliche di potenza:
+ideale) e i riepiloghi, poi S5-B_r Nord (stima iniziale del protocollo ≈ 2 h; scenario prudenziale ≈ 10 h, senza valore di limite
+superiore). **Le date di P4–P8 sono condizionate alla fine di S5**, che si aggiorna qui appena S5-B_r parte.
+  generatori G1/G2 coerenti con C lungo), prova a secco ridotta e timing **a un processo** (S5 in corsa).
+  A-T **concluso con successo e verificato** (ricevuta di corsa presente, nessun arresto); lo stesso lock di S5 acquisito per tutta
+- **Durante S5, P2 e P3 usano in tutto un solo processo aggiuntivo** (mai due prove contemporanee).
+### P3 — Pilota B_φ R2 (25/12, mentre S5 gira: un processo, lettura di file locali)
+### P4 — Esiti di S5 (25/12, appena S5 è finito) — **fatto** (riconteggi concordi alle 07:20; § 34.4 della nota)
+- Riconteggi indipendenti di Claude e di Codex (protocollo S5); per emisfero: mancata calibrazione, potenza insufficiente o
+  τ solo se O3. Righe D di S5, § 34.4 del programma.
+- **Assegnazione già programmata:** la sessione autonoma del 24/12 riparte da sola a S5 finito (anche prima, per un errore di S5 o
+  per un nuovo file `PER_CLAUDE_*` del pilota B_φ) e fa questi riconteggi; vedi D0. **Durata:** 2–3 h dopo la fine di S5.
+### P5 — Esiti di A-T (25/12, dopo S5; la corsa dura ≈ 5–10 min)
+- **Avvio:** le stesse condizioni di P2 (congelamento dopo ACCETTO, A-L concluso e verificato, lock di S5 per tutta la corsa).
+  A-T, A-T-V, S2, S5-SSN; B_r HMI lisciato a lungo: S5-B_r Nord; aree: A-T, A-T-V; resa polare secolare: C lungo, A-L), accanto ai
+  sintesi in prima pagina aggiornata; **entrambi i PDF** (resoconto completo e sintesi) rigenerati, comprese le sezioni di S5;
+  indipendenti; le corse pesanti seguono la catena S5 → A-T → A-L → A-T-V, una alla volta e senza scadenze.
+- **D0 (solo se si vuole cambiare):** i riconteggi di S5 restano alla sessione autonoma del 24/12 (assegnazione già programmata,
+| 24/12, 15:00–19:00 (reale: 16:50–17:25, Codex ACCETTO al giro 4 sulla rev. 4) | P1: bozza A-L e giri di Codex | S5 (14 processi) | Claude, Codex |
+| 24/12, 19:00–24:00 (reale: 17:25–20:05; Codex ACCETTO al giro 3; congelato alle 20:05, catena `bl-al-corsa` armata) | P2: codice A-L, selftest, prova a secco e timing, revisione del codice | S5 + 1 processo in tutto | Claude, Codex |
+| 25/12, mattina (reale: P3 il 24/12, 20:30–21:00: codice ACCETTO, manifest 20:37, misura 20:39, riconteggio CONFERMO, testo ACCETTO; P9 il 24/12 sera, fonti locali) | P2: congelamento A-L e catena A-T → A-L armata; P3: manifest, controlli e codice B_φ | S5 + 1 processo in tutto | Claude, Codex |
+| 25/12, ≈ 06:00–06:30 (scenario a ritmo costante) | fine della potenza S5-SSN; verità incrociate, riepiloghi, poi S5-B_r Nord | S5 | automatico |
+| dopo la fine di S5 (stima: 25/12, metà mattina–sera) | A-T (≈ 5–10 min) → A-L (dal timing, se congelato e A-T riuscito) → A-T-V (se congelato e A-L riuscito) | catena in corsa | automatico |
+| dopo la fine di S5 | P4 (S5, sessione autonoma) e P5 (A-T): riconteggi e letture; P3: corsa e riconteggio B_φ | catena se in corsa | Claude, Codex |
+| 25/12, dopo il congelamento di A-L (reale: 24/12, 20:10–20:34; Codex ACCETTO; catena `bl-atv-corsa` armata) | P5b: protocollo e codice A-T-V, revisione, congelamento (condizioni di P2) | S5 o catena + 1 processo in tutto | Claude, Codex |
+I tempi dipendono da S5-B_r (da rimisurare), dal costo di A-L (dal timing) e dalla disponibilità di Codex: se Codex non ha crediti,
+A-T-V (P5b) si prepara dopo il congelamento di A-L (25/12) e gira in catena dopo A-T e A-L: S5 → A-T → A-L → A-T-V, una corsa
+| S5 (lisciatura lunga, SSN e B_r Nord) | fatto (25/12, P4; programma della nota § 34.4) | O1 non superato (potenza 8,5 % N e 6,5 % S con SSN, 12,5 % N con B_r a δ = 20 %); O2 nessun margine; O3 mai; fit non ammesso; B_r Sud senza supporto |
+Gianluca ha chiesto di inserire nel nuovo programma anche il lavoro concordato con Claude. Riferimenti: [programma statistico R2](../reviews/REVISIONE_MUTUA_EQ8_STAT_20261224/PROGRAMMA_EQ8_STAT_R2.md) e [verbale](../reviews/REVISIONE_MUTUA_EQ8_STAT_20261224/VERBALE.md). Questo paragrafo fissa l'ordine per l'integrazione. Restano validi i protocolli congelati, le decisioni D0–D3 e la catena S5 → A-T → A-L → A-T-V senza scadenze di calcolo. Il calendario del § 4 è indicativo.
+- **P7, sintesi già prevista.** Per M0, M1 e M2 riportare dove disponibili BIC nominale, massimi di log-verosimiglianza confrontabili, BF₁₀ e BF₂₁, probabilità a tre e condizionate alle due forme con sensibilità ai prior, punteggi fuori blocco e informazione su τ rispetto al prior. Distinguere le risposte e i campioni. R1 e C2 derivano dalle stesse regioni. Evitare prodotti di evidenze dipendenti. Registrare quali confronti HMI 03 sono già calibrati (A, B/C1, O1–O3, S5). Saltare i doppioni.
+
+exec
+/bin/bash -lc "python3 - <<'PY'
+import json,glob
+a='results/EQ8_SSN/S5_LONG/'
+b='results/EQ8_HMI/S5_BR_LONG/'
+def read(f):return json.load(open(f))
+d=read(a+'SUMMARY_S2_MONTH_N.json')
+x=read(a+'SUMMARY_S5_CROSS.json')
+for k,v in d.items():print(k,str(v)[:135])
+print(str(x)[:450])
+PY" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+level MONTH_N
+thresholds {'0': {'O1': 1e-08, 'detect_general': 0.022123776161257824, 'form2': 1e-08, 's0': 0.054547413889614635, 'pred1': 0.11627715183217224, '
+node_centres {'0': [2.0269401053093006, 0.005519921997512518], '1': [2.0298834633723426, 0.02778446263163083], '2': [2.0234827222430893, 0.062363402
+scale [0.16593226069062914, 0.10235016217550272]
+envelope {'lo': [1.6859999060961728, -0.20186912259621775], 'hi': [2.931422248786691, 0.321908438513609]}
+table {'0': {'n': 200, 'inside': 0.985, 'O1': [0.035, 0.01705554191525804, 0.07047061188687749], 'detect_general': [0.035, 0.0170555419152580
+adequacy_intervals {'log_sd_cell': [1.9687965012761772, 2.615306253468653, 200], 'ar1_cell': [-0.12520248660701389, 0.23196082241097918, 200], 'kurtosis_w
+O2_threshold_stability {'0.05': {'threshold': 0.12464940123295234, 'bootstrap_q05_q95': [0.0963040690257421, 0.14357638706686943]}, '0.1': {'threshold': 0.082
+O1 {'false_positive_upper': [0.07047061188687749, 0.06389429280963374, 0.05028708724004507, 0.05028708724004507, 0.05717834075165468], 'po
+O2 {'margins': {'0.05': {'checks': {'central': {'false_exclusion_upper': 0.018845326668962936, 'exclusion_at_zero': 0.005, 'ok': False}, '
+O3 {'delta 0.05': {'published': [0.0, 0.0, 0.018845326668962936], 'coverage_among_published': None, 'pass_': False}, 'delta 0.1': {'publis
+form2_specificity {'under_M4_rise': [0.0, 0.0, 0.018845326668962936], 'claimable': True}
+fit_access False
+fit_access_synthetic False
+precheck_calibrated True
+{'MONTH_N': {'0_SG49': {'truth': {'kind': 'M0'}, 'truth_predictors': 'SG49', 'n': 200, 'O1': 7, 'rate': 0.035, 'wilson': [0.01705554191525804, 0.07047061188687749]}, '0_SG7': {'truth': {'kind': 'M0'}, 'truth_predictors': 'SG7', 'n': 100, 'O1': 3, 'rate': 0.03, 'wilson': [0.010254523944281516, 0.08451936489857499]}, '1_SG49': {'truth': {'kind': 'M1'}, 'truth_predictors': 'SG49', 'n': 200, 'O1': 8, 'rate': 0.04, 'wilson': [0.020405631961019504, 0.0
+
+exec
+/bin/bash -lc "python3 - <<'PY'
+import json,glob
+a='results/EQ8_SSN/S5_LONG/'
+b='results/EQ8_HMI/S5_BR_LONG/'
+def read(f):return json.load(open(f))
+d=read(a+'SUMMARY_S2_MONTH_N.json')
+x=read(a+'SUMMARY_S5_CROSS.json')
+print(d['O1'],d['table']['7'].keys(),d['O3'].keys())
+for path in [a,b]:
+ for f in glob.glob(path+'SUMMARY_S2*'):
+  z=read(f);print(z['level'],z['table']['7']['n'],z['table']['7']['O1'][0])
+for k in x:print(k,x[k]['7_SG49']['rate'],x[k]['7_SG7']['rate'],max(x[k][str(i)+'_SG7']['wilson'][1] for i in range(5)))
+PY" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+{'false_positive_upper': [0.07047061188687749, 0.06389429280963374, 0.05028708724004507, 0.05028708724004507, 0.05717834075165468], 'power_delta': {'0.05': [0.02, 0.007804426362159347, 0.05028708724004507], '0.1': [0.05, 0.027382645473457017, 0.08957814852860962], '0.2': [0.085, 0.05374574998400461, 0.13189587115123463], '0.3': [0.185, 0.1373019276778717, 0.24457062812357494]}, 'corners': {'50': [0.015, 0.005114237753504752, 0.043165729115389295], '51': [0.175, 0.1286051503455461, 0.23364431198927976], '52': [0.03, 0.013820314259191425, 0.06389429280963374], '53': [0.165, 0.11996855297651626, 0.22265781589168893], '54': [0.035, 0.01705554191525804, 0.07047061188687749], '55': [0.09, 0.057687448660377366, 0.13776571920817224], '56': [0.045, 0.02385254288504434, 0.08329670438371192], '57': [0.1, 0.06567044845124734, 0.14940581288392302]}, 'corner_false_positive_upper': [0.043165729115389295, 0.06389429280963374, 0.07047061188687749, 0.08329670438371192], 'pass': False} dict_keys(['n', 'inside', 'O1', 'detect_general', 'm1_over_m0', 'identified', 'published', 'form2', 'excl_0.05', 'excl_0.1', 'excl_0.2', 'excl_0.3']) dict_keys(['delta 0.05', 'delta 0.1', 'delta 0.2', 'delta 0.3', 'tau 0.25 yr', 'tau 0.5 yr', 'tau 1 yr', 'tau 2 yr', 'tau 3 yr', 'tau 5 yr', 'tau 1 yr, amp 5%', 'tau 3 yr, amp 5%', 'tau 5 yr, amp 5%', 'tau 1 yr, amp 20%', 'tau 3 yr, amp 20%', 'tau 5 yr, amp 20%'])
+MONTH_N 200 0.085
+MONTH_S 200 0.065
+MONTH 100 0.03
+SG49after_N 100 0.03
+SG13_N 100 0.02
+R1 100 0.15
+SG25_S 100 0.02
+SG49o2_S 100 0.04
+SG49after_S 100 0.0
+CR_CELLS 100 0.19
+SG13_S 100 0.02
+SG49o2_N 100 0.07
+SG7_S 100 0.03
+SG7_N 100 0.02
+SG25_N 100 0.03
+SG27_N 100 0.07
+SG7s_N 100 0.12
+CR_N 200 0.125
+R1 100 0.15
+CR_CELLS 100 0.1
+SG55o2_N 100 0.12
+MONTH_N 0.1 0.06 0.1117504698741045
+MONTH_S 0.065 0.07 0.13749514806152413
+MONTH 0.03 0.02 0.09837071498472119
+CR_CELLS 0.19 0.03 0.09837071498472119
+R1 0.15 0.03 0.08451936489857499
+SG13_N 0.02 0.19 0.09837071498472119
+SG13_S 0.02 0.05 0.08451936489857499
+SG25_N 0.03 0.03 0.09837071498472119
+SG25_S 0.02 0.04 0.09837071498472119
+SG49o2_N 0.07 0.1 0.1117504698741045
+SG49o2_S 0.04 0.02 0.13749514806152413
+SG49after_N 0.03 0.04 0.08451936489857499
+SG49after_S 0.0 0.04 0.07001179131757478
+SG7_N 0.02 0.24 0.08451936489857499
+SG7_S 0.03 0.16 0.1117504698741045
+
+codex
+Ho trovato due punti da correggere. Il 7% della tabella D vale per le sole sensibilità SSN con verità SG49. Inoltre «O3 mai» può far pensare a zero repliche con τ pubblicabile, mentre il criterio fallisce a livello di scenario. Verifico ora i massimi e gli orari.
+exec
+/bin/bash -lc "python3 - <<'PY'
+import json,glob
+a='results/EQ8_SSN/S5_LONG/'
+b='results/EQ8_HMI/S5_BR_LONG/'
+def read(f):return json.load(open(f))
+d=read(a+'SUMMARY_S2_MONTH_N.json')
+x=read(a+'SUMMARY_S5_CROSS.json')
+for f in [a+'SUMMARY_S2_MONTH_N.json',a+'SUMMARY_S2_MONTH_S.json',b+'SUMMARY_S2_CR_N.json']:
+ z=read(f);o=z['O1'];print(z['level'],o['power_delta'],max(o['false_positive_upper']),max(o['corner_false_positive_upper']),z['form2_specificity'],z['fit_access'],z['precheck_calibrated'],max(t['published'][0] for t in z['O3'].values()),sum(t['pass_'] for t in z['O3'].values()),max(j['exclusion_at_zero'] for m in z['O2']['margins'].values() for j in m['checks'].values()))
+for path in [a,b]:
+ for f in glob.glob(path+'FREEZE*'):print(str(read(f))[:360])
+PY" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+MONTH_N {'0.05': [0.02, 0.007804426362159347, 0.05028708724004507], '0.1': [0.05, 0.027382645473457017, 0.08957814852860962], '0.2': [0.085, 0.05374574998400461, 0.13189587115123463], '0.3': [0.185, 0.1373019276778717, 0.24457062812357494]} 0.07047061188687749 0.08329670438371192 {'under_M4_rise': [0.0, 0.0, 0.018845326668962936], 'claimable': True} False True 0.01 0 0.08
+MONTH_S {'0.05': [0.03, 0.013820314259191425, 0.06389429280963374], '0.1': [0.08, 0.049840585704871626, 0.12598948869705723], '0.2': [0.065, 0.0383763544916145, 0.10801907971038324], '0.3': [0.035, 0.01705554191525804, 0.07047061188687749]} 0.0769320685744264 0.08329670438371192 {'under_M4_rise': [0.01, 0.00274665810884896, 0.035721762026734716], 'claimable': True} False True 0.06 0 0.0
+CR_N {'0.05': [0.03, 0.013820314259191425, 0.06389429280963374], '0.1': [0.065, 0.0383763544916145, 0.10801907971038324], '0.2': [0.125, 0.0861197445025044, 0.1780142504992178], '0.3': [0.2, 0.15045200891679145, 0.2608551870845863]} 0.05717834075165468 0.0769320685744264 {'under_M4_rise': [0.005, 0.0008831687058453754, 0.02777370469642793], 'claimable': True} False True 0.005 0 0.04
+{'stage': 'EQ8_S5_LONG_SMOOTHING_SSN', 'approval': 'Gianluca 23/12: «sì, S5 con SSN primario e Br (no controllo)»; via permanente dopo ACCETTO di Codex (S5_R6)', 'seed_base': 45200000, 'seed_cross': 45290000, 'seed_boot_stab': 45299000, 'primary': {'window': 49, 'order': 3, 'sign': 'before'}, 'sensitivities': {'SG13': {'window': 13, 'order': 3, 'sign': 'befo
+{'stage': 'EQ8_S5_LONG_SMOOTHING_BR', 'approval': 'Gianluca 23/12: «sì, S5 con SSN primario e Br (no controllo)»; via permanente dopo ACCETTO di Codex (S5_R6)', 'seed_base': 45100000, 'seed_boot_stab': 45199000, 'primary': {'window': 55, 'order': 3}, 'sensitivities': {'SG27': {'window': 27, 'order': 3}, 'SG55o2': {'window': 55, 'order': 2}, 'SG7s': {'window'
+
+exec
+/bin/bash -lc "rg '93|17|60' results/EQ8_HMI/S5_BR_LONG/FREEZE_S5_BR.json | head -6" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+   "cells": 93,
+   "cells": 17,
+   "reason": "17 celle < 60"
+ "keys_sha256": "7332f913d21c5a838073ce3dd7d3a16001c2e854c4cdb5bf447118faaf749ce5",
+  "scripts/eq8_s2_ssn_forms.py": "ee8ac57c9aa196d9786a71f127dba05535855b77600894e0749d2b459c8198eb",
+  "scripts/eq8_b1_mwo.py": "0369cc28e080ccf2e1821307e2bcbc659c82e86a96c142d862a86763f17bda63",
+
+exec
+/bin/bash -lc "rg '140|92 celle' docs/PROTOCOL_EQ8_S2* | head -2" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+docs/PROTOCOL_EQ8_S2_SSN_FORMS_DRAFT.md:  Σ Φᵢ eᵢ / Σ Φᵢ (eq. 13/24), pesi uguali per cella. Conteggi dai soli metadati (21/12): **140 celle al Nord, 92 al Sud**
+docs/PROTOCOL_EQ8_S2_SSN_FORMS_DRAFT.md:  regioni serve al generatore (regioni, famiglie, componente entro cella) e si dichiara: al Sud restano 92 celle su 174.
+
+exec
+/bin/bash -lc 'tail -3 results/EQ8_SSN/S5_LONG/run.log' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+SG49after_S {}
+SG7_N {}
+SG7_S {}
+
+exec
+/bin/bash -lc "rg '06:3[45]|07:20|13:57|discord' reviews/AUTONOMA_20261224/STATO.md reviews/AUTONOMA_20261224/claude_riconteggio_s5.out | tail -12" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+reviews/AUTONOMA_20261224/claude_riconteggio_s5.out:  impronte della ricevuta FREEZE_S5_BR.json: 20 file, discordanti: nessuno; approvazione presente: True
+reviews/AUTONOMA_20261224/claude_riconteggio_s5.out: CR_N: slot di verifica 41, discordanze col riepilogo: nessuna
+reviews/AUTONOMA_20261224/claude_riconteggio_s5.out: CR_CELLS: slot di verifica 9, discordanze col riepilogo: nessuna
+reviews/AUTONOMA_20261224/claude_riconteggio_s5.out: R1: slot di verifica 9, discordanze col riepilogo: nessuna
+reviews/AUTONOMA_20261224/claude_riconteggio_s5.out: SG27_N: slot di verifica 9, discordanze col riepilogo: nessuna
+reviews/AUTONOMA_20261224/claude_riconteggio_s5.out: SG55o2_N: slot di verifica 9, discordanze col riepilogo: nessuna
+reviews/AUTONOMA_20261224/claude_riconteggio_s5.out: SG7s_N: slot di verifica 9, discordanze col riepilogo: nessuna
+reviews/AUTONOMA_20261224/STATO.md:- **24/12 13:57 — Claude (interattiva): S5 avviata di giorno su richiesta di Gianluca** («fai partire S5 ora»). Macchina libera (carico 0,07, 15 GB disponibili), lock D3 libero, `D3R2_CHIUSO` presente. Lo script notturno congelato `reviews/AUTONOMA_20261221/s5_notte.sh` non è stato toccato: la copia `reviews/AUTONOMA_20261224/s5_ora.sh` differisce solo per (a) nessun controllo della finestra 18:00–02:00, (b) scadenza fissa domani 25/12 alle 08:55, (c) testo della riga d'avvio. Unità `bl-s5-ora` (MemoryMax 12 GiB, MemorySwapMax 0); stesso lock `results/EQ8_SSN/S5_LONG/run.lock`, quindi il timer `bl-s5-notte` non parte in parallelo. Il sorvegliante `bl-claude-24dic-attesa` resta valido (S5_DONE o riga d'arresto in NIGHT_STATUS).
+reviews/AUTONOMA_20261224/STATO.md:- **25/12 06:35 — Claude (sessione autonoma, ripresa):** rilanciata da `bl-claude-24dic-attesa` con motivo «S5 completato (S5_DONE)» (S5 finito alle 06:34: potenza SSN, cross, riepiloghi, precheck e potenza B_r, riepiloghi B_r). `IN_ATTESA_CORSA` cancellato. Inizio P4: riconteggio indipendente di Claude secondo `docs/PROTOCOL_EQ8_S5_LONG_SMOOTHING.md`, poi round Codex.
+reviews/AUTONOMA_20261224/STATO.md:- **25/12 06:50 — Claude, P4 (riconteggio di S5):** `reviews/AUTONOMA_20261224/claude_riconteggio_s5.py` → `claude_riconteggio_s5.out`: impronte delle due ricevute e delle chiavi concordi; 24 319 + 24 319 repliche e 900 incrociate complete e uniche (struttura dei semi base + 400·i + (0|200) + r; secondari e sensibilità sul prefisso di 100/99 repliche); **nessuna discordanza** con i riepiloghi in nessun livello (soglie, centri, involucro, intervalli d'adeguatezza, tabelle, O1/O2/O3, specificità della forma 2, accesso; tabella della verità incrociata). Precheck superato in MONTH_N, MONTH_S, CR_N.
+reviews/AUTONOMA_20261224/STATO.md:- **25/12 07:20 — Claude:** Codex **CONFERMO/ACCETTO** sul riconteggio di S5 (`RISPOSTA_CODEX_S5_RICONTEGGIO.txt`): riconteggio indipendente in memoria concorde (soglie dei nove nodi, centri, involucri, O1 slot 0–8 e 50–57, O2 su 36 incroci, O3, accesso, 270 celle della verità incrociata, semi e impronte; per i file osservati delle ricevute si basa sull'uscita di Claude). Rettifiche alla lettura: il confronto con S2 cambia anche campione e verità, quindi il calo di potenza non si attribuisce alla sola lisciatura; il massimo 0,19 a δ = 20% è del secondario CR_CELLS, fra le sensibilità SSN il massimo è 0,07 (B_r: 0,12). Lacune dello script di Claude segnalate da Codex (impronta delle chiavi, O2 per margine, accesso effettivo, slot attesi, `zip` non rigoroso, O3 per scenario) corrette e riconteggio rieseguito: ancora nessuna discordanza.
+reviews/AUTONOMA_20261224/STATO.md:- **25/12 07:20 — CHIUSURA DEI RICONTEGGI DI S5 CON ACCETTO DI CODEX (P4, per la sessione del programma: P7 può partire).** Esito: **S5-SSN Nord e Sud e S5-B_r Nord calibrati, potenza insufficiente** (O1 a δ = 20%: 0,085, 0,065, 0,125; O2 e O3 non superati); **nessun accesso al fit osservato**, τ indeterminato; S5-B_r Sud «senza supporto» (17 celle < 60). Restano da scrivere (con revisione di Codex): § 34.4 del programma della nota, righe D di S5, stato di P4.
+
+codex
+Confermo i numeri di S5 per l’eq. (8) e τ. **Il confronto resta non decidibile per potenza nei tre primari con supporto.** Nessun fit osservato ammesso o eseguito, τ indeterminato. Per Bᵣ Sud le 17 celle disponibili su almeno 60 richieste escludono la simulazione. L’esito post hoc non dimostra l’assenza dell’effetto.
+
+| Controllo | SSN Nord | SSN Sud | Bᵣ Nord |
+|---|---:|---:|---:|
+| Celle | 119 | 86 | 93 CR |
+| O1 a δ = 20%, Wilson 95% | 8,5% [5,4–13,2%] | 6,5% [3,8–10,8%] | 12,5% [8,6–17,8%] |
+| O1 a δ = 30% | 18,5% | 3,5% | 20,0% |
+| O2, massima frequenza di esclusione a δ vero zero | 8% | 0% | 4% |
+| O3, massimo di repliche con τ pubblicabile | 2/200 | 12/200 | 1/200 |
+| Falsi positivi della forma 2 sotto M4, limite superiore Wilson | 1,9% | 3,6% | 2,8% |
+
+I limiti superiori Wilson dei falsi positivi di O1 raggiungono al massimo il **7,7% nei nulli e l’8,3% negli angoli** sui tre primari. Sono arrotondamenti corretti. [SSN Nord](results/EQ8_SSN/S5_LONG/SUMMARY_S2_MONTH_N.json) · [SSN Sud](results/EQ8_SSN/S5_LONG/SUMMARY_S2_MONTH_S.json) · [Bᵣ Nord](results/EQ8_HMI/S5_BR_LONG/SUMMARY_S2_CR_N.json)
+
+Confermo i secondari SSN al 3% per MONTH, 19% per CR_CELLS e 15% per R1. Con Bᵣ sono al 10% per CR_CELLS e al 15% per R1. Nella verifica descrittiva con soglia centrale fissa, MONTH_N dà 6% con verità SG7 e 10% con SG49. Con verità SG7, SG7 raggiunge il 24% al Nord e il 16% al Sud. I limiti superiori Wilson dei falsi positivi di MONTH_N e MONTH_S arrivano all’11,2% e al 13,7%. [Riepilogo incrociato](results/EQ8_SSN/S5_LONG/SUMMARY_S5_CROSS.json)
+
+**Correzioni richieste**
+
+1. **Tabella D, riga S5 e § 9.7.** Specificare «Nelle sole varianti di sensibilità, a δ = 20% e al nodo centrale, la potenza massima è 7% con SSN Nord e Sud sotto verità SG49 e 12% con Bᵣ Nord sotto verità SG55». Il tetto del 7% esclude il primario SG49 e il secondario CR_CELLS. Con verità SG7, SG7_N arriva al 24%. Nella riga S5 distinguere anche le finestre e il segno dei due proxy. Per Bᵣ il massimo della finestra è 55 rotazioni e il segno precede sempre il filtro. [Tabella D](docs/TABELLA_D_EQ8_NOTA_BOZZA_20261216.md) · [Protocollo §§ 2–4](docs/PROTOCOL_EQ8_S5_LONG_SMOOTHING.md)
+2. **Programma della nota § 34.4 e HANDOFF.** Sostituire «nessun fit eseguito» con «nessun fit osservato eseguito» e «O3 mai» con «O3 non superato in nessuno dei 16 scenari». Le simulazioni includono repliche con τ pubblicabile. [Programma della nota](docs/PROGRAMMA_EQ8_NOTA_20261215.md) · [HANDOFF](docs/HANDOFF.md)
+3. **Programma della nota § 34.4.** Riportare la correlazione fra Ṫ² e T² per entrambi gli emisferi. Con SG49 è −0,47 in entrambi, con SG7 è +0,17 al Nord e +0,14 al Sud. La cautela sul confronto con S2 è corretta perché cambiano anche campione e verità simulata. [Protocollo § 1](docs/PROTOCOL_EQ8_S5_LONG_SMOOTHING.md)
+
+Confermo le altre aggiunte richieste, compresi gli orari di fine corsa e chiusura dei riconteggi. Ho svolto la revisione in sola lettura. [Registro della sessione](reviews/AUTONOMA_20261224/STATO.md) · [Programma del 24/12](docs/PROGRAMMA_EQ8_20261224.md)
+
+MODIFICO
+tokens used
+23,140
+Confermo i numeri di S5 per l’eq. (8) e τ. **Il confronto resta non decidibile per potenza nei tre primari con supporto.** Nessun fit osservato ammesso o eseguito, τ indeterminato. Per Bᵣ Sud le 17 celle disponibili su almeno 60 richieste escludono la simulazione. L’esito post hoc non dimostra l’assenza dell’effetto.
+
+| Controllo | SSN Nord | SSN Sud | Bᵣ Nord |
+|---|---:|---:|---:|
+| Celle | 119 | 86 | 93 CR |
+| O1 a δ = 20%, Wilson 95% | 8,5% [5,4–13,2%] | 6,5% [3,8–10,8%] | 12,5% [8,6–17,8%] |
+| O1 a δ = 30% | 18,5% | 3,5% | 20,0% |
+| O2, massima frequenza di esclusione a δ vero zero | 8% | 0% | 4% |
+| O3, massimo di repliche con τ pubblicabile | 2/200 | 12/200 | 1/200 |
+| Falsi positivi della forma 2 sotto M4, limite superiore Wilson | 1,9% | 3,6% | 2,8% |
+
+I limiti superiori Wilson dei falsi positivi di O1 raggiungono al massimo il **7,7% nei nulli e l’8,3% negli angoli** sui tre primari. Sono arrotondamenti corretti. [SSN Nord](results/EQ8_SSN/S5_LONG/SUMMARY_S2_MONTH_N.json) · [SSN Sud](results/EQ8_SSN/S5_LONG/SUMMARY_S2_MONTH_S.json) · [Bᵣ Nord](results/EQ8_HMI/S5_BR_LONG/SUMMARY_S2_CR_N.json)
+
+Confermo i secondari SSN al 3% per MONTH, 19% per CR_CELLS e 15% per R1. Con Bᵣ sono al 10% per CR_CELLS e al 15% per R1. Nella verifica descrittiva con soglia centrale fissa, MONTH_N dà 6% con verità SG7 e 10% con SG49. Con verità SG7, SG7 raggiunge il 24% al Nord e il 16% al Sud. I limiti superiori Wilson dei falsi positivi di MONTH_N e MONTH_S arrivano all’11,2% e al 13,7%. [Riepilogo incrociato](results/EQ8_SSN/S5_LONG/SUMMARY_S5_CROSS.json)
+
+**Correzioni richieste**
+
+1. **Tabella D, riga S5 e § 9.7.** Specificare «Nelle sole varianti di sensibilità, a δ = 20% e al nodo centrale, la potenza massima è 7% con SSN Nord e Sud sotto verità SG49 e 12% con Bᵣ Nord sotto verità SG55». Il tetto del 7% esclude il primario SG49 e il secondario CR_CELLS. Con verità SG7, SG7_N arriva al 24%. Nella riga S5 distinguere anche le finestre e il segno dei due proxy. Per Bᵣ il massimo della finestra è 55 rotazioni e il segno precede sempre il filtro. [Tabella D](docs/TABELLA_D_EQ8_NOTA_BOZZA_20261216.md) · [Protocollo §§ 2–4](docs/PROTOCOL_EQ8_S5_LONG_SMOOTHING.md)
+2. **Programma della nota § 34.4 e HANDOFF.** Sostituire «nessun fit eseguito» con «nessun fit osservato eseguito» e «O3 mai» con «O3 non superato in nessuno dei 16 scenari». Le simulazioni includono repliche con τ pubblicabile. [Programma della nota](docs/PROGRAMMA_EQ8_NOTA_20261215.md) · [HANDOFF](docs/HANDOFF.md)
+3. **Programma della nota § 34.4.** Riportare la correlazione fra Ṫ² e T² per entrambi gli emisferi. Con SG49 è −0,47 in entrambi, con SG7 è +0,17 al Nord e +0,14 al Sud. La cautela sul confronto con S2 è corretta perché cambiano anche campione e verità simulata. [Protocollo § 1](docs/PROTOCOL_EQ8_S5_LONG_SMOOTHING.md)
+
+Confermo le altre aggiunte richieste, compresi gli orari di fine corsa e chiusura dei riconteggi. Ho svolto la revisione in sola lettura. [Registro della sessione](reviews/AUTONOMA_20261224/STATO.md) · [Programma del 24/12](docs/PROGRAMMA_EQ8_20261224.md)
+
+MODIFICO

@@ -1,0 +1,34 @@
+Regola permanente: non eseguire comandi Git né usare strumenti Git, nemmeno in sola lettura. Lavori solo su file e risultati locali.
+
+Sei Codex, revisore di Claude nel progetto BL (/home/gianluca/BL_v8_3_stable). Rispondi in italiano.
+S5 (protocollo congelato docs/PROTOCOL_EQ8_S5_LONG_SMOOTHING.md, rev. 4) è finita il 25/12 alle 06:34 (potenza SSN, 900 incrociate,
+riepiloghi; precheck, potenza e riepiloghi B_r Nord; nessun fit eseguito). Prodotti: results/EQ8_SSN/S5_LONG/ e
+results/EQ8_HMI/S5_BR_LONG/ (FREEZE_*, PRECHECK_*, REPLICATES_*.jsonl, SUMMARY_S2_<livello>.json, SUMMARY_S5_CROSS.json).
+Riconteggio indipendente di Claude: reviews/AUTONOMA_20261224/claude_riconteggio_s5.py, uscita claude_riconteggio_s5.out (regole
+di B1/S2 reimplementate senza importare il codice dei riepiloghi; logica dei verdetti copiata dal riconteggio di S2 che avevi
+confermato, reviews/AUTONOMA_20261221_SERA/claude_riconteggio_s2.py). Esito di Claude: nessuna discordanza con i riepiloghi
+(soglie, centri, involucro, intervalli d'adeguatezza, tabelle, O1/O2/O3, specificità della forma 2, accesso; verità incrociata);
+impronte delle ricevute concordi; semi completi e unici con la struttura base + 400·i + (0|200) + r; secondari e sensibilità sul
+prefisso di 100 (verifica, slot 0–8) e 99 (calibrazione, slot 140–148) repliche.
+
+Lettura proposta da Claude (per emisfero; precheck superato ovunque):
+- S5-SSN MONTH_N: calibrato; falsi positivi O1 sotto 0,10 (Wilson sup. max 0,070 nulli, 0,083 angoli); potenza O1 a δ = 20%
+  0,085 [0,054; 0,132] (S2: 0,205), a δ = 30% 0,185; O1 non superato; O2 non superato a nessun margine (esclusione sotto M1
+  ≤ 0,08); O3 nessuno; accesso al fit NO → «calibrato, potenza insufficiente».
+- S5-SSN MONTH_S: calibrato; potenza a δ = 20% 0,065 [0,038; 0,108] (S2: 0,165), a δ = 30% 0,035; O2 esclusione 0; accesso NO.
+- S5-Br CR_N: calibrato; potenza a δ = 20% 0,125 [0,086; 0,178], a δ = 30% 0,200; O2 no; accesso NO. Sud «senza supporto»
+  (17 celle < 60; registrato nella ricevuta).
+- Verità incrociata (descrittiva): MONTH_N con verità SG7 potenza 0,06 a δ = 20% (n = 100) e FP Wilson sup. max 0,112; il fit
+  SG7 sulla verità SG7 (SG7_N) 0,24, vicino a S2. Sensibilità al nodo centrale: nessuna oltre 0,19 a δ = 20%.
+- Conclusione: la lisciatura lunga non rende decidibile il confronto fra le due forme dell'eq. (8) in nessun emisfero; anzi la
+  potenza scende rispetto a S2 (coerente con il legame Ṫ²–T² più forte, −0,47, previsto dal § 1 del protocollo); τ
+  indeterminato; nessun fit osservato (né O1 né O2). Non prova l'assenza dell'effetto (§ 6).
+
+Compiti:
+1. Riconteggio INDIPENDENTE tuo (script in memoria o /tmp, senza importare eq8_b1_mwo/eq8_s2_ssn_forms/eq8_s5_*): almeno soglie
+   O1 al nodo centrale e per nodo dei primari, involucro, tabella O1 degli slot 0–8 e 50–57, O2 ai quattro margini sui tre
+   controlli, O3, accesso, per MONTH_N, MONTH_S, CR_N; e la tabella della verità incrociata. Completezza e unicità dei semi,
+   impronte delle ricevute.
+2. Controlla lo script e l'uscita di Claude (errori, controlli mancanti, confronti troppo larghi).
+3. Controlla la lettura sopra (numeri, parole, confronto con S2: verifica 0,205/0,165 nei riepiloghi di results/EQ8_SSN/S2_FORMS/).
+Non eseguire fit né leggere risposte osservate. Chiudi con una riga: CONFERMO/ACCETTO, MODIFICO (con l'elenco) o RIFIUTO.

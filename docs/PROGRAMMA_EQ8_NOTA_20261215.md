@@ -1225,8 +1225,49 @@ riuscito e stabile. Decisione: **provare a calibrarlo con una nuova revisione, D
 |---|---|---|
 | 24/12, 09:30 | Pilota B<sub>φ</sub> (Codex): riconteggio delle 16 coppie SHARP–sinottica; Claude rivede la specifica della nuova prova se Codex lo chiede (`PER_CLAUDE_*`) | `bl-bphi-pilota-20261224.timer` |
 | 24/12 dalle 13:57 (deroga oraria) | S5-SSN e S5-B<sub>r</sub> fino ai riepiloghi (nessun fit). **Deroga oraria autorizzata da Gianluca** (24/12, «fai partire S5 ora»): avvio diurno con la copia `reviews/AUTONOMA_20261224/s5_ora.sh` dello script congelato, che differisce solo per l'assenza della finestra 18:00–02:00, la scadenza fissa 25/12 08:55 e il testo della riga d'avvio; protocollo S5 invariato; registro in `reviews/AUTONOMA_20261224/STATO.md` (24/12 13:57); verifica di Codex `reviews/AUTONOMA_20261224_AT/RISPOSTA_CODEX_AT_AL_PIANO_R1.txt`, punto 8 | `bl-s5-ora.service`; dalle 14:23 **senza scadenza** (Gianluca: «togli le scadenze per le simulazioni e falle girare sempre»): `bl-s5-continuo.service` con `reviews/AUTONOMA_20261224/s5_continuo.sh`, ripresa per chiave dalle 732 repliche salvate; timer `bl-s5-notte` fermato |
-| Alla fine di S5 | Riconteggi indipendenti di Claude e Codex; poi fit osservato solo dove O1/O2 lo ammettono | [Protocollo S5](PROTOCOL_EQ8_S5_LONG_SMOOTHING.md) |
+| Alla fine di S5 (reale: 25/12, 06:34; riconteggi concordi alle 07:20) | Riconteggi indipendenti di Claude e Codex; poi fit osservato solo dove O1/O2 lo ammettono (**nessun accesso**: § 34.4) | [Protocollo S5](PROTOCOL_EQ8_S5_LONG_SMOOTHING.md) |
 | Decisioni di Gianluca | Eventuale quarta famiglia di dinamo, articolo. **A-T decisa il 24/12** (via di Gianluca ad A-T e ad A-L, confronto bayesiano calibrato sulla resa polare secolare; piano `reviews/AUTONOMA_20261224_AT/COMPITO.md`, Codex ACCETTO al giro 2; § 35) | § 34, attività 1, 5, 6 |
+
+### 34.4 Esito di S5 — le due forme dell'eq. (8) con T lisciato a lungo (25/12, sessione autonoma del 24/12; Codex: CONFERMO/ACCETTO al riconteggio)
+
+**Stato:** protocollo `docs/PROTOCOL_EQ8_S5_LONG_SMOOTHING.md` rev. 4 congelato il 23/12 (ricevute `results/EQ8_SSN/S5_LONG/FREEZE_S5.json`
+e `results/EQ8_HMI/S5_BR_LONG/FREEZE_S5_BR.json`); corsa dal 24/12 alle 13:57 al 25/12 alle 06:34 (deroga oraria e poi senza
+scadenza, § 34.2): verifica preliminare, 24 319 repliche per S5-SSN più 900 della verità incrociata, 24 319 per S5-B<sub>r</sub>,
+riepiloghi; **nessun fit osservato eseguito**. Riconteggio indipendente di Claude (`reviews/AUTONOMA_20261224/claude_riconteggio_s5.py` e
+`.out`) e di Codex (`reviews/AUTONOMA_20261224/RISPOSTA_CODEX_S5_RICONTEGGIO.txt`, in memoria): nessuna discordanza con i
+riepiloghi (soglie dei nove nodi, centri, involucri, intervalli d'adeguatezza, O1 negli slot 0–8 e 50–57, O2 su 36 incroci, O3,
+accesso, 270 celle della verità incrociata; semi completi e unici; impronte delle ricevute e delle chiavi). Analisi post hoc.
+
+- **Punti della nota:** gli stessi di S2 (§ 3, eq. 8 nelle due forme e τ; § 7.1, eq. 18 contro 19; §§ 10.4–10.5; § 11,
+  previsione 1; § 12, eq. 24) e §§ 9.5–9.7 (lisciatura prima della derivata, Ṫ come nella ricostruzione SINDy, robustezza alla
+  finestra). **S5-SSN:** T = ±√SSN mensile emisferica con il segno applicato prima di SG su 49 mesi, ordine 3; 119 celle mensili
+  al Nord e 86 al Sud (S2: 140 e 92; si perdono i bordi). **S5-B<sub>r</sub>:** T dal campo radiale HMI mascherato, SG su 55
+  rotazioni, ordine 3; 93 celle CR al Nord; **Sud «senza supporto»** (17 celle, meno delle 60 richieste: nessuna simulazione).
+- **Verifica preliminare del generatore:** superata in MONTH_N, MONTH_S e CR_N.
+- **O1 non superato in nessun primario.** Potenza a δ = 20%: **8,5% al Nord** (Wilson 5,4–13,2%), **6,5% al Sud** (3,8–10,8%)
+  con SSN, **12,5% al Nord con B<sub>r</sub>** (8,6–17,8%), contro l'80% richiesto; a δ = 30% 18,5%, 3,5% e 20,0%. I falsi
+  positivi restano entro il 10% (Wilson superiore al più 7,7% nei nulli e 8,3% negli angoli).
+- **O2: nessun margine dichiarabile** (esclusioni quando il vero δ è zero al più 8% al Nord SSN, 0% al Sud, 4% con B<sub>r</sub>,
+  contro l'80%). **O3: non superato** in nessuno dei 16 scenari (τ pubblicabile al più in 2, 12 e 1 repliche su 200).
+  Specificità della forma 2 sotto M4 superata (Wilson superiore 1,9%, 3,6%, 2,8%), senza uso in assenza di potenza.
+- **Accesso al fit: assente in tutti e tre i primari** (né O1 né O2) → nessun fit osservato, nessuna statistica dinamica
+  osservata, τ non stimato.
+- **Secondari e sensibilità** (nodo centrale, 100 repliche, nessun verdetto): a δ = 20% potenza di O1 3% (MONTH), 19% (celle CR),
+  15% (R1) con SSN; 10% (celle CR) e 15% (R1) con B<sub>r</sub>. Nelle sole varianti di sensibilità la potenza massima è 7% con SSN
+  Nord e Sud sotto verità SG49 (SG13, SG25, SG49 ordine 2, SG49 con segno dopo il filtro, SG7) e 12% con B<sub>r</sub> Nord sotto
+  verità SG55 (SG27, SG55 ordine 2, SG7, segno sempre prima del filtro).
+- **Verità incrociata** (descrittiva, verità costruita con i predittori SG7 di S2): con la soglia centrale fissa la potenza di
+  MONTH_N a δ = 20% è 6% (10% con la verità SG49); il fit SG7 sulla verità SG7 raggiunge 24% al Nord e 16% al Sud, vicino a S2.
+  Sotto la verità SG7 il limite superiore di Wilson dei falsi positivi arriva all'11,2% (MONTH_N) e al 13,7% (MONTH_S): la
+  calibrazione vale per la verità SG49 del protocollo.
+- **Lettura:** la lisciatura lunga, come nella ricostruzione SINDy, **non rende decidibile** il confronto fra le due forme
+  dell'eq. (8) in nessun emisfero, né con SSN né con B<sub>r</sub>; τ resta indeterminato; la previsione 1 non è verificabile. La
+  potenza con SSN è più bassa che in S2, in accordo con il legame più stretto fra Ṫ² e T² (correlazione −0,47 al Nord e al Sud con SG49, contro +0,17 al Nord
+  e +0,14 al Sud con SG7, § 1 del protocollo); poiché cambiano anche campione e verità simulata, il calo non si attribuisce alla sola lisciatura. Un
+  esito «non decidibile per potenza» non prova l'assenza dell'effetto (§ 6 del protocollo). Stesso tipo di esito di S2, C1, A,
+  E-b e B1.
+- **Prossimi passi:** S5 non apre fit. La catena S5 → A-T → A-L → A-T-V prosegue da sola (A-T, § 35.1, parte a S5 finito); la
+  sintesi P7 del programma `docs/PROGRAMMA_EQ8_20261224.md` registra S5 tra i confronti calibrati.
 
 ## 35. A-T e A-L — significatività calibrata delle due forme dell'eq. (8) e di τ (24/12; decisione di Gianluca; revisione mutua con Codex)
 

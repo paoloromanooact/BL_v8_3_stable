@@ -30,12 +30,12 @@ con Claude) entra fra i passi (P10 nel § 2), nel calendario (§ 4) e nelle deci
 
 | Voce | Stato | Dove |
 |---|---|---|
-| S5 (lisciatura SG lunga; SSN SG49, B_r SG55 **solo Nord**) | in corsa senza scadenza (`bl-s5-continuo`), potenza SSN 900/23 587; ritmo misurato 2,4 s per replica con 14 processi | `results/EQ8_SSN/S5_LONG/run.log` |
+| S5 (lisciatura SG lunga; SSN SG49, B_r SG55 **solo Nord**) | **finito** il 25/12 alle 06:34 (nessun fit); riconteggi di Claude e Codex concordi alle 07:20 (P4): calibrato, non decidibile per potenza nei tre primari, accesso al fit assente | programma della nota § 34.4 |
 | A-T (calibrazione bayesiana con SSN 01b e aree 09) | **congelato** alle 14:53; corsa armata (`bl-at-corsa`), parte da sola a S5 finito | `docs/PROTOCOL_EQ8_AT.md`, § 35.1 |
 | A-L (bayesiano calibrato sulla resa polare 1907–2016) | piano concordato con Codex; protocollo da scrivere | COMPITO, passo 4; § 35.2 |
 | Pilota B_φ R2 (§ 6, eq. 15–17) | protocollo congelato (descrittivo); mancano manifest e codice | `docs/PROTOCOL_EQ8_BPHI_GRID_R2.md` |
 | D3 (terza famiglia di dinamo) | chiuso: D3-R non calibrato | § 33 |
-| Sessione autonoma del 24/12 | in attesa: l'unità `bl-claude-24dic-attesa` la rilancia a S5 finito per i riconteggi di S5 | `reviews/AUTONOMA_20261224/STATO.md` |
+| Sessione autonoma del 24/12 | ripresa il 25/12 alle 06:35 per P4; riconteggi di S5 chiusi con ACCETTO di Codex (07:20) | `reviews/AUTONOMA_20261224/STATO.md` |
 
 **Stima di S5 (scenari, non limiti).** Il protocollo stimava 2,5–3 h per S5-SSN. Alle 15:00 restavano 22 687 repliche di potenza:
 a ritmo costante (2,4–2,46 s per replica) la potenza SSN finirebbe il 25/12 fra le 06:07 e le 06:30. Le prime 900 repliche
@@ -99,7 +99,7 @@ superiore). **Le date di P4–P8 sono condizionate alla fine di S5**, che si agg
 - **Domanda:** quanto del disaccordo SHARP–sinottica del ciclo 24 (7/8 contro 4/8) viene dal solo cambio di griglia a tempo fisso?
   Descrittivo: nessun accesso a ε, nessun τ. **Durata:** 3–5 h.
 
-### P4 — Esiti di S5 (25/12, appena S5 è finito)
+### P4 — Esiti di S5 (25/12, appena S5 è finito) — **fatto** (riconteggi concordi alle 07:20; § 34.4 della nota)
 
 - Riconteggi indipendenti di Claude e di Codex (protocollo S5); per emisfero: mancata calibrazione, potenza insufficiente o
   assenza di margine; **fit osservato solo per gli emisferi con verifica preliminare superata e accesso tramite O1 oppure O2**;
@@ -232,7 +232,7 @@ di M1 dopo il congelamento; (ii) soglie simulate con repliche distinte per calib
 | P3: B1, Mount Wilson 1976–2012, T dalle aree, C2 governa | fatto (§ 19) | O1 potenza 45,5 % a δ = 20 %; O2 nessun margine; O3 mai; fit chiuso |
 | P4: fit unico B2 | non eseguito | accesso chiuso (né O1 né O2) |
 | Applicazioni successive degli stessi obiettivi: S2 (T = ±√SSN mensile, § 28) | fatto | O1 non superato (potenza 20,5 % N, 16,5 % S a δ = 20 %; al Nord fallisce anche il controllo dei falsi positivi in due scenari estremi); O2 nessun margine; O3 mai; fit non ammesso |
-| S5 (lisciatura lunga, SSN e B_r Nord) | in corsa | da leggere in P4 |
+| S5 (lisciatura lunga, SSN e B_r Nord) | fatto (25/12, P4; programma della nota § 34.4) | O1 non superato (potenza 8,5 % N e 6,5 % S con SSN, 12,5 % N con B_r a δ = 20 %); O2 nessun margine; O3 non superato in nessuno dei 16 scenari; fit non ammesso; B_r Sud senza supporto |
 | Rinviato: C lungo (resa polare secolare) | fatto il 21/12 (§ 22.1) | indeciso, non decidibile per potenza (23,9 % per un calo del 20 % per deviazione standard di \|Ṫ\|; sotto G2 il bersaglio era irraggiungibile); secondaria 3: tutta la griglia di τ 0–5 anni ammessa |
 | Rinviato: D (fit di dinamo) | fatto e chiuso (§§ 29–33) | modelli non adeguati o fit non calibrati; τ non stimato |
 

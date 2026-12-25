@@ -1,0 +1,1831 @@
+Reading additional input from stdin. Close stdin to start the turn.
+WARNING: This thread is configured to ask a human for approval. `codex exec` runs non-interactively and immediately rejects approval requests it receives.
+- To review requests yourself, run this turn from the TUI.
+- To change the thread's saved reviewer, pass `--approvals-reviewer auto-review` to `codex exec resume`.
+- To disable approval prompts for this and future turns, pass `--config 'approval_policy="never"'` to `codex exec resume`.
+OpenAI Codex v0.180.0
+--------
+workdir: /home/gianluca/BL_v8_3_stable
+model: gpt-6.2-sol
+provider: openai
+approval: on-request
+sandbox: read-only
+reasoning effort: high
+reasoning summaries: none
+session id: 01a2abb5-7810-7282-8c52-e24d040e892a
+--------
+user
+Regola permanente: non eseguire comandi Git né usare strumenti Git, nemmeno in sola lettura. Lavori solo su file e risultati locali.
+
+Sei Codex, revisore di Claude nel progetto BL (/home/gianluca/BL_v8_3_stable). Rispondi in italiano.
+S5 (protocollo congelato docs/PROTOCOL_EQ8_S5_LONG_SMOOTHING.md, rev. 4) è finita il 25/12 alle 06:34 (potenza SSN, 900 incrociate,
+riepiloghi; precheck, potenza e riepiloghi B_r Nord; nessun fit eseguito). Prodotti: results/EQ8_SSN/S5_LONG/ e
+results/EQ8_HMI/S5_BR_LONG/ (FREEZE_*, PRECHECK_*, REPLICATES_*.jsonl, SUMMARY_S2_<livello>.json, SUMMARY_S5_CROSS.json).
+Riconteggio indipendente di Claude: reviews/AUTONOMA_20261224/claude_riconteggio_s5.py, uscita claude_riconteggio_s5.out (regole
+di B1/S2 reimplementate senza importare il codice dei riepiloghi; logica dei verdetti copiata dal riconteggio di S2 che avevi
+confermato, reviews/AUTONOMA_20261221_SERA/claude_riconteggio_s2.py). Esito di Claude: nessuna discordanza con i riepiloghi
+(soglie, centri, involucro, intervalli d'adeguatezza, tabelle, O1/O2/O3, specificità della forma 2, accesso; verità incrociata);
+impronte delle ricevute concordi; semi completi e unici con la struttura base + 400·i + (0|200) + r; secondari e sensibilità sul
+prefisso di 100 (verifica, slot 0–8) e 99 (calibrazione, slot 140–148) repliche.
+
+Lettura proposta da Claude (per emisfero; precheck superato ovunque):
+- S5-SSN MONTH_N: calibrato; falsi positivi O1 sotto 0,10 (Wilson sup. max 0,070 nulli, 0,083 angoli); potenza O1 a δ = 20%
+  0,085 [0,054; 0,132] (S2: 0,205), a δ = 30% 0,185; O1 non superato; O2 non superato a nessun margine (esclusione sotto M1
+  ≤ 0,08); O3 nessuno; accesso al fit NO → «calibrato, potenza insufficiente».
+- S5-SSN MONTH_S: calibrato; potenza a δ = 20% 0,065 [0,038; 0,108] (S2: 0,165), a δ = 30% 0,035; O2 esclusione 0; accesso NO.
+- S5-Br CR_N: calibrato; potenza a δ = 20% 0,125 [0,086; 0,178], a δ = 30% 0,200; O2 no; accesso NO. Sud «senza supporto»
+  (17 celle < 60; registrato nella ricevuta).
+- Verità incrociata (descrittiva): MONTH_N con verità SG7 potenza 0,06 a δ = 20% (n = 100) e FP Wilson sup. max 0,112; il fit
+  SG7 sulla verità SG7 (SG7_N) 0,24, vicino a S2. Sensibilità al nodo centrale: nessuna oltre 0,19 a δ = 20%.
+- Conclusione: la lisciatura lunga non rende decidibile il confronto fra le due forme dell'eq. (8) in nessun emisfero; anzi la
+  potenza scende rispetto a S2 (coerente con il legame Ṫ²–T² più forte, −0,47, previsto dal § 1 del protocollo); τ
+  indeterminato; nessun fit osservato (né O1 né O2). Non prova l'assenza dell'effetto (§ 6).
+
+Compiti:
+1. Riconteggio INDIPENDENTE tuo (script in memoria o /tmp, senza importare eq8_b1_mwo/eq8_s2_ssn_forms/eq8_s5_*): almeno soglie
+   O1 al nodo centrale e per nodo dei primari, involucro, tabella O1 degli slot 0–8 e 50–57, O2 ai quattro margini sui tre
+   controlli, O3, accesso, per MONTH_N, MONTH_S, CR_N; e la tabella della verità incrociata. Completezza e unicità dei semi,
+   impronte delle ricevute.
+2. Controlla lo script e l'uscita di Claude (errori, controlli mancanti, confronti troppo larghi).
+3. Controlla la lettura sopra (numeri, parole, confronto con S2: verifica 0,205/0,165 nei riepiloghi di results/EQ8_SSN/S2_FORMS/).
+Non eseguire fit né leggere risposte osservate. Chiudi con una riga: CONFERMO/ACCETTO, MODIFICO (con l'elenco) o RIFIUTO.
+codex
+Verifico il protocollo e i file locali, poi ricalcolo i verdetti dalle repliche sintetiche e controllo il confronto con S2.
+exec
+/bin/bash -lc 'head -5 docs/HANDOFF.md' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+# Cold restart — SHARP BL
+
+## Ripresa — 24 dicembre 2026, sessione autonoma (D3-R2: diagnosi, tentativo di calibrazione, chiusura di D3)
+
+- **D3-R** (terza famiglia di dinamo, programma § 33): D1 «non calibrato» (28/200 fit falliti) e M1 non adeguato; D1b non
+
+exec
+/bin/bash -lc 'head -8 docs/BL_WORK_PLAN.md' in /home/gianluca/BL_v8_3_stable
+exec
+/bin/bash -lc 'head -5 README.md' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+# SHARP BL — sorgente Babcock–Leighton e quenching del tilt con HMI
+
+**Ultimo aggiornamento:** 11 dicembre 2026. Branch `v8.4-python-gianluca` (porting Python di Gianluca Santagati della
+pipeline SHARP BL v8.3 di Paolo Romano). Questo README spiega **che cosa abbiamo fatto, che cosa abbiamo ottenuto, come
+si confronta con la letteratura e che cosa si può migliorare**. La parte tecnica (installazione, avvio della pipeline,
+
+ succeeded in 0ms:
+# Piano comune Codex–Claude — sorgente BL e quenching
+
+## Punti fissi del lavoro — decisione corrente dell'utente
+
+**Due pilastri, fase attuale solo HMI.** Questo riquadro prevale sugli ordini storici conservati sotto.
+
+1. **Sorgente BL regione per regione:** P1 e il prodotto osservativo gia costruito. La sua verifica e ancora
+   un obiettivo: mappa–bipolo dentro lo stesso SFT; confronto con osservazioni successive e ripetibilita C;
+
+exec
+/bin/bash -lc 'ls results/EQ8_SSN/S5_LONG results/EQ8_HMI/S5_BR_LONG results/EQ8_SSN/S2_FORMS' in /home/gianluca/BL_v8_3_stable
+exec
+/bin/bash -lc 'head -5 docs/PROJECT_STATUS.md' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+# Stato del progetto
+
+## Punti fissi correnti — fase solo HMI
+
+- **Sorgente BL:** P1 gia prodotto; mappa–bipolo, C ed evoluzione osservata in preparazione/verifica;
+
+ succeeded in 0ms:
+results/EQ8_HMI/S5_BR_LONG:
+FREEZE_S5_BR.json
+GENERATOR_S5_BR.npz
+KEYS_S5_BR.csv
+PRECHECK_S5_BR.json
+REPLICATES_S5_BR.jsonl
+SUMMARY_S2_CR_CELLS.json
+SUMMARY_S2_CR_N.json
+SUMMARY_S2_R1.json
+SUMMARY_S2_SG27_N.json
+SUMMARY_S2_SG55o2_N.json
+SUMMARY_S2_SG7s_N.json
+run.log
+
+results/EQ8_SSN/S2_FORMS:
+FREEZE_S2.json
+GENERATOR_S2.npz
+POWER_DONE
+PRECHECK_S2.json
+REPLICATES_S2.jsonl
+REPLICATES_S2.sha256
+SUMMARY_S2_CR_CELLS.json
+SUMMARY_S2_MONTH.json
+SUMMARY_S2_MONTH_N.json
+SUMMARY_S2_MONTH_S.json
+SUMMARY_S2_R1.json
+power.log
+summary.log
+
+results/EQ8_SSN/S5_LONG:
+FREEZE_S5.json
+GENERATOR_S5.npz
+KEYS_S5.csv
+NIGHT_STATUS
+PRECHECK_S5.json
+REPLICATES_S5.jsonl
+REPLICATES_S5_CROSS.jsonl
+S5_DONE
+SSN_DONE
+SUMMARY_S2_CR_CELLS.json
+SUMMARY_S2_MONTH.json
+SUMMARY_S2_MONTH_N.json
+SUMMARY_S2_MONTH_S.json
+SUMMARY_S2_R1.json
+SUMMARY_S2_SG13_N.json
+SUMMARY_S2_SG13_S.json
+SUMMARY_S2_SG25_N.json
+SUMMARY_S2_SG25_S.json
+SUMMARY_S2_SG49after_N.json
+SUMMARY_S2_SG49after_S.json
+SUMMARY_S2_SG49o2_N.json
+SUMMARY_S2_SG49o2_S.json
+SUMMARY_S2_SG7_N.json
+SUMMARY_S2_SG7_S.json
+SUMMARY_S5_CROSS.json
+run.lock
+run.log
+
+exec
+/bin/bash -lc 'wc -l docs/PROTOCOL_EQ8_S5_LONG_SMOOTHING.md reviews/AUTONOMA_20261224/claude_riconteggio_s5.py' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+  161 docs/PROTOCOL_EQ8_S5_LONG_SMOOTHING.md
+  355 reviews/AUTONOMA_20261224/claude_riconteggio_s5.py
+  516 total
+
+exec
+/bin/bash -lc 'head -3 docs/PROTOCOL_P1_SBL_SERIES.md' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+# Protocollo P1 — Serie S_BL per regione e per rotazione di Carrington (v8.4)
+
+Stato: **congelato il 2026-11-03**, prima della selezione dei record, dello
+
+exec
+/bin/bash -lc 'head -3 docs/PROTOCOL_P2_QUENCHING.md' in /home/gianluca/BL_v8_3_stable
+exec
+/bin/bash -lc 'tail -92 docs/PROTOCOL_EQ8_S5_LONG_SMOOTHING.md' in /home/gianluca/BL_v8_3_stable
+exec
+/bin/bash -lc 'cat reviews/AUTONOMA_20261224/claude_riconteggio_s5.py' in /home/gianluca/BL_v8_3_stable
+exec
+/bin/bash -lc 'head -3 README_V84.md' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+# Protocollo P2 — Test osservativi del quenching Babcock–Leighton (v8.4)
+
+Stato: **congelato il 2026-11-03** (commit), **prima** di calcolare
+
+ succeeded in 0ms:
+Nessuna finestra si sceglie guardando i fit osservati: il primario è fissato (SG49 ordine 3) e le sensibilità sono
+prestabilite. **Verità delle simulazioni:** il denominatore vero si costruisce con i predittori del primario (SG49) sulle
+regioni, come in S2 con i suoi; le sensibilità misurano quindi la perdita di un fit con una lisciatura diversa da quella
+della verità. **Verità incrociata** (§ 3): per non dare al primario un vantaggio di costruzione, una seconda batteria ridotta
+usa come verità i predittori SG7 di S2.
+
+## 3. Verità incrociata (S5-SSN)
+
+Slot aggiuntivi 300–308: le verità degli slot 0–8 (nulli M0, M1, M3 ℓ = 3, M5 κ = 3 e 8; M2 con δ = 5, 10, 20, 30%), nodo
+centrale, 100 repliche, con il denominatore vero costruito dai predittori **SG7** di S2 sulle stesse regioni (δ e la
+corrispondenza δ → τ calcolati con il riferimento di SG7). Campione e generatore dei residui restano quelli della batteria principale; solo la verità cambia. Si valutano tutti i livelli (primari, secondari e sensibilità), ciascuno con la **propria soglia O1 al nodo centrale già calibrata** sotto la verità SG49, applicata in modo fisso (O1 > soglia del nodo centrale, senza la scelta adattiva del nodo di `B1.decide`). Si riportano, per livello, conteggi e intervalli di Wilson di falsi positivi e potenza di O1 **per entrambe le verità** (SG49: slot 0–8 della batteria principale; SG7: slot 300–308).
+Descrittivo: nessun verdetto cambia. Prodotto separato `REPLICATES_S5_CROSS.jsonl`.
+
+## 4. S5-Br
+
+- **Predittori:** dal campo radiale HMI mascherato del runner (`MASKED_ACTIVITY.csv`, `source_mask`, status ok,
+  `raw_activity_g`, scala √ del runner), per rotazione ed emisfero. T_s(k) = SG₅₅⁽³⁾[s(k)·√T_syn](k), passo una rotazione,
+  Ṫ_s per giorno; s(k) = +1 per CR < 2223 e −1 per CR ≥ 2223 (inizio del ciclo 25 nel runner, `CYCLE_START_CR`). T_s e
+  Ṫ_s si interpolano alla posizione richiesta (`interp_at`: centro della CR per le celle, CR frazionaria per le regioni,
+  anche per i ritardi ℓ = 0–6 rotazioni) e **poi** si moltiplicano per il segno s della posizione: A = s·T_s, Ȧ = s·Ṫ_s;
+  R7 = Ȧ; memorie M_κ del runner (κ in rotazioni) invariate. Finestre complete, nessun riempimento.
+- **Indice temporale:** CR intera per blocchi, componente di cella, residui e autocorrelazioni; CR frazionaria solo per i
+  predittori delle regioni.
+- **Livelli primari:** CR_N e CR_S, celle CR × emisfero con almeno 3 regioni (regola C2), composizione e pesi di S2; indice
+  temporale la CR; blocchi di 12 CR con origine 2100; guardia di 3 CR e famiglie come S2.
+- **Ordine di selezione** (fissato): (i) centri di CR validi per famiglia di colonne (T_s e Ṫ_s con finestra completa per tutte
+  le lisciature, memorie secondo il runner: al Nord 111/111/211 centri, al Sud 34/34/199); (ii) regioni R1 i cui nodi di
+  interpolazione (per ogni ritardo) sono centri validi, verificato contro la tabella dei predittori; (iii) celle CR × emisfero con almeno 3 di
+  queste regioni. **Supporto** (conteggio di Codex con quest'ordine, 23/12): **93 celle al Nord e 17 al Sud** (686 e 96
+  regioni membri). **Regola di supporto, fissata prima di ogni simulazione:** un emisfero entra nella macchina completa solo con almeno
+  60 celle e tutti i blocchi di addestramento a rango pieno con ogni intercetta sostenuta; altrimenti è **«senza supporto»**:
+  nessuna simulazione, nessun verdetto, conteggi registrati. Il Sud, con 17 celle, si registra «senza supporto» (nessuna simulazione).
+- **Quantili** (audit, celle CR_N): |T| 1,57–2,30–3,00 (5–50–95%, scala √G), |Ṫ| 0,001–0,018–0,079 per rotazione; correlazione
+  fra T² e Ṫ² −0,38.
+- **Sensibilità** (stesse righe del primario, nodo centrale, nessun verdetto): SG27 ordine 3 e SG55 ordine 2 con il segno
+  prima del filtro; SG7 ordine 2 con il segno prima del filtro, che è una sensibilità **distinta** dal filtro del passo B
+  (SG7 sull'ampiezza senza segno).
+- **Generatore e verità:** come S2 con indice temporale la CR (residui di M1 sulle regioni supportate di entrambi gli
+  emisferi, componente di cella CR × emisfero, Bartlett su 3, 6, 12 rotazioni, Rademacher per famiglia); errore di T:
+  AR(1) sulla serie grezza per rotazione (5% della mediana, φ = 0,25). Verifica preliminare del generatore come S2.
+- **Codice:** `scripts/eq8_s5_br_long_smoothing.py`, stesse regole di importazione senza modifiche; selftest e prova a
+  secco prima della revisione del codice.
+
+## 5. Semi, costi, prodotti, ordine
+
+- **Semi:** S5-SSN `45_200_000–45_299_999`: seme = 45_200_000 + 400·indice dello slot di B1 + (0 calibrazione | 200
+  verifica) + r, r indice della replica (massimo 45_259_398); verità incrociata 45_290_000 + 100·j + r, j = 0–8, r = 0–99
+  (24 319 + 900 semi, disgiunti, verificato); bootstrap della stabilità di O2 45_299_000. **L'intervallo
+  `45_000_000–45_099_999` è consumato** (la prima prova a secco del 23/12, `/tmp/eq8_s5_dry`, ha usato 131 semi di
+  produzione prima della separazione): si registra come occupato e non si usa. S5-Br `45_100_000–45_199_999` con
+  la stessa regola (base 45_100_000, bootstrap O2 45_199_000). Prove a secco e timing: repliche 91_000_000 + …, verità
+  incrociata 91_090_000 + …, bootstrap O2 91_099_000, risposta sintetica 91_099_500 (S5-SSN); 91_100_000 + …, 91_199_000,
+  91_199_500 (S5-Br): mai semi di produzione (verificato nel codice). **Controlli:** riepiloghi e fit rifiutati senza
+  approvazione nella ricevuta, senza gli intervalli registrati in `docs/SEED_REGISTRY.md`, o con repliche (principali e
+  le 900 incrociate) incomplete, duplicate o con slot, fase, nodo, verità, variante o livelli diversi dal compito del seme.
+  Le prove a secco scrivono solo in una cartella vuota (predefinita con data e ora). Intervalli verificati
+  liberi con grep su `scripts/` e `docs/` (23/12); da registrare in `docs/SEED_REGISTRY.md` al congelamento.
+- **Costo** (da misurare con `timing`): S2 ha richiesto 2 h 18 min su 14 processi; S5-SSN ha meno righe ma 10 livelli di
+  sensibilità in più nei 1791 compiti con secondari: stima 2,5–3 h. S5-Br al Nord: stima ≈ 2 h. Unità systemd con
+  `MemoryMax=12G`, `MemorySwapMax=0`, in una finestra notturna libera verificata, in sequenza: precedenza a D1b di D3-R se
+  D1 procede; mai in parallelo con D3-R. Il timing include le 900 repliche incrociate (≈ 28 s ciascuna su un processo).
+- **Prodotti:** `results/EQ8_SSN/S5_LONG/` e `results/EQ8_HMI/S5_BR_LONG/` (generatore, verifica preliminare, repliche,
+  riepiloghi, eventuale fit, ricevute). I riepiloghi di S5-SSN conservano il nome di file di S2 (`SUMMARY_S2_<livello>.json`)
+  perché la funzione di S2 è importata senza modifiche; la cartella li distingue.
+- **Ordine:** revisione di Codex fino ad ACCETTO → codice (selftest, prova a secco su risposta sintetica, timing) →
+  revisione del codice → congelamento → verifica preliminare del generatore → potenza → riepiloghi → fit se ammesso →
+  riconteggio indipendente di Codex e di Claude → sezione del programma, righe D e resoconto.
+
+## 6. Limiti dichiarati
+
+**Guardia e finestre.** La guardia di 3 CR (regola di S2) separa i blocchi di risposta; i predittori sono filtri centrati
+già disponibili, la cui finestra (±24 mesi per SG49, ±27 rotazioni per SG55) si sovrappone ai blocchi di verifica: la
+verifica fuori blocco valuta la previsione su risposte separate con un proxy centrato, non una previsione causale. Una
+guardia di ±24 mesi farebbe perdere il rango a 2 blocchi per emisfero (conteggio di Codex). Frazione media della finestra
+centrata delle righe di verifica che cade nel proprio blocco: 0,23 (MONTH_N), 0,21 (MONTH_S), 0,20 (CR_N di S5-Br).
+
+La lisciatura lunga riduce il rumore di Ṫ ma può cancellare informazione reale dentro il ciclo, e lega Ṫ² alla fase
+(correlazione con T² più forte); perde i bordi (S5-SSN fino a 2024-06; S5-Br perde il Sud); la verità delle simulazioni
+dipende dalla lisciatura scelta (da qui la verità incrociata del § 3); un esito «insensibile», «non calibrato» o «senza
+supporto» non prova l'assenza dell'effetto. τ nell'espressione istantanea dell'eq. (8) non impone una finestra di durata τ.
+
+## 7. Recepimento del parere di Codex (`PROPOSTA_S5_REVISIONE_CODEX_20261223.md`)
+
+1. SSN primario con SG49 ordine 3 sul T firmato: sì (§ 1). B_r non come controllo ma come seconda versione primaria, per
+   decisione di Gianluca, subordinata alla regola di supporto (§ 4).
+2. SG7, SG13, SG25, SG49 e SG49 ordine 2; segno prima e dopo: § 2, sul campione comune.
+3. Audit preliminare su soli predittori (celle, rango per blocco, distribuzioni, legame Ṫ²–T²): § 1 e § 4; da completare
+   nell'audit del codice con i quantili di T e Ṫ e l'autocorrelazione delle risposte sintetiche.
+4. Potenza prima del fit, generatore di S2, errore nel predittore (variante di B1), verità comune: § 1–3 (verità incrociata
+   SG7). Nessuna selezione della finestra migliore.
+5. Aggregazione trimestrale/annuale: non inclusa (riduce supporto e risoluzione); eventualmente in un passo successivo,
+   verificata con simulazione.
+
+ succeeded in 0ms:
+# SHARP BL — v8.4 (Python), branch `v8.4-python-gianluca`
+
+> **Priorita comuni Codex–Claude:** [piano di lavoro](docs/BL_WORK_PLAN.md).
+
+ succeeded in 0ms:
+#!/usr/bin/env python3
+"""Independent recount of S5 (Claude, 25/12/2026): S5-SSN (MONTH_N, MONTH_S + secondaries/sensitivities + crossed truth)
+and S5-Br (CR_N + secondaries/sensitivities).
+
+Reads the replicate files and recomputes, without importing the S2/B1/S5 summary code, receipt fingerprints, completeness
+and seed structure, the adequacy intervals and the precheck flags, the calibration thresholds, envelope, O1/O2/O3 verdicts,
+form-2 specificity and fit access of the primary levels, the central-node table of the secondary levels and the crossed-truth
+table (protocol § 3); compares everything with the SUMMARY_*.json files written by the run.
+Rules re-implemented from docs/PROTOCOL_EQ8_S5_LONG_SMOOTHING.md (machine of S2 = B1 rev. 7 with deviation); the verdict
+logic is that of reviews/AUTONOMA_20261221_SERA/claude_riconteggio_s2.py (recount of S2, CONFERMO of Codex), copied here.
+"""
+import hashlib
+import json
+import math
+from collections import Counter
+from pathlib import Path
+
+import numpy as np
+
+ROOT = Path(__file__).resolve().parents[2]
+NULLS = 5
+DELTAS = (0.05, 0.10, 0.20, 0.30)
+CENTRAL = 4
+TAU_GRID = (0, 25, 50, 75, 100, 150, 200, 300, 400, 600, 800, 1000, 1200, 1600, 2000, 2400, 3000, 3650, 4400, 5500)
+TIE = 1e-8
+STATS = ("O1", "detect_general", "form2", "s0", "pred1", "eq19", "m1_over_m0")
+BASE = {"slot", "phase", "seed", "node", "truth", "variant", "truth_predictors"}
+
+RUNS = {
+    "S5-SSN": dict(out=ROOT / "results/EQ8_SSN/S5_LONG", receipt="FREEZE_S5.json", rep="REPLICATES_S5.jsonl",
+                   pre="PRECHECK_S5.json", seed=45_200_000, boot=45_299_000, primary=("MONTH_N", "MONTH_S"),
+                   secondary=("MONTH", "CR_CELLS", "R1") + tuple(f"{n}_{h}" for n in ("SG13", "SG25", "SG49o2",
+                                                                                       "SG49after", "SG7")
+                                                                 for h in ("N", "S"))),
+    "S5-Br": dict(out=ROOT / "results/EQ8_HMI/S5_BR_LONG", receipt="FREEZE_S5_BR.json", rep="REPLICATES_S5_BR.jsonl",
+                  pre="PRECHECK_S5_BR.json", seed=45_100_000, boot=45_199_000, primary=("CR_N",),
+                  secondary=("CR_CELLS", "R1", "SG27_N", "SG55o2_N", "SG7s_N")),
+}
+CROSS_SEED = 45_290_000
+
+
+def wilson(k, n, z=1.959964):
+    p = k / n
+    d = 1 + z * z / n
+    c = (p + z * z / (2 * n)) / d
+    h = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / d
+    return [p, c - h, c + h]
+
+
+def qh(v, q):
+    v = np.sort(np.asarray(v, float))
+    return float(v[int(math.ceil(q * (len(v) - 1)))])          # numpy "higher"
+
+
+def ql(v, q):
+    v = np.sort(np.asarray(v, float))
+    return float(v[int(math.floor(q * (len(v) - 1)))])         # numpy "lower"
+
+
+def zstat(x):
+    ar = x["adequacy"]["M1"]["ar1_cell"]
+    return np.array([math.log(x["adequacy"]["M1"]["sd_cell"]), np.nan if ar is None else ar])
+
+
+def segments(prof, t):
+    segs, cur = [], None
+    for i, ok in enumerate(np.asarray(prof) <= t):
+        if ok:
+            cur = [i, i] if cur is None else [cur[0], i]
+        elif cur is not None:
+            segs.append(cur)
+            cur = None
+    if cur is not None:
+        segs.append(cur)
+    return segs
+
+
+def recount(rows, level, primary):
+    by = {}
+    for r in rows:
+        if level in r:
+            by.setdefault((r["slot"], r["phase"]), []).append(r[level])
+    nodes = range(9) if primary else (CENTRAL,)
+    thr, centre, m1cal = {}, {}, {}
+    for k in nodes:
+        nul = [by[(100 + 10 * k + j, "cal")] for j in range(NULLS)]
+        thr[k] = {s: max(TIE, max(qh([x[s] for x in xs], 0.95) for xs in nul)) for s in STATS}
+        thr[k]["margin"] = {m: qh([x["margins"][str(m)] for x in by[(100 + 10 * k + 5 + j, "cal")]], 0.99)
+                            for j, m in enumerate(DELTAS)}
+        dyn = [x["tau_true_profile"] for j in range(4) for x in by[(100 + 10 * k + 5 + j, "cal")]]
+        thr[k]["tau"] = qh(dyn, 0.95)
+        m1cal[k] = np.array([zstat(x) for x in nul[1]])
+        centre[k] = np.nanmedian(m1cal[k], axis=0)
+    scale = np.nanstd(m1cal[CENTRAL], axis=0, ddof=1)
+    lo = np.array([min(ql(a[:, i][np.isfinite(a[:, i])], 0.025) for a in m1cal.values()) for i in range(2)])
+    hi = np.array([max(qh(a[:, i][np.isfinite(a[:, i])], 0.975) for a in m1cal.values()) for i in range(2)])
+
+    def verdict(x):
+        z = zstat(x)
+        inside = bool(np.all(np.isfinite(z)) and np.all(z >= lo) and np.all(z <= hi))
+        k = min(centre, key=lambda c: np.nansum(((z - centre[c]) / scale) ** 2))
+        t = thr[k]
+        segs = segments(x["tau_profile"], t["tau"])
+        n = len(x["tau_profile"])
+        idf = bool(x["tau_defined"] and segs and all(s[0] > 0 and s[1] < n - 1 for s in segs))
+        prec = bool(idf and TAU_GRID[segs[-1][1]] / max(TAU_GRID[segs[0][0]], 1) <= 3.0)
+        o1 = x["O1"] > t["O1"]
+        v = dict(O1=o1, published=bool(o1 and idf and prec and inside),
+                 form2=bool(o1 and x["form2"] > t["form2"] and x["s0"] > t["s0"] and idf), inside=inside)
+        if "tau_true_profile" in x:
+            v["covered"] = bool(x["tau_true_profile"] <= t["tau"])
+        for m in DELTAS:
+            v[m] = bool(inside and x["margins"][str(m)] > t["margin"][m] and x["delta"] < m)
+        return v
+
+    table = {}
+    for (slot, phase), xs in by.items():
+        if phase != "ver":
+            continue
+        vs = [verdict(x) for x in xs]
+        n = len(vs)
+        row = dict(n=n, inside=sum(v["inside"] for v in vs) / n)
+        for key in ("O1", "published", "form2"):
+            row[key] = wilson(sum(v[key] for v in vs), n)
+        for m in DELTAS:
+            row[m] = wilson(sum(v[m] for v in vs), n)
+        pub = [v for v in vs if v["published"]]
+        if pub and "covered" in pub[0]:
+            row["cov"] = wilson(sum(v["covered"] for v in pub), len(pub)) + [len(pub)]
+        table[slot] = row
+    # adequacy intervals (slot-1 verification, quantiles 2.5% lower / 97.5% higher)
+    adeq = {}
+    m1v = by.get((1, "ver"), [])
+    for name, get in (("log_sd_cell", lambda x: math.log(x["adequacy"]["M1"]["sd_cell"])),
+                      ("ar1_cell", lambda x: x["adequacy"]["M1"]["ar1_cell"]),
+                      ("kurtosis_within", lambda x: x["extra"]["kurtosis_within"]),
+                      ("ar2_cell", lambda x: x["extra"]["ar2_cell"])):
+        v = np.array([get(x) for x in m1v if get(x) is not None], float)
+        v = v[np.isfinite(v)]
+        if len(v):
+            adeq[name] = [ql(v, 0.025), qh(v, 0.975), int(len(v))]
+    res = dict(thr=thr, lo=lo, hi=hi, scale=scale, table=table, adeq=adeq, centre=centre)
+    if not primary:
+        return res
+    fp = [table[i]["O1"][2] for i in range(NULLS)]
+    cfp = [table[50 + 2 * c]["O1"][2] for c in range(4)]
+    res["O1_pass"] = bool(all(u <= 0.10 for u in fp) and all(u <= 0.10 for u in cfp) and table[7]["O1"][1] >= 0.80)
+    res["fp"], res["cfp"] = fp, cfp
+    res["power"] = {d: table[5 + j]["O1"] for j, d in enumerate(DELTAS)}
+    pairs = [("central", 1, 5), ("boot", 23, 24), ("t_error", 28, 29)]
+    res["O2"] = {}
+    for j, m in enumerate(DELTAS):
+        res["O2"][m] = all(table[s0 + j][m][2] <= 0.05 and table[s1][m][0] >= 0.80 for _, s1, s0 in pairs)
+    res["O2_pass"] = any(res["O2"].values())
+    tau_slots = list(range(5, 9)) + list(range(9, 21))
+    res["O3"] = {s: bool(table[s]["published"][1] >= 0.80 and "cov" in table[s] and table[s]["cov"][0] >= 0.90)
+                 for s in tau_slots}
+    res["form2_spec"] = table[21]["form2"]
+    res["access_synthetic"] = res["O1_pass"] or res["O2_pass"]
+    return res
+
+
+def close(a, b, tol=1e-12):
+    return abs(float(a) - float(b)) <= tol * max(1.0, abs(float(a)), abs(float(b)))
+
+
+def check_receipt(out, name):
+    rec = json.loads((out / name).read_text())
+    bad = [p for p, h in rec["sha256"].items()
+           if hashlib.sha256((Path(p) if p.startswith("/") else ROOT / p).read_bytes()).hexdigest() != h]
+    print(f"  impronte della ricevuta {name}: {len(rec['sha256'])} file, discordanti: {bad or 'nessuno'}; "
+          f"approvazione presente: {bool(rec.get('approval'))}")
+    return rec
+
+
+def check_seeds(rows, base, boot, primary, secondary):
+    levels_all = primary + secondary
+    seeds = [r["seed"] for r in rows]
+    print(f"  repliche: {len(rows)}, semi unici {len(set(seeds))}, intervallo {min(seeds)}–{max(seeds)} "
+          f"(base {base}, sotto il seme del bootstrap {boot}: {max(seeds) < boot})")
+    groups, problems = {}, []
+    for r in rows:
+        groups.setdefault((r["slot"], r["phase"]), []).append(r)
+    idx_seen, ext = {}, []
+    for (slot, phase), rs in sorted(groups.items()):
+        off = sorted(r["seed"] - base for r in rs)
+        i = {o // 400 for o in off}
+        half = {(o % 400) >= 200 for o in off}
+        rr = [o % 200 for o in off]
+        if len(i) != 1 or half != {phase == "ver"} or rr != list(range(len(rr))):
+            problems.append(f"slot {slot} {phase}: struttura dei semi")
+        else:
+            idx_seen.setdefault(i.pop(), []).append((slot, phase))
+        if len({json.dumps(r["truth"], sort_keys=True) for r in rs}) != 1 or len({json.dumps(r["variant"], sort_keys=True) for r in rs}) != 1 \
+                or len({r["node"] for r in rs}) != 1:
+            problems.append(f"slot {slot} {phase}: verità/variante/nodo non costanti")
+        # secondaries and sensitivities ride on a prefix of the replicates of a group (protocol § 2: slots 0-8 of the
+        # verification and the central-node calibration, 99-100 replicates); every other row carries the primaries only
+        lv = Counter(tuple(sorted(set(r) - BASE)) for r in rs)
+        full = [(r["seed"] - base) % 200 for r in rs if len(set(r) - BASE) > len(primary)]
+        if len(lv) > 2 or (len(lv) == 2 and sorted(full) != list(range(len(full)))):
+            problems.append(f"slot {slot} {phase}: livelli non costanti {dict(lv)}")
+        if full:
+            ext.append((slot, phase, len(full), len(rs)))
+    dup = {k: v for k, v in idx_seen.items() if len(v) > 1}
+    if dup:
+        problems.append(f"indici di slot condivisi: {dup}")
+    nlev = Counter(len(set(r) - BASE) for r in rows)
+    print(f"  gruppi (slot, fase): {len(groups)}; righe per numero di livelli: {dict(nlev)}; "
+          f"problemi: {problems or 'nessuno'}")
+    print(f"  gruppi con secondari e sensibilità (prefisso delle repliche): {len(ext)}, "
+          f"{sorted({(p, n, m) for _, p, n, m in ext})} (fase, con secondari, totale); slot {sorted({s for s, *_ in ext})}")
+    unknown = {k for r in rows for k in set(r) - BASE} - set(levels_all)
+    if unknown:
+        print(f"  ATTENZIONE livelli inattesi: {unknown}")
+    return groups
+
+
+def compare(r, s, primary):
+    mism = []
+    for k, t in r["thr"].items():
+        st = s["thresholds"][str(k)]
+        for name in STATS + ("tau",):
+            if not close(t[name], st[name]):
+                mism.append(f"thr[{k}].{name}")
+        for m in DELTAS:
+            if not close(t["margin"][m], st["margin"][str(m)]):
+                mism.append(f"thr[{k}].margin {m}")
+        if not all(close(a, b) for a, b in zip(r["centre"][k], s["node_centres"][str(k)])):
+            mism.append(f"centre[{k}]")
+    for a, b, nm in ((r["lo"], s["envelope"]["lo"], "lo"), (r["hi"], s["envelope"]["hi"], "hi"),
+                     (r["scale"], s["scale"], "scale")):
+        if not all(close(x, y) for x, y in zip(a, b)):
+            mism.append(nm)
+    for name, v in r["adeq"].items():
+        sv = s["adequacy_intervals"].get(name)
+        if sv is None or not all(close(x, y) for x, y in zip(v, sv)):
+            mism.append(f"adequacy_intervals.{name}")
+    if set(r["table"]) != {int(k) for k in s["table"]}:
+        mism.append("insieme degli slot")
+    for slot, row in r["table"].items():
+        sr = s["table"][str(slot)]
+        if row["n"] != sr["n"] or not close(row["inside"], sr["inside"]):
+            mism.append(f"table[{slot}].n/inside")
+        for key in ("O1", "published", "form2"):
+            if not all(close(x, y) for x, y in zip(row[key], sr[key])):
+                mism.append(f"table[{slot}].{key}")
+        for m in DELTAS:
+            if not all(close(x, y) for x, y in zip(row[m], sr[f"excl_{m}"])):
+                mism.append(f"table[{slot}].excl_{m}")
+        if ("cov" in row) != ("coverage_among_published" in sr):
+            mism.append(f"table[{slot}].coverage")
+        elif "cov" in row and not all(close(x, y) for x, y in zip(row["cov"], sr["coverage_among_published"])):
+            mism.append(f"table[{slot}].coverage values")
+    if primary:
+        if r["O1_pass"] != s["O1"]["pass"] or r["O2_pass"] != s["O2"]["pass_"]:
+            mism.append("O1/O2")
+        if [k for k, v in r["O3"].items() if v] != [int(k) for k, v in s["O3"].items() if v["pass_"]]:
+            mism.append("O3")
+        if not all(close(x, y) for x, y in zip(r["form2_spec"], s["form2_specificity"]["under_M4_rise"])):
+            mism.append("form2_spec")
+        if r["access_synthetic"] != s["fit_access_synthetic"]:
+            mism.append("access_synthetic")
+    return mism
+
+
+def report_primary(name, level, r, s, pre):
+    p = pre["levels"][level]
+    flags = []
+    for st, v in p["adequacy"].items():
+        a, b = v["interval"]
+        ok = a <= v["value"] <= b
+        flags.append(ok == v["inside"] and [a, b] == r["adeq"][st][:2])
+    cal = bool(all(v["inside"] for v in p["adequacy"].values()))
+    acc = bool(r["access_synthetic"] and cal)
+    print(f"  precheck: calibrato {p['calibrated']} (ricalcolato dai flag {cal}; intervalli e flag coerenti: {all(flags)}, "
+          f"{p['verification_replicates']} repliche)")
+    print(f"  falsi positivi O1 (Wilson sup.) nulli {np.round(r['fp'], 3).tolist()}, angoli {np.round(r['cfp'], 3).tolist()}")
+    print("  potenza O1: " + ", ".join(f"δ={d}: {v[0]:.3f} [{v[1]:.3f}; {v[2]:.3f}]" for d, v in r["power"].items()))
+    o2d = {m: (round(r["table"][1][m][0], 3), round(r["table"][5 + j][m][2], 3)) for j, m in enumerate(DELTAS)}
+    print(f"  O2 (esclusione sotto M1 centrale, sup. falsa esclusione sotto M2 δ): {o2d}")
+    print(f"  O1 {r['O1_pass']} (riepilogo {s['O1']['pass']}); O2 {r['O2_pass']} (riepilogo {s['O2']['pass_']}); "
+          f"O3 superati {[k for k, v in r['O3'].items() if v]}")
+    print(f"  specificità forma 2 sotto M4 {np.round(r['form2_spec'], 3).tolist()}; accesso sintetico "
+          f"{r['access_synthetic']} (riepilogo {s['fit_access_synthetic']}); accesso effettivo {acc} "
+          f"(riepilogo {s['fit_access']})")
+    best = max(r["table"][5 + j]["published"][0] for j in range(4))
+    print(f"  massima frazione «pubblicato» negli scenari δ: {best:.3f}; inside al nullo M1: {r['table'][1]['inside']:.3f}")
+
+
+def cross(run, central_thr):
+    out = run["out"]
+    rows = [json.loads(l) for l in (out / "REPLICATES_S5_CROSS.jsonl").read_text().splitlines()]
+    main = [json.loads(l) for l in (out / run["rep"]).read_text().splitlines()]
+    main = [r for r in main if r["phase"] == "ver" and r["slot"] <= 8 and r["node"] == CENTRAL]
+    seeds = sorted(r["seed"] for r in rows)
+    want = sorted(CROSS_SEED + 100 * j + q for j in range(9) for q in range(100))
+    truth_main = {r["slot"]: r["truth"] for r in main}
+    bad = [r["seed"] for r in rows if r["slot"] != 300 + (r["seed"] - CROSS_SEED) // 100 or r["phase"] != "ver"
+           or r["node"] != CENTRAL or r["variant"] != {} or r.get("truth_predictors") != "SG7"
+           or r["truth"] != truth_main[r["slot"] - 300] or set(r) - BASE != set(run["primary"] + run["secondary"])]
+    print(f"  incrociate: {len(rows)} righe, semi attesi esatti {seeds == want}, righe incoerenti {len(bad)}")
+    summ = json.loads((out / "SUMMARY_S5_CROSS.json").read_text())
+    mism, table = [], {}
+    for level in run["primary"] + run["secondary"]:
+        thr = central_thr[level]
+        table[level] = {}
+        for j in range(9):
+            for tp, xs in (("SG49", [r[level] for r in main if r["slot"] == j and level in r]),
+                           ("SG7", [r[level] for r in rows if r["slot"] == 300 + j])):
+                k = sum(bool(x["O1"] > thr) for x in xs)
+                w = wilson(k, len(xs))
+                table[level][(j, tp)] = (k, len(xs), w)
+                sr = summ[level][f"{j}_{tp}"]
+                if sr["O1"] != k or sr["n"] != len(xs) or not all(close(a, b) for a, b in zip([w[0]] + w[1:], [sr["rate"]] + sr["wilson"])):
+                    mism.append(f"{level} {j}_{tp}")
+    print(f"  tabella della verità incrociata: discordanze col riepilogo {mism or 'nessuna'}")
+    for level in run["primary"] + ("MONTH", "SG7_N", "SG7_S"):
+        t = table[level]
+        fp = {tp: max(t[(j, tp)][2][2] for j in range(5)) for tp in ("SG49", "SG7")}
+        pw = {tp: [f"{t[(j, tp)][2][0]:.2f}" for j in range(5, 9)] for tp in ("SG49", "SG7")}
+        print(f"    {level}: max Wilson sup. FP nulli SG49 {fp['SG49']:.3f} / SG7 {fp['SG7']:.3f}; potenza δ=5,10,20,30%: "
+              f"SG49 {pw['SG49']} (n={t[(5, 'SG49')][1]}), SG7 {pw['SG7']} (n={t[(5, 'SG7')][1]})")
+
+
+def main():
+    for name, run in RUNS.items():
+        out = run["out"]
+        print(f"\n===== {name} ({out.relative_to(ROOT)})")
+        check_receipt(out, run["receipt"])
+        rows = [json.loads(l) for l in (out / run["rep"]).read_text().splitlines()]
+        check_seeds(rows, run["seed"], run["boot"], run["primary"], run["secondary"])
+        print(f"  file di fit presenti: {sorted(p.name for p in out.iterdir() if 'FIT' in p.name.upper()) or 'nessuno'}")
+        pre = json.loads((out / run["pre"]).read_text())
+        central = {}
+        for level in run["primary"] + run["secondary"]:
+            primary = level in run["primary"]
+            s = json.loads((out / f"SUMMARY_S2_{level}.json").read_text())
+            r = recount(rows, level, primary)
+            central[level] = r["thr"][CENTRAL]["O1"]
+            mism = compare(r, s, primary)
+            print(f"\n {level}: slot di verifica {len(r['table'])}, discordanze col riepilogo: {mism or 'nessuna'}")
+            if primary:
+                report_primary(name, level, r, s, pre)
+            else:
+                t = r["table"]
+                print(f"  nodo centrale: soglia O1 {central[level]:.6g}; nulli M0..M5κ8 O1 "
+                      f"{[round(t[i]['O1'][0], 3) for i in range(5)]}; δ=5,10,20,30%: "
+                      f"{[round(t[i]['O1'][0], 3) for i in range(5, 9)]} (n={t[7]['n']}); inside M1 {t[1]['inside']:.2f}")
+        if name == "S5-SSN":
+            cross(run, central)
+
+
+if __name__ == "__main__":
+    main()
+
+exec
+/bin/bash -lc 'tail -17 reviews/AUTONOMA_20261224/claude_riconteggio_s5.out' in /home/gianluca/BL_v8_3_stable
+exec
+/bin/bash -lc 'head -42 docs/PROTOCOL_EQ8_S5_LONG_SMOOTHING.md' in /home/gianluca/BL_v8_3_stable
+exec
+/bin/bash -lc 'head -23 reviews/AUTONOMA_20261224/claude_riconteggio_s5.out' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+  specificità forma 2 sotto M4 [0.005, 0.001, 0.028]; accesso sintetico False (riepilogo False); accesso effettivo False (riepilogo False)
+  massima frazione «pubblicato» negli scenari δ: 0.000; inside al nullo M1: 0.975
+
+ CR_CELLS: slot di verifica 9, discordanze col riepilogo: nessuna
+  nodo centrale: soglia O1 1e-08; nulli M0..M5κ8 O1 [0.01, 0.03, 0.02, 0.03, 0.02]; δ=5,10,20,30%: [0.04, 0.05, 0.1, 0.24] (n=100); inside M1 0.85
+
+ R1: slot di verifica 9, discordanze col riepilogo: nessuna
+  nodo centrale: soglia O1 0.00219995; nulli M0..M5κ8 O1 [0.01, 0.01, 0.02, 0.01, 0.01]; δ=5,10,20,30%: [0.03, 0.1, 0.15, 0.36] (n=100); inside M1 0.85
+
+ SG27_N: slot di verifica 9, discordanze col riepilogo: nessuna
+  nodo centrale: soglia O1 1e-08; nulli M0..M5κ8 O1 [0.02, 0.04, 0.04, 0.02, 0.01]; δ=5,10,20,30%: [0.06, 0.1, 0.07, 0.24] (n=100); inside M1 0.87
+
+ SG55o2_N: slot di verifica 9, discordanze col riepilogo: nessuna
+  nodo centrale: soglia O1 0.0213265; nulli M0..M5κ8 O1 [0.01, 0.01, 0.03, 0.01, 0.03]; δ=5,10,20,30%: [0.05, 0.1, 0.12, 0.2] (n=100); inside M1 0.86
+
+ SG7s_N: slot di verifica 9, discordanze col riepilogo: nessuna
+  nodo centrale: soglia O1 0.025953; nulli M0..M5κ8 O1 [0.01, 0.02, 0.03, 0.0, 0.02]; δ=5,10,20,30%: [0.02, 0.05, 0.12, 0.15] (n=100); inside M1 0.86
+
+ succeeded in 0ms:
+# Equazione (8), passo S5 — le due forme con T lisciato a lungo (Savitzky–Golay come nella ricostruzione SINDy)
+
+**CONGELATO il 23/12/2026, rev. 4** (Claude e Codex; ACCETTO registrato in `reviews/AUTONOMA_20261221/RISPOSTA_CODEX_S5_R6.txt`, dopo MODIFICO ai giri 1–5). Testo identico alla bozza rev. 4 (`docs/PROTOCOL_EQ8_S5_LONG_SMOOTHING_DRAFT.md`), salvo questa intestazione. Non si modifica: una regola nuova richiede un nuovo protocollo. Semi registrati in `docs/SEED_REGISTRY.md`. Corsa solo in una notte libera, dopo D1/D1b di D3-R.
+
+**BOZZA rev. 4** (Claude, 23/12/2026 pomeriggio), da rivedere con Codex fino ad ACCETTO. Rev. 4: recepiti i 4 punti operativi del MODIFICO di Codex sulla rev. 3 (`RISPOSTA_CODEX_S5_R3.txt`): nuovo intervallo di produzione di S5-SSN (il precedente è stato consumato dalla prima prova a secco), cartella vuota obbligatoria per le prove a secco, 900 repliche incrociate obbligatorie prima di riepiloghi e fit, verifica di slot, fase, nodo, verità, variante e livelli per ogni seme (§ 5). Rev. 3: recepiti gli 8 punti del MODIFICO di Codex sulla rev. 2 (`RISPOSTA_CODEX_S5_R2.txt`): semi di prova separati da quelli di produzione (§ 5), soglia O1 centrale fissa nella verità incrociata (§ 3), controlli di approvazione, registrazione dei semi, completezza e unicità delle repliche prima dei riepiloghi e del fit (§ 5), filtro esplicito sui centri di S5-Br (§ 4), sovrapposizione delle finestre misurata (§ 6), quantili di S5-Br e prova a secco completa di S5-Br (§ 4). Rev. 2: recepiti gli otto punti del MODIFICO di Codex sulla rev. 1 (`reviews/AUTONOMA_20261221/RISPOSTA_CODEX_S5_R1.txt`): definizione di «salita» (§ 1), chiavi congelate (§ 1), verità incrociata con le soglie di ciascun livello (§ 3), guardia e sovrapposizione delle finestre (§ 6), ordine di selezione, indice e segno di S5-Br (§ 4), semi (§ 5), precedenza di D1b (§ 5). Decisione di Gianluca del 23/12:
+«sì, S5 con SSN primario e Br (no controllo)». Parere preliminare di Codex sulla proposta:
+`reviews/AUTONOMA_20261221/PROPOSTA_S5_REVISIONE_CODEX_20261223.md` (MODIFICO sul metodo, ACCETTO sull'opportunità);
+i suoi cinque punti sono recepiti qui (§ 7). Congelamento dopo ACCETTO di Codex (via permanente di Gianluca per i passi
+dell'eq. 8 dopo ACCETTO); corsa lunga solo a macchina libera, in sequenza: **D1b di D3-R, se parte, ha la precedenza**.
+
+## 0. Domanda, punti della nota, stato
+
+- **Domanda.** In S2 (T = ±√SSN mensile, Ṫ da Savitzky–Golay su 7 mesi) il confronto fra le due forme dell'eq. (8) è
+  risultato non decidibile per potenza (O1 al 20,5% al Nord e al 16,5% al Sud a δ = 20%) e τ indeterminato. S5 verifica se
+  una lisciatura lunga di T e Ṫ, come quella della ricostruzione SINDy (SG su 49 mesi, ordine 3, sulla serie con segno;
+  `docs/SINDY_PROTOCOL_S0.md` del repository MWO), cambia la capacità del disegno di separare le due forme e di stimare τ.
+  Non è una promessa di stima di τ: è una verifica del motivo della mancata identificazione.
+- **Punti della nota:** gli stessi di S2 (§ 3, eq. 8 nelle due forme e τ; § 7.1, eq. 18 contro 19; § 10.4–10.5; § 11,
+  previsione 1; § 12, eq. 24).
+- **Due versioni primarie, per decisione di Gianluca:** **S5-SSN** (T = ±√SSN mensile, SG49 ordine 3) e **S5-Br** (T dal
+  campo radiale HMI mascherato, variante A, SG55 per rotazione, ordine 3). Ciascuna ha verdetti propri; nessuna è il
+  controllo dell'altra.
+- **Post hoc.** La risposta HMI è già stata messa in relazione con entrambe le fonti di T (B, C1, A, H6-SSN, S2) e con il
+  BIC per 15 versioni di T (`results/EQ8_BIC/`). Nessun esito di S5 è confermativo. SSN: eccezione già autorizzata (21/12).
+  `SIGNED_CR_FINAL` non è usato.
+- **Obiettivi:** O1, O2, O3 e accesso al fit come in S2 (§§ 4–5 di S2, regole di B1), per emisfero.
+
+## 1. S5-SSN
+
+- **Macchina:** quella congelata di S2 (`scripts/eq8_s2_ssn_forms.py`, con B1, runner, codice veloce e S1 importati
+  **senza modifiche**); lo script `scripts/eq8_s5_long_smoothing.py` sostituisce a tempo di esecuzione solo predittori,
+  campione, livelli di sensibilità, semi, percorsi e ricevute. Tutto ciò che qui non è detto è S2.
+- **Predittori primari:** T_s(m) = SG₄₉⁽³⁾[s(m)·√SSN_h](m), Ṫ_s = derivata dello stesso polinomio (per giorno), s(m) il
+  segno temporale di S2 (minimi SILSO ufficiali, +1 nei cicli pari): **il segno si applica prima del filtro**, che quindi
+  attraversa i minimi in modo continuo (come SINDy). Nelle colonne del runner A = s·T_s e Ȧ = s·Ṫ_s (così le colonne firmate
+  delle eq. 18–19 di S2 sono T_s e Ṫ_s); T{ℓ} = A(m − ℓ), ℓ = 0–6 mesi; R7 = Ȧ; memorie M_κ invariate (media esponenziale
+  causale di √SSN). Solo finestre complete di mesi definitivi (regola di S1), nessun riempimento.
+- **«Salita» (M4 e specificità della forma 2):** come in S2, una riga è in salita se Ȧ > 0, cioè s·Ṫ_s > 0 (crescita
+  dell'ampiezza nel verso del ciclo corrente). Vicino al minimo, dove T_s non ha ancora cambiato segno (A < 0), il segno di
+  s·Ṫ_s può differire da quello della derivata di |T_s|: l'audit conta queste righe (0 celle mensili, 3 regioni R1 su 1668).
+- **Campione comune:** le regioni R1 il cui mese ha, nel proprio emisfero, tutte le colonne definite **per il primario e
+  per tutte le sensibilità** (§ 2). Conteggi dall'audit sui soli metadati e predittori (23/12,
+
+ succeeded in 0ms:
+
+===== S5-SSN (results/EQ8_SSN/S5_LONG)
+  impronte della ricevuta FREEZE_S5.json: 19 file, discordanti: nessuno; approvazione presente: True
+  repliche: 24319, semi unici 24319, intervallo 45200200–45259398 (base 45200000, sotto il seme del bootstrap 45299000: True)
+  gruppi (slot, fase): 122; righe per numero di livelli: {15: 1791, 2: 22528}; problemi: nessuno
+  gruppi con secondari e sensibilità (prefisso delle repliche): 18, [('cal', 99, 199), ('ver', 100, 200)] (fase, con secondari, totale); slot [0, 1, 2, 3, 4, 5, 6, 7, 8, 140, 141, 142, 143, 144, 145, 146, 147, 148]
+  file di fit presenti: nessuno
+
+ MONTH_N: slot di verifica 41, discordanze col riepilogo: nessuna
+  precheck: calibrato True (ricalcolato dai flag True; intervalli e flag coerenti: True, 200 repliche)
+  falsi positivi O1 (Wilson sup.) nulli [0.07, 0.064, 0.05, 0.05, 0.057], angoli [0.043, 0.064, 0.07, 0.083]
+  potenza O1: δ=0.05: 0.020 [0.008; 0.050], δ=0.1: 0.050 [0.027; 0.090], δ=0.2: 0.085 [0.054; 0.132], δ=0.3: 0.185 [0.137; 0.245]
+  O2 (esclusione sotto M1 centrale, sup. falsa esclusione sotto M2 δ): {0.05: (0.005, 0.019), 0.1: (0.005, 0.019), 0.2: (0.02, 0.036), 0.3: (0.08, 0.019)}
+  O1 False (riepilogo False); O2 False (riepilogo False); O3 superati []
+  specificità forma 2 sotto M4 [0.0, 0.0, 0.019]; accesso sintetico False (riepilogo False); accesso effettivo False (riepilogo False)
+  massima frazione «pubblicato» negli scenari δ: 0.005; inside al nullo M1: 1.000
+
+ MONTH_S: slot di verifica 41, discordanze col riepilogo: nessuna
+  precheck: calibrato True (ricalcolato dai flag True; intervalli e flag coerenti: True, 200 repliche)
+  falsi positivi O1 (Wilson sup.) nulli [0.028, 0.07, 0.057, 0.05, 0.077], angoli [0.043, 0.043, 0.083, 0.077]
+  potenza O1: δ=0.05: 0.030 [0.014; 0.064], δ=0.1: 0.080 [0.050; 0.126], δ=0.2: 0.065 [0.038; 0.108], δ=0.3: 0.035 [0.017; 0.070]
+  O2 (esclusione sotto M1 centrale, sup. falsa esclusione sotto M2 δ): {0.05: (0.0, 0.019), 0.1: (0.0, 0.019), 0.2: (0.0, 0.019), 0.3: (0.0, 0.019)}
+  O1 False (riepilogo False); O2 False (riepilogo False); O3 superati []
+
+exec
+/bin/bash -lc "rg -n 'def .*slot|def .*task|slot[s]? =|slot[s]?\\.append' scripts/eq8_b1_mwo.py scripts/eq8_s2_ssn_forms.py" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+scripts/eq8_s2_ssn_forms.py:316:def tasks(slots=None):
+scripts/eq8_s2_ssn_forms.py:335:def power(out, procs, gen_file, limit=None, slots=None):
+scripts/eq8_b1_mwo.py:56:def slot_index(slot):
+scripts/eq8_b1_mwo.py:405:def tasks():
+scripts/eq8_b1_mwo.py:606:        tau_slots = {**{5 + j: f"delta {d}" for j, d in enumerate(DELTAS)}, **{9 + j: f"tau {t} yr" for j, t in enumerate(TAUS_YR)},
+
+exec
+/bin/bash -lc "python3 -c 'import json,glob
+for f in glob.glob(\"results/EQ8_*/*S5*/*FREEZE*\"):
+ d=json.load(open(f));print(d.keys(),list(d[\"sha256\"]),str(d.get(\"support\"))[:300])
+s=json.load(open(\"results/EQ8_SSN/S5_LONG/SUMMARY_S2_MONTH_N.json\"));print(s.keys(),str(s[\"O2\"])[:500],s[\"O3\"][\"7\"],s[\"table\"][\"7\"].keys())'" in /home/gianluca/BL_v8_3_stable
+ exited 1 in 0ms:
+Traceback (most recent call last):
+  File "<string>", line 4, in <module>
+KeyError: '7'
+dict_keys(['stage', 'approval', 'seed_base', 'seed_boot_stab', 'primary', 'sensitivities', 'support', 'keys_sha256', 'sha256']) ['docs/PROTOCOL_EQ8_S5_LONG_SMOOTHING.md', 'scripts/eq8_s5_br_long_smoothing.py', 'scripts/eq8_hmi_r1_prechecks.py', 'results/EQ8_HMI/MASK/MASKED_ACTIVITY.csv', 'scripts/eq8_s2_ssn_forms.py', 'scripts/eq8_b1_mwo.py', 'scripts/eq8_fast.py', 'scripts/eq8_hmi_r1.py', 'scripts/eq8_hmi_protocolC1.py', 'scripts/eq8_s1_ssn_monthly.py', '/home/gianluca/MWO-HMI-MDI-Polar-Flux-Signed-Sunspots/data/external/SILSO_HEMI/SN_m_hem_V2.0.csv', '/home/gianluca/MWO-HMI-MDI-Polar-Flux-Signed-Sunspots/data/external/SILSO_HEMI/SN_d_hem_V2.0.csv', '/home/gianluca/MWO-HMI-MDI-Polar-Flux-Signed-Sunspots/data/external/SILSO_HEMI/SHA256.txt', '/home/gianluca/MWO-HMI-MDI-Polar-Flux-Signed-Sunspots/results/sindy/external_checks/S34_minima/MINIMI_SILSO.csv', 'results/EQ8_HMI/SOURCES/SOURCE_AND_JOY_BY_HARP.csv', 'results/EQ8_HMI/R1_PRECHECKS/COMMON_SAMPLE.csv', 'results/EQ8_HMI/R1/OBSERVED/ROWS_R1_sqrt_masked.csv', 'results/EQ8_HMI/R1/FREEZE_PROTOCOL_C1.json', 'results/EQ8_HMI/SOURCES/EFFICIENCIES_BY_MONTH.csv', 'results/EQ8_SSN/S1_MONTHLY/RUN_RECEIPT_S1.json'] {'N': {'cells': 93, 'regions': 686, 'supported': True, 'reason': 'supportato'}, 'S': {'cells': 17, 'regions': 96, 'supported': False, 'reason': '17 celle < 60'}}
+dict_keys(['stage', 'approval', 'seed_base', 'seed_cross', 'seed_boot_stab', 'primary', 'sensitivities', 'keys_sha256', 'sha256']) ['docs/PROTOCOL_EQ8_S5_LONG_SMOOTHING.md', 'scripts/eq8_s5_long_smoothing.py', 'scripts/eq8_s2_ssn_forms.py', 'scripts/eq8_b1_mwo.py', 'scripts/eq8_fast.py', 'scripts/eq8_hmi_r1.py', 'scripts/eq8_hmi_protocolC1.py', 'scripts/eq8_hmi_r1_prechecks.py', 'scripts/eq8_s1_ssn_monthly.py', '/home/gianluca/MWO-HMI-MDI-Polar-Flux-Signed-Sunspots/data/external/SILSO_HEMI/SN_m_hem_V2.0.csv', '/home/gianluca/MWO-HMI-MDI-Polar-Flux-Signed-Sunspots/data/external/SILSO_HEMI/SN_d_hem_V2.0.csv', '/home/gianluca/MWO-HMI-MDI-Polar-Flux-Signed-Sunspots/data/external/SILSO_HEMI/SHA256.txt', '/home/gianluca/MWO-HMI-MDI-Polar-Flux-Signed-Sunspots/results/sindy/external_checks/S34_minima/MINIMI_SILSO.csv', 'results/EQ8_HMI/SOURCES/SOURCE_AND_JOY_BY_HARP.csv', 'results/EQ8_HMI/R1_PRECHECKS/COMMON_SAMPLE.csv', 'results/EQ8_HMI/R1/OBSERVED/ROWS_R1_sqrt_masked.csv', 'results/EQ8_HMI/R1/FREEZE_PROTOCOL_C1.json', 'results/EQ8_HMI/SOURCES/EFFICIENCIES_BY_MONTH.csv', 'results/EQ8_SSN/S1_MONTHLY/RUN_RECEIPT_S1.json'] None
+
+exec
+/bin/bash -lc "sed -n '316,335p' scripts/eq8_s2_ssn_forms.py" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+def tasks(slots=None):
+    for slot, truth, variant, node, phase, n, levels in B1.scenarios():
+        if slots is not None and slot not in slots:
+            continue
+        off = 0 if phase == "cal" else 200
+        with_sec = "R1" in levels                       # B1: R1 compared where it evaluated R1 (central)
+        for r in range(n):
+            sec = with_sec and ((phase == "cal" and r < 99) or (phase == "ver" and r < 100))
+            yield dict(slot=slot, truth=truth, variant=variant, node=node, phase=phase,
+                       levels=PRIMARY + (SECONDARY if sec else ()), seed=SEED + 400 * B1.slot_index(slot) + off + r)
+
+
+def _init(gen_file):
+    os.environ.setdefault("OMP_NUM_THREADS", "1")
+    setup()
+    g = np.load(gen_file)
+    S["gen"] = dict(y_obs=g["y_obs"], u_i=g["u_i"], eps=g["eps"])
+
+
+def power(out, procs, gen_file, limit=None, slots=None):
+
+exec
+/bin/bash -lc "sed -n '405,434p;588,624p' scripts/eq8_b1_mwo.py" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+def tasks():
+    for slot, truth, variant, node, phase, n, levels in scenarios():
+        off = 0 if phase == "cal" else 200
+        for r in range(n):
+            lv = levels if (phase == "cal" and r < 99) or (phase == "ver" and r < 100) else ("C2",)
+            yield dict(slot=slot, truth=truth, variant=variant, node=node, phase=phase, levels=lv,
+                       seed=SEED + 400 * slot_index(slot) + off + r)
+
+
+def tau_true_of(truth, ref):
+    if truth["kind"] == "M2":
+        return E.tau_for(truth["delta"], a1_for(0.10, ref), ref)
+    if truth["kind"] == "M2tau":
+        return truth["tau_yr"] * 365.25
+    return None
+
+
+def one(t):
+    rng = np.random.default_rng(t["seed"])
+    gen = S["gen"]
+    y = mean_for(t["truth"], gen, S) + noise(rng, gen, S, t["node"], t["variant"])
+    out = dict(slot=t["slot"], phase=t["phase"], seed=t["seed"], node=t["node"], truth=t["truth"], variant=t["variant"])
+    if t["variant"].get("t_error"):
+        raw = t_error_raw(rng, S["raw"])
+        lv = S["lv"]
+        P = {k: v.predictors(raw) for k, v in lv.items()}
+    else:
+        lv, P = S["lv"], S["P"]
+    for level in t["levels"]:
+        yy = lv[level].aggregate(y)
+        pairs = [("central", 1, 5)] + [(json.dumps(VARIANTS[k]), 23 + 5 * k, 24 + 5 * k) for k in range(len(VARIANTS))]
+        rng_b = np.random.default_rng(SEED_BOOT_STAB)        # O2 stability: bootstrap of the central margin thresholds
+        stab = {}
+        for j, m in enumerate(DELTAS):
+            cal = np.array([x["margins"][str(m)] for x in by.get((100 + 10 * CENTRAL + 5 + j, "cal"), [])])
+            if len(cal):
+                bt = [q_margin(rng_b.choice(cal, len(cal))) for _ in range(500)]
+                stab[str(m)] = dict(threshold=q_margin(cal), bootstrap_q05_q95=np.quantile(bt, [0.05, 0.95]).tolist())
+        res["O2_threshold_stability"] = stab
+        o2 = {}
+        for j, m in enumerate(DELTAS):
+            checks = {}
+            for name, s_m1, s0 in pairs:
+                dyn, m1 = table.get(s0 + j), table.get(s_m1)
+                checks[name] = None if dyn is None or m1 is None else dict(
+                    false_exclusion_upper=dyn[f"excl_{m}"][2], exclusion_at_zero=m1[f"excl_{m}"][0],
+                    ok=bool(dyn[f"excl_{m}"][2] <= 0.05 and m1[f"excl_{m}"][0] >= 0.80))
+            o2[str(m)] = dict(checks=checks, declarable=bool(all(c and c["ok"] for c in checks.values())))
+        tau_slots = {**{5 + j: f"delta {d}" for j, d in enumerate(DELTAS)}, **{9 + j: f"tau {t} yr" for j, t in enumerate(TAUS_YR)},
+                     **{15 + j: f"tau {t} yr, amp {a:.0%}" for j, (a, t) in enumerate([(a, t) for a in (0.05, 0.20) for t in (1, 3, 5)])}}
+        o3 = {}
+        for s, lab in tau_slots.items():
+            cov = table[s].get("coverage_among_published")
+            o3[lab] = dict(published=table[s]["published"], coverage_among_published=cov,
+                           pass_=bool(table[s]["published"][1] >= 0.80 and cov is not None and cov[0] >= 0.90))
+        res.update(O1=o1, O2=dict(margins=o2, pass_=any(v["declarable"] for v in o2.values())), O3=o3,
+                   form2_specificity=dict(under_M4_rise=table[21]["form2"], claimable=bool(table[21]["form2"][2] <= 0.10)))
+        res["fit_access"] = bool(o1["pass"] or res["O2"]["pass_"])
+    (out / f"SUMMARY_B1_{level}.json").write_text(json.dumps(res, indent=1, default=float) + "\n")
+    return res
+
+
+def tau_segments(prof, t):
+    segs, cur = [], None
+    for i, ok in enumerate(np.asarray(prof) <= t):
+        if ok and cur is None:
+            cur = [i, i]
+
+exec
+/bin/bash -lc "sed -n '44,62p' docs/PROTOCOL_EQ8_S5_LONG_SMOOTHING.md" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+  (2011-02…2023-11); MONTH 205; celle CR × emisfero 223 (una cella esclusa per predittori mancanti). Tutti i blocchi annuali
+  hanno rango pieno (13 al Nord, 11 al Sud). La risposta osservata è quella del campione R1 congelato, ristretta alle
+  stesse regioni (posizioni registrate), letta solo dopo il congelamento.
+- **Chiavi congelate:** al congelamento si scrivono le chiavi delle regioni (HARPNUM, T_REC) e delle celle (mese o CR ×
+  emisfero) di ogni livello (`KEYS_S5.csv`, con impronta nella ricevuta); ogni risposta aggregata, del primario e delle
+  sensibilità, si ricostruisce dagli stessi membri. La sensibilità sul file mensile completo ereditata da S2 (solo con
+  accesso al fit) perde i mesi senza predittori SG49 (dopo 2024-06): si dichiara a parte con i suoi conteggi.
+- **Correlazione fra T² e Ṫ² sulle celle** (descrittiva, dall'audit): −0,47 al Nord e al Sud con SG49, +0,17/+0,14 con SG7.
+  Con la lisciatura lunga Ṫ² è più legato a T² (fase del ciclo): la leva per separare le due forme può diminuire. È proprio
+  ciò che lo studio di potenza misura.
+- **Livelli primari:** MONTH_N e MONTH_S, macchina completa di B1 (9 nodi, soglie, verifiche, O1–O3), come S2.
+  **Secondari** (nodo centrale, tabelle, nessun verdetto): MONTH, CR_CELLS, R1, e le sensibilità del § 2.
+
+## 2. Sensibilità di S5-SSN (stesse righe, nessun verdetto)
+
+Sulle stesse celle MONTH_N e MONTH_S, con predittori da altre lisciature, valutate nelle stesse repliche dei secondari
+(slot di verifica 0–8 e calibrazione al nodo centrale, 99–100 repliche, come i secondari di S2):
+
+| Nome | Finestra | Ordine | Segno |
+
+exec
+/bin/bash -lc "rg 'SG|CR_N|potenza O1|discordanze col riepilogo: ["'^n]'"' reviews/AUTONOMA_20261224/claude_riconteggio_s5.out | tail -19" in /home/gianluca/BL_v8_3_stable
+exec
+/bin/bash -lc "rg -n 'keys_sha256|slot_index|def tasks' scripts/eq8_s5*py" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+scripts/eq8_s5_long_smoothing.py:425:                       keys_sha256=S2.sha(KEYS), sha256={str(p): S2.sha(p) for p in inputs()}), fh, indent=1,
+scripts/eq8_s5_long_smoothing.py:462:            or r.get("keys_sha256") != S2.sha(KEYS)):
+scripts/eq8_s5_br_long_smoothing.py:309:                       sensitivities=SENSITIVITIES, support=S["support"], keys_sha256=S2.sha(KEYS),
+scripts/eq8_s5_br_long_smoothing.py:338:            or r.get("keys_sha256") != S2.sha(KEYS)):
+
+ succeeded in 0ms:
+ SG13_S: slot di verifica 9, discordanze col riepilogo: nessuna
+ SG25_N: slot di verifica 9, discordanze col riepilogo: nessuna
+ SG25_S: slot di verifica 9, discordanze col riepilogo: nessuna
+ SG49o2_N: slot di verifica 9, discordanze col riepilogo: nessuna
+ SG49o2_S: slot di verifica 9, discordanze col riepilogo: nessuna
+ SG49after_N: slot di verifica 9, discordanze col riepilogo: nessuna
+ SG49after_S: slot di verifica 9, discordanze col riepilogo: nessuna
+ SG7_N: slot di verifica 9, discordanze col riepilogo: nessuna
+ SG7_S: slot di verifica 9, discordanze col riepilogo: nessuna
+    MONTH_N: max Wilson sup. FP nulli SG49 0.077 / SG7 0.112; potenza δ=5,10,20,30%: SG49 ['0.03', '0.07', '0.10', '0.21'] (n=200), SG7 ['0.08', '0.02', '0.06', '0.11'] (n=100)
+    MONTH_S: max Wilson sup. FP nulli SG49 0.077 / SG7 0.137; potenza δ=5,10,20,30%: SG49 ['0.04', '0.09', '0.07', '0.03'] (n=200), SG7 ['0.05', '0.01', '0.07', '0.07'] (n=100)
+    MONTH: max Wilson sup. FP nulli SG49 0.098 / SG7 0.098; potenza δ=5,10,20,30%: SG49 ['0.01', '0.07', '0.03', '0.04'] (n=100), SG7 ['0.06', '0.02', '0.02', '0.07'] (n=100)
+    SG7_N: max Wilson sup. FP nulli SG49 0.070 / SG7 0.085; potenza δ=5,10,20,30%: SG49 ['0.03', '0.02', '0.02', '0.06'] (n=100), SG7 ['0.04', '0.13', '0.24', '0.33'] (n=100)
+    SG7_S: max Wilson sup. FP nulli SG49 0.098 / SG7 0.112; potenza δ=5,10,20,30%: SG49 ['0.03', '0.01', '0.03', '0.03'] (n=100), SG7 ['0.00', '0.10', '0.16', '0.16'] (n=100)
+ CR_N: slot di verifica 41, discordanze col riepilogo: nessuna
+  potenza O1: δ=0.05: 0.030 [0.014; 0.064], δ=0.1: 0.065 [0.038; 0.108], δ=0.2: 0.125 [0.086; 0.178], δ=0.3: 0.200 [0.150; 0.261]
+ SG27_N: slot di verifica 9, discordanze col riepilogo: nessuna
+ SG55o2_N: slot di verifica 9, discordanze col riepilogo: nessuna
+ SG7s_N: slot di verifica 9, discordanze col riepilogo: nessuna
+
+exec
+/bin/bash -lc "python3 -c 'import json
+s=json.load(open(\"results/EQ8_SSN/S5_LONG/SUMMARY_S2_MONTH_N.json\"));print(s.keys(),str(s[\"O2\"])[:420],list(s[\"O3\"])[:3],s[\"table\"][\"7\"].keys())
+for h in \"NS\":print(json.load(open(\"results/EQ8_SSN/S2_FORMS/SUMMARY_S2_MONTH_\"+h+\".json\"))[\"table\"][\"7\"][\"O1\"])'" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+dict_keys(['level', 'thresholds', 'node_centres', 'scale', 'envelope', 'table', 'adequacy_intervals', 'O2_threshold_stability', 'O1', 'O2', 'O3', 'form2_specificity', 'fit_access', 'fit_access_synthetic', 'precheck_calibrated']) {'margins': {'0.05': {'checks': {'central': {'false_exclusion_upper': 0.018845326668962936, 'exclusion_at_zero': 0.005, 'ok': False}, '{"boot": "blocks"}': {'false_exclusion_upper': 0.018845326668962936, 'exclusion_at_zero': 0.0, 'ok': False}, '{"t_error": true}': {'false_exclusion_upper': 0.02777370469642793, 'exclusion_at_zero': 0.015, 'ok': False}}, 'declarable': False}, '0.1': {'checks': {'central': {'false_exclu ['delta 0.05', 'delta 0.1', 'delta 0.2'] dict_keys(['n', 'inside', 'O1', 'detect_general', 'm1_over_m0', 'identified', 'published', 'form2', 'excl_0.05', 'excl_0.1', 'excl_0.2', 'excl_0.3'])
+[0.205, 0.1548617616890618, 0.2662569810456263]
+[0.165, 0.11996855297651626, 0.22265781589168893]
+
+exec
+/bin/bash -lc 'which python3' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+/usr/bin/python3
+
+exec
+/bin/bash -lc "sed -n '53,61p;368,404p' scripts/eq8_b1_mwo.py" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+SEED_BOOT_STAB = 37_999_000
+
+
+def slot_index(slot):
+    return slot if slot < 100 else 60 + (slot - 100)
+NULLS = [{"kind": "M0"}, {"kind": "M1"}, {"kind": "M3", "lag": 3}, {"kind": "M5", "kappa": 3}, {"kind": "M5", "kappa": 8}]
+DELTAS = (0.05, 0.10, 0.20, 0.30)
+TAUS_YR = (0.25, 0.5, 1, 2, 3, 5)
+AMPS, BANDS = (0.75, 1.0, 1.33), (3, 6, 12)
+def t_error_raw(rng, raw):
+    out = {}
+    for h, s in raw.items():
+        e = E.ar1(rng, len(s), 0.05 * float(np.nanmedian(s)), 0.25)
+        out[h] = (s + e).clip(lower=0).where(s.notna())
+    return out
+
+
+# ----------------------------------------------------------------------------- scenarios and replicates
+
+def scenarios():
+    """(slot, truth, variant, node, phase, n, levels)."""
+    out = []
+    dyn = [{"kind": "M2", "delta": d} for d in DELTAS]
+    for i, t in enumerate(NULLS + dyn):                                  # 0-8 central verification
+        out.append((i, t, {}, CENTRAL, "ver", 200, ("C2", "R1")))
+    for j, ty in enumerate(TAUS_YR):                                     # 9-14
+        out.append((9 + j, {"kind": "M2tau", "tau_yr": ty}, {}, CENTRAL, "ver", 200, ("C2",)))
+    for j, (amp, ty) in enumerate([(a, t) for a in (0.05, 0.20) for t in (1, 3, 5)]):   # 15-20
+        out.append((15 + j, {"kind": "M2tau", "tau_yr": ty, "amp": amp}, {}, CENTRAL, "ver", 200, ("C2",)))
+    out.append((21, {"kind": "M4_rise", "delta": 0.2}, {}, CENTRAL, "ver", 200, ("C2",)))
+    out.append((22, {"kind": "M2_rate_only", "delta": 0.2}, {}, CENTRAL, "ver", 200, ("C2",)))
+    for k, v in enumerate(VARIANTS):                                     # 23-32
+        out.append((23 + 5 * k, {"kind": "M1"}, v, CENTRAL, "ver", 200, ("C2",)))
+        for j, d in enumerate(DELTAS):
+            out.append((24 + 5 * k + j, {"kind": "M2", "delta": d}, v, CENTRAL, "ver", 200, ("C2",)))
+    for c_i, node in enumerate(CORNERS):                                 # 50-57
+        out.append((50 + 2 * c_i, {"kind": "M1"}, {}, node, "ver", 200, ("C2",)))
+        out.append((51 + 2 * c_i, {"kind": "M2", "delta": 0.20}, {}, node, "ver", 200, ("C2",)))
+    for node in range(len(NODES)):                                       # 100 + 10 k + j calibration
+        for j, t in enumerate(NULLS + dyn):
+            n = 199
+            levels = ("C2", "R1") if node == CENTRAL else ("C2",)
+            out.append((100 + 10 * node + j, t, {}, node, "cal", n, levels))
+    return out
+
+
+
+exec
+/bin/bash -lc "rg '0.19|0.19\\b|0.19,' reviews/AUTONOMA_20261224/claude_riconteggio_s5.out" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+  nodo centrale: soglia O1 1e-08; nulli M0..M5κ8 O1 [0.02, 0.02, 0.01, 0.02, 0.01]; δ=5,10,20,30%: [0.01, 0.09, 0.19, 0.34] (n=100); inside M1 0.93
+  nodo centrale: soglia O1 0.00219995; nulli M0..M5κ8 O1 [0.01, 0.01, 0.02, 0.01, 0.01]; δ=5,10,20,30%: [0.03, 0.1, 0.15, 0.36] (n=100); inside M1 0.85
+
+exec
+/bin/bash -lc "python3 -c 'import json
+s=json.load(open(\"results/EQ8_SSN/S5_LONG/SUMMARY_S2_MONTH_N.json\"));print(s[\"envelope\"],s[\"thresholds\"][\"4\"],s[\"table\"][\"1\"].keys(),s[\"O2_threshold_stability\"][\"0.05\"]);print(json.load(open(\"results/EQ8_SSN/S5_LONG/FREEZE_S5.json\"))[\"sensitivities\"]);print(str(json.load(open(\"results/EQ8_SSN/S5_LONG/PRECHECK_S5.json\"))[\"levels\"][\"MONTH_N\"])[:600])'" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+{'lo': [1.6859999060961728, -0.20186912259621775], 'hi': [2.931422248786691, 0.321908438513609]} {'O1': 1e-08, 'detect_general': 0.02158593342604198, 'form2': 1e-08, 's0': 0.0545086224495187, 'pred1': 0.17644020311898734, 'eq19': 1e-08, 'm1_over_m0': 0.016616904751261097, 'margin': {'0.05': 0.12464940123295234, '0.1': 0.08203185654261122, '0.2': 0.08474622948741665, '0.3': 0.12309410584874544}, 'tau': 0.07438635101529475} dict_keys(['n', 'inside', 'O1', 'detect_general', 'm1_over_m0', 'identified', 'published', 'form2', 'excl_0.05', 'excl_0.1', 'excl_0.2', 'excl_0.3']) {'threshold': 0.12464940123295234, 'bootstrap_q05_q95': [0.0963040690257421, 0.14357638706686943]}
+{'SG13': {'window': 13, 'order': 3, 'sign': 'before'}, 'SG25': {'window': 25, 'order': 3, 'sign': 'before'}, 'SG49o2': {'window': 49, 'order': 2, 'sign': 'before'}, 'SG49after': {'window': 49, 'order': 3, 'sign': 'after'}, 'SG7': {'window': 7, 'order': 2, 'sign': 'after'}}
+{'verification_replicates': 200, 'adequacy': {'log_sd_cell': {'value': 2.328475454542028, 'interval': [1.9687965012761772, 2.615306253468653], 'inside': True}, 'ar1_cell': {'value': 0.07227352950717235, 'interval': [-0.12520248660701389, 0.23196082241097918], 'inside': True}, 'kurtosis_within': {'value': 1.2825615290418169, 'interval': [0.6417526071549831, 1.3428210211269924], 'inside': True}, 'ar2_cell': {'value': 0.10639145697375275, 'interval': [-0.17044650856545193, 0.2510418170661503], 'inside': True}}, 'calibrated': True}
+
+exec
+/bin/bash -lc 'head -c 740 results/EQ8_SSN/S5_LONG/REPLICATES_S5.jsonl' in /home/gianluca/BL_v8_3_stable
+exec
+/bin/bash -lc 'ls -d .venv*' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+.venv
+
+ succeeded in 0ms:
+{"slot": 1, "phase": "ver", "seed": 45200602, "node": 4, "truth": {"kind": "M1"}, "variant": {}, "MONTH_N": {"sse": {"M0": 6936.578276223525, "M1": 6936.578276223874, "M2": 6930.334763094346, "M2b": 6930.222710072267, "Mchi": 6930.222710059956, "M3": 6936.578276223874, "M4": 6928.094009973705, "M5": 6936.578276223874}, "a": 0.0004135161716043171, "tau": 5500, "tau_defined": true, "tau_profile": [0.0009008963265059031, 0.0009008963265059031, 0.0009008963265059031, 0.0009008963265059031, 0.0009008963265059031, 0.0009008963265059031, 0.0009008963265059031, 0.0009008963265059031, 0.0009008963265059031, 0.0009008963265059031, 0.0009008963265059031, 0.0007880986323673052, 0.0005173783886036952, 0.00023519410679341527, 0.0001287443265377
+exec
+/bin/bash -lc "rg 'SG49o2|SG49after|SG7_N|SG25_N|SG13_N' -A1 reviews/AUTONOMA_20261224/claude_riconteggio_s5.out | head -15" in /home/gianluca/BL_v8_3_stable
+exec
+/bin/bash -lc "rg 'CORNERS =' scripts/eq8_b1_mwo.py" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+CORNERS = (0, 2, 6, 8)
+
+ succeeded in 0ms:
+ SG13_N: slot di verifica 9, discordanze col riepilogo: nessuna
+  nodo centrale: soglia O1 0.00358154; nulli M0..M5κ8 O1 [0.02, 0.04, 0.03, 0.04, 0.01]; δ=5,10,20,30%: [0.05, 0.06, 0.02, 0.13] (n=100); inside M1 0.92
+--
+ SG25_N: slot di verifica 9, discordanze col riepilogo: nessuna
+  nodo centrale: soglia O1 1e-08; nulli M0..M5κ8 O1 [0.05, 0.01, 0.01, 0.0, 0.0]; δ=5,10,20,30%: [0.02, 0.05, 0.03, 0.16] (n=100); inside M1 0.93
+--
+ SG49o2_N: slot di verifica 9, discordanze col riepilogo: nessuna
+  nodo centrale: soglia O1 0.02114; nulli M0..M5κ8 O1 [0.04, 0.07, 0.02, 0.02, 0.05]; δ=5,10,20,30%: [0.01, 0.05, 0.07, 0.16] (n=100); inside M1 0.95
+--
+ SG49o2_S: slot di verifica 9, discordanze col riepilogo: nessuna
+  nodo centrale: soglia O1 0.13429; nulli M0..M5κ8 O1 [0.01, 0.03, 0.07, 0.02, 0.04]; δ=5,10,20,30%: [0.02, 0.04, 0.04, 0.02] (n=100); inside M1 0.81
+--
+ SG49after_N: slot di verifica 9, discordanze col riepilogo: nessuna
+  nodo centrale: soglia O1 1e-08; nulli M0..M5κ8 O1 [0.02, 0.01, 0.01, 0.0, 0.0]; δ=5,10,20,30%: [0.02, 0.07, 0.03, 0.09] (n=100); inside M1 0.94
+--
+
+exec
+/bin/bash -lc "python3 -c 'import numpy'" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+codex
+Ho verificato nei riepiloghi S2 le potenze di 0,205 e 0,165. Nello script di Claude il controllo dei semi verifica la regolarità dei gruppi presenti. Per controllare anche eventuali omissioni, ricostruisco l’elenco atteso per ogni seme, con nodo, verità, variante e livelli.
+exec
+/bin/bash -lc "rg 'SG.*0.19|0.19,' -B1 reviews/AUTONOMA_20261224/claude_riconteggio_s5.out | head -2" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+ CR_CELLS: slot di verifica 9, discordanze col riepilogo: nessuna
+  nodo centrale: soglia O1 1e-08; nulli M0..M5κ8 O1 [0.02, 0.02, 0.01, 0.02, 0.01]; δ=5,10,20,30%: [0.01, 0.09, 0.19, 0.34] (n=100); inside M1 0.93
+
+exec
+/bin/bash -lc "rg -n '0.95|0.99|0.025|0.975|1.959|envelope|NODES =' scripts/eq8_b1_mwo.py | head -19" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+62:NODES = [(a, b) for a in AMPS for b in BANDS]           # k = 3 i + j; central k = 4
+475:    return float(np.quantile(np.asarray(v, float), 0.95, method="higher"))
+478:MARGIN_Q = 0.99   # rev. 4: false-exclusion calibration at 1 %, coherent with the rule <= 3 false exclusions in 200
+546:    lo = np.array([min(np.nanquantile(a[:, i], 0.025, method="lower") for a in allst.values()) for i in range(2)])
+547:    hi = np.array([max(np.nanquantile(a[:, i], 0.975, method="higher") for a in allst.values()) for i in range(2)])
+571:               scale=scale.tolist(), envelope=dict(lo=lo.tolist(), hi=hi.tolist()), table=table)
+579:            adeq[name] = [float(np.quantile(v, 0.025, method="lower")), float(np.quantile(v, 0.975, method="higher")), int(len(v))]
+595:                stab[str(m)] = dict(threshold=q_margin(cal), bootstrap_q05_q95=np.quantile(bt, [0.05, 0.95]).tolist())
+645:                scale=summ["scale"], lo=summ["envelope"]["lo"], hi=summ["envelope"]["hi"])
+
+exec
+/bin/bash -lc "python3 -c 'import json
+r=json.loads(next(open(\"results/EQ8_SSN/S5_LONG/REPLICATES_S5.jsonl\")));print(r.keys(),r[\"MONTH_N\"].keys(),r[\"MONTH_N\"][\"adequacy\"][\"M1\"],r[\"MONTH_N\"][\"extra\"]);print(json.load(open(\"results/EQ8_SSN/S5_LONG/SUMMARY_S2_MONTH_N.json\"))[\"adequacy_intervals\"])'" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+dict_keys(['slot', 'phase', 'seed', 'node', 'truth', 'variant', 'MONTH_N', 'MONTH_S', 'MONTH', 'CR_CELLS', 'R1', 'SG13_N', 'SG13_S', 'SG25_N', 'SG25_S', 'SG49o2_N', 'SG49o2_S', 'SG49after_N', 'SG49after_S', 'SG7_N', 'SG7_S']) dict_keys(['sse', 'a', 'tau', 'tau_defined', 'tau_profile', 'delta', 's0', 'margins', 'lag', 'kappa', 'adequacy', 'extra', 'O1', 'detect_general', 'form2', 'pred1', 'eq19', 'm1_over_m0']) {'sd_cell': 7.667109081193042, 'ar1_cell': -0.13701798116618444} {'kurtosis_within': 0.8277567596992821, 'ar2_cell': 0.2413779050955477}
+{'log_sd_cell': [1.9687965012761772, 2.615306253468653, 200], 'ar1_cell': [-0.12520248660701389, 0.23196082241097918, 200], 'kurtosis_within': [0.6417526071549831, 1.3428210211269924, 200], 'ar2_cell': [-0.17044650856545193, 0.2510418170661503, 200]}
+
+exec
+/bin/bash -lc "sed -n '483,521p' scripts/eq8_b1_mwo.py" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+
+
+def stats_of(x):
+    sd, ar = x["adequacy"]["M1"]["sd_cell"], x["adequacy"]["M1"]["ar1_cell"]
+    return np.log(sd), (np.nan if ar is None else ar)
+
+
+def decide(x, ctx):
+    """Verdicts of one replicate (or of the observed fit) with node-dependent thresholds (rev. 3-4)."""
+    thr, centre, scale, lo, hi = ctx["thr"], ctx["centre"], ctx["scale"], np.asarray(ctx["lo"]), np.asarray(ctx["hi"])
+    z = np.array(stats_of(x))
+    inside = bool(np.all(np.isfinite(z)) and np.all(z >= lo) and np.all(z <= hi))
+    dist = {k: np.nansum(((z - np.asarray(c)) / np.asarray(scale)) ** 2) for k, c in centre.items()}
+    k = min(dist, key=dist.get)
+    t = thr[k]
+    segs, cur = [], None
+    for i, ok in enumerate(np.asarray(x["tau_profile"]) <= t["tau"]):
+        if ok and cur is None:
+            cur = [i, i]
+        elif ok:
+            cur[1] = i
+        elif cur is not None:
+            segs.append(cur)
+            cur = None
+    if cur is not None:
+        segs.append(cur)
+    n = len(x["tau_profile"])
+    idf = bool(x["tau_defined"] and segs and all(s_[0] > 0 and s_[1] < n - 1 for s_ in segs))
+    prec = bool(idf and TAU_GRID[segs[-1][1]] / max(TAU_GRID[segs[0][0]], 1) <= PRECISION)
+    o1 = x["O1"] > t["O1"]
+    v = dict(node=k, inside=inside, O1=o1, detect_general=x["detect_general"] > t["detect_general"],
+             m1_over_m0=x["m1_over_m0"] > t["m1_over_m0"], identified=idf, published=bool(o1 and idf and prec and inside),
+             form2=bool(o1 and x["form2"] > t["form2"] and x["s0"] > t["s0"] and idf))
+    if "tau_true_profile" in x:
+        v["covered"] = bool(x["tau_true_profile"] <= t["tau"])
+    for m in DELTAS:
+        v[f"excl_{m}"] = bool(inside and x["margins"][str(m)] > t["margin"][str(m)] and x["delta"] < m)
+    return v
+
+
+exec
+/bin/bash -lc "rg 'adequacy_intervals|quantile|scale =' scripts/eq8_s2_ssn_forms.py" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+def adequacy_intervals(out, level):
+            adeq[name] = [float(np.quantile(v, 0.025, method="lower")), float(np.quantile(v, 0.975, method="higher")),
+        intervals, n = adequacy_intervals(OUT, level)
+            o = B1.outcome(x, B1.ctx_of(summ[level]), summ[level].get("adequacy_intervals", {}), None)
+    ctx, intervals = B1.ctx_of(s2), s2.get("adequacy_intervals", {})
+
+exec
+/bin/bash -lc "python3 -c 'import json
+for r in map(json.loads,open(\"results/EQ8_SSN/S5_LONG/REPLICATES_S5.jsonl\")):
+ if r[\"slot\"]==7:print(r[\"MONTH_N\"].keys());break'" in /home/gianluca/BL_v8_3_stable
+ succeeded in 47ms:
+dict_keys(['sse', 'a', 'tau', 'tau_defined', 'tau_profile', 'delta', 's0', 'margins', 'lag', 'kappa', 'adequacy', 'tau_true', 'tau_true_profile', 'extra', 'O1', 'detect_general', 'form2', 'pred1', 'eq19', 'm1_over_m0'])
+
+exec
+/bin/bash -lc "rg 'discordanti|gruppi \\(|CR_N:|O2 \\(esclusione' reviews/AUTONOMA_20261224/claude_riconteggio_s5.out" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+  impronte della ricevuta FREEZE_S5.json: 19 file, discordanti: nessuno; approvazione presente: True
+  gruppi (slot, fase): 122; righe per numero di livelli: {15: 1791, 2: 22528}; problemi: nessuno
+  O2 (esclusione sotto M1 centrale, sup. falsa esclusione sotto M2 δ): {0.05: (0.005, 0.019), 0.1: (0.005, 0.019), 0.2: (0.02, 0.036), 0.3: (0.08, 0.019)}
+  O2 (esclusione sotto M1 centrale, sup. falsa esclusione sotto M2 δ): {0.05: (0.0, 0.019), 0.1: (0.0, 0.019), 0.2: (0.0, 0.019), 0.3: (0.0, 0.019)}
+  impronte della ricevuta FREEZE_S5_BR.json: 20 file, discordanti: nessuno; approvazione presente: True
+  gruppi (slot, fase): 122; righe per numero di livelli: {6: 1791, 1: 22528}; problemi: nessuno
+ CR_N: slot di verifica 41, discordanze col riepilogo: nessuna
+  O2 (esclusione sotto M1 centrale, sup. falsa esclusione sotto M2 δ): {0.05: (0.0, 0.019), 0.1: (0.0, 0.019), 0.2: (0.005, 0.019), 0.3: (0.04, 0.019)}
+
+exec
+/bin/bash -lc "sed -n '541,550p' scripts/eq8_b1_mwo.py" in /home/gianluca/BL_v8_3_stable
+exec
+/bin/bash -lc "rg 'TAU_GRID =|PRECISION =' scripts/eq8_b1_mwo.py" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+        st = np.array([stats_of(x) for x in nul[1]])
+        centre[k] = np.nanmedian(st, axis=0)
+    st_c = np.array([stats_of(x) for x in by[(100 + 10 * CENTRAL + 1, "cal")]])
+    scale = np.nanstd(st_c, axis=0, ddof=1)
+    allst = {k: np.array([stats_of(x) for x in by[(100 + 10 * k + 1, "cal")]]) for k in centre}
+    lo = np.array([min(np.nanquantile(a[:, i], 0.025, method="lower") for a in allst.values()) for i in range(2)])
+    hi = np.array([max(np.nanquantile(a[:, i], 0.975, method="higher") for a in allst.values()) for i in range(2)])
+
+    ctx = dict(thr=thr, centre=centre, scale=scale, lo=lo, hi=hi)
+    verdicts = lambda x: decide(x, ctx)  # noqa: E731
+
+ succeeded in 0ms:
+TAU_GRID = (0, 25, 50, 75, 100, 150, 200, 300, 400, 600, 800, 1000, 1200, 1600, 2000, 2400, 3000, 3650, 4400, 5500)
+PRECISION = 3.0
+E.TAU_GRID = TAU_GRID
+
+exec
+/bin/bash -lc "python3 -u - <<'PY'
+import json,hashlib,math,numpy as np
+from pathlib import Path
+from collections import defaultdict
+D=[.05,.1,.2,.3]
+T=[dict(kind=k) for k in ['M0','M1']]+[dict(kind='M3',lag=3),dict(kind='M5',kappa=3),dict(kind='M5',kappa=8)]+[dict(kind='M2',delta=d) for d in D]
+V=T+[dict(kind='M2tau',tau_yr=t) for t in [.25,.5,1,2,3,5]]+[dict(kind='M2tau',tau_yr=t,amp=a) for a in [.05,.2] for t in [1,3,5]]+[dict(kind=k,delta=.2) for k in ['M4_rise','M2_rate_only']]+[T[i] for i in [1,5,6,7,8]*2]
+def w(k,n):
+ z=1.959964**2
+ c=(k+z/2)/(n+z);h=(z*(k*(1-k/n)+z/4))**.5/(n+z)
+ return [k/n,c-h,c+h]
+def ck(x,y):
+ assert np.allclose(x,y,rtol=0,atol=2e-14),(x,y)
+for path,b,tag,P,S in [('EQ8_SSN/S5_LONG',45200000,'S5',['MONTH_N','MONTH_S'],['MONTH','R1','CR_CELLS']+[a+'_'+h for a in 'SG13 SG25 SG49o2 SG49after SG7'.split() for h in 'NS']),('EQ8_HMI/S5_BR_LONG',45100000,'S5_BR',['CR_N'],['R1','CR_CELLS','SG27_N','SG55o2_N','SG7s_N'])]:
+ root=Path('results')/path
+ def read(f):return json.loads((root/(f+'.json')).read_text())
+ rec=read('FREEZE_'+tag)
+ assert rec['approval'] and rec['seed_base']==b and rec['seed_boot_stab']==b+99000
+ for f,h in {**rec['sha256'],root/('KEYS_'+tag+'.csv'):rec['keys_sha256']}.items():
+  if 'SOURCES/' in str(f) or 'OBSERVED/' in str(f) or 'COMMON_SAMPLE' in str(f):continue
+  assert hashlib.sha256(Path(f).read_bytes()).hexdigest()==h,f
+ print(tag,'hash OK')
+ want={}
+ for s in [*range(33),*range(50,58),*[100+10*i+j for i in range(9) for j in range(9)],*(range(300,309) if tag=='S5' else [])]:
+  cal=100<=s<300;cross=s>=300
+  node=(s-100)//10 if cal else [0,2,6,8][(s-50)//2] if 50<=s<=57 else 4
+  t=T[s%10] if cal or cross else V[s] if s<33 else T[1 if s%2==0 else 7]
+  var={'boot':'blocks'} if 23<=s<=27 else {'t_error':True} if 28<=s<=32 else {}
+  for r in range(100 if cross else 200-int(cal)):
+   seed=b+(90000+100*(s-300) if cross else 400*(s-40 if cal else s)+(0 if cal else 200))+r
+   want[seed]=(s,'cal' if cal else 'ver',node,t,var,(s<9 or 140<=s<=148) and r<100-int(cal) or cross)
+ assert len(want)==24319+900*(tag=='S5')
+ g=defaultdict(list)
+ for f in root.glob('REPLICATES*.jsonl'):
+  for x in map(json.loads,f.open()):
+   s,ph,k,t,v,full=want.pop(x.pop('seed'))
+   assert [x.pop(a) for a in ['slot','phase','node','truth','variant']]==[s,ph,k,t,v],s
+   if s>=300:assert x.pop('truth_predictors')=='SG7'
+   assert set(x)==set(P+S if full else P),(s,x.keys())
+   for l,y in x.items():g[l,s].append(y)
+ assert not want
+ print('seeds OK')
+ C=read('SUMMARY_S5_CROSS') if tag=='S5' else {}
+ for l in P+S:
+  A=read('SUMMARY_S2_'+l)
+  def rows(i):return g[l,i]
+  nodes=range(9) if l in P else [4]
+  H={}
+  for k in nodes:
+   H[k]=max([1e-8]+[sorted(y['O1'] for y in rows(100+k*10+j))[math.ceil(.95*(len(rows(100+k*10+j))-1))] for j in range(5)])
+   assert H[k]==A['thresholds'][str(k)]['O1']
+  if C:
+   for j in range(9):
+    for off,label in [(0,'SG49'),(300,'SG7')]:
+     a=C[l][str(j)+'_'+label];u=rows(off+j);n=len(u);m=sum(y['O1']>H[4] for y in u)
+     assert (m,n)==(a['O1'],a['n'])
+     ck(w(m,n),[a['rate']]+a['wilson'])
+  if l in S:
+   print(l,sum(y['O1']>H[4] for y in rows(7)))
+   continue
+  print(l,H)
+  def coords(y):
+   a=y['adequacy']['M1'];return [math.log(a['sd_cell']),a['ar1_cell']]
+  z=np.array([[coords(y) for y in rows(101+10*k)] for k in nodes])
+  centres=np.median(z,axis=1);scale=z[4].std(axis=0,ddof=1)
+  lo=np.sort(z,axis=1)[:,4].min(axis=0);hi=np.sort(z,axis=1)[:,194].max(axis=0)
+  ck(lo,A['envelope']['lo']);ck(hi,A['envelope']['hi']);ck(scale,A['scale'])
+  for k in nodes:ck(centres[k],A['node_centres'][str(k)])
+  pre=read('PRECHECK_'+tag)['levels'][l]
+  for i,(name,a) in enumerate(pre['adequacy'].items()):
+   vals=sorted(({**dict(zip(['log_sd_cell','ar1_cell'],coords(y))),**y['extra']})[name] for y in rows(1))
+   ck([vals[4],vals[195]],a['interval']);assert vals[4]<=a['value']<=vals[195] and a['inside']
+  assert pre['calibrated'] and A['precheck_calibrated']
+  M=[[sorted(x['margins'][str(d)] for x in rows(105+10*k+j))[197] for j,d in enumerate(D)] for k in nodes]
+  Q=[sorted(x['tau_true_profile'] for i in range(4) for x in rows(105+10*k+i))[756] for k in nodes]
+  grid=[0,25,50,75,100,150,200,300,400,600,800,1000,1200,1600,2000,2400,3000,3650,4400,5500]
+  for k in nodes:
+   ck(M[k],list(A['thresholds'][str(k)]['margin'].values()));ck(Q[k],A['thresholds'][str(k)]['tau'])
+  R={};E={};pub=[]
+  for s in [*range(33),*range(50,58)]:
+   hits=published=covered=0;ex=[0]*4
+   for y in rows(s):
+    u=np.array(coords(y));k=np.argmin((((centres-u)/scale)**2).sum(axis=1))
+    ok=np.all((lo<=u)&(u<=hi));hit=y['O1']>H[k];hits+=hit
+    for j,d in enumerate(D):ex[j]+=int(ok and y['delta']<d and y['margins'][str(d)]>M[k][j])
+    if 5<=s<=20 and ok and hit and y['tau_defined']:
+     q=[a for a,p in zip(grid,y['tau_profile']) if p<=Q[k]]
+     if q and q[0]>0 and q[-1]<5500 and q[-1]<=3*q[0]:
+      published+=1;covered+=y['tau_true_profile']<=Q[k]
+   a=A['table'][str(s)];R[s]=w(hits,200);ck(R[s],a['O1'])
+   E[s]=[w(i,200) for i in ex]
+   for j,d in enumerate(D):ck(E[s][j],a['excl_'+str(d)])
+   if 5<=s<=20:
+    pub.append(published);ck(w(published,200),a['published'])
+    if published:ck(w(covered,published),a['coverage_among_published'][:3])
+  print('O1', [round(R[i][0]*200) for i in [*range(9),*range(50,58)]],R[7], 'max pub',max(pub))
+  for j,d in enumerate(D):
+   checks=A['O2']['margins'][str(d)]['checks']
+   for i,key in zip([1,23,28],['central','{\"boot\": \"blocks\"}','{\"t_error\": true}']):
+    a=checks[key];ck([E[i][j][0],E[i+1+j][j][2]],[a['exclusion_at_zero'],a['false_exclusion_upper']]);assert E[i][j][0]<.8 and not a['ok']
+   print(d,[round(E[i][j][0]*200) for i in [1,23,28]],[round(E[i+1+j][j][0]*200) for i in [1,23,28]])
+  assert R[7][1]<.8 and max(pub)<160 and not any(a['pass_'] for a in A['O3'].values()) and not any([A['O1']['pass'],A['O2']['pass_'],A['fit_access'],A['fit_access_synthetic']])
+ del g
+
+PY" in /home/gianluca/BL_v8_3_stable
+ exited 1 in 2250ms:
+S5 hash OK
+seeds OK
+MONTH_N {0: 1e-08, 1: 1e-08, 2: 1e-08, 3: 0.005532851395707916, 4: 1e-08, 5: 0.014050757883101395, 6: 0.014745520300133319, 7: 0.030132346121921172, 8: 0.02833947257558289}
+O1 [7, 6, 4, 4, 5, 4, 10, 17, 37, 3, 35, 6, 33, 7, 18, 9, 20] [0.085, 0.05374574998400461, 0.13189587115123463] max pub 2
+0.05 [1, 0, 3] [0, 0, 1]
+Traceback (most recent call last):
+  File "<stdin>", line 99, in <module>
+  File "<stdin>", line 12, in ck
+AssertionError: ([0.005, 0.027773704696427932], [0.005, 0.018845326668962936])
+
+exec
+/bin/bash -lc "rg '0.19|0.19,' -B1 reviews/AUTONOMA_20261224/claude_riconteggio_s5.out | head -3" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+ CR_CELLS: slot di verifica 9, discordanze col riepilogo: nessuna
+  nodo centrale: soglia O1 1e-08; nulli M0..M5κ8 O1 [0.02, 0.02, 0.01, 0.02, 0.01]; δ=5,10,20,30%: [0.01, 0.09, 0.19, 0.34] (n=100); inside M1 0.93
+--
+
+exec
+/bin/bash -lc "python3 -c 'import json
+s=json.load(open(\"results/EQ8_SSN/S5_LONG/SUMMARY_S2_MONTH_N.json\"));print(s[\"O2\"][\"margins\"][\"0.1\"],s[\"table\"][\"6\"][\"excl_0.1\"])'" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+{'checks': {'central': {'false_exclusion_upper': 0.018845326668962936, 'exclusion_at_zero': 0.005, 'ok': False}, '{"boot": "blocks"}': {'false_exclusion_upper': 0.018845326668962936, 'exclusion_at_zero': 0.0, 'ok': False}, '{"t_error": true}': {'false_exclusion_upper': 0.018845326668962936, 'exclusion_at_zero': 0.015, 'ok': False}}, 'declarable': False} [0.0, 0.0, 0.018845326668962936]
+
+exec
+/bin/bash -lc "python3 -u - <<'PY'
+import json,hashlib,math,numpy as np
+from pathlib import Path
+from collections import defaultdict
+D=[.05,.1,.2,.3]
+T=[dict(kind=k) for k in ['M0','M1']]+[dict(kind='M3',lag=3),dict(kind='M5',kappa=3),dict(kind='M5',kappa=8)]+[dict(kind='M2',delta=d) for d in D]
+V=T+[dict(kind='M2tau',tau_yr=t) for t in [.25,.5,1,2,3,5]]+[dict(kind='M2tau',tau_yr=t,amp=a) for a in [.05,.2] for t in [1,3,5]]+[dict(kind=k,delta=.2) for k in ['M4_rise','M2_rate_only']]+[T[i] for i in [1,5,6,7,8]*2]
+def w(k,n):
+ z=1.959964**2
+ c=(k+z/2)/(n+z);h=(z*(k*(1-k/n)+z/4))**.5/(n+z)
+ return [k/n,c-h,c+h]
+def ck(x,y):
+ assert np.allclose(x,y,rtol=0,atol=2e-14),(x,y)
+for path,b,tag,P,S in [('EQ8_SSN/S5_LONG',45200000,'S5',['MONTH_N','MONTH_S'],['MONTH','R1','CR_CELLS']+[a+'_'+h for a in 'SG13 SG25 SG49o2 SG49after SG7'.split() for h in 'NS']),('EQ8_HMI/S5_BR_LONG',45100000,'S5_BR',['CR_N'],['R1','CR_CELLS','SG27_N','SG55o2_N','SG7s_N'])]:
+ root=Path('results')/path
+ def read(f):return json.loads((root/(f+'.json')).read_text())
+ rec=read('FREEZE_'+tag)
+ assert rec['approval'] and rec['seed_base']==b and rec['seed_boot_stab']==b+99000
+ for f,h in {**rec['sha256'],root/('KEYS_'+tag+'.csv'):rec['keys_sha256']}.items():
+  if 'SOURCES/' in str(f) or 'OBSERVED/' in str(f) or 'COMMON_SAMPLE' in str(f):continue
+  assert hashlib.sha256(Path(f).read_bytes()).hexdigest()==h,f
+ print(tag,'hash OK')
+ want={}
+ for s in [*range(33),*range(50,58),*[100+10*i+j for i in range(9) for j in range(9)],*(range(300,309) if tag=='S5' else [])]:
+  cal=100<=s<300;cross=s>=300
+  node=(s-100)//10 if cal else [0,2,6,8][(s-50)//2] if 50<=s<=57 else 4
+  t=T[s%10] if cal or cross else V[s] if s<33 else T[1 if s%2==0 else 7]
+  var={'boot':'blocks'} if 23<=s<=27 else {'t_error':True} if 28<=s<=32 else {}
+  for r in range(100 if cross else 200-int(cal)):
+   seed=b+(90000+100*(s-300) if cross else 400*(s-40 if cal else s)+(0 if cal else 200))+r
+   want[seed]=(s,'cal' if cal else 'ver',node,t,var,(s<9 or 140<=s<=148) and r<100-int(cal) or cross)
+ assert len(want)==24319+900*(tag=='S5')
+ g=defaultdict(list)
+ for f in root.glob('REPLICATES*.jsonl'):
+  for x in map(json.loads,f.open()):
+   s,ph,k,t,v,full=want.pop(x.pop('seed'))
+   assert [x.pop(a) for a in ['slot','phase','node','truth','variant']]==[s,ph,k,t,v],s
+   if s>=300:assert x.pop('truth_predictors')=='SG7'
+   assert set(x)==set(P+S if full else P),(s,x.keys())
+   for l,y in x.items():g[l,s].append(y)
+ assert not want
+ print('seeds OK')
+ C=read('SUMMARY_S5_CROSS') if tag=='S5' else {}
+ for l in P+S:
+  A=read('SUMMARY_S2_'+l)
+  def rows(i):return g[l,i]
+  nodes=range(9) if l in P else [4]
+  H={}
+  for k in nodes:
+   H[k]=max([1e-8]+[sorted(y['O1'] for y in rows(100+k*10+j))[math.ceil(.95*(len(rows(100+k*10+j))-1))] for j in range(5)])
+   assert H[k]==A['thresholds'][str(k)]['O1']
+  if C:
+   for j in range(9):
+    for off,label in [(0,'SG49'),(300,'SG7')]:
+     a=C[l][str(j)+'_'+label];u=rows(off+j);n=len(u);m=sum(y['O1']>H[4] for y in u)
+     assert (m,n)==(a['O1'],a['n'])
+     ck(w(m,n),[a['rate']]+a['wilson'])
+  if l in S:
+   print(l,sum(y['O1']>H[4] for y in rows(7)))
+   continue
+  print(l,H)
+  def coords(y):
+   a=y['adequacy']['M1'];return [math.log(a['sd_cell']),a['ar1_cell']]
+  z=np.array([[coords(y) for y in rows(101+10*k)] for k in nodes])
+  centres=np.median(z,axis=1);scale=z[4].std(axis=0,ddof=1)
+  lo=np.sort(z,axis=1)[:,4].min(axis=0);hi=np.sort(z,axis=1)[:,194].max(axis=0)
+  ck(lo,A['envelope']['lo']);ck(hi,A['envelope']['hi']);ck(scale,A['scale'])
+  for k in nodes:ck(centres[k],A['node_centres'][str(k)])
+  pre=read('PRECHECK_'+tag)['levels'][l]
+  for i,(name,a) in enumerate(pre['adequacy'].items()):
+   vals=sorted(({**dict(zip(['log_sd_cell','ar1_cell'],coords(y))),**y['extra']})[name] for y in rows(1))
+   ck([vals[4],vals[195]],a['interval']);assert vals[4]<=a['value']<=vals[195] and a['inside']
+  assert pre['calibrated'] and A['precheck_calibrated']
+  M=[[sorted(x['margins'][str(d)] for x in rows(105+10*k+j))[197] for j,d in enumerate(D)] for k in nodes]
+  Q=[sorted(x['tau_true_profile'] for i in range(4) for x in rows(105+10*k+i))[756] for k in nodes]
+  grid=[0,25,50,75,100,150,200,300,400,600,800,1000,1200,1600,2000,2400,3000,3650,4400,5500]
+  for k in nodes:
+   ck(M[k],list(A['thresholds'][str(k)]['margin'].values()));ck(Q[k],A['thresholds'][str(k)]['tau'])
+  R={};E={};pub=[]
+  for s in [*range(33),*range(50,58)]:
+   hits=published=covered=0;ex=[0]*4
+   for y in rows(s):
+    u=np.array(coords(y));k=np.argmin((((centres-u)/scale)**2).sum(axis=1))
+    ok=np.all((lo<=u)&(u<=hi));hit=y['O1']>H[k];hits+=hit
+    for j,d in enumerate(D):ex[j]+=int(ok and y['delta']<d and y['margins'][str(d)]>M[k][j])
+    if 5<=s<=20 and ok and hit and y['tau_defined']:
+     q=[a for a,p in zip(grid,y['tau_profile']) if p<=Q[k]]
+     if q and q[0]>0 and q[-1]<5500 and q[-1]<=3*q[0]:
+      published+=1;covered+=y['tau_true_profile']<=Q[k]
+   a=A['table'][str(s)];R[s]=w(hits,200);ck(R[s],a['O1'])
+   E[s]=[w(i,200) for i in ex]
+   for j,d in enumerate(D):ck(E[s][j],a['excl_'+str(d)])
+   if 5<=s<=20:
+    pub.append(published);ck(w(published,200),a['published'])
+    if published:ck(w(covered,published),a['coverage_among_published'][:3])
+  print('O1', [round(R[i][0]*200) for i in [*range(9),*range(50,58)]],R[7], 'max pub',max(pub))
+  for j,d in enumerate(D):
+   checks=A['O2']['margins'][str(d)]['checks']
+   for i,key in zip([1,23,28],['central','{\"boot\": \"blocks\"}','{\"t_error\": true}']):
+    a=checks[key];print('DIFF',l,d,key,E[i+1+j][j],a) if abs(E[i+1+j][j][2]-a['false_exclusion_upper'])>1e-12 else None;ck([E[i][j][0],E[i+1+j][j][2]],[a['exclusion_at_zero'],a['false_exclusion_upper']]);assert E[i][j][0]<.8 and not a['ok']
+   print(d,[round(E[i][j][0]*200) for i in [1,23,28]],[round(E[i+1+j][j][0]*200) for i in [1,23,28]])
+  assert R[7][1]<.8 and max(pub)<160 and not any(a['pass_'] for a in A['O3'].values()) and not any([A['O1']['pass'],A['O2']['pass_'],A['fit_access'],A['fit_access_synthetic']])
+ del g
+
+PY" in /home/gianluca/BL_v8_3_stable
+ exited 1 in 2267ms:
+S5 hash OK
+seeds OK
+MONTH_N {0: 1e-08, 1: 1e-08, 2: 1e-08, 3: 0.005532851395707916, 4: 1e-08, 5: 0.014050757883101395, 6: 0.014745520300133319, 7: 0.030132346121921172, 8: 0.02833947257558289}
+O1 [7, 6, 4, 4, 5, 4, 10, 17, 37, 3, 35, 6, 33, 7, 18, 9, 20] [0.085, 0.05374574998400461, 0.13189587115123463] max pub 2
+0.05 [1, 0, 3] [0, 0, 1]
+DIFF MONTH_N 0.1 central [0.005, 0.0008831687058453754, 0.027773704696427932] {'false_exclusion_upper': 0.018845326668962936, 'exclusion_at_zero': 0.005, 'ok': False}
+Traceback (most recent call last):
+  File "<stdin>", line 99, in <module>
+  File "<stdin>", line 12, in ck
+AssertionError: ([0.005, 0.027773704696427932], [0.005, 0.018845326668962936])
+
+exec
+/bin/bash -lc "python3 -u - <<'PY'
+import json,hashlib,math,numpy as np
+from pathlib import Path
+from collections import defaultdict
+D=[.05,.1,.2,.3]
+T=[dict(kind=k) for k in ['M0','M1']]+[dict(kind='M3',lag=3),dict(kind='M5',kappa=3),dict(kind='M5',kappa=8)]+[dict(kind='M2',delta=d) for d in D]
+V=T+[dict(kind='M2tau',tau_yr=t) for t in [.25,.5,1,2,3,5]]+[dict(kind='M2tau',tau_yr=t,amp=a) for a in [.05,.2] for t in [1,3,5]]+[dict(kind=k,delta=.2) for k in ['M4_rise','M2_rate_only']]+[T[i] for i in [1,5,6,7,8]*2]
+def w(k,n):
+ z=1.959964**2
+ c=(k+z/2)/(n+z);h=(z*(k*(1-k/n)+z/4))**.5/(n+z)
+ return [k/n,c-h,c+h]
+def ck(x,y):
+ assert np.allclose(x,y,rtol=0,atol=2e-14),(x,y)
+for path,b,tag,P,S in [('EQ8_SSN/S5_LONG',45200000,'S5',['MONTH_N','MONTH_S'],['MONTH','R1','CR_CELLS']+[a+'_'+h for a in 'SG13 SG25 SG49o2 SG49after SG7'.split() for h in 'NS']),('EQ8_HMI/S5_BR_LONG',45100000,'S5_BR',['CR_N'],['R1','CR_CELLS','SG27_N','SG55o2_N','SG7s_N'])]:
+ root=Path('results')/path
+ def read(f):return json.loads((root/(f+'.json')).read_text())
+ rec=read('FREEZE_'+tag)
+ assert rec['approval'] and rec['seed_base']==b and rec['seed_boot_stab']==b+99000
+ for f,h in {**rec['sha256'],root/('KEYS_'+tag+'.csv'):rec['keys_sha256']}.items():
+  if 'SOURCES/' in str(f) or 'OBSERVED/' in str(f) or 'COMMON_SAMPLE' in str(f):continue
+  assert hashlib.sha256(Path(f).read_bytes()).hexdigest()==h,f
+ print(tag,'hash OK')
+ want={}
+ for s in [*range(33),*range(50,58),*[100+10*i+j for i in range(9) for j in range(9)],*(range(300,309) if tag=='S5' else [])]:
+  cal=100<=s<300;cross=s>=300
+  node=(s-100)//10 if cal else [0,2,6,8][(s-50)//2] if 50<=s<=57 else 4
+  t=T[s%10] if cal or cross else V[s] if s<33 else T[1 if s%2==0 else 7]
+  var={'boot':'blocks'} if 23<=s<=27 else {'t_error':True} if 28<=s<=32 else {}
+  for r in range(100 if cross else 200-int(cal)):
+   seed=b+(90000+100*(s-300) if cross else 400*(s-40 if cal else s)+(0 if cal else 200))+r
+   want[seed]=(s,'cal' if cal else 'ver',node,t,var,(s<9 or 140<=s<=148) and r<100-int(cal) or cross)
+ assert len(want)==24319+900*(tag=='S5')
+ g=defaultdict(list)
+ for f in root.glob('REPLICATES*.jsonl'):
+  for x in map(json.loads,f.open()):
+   s,ph,k,t,v,full=want.pop(x.pop('seed'))
+   assert [x.pop(a) for a in ['slot','phase','node','truth','variant']]==[s,ph,k,t,v],s
+   if s>=300:assert x.pop('truth_predictors')=='SG7'
+   assert set(x)==set(P+S if full else P),(s,x.keys())
+   for l,y in x.items():g[l,s].append(y)
+ assert not want
+ print('seeds OK')
+ C=read('SUMMARY_S5_CROSS') if tag=='S5' else {}
+ for l in P+S:
+  A=read('SUMMARY_S2_'+l)
+  def rows(i):return g[l,i]
+  nodes=range(9) if l in P else [4]
+  H={}
+  for k in nodes:
+   H[k]=max([1e-8]+[sorted(y['O1'] for y in rows(100+k*10+j))[math.ceil(.95*(len(rows(100+k*10+j))-1))] for j in range(5)])
+   assert H[k]==A['thresholds'][str(k)]['O1']
+  if C:
+   for j in range(9):
+    for off,label in [(0,'SG49'),(300,'SG7')]:
+     a=C[l][str(j)+'_'+label];u=rows(off+j);n=len(u);m=sum(y['O1']>H[4] for y in u)
+     assert (m,n)==(a['O1'],a['n'])
+     ck(w(m,n),[a['rate']]+a['wilson'])
+  if l in S:
+   print(l,sum(y['O1']>H[4] for y in rows(7)))
+   continue
+  print(l,H)
+  def coords(y):
+   a=y['adequacy']['M1'];return [math.log(a['sd_cell']),a['ar1_cell']]
+  z=np.array([[coords(y) for y in rows(101+10*k)] for k in nodes])
+  centres=np.median(z,axis=1);scale=z[4].std(axis=0,ddof=1)
+  lo=np.sort(z,axis=1)[:,4].min(axis=0);hi=np.sort(z,axis=1)[:,194].max(axis=0)
+  ck(lo,A['envelope']['lo']);ck(hi,A['envelope']['hi']);ck(scale,A['scale'])
+  for k in nodes:ck(centres[k],A['node_centres'][str(k)])
+  pre=read('PRECHECK_'+tag)['levels'][l]
+  for i,(name,a) in enumerate(pre['adequacy'].items()):
+   vals=sorted(({**dict(zip(['log_sd_cell','ar1_cell'],coords(y))),**y['extra']})[name] for y in rows(1))
+   ck([vals[4],vals[195]],a['interval']);assert vals[4]<=a['value']<=vals[195] and a['inside']
+  assert pre['calibrated'] and A['precheck_calibrated']
+  M=[[sorted(x['margins'][str(d)] for x in rows(105+10*k+j))[197] for j,d in enumerate(D)] for k in nodes]
+  Q=[sorted(x['tau_true_profile'] for i in range(4) for x in rows(105+10*k+i))[756] for k in nodes]
+  grid=[0,25,50,75,100,150,200,300,400,600,800,1000,1200,1600,2000,2400,3000,3650,4400,5500]
+  for k in nodes:
+   ck(M[k],list(A['thresholds'][str(k)]['margin'].values()));ck(Q[k],A['thresholds'][str(k)]['tau'])
+  R={};E={};pub=[]
+  for s in [*range(33),*range(50,58)]:
+   hits=published=covered=0;ex=[0]*4
+   for y in rows(s):
+    u=np.array(coords(y));k=np.argmin((((centres-u)/scale)**2).sum(axis=1))
+    ok=np.all((lo<=u)&(u<=hi));hit=y['O1']>H[k];hits+=hit
+    for j,d in enumerate(D):ex[j]+=int(ok and y['delta']<d and y['margins'][str(d)]>M[k][j])
+    if 5<=s<=20 and ok and hit and y['tau_defined']:
+     q=[a for a,p in zip(grid,y['tau_profile']) if p<=Q[k]]
+     if q and q[0]>0 and q[-1]<5500 and q[-1]<=3*q[0]:
+      published+=1;covered+=y['tau_true_profile']<=Q[k]
+   a=A['table'][str(s)];R[s]=w(hits,200);ck(R[s],a['O1'])
+   E[s]=np.array([w(i,200) for i in ex]);print('six',ex,a['excl_0.1']) if s==6 else None
+   for j,d in enumerate(D):ck(E[s][j],a['excl_'+str(d)])
+   if 5<=s<=20:
+    pub.append(published);ck(w(published,200),a['published'])
+    if published:ck(w(covered,published),a['coverage_among_published'][:3])
+  print('O1', [round(R[i][0]*200) for i in [*range(9),*range(50,58)]],R[7], 'max pub',max(pub))
+  for j,d in enumerate(D):
+   checks=A['O2']['margins'][str(d)]['checks']
+   for i,key in zip([1,23,28],['central','{\"boot\": \"blocks\"}','{\"t_error\": true}']):
+    a=checks[key];print('DIFF',l,d,key,E[i+1+j][j],a) if abs(E[i+1+j][j][2]-a['false_exclusion_upper'])>1e-12 else None;assert E[i][j][0]<.8 and not a['ok']
+   print(d,[round(E[i][j][0]*200) for i in [1,23,28]],[round(E[i+1+j][j][0]*200) for i in [1,23,28]])
+  assert R[7][1]<.8 and max(pub)<160 and not any(a['pass_'] for a in A['O3'].values()) and not any([A['O1']['pass'],A['O2']['pass_'],A['fit_access'],A['fit_access_synthetic']])
+ del g
+
+PY" in /home/gianluca/BL_v8_3_stable
+ succeeded in 3115ms:
+S5 hash OK
+seeds OK
+MONTH_N {0: 1e-08, 1: 1e-08, 2: 1e-08, 3: 0.005532851395707916, 4: 1e-08, 5: 0.014050757883101395, 6: 0.014745520300133319, 7: 0.030132346121921172, 8: 0.02833947257558289}
+six [0, 0, 0, 0] [0.0, 0.0, 0.018845326668962936]
+O1 [7, 6, 4, 4, 5, 4, 10, 17, 37, 3, 35, 6, 33, 7, 18, 9, 20] [0.085, 0.05374574998400461, 0.13189587115123463] max pub 2
+0.05 [1, 0, 3] [0, 0, 1]
+DIFF MONTH_N 0.1 central [0.005      0.00088317 0.0277737 ] {'false_exclusion_upper': 0.018845326668962936, 'exclusion_at_zero': 0.005, 'ok': False}
+0.1 [1, 0, 3] [1, 0, 0]
+0.2 [4, 0, 4] [2, 0, 1]
+DIFF MONTH_N 0.3 central [0.015      0.00511424 0.04316573] {'false_exclusion_upper': 0.018845326668962936, 'exclusion_at_zero': 0.08, 'ok': False}
+0.3 [16, 3, 11] [3, 0, 2]
+MONTH_S {0: 0.12095370898552171, 1: 0.1300363577403254, 2: 0.16585888452168662, 3: 0.16068002742717435, 4: 0.18945091123434143, 5: 0.2044268735613226, 6: 0.22130818973253052, 7: 0.20663517443878443, 8: 0.23640263506811376}
+six [0, 0, 0, 0] [0.0, 0.0, 0.018845326668962936]
+O1 [1, 7, 5, 4, 8, 6, 16, 13, 7, 3, 11, 3, 14, 9, 12, 8, 13] [0.065, 0.0383763544916145, 0.10801907971038324] max pub 12
+0.05 [0, 0, 0] [0, 0, 0]
+0.1 [0, 0, 0] [0, 0, 0]
+0.2 [0, 0, 0] [0, 0, 0]
+0.3 [0, 0, 0] [0, 0, 0]
+MONTH 3
+R1 15
+CR_CELLS 19
+SG13_N 2
+SG13_S 2
+SG25_N 3
+SG25_S 2
+SG49o2_N 7
+SG49o2_S 4
+SG49after_N 3
+SG49after_S 0
+SG7_N 2
+SG7_S 3
+S5_BR hash OK
+seeds OK
+CR_N {0: 1e-08, 1: 1e-08, 2: 0.003748679835238522, 3: 0.0054721563645172555, 4: 1e-08, 5: 1e-08, 6: 0.011978246567403428, 7: 0.009386562770373863, 8: 0.001436148557355188}
+six [0, 0, 0, 0] [0.0, 0.0, 0.018845326668962936]
+O1 [4, 5, 3, 4, 3, 6, 13, 25, 40, 8, 25, 7, 26, 3, 21, 5, 26] [0.125, 0.0861197445025044, 0.1780142504992178] max pub 1
+0.05 [0, 0, 0] [0, 0, 0]
+0.1 [0, 0, 0] [0, 0, 0]
+0.2 [1, 0, 0] [0, 0, 0]
+DIFF CR_N 0.3 central [0.02       0.00780443 0.05028709] {'false_exclusion_upper': 0.018845326668962936, 'exclusion_at_zero': 0.04, 'ok': False}
+0.3 [8, 8, 6] [4, 0, 0]
+R1 15
+CR_CELLS 10
+SG27_N 7
+SG55o2_N 12
+SG7s_N 12
+
+exec
+/bin/bash -lc "python3 -u - <<'PY'
+import json,hashlib,math,numpy as np
+from pathlib import Path
+from collections import defaultdict
+D=[.05,.1,.2,.3]
+T=[dict(kind=k) for k in ['M0','M1']]+[dict(kind='M3',lag=3),dict(kind='M5',kappa=3),dict(kind='M5',kappa=8)]+[dict(kind='M2',delta=d) for d in D]
+V=T+[dict(kind='M2tau',tau_yr=t) for t in [.25,.5,1,2,3,5]]+[dict(kind='M2tau',tau_yr=t,amp=a) for a in [.05,.2] for t in [1,3,5]]+[dict(kind=k,delta=.2) for k in ['M4_rise','M2_rate_only']]+[T[i] for i in [1,5,6,7,8]*2]
+def w(k,n):
+ z=1.959964**2
+ c=(k+z/2)/(n+z);h=(z*(k*(1-k/n)+z/4))**.5/(n+z)
+ return [k/n,c-h,c+h]
+def ck(x,y):
+ assert np.allclose(x,y,rtol=0,atol=2e-14),(x,y)
+for path,b,tag,P,S in [('EQ8_SSN/S5_LONG',45200000,'S5',['MONTH_N','MONTH_S'],['MONTH','R1','CR_CELLS']+[a+'_'+h for a in 'SG13 SG25 SG49o2 SG49after SG7'.split() for h in 'NS']),('EQ8_HMI/S5_BR_LONG',45100000,'S5_BR',['CR_N'],['R1','CR_CELLS','SG27_N','SG55o2_N','SG7s_N'])]:
+ root=Path('results')/path
+ def read(f):return json.loads((root/(f+'.json')).read_text())
+ rec=read('FREEZE_'+tag)
+ assert rec['approval'] and rec['seed_base']==b and rec['seed_boot_stab']==b+99000
+ for f,h in {**rec['sha256'],root/('KEYS_'+tag+'.csv'):rec['keys_sha256']}.items():
+  if 'SOURCES/' in str(f) or 'OBSERVED/' in str(f) or 'COMMON_SAMPLE' in str(f):continue
+  assert hashlib.sha256(Path(f).read_bytes()).hexdigest()==h,f
+ print(tag,'hash OK')
+ want={}
+ for s in [*range(33),*range(50,58),*[100+10*i+j for i in range(9) for j in range(9)],*(range(300,309) if tag=='S5' else [])]:
+  cal=100<=s<300;cross=s>=300
+  node=(s-100)//10 if cal else [0,2,6,8][(s-50)//2] if 50<=s<=57 else 4
+  t=T[s%10] if cal or cross else V[s] if s<33 else T[1 if s%2==0 else 7]
+  var={'boot':'blocks'} if 23<=s<=27 else {'t_error':True} if 28<=s<=32 else {}
+  for r in range(100 if cross else 200-int(cal)):
+   seed=b+(90000+100*(s-300) if cross else 400*(s-40 if cal else s)+(0 if cal else 200))+r
+   want[seed]=(s,'cal' if cal else 'ver',node,t,var,(s<9 or 140<=s<=148) and r<100-int(cal) or cross)
+ assert len(want)==24319+900*(tag=='S5')
+ g=defaultdict(list)
+ for f in root.glob('REPLICATES*.jsonl'):
+  for x in map(json.loads,f.open()):
+   s,ph,k,t,v,full=want.pop(x.pop('seed'))
+   assert [x.pop(a) for a in ['slot','phase','node','truth','variant']]==[s,ph,k,t,v],s
+   if s>=300:assert x.pop('truth_predictors')=='SG7'
+   assert set(x)==set(P+S if full else P),(s,x.keys())
+   for l,y in x.items():g[l,s].append(y)
+ assert not want
+ print('seeds OK')
+ C=read('SUMMARY_S5_CROSS') if tag=='S5' else {}
+ for l in P+S:
+  A=read('SUMMARY_S2_'+l)
+  def rows(i):return g[l,i]
+  nodes=range(9) if l in P else [4]
+  H={}
+  for k in nodes:
+   H[k]=max([1e-8]+[sorted(y['O1'] for y in rows(100+k*10+j))[math.ceil(.95*(len(rows(100+k*10+j))-1))] for j in range(5)])
+   assert H[k]==A['thresholds'][str(k)]['O1']
+  if C:
+   for j in range(9):
+    for off,label in [(0,'SG49'),(300,'SG7')]:
+     a=C[l][str(j)+'_'+label];u=rows(off+j);n=len(u);m=sum(y['O1']>H[4] for y in u)
+     assert (m,n)==(a['O1'],a['n'])
+     ck(w(m,n),[a['rate']]+a['wilson'])
+  if l in S:
+   assert sum(y['O1']>H[4] for y in rows(7))<=19
+   continue
+  print(l,H[4])
+  def coords(y):
+   a=y['adequacy']['M1'];return [math.log(a['sd_cell']),a['ar1_cell']]
+  z=np.array([[coords(y) for y in rows(101+10*k)] for k in nodes])
+  centres=np.median(z,axis=1);scale=z[4].std(axis=0,ddof=1)
+  lo=np.sort(z,axis=1)[:,4].min(axis=0);hi=np.sort(z,axis=1)[:,194].max(axis=0)
+  ck(lo,A['envelope']['lo']);ck(hi,A['envelope']['hi']);ck(scale,A['scale'])
+  for k in nodes:ck(centres[k],A['node_centres'][str(k)])
+  pre=read('PRECHECK_'+tag)['levels'][l]
+  for i,(name,a) in enumerate(pre['adequacy'].items()):
+   vals=sorted(({**dict(zip(['log_sd_cell','ar1_cell'],coords(y))),**y['extra']})[name] for y in rows(1))
+   ck([vals[4],vals[195]],a['interval']);assert vals[4]<=a['value']<=vals[195] and a['inside']
+  assert pre['calibrated'] and A['precheck_calibrated']
+  M=[[sorted(x['margins'][str(d)] for x in rows(105+10*k+j))[197] for j,d in enumerate(D)] for k in nodes]
+  Q=[sorted(x['tau_true_profile'] for i in range(4) for x in rows(105+10*k+i))[756] for k in nodes]
+  grid=[0,25,50,75,100,150,200,300,400,600,800,1000,1200,1600,2000,2400,3000,3650,4400,5500]
+  for k in nodes:
+   ck(M[k],list(A['thresholds'][str(k)]['margin'].values()));ck(Q[k],A['thresholds'][str(k)]['tau'])
+  R={};E={};pub=[]
+  for s in [*range(33),*range(50,58)]:
+   hits=published=covered=0;ex=[0]*4
+   for y in rows(s):
+    u=np.array(coords(y));k=np.argmin((((centres-u)/scale)**2).sum(axis=1))
+    ok=np.all((lo<=u)&(u<=hi));hit=y['O1']>H[k];hits+=hit
+    for j,d in enumerate(D):ex[j]+=int(ok and y['delta']<d and y['margins'][str(d)]>M[k][j])
+    if 5<=s<=20 and ok and hit and y['tau_defined']:
+     q=[a for a,p in zip(grid,y['tau_profile']) if p<=Q[k]]
+     if q and q[0]>0 and q[-1]<5500 and q[-1]<=3*q[0]:
+      published+=1;covered+=y['tau_true_profile']<=Q[k]
+   a=A['table'][str(s)];R[s]=w(hits,200);ck(R[s],a['O1'])
+   E[s]=np.array([w(i,200) for i in ex]);print('six',ex,a['excl_0.1']) if s==6 else None
+   for j,d in enumerate(D):ck(E[s][j],a['excl_'+str(d)])
+   if 5<=s<=20:
+    pub.append(published);ck(w(published,200),a['published'])
+    if published:ck(w(covered,published),a['coverage_among_published'][:3])
+  print('O1', [round(R[i][0]*200) for i in [*range(9),*range(50,58)]],R[7], 'max pub',max(pub))
+  for j,d in enumerate(D):
+   checks=A['O2']['margins'][str(d)]['checks']
+   for i,key in zip([1,23,28],['central','{\"boot\": \"blocks\"}','{\"t_error\": true}']):
+    a=checks[key];ck([E[i][j][0],E[(5 if i==1 else i+1)+j][j][2]],[a['exclusion_at_zero'],a['false_exclusion_upper']]);print('DIFF',l,d,key,E[(5 if i==1 else i+1)+j][j],a) if abs(E[(5 if i==1 else i+1)+j][j][2]-a['false_exclusion_upper'])>1e-12 else None;assert E[i][j][0]<.8 and not a['ok']
+   print(d,[round(E[i][j][0]*200) for i in [1,23,28]],[round(E[(5 if i==1 else i+1)+j][j][0]*200) for i in [1,23,28]])
+  assert R[7][1]<.8 and max(pub)<160 and not any(a['pass_'] for a in A['O3'].values()) and not any([A['O1']['pass'],A['O2']['pass_'],A['fit_access'],A['fit_access_synthetic']])
+ del g
+
+PY" in /home/gianluca/BL_v8_3_stable
+ succeeded in 3135ms:
+S5 hash OK
+seeds OK
+MONTH_N 1e-08
+six [0, 0, 0, 0] [0.0, 0.0, 0.018845326668962936]
+O1 [7, 6, 4, 4, 5, 4, 10, 17, 37, 3, 35, 6, 33, 7, 18, 9, 20] [0.085, 0.05374574998400461, 0.13189587115123463] max pub 2
+0.05 [1, 0, 3] [0, 0, 1]
+0.1 [1, 0, 3] [0, 0, 0]
+0.2 [4, 0, 4] [2, 0, 1]
+0.3 [16, 3, 11] [0, 0, 2]
+MONTH_S 0.18945091123434143
+six [0, 0, 0, 0] [0.0, 0.0, 0.018845326668962936]
+O1 [1, 7, 5, 4, 8, 6, 16, 13, 7, 3, 11, 3, 14, 9, 12, 8, 13] [0.065, 0.0383763544916145, 0.10801907971038324] max pub 12
+0.05 [0, 0, 0] [0, 0, 0]
+0.1 [0, 0, 0] [0, 0, 0]
+0.2 [0, 0, 0] [0, 0, 0]
+0.3 [0, 0, 0] [0, 0, 0]
+S5_BR hash OK
+seeds OK
+CR_N 1e-08
+six [0, 0, 0, 0] [0.0, 0.0, 0.018845326668962936]
+O1 [4, 5, 3, 4, 3, 6, 13, 25, 40, 8, 25, 7, 26, 3, 21, 5, 26] [0.125, 0.0861197445025044, 0.1780142504992178] max pub 1
+0.05 [0, 0, 0] [0, 0, 0]
+0.1 [0, 0, 0] [0, 0, 0]
+0.2 [1, 0, 0] [0, 0, 0]
+0.3 [8, 8, 6] [0, 0, 0]
+
+exec
+/bin/bash -lc "rg 'SG.*: slot|CR_CELLS: slot' -A1 reviews/AUTONOMA_20261224/claude_riconteggio_s5.out | rg '0.19,' -B1" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+ CR_CELLS: slot di verifica 9, discordanze col riepilogo: nessuna
+  nodo centrale: soglia O1 1e-08; nulli M0..M5κ8 O1 [0.02, 0.02, 0.01, 0.02, 0.01]; δ=5,10,20,30%: [0.01, 0.09, 0.19, 0.34] (n=100); inside M1 0.93
+
+exec
+/bin/bash -lc "rg '45200000|45100000|45_200_000|45_100_000|45 200 000' docs/SEED_REGISTRY.md | head -3" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+| 45_100_000–45_199_999 | Equazione (8), passo S5-Br, T dal campo B_r HMI mascherato lisciato con SG55 ordine 3 (`scripts/eq8_s5_br_long_smoothing.py`, `docs/PROTOCOL_EQ8_S5_LONG_SMOOTHING.md`) | 45_100_000 + 400·indice dello slot di B1 + (0 calibrazione · 200 verifica) + r; bootstrap O2 45_199_000; prova a secco e timing 91_100_000 + …, 91_199_000, 91_199_500, fuori registro | registrata al congelamento il 23 dicembre, verificata libera |
+| 45_200_000–45_299_999 | Equazione (8), passo S5-SSN, T = ±√SSN mensile lisciato con SG49 ordine 3 (`scripts/eq8_s5_long_smoothing.py`, `docs/PROTOCOL_EQ8_S5_LONG_SMOOTHING.md`) | 45_200_000 + 400·indice dello slot di B1 + (0 calibrazione · 200 verifica) + r (massimo 45_259_398); verità incrociata 45_290_000 + 100·j + r; bootstrap O2 45_299_000; prova a secco e timing 91_000_000 + …, 91_090_000 + …, 91_099_000, 91_099_500, fuori registro | registrata al congelamento il 23 dicembre, verificata libera |
+
+exec
+/bin/bash -lc "rg -n 'TAU_GRID|pairs =|def close|zip\\(|full =|idx_seen|keys_sha256|cal = bool|checks|SHA|O3.*items' reviews/AUTONOMA_20261224/claude_riconteggio_s5.py | head -23" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+24:TAU_GRID = (0, 25, 50, 75, 100, 150, 200, 300, 400, 600, 800, 1000, 1200, 1600, 2000, 2400, 3000, 3650, 4400, 5500)
+106:        prec = bool(idf and TAU_GRID[segs[-1][1]] / max(TAU_GRID[segs[0][0]], 1) <= 3.0)
+150:    pairs = [("central", 1, 5), ("boot", 23, 24), ("t_error", 28, 29)]
+163:def close(a, b, tol=1e-12):
+184:    idx_seen, ext = {}, []
+193:            idx_seen.setdefault(i.pop(), []).append((slot, phase))
+200:        full = [(r["seed"] - base) % 200 for r in rs if len(set(r) - BASE) > len(primary)]
+205:    dup = {k: v for k, v in idx_seen.items() if len(v) > 1}
+229:        if not all(close(a, b) for a, b in zip(r["centre"][k], s["node_centres"][str(k)])):
+233:        if not all(close(x, y) for x, y in zip(a, b)):
+237:        if sv is None or not all(close(x, y) for x, y in zip(v, sv)):
+246:            if not all(close(x, y) for x, y in zip(row[key], sr[key])):
+249:            if not all(close(x, y) for x, y in zip(row[m], sr[f"excl_{m}"])):
+253:        elif "cov" in row and not all(close(x, y) for x, y in zip(row["cov"], sr["coverage_among_published"])):
+258:        if [k for k, v in r["O3"].items() if v] != [int(k) for k, v in s["O3"].items() if v["pass_"]]:
+260:        if not all(close(x, y) for x, y in zip(r["form2_spec"], s["form2_specificity"]["under_M4_rise"])):
+274:    cal = bool(all(v["inside"] for v in p["adequacy"].values()))
+283:          f"O3 superati {[k for k, v in r['O3'].items() if v]}")
+315:                if sr["O1"] != k or sr["n"] != len(xs) or not all(close(a, b) for a, b in zip([w[0]] + w[1:], [sr["rate"]] + sr["wilson"])):
+
+codex
+I conteggi indipendenti confermano l’accesso chiuso in tutti e tre i primari. Ho verificato anche le 270 combinazioni della tabella incrociata. Il massimo di 0,19 al nodo centrale riguarda CR_CELLS, un livello secondario. Controllo ora i dettagli delle ricevute e i limiti del confronto di Claude.
+exec
+/bin/bash -lc "sed -n '163,175p;254,265p' reviews/AUTONOMA_20261224/claude_riconteggio_s5.py" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+def close(a, b, tol=1e-12):
+    return abs(float(a) - float(b)) <= tol * max(1.0, abs(float(a)), abs(float(b)))
+
+
+def check_receipt(out, name):
+    rec = json.loads((out / name).read_text())
+    bad = [p for p, h in rec["sha256"].items()
+           if hashlib.sha256((Path(p) if p.startswith("/") else ROOT / p).read_bytes()).hexdigest() != h]
+    print(f"  impronte della ricevuta {name}: {len(rec['sha256'])} file, discordanti: {bad or 'nessuno'}; "
+          f"approvazione presente: {bool(rec.get('approval'))}")
+    return rec
+
+
+            mism.append(f"table[{slot}].coverage values")
+    if primary:
+        if r["O1_pass"] != s["O1"]["pass"] or r["O2_pass"] != s["O2"]["pass_"]:
+            mism.append("O1/O2")
+        if [k for k, v in r["O3"].items() if v] != [int(k) for k, v in s["O3"].items() if v["pass_"]]:
+            mism.append("O3")
+        if not all(close(x, y) for x, y in zip(r["form2_spec"], s["form2_specificity"]["under_M4_rise"])):
+            mism.append("form2_spec")
+        if r["access_synthetic"] != s["fit_access_synthetic"]:
+            mism.append("access_synthetic")
+    return mism
+
+
+exec
+/bin/bash -lc "rg 'SG.*: slot' -A1 reviews/AUTONOMA_20261224/claude_riconteggio_s5.out | rg 'δ=' | cut -d ']' -f2" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+; δ=5,10,20,30%: [0.05, 0.06, 0.02, 0.13
+; δ=5,10,20,30%: [0.01, 0.03, 0.02, 0.01
+; δ=5,10,20,30%: [0.02, 0.05, 0.03, 0.16
+; δ=5,10,20,30%: [0.0, 0.03, 0.02, 0.01
+; δ=5,10,20,30%: [0.01, 0.05, 0.07, 0.16
+; δ=5,10,20,30%: [0.02, 0.04, 0.04, 0.02
+; δ=5,10,20,30%: [0.02, 0.07, 0.03, 0.09
+; δ=5,10,20,30%: [0.01, 0.04, 0.0, 0.01
+; δ=5,10,20,30%: [0.03, 0.02, 0.02, 0.06
+; δ=5,10,20,30%: [0.03, 0.01, 0.03, 0.03
+; δ=5,10,20,30%: [0.06, 0.1, 0.07, 0.24
+; δ=5,10,20,30%: [0.05, 0.1, 0.12, 0.2
+; δ=5,10,20,30%: [0.02, 0.05, 0.12, 0.15
+
+exec
+/bin/bash -lc "python3 -c 'import json,glob
+for f in glob.glob(\"results/EQ8_*/*S5*/*FREEZE*\"):
+ r=json.load(open(f));print(r[\"approval\"],r[\"primary\"],r.get(\"seed_cross\"));print([p for p in r[\"sha256\"] if \"SOURCES/\" in p or \"OBSERVED/\" in p or \"COMMON_SAMPLE\" in p])'" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+Gianluca 23/12: «sì, S5 con SSN primario e Br (no controllo)»; via permanente dopo ACCETTO di Codex (S5_R6) {'window': 55, 'order': 3} None
+['results/EQ8_HMI/SOURCES/SOURCE_AND_JOY_BY_HARP.csv', 'results/EQ8_HMI/R1_PRECHECKS/COMMON_SAMPLE.csv', 'results/EQ8_HMI/R1/OBSERVED/ROWS_R1_sqrt_masked.csv', 'results/EQ8_HMI/SOURCES/EFFICIENCIES_BY_MONTH.csv']
+Gianluca 23/12: «sì, S5 con SSN primario e Br (no controllo)»; via permanente dopo ACCETTO di Codex (S5_R6) {'window': 49, 'order': 3, 'sign': 'before'} 45290000
+['results/EQ8_HMI/SOURCES/SOURCE_AND_JOY_BY_HARP.csv', 'results/EQ8_HMI/R1_PRECHECKS/COMMON_SAMPLE.csv', 'results/EQ8_HMI/R1/OBSERVED/ROWS_R1_sqrt_masked.csv', 'results/EQ8_HMI/SOURCES/EFFICIENCIES_BY_MONTH.csv']
+
+codex
+**Confermo i verdetti di S5 per l’eq. (8).** Tutti e tre i primari con supporto superano il precheck. Nessuno supera O1, O2 o O3. L’accesso al fit resta chiuso e τ indeterminato. Per Bᵣ Sud la ricevuta registra **17 celle su 60 richieste**, quindi «senza supporto». Ho lavorato in memoria sulle repliche sintetiche, senza eseguire fit né leggere risposte osservate.
+
+| Primario | Soglia O1 centrale | Potenza a δ = 20% [Wilson 95%] | A δ = 30% | S2 a δ = 20% |
+|---|---:|---:|---:|---:|
+| MONTH_N | 10⁻⁸ | 0,085 [0,054; 0,132] | 0,185 | 0,205 |
+| MONTH_S | 0,189451 | 0,065 [0,038; 0,108] | 0,035 | 0,165 |
+| CR_N | 10⁻⁸ | 0,125 [0,086; 0,178] | 0,200 | — |
+
+Ho verificato i valori S2 nei due riepiloghi emisferici. **A δ = 20% la potenza SSN scende in entrambi gli emisferi.** La correlazione −0,47 riportata nell’audit del § 1 è coerente con questa perdita. Il confronto con S2 cambia anche il campione e la verità simulata, quindi non consente di attribuire il calo alla sola lisciatura. S5 resta esplorativo e non dimostra l’assenza dell’effetto.
+
+**Riconteggio indipendente.** Concordano le soglie O1 dei nove nodi per primario, i centri, le scale, gli involucri e gli intervalli di adeguatezza. Per O1 riporto i superamenti su 200, nell’ordine degli slot indicati.
+
+| Primario | Slot 0–8 | Slot 50–57 |
+|---|---|---|
+| MONTH_N | 7, 6, 4, 4, 5, 4, 10, 17, 37 | 3, 35, 6, 33, 7, 18, 9, 20 |
+| MONTH_S | 1, 7, 5, 4, 8, 6, 16, 13, 7 | 3, 11, 3, 14, 9, 12, 8, 13 |
+| CR_N | 4, 5, 3, 4, 3, 6, 13, 25, 40 | 8, 25, 7, 26, 3, 21, 5, 26 |
+
+Per O2 ho verificato tutti i 36 incroci tra primario, margine e controllo. La tabella riporta le esclusioni sotto M1 su 200 nell’ordine **centrale / bootstrap a blocchi / errore su T**. La soglia richiesta è 160 su 200.
+
+| Primario | 5% | 10% | 20% | 30% |
+|---|---:|---:|---:|---:|
+| MONTH_N | 1 / 0 / 3 | 1 / 0 / 3 | 4 / 0 / 4 | 16 / 3 / 11 |
+| MONTH_S | 0 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 0 |
+| CR_N | 0 / 0 / 0 | 0 / 0 / 0 | 1 / 0 / 0 | 8 / 8 / 6 |
+
+Per O3, il massimo di repliche con τ pubblicabile negli slot 5–20 è rispettivamente 2, 12 e 1 su 200. Concordano tutte le **270 celle della verità incrociata**, inclusi conteggi e intervalli. Confermo 0,06 per MONTH_N e 0,24 per SG7_N con verità SG7 a δ = 20%. Il massimo 0,19 con verità SG49 riguarda il secondario CR_CELLS. Tra le sole sensibilità SSN il massimo è 0,07.
+
+**Semi e ricevute.** Ho verificato la corrispondenza esatta di ogni seme con slot, fase, nodo, verità, variante e livelli. Sono complete e uniche 24.319 repliche per batteria più 900 incrociate. Confermo i prefissi di 100 e 99. Ho verificato anche le impronte delle due tabelle `KEYS` e degli altri file consentiti. Per rispettare il vincolo sulle risposte osservate ho escluso dal ricalcolo diretto quattro file per ricevuta, quelli in `SOURCES/`, `OBSERVED/` e `COMMON_SAMPLE.csv`. Per questi otto confronti mi baso sull’uscita di Claude.
+
+**Revisione di Claude.** Nessuna discordanza nei verdetti. Lo script controlla la regolarità dei gruppi presenti, ma può lasciar passare un gruppo assente, un prefisso troncato o uno scambio di indici. Omette `keys_sha256`, confronta O2 aggregato e stampa l’accesso effettivo senza includerlo tra le discordanze. Inoltre `zip` può ignorare elementi in più e la lista vuota degli O3 superati non garantisce la presenza di tutti gli scenari. La tolleranza numerica di 10⁻¹² è adeguata. Il riconteggio indipendente copre queste lacune per i prodotti richiesti.
+
+CONFERMO/ACCETTO
+tokens used
+47,264
+**Confermo i verdetti di S5 per l’eq. (8).** Tutti e tre i primari con supporto superano il precheck. Nessuno supera O1, O2 o O3. L’accesso al fit resta chiuso e τ indeterminato. Per Bᵣ Sud la ricevuta registra **17 celle su 60 richieste**, quindi «senza supporto». Ho lavorato in memoria sulle repliche sintetiche, senza eseguire fit né leggere risposte osservate.
+
+| Primario | Soglia O1 centrale | Potenza a δ = 20% [Wilson 95%] | A δ = 30% | S2 a δ = 20% |
+|---|---:|---:|---:|---:|
+| MONTH_N | 10⁻⁸ | 0,085 [0,054; 0,132] | 0,185 | 0,205 |
+| MONTH_S | 0,189451 | 0,065 [0,038; 0,108] | 0,035 | 0,165 |
+| CR_N | 10⁻⁸ | 0,125 [0,086; 0,178] | 0,200 | — |
+
+Ho verificato i valori S2 nei due riepiloghi emisferici. **A δ = 20% la potenza SSN scende in entrambi gli emisferi.** La correlazione −0,47 riportata nell’audit del § 1 è coerente con questa perdita. Il confronto con S2 cambia anche il campione e la verità simulata, quindi non consente di attribuire il calo alla sola lisciatura. S5 resta esplorativo e non dimostra l’assenza dell’effetto.
+
+**Riconteggio indipendente.** Concordano le soglie O1 dei nove nodi per primario, i centri, le scale, gli involucri e gli intervalli di adeguatezza. Per O1 riporto i superamenti su 200, nell’ordine degli slot indicati.
+
+| Primario | Slot 0–8 | Slot 50–57 |
+|---|---|---|
+| MONTH_N | 7, 6, 4, 4, 5, 4, 10, 17, 37 | 3, 35, 6, 33, 7, 18, 9, 20 |
+| MONTH_S | 1, 7, 5, 4, 8, 6, 16, 13, 7 | 3, 11, 3, 14, 9, 12, 8, 13 |
+| CR_N | 4, 5, 3, 4, 3, 6, 13, 25, 40 | 8, 25, 7, 26, 3, 21, 5, 26 |
+
+Per O2 ho verificato tutti i 36 incroci tra primario, margine e controllo. La tabella riporta le esclusioni sotto M1 su 200 nell’ordine **centrale / bootstrap a blocchi / errore su T**. La soglia richiesta è 160 su 200.
+
+| Primario | 5% | 10% | 20% | 30% |
+|---|---:|---:|---:|---:|
+| MONTH_N | 1 / 0 / 3 | 1 / 0 / 3 | 4 / 0 / 4 | 16 / 3 / 11 |
+| MONTH_S | 0 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 0 |
+| CR_N | 0 / 0 / 0 | 0 / 0 / 0 | 1 / 0 / 0 | 8 / 8 / 6 |
+
+Per O3, il massimo di repliche con τ pubblicabile negli slot 5–20 è rispettivamente 2, 12 e 1 su 200. Concordano tutte le **270 celle della verità incrociata**, inclusi conteggi e intervalli. Confermo 0,06 per MONTH_N e 0,24 per SG7_N con verità SG7 a δ = 20%. Il massimo 0,19 con verità SG49 riguarda il secondario CR_CELLS. Tra le sole sensibilità SSN il massimo è 0,07.
+
+**Semi e ricevute.** Ho verificato la corrispondenza esatta di ogni seme con slot, fase, nodo, verità, variante e livelli. Sono complete e uniche 24.319 repliche per batteria più 900 incrociate. Confermo i prefissi di 100 e 99. Ho verificato anche le impronte delle due tabelle `KEYS` e degli altri file consentiti. Per rispettare il vincolo sulle risposte osservate ho escluso dal ricalcolo diretto quattro file per ricevuta, quelli in `SOURCES/`, `OBSERVED/` e `COMMON_SAMPLE.csv`. Per questi otto confronti mi baso sull’uscita di Claude.
+
+**Revisione di Claude.** Nessuna discordanza nei verdetti. Lo script controlla la regolarità dei gruppi presenti, ma può lasciar passare un gruppo assente, un prefisso troncato o uno scambio di indici. Omette `keys_sha256`, confronta O2 aggregato e stampa l’accesso effettivo senza includerlo tra le discordanze. Inoltre `zip` può ignorare elementi in più e la lista vuota degli O3 superati non garantisce la presenza di tutti gli scenari. La tolleranza numerica di 10⁻¹² è adeguata. Il riconteggio indipendente copre queste lacune per i prodotti richiesti.
+
+CONFERMO/ACCETTO
