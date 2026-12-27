@@ -134,7 +134,9 @@ MODIFICO di Codex al giro 1 (`RISPOSTA_CODEX_P10B_PROTOCOLLO_R1.txt`, otto punti
   predittore fissato, ricostruzione e `Precomp` per replica del § 4, memoria di picco), `freeze`, `run`, `run --dry --out /tmp/...`;
   riconteggio indipendente separato.
 - **Costo:** stima aritmetica di Codex 50 min 40 s – 4 h 13 min 20 s per la parte a predittore fissato (0,04–0,2 s per risposta appaiata, il doppio
-  se il tempo è per livello); misurato con `timing` e scritto qui prima del congelamento.
+  se il tempo è per livello); **misurato il 27/12 con `timing`** (un processo, macchina libera): 0,016 s per risposta a predittore
+  fissato (C2, R1 e spline insieme), 0,29 s per replica del § 4 (sei risposte), picco di memoria 0,72 GiB; in tutto ≈ 0,5 ore di CPU
+  (≈ 3–5 minuti con 12 processi), più il controllo numerico su C2.
 - **Esecuzione:** appena congelato e con la macchina libera; unità systemd con `MemoryMax=12G`, `MemorySwapMax=0`; una corsa pesante alla
   volta; ripresa per chiave; calibrazione, verifiche e decisione scritte con impronta prima di ogni accesso alla risposta.
 - **Ordine:** revisione di Codex fino ad ACCETTO → codice, selftest, prova a secco, timing → revisione del codice → congelamento → corsa →

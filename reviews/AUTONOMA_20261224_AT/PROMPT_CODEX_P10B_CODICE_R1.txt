@@ -1,0 +1,22 @@
+Regola permanente: non eseguire comandi Git né usare strumenti Git, nemmeno in sola lettura. Lavori solo su file e risultati locali.
+
+Revisione del codice — P10b (protocollo docs/PROTOCOL_EQ8_P10B_DRAFT.md rev. 3, tuo ACCETTO al giro 3; aggiunto solo il costo misurato nel
+§ 5; nota: eq. 8 nelle due forme, eq. 1–2, 7, 13, 18–19). Rispondi in italiano con ACCETTO oppure MODIFICO e punti numerati. Cartella:
+/home/gianluca/BL_v8_3_stable.
+
+Codice: scripts/eq8_p10b.py (nuovo; importa senza modificarli eq8_atv_lik — grids, node_table, tau_days, delta_of —, eq8_a_bayes ed
+eq8_p10a). Contenuti: node_list (nodi di A-T-V con il riferimento 03 + 40 nodi di sola derivata; griglie fini 1 e 2 che contengono
+l'originaria), lr (Λ₂₁, Λ₁₀, rami del massimo, bordo), generatore E-b locale con φ di cella come parametro, 47 verità e D, semi a blocchi,
+analisi C2/R1/C2-spline per risposta, disegno con errore del proxy (riferimento latente e ricostruito con E.reference, rumore E2 di P10a
+con flusso separato e appaiato fra le 6 risposte, nuovo Precomp per replica, salto della sola M2 se τ indefinito o fuori dominio,
+ricostruzione fallita se mancano τ₂₀/τ₃₀), calibrazione con quantile 97,5 % «higher», conteggi esatti K21 = 75, K10 = 79, KP21 = 1636,
+KP10 = 1630, KSPEC = 81 e limiti Clopper–Pearson riportati, sequenza decisionale (l'accesso osservato resta chiuso in ogni caso), controllo
+numerico su C2, ricevute.
+Prove (un processo, OMP_NUM_THREADS=1): `selftest` ok in 11 s (generatore = A.synthetic per M0 e M1 a φ = 0,18; nodo 0 = M0; ramo di sola
+derivata = 1/(1 + b r²); τ₂₀ = 2,949425 e τ₃₀ = 3,885857 anni; cali delle verità di sola derivata 0,2 e 0,3; T3 e M5 finiti; A-T-V 01b C2
+riprodotto; massimo ampliato ≥ originario; 76 000 semi distinti nei blocchi; nessuna colonna di risposta); `timing` 0,016 s per risposta,
+0,29 s per replica del § 4, picco 0,72 GiB; prova a secco `run --dry --out /tmp/p10b_dry1 --scale 0.05 --procs 4` completata (con 5 % delle
+repliche il controllo numerico si ferma per un cambio di classificazione su 32: regola dell'1 %).
+Controlla in particolare: aderenza al protocollo (griglia e supremi, verità e D, persistenza a varianza invariata, semi, conteggi e limiti,
+sequenza decisionale, controllo numerico e sua selezione, disegno del § 4), correttezza statistica (quantili, Clopper–Pearson, Wilson),
+assenza di letture della risposta osservata, ripresa e ricevute, prodotti. Se va, ACCETTO: congelo e lancio con 12 processi.

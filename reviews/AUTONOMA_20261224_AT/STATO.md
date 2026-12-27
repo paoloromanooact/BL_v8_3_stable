@@ -239,3 +239,9 @@
   primo invio del giro 3 era partito per un errore mio sul file vecchio, ripetuto). Punto chiave nuovo: il passo A documenta solo una
   sensibilità REML descrittiva del rumore, senza criterio d'adeguatezza → **l'accesso alla risposta osservata di P10b resta chiuso in ogni
   caso**; si riportano calibrazione, potenza, specificità e disegno con errore del proxy sui sintetici. Prossimo: codice `scripts/eq8_p10b.py`.
+- **27/12 10:38 — P10b congelato e lanciato:** codice `scripts/eq8_p10b.py` (Codex MODIFICO ai giri 1–2: selezione del controllo numerico,
+  precedenza delle decisioni, nodi obbligatori del disegno con errore del proxy, ripresa legata al congelamento e controlli delle righe;
+  **ACCETTO al giro 3**); selftest OK (11 s), timing 0,016 s per risposta e 0,29 s per replica del § 4; prove a secco /tmp/p10b_dry1–4.
+  Copia congelata `docs/PROTOCOL_EQ8_P10B.md`, ricevuta `results/EQ8_P10B/FREEZE_P10B.json`, semi 47_850_000–47_999_999 registrati.
+  Corsa `bl-p10b-corsa` (12 processi) avviata alle 10:38. L'accesso alla risposta osservata resta chiuso in ogni caso. Prossimi:
+  riconteggi di P10b; proposta di P10c (Claude propone, Codex rivede).
