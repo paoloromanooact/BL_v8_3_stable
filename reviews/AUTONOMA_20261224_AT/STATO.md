@@ -125,3 +125,47 @@
   **Alla ripresa:** se A-T è finito con codice 0 → P5 (riconteggi di Claude e Codex delle calibrazioni A-T, § 35.1, righe D) mentre A-L
   gira; se finisce A-L → P6; se A-T-V → riconteggi; con un anello fallito → diagnosi in STATO, nessun rilancio senza ACCETTO di Codex.
   Attesa armata alle 20:48: unità `bl-claude-at-attesa-20261224_204807` (attiva); IN_ATTESA_CORSA creato. Sessione terminata in attesa.
+- **25/12 06:34 — ripresa** (motivo: `bl-s5-continuo` inattiva, Result=success). S5 completato (`S5_DONE` 06:34, NIGHT_STATUS «S5
+  completato fino ai riepiloghi», nessuna riga d'errore); `IN_ATTESA_CORSA` cancellato. **A-T avviata alle 06:34:53** (`bl-at-corsa`, 8
+  processi, 32 000 compiti, lock S5 acquisito); `bl-al-corsa` e `bl-atv-corsa` armate in catena. P4 (esiti di S5) spetta alla sessione
+  del 24/12. Prossimo: preparazione dei riconteggi di P5 mentre A-T gira.
+- **25/12 06:38 — A-T terminato con codice 0** (06:34:53–06:38:48; 32 000 compiti in 210 s; calibrazioni scritte prima della
+  risposta: 01b b6000631…, 09 c89cef1d…; controllo § 6.6 superato; `RUN_RECEIPT_AT.json` presente). Riconteggio indipendente di
+  Claude (`riconteggio_at_claude.py` → `RICONTEGGIO_AT_CLAUDE.json`): impronte dei prodotti verificate, **0 differenze** su conteggi,
+  mediane, letture, O3, lettura di τ e Brier. Esito (prior primari, condizionato ai prior e al rumore fisso): per 01b e 09, C2 e R1,
+  log₁₀ BF₂₁ e BF₁₀ nella banda [−1; 1] → «evidenza non decisiva; non decidibile per potenza» (discriminazione BF₂₁ a δ = 20 %: 01b C2
+  269/1000, 09 C2 54/1000; BF₁₀ sotto M1: 0/1000 in C2); falsi favori BF₂₁ ≤ 32/1000 in tutte le nulle; O3 fallito ovunque (0 repliche
+  selezionate e identificate); «τ non identificato sul dato» (ampiezza con tutti i prior, mediana col prior lungo, profilo su assi o
+  bordi). Riconteggio di Codex da fare.
+- **25/12 06:38:53 — ANELLO FALLITO: A-L terminato con codice 1** (subito, prima di ogni calcolo): «A-L refused: forbidden input
+  opened (results/EQ8_SSN/S5_LONG/run.lock)». **Diagnosi:** il gancio di audit congelato di `scripts/eq8_al_bayes.py` (`_forbidden`)
+  rifiuta ogni file con «ssn» in un componente del percorso; `hold_s5_lock()` deve aprire il lock di S5, che sta in
+  `results/EQ8_SSN/`. Né il selftest né le prove a secco percorrevano `hold_s5_lock()` (solo la corsa vera la chiama). Nessun prodotto
+  scritto (niente `RUN_STARTED`, `RESPONSE_OPENED`, repliche): la risposta non è stata aperta. A-T-V si è fermata come previsto
+  (codice 90, anello a monte fallito). A-T-V ha un gancio diverso (solo «signed» nel nome del file): non ha lo stesso difetto.
+  **Proposta (da far accettare a Codex prima di ogni rilancio):** codice congelato e protocollo invariati; nuovo lanciatore
+  `scripts/eq8_al_launch.py` che apre e blocca il lock di S5 **prima** di importare il modulo congelato (quindi prima del gancio), poi
+  sostituisce solo `hold_s5_lock` con una funzione che restituisce lo stesso descrittore già bloccato e verifica `S5_DONE` come
+  l'originale; il gancio resta attivo per ogni altra apertura. Il log del tentativo fallito si archivia (A-T-V rifiuta un `run.log`
+  di A-L con «A-L refused»). Gli anelli a valle restano fermi fino all'ACCETTO.
+- **25/12 06:41–06:46 — (registrato a posteriori il 27/12, dai file):** nota d'esecuzione `docs/EQ8_AL_NOTA_ESECUZIONE_LOCK.md`,
+  lanciatore `scripts/eq8_al_launch.py` (SHA-256 750c7963…) e `al_rilancio.sh`; Codex **ACCETTO** sul rilancio singolo
+  (`RISPOSTA_CODEX_AL_RILANCIO_R1.txt`). **A-L rilanciata alle 06:43:26** (tentativo 2, lock S5 preso dal lanciatore prima del
+  gancio; log del tentativo 1 archiviato in `results/EQ8_AL/run_tentativo1_20261225_063853.log`); `bl-atv-corsa` riarmata in attesa
+  di A-L. Riconteggio di A-T di Codex **CONFERMO** (`RISPOSTA_CODEX_AT_RICONTEGGIO_R1.txt`: 27 impronte, § 6.6 a 1,28·10⁻¹², conteggi,
+  O3, τ, Brier). Testo del § 35.1 e riga D di A-T (`TESTO_AT_35_1_E_D.md`): Codex MODIFICO al giro 1 (4 punti, applicati),
+  **ACCETTO al giro 2**; non ancora inserito nei file condivisi.
+- **25/12 06:46 → 27/12 09:35 — sessione ferma per il limite d'uso settimanale di Claude** (`You've hit your weekly limit · resets
+  Dec 27, 9am`); il sorvegliante l'ha rilanciata ogni ora senza esito fino al rilancio delle 09:35 del 27/12. Nel frattempo la catena
+  è andata avanti da sola: **A-L terminato con codice 0 alle 22:24:34 del 25/12** (247 000 compiti, controllo numerico → procedura
+  fine rieseguita su tutte le statistiche; calibrazione 38fcaa7a… scritta prima dell'osservato; `RUN_RECEIPT_AL.json` presente);
+  **A-T-V avviato alle 22:25:32 e terminato con codice 0 alle 22:34:14** (calibrazione a60a14e2… prima della risposta;
+  `RUN_RECEIPT_ATV.json` presente). P4 chiuso dall'altra sessione il 25/12 (riconteggi di S5 con ACCETTO di Codex, commit 4e110ed;
+  quella sessione è in `FERMO_PER_DECISIONE` solo per decisioni di Gianluca estranee alla catena) → la condizione «P4 → P7» è
+  soddisfatta.
+- **27/12 09:35 — ripresa** (motivo: rilancio del sorvegliante dopo il limite d'uso). `IN_ATTESA_CORSA` assente; unità d'attesa
+  del 24/12 non più attiva. Lettura grezza dai log (da riconteggiare, nessuna conclusione): A-L «favore apparente a M2, **non
+  calibrato**», Λ₂₁ e Λ₁₀ «nessun rifiuto; non decidibile per potenza», O2 senza margine dichiarabile, «τ non identificato sul dato»;
+  A-T-V: Λ₂₁ e Λ₁₀ non decidibili per potenza (09 C2: Λ₂₁ «non calibrato»), τ non identificato. **Piano:** chiudere P5 (inserimento
+  del § 35.1 e della riga D sotto lock, commit), poi P6 (riconteggi di A-L di Claude e Codex, § 35.2, righe D), riconteggi di A-T-V,
+  poi P7, P8, P10a–c.

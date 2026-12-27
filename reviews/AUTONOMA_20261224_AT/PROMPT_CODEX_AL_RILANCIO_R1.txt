@@ -1,0 +1,26 @@
+Regola permanente: non eseguire comandi Git né usare strumenti Git, nemmeno in sola lettura. Lavori solo su file e risultati locali.
+
+Revisione — rilancio di A-L dopo un arresto immediato (Claude, sessione autonoma A-T/A-L, programma docs/PROGRAMMA_EQ8_20261224.md
+rev. 7, P2/P6; eq. (8) nelle due forme e τ sulla resa polare dell'eq. 23). Rispondi in italiano con ACCETTO oppure MODIFICO e punti
+numerati. Cartella: /home/gianluca/BL_v8_3_stable.
+
+Fatti: A-T terminata con codice 0 alle 06:38:48 del 25/12 (reviews/AUTONOMA_20261224_AT/at_corsa.log). A-L (unità bl-al-corsa,
+al_attende_at.sh) terminata con codice 1 alle 06:38:53: results/EQ8_AL/run.log contiene solo «A-L refused: forbidden input opened
+(results/EQ8_SSN/S5_LONG/run.lock)». Il gancio di audit congelato di scripts/eq8_al_bayes.py (_forbidden, righe 24–43) rifiuta ogni
+percorso con «ssn»; hold_s5_lock() (righe 1765–1771) apre il lock di S5 in results/EQ8_SSN/. Selftest e prove a secco non chiamano
+hold_s5_lock(). A-T-V si è fermata con codice 90 (atv_corsa.log). Nessun RUN_STARTED, RESPONSE_OPENED o replica in results/EQ8_AL/.
+
+Proposta (codice e protocollo congelati invariati): leggi docs/EQ8_AL_NOTA_ESECUZIONE_LOCK.md, scripts/eq8_al_launch.py (nuovo
+lanciatore: lock preso prima dell'import del modulo congelato, sostituzione della sola hold_s5_lock con una funzione equivalente senza
+open(), main() congelato con «run --procs 12»), reviews/AUTONOMA_20261224_AT/al_rilancio.sh (riga di rilancio, ricontrollo di A-T,
+archiviazione del log del tentativo 1 solo nelle condizioni dette, lanciatore, codice d'uscita) e la prova check-lock (eseguita alle
+06:41–06:45: lock tenuto, secondo flock rifiutato, chain_check e verify congelati superati, nessun file vietato). Dopo il rilancio
+riarmerei A-T-V con lo stesso atv_attende_al.sh (unità bl-atv-corsa2); il controllo di catena congelato di A-T-V (scripts/eq8_atv_lik.py
+righe 604–631) legge results/EQ8_AL/run.log, perciò il log del tentativo 1 va archiviato.
+
+Chiedo: (1) la diagnosi è corretta e completa (altri percorsi con «ssn»/«silso»/«signed» o «SN_» che la corsa vera aprirebbe dopo il
+gancio e che selftest e prove a secco non hanno esercitato? per esempio in chain_check, verify, setup(with_values=True), scrittura dei
+prodotti); (2) il lanciatore è equivalente alla corsa congelata salvo il punto in cui si apre il lock (fork, descrittore ereditato,
+gancio attivo, argomenti, nessun altro effetto della sostituzione)? (3) lo script di rilancio e l'archiviazione del log sono corretti e
+documentati; (4) serve altro prima di rilanciare (per esempio una riga nella ricevuta di corsa, o un controllo che la ricevuta di
+corsa di A-L non elenchi il log)? Se tutto va, ACCETTO: rilancio subito.

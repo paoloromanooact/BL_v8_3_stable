@@ -107,7 +107,7 @@ superiore). **Le date di P4–P8 sono condizionate alla fine di S5**, che si agg
 - **Assegnazione già programmata:** la sessione autonoma del 24/12 riparte da sola a S5 finito (anche prima, per un errore di S5 o
   per un nuovo file `PER_CLAUDE_*` del pilota B_φ) e fa questi riconteggi; vedi D0. **Durata:** 2–3 h dopo la fine di S5.
 
-### P5 — Esiti di A-T (25/12, dopo S5; la corsa dura ≈ 5–10 min)
+### P5 — Esiti di A-T (25/12, dopo S5; la corsa dura ≈ 5–10 min) — **fatto** (riconteggi concordi; § 35.1 della nota, riga D)
 
 - Riconteggio indipendente di Claude e di Codex delle calibrazioni (falsi favori, potenza, O3, affidabilità) e delle letture;
   verdetti separati per SSN (01b) e aree (09), livello C2 primario; § 35.1 e righe D di forma 1, forma 2 e τ. A-T è **post hoc**
@@ -195,8 +195,8 @@ repository MWO (rinviato il 18/11), filoni non legati all'eq. (8).
 | 24/12, 19:00–24:00 (reale: 17:25–20:05; Codex ACCETTO al giro 3; congelato alle 20:05, catena `bl-al-corsa` armata) | P2: codice A-L, selftest, prova a secco e timing, revisione del codice | S5 + 1 processo in tutto | Claude, Codex |
 | 25/12, mattina (reale: P3 il 24/12, 20:30–21:00: codice ACCETTO, manifest 20:37, misura 20:39, riconteggio CONFERMO, testo ACCETTO; P9 il 24/12 sera, fonti locali) | P2: congelamento A-L e catena A-T → A-L armata; P3: manifest, controlli e codice B_φ | S5 + 1 processo in tutto | Claude, Codex |
 | 25/12, ≈ 06:00–06:30 (scenario a ritmo costante) | fine della potenza S5-SSN; verità incrociate, riepiloghi, poi S5-B_r Nord | S5 | automatico |
-| dopo la fine di S5 (stima: 25/12, metà mattina–sera) | A-T (≈ 5–10 min) → A-L (dal timing, se congelato e A-T riuscito) → A-T-V (se congelato e A-L riuscito) | catena in corsa | automatico |
-| dopo la fine di S5 | P4 (S5, sessione autonoma) e P5 (A-T): riconteggi e letture; P3: corsa e riconteggio B_φ | catena se in corsa | Claude, Codex |
+| dopo la fine di S5 (stima: 25/12, metà mattina–sera; reale: S5 finito il 25/12 alle 06:34; A-T 06:34:53–06:38:48, codice 0; A-L tentativo 1 06:38:53, codice 1 per il gancio d'audit sul lock di S5, tentativo 2 dopo ACCETTO di Codex 06:43:26–22:24:34, codice 0; A-T-V 22:25:32–22:34:14, codice 0) | A-T (≈ 5–10 min) → A-L (dal timing, se congelato e A-T riuscito) → A-T-V (se congelato e A-L riuscito) | catena in corsa | automatico |
+| dopo la fine di S5 (reale: P4 chiuso il 25/12 dall'altra sessione; P5 riconteggi e testo con ACCETTO il 25/12 06:38–06:46, inserito nei file condivisi il 27/12 alle 09:45 dopo la sosta per il limite d'uso settimanale di Claude, 25/12 06:46 → 27/12 09:35) | P4 (S5, sessione autonoma) e P5 (A-T): riconteggi e letture; P3: corsa e riconteggio B_φ | catena se in corsa | Claude, Codex |
 | 25/12, dopo il congelamento di A-L (reale: 24/12, 20:10–20:34; Codex ACCETTO; catena `bl-atv-corsa` armata) | P5b: protocollo e codice A-T-V, revisione, congelamento (condizioni di P2) | S5 o catena + 1 processo in tutto | Claude, Codex |
 | subito dopo la corsa di A-L | P6 (A-L): riconteggi e letture | catena se in corsa | Claude, Codex |
 | dopo la corsa di A-T-V (stima: 26/12) | riconteggi di A-T-V, poi P7 (sintesi) | libera (catena conclusa) | Claude, Codex |
