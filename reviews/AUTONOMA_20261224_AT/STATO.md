@@ -221,3 +221,21 @@
   ingressi, verità, manifest del disegno), semi 47_830_000–47_839_999 registrati. Corsa `bl-p10a-corsa` (`p10a_corsa.sh`, un processo,
   MemoryMax 12G) avviata alle 10:16 con la macchina libera. Prossimi: riconteggi di Claude e Codex di P10a; intanto proposta del protocollo
   P10b (Claude propone, Codex rivede).
+- **27/12 10:22 — P10a terminato con codice 0** (10:16:31–10:22:20; 315 blocchi; ricevuta `RUN_RECEIPT_P10A.json`). Riconteggio di Claude
+  (`riconteggio_p10a_claude.py`, indipendente: SG7 dalla formula chiusa, verità, rumore e metriche riscritti) → **0 differenze**
+  (primarie SG7/C2 in E0 ed E2 entro 10⁻⁹, verdetto identico, 4032 coperture). Esito: **E0 superato** (SG7 ricostruisce T e Ṫ senza errore
+  del proxy); **E2: T superato, Ṫ fallito** (E 0,82–3,14 contro 0,50; larghezza 2,4–10,1 contro 2,0; 18/18) → «recupero insufficiente sotto
+  il rumore di riferimento» per Ṫ; controllo di propagazione superato. Spline E di Ṫ in E2 0,49–1,87. Scala del rumore = sensibilità
+  dichiarata (seconde differenze, includono evoluzione solare). Riconteggio di Codex in corso.
+- **27/12 10:20 — P10b, proposta di protocollo** `docs/PROTOCOL_EQ8_P10B_DRAFT.md` rev. 1 (Claude propone): Codex **MODIFICO** al giro 1
+  (8 punti: ambito e livello decisionale, conteggi esatti dei limiti simultanei, griglia e τ₂₀/τ₃₀ della versione 03 (2,9494 e 3,8859
+  anni), verità di sola derivata con D = 1 + b v², M3/M5 e persistenza locale, disegno con errore del proxy esteso a M1 0,05 e 0,25,
+  tabella dei semi (78 000 risposte), sequenza decisionale e controlli numerici). Rev. 2 in scrittura.
+- **27/12 10:28 — P10a: riconteggio di Codex CONFERMO** (`RISPOSTA_CODEX_P10A_RICONTEGGIO_R1.txt`: rigenerate le 9 primarie C2 in E0 ed
+  E2 con SG7 e spline, scarto massimo 7,1·10⁻¹⁵, 18 verdetti identici, 317 impronte, 4032 coperture): **P10a chiuso** («E0 superato; sotto
+  il rumore di riferimento E2 recupero insufficiente di Ṫ; controllo di propagazione superato»; la scala del rumore è una sensibilità; il
+  fallimento in E2 limita le conclusioni fisiche sulla derivata latente e quindi l'interpretazione di τ). Testo per l'addendum dopo P10b/P10c.
+- **P10b, protocollo:** rev. 2 (MODIFICO al giro 2: 3 punti) → rev. 3 → **ACCETTO al giro 3** (`RISPOSTA_CODEX_P10B_PROTOCOLLO_R3.txt`; il
+  primo invio del giro 3 era partito per un errore mio sul file vecchio, ripetuto). Punto chiave nuovo: il passo A documenta solo una
+  sensibilità REML descrittiva del rumore, senza criterio d'adeguatezza → **l'accesso alla risposta osservata di P10b resta chiuso in ogni
+  caso**; si riportano calibrazione, potenza, specificità e disegno con errore del proxy sui sintetici. Prossimo: codice `scripts/eq8_p10b.py`.
