@@ -202,3 +202,12 @@
   calendario (orari reali, 09:5x) è stata scritta senza `flock` (altra sessione ferma, nessun conflitto); le successive sotto lock.
   Prossimi: P8 (resoconto 27/12: copia datata `reports/RESOCONTO_EQ8_20261227/`, correzioni P9 già applicate, nuova sezione 6.7) e
   P10a (proposta di Codex ricevuta, `RISPOSTA_CODEX_P10A_PROPOSTA_R1.txt`; da rivedere e trasformare in protocollo).
+- **27/12 10:02 — P8 consegnato:** resoconto del 27/12 in `reports/RESOCONTO_EQ8_20261227/` (copie dei file del 23/12, che restano invariati,
+  aggiornate con `aggiorna_resoconto_20261227.py`, `aggiorna_sintesi_20261227.py`, `aggiorna_r2_20261227.py`): nuova sezione 6.7
+  (significatività calibrata: S5, A-T, A-T-V, A-L), prima pagina, tabella del § 5, §§ 10 e 8 al passato per S5 e D3-R, correzioni P9
+  (Fan 1994 «attribuzione secondaria concorde»; Worden & Harvey e Hickmann distinti). PDF con Chrome senza intestazioni: resoconto 51
+  pagine (§ 6.7 a p. 12), sintesi 28. Codex MODIFICO al giro 1 (5 punti: formulazione O2 al posto di «non escluso», potenze di A-L,
+  eccezione aree C2, testo del 23/12 al passato, pagine), **ACCETTO al giro 2**. Copia in `~/Desktop/RESOCONTO_BL_EQ8_27dic/` (PDF, sintesi
+  P7, LEGGIMI). P10a: bozza del protocollo `docs/PROTOCOL_EQ8_P10A_DRAFT.md` rev. 1 (proposta di Codex integrata + revisione di Claude);
+  Codex MODIFICO al giro 1 (7 punti: usecols esatti, interp_at di eq8_hmi_r1, MAD esplicito e S_N/S_S, ordine delle verità e semi,
+  tolleranze e precisione, consegna M3/M5); rev. 2 in scrittura.
