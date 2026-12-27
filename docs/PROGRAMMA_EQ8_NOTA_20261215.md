@@ -1390,6 +1390,15 @@ il programma statistico R2, § 35.3).
   osservato si ferma (P10c resta comunque in programma). D4 decisa da Gianluca il 24/12 sera: P8 esce dopo P7 senza attendere P10;
   gli esiti di P10 integrano P7 e P8 con un addendum datato e versionato.
 
+- **Esiti (27/12; addendum datato a P7 e P8, `reviews/AUTONOMA_20261224_AT/ADDENDUM_P10_20261227.md`, Codex ACCETTO al giro 2; tutto post hoc,
+  HMI 03, C2):** **P10a completato** (`docs/PROTOCOL_EQ8_P10A.md`): E0 superato; sotto il rumore di riferimento del proxy (sensibilità) Ṫ non
+  è recuperato entro le tolleranze (errore normalizzato 0,82–3,14 contro 0,50), T sì. **P10b fermato** (`docs/PROTOCOL_EQ8_P10B.md`): Λ₂₁
+  calibrato sul nullo composito (22–41/2000 nelle 9 nulle) ma potenza 17 % e 28 % a δ = 20 % e 30 % → «non decidibile per il contrasto
+  previsto», nessun test osservato; specificità sotto M3/M5 controllata. **P10c completato** (`docs/PROTOCOL_EQ8_P10C.md`): regione di Neyman
+  calibrata (coperture 939–964/1000), adeguatezza del rumore superata, regione osservata di 1242/1978 nodi con l'origine e che interseca
+  entrambi gli assi → **τ non identificato; tutti i τ finiti non negativi compatibili e M0 possibile**; δ massimo sui nodi 0,227 (non un
+  limite al 95 %: la regione tocca le estensioni). Riconteggi di Claude e di Codex concordi per tutti e tre.
+
 ### 35.4 A-T-V (P5b; eq. 1, 2, 8; τ: eq. 2, 4, 17) — verosimiglianza calibrata con T da SSN mensile (01b) e dalle aree (09)
 
 - **Protocollo** `docs/PROTOCOL_EQ8_ATV.md`, congelato il 24/12 alle 20:32 (rev. 2; Codex MODIFICO, ACCETTO; codice

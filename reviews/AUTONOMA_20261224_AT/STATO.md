@@ -266,3 +266,17 @@
   calibrazione firmata. Verifica d'identificabilità a secco: τ atteso non identificato. Copia congelata `docs/PROTOCOL_EQ8_P10C.md`, ricevuta
   `results/EQ8_P10C/FREEZE_P10C.json`, semi 48_000_000–50_199_999 registrati. Corsa `bl-p10c-corsa` (12 processi, ≈ 10–15 min).
   Prossimi: riconteggi di P10c, addendum datato a P7 e P8 (P10a–c), revisione di Codex, FINITO.
+- **27/12 11:16 — P10c terminato con codice 0** (10:59:33–11:16:18). Riconteggi: Claude 0 differenze (`riconteggio_p10c_claude.py`: cinque
+  punti di calibrazione rifatti per intero, bande, 9000 repliche di validazione, regione osservata), Codex **CONFERMO**. Esito: regione
+  calibrata (coperture 939–964/1000, limiti 0,918–0,947 ≥ 0,90); adeguatezza del rumore superata (s3 a 0,0001 dal limite inferiore di M0);
+  regione osservata 1242/1978 nodi, con l'origine, che interseca entrambi gli assi, la colonna a_min/8 e le estensioni → **τ non
+  identificato; tutti i τ finiti non negativi compatibili e M0 possibile**; nessuna replica selezionata in validazione; δ massimo sui nodi
+  0,227 (non un limite al 95 %).
+- **27/12 11:22 — addendum P10 a P7 e P8** (`ADDENDUM_P10_20261227.md`, HTML e PDF in `reports/RESOCONTO_EQ8_20261227/`): P10a completato,
+  P10b fermato («non decidibile per il contrasto previsto»), P10c completato; Codex MODIFICO al giro 1 (2 punti), **ACCETTO al giro 2**; resa
+  del PDF verificata; copia in `~/Desktop/RESOCONTO_BL_EQ8_27dic/` (LEGGIMI aggiornato). Programma della nota § 35.3 (esiti), riga D, titolo
+  di P10 e calendario del programma del 24/12 aggiornati sotto lock.
+- **27/12 11:22 — FINITO.** Tutto il programma P1–P10 è chiuso: P1–P3, P5, P5b, P6, P7, P8, P9, P10a–c (P4 dall'altra sessione). Esito
+  complessivo per l'eq. (8): nessun confronto calibrato decide fra le due forme; τ non identificato; unico esito calibrato nuovo il limite O2
+  di A-T-V (δ < 0,20 in C2 con SSN mensile e aree). Restano a Gianluca D1 e D2 (`DECISIONI_PER_GIANLUCA.md`); D3 non attivata. Nessuna
+  corsa o attesa armata da questa sessione.

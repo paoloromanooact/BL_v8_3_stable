@@ -158,7 +158,7 @@ superiore). **Le date di P4–P8 sono condizionate alla fine di S5**, che si agg
 - § 34, attività 2: voci parziali o non lette che sostengono un'affermazione precisa (Fan, Chang e altre), con il criterio del § 11
   (anche se esterne ai testi di P7–P8).
 
-### P10 — Programma statistico R2 del 24/12: filtro, Λ₂₁ calibrato su HMI 03, regione di (a, b) e τ (dopo P7; dettagli nel § 7)
+### P10 — Programma statistico R2 del 24/12: filtro, Λ₂₁ calibrato su HMI 03, regione di (a, b) e τ (dopo P7; dettagli nel § 7) — **fatto** (27/12: P10a completato, P10b fermato per potenza, P10c completato; addendum ACCETTO)
 
 - Programma concordato da Codex e Claude il 24/12 (`reviews/REVISIONE_MUTUA_EQ8_STAT_20261224/PROGRAMMA_EQ8_STAT_R2.md`, verbale
   `VERBALE.md` nella stessa cartella; Claude MODIFICO, poi ACCETTO; Codex ACCETTO R2). Passi P10a (predittori: SG di riferimento e
@@ -201,9 +201,9 @@ repository MWO (rinviato il 18/11), filoni non legati all'eq. (8).
 | subito dopo la corsa di A-L (reale: 27/12 09:38–09:49, dopo la sosta per il limite d'uso; riconteggi concordi, testo ACCETTO al giro 2, § 35.2) | P6 (A-L): riconteggi e letture | catena se in corsa | Claude, Codex |
 | dopo la corsa di A-T-V (stima: 26/12; reale: riconteggi concordi il 27/12 09:43–09:46, § 35.4; P7 dal 27/12 09:50) | riconteggi di A-T-V, poi P7 (sintesi) | libera (catena conclusa) | Claude, Codex |
 | dopo P7 (stima: 26–27/12; D4 decisa: ordine del § 7; reale: P8 consegnato il 27/12 alle 10:02; P7 chiuso il 27/12 alle 09:56, P8 avviato) | P8 (resoconto), decisioni D1–D4 | libera | Claude, Codex, Gianluca |
-| dopo P7 e i riconteggi della catena (stima: dal 27/12) | P10a: specifica dei predittori (Codex propone, Claude rivede), protocollo, congelamento, poi prove su segnali sintetici con derivata nota | libera, un processo | Codex, Claude |
-| dopo P10a (stima: 28–29/12; durata dal timing) | P10b, solo se P7 non trova una calibrazione equivalente di Λ₂₁ su HMI 03: protocollo, dimensionamento di repliche e margine, congelamento, corsa (calibrazione e verifica con semi distinti), riconteggi | una corsa pesante alla volta | Claude, Codex |
-| dopo P10b, oppure dopo P10a se P7 documenta una calibrazione equivalente di Λ₂₁; la verifica di costi e identificabilità di (a, b) fissa griglia e repliche, non se farlo | P10c (sempre eseguito): protocollo, griglia di Neyman, corsa, riconteggi; addendum datato a P7 e P8 (o motivo dell'arresto) | una corsa pesante alla volta | Claude, Codex |
+| dopo P7 e i riconteggi della catena (stima: dal 27/12) (reale: P10a proposta, protocollo e codice 09:5x–10:16, corsa 10:16–10:22, riconteggi concordi) | P10a: specifica dei predittori (Codex propone, Claude rivede), protocollo, congelamento, poi prove su segnali sintetici con derivata nota | libera, un processo | Codex, Claude |
+| dopo P10a (stima: 28–29/12; durata dal timing) (reale: P10b protocollo e codice 10:20–10:38, corsa 10:38–10:45, fermato per potenza, riconteggi concordi) | P10b, solo se P7 non trova una calibrazione equivalente di Λ₂₁ su HMI 03: protocollo, dimensionamento di repliche e margine, congelamento, corsa (calibrazione e verifica con semi distinti), riconteggi | una corsa pesante alla volta | Claude, Codex |
+| dopo P10b, oppure dopo P10a se P7 documenta una calibrazione equivalente di Λ₂₁; la verifica di costi e identificabilità di (a, b) fissa griglia e repliche, non se farlo (reale: P10c protocollo e codice 10:45–10:59, corsa 10:59–11:16, riconteggi concordi, addendum ACCETTO alle 11:3x) | P10c (sempre eseguito): protocollo, griglia di Neyman, corsa, riconteggi; addendum datato a P7 e P8 (o motivo dell'arresto) | una corsa pesante alla volta | Claude, Codex |
 
 I tempi dipendono da S5-B_r (da rimisurare), dal costo di A-L (dal timing) e dalla disponibilità di Codex: se Codex non ha crediti,
 il passo aspetta (nessun congelamento senza ACCETTO).
