@@ -1,0 +1,24 @@
+Regola permanente: non eseguire comandi Git né usare strumenti Git, nemmeno in sola lettura. Lavori solo su file e risultati locali.
+
+Revisione del codice, giro 2 — P10a (scripts/eq8_p10a.py; protocollo docs/PROTOCOL_EQ8_P10A_DRAFT.md rev. 2). Rispondi in italiano con
+ACCETTO oppure MODIFICO e punti numerati. Cartella: /home/gianluca/BL_v8_3_stable. Ho riscritto la parte da «metrics» in poi recependo i tuoi
+sette punti del giro 1 (RISPOSTA_CODEX_P10A_CODICE_R1.txt):
+1. segno errato di Ṫ pesato per replica con i pesi rinormalizzati sopra soglia (con il numero di posizioni sopra soglia); metriche firmate
+   G_signed e me_signed per T e per Ṫ di ramo (la correlazione degli errori e gli MSE non cambiano col segno, s² = 1);
+2. sottogruppi sempre riportati con n_pos e n_cr, «empty» se vuoti, metriche anche con 1–2 posizioni; nuovo gruppo «outside_24_25»;
+3. E0 con le stesse metriche complete (block_metrics) e i sottogruppi; per E1–E4 somme, somme dei quadrati, errori standard (ddof = 1), RMSE
+   e il suo errore standard in unità native; per posizione quantili 2,5/97,5 % e conteggi di copertura nei file ARRAYS/arr_jXX_eY.npz, con
+   le prime tre repliche di costruzione e di verifica a precisione piena (float64) e le predizioni di E0;
+4. controllo AR(1) del selftest con i semi riservati di timing (47_835_000–47_835_099, j = 0, e = 3, serie lunghe); timing usa
+   47_835_000–049 per la costruzione e 050–099 per la verifica (j = 2) e lo stampa; disgiunzione dei tre insiemi di semi verificata;
+5. ripresa verificata: npz scritto atomicamente, riga del blocco scritta per ultima con modalità, semi attesi, nome e SHA-256 del npz (fsync);
+   alla ripresa riga finale troncata scartata e rifatta, ogni blocco controllato (modalità, semi, impronta, duplicati); ricevuta finale solo
+   con 315 blocchi unici, con le impronte di tutti i npz; timing non cancella più nulla (cartella nuova obbligatoria); --out risolto e
+   rifiutato sotto results/ (anche con percorso assoluto);
+6. freeze() subordinato a design_manifest(): C2 ricostruito da R1 (celle con almeno tre regioni) con ordine e appartenenze, 68 esclusioni,
+   flussi di cella, centri, confronto con A, supporto, scala e diagnostica del rumore, guadagno discreto della spline, versioni delle
+   librerie in DESIGN_P10A.json e SUPPORT_P10A.csv, entrambi con impronta nella ricevuta;
+7. ddof = 1 ovunque.
+Prove: selftest ok (1,6 s; design ok, ordine e appartenenze di C2 ricostruiti, 68 esclusioni; AR(1) 0,597/0,297/0,997); timing 0,3 s; prova a
+secco /tmp/p10a_dry2 su j = 2, 8 con interruzione simulata (riga finale troncata) e ripresa estesa a j = 54: 15 blocchi e 15 npz; --out
+results/x rifiutato. Verifica e rispondi; con ACCETTO congelo e lancio.

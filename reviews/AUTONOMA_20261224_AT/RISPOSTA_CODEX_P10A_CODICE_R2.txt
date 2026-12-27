@@ -1,0 +1,9 @@
+**MODIFICO.** Prima del congelamento e del lancio restano tre correzioni.
+
+1. **Correlazione degli errori firmati, eq. (15)–(17).** `s² = 1` conserva i prodotti puntuali, ma le medie pesate cambiano quando il segno varia tra posizioni. Sulle prime tre repliche di verifica di `j=2`, E2, SG7, R1 Nord ho ottenuto **−0,039048** senza segno e **−0,040058** con segno. Calcolare `err_corr_TR` centrando `s·eT` e `s·eR` per replica. Per T e Ṫ di ramo riportare anche correlazione, rapporto delle deviazioni standard ed errore normalizzato firmati, usando la deviazione standard della verità firmata. [eq8_p10a.py](/home/gianluca/BL_v8_3_stable/scripts/eq8_p10a.py:405)
+
+2. **Ripresa, § 7 della rev. 2.** `load_blocks()` accetta una riga finale con JSON completo ma senza `\n`. Alla successiva scrittura i due oggetti finiscono sulla stessa riga. Scartare e rifare l’ultima riga priva di terminatore, anche se il JSON è valido. Verificare inoltre `n_build`, `n_verif` e il nome atteso `arr_jXX_eY.npz` prima di accettare il blocco. Oggi il controllo dei semi lascia passare conteggi alterati e riferimenti al file di un altro blocco con impronta coerente. [eq8_p10a.py](/home/gianluca/BL_v8_3_stable/scripts/eq8_p10a.py:698)
+
+3. **Conteggio delle CR, § 9.7 della nota.** Per R1, `n_cr` usa `floor(x)`, che differisce dalla CR di catalogo in otto righe. Contare le CR distinte con `D.r1.cr` sulla maschera dell’emisfero e del sottogruppo. Conservare `x` per interpolazione, segno e distanza dal cambio di ciclo. [eq8_p10a.py](/home/gianluca/BL_v8_3_stable/scripts/eq8_p10a.py:424)
+
+4. **Verifiche superate.** Ho rieseguito il `selftest` in 1,66 s e verificato i 15 blocchi e le 15 impronte della prova a secco. Confermo il controllo AR(1) a 0,597/0,297/0,997 e la frequenza pesata di segno errato di Ṫ al **12,13%** sulle tre repliche indicate. P10a resta in revisione. Queste prove sintetiche preparano il confronto delle due forme dell’eq. (8) e la stima di τ in P10b/P10c.

@@ -1,0 +1,22 @@
+Regola permanente: non eseguire comandi Git né usare strumenti Git, nemmeno in sola lettura. Lavori solo su file e risultati locali.
+
+Revisione del codice — P10a (protocollo docs/PROTOCOL_EQ8_P10A_DRAFT.md rev. 2, tuo ACCETTO al giro 2 con due correzioni redazionali,
+applicate; nota: eq. 5, 15–17, §§ 9.5–9.7; prepara eq. 8 e τ). Rispondi in italiano con ACCETTO oppure MODIFICO e punti numerati.
+Cartella: /home/gianluca/BL_v8_3_stable.
+
+Codice: scripts/eq8_p10a.py (nuovo; importa senza modificarli eq8_hmi_r1 e eq8_hmi_r1_prechecks). Filtri, interpolazione, ritardi e memorie
+sono operatori lineari fissi sulla griglia CR di ciascun emisfero (la validità non dipende dalla replica): SG7 da savgol_coeffs, spline da
+make_smoothing_spline applicata ai vettori unitari per segmento, interp_at e memory di eq8_hmi_r1 come matrici; verità con derivata
+analitica; rumore AR(1) bivariato con un generatore PCG64(SeedSequence([base + i, j, e])) per replica; metriche pesate per replica, guadagno
+medio, E = √(media MSE)/sd, metodo delta, copertura di propagazione dai quantili 2,5/97,5 % delle 1000 repliche di costruzione per
+posizione, sottogruppi, verdetto sulle 9 primarie SG7/C2/N e S.
+Prove già fatte (puoi rifarle; un processo, OMP_NUM_THREADS=1): `.venv/bin/python scripts/eq8_p10a.py selftest` → ok in 1,6 s (pesi SG7,
+operatori contro costante/retta/quadratica, impulso, buco e bordi, interp_at e memory contro le funzioni originali, riproduzione di T0–T6, R7,
+M1, M2, M3, M5, M8 su R1 e C2 con scarto relativo massimo 1,0·10⁻¹³, chiavi 1938/255, c2_cell, derivata analitica contro differenze finite
+2,3·10⁻⁹, AR(1) e correlazione N–S, S_N = 0,754240 e S_S = 0,705850 G, semi, nessuna colonna vietata); `timing` → 0,2 s per j = 2 con 50 + 50
+repliche (≈ 0,5 ms per replica), memoria 0,2 GiB (costo scritto nel § 7 della bozza); prova a secco `run --dry --out /tmp/p10a_dry1 --only 2 8 54`
+con basi spostate di +50 000 000 e 20 + 40 repliche (le tolleranze erano già fissate e non sono cambiate). Controlla in particolare: aderenza
+al protocollo (campione, segno, scala, finestre e centri della spline, verità e ordine j, scenari E0–E4 e mediana di E4, troncamento, semi),
+correttezza delle metriche (pesi, guadagno su ampiezza senza segno e G firmato, E e il suo errore standard, copertura e larghezza, sottogruppi
+«vicino ai buchi» e «cambio di segno», u², v², segno errato), verdetto e diciture del § 5, ripresa per blocchi, ricevute di congelamento e di
+corsa, prodotti. Se va, ACCETTO: congelo (copia docs/PROTOCOL_EQ8_P10A.md, ricevuta, semi registrati) e lancio la corsa (≈ 10 min).

@@ -1,11 +1,13 @@
-# Equazione (8), P10a — predittori T e Ṫ su HMI 03: filtro di riferimento e sensibilità su segnali sintetici con derivata nota (BOZZA rev. 1)
+# Equazione (8), P10a — predittori T e Ṫ su HMI 03: filtro di riferimento e sensibilità su segnali sintetici con derivata nota (BOZZA rev. 2)
 
 Bozza di Claude, 27/12/2026 (sessione autonoma `reviews/AUTONOMA_20261224_AT/`). **Non congelata.** Programma
 `docs/PROGRAMMA_EQ8_20261224.md` rev. 7, passo **P10a** e § 7; programma statistico R2
 (`reviews/REVISIONE_MUTUA_EQ8_STAT_20261224/PROGRAMMA_EQ8_STAT_R2.md`, § 1). Per il programma **Codex propone la specifica dei predittori e
 Claude la rivede**: la proposta di Codex (`reviews/AUTONOMA_20261224_AT/RISPOSTA_CODEX_P10A_PROPOSTA_R1.txt`, punti 1–12) è **parte
 integrante** di questo protocollo e si congela con esso (impronta SHA-256 nella ricevuta); questo documento la riassume, la rende
-operativa e vi applica le modifiche della revisione di Claude (§ 9). Dove questo testo e la proposta differiscono, prevale questo testo.
+operativa e vi applica le modifiche della revisione di Claude (§ 9). Dove questo testo e la proposta differiscono, prevale questo testo. **Rev. 2:** recepito il MODIFICO di Codex al giro 1
+(`reviews/AUTONOMA_20261224_AT/RISPOSTA_CODEX_P10A_PROTOCOLLO_R1.txt`, sette punti: liste `usecols`, interpolazione di `eq8_hmi_r1`, MAD
+esplicito, ordine delle verità e semi, precisione delle tolleranze, consegna di ritardi e memorie, riferimenti).
 
 ## 0. Punto della nota, domanda, stato
 
@@ -25,12 +27,19 @@ operativa e vi applica le modifiche della revisione di Claude (§ 9). Dove quest
   (G), per emisfero sulla griglia intera delle CR; U = √A (√G); buchi lasciati buchi (nessun riempimento). Arresto per duplicati, tempi
   incoerenti o valori negativi.
 - Campione: righe R1 congelate del passo A (`results/EQ8_HMI/R1/OBSERVED/ROWS_R1_sqrt_masked.csv`) e celle C2
-  (`ROWS_C2_sqrt_masked.csv`), lette **con `usecols` esplicito** (chiavi, `x`, CR, emisfero, ciclo, famiglia, flusso, `T0`, `R7`, e per C2
-  le colonne di ritardo e memoria `T1`–`T6`, `M1`–`M8`), mai le colonne di risposta. Controllo atteso: **1938 regioni R1, 255 celle C2**;
-  la ricostruzione SG7 dal proxy grezzo deve riprodurre `T0` e `R7` esportati (tolleranza 10⁻¹⁰(1 + |y|), più metà dell'ultima cifra se
-  arrotondati); una divergenza ferma la dichiarazione di equivalenza al passo A.
+  (`ROWS_C2_sqrt_masked.csv`), lette **con `usecols` esplicito**, mai le colonne di risposta (`tilt_deg`, `hale_sign`, `alpha_joy_deg`,
+  `latitude_joy`, `response_e_mm`, `weight`, ecc.):
+  R1: `HARPNUM, T_REC, family_id, x, phi_mx, lat_mean_deg, age_days, c2_cell, cr, hemisphere, cycle, T0–T6, R7, M1, M2, M3, M5, M8`;
+  C2: `cr, hemisphere, T0–T6, R7, M1, M2, M3, M5, M8` (M4, M6, M7 non esistono). Chiavi R1 uniche (HARPNUM, T_REC), 1938; chiavi C2 uniche
+  (cr, hemisphere), 255, nello stesso ordine della ricostruzione da R1; le 68 regioni con `c2_cell = −1` restano in R1; per le altre
+  `c2_cell` = indice C2 da zero. Appartenenze, flussi e composizione di C2 si ricostruiscono da R1. `cr` e `cycle` di catalogo servono al
+  disegno, `x` all'interpolazione e al segno (in 8 righe ⌊x⌋ ≠ `cr`, in 3 il ciclo di catalogo differisce da quello del segno).
+- Riproduzione di A: la ricostruzione dal proxy grezzo (U = √max(A, 0), `eq8_hmi_r1.transform`) deve riprodurre `T0`–`T6`, `R7` e le
+  memorie `M1, M2, M3, M5, M8` esportate su entrambi i livelli (tolleranza 10⁻¹⁰(1 + |y|)); scarti massimi già osservati da Codex nel
+  controllo preliminare: 2,0·10⁻¹³ (`T0`), 2,9·10⁻¹⁵ (`R7`). Una divergenza ferma la dichiarazione di equivalenza al passo A.
 - C2: cella CR × emisfero con almeno tre regioni, predittore al centro x = k + 0,5; R1: ogni regione al suo `x` congelato. Interpolazione
-  lineare separata di livello e derivata fra centri consecutivi (come `eq8_hmi_r1_prechecks.interp_at`). Campione comune = chiavi
+  lineare separata di livello e derivata fra centri consecutivi con **`eq8_hmi_r1.interp_at`** (al centro esatto usa solo il centro
+  corrente; `eq8_hmi_r1_prechecks.interp_at` richiederebbe anche il successivo). Campione comune = chiavi
   identiche per SG7, spline, verità e repliche entro ciascun livello; nessuna esclusione dipendente dalla replica.
 
 ## 2. Segno, scala, colonne (proposta § 4)
@@ -57,10 +66,14 @@ operativa e vi applica le modifiche della revisione di Claude (§ 9). Dove quest
   (0,7; 1,3), (1,3; 0,7); due disegni emisferici (fasi coincidenti; Nord −4 CR e Sud +4 CR con B_N × 1,15, B_S × 0,85): **54 verità**,
   di cui **9 primarie** ((1, 1), fasi coincidenti); più 9 verità con modulazione rapida del 10 % su 12 CR: **63 verità**. Derivata
   analitica come nella proposta § 6.1 (regola del prodotto per la modulazione).
-- **Errore del proxy (sensibilità dichiarata, non calibrazione osservativa):** S_h = MAD(Δ²A)/(0,67448975 √6) sulle terne consecutive
-  valide di `raw_activity_g` (almeno 30, scala > 0; include evoluzione solare reale, quindi tende a sovrastimare l'errore); in mancanza,
-  S_h = 0,05 · mediana(A_h), dichiarato convenzionale. A_rep = max(0, A_* + c S_h g Z), Z AR(1) bivariato; scenari **E0** (c = 0), **E1**
-  (0,5; bianco), **E2** (1; bianco; riferimento), **E3** (1; ρ = 0,6; correlazione N–S 0,3), **E4** (2; g = √(A_*/mediana); ρ = 0,6; 0,3).
+- **Errore del proxy (sensibilità dichiarata, non calibrazione osservativa):** d_k = A_{k+1} − 2A_k + A_{k−1} (G) sulle terne di CR
+  consecutive valide di `raw_activity_g`, MAD(d) = mediana(|d − mediana(d)|) senza normalizzazione interna, S_h = MAD(d)/(0,67448975 √6);
+  almeno 30 terne e S_h > 0 (controllo preliminare di Codex: 215 terne al Nord, 203 al Sud, S_N = 0,754240 G, S_S = 0,705850 G, da
+  ricalcolare nel codice). Le seconde differenze includono evoluzione solare reale e dipendenza temporale (effetto sulla scala in entrambe
+  le direzioni). In mancanza, S_h = 0,05 · mediana(A_h), dichiarato convenzionale. Diagnostica descrittiva: dispersione per terzile
+  d'attività e differenze appaiate con le traslazioni `shift_60`–`shift_300` sulle chiavi valide appaiate (lettura autorizzata solo per
+  questa diagnostica). A_rep = max(0, A_* + c S_h g Z), Z AR(1) bivariato; scenari **E0** (c = 0), **E1**
+  (0,5; bianco), **E2** (1; bianco; riferimento), **E3** (1; ρ = 0,6; correlazione N–S 0,3), **E4** (2; g = √(A_*/mediana(A_*)), mediana sulla griglia completa per emisfero e verità, prima della maschera; ρ = 0,6; 0,3).
   In ogni replica: rumore sulla griglia completa, maschera reale, radice, filtro, derivata, interpolazione, segno, scala; una sola
   realizzazione per i due filtri e i due livelli; vietato perturbare direttamente `R7` o aggiungere rumore per regione.
 
@@ -84,11 +97,15 @@ operativa e vi applica le modifiche della revisione di Claude (§ 9). Dove quest
   | E2, copertura media dell'intervallo nominale 95 % (controllo di propagazione) | 0,92–0,98 | 0,92–0,98 |
   | E2, ampiezza mediana dell'intervallo / sd della verità, massimo | 1,0 | 2,0 |
 
-  Precisione Monte Carlo con la replica intera come unità; stima entro due errori standard dalla soglia → «incerto». Nessuna estensione
-  adattiva delle repliche. Le altre combinazioni (R1, spline, E1/E3/E4, cicli sbilanciati, fasi diverse, modulazione rapida; per ciclo,
+  Guadagno medio ed errore normalizzato sulle **2000 repliche di verifica** (radice dopo la media degli errori quadratici); E0: soglie
+  inclusive applicate direttamente (deterministico); E2: precisione Monte Carlo con la replica intera come unità, metodo delta per l'RMSE;
+  la precisione della copertura è **condizionata** ai 1000 errori di costruzione; stima entro due errori standard (se positivo) dalla
+  soglia → «incerto». Nessuna estensione adattiva delle repliche. «Vicino ai buchi» = centri a distanza ≤ 6 CR dalla CR non valida più
+  vicina; guadagno discreto della spline = ampiezza della risposta a una sinusoide di periodo 12 CR su un segmento uniforme di 240 CR
+  (rapporto dei coefficienti di minimi quadrati sui centri lontani ≥ 24 CR dai bordi). Le altre combinazioni (R1, spline, E1/E3/E4, cicli sbilanciati, fasi diverse, modulazione rapida; per ciclo,
   salita/discesa, centri entro 3 CR dal cambio di segno o vicini ai buchi) si riportano con le stesse tabelle, esiti separati.
 - **Letture:** E0 fallito → SG7 inadeguato per la ricostruzione primaria; E2 fallito → recupero insufficiente sotto quel rumore; «incerto»
-  → verifica aperta; un fallimento della copertura di propagazione è un **errore tecnico** da diagnosticare (non un giudizio sul filtro).
+  → verifica aperta; un fallimento della copertura di propagazione è un'**anomalia di copertura da diagnosticare** (anche con codice corretto i quantili stimati su 1000 repliche possono dare una copertura fuori soglia; non è un giudizio sul filtro).
   **Nessun passaggio automatico alla spline**; P10b resta con SG7 come predittore primario e le prove sintetiche conservate; P10c resta
   obbligatorio. Un fallimento limita le conclusioni fisiche sul predittore latente.
 
@@ -98,27 +115,37 @@ operativa e vi applica le modifiche della revisione di Claude (§ 9). Dove quest
   **a predittore fissato** (colonne osservate congelate per generare e per adattare; risultato condizionato al disegno 03) e **con errore
   del proxy** (risposta generata dalla verità latente; costruzione completa dal proxy grezzo rumoroso ripetuta in ogni replica, colonne
   ricostruite nel fit; anche per M0 e ogni intensità di M1, compreso M1 forte). P10a consegna generatore ripetibile, operatori di filtro,
-  chiavi, posizioni, pesi e le regole per rigenerare le colonne di ritardo (M3) e memoria (M5). Per P10c lo stesso generatore in ogni punto
+  chiavi, posizioni, pesi e le regole per rigenerare le colonne di ritardo (M3: livello filtrato valutato a x − lag, `T1`–`T6`) e memoria
+  (M5: `eq8_hmi_r1.memory` applicata alla radice grezza prima dell'interpolazione, `M1, M2, M3, M5, M8`, anche nella sensibilità con la
+  spline); scala √10 G per entrambe le colonne u, v, derivata per giorno; generatore appaiato anche per M1 forte e per ogni punto di
+  Neyman. Per P10c lo stesso generatore in ogni punto
   della griglia di Neyman. I dettagli di P10b e P10c si fissano nei loro protocolli.
 
 ## 7. Semi, costo, esecuzione (proposta §§ 11–12)
 
 - **Semi 47_830_000–47_839_999** (verificati liberi con grep su `scripts/` e `docs/` il 27/12; da registrare al congelamento in
-  `docs/SEED_REGISTRY.md`): `numpy.random.Generator(PCG64(SeedSequence([base + r, j, e])))`, j = 0–62 nell'ordine delle verità (54 in
-  ordine lessicografico (P, r, ampiezze, disegno emisferico), poi le 9 rapide), e = 1–4; basi 47_830_000 (costruzione, r = 0–999),
-  47_832_000 (verifica, r = 0–1999), 47_835_000 (timing e controlli, r = 0–99); ogni riga registra (base, r, j, e); appaiamento fra filtri
+  `docs/SEED_REGISTRY.md`): `numpy.random.Generator(PCG64(SeedSequence([base + i, j, e])))` con i = indice di replica, j = indice della
+  verità, e = 1–4 (E1–E4). **Ordine delle verità:** j = 2 · (9 iP + 3 ir + ia) + id (indici da zero), P = (120, 147, 174) CR, r_salita =
+  (0,35; 0,50; 0,65), moltiplicatori d'ampiezza dei cicli 24 e 25 ((0,7; 1,3), (1; 1), (1,3; 0,7)), disegno emisferico id = 0 coincidente,
+  1 sfalsato; primarie j = 2, 8, 14, 20, 26, 32, 38, 44, 50; rapide j = 54 + 3 iP + ir (sulle primarie). La tabella completa delle 63
+  verità si pubblica in `results/EQ8_P10A/TRUTHS_P10A.csv` al congelamento. Basi 47_830_000 (costruzione, i = 0–999), 47_832_000 (verifica,
+  i = 0–1999), 47_835_000 (timing e controlli, i = 0–99); ogni riga registra (base, i, j, e); E0 e i riepiloghi aggregati hanno campi di
+  replica nulli e il manifest riporta gli intervalli effettivi; appaiamento fra filtri
   e livelli intenzionale. Prova a secco con basi spostate di +50_000_000 (fuori registro).
 - **Costo:** 63 × 4 × 3000 = 756 000 repliche bivariate più 63 casi deterministici; operatori lineari precalcolati e verificati; un
   processo, un thread BLAS; memoria ≤ 1 GiB. Il tempo per replica si misura con il comando `timing` **prima del congelamento** e si scrive
-  qui; nessuna riduzione delle repliche per il costo.
+  qui: **misurato il 27/12** (un processo, un thread BLAS, macchina libera): verità j = 2, E0 più E1–E4 con 50 + 50 repliche, 0,2 s
+  (≈ 0,5 ms per replica con i due filtri e i due livelli), memoria massima 0,2 GiB; selftest 1,6 s; costo previsto della corsa ≈ 10 min.
+  Nessuna riduzione delle repliche per il costo.
 - **Esecuzione:** parte appena congelato e con la macchina libera (nessuna finestra oraria, decisione di Gianluca del 24/12), unità
   systemd con `MemoryMax=12G`, `MemorySwapMax=0`, una corsa pesante alla volta, ripresa per blocchi chiusi con impronte.
-- **Codice nuovo** (importa senza modificarli `eq8_hmi_r1_prechecks` per `sg`, `interp_at`, costanti, ed `eq8_hmi_r1` per
-  `CYCLE_START_CR`): `scripts/eq8_p10a.py` con comandi `selftest` (pesi SG7, verifiche deterministiche, riproduzione di `T0`/`R7`, chiavi
-  1938/255, derivate analitiche contro differenze finite delle verità, semi distinti, nessuna colonna di risposta letta), `design` (tabella
+- **Codice nuovo** (importa senza modificarli `eq8_hmi_r1_prechecks` per `sg`, `series` e le costanti, ed `eq8_hmi_r1` per
+  `interp_at`, `transform`, `memory`, `CYCLE_START_CR`): `scripts/eq8_p10a.py` con comandi `selftest` (pesi SG7, verifiche deterministiche, riproduzione di `T0`–`T6`, `R7` e delle cinque memorie su
+  entrambi i livelli, chiavi 1938/255, derivate analitiche contro differenze finite delle verità, semi distinti, nessuna colonna di risposta letta), `design` (tabella
   di supporto ed esclusioni, F_h, B_h, S_h), `timing`, `freeze`, `run`, `run --dry --out /tmp/...`; riconteggio indipendente in file
   separato. Prodotti in `results/EQ8_P10A/`: manifest con impronte, supporto, confronto con A, parametri delle verità, diagnostica del
-  rumore, metriche per scenario (non per replica, salvo le prime tre repliche di ogni scenario), coperture, riepilogo delle tolleranze,
+  rumore, metriche per scenario con somme, somme dei quadrati e conteggi (non per replica, salvo le prime tre repliche complete di ogni
+  scenario e fase), quantili per posizione delle repliche di costruzione, coperture, riepilogo delle tolleranze,
   ricevute `FREEZE_P10A.json`, `RUN_RECEIPT_P10A.json`.
 
 ## 8. Ordine
@@ -133,10 +160,10 @@ ACCETTO → congelamento (ricevuta, semi registrati, copia congelata `docs/PROTO
    scadenze per le simulazioni e falle girare sempre»).
 2. **Timing prima del congelamento** (proposta § 11.4 lo poneva dopo): il costo si scrive nel protocollo prima di congelare, come in A-L e
    A-T-V; le prove di timing usano solo verità sintetiche e i semi di controllo.
-3. **Copertura di propagazione come controllo tecnico** (proposta § 8.3–8.4): resta nella tabella, ma un suo fallimento è un errore da
+3. **Copertura di propagazione come controllo tecnico** (proposta § 8.3–8.4): resta nella tabella, ma un suo fallimento è un'anomalia di copertura da
    diagnosticare, non una valutazione del filtro (gli intervalli sono costruiti e verificati sotto lo stesso scenario).
 4. **Segno esplicitamente irrilevante per P10b/P10c** (proposta § 4): il test e la regione usano u² e v²; le colonne firmate servono all'eq.
    (15) e al confronto con S5.
 5. **Lettura dei file di A con `usecols` e controllo d'accesso**: il selftest verifica che nessuna colonna di risposta (efficienza,
    tilt, segno di Hale) venga letta; `eq8_a_bayes.hmi_levels()` non si chiama (legge C2 per intero).
-6. **Semi:** intervallo verificato libero; ogni riga registra (base, r, j, e); prova a secco fuori registro.
+6. **Semi:** intervallo verificato libero; ogni riga registra (base, i, j, e); prova a secco fuori registro.

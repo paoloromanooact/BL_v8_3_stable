@@ -211,3 +211,13 @@
   P7, LEGGIMI). P10a: bozza del protocollo `docs/PROTOCOL_EQ8_P10A_DRAFT.md` rev. 1 (proposta di Codex integrata + revisione di Claude);
   Codex MODIFICO al giro 1 (7 punti: usecols esatti, interp_at di eq8_hmi_r1, MAD esplicito e S_N/S_S, ordine delle verità e semi,
   tolleranze e precisione, consegna M3/M5); rev. 2 in scrittura.
+- **27/12 10:12 — P10a:** protocollo `docs/PROTOCOL_EQ8_P10A_DRAFT.md` rev. 2, Codex **ACCETTO al giro 2** (dopo un primo invio del
+  giro 2 partito per errore mio sulla rev. 1, ripetuto); due correzioni redazionali applicate. Codice `scripts/eq8_p10a.py`: selftest OK
+  (1,6 s; riproduce T0–T6, R7 e le memorie di A a 10⁻¹³; S_N 0,754240 e S_S 0,705850 G come Codex), timing 0,5 ms per replica (corsa ≈ 10
+  min, scritto nel § 7), prova a secco `/tmp/p10a_dry1` (3 verità, semi spostati; tolleranze già fissate e non cambiate). Codex
+  **MODIFICO** sul codice al giro 1 (7 punti); correzioni in corso.
+- **27/12 10:16 — P10a congelato e lanciato:** Codex MODIFICO sul codice ai giri 1–2 (7 + 3 punti), **ACCETTO al giro 3**; copia congelata
+  `docs/PROTOCOL_EQ8_P10A.md`, ricevuta `results/EQ8_P10A/FREEZE_P10A.json` (protocollo, proposta di Codex, codice, moduli importati,
+  ingressi, verità, manifest del disegno), semi 47_830_000–47_839_999 registrati. Corsa `bl-p10a-corsa` (`p10a_corsa.sh`, un processo,
+  MemoryMax 12G) avviata alle 10:16 con la macchina libera. Prossimi: riconteggi di Claude e Codex di P10a; intanto proposta del protocollo
+  P10b (Claude propone, Codex rivede).
