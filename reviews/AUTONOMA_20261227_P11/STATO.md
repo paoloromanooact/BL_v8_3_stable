@@ -86,3 +86,20 @@
   Riscontro HMI a pesi nativi (`P11A_NATIVE_HMI.json`): **match True** (n = 255, Q = 1,5100322605e-12 = P11a). Nota: il sottocomando
   congelato non metteva il generatore E-b nella lista positiva prima dell'impronta: eseguito importando il modulo congelato e
   aggiungendo solo `allow(GENERATOR_EB)` (script invariato, impronta verificata); dichiarato.
+
+## Ripresa 27/12/2026 21:05 (rilancio del sorvegliante dopo il limite d'uso; sessioni 18:05, 19:05, 20:05 terminate subito per limite)
+
+- **21:05** — `IN_ATTESA_CORSA` assente. Stato verificato con Git: ultimo commit 9971023 (P11b-1 congelato, P11c rev. 2). Non committati:
+  `scripts/eq8_p11_joint.py` (modulo congiunto, agente interrotto alle 17:27), `RISPOSTA_CODEX_P11C_PROTOCOLLO_R2.txt` (Codex
+  **MODIFICO al giro 2** su P11c, 10 punti: soglia/p di Λ, reticolo 201 verità e fibre, 500 calibrazioni e verifica di copertura, O2 e
+  HMI sola con 28 coppie di confine, nulle 21/6, alternative/O3, miscele ed etichette, semi 875 M a intervalli contigui, costo sul
+  manifest). Selftest del modulo congiunto (MEMBERS congelato): **2 controlli falliti** (`joint_strong_M2_recovered` sul giocattolo,
+  `real_designs_dense_vs_fast` NaN su MWO R1); `MEMBERS_DEFAULT` punta ancora a /tmp.
+- **21:15** — due agenti: (1) completamento del modulo congiunto + driver del pilota `scripts/eq8_p11b3_pilot.py` (timing, run a
+  lotti con tetto 48 h, summarize, freeze); (2) driver della diagnosi P11b-2 `scripts/eq8_p11b2_diag.py` (processo isolato, ACCESS.json,
+  solo aggregati in uscita, GeneratorParams privato). Nessuna risposta osservata letta. Io: P11c rev. 3 sui punti del giro 2.
+  Prossimo: revisione di Claude dei due driver → Codex fino ad ACCETTO → congelamento P11b-2/3 (FREEZE_P11B2) → `run` diagnosi.
+- **21:30 — P11c rev. 3 (bozza) ACCETTO di Codex al giro 3** (`RISPOSTA_CODEX_P11C_PROTOCOLLO_R3.txt`): testi del giro 2 (punti 2–10)
+  trascritti integralmente; 201 verità di base, 21 nulle Λ₂₁ / 6 M0 Λ₁₀, soglia 990°/999, semi 875 M a intervalli contigui, costo
+  da rimisurare sul manifest. **Congelamento sospeso** fino a: D2 di Gianluca, doppio riscontro e revisione di P11b, costo sul
+  manifest espanso, ACCETTO sul codice P11c, controllo indipendente di Codex. Riscontro dei semi 874 M di Codex in corso.
