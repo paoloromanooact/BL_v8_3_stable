@@ -1,0 +1,2818 @@
+Reading additional input from stdin. Close stdin to start the turn.
+WARNING: This thread is configured to ask a human for approval. `codex exec` runs non-interactively and immediately rejects approval requests it receives.
+- To review requests yourself, run this turn from the TUI.
+- To change the thread's saved reviewer, pass `--approvals-reviewer auto-review` to `codex exec resume`.
+- To disable approval prompts for this and future turns, pass `--config 'approval_policy="never"'` to `codex exec resume`.
+OpenAI Codex v0.180.0
+--------
+workdir: /home/gianluca/BL_v8_3_stable
+model: gpt-6.2-sol
+provider: openai
+approval: on-request
+sandbox: read-only
+reasoning effort: high
+reasoning summaries: none
+session id: 01a2b83f-4fb7-7760-b336-3004b2c795dd
+--------
+user
+Regola permanente: non eseguire comandi Git né usare strumenti Git, nemmeno in sola lettura. Lavori solo su file e risultati locali.
+
+P11b-1 (scelta del secondo catalogo sui soli predittori), revisione del CODICE e della DIMOSTRAZIONE E1/H6, giro 1. Nota di aprile
+§§ 3, 7.1, 8.1, 9.2–9.7; eq. (8) nelle due forme e τ; eq. (9), (13), (15)–(17). Protocollo: docs/PROTOCOL_EQ8_P11B_DRAFT.md rev. 3
+(tuo ACCETTO), §§ 2, 3, 7. P11a è chiuso (commit 340e9df; results/EQ8_P11A/, riconteggi concordi).
+
+Da rivedere:
+1. scripts/eq8_p11b.py (file nuovo; sottocomandi selftest, dry1, p11a-native-hmi; freeze1/choose ancora NotImplementedError).
+   Uscite della prova a secco: /tmp/claude-p11b/dry1_review/ (CHOICE.json, DESIGN.csv, MEMBERS.csv, MATCH_AUDIT.csv, FOLDS.csv).
+   Esito: HMI 03 ammissibile; MWO ≤ 2009 ammissibile su C2 (519 celle, 37/37 addestramenti); MDI ARISE inammissibile (una sola cella
+   del ciclo 24 → g24N e joy24 collineari; addestramenti dei blocchi 3–5 sotto 100 celle; S_MDI/S_MWO = 0,006); scelta MWO.
+   Riscontro con P11a: tagli (i) e (ii) n = 519, Q = 1,4420998975970585e-08, Q₀ = 1,4620650784057103e-08 (= DESIGN_P11A.csv).
+   Le 18 scelte dichiarate dove il protocollo non è esplicito sono elencate qui sotto; chiedo il tuo parere su ciascuna.
+2. reviews/AUTONOMA_20261227_P11/P11B1_EQUIVALENZA_E1_H6.md e scripts/eq8_p11b_bipoles.py (17 controlli su bipoli artificiali
+   superati): verdetto «equivalenza NON dimostrata» come fattore costante esatto: ε_HMI/ε_MDI = G(δ)·(cos λ̄/cos λ_m)·Q_forma, con
+   G(δ) = (δ/2)/sin(δ/2); vale solo al primo ordine con k = 1 (scarti fino a 0,7 % HMI e 1,5 % MWO per separazioni ≤ 20°); segno, Joy,
+   anti-Hale, unità, normalizzazione e fattori geometrici coincidono. Quindi MDI non ammissibile per P11c (§ 2). Nota: anche HMI 03 e
+   MWO B1 non sono esattamente proporzionali al secondo ordine (rapporto 0,999–1,008), ma usano la stessa formula.
+
+Punti aperti su cui chiedo una decisione (proposte di Claude):
+a. Rango negli addestramenti R1. Il ciclo 24 parziale di MWO (6 regioni, CR 2078–2085, 0 celle C2) rende l'addestramento R1
+   dell'ultimo blocco (2071–2085) a rango 10 < 13 (g24N, g24S, joy24 tutti nulli perché le 6 regioni sono nel test o nella guardia).
+   Lettura stretta di § 3 («rango pieno della composizione in ogni addestramento») → arresto. Proposta: in ogni addestramento
+   eliminare le colonne identicamente nulle nell'addestramento (categoria strutturalmente assente da quell'addestramento); le unità di
+   test di quella categoria non hanno predizione fuori blocco e si escludono dalle statistiche fuori blocco con motivo e conteggio;
+   il rango pieno si richiede sulle colonne rimanenti. Le decisioni di ammissibilità restano su C2 come nel codice.
+b. «Riprodurre Q, Q₀, Q/Q₀, n di P11a a pesi nativi» per HMI richiede la covarianza di A (fixed_theta → GENERATOR_E_B.json, generatore
+   E-b stimato in passato sulle risposte), che il § 1 esclude dal selettore. Proposta: eseguire `p11a-native-hmi` come riscontro
+   separato DOPO il congelamento della scelta, fuori dalla decisione (i parametri sono già nella ricevuta congelata di P11a).
+c. Regola NOAA per ARISE inapplicabile (nessuna colonna NOAA nei fogli): registrare come non applicabile.
+d. S confronta proxy diversi (aree MWO contro campo HMI/MDI): la scelta resta MWO in ogni caso; da dichiarare.
+Scelte dichiarate dall'implementazione (riassunto; dettagli in CHOICE.json → declared_choices se presenti, altrimenti nel codice):
+1 criteri di ammissibilità su C2, rango R1 registrato a parte; 2 rango pieno sia di C sia di X = [C, A T²]; 3 Q > 1e-12·zᵀz; 4 blocchi
+dalla prima CR R1 di ciascun catalogo (HMI 2106, MWO 1639, MDI 1916); 5 supporto SG = punti (emisfero, CR) delle due finestre di 7 CR,
+per la cella l'unione dei membri; esclusione se interseca il test nello stesso emisfero; 6 guardia di 7 CR sulla CR dell'unità; blocchi
+senza test non falliti; 7 A T² e A Ṫ² dai valori regionali aggregati con i pesi di flusso (§ 3), non dai valori di centro cella di
+P11a; 8 T* per catalogo con E.reference sul proprio R1; Q in unità native; 9 MWO: CR dal tempo di osservazione, B0 dalla posizione DPD,
+emisfero da lat_flux_weighted; 10 audit MWO: esclusione di tutti i membri pre-taglio di una catena segnalata; NOAA sulle cifre
+iniziali; CR di osservazione contro CR di passaggio delle HARP ±1; 11 maschera MWO = supporto di T0 e R7 (5 righe più della nativa
+P11a); famiglie non ricostruite dopo le perdite SG; 12 MDI: assign_cycles di E-b sull'intero foglio primario, poi restrizione; Φ ≤ 0
+scartate; 13 famiglia MDI = componente del grafo; segnalata se contiene CR ≥ 2097 o tocca HARP ±1 CR; 14 SG su T_raw con NaN dove lo
+stato non è «ok»; 15 HMI: ciclo di cella «first» (composizione originale con età); 16 HARP: tutte le P1 primary/both; 17 abbinamenti
+MDI–MWO solo tabulati; 18 FREEZE_P10B.json aperto solo per il riferimento.
+
+Ambiente in sola lettura: proponi testi o codice, li trascrivo io. Rispondi in italiano, punti numerati: ACCETTO / MODIFICO con
+correzioni puntuali, e la tua decisione sui punti a–d.
+codex
+Leggo il piano e i passaggi di consegne, poi confronto il protocollo con il codice, le uscite locali e la dimostrazione E1/H6. Lavoro in sola lettura, senza Git.
+exec
+/bin/bash -lc 'head -18 docs/BL_WORK_PLAN.md' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+# Piano comune Codex–Claude — sorgente BL e quenching
+
+## Punti fissi del lavoro — decisione corrente dell'utente
+
+**Due pilastri, fase attuale solo HMI.** Questo riquadro prevale sugli ordini storici conservati sotto.
+
+1. **Sorgente BL regione per regione:** P1 e il prodotto osservativo gia costruito. La sua verifica e ancora
+   un obiettivo: mappa–bipolo dentro lo stesso SFT; confronto con osservazioni successive e ripetibilita C;
+   quindi BT, confronto bayesiano dei trasporti con un modello d'errore esplicito. Non presentare i piloti
+   pianificati o i test sintetici come validazione gia ottenuta contro il Sole. Il rapporto con i precedenti
+   bibliografici va dichiarato come replica/estensione, con le differenze di metodo documentate.
+2. **Quenching del tilt:** BQ-HMI confronta la dipendenza dall'attivita; BQ-D studia termini e forme predefiniti
+   (lineare, saturante o altre motivate prima dei nuovi fit), senza trasformare un'associazione in una causa.
+
+**BQ-M e rinviato:** HMI+MWO/eventuale MDI e ponte DPD appartengono alla fase multi-strumento futura, non
+alla fase solo HMI. Gli esiti HMI/MWO/MDI precedenti restano conservati e non vengono riabilitati dal piano.
+L'eventuale sintesi futura sorgente→campo polare (voce P gia pianificata sotto) appartiene al pilastro BL;
+non e un terzo obiettivo operativo ne una ricostruzione del campo polare gia validata.
+
+exec
+/bin/bash -lc "rg -i -m2 'p11b|"'^# '"' docs/PROGRAMMA_EQ8_NOTA_20261215.md" in /home/gianluca/BL_v8_3_stable
+exec
+/bin/bash -lc "rg -i -m2 'p11b|"'^# '"' docs/HANDOFF.md" in /home/gianluca/BL_v8_3_stable
+exec
+/bin/bash -lc "rg -i -m2 'p11b|"'^# '"' docs/PROJECT_STATUS.md" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+# Programma: la nota di aprile (5 pagine) e l'equazione (8) nelle sue due forme
+
+ succeeded in 0ms:
+# Cold restart — SHARP BL
+# Cold restart — SHARP BL v8.3
+
+ succeeded in 0ms:
+# Stato del progetto
+
+exec
+/bin/bash -lc "rg -i -m2 'p11b|"'^# '"' README.md" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+# SHARP BL — sorgente Babcock–Leighton e quenching del tilt con HMI
+
+exec
+/bin/bash -lc 'cat docs/PROTOCOL_EQ8_P11B_DRAFT.md' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+<!-- Proposta di Codex (RISPOSTA_CODEX_P11B_PROPOSTA_R1.txt), trascritta da Claude perché l'ambiente di Codex è in sola lettura. -->
+# P11b — Secondo catalogo e rumore dell’efficienza BL
+
+**Proposta Codex, rev. 3 del 27/12/2026** (rev. 1 di Codex; revisione di Claude MODIFICO in 6 punti; testi sostitutivi di Codex in `reviews/P11_DATI_FISSI_20261227/RISPOSTA_CODEX_P11B_REVISIONE_CLAUDE_R1.txt`, applicati da Claude). Ordine: P11b-1 scelta del catalogo (solo predittori) → congelamento → P11b-2 diagnosi osservata autorizzata → P11b-3 pilota congiunto. Revisione del giro 2 (MODIFICO, 5 punti applicati) e **revisione del giro 3 — ACCETTO di Codex** in `RISPOSTA_CODEX_P11B_PROTOCOLLO_R3.txt`.
+
+## 1. Obiettivo, regole e accesso al dato
+
+Per la nota di aprile, §§ 3, 7.1 e 12, eq. (8), (18)–(19) e (24), P11b stabilisce quale secondo catalogo affiancare a HMI 03 e come trattare il rumore nel confronto fra le due forme dell’efficienza. La scelta del catalogo misura quanta variazione di Ṫ² resta a pari T² e composizione. La diagnosi verifica quanto la dipendenza fra regioni, rotazioni e strumenti incida sul confronto. P11c userà questi risultati per calibrare l’inferenza su \(a_k,b_k,\delta_k\) e sul tempo comune \(\tau\).
+
+Si applicano il piano P11 accettato al giro 2, § 5.2, P11a rev. 3, il § 16 del programma e i due documenti del 27 dicembre nella cartella `reviews/P11_DATI_FISSI_20261227/`. Analisi post hoc su serie già studiate. Registrare gli accessi precedenti, incluso H6.
+
+Tre passaggi in ordine.
+
+1. **Disegno e prove artificiali.** Congelare testo, programmi, ambiente, prove numeriche, registro dei semi, liste positive di colonne e SHA-256 degli ingressi. Il selettore legge solo metadati e predittori. Escludere risposte, posizioni separate delle polarità, tilt, segni individuali, residui, generatori derivati dalle risposte e risultati di potenza. Improntare scelta, righe e blocchi prima di aprire \(y\).
+2. **P11b-2. Diagnosi osservata autorizzata.** Gianluca ha autorizzato il 27/12/2026 l’accesso diagnostico descritto in `reviews/P11_DATI_FISSI_20261227/AUTORIZZAZIONE_GIANLUCA_P11B_20261227.md`. Dopo il congelamento irrevocabile della scelta del catalogo, delle righe e dei blocchi di P11b-1, registrare in `ACCESS.json` autorizzazione e relativa impronta, impronte della scelta e del disegno, liste positive delle colonne e cronologia degli accessi. Prima di aprire \(y\) congelare anche codice e regole della diagnosi e del pilota. Leggere in un processo isolato le sole risposte di HMI 03 e del catalogo scelto. Usarle esclusivamente per la diagnosi del rumore del § 4, con residui M0 di sola composizione, fit M1 interno sui soli addestramenti e predizioni fuori blocco. Sono ammessi il controllo M0 completo di P10c e la ristima finale M1 sull’intero catalogo per costruire il generatore del rumore, come specificato al § 4. Mantenere risposte, residui individuali, predizioni e coefficienti di media all’interno del processo autorizzato. Esportare dal dato osservato esclusivamente statistiche aggregate della diagnosi e parametri del rumore. Escludere profili, stime di τ e confronti osservati fra le forme dell’eq. (8) fino a P11d. Restano chiusi gli accessi storici di P10b e B1.
+3. **Verifica sintetica.** Congelare l’algoritmo prima della diagnosi, poi improntare esito e scenari per P11c. La scelta del catalogo diventa definitiva al primo passaggio. Ogni modifica sostanziale richiede nuova revisione e dichiarazione degli accessi già avvenuti.
+
+## 2. Cataloghi, finestre e famiglie
+
+Nota §§ 4.1, 5.1, 6, 8.1 e 9.2–9.7, eq. (9), (13), (15)–(17).
+
+### HMI 03
+
+Usare R1 completo e C2 ricostruito come in A/P10b da `results/EQ8_HMI/R1/OBSERVED/ROWS_R1_sqrt_masked.csv`. Conservare `family_id`, T0 e R7 congelati. Riconciliare chiavi `HARPNUM,T_REC`, membri e pesi con A. HMI 01b resta il riferimento storico per O2.
+
+### Mount Wilson
+
+Usare `results/MWO_TILT_CATALOGUE_RELEASE/MWO_TILT_CATALOGUE_ALL_1974_2012.csv`, tabella ALL di B1 rev. 3, dal 01/03/1976 al **31/12/2009 incluso UTC** per `mwo_time_utc`, cicli 21–24. Tagliare prima di costruire famiglie, predittori e celle. Conservare il ciclo 24 parziale e contarne separatamente il contributo.
+
+Ricostruire le famiglie come in B0 mediante componenti connesse nello stesso emisfero fra CR consecutive, \(|\Delta\mathrm{lat}|\le5°\) e distanza circolare in longitudine ≤15°. Proseguire le catene al cambio di ciclo.
+
+Riprodurre entrambi i tagli di P11a § 6 per riscontro. Il taglio regionale con predittori ricalcolati è quello che interessa la scelta. Usare le aree giornaliere emisferiche H6 di B1, \(T=\sqrt{A/100}\), SG7 quadratico e sole CR complete entro il taglio.
+
+### MDI di ARISE v4.0
+
+Ho verificato la presenza locale di entrambi i fogli nella cartella `/storage/shared/gianluca/ARISE/A-live-homogeneous-database-of-solar-active-regions-4.0/`.
+
+- `database_remove_repeat_ARs.xlsx` è il primario.
+- `database_allARs.xlsx` serve per ricostruire i ritorni e verificare le esclusioni.
+- `results/EQ8_E/PREDICTORS_MDI_HMI.csv` contiene la serie E-a2 con strumento, copertura, `T_raw`, `T` e `Tdot_per_day`.
+
+Primo foglio, colonne A, B, G, H, K, L come in `scripts/eq8_e_power.py`. Chiave unica `(CR,Label)` interna a ciascun foglio. CR 1909–2096, passaggio \(X=\mathrm{CR}+1-\mathrm{lon}/360\), data come E-b dal 01/08/1996. La parte HMI di ARISE inizia alla **CR 2097**. Flusso \(\Phi=(F_{\rm pos}+|F_{\rm neg}|)/1{,}36\) sulla scala E-b, registrando le unità native. Cicli 23–24 secondo E-b con soli metadati MDI ed esclusione degli ambigui.
+
+Usare le sole righe MDI di E-a2. Ricalcolare SG7 quadratico sulla serie `T_raw` con maschere e unità E-a2. Riconciliare l’interno con la serie locale e verificare che nessuna finestra attraversi la CR 2097.
+
+### Deduplica e sovrapposizioni
+
+Trasformare le HARP P1 `primary` e `both` in coordinate P0 con `scripts/eq8_arise_match_p0.py`. Su `allARs` costruire catene B0 come sopra. Collegare il primario per CR, emisfero e distanze entro le stesse tolleranze, conservando tutti i candidati nelle ambiguità. Le etichette possono cambiare fra fogli.
+
+Usare anche le posizioni ARISE HMI dalla CR 2097 per l’audit. Eliminare l’intera componente MDI se contiene una riga HMI, tocca una HARP nello stesso emisfero entro ±1 CR e le tolleranze B0, oppure ha un NOAA comune documentato entro ±2 CR. I primari senza legame ad `allARs` restano nodi con posizione propria e stessi controlli. Riapplicare B0 sui primari collegando anche i membri della stessa catena. Contare esclusioni e ambiguità.
+
+Per MWO eseguire lo stesso audit geometrico e NOAA contro HMI. Usare le righe successive al taglio esclusivamente per rintracciare famiglie a cavallo. Escludere le famiglie condivise senza importare membri futuri nel disegno.
+
+MDI e MWO coprono insieme parte del 1996–2009. Tabulare intersezione temporale, CR×emisfero comuni, abbinamenti geometrici e componenti ambigue. **Entra in P11c un solo catalogo storico.**
+
+### R1, C2 e confrontabilità fisica
+
+Per entrambi i candidati documentare per riga le due finestre di sette CR dell’interpolazione lineare fra centri, una se coincidente. Richiedere supporto intero valido, senza estrapolazioni. Riportare differenze dalla maschera nativa P11a. HMI conserva il disegno congelato con audit del supporto originario. Registrare anche le calibrazioni esterne comuni. Ṫ al giorno, τ in anni di 365,25 giorni.
+
+R1 contiene tutte le regioni valide. C2, livello primario proposto per P11c, usa CR×emisfero con almeno tre membri. \(A\) aggrega con pesi di flusso normalizzati per cella. Iniettare il segnale regionale e aggregare successivamente anche la media non lineare.
+
+Composizione HMI originale. Per entrambi i candidati usare intercette ciclo×emisfero, \(|\mathrm{lat}|-15°\) per ciclo e \(\log(\Phi/\Phi_{\rm med})\). Per i raggruppamenti C2 usare il ciclo di massimo flusso come in B1. Eliminare solo categorie strutturalmente assenti sull’intero disegno.
+
+Risposta HMI `response_e_mm`, MWO B1 § 1, MDI lettore E1 di H6 aree con segno del ciclo pertinente. Prima del congelamento di P11b-1 dimostrare algebricamente l’equivalenza della risposta MDI E1/H6 con HMI 03 e MWO B1, a meno di un fattore costante assorbibile nella composizione. Verificare su bipoli artificiali orientamento Joy, anti-Hale, unità, normalizzazione e fattori geometrici di ARISE. Documentare la risposta effettiva di ARISE. In assenza della dimostrazione dichiarare MDI non ammissibile per P11c. Scegliere MWO se ammissibile, altrimenti applicare l’arresto del § 3. Vietate correzioni stimate dai contrasti osservati.
+
+## 3. Scelta irrevocabile sui predittori
+
+Nota §§ 3, 7.1 e 9.7.
+
+Blocchi consecutivi di 12 CR dalla prima CR, entrambi gli emisferi. Unire l’ultimo resto inferiore a 6 CR al precedente. Escludere dall’addestramento le 7 CR per lato attorno al test, ogni supporto SG condiviso e ogni famiglia del test. In C2 escludere l’intera cella contaminata. Conservare tutte le regioni del test.
+
+Richiedere rango pieno della composizione in ogni addestramento, valori singolari relativi \(>10^{-10}\) dopo normalizzazione delle colonne, almeno 100 celle totali, 8 blocchi con celle, 30 celle per emisfero, \(Q_0>0\) e \(Q>0\). Controllare specialmente gli ultimi blocchi MDI del ciclo 24. Escludere ogni candidato inammissibile con motivo. HMI inammissibile o entrambi i candidati esclusi comportano arresto prima delle risposte.
+
+Riprodurre \(Q,Q_0,Q/Q_0,n\) di P11a a pesi nativi. Per scegliere ricalcolare per entrambi con \(W=I\) su C2, \(X=[C,A T^2]\), \(z=A\dot T^2\), \(Q\) somma dei quadrati residui della proiezione di \(z\) su \(X\) e \(Q_0\) sulle sole intercette. Usare il punteggio adimensionale
+
+\[
+S=Q\,365{,}25^4/T_*^4,
+\]
+
+con \(T_*>0\) da `eq8_hmi_r1.reference`, mediana delle medie CR×emisfero di T0 su R1. Misura la leva sulla derivata annua al riferimento di ampiezza a parità di varianza di cella. Riportare quote di \(Q\) per ciclo e blocco, famiglie, regioni, celle, finestre perse e rango.
+
+**MWO è la scelta predefinita.** Scegliere MDI solo se unico ammissibile o se \(S_{\rm MDI}>1{,}20 S_{\rm MWO}\). Il 20% è il margine convenzionale proposto per cambiare il piano accettato. Escludere potenza, rumore stimato e risposta dalla decisione. Se MWO è ammissibile, usare HMI–MWO per la prima prova artificiale di P11b-3, anche se MDI vince. Se MDI vince, usare per MWO solo predittori e media artificiale. Registrare la prova fra quelle del § 7 con \(f=0\) e includerne il costo nel tetto di 48 ore. Per il timing e le quattro serie di repliche del § 6 usare HMI e il catalogo scelto.
+
+## 4. Diagnosi e scelta del rumore
+
+Nota §§ 7.1, 9.7 e 10.4–5. Applicare separatamente la stessa procedura a HMI e al secondo catalogo.
+
+Fissare prima del dato le classi di flusso ai terzili R1 di catalogo, quantile lineare, uguaglianze nella classe inferiore. In C2 usare i terzili del flusso totale di cella. Usare identificativi globali delle famiglie anche a cavallo dei cicli.
+
+### Modelli candidati
+
+Per HMI documentare separatamente A `fixed_theta(hmi)` con \(w=v/2\) e P10c con \(w=0\) e \(\phi=0{,}18\) nel generatore. Confrontare s1–s4 e bande storiche del riepilogo autorizzato. Registrare le differenze di perimetro.
+
+Per la nuova procedura G0 usare la struttura A con parametri ristimati su ciascun catalogo. Su R1 porre
+
+\[
+\Sigma_0=\operatorname{diag}\{s^2(\Phi/\Phi_{\rm med})^{2q}\}+vK+wF,
+\quad K_{ij}=1_{h_i=h_j}\phi^{|\mathrm{CR}_i-\mathrm{CR}_j|},
+\quad F_{ij}=1_{f_i=f_j}.
+\]
+
+G1 sostituisce la legge di potenza con tre scale regionali per classe, ammette correlazione emisferica \(\rho\) al posto dello zero fra emisferi e persistenza \((1-p)\phi^d+p\,0{,}8^d\). Famiglie senza coppie implicano \(w=0\) strutturale. C2 usa sempre \(A\Sigma A^\top\). R1 e C2 rappresentano gli stessi dati e le loro verosimiglianze non si moltiplicano.
+
+### Addestramento
+
+Su ogni addestramento R1 stimare M1 interno con \(c=0,\ldots,0{,}80\) a passo 0,05, composizione divisa per \(1+aT^2\), \(a=c/[(1-c)T_*^2]\). Primo fit OLS, poi due alternanze fra REML sui residui della media corrente con matrice di media corrente e profilo GLS M1 a rumore fissato. Parità al \(c\) minore.
+
+Vincoli proposti in Mm e Mm² per scale e varianze rispettivamente.
+
+| Parametro | Intervallo |
+|---|---|
+| \(s\) o scale di classe | 1–200 |
+| \(q\) | −1–0,5 |
+| \(v,w\) | 0–4000 |
+| \(\phi\) | 0–0,75 |
+| \(\rho\) | −0,8–0,8 |
+| \(p\) | 0–1 |
+
+L-BFGS-B in coordinate riscalate a \([0,1]\). Iniziali \((s,q,v,\phi,w)=(15;-0{,}25;25;0{,}18;12{,}5)\) e \((30;0;100;0{,}5;50)\). G1 parte con scale uguali a \(s\), \(\rho=0\) e \(p\) rispettivamente 0,1 e 0,5. Minimo convergente, parità a \(10^{-8}\) al primo avvio. Fallimento di entrambi gli avvii comporta arresto. Usare fattorizzazioni a rango ridotto e riscontri densi.
+
+### Residui osservati fuori blocco
+
+Per ogni addestramento stimare entrambi i rumori, rifare GLS M0 di sola composizione con ciascuno, separatamente R1 e C2. Sul test calcolare
+
+\[
+B=C_{\rm test}(C_{\rm train}^{\top}W C_{\rm train})^{-1}C_{\rm train}^{\top}W,
+\quad e=y_{\rm test}-B y_{\rm train},
+\]
+\[
+V=[I,-B]\Sigma_{(\rm test,train)}[I,-B]^\top,\qquad
+z_i=e_i/\sqrt{V_{ii}},
+\]
+
+con \(W=\Sigma_{\rm train}^{-1}\) al livello pertinente. Nessun aggiornamento dal test. Conservare anche il controllo M0 sul campione completo di P10c con la sua varianza proiettata.
+
+Unire le predizioni fuori blocco per chiave unica. Statistiche per catalogo, modello e livello, coppie non ordinate con peso unitario e distanze in CR effettive.
+
+- s1–s4 di P10c su C2, RMS globale anche R1, RMS e media per terzile e rapporto delle varianze alto/basso.
+- Pearson sulle medie di \(z\) per CR×emisfero, R1 pesato per flusso e C2 diretto. Stesso emisfero a \(d=1,2,3,4–6,7–12\), anche separato N e S. N–S a \(d=0\) e N(t) contro S(t+d) per \(d=\pm1,\pm2,\pm3\).
+- Media dei prodotti \(z_i z_j\) per membri della stessa famiglia a \(d=1\) e \(2–6\). Sottrarre la media delle altre coppie allo stesso \(d\) ed emisfero, ponderata secondo le coppie familiari. In C2 usare l’intersezione delle liste. Ripetere fra cicli diversi dello stesso emisfero a \(d=1–6\) e \(7–12\). Riportare prodotti delle medie dei blocchi consecutivi ai cambi ciclo e conteggi per confine.
+- Verifiche riservate, escluse dalla scelta del modello, su eccesso di curtosi entro cella come B1, quota \(|z|>2\) e correlazione dei quadrati delle medie a \(d=2–6\).
+
+Meno di 10 unità per gruppo o coppie, meno di 5 famiglie distinte per contrasto familiare o varianza nulla rendono la statistica indisponibile con causa. Se mancano RMS, classi, \(d=1\), entrambi i ritardi 2 e 3 o N–S simultaneo, diagnosi incompleta. Contrasto familiare assente con ritorni esistenti o pochi confini richiedono gli stress del § 5.
+
+### Adozione e verifica
+
+Score predittivo gaussiano marginale del blocco con M0 e \(V\),
+
+\[
+-\{\log|V|+e^\top V^{-1}e+n\log(2\pi)\}/(2n).
+\]
+
+Per ogni livello calcolare la media dei guadagni G1−G0 pesata per \(n\). **Adottare G1 nel singolo catalogo** se il guadagno C2 supera 0,01 nat/cella, quello R1 è ≥0 e il guadagno C2 è strettamente positivo in almeno due terzi dei blocchi non vuoti. Altrimenti usare G0.
+
+Ristimare il prescelto sull’intero catalogo per costruire il generatore M1 e la covarianza finale. Per ogni eventuale previsione O1 ripetere la scelta nei soli addestramenti esterni con blocchi interni e stesse esclusioni. Se impossibile, O1 indisponibile.
+
+Per ciascuno scenario trattenuto e ciascuna media applicare le numerosità, l’ordine statistico e il calcolo di \(p\) del § 6 al massimo degli scarti assoluti standardizzati su cataloghi, livelli e statistiche, includendo G0, G1 e procedura selezionata. Coordinate strutturalmente degeneri escluse a priori. Scala simulata nulla richiede uguaglianza esatta. Altre degenerazioni inattese fermano il confronto.
+
+Mostrare separatamente M0, M1 e M2. Verificare la procedura selezionata con un massimo proprio sulle due serie e livelli, comprese le statistiche riservate. Un vettore osservato deve rientrare **per intero** nelle bande di uno stesso scenario. Se nessuno scenario centrale M0/M1 passa, sospendere la validazione del rumore anche se passa solo M2. Segnalare possibile segnale nella media. Nessun ritorno opportunistico a G0. Le bande sono condizionate a parametri stimati. Verificare la frequenza di esclusione su repliche indipendenti.
+
+## 5. Dipendenza fra cicli e cataloghi
+
+Nota §§ 8.1, 9.7 e 10.5.
+
+Verificare chiavi, catene, supporti SG e fonti comuni, distanza fra ultimo e primo membro, calibrazioni, cicli comuni e quote di leva. Un ciclo comune può avere un errore condiviso anche con anni disgiunti. Senza epoche comuni la correlazione simultanea fra strumenti non è stimabile.
+
+Riportare anche i prodotti delle medie \(z\) ai due lati del taglio per emisfero nelle ultime e prime 12 e 24 CR. Confrontarli nelle bande, descrittivi se meno di 10 coppie. Una mancata reiezione lascia aperta l’ipotesi di dipendenza.
+
+Assunzione primaria condizionata a predittori e composizione. Ammettere blocchi diagonali solo se audit pulito, supporti disgiunti e nessuna dipendenza documentata residua.
+
+Per gli stress introdurre una componente \(U\) per ciclo solare condivisa fra strumenti ed emisferi, carico regionale \(u_i=(|\mathrm{lat}_i|-15)/15\), e una componente temporale attraverso il taglio con distanza CR assoluta, stesso emisfero e \(\phi=0{,}8\). Per catalogo \(k\) aggiungere
+
+\[
+s_k\sqrt\eta\,u_i U_{\rm ciclo}+\sqrt{\eta v_k}\,L_{\rm CR,h},
+\]
+
+con \(U\) standard indipendenti per ciclo, \(L\) AR unitario, \(\eta=0{,}25\) e 1, invertendo anche il segno dei due carichi del secondo. \(s_k\) è la scala alla mediana. Se ci sono supporti comuni aggiungere una componente condivisa con carichi dati dai pesi SG della derivata normalizzati in norma euclidea per serie sorgente, ampiezza \(\sqrt{\eta v_k}\). Simulare e aggregare con \(A\).
+
+Se emerge dipendenza documentata, imporre in P11c covarianza a blocchi con termini incrociati di questi fattori, distribuzione congiunta anche per le evidenze e calibrazione sul caso peggiore degli scenari, inclusa \(\eta=0\). Se manca giustificazione dei carichi o l’audit trova duplicati irrisolti, fermare il prodotto indipendente e il verdetto congiunto. Consegnare disegni separati per revisione. Se il livello fallisce sotto dipendenza, sospendere il congiunto fino a nuova calibrazione.
+
+## 6. Sintetici, falsi positivi e stabilità numerica
+
+Nota §§ 3, 7.1, 9.7 e 12.
+
+Prima dell’accesso usare intercette 10 Mm, altre colonne zero e G0 alla prima iniziale. Per il timing artificiale dei 13 scenari usare le sette medie definite sotto con numeratore artificiale, G0 e G1 alle rispettive prime iniziali e le modifiche previste per ciascuno scenario. Per lo scenario 13 ricavare i residui M1 da un campione artificiale G0 generato con un figlio dedicato del seme di timing. Dopo accesso usare numeratore M1 interno per catalogo ed errori centrati ricavati dal REML M1 post-congelamento. Condizionare a disegno, supporti, selezione di regioni e famiglie osservati. Controllare identità di maschere, flussi, classi e aggregazione in ogni replica. La calibrazione resta condizionata alla selezione osservabile. Una selezione ignota dipendente da \(y\) rimane fuori dalla verifica.
+
+**Tredici scenari di rumore**, nell’ordine seguente, partendo da G0 stimato per entrambi.
+
+1. Base.
+2. \(\phi=0{,}6\).
+3. \(w=v/2\).
+4. \(\phi=0{,}6,\ w=v\).
+5. G1 stimato.
+6. G1 con innovazioni regionali t₅ standardizzate e \(p=0{,}5\).
+7. Stress di confine con \(\eta=1\), segno positivo.
+8. Stesso stress, segno negativo.
+9. Stress con \(\eta=0{,}25\), segno positivo.
+10. Stesso stress, segno negativo.
+11. Solo HMI persistente e familiare.
+12. Solo il secondo persistente e familiare.
+13. Controllo semiparametrico § 16 con residui R1 M1 centrati per cella, segni per famiglia e medie di cella con moltiplicatori gaussiani Bartlett di banda 6 come B1. Ricentratura esatta dopo i segni. Per celle singole usare la sola media.
+
+Negli stress 7–12 usare \(\phi=0{,}6,w=v\) nei cataloghi interessati. Se \(v=0\) negli stress usare \(v=\max(v,0.1s^2)\).
+
+Per scenario generare sette medie.
+
+- M0.
+- M1 con coppie \((c_H,c_k)\) pari a \((0{,}10;0{,}10),(0;0{,}10),(0{,}10;0),(0{,}45;0{,}45)\).
+- M2 con entrambe a 0,10 e τ comune da \(\delta_H=0{,}20\) secondo P11a § 4.
+- M2 a τ=1 anno e \(c=(0{,}10;0)\).
+
+Sono 91 combinazioni. **Sotto M2 il rifiuto di M1 da parte di Λ₂₁ misura potenza.** Misurare separatamente la falsa segnalazione di rumore sotto M2 corretto tramite bande generate sotto la medesima media, la frequenza di adozione G1 e le mancate diagnosi.
+
+Per ogni replica ricreare \(y\) R1 e C2 derivata, ripetere blocchi, stima, scelta, ristima, GLS e controlli. Riutilizzare soltanto matrici indipendenti da \(y\).
+
+**P11b-3. Pilota congiunto su C2 per l’eq. (8).** Implementare in `scripts/eq8_p11_joint.py` la statistica condivisa da P11b e P11c. Calcolare Λ₁₀ e Λ₂₁ come due volte le differenze di log-verosimiglianza gaussiane profilate, con rumore selezionato comune alle forme nella replica, composizioni e \(a_k\) liberi per catalogo e unico τ. Usare nodi \(c\) e τ P10b aggiungendo le verità, zero, assi e chiusure di sola derivata nel limite comune \(\tau\to\infty\) con \(b_k\) liberi. Nel caso indipendente sommare i profili dei cataloghi a ciascun τ prima di massimizzare. P11b mette alla prova il prodotto anche nei mondi dipendenti. P11c usa lo stesso modulo e ricalibra integralmente la procedura definitiva.
+
+Per ogni scenario trattenuto e ciascuna delle sette medie usare quattro insiemi indipendenti di repliche congiunte. Per le bande del § 4 usare 200 repliche pilota per centri e scale e 999 nuove per i massimi. Usare il 950° massimo ordinato, estremi inclusi, e \(p=(1+\#\{\max\ge\max_{\rm oss}\})/1000\). Per il livello usare 999 repliche di calibrazione e 1.000 nuove di verifica. Sulle stesse 1.000 verifiche misurare anche le frequenze di esclusione dalle bande fissate in precedenza. Mantenere separate calibrazione e verifica.
+
+Per ciascuna statistica fissare un’unica soglia pari al massimo dei quantili `higher` 0,99, 990° valore ordinato su 999, su tutti gli scenari trattenuti e tutte le medie nulle pertinenti. Rifiuto stretto. Per Λ₂₁ le nulle sono M0 e le quattro M1, per Λ₁₀ solo M0. Per ciascun conteggio di verifica calcolare il limite superiore Clopper–Pearson unilaterale con probabilità di coda \(0{,}05/78\), mantenendo il divisore 78 anche con griglia ridotta. Per procedere col riferimento indipendente ogni limite deve essere ≤5%, ossia al massimo 28 rifiuti su 1.000 per ciascun controllo eseguito. Riportare Wilson 95%, denominatori, frequenze per modello adottato e guadagni. In caso di superamento sospendere il riferimento indipendente, identificare scenario e causa e richiedere revisione. Il superamento favorevole del pilota riguarda solo la griglia eseguita e le soglie ottenute. P11c rifà tutte le calibrazioni con procedura definitiva, disturbi, scelta e stima ripetute, generatori asimmetrici, M3/M5, prior e inversioni.
+
+**Tetto di 48 ore di macchina per P11b-3.** Prima del lancio ordinario misurare 32 repliche congiunte complete per ciascuno dei 13 scenari di rumore e ciascuna delle sette medie, su dati artificiali, con la concorrenza prevista per la corsa. Includere nel preventivo timing, raffinamenti numerici, letture, scritture e checkpoint secondo il § 7. Congelare in `TIMING.json` tempi, preventivi e griglia prima di esaminare gli esiti del pilota. Usare l’ordine di priorità **1, 2, 3, 5, 7, 8, 13, 4, 6, 9, 10, 11, 12**. Se il preventivo completo supera 48 ore, scegliere il più lungo prefisso che rientra nel tetto e comprende almeno i primi sette scenari. Conservare tutte le medie e tutte le repliche per combinazione. Se i primi sette superano il tetto, fermarsi per revisione. Al raggiungimento del tetto effettivo salvare lo stato e sospendere la corsa incompleta per revisione. Registrare gli scenari omessi come non verificati e mantenere gli identificativi originari.
+
+Riprendere integralmente il controllo numerico P10b, inclusi casi entro 10% dalla soglia e di bordo, primi 200 per scenario, griglie annidate conservando nodi speciali, poi ulteriore dimezzamento, tolleranza 0,02 e cambi di classe ≤1% per scenario. Controllare anche soglie ricalcolate raffinando tutti i casi di calibrazione sopra il 98° percentile per nulla. Registrare gli scarti.
+
+Λ sotto \(-10^{-9}\), valori non finiti, Cholesky fallita, chiave mancante, replica fallita o discrepanza irrisolta comportano arresto senza sostituzione. Piccoli negativi entro tolleranza a zero. Il controllo storico P10b resta registrato.
+
+## 7. Semi, risorse, uscite e responsabilità
+
+**Intervallo candidato 874_000_000–874_999_999, estremi inclusi.** Prima di assegnarlo espandere in `scripts/`, `python/` e `docs/SEED_REGISTRY.md` le basi calcolate, gli offset, le progressioni e le prenotazioni indirette per tutti gli indici ammessi. Registrare formule, domini e intersezioni. Risolvere prima del congelamento ogni formula con dominio indeterminato che possa raggiungere la fascia. In caso di collisione fermarsi. Registrare la riserva prima del primo lancio.
+
+Usare il seme \(874\,000\,000+100\,000f+1000j+r\), con \(j=7(\mathrm{scenario}-1)+\mathrm{media}\), scenari numerati 1–13 come al § 6 e medie 0–6 nell’ordine elencato. Usare \(f=0\) per prove, 1 per timing, 2 per il pilota delle bande, 3 per i massimi delle bande, 5 per calibrazione, 7 per verifica e 9 per il riscontro indipendente sintetico. Indice \(r\) a base zero, rispettivamente 0–31 per timing, 0–199 per il pilota delle bande, 0–998 per massimi e calibrazione, 0–999 per verifica. Per prove e riscontro sintetico fissare prima del lancio liste di chiavi uniche con \(0\le r<1000\). Lasciare riservati i blocchi inutilizzati. PCG64 con `SeedSequence` e figli fissi per cataloghi, componenti comuni e innovazioni. Una replica congiunta per seme. Riconteggi e raffinamenti della stessa replica riusano gli stessi figli.
+
+**Costo ordinario.** Per \(m\) scenari di rumore eseguire \(7m(200+999+999+1000)=22\,386m\) repliche congiunte. Sono 291.018 repliche con 13 scenari e 156.702 con sette, oltre a 2.912 repliche di timing, prove e raffinamenti. A 12 processi efficienti e 1–10 s per replica, la sola corsa ordinaria richiede circa 6,7–67,4 ore con 13 scenari e 3,6–36,3 ore con sette. Per il tetto del § 6 usare il tempo di parete misurato alla concorrenza effettiva, BLAS a un thread per processo. Per ciascuna combinazione proiettare il costo ordinario dal tempo medio misurato e aggiungere il costo dei controlli fini sulla quota prevista dal protocollo numerico. Registrare separatamente tempi ordinari e fini, ipotesi sulle quote da raffinare, costi fissi, RAM massima, spazio su disco e preventivo per ciascun prefisso. Contare una sola volta le operazioni già incluse nei tempi misurati. Eseguire le corse lunghe di notte, automaticamente, a lotti riprendibili con checkpoint atomici per chiave.
+
+**Claude revisiona il testo e implementa** `scripts/eq8_p11b.py`, il modulo condiviso `scripts/eq8_p11_joint.py` (usato anche da P11c) e i controlli separati. In `results/EQ8_P11B/` produrre i seguenti file.
+
+| Uscite | Contenuto |
+|---|---|
+| `FREEZE_P11B.json`, `ACCESS.json` | Impronte, ambiente, autorizzazione, colonne e cronologia |
+| `DESIGN.csv`, `MEMBERS.csv`, `MATCH_AUDIT.csv`, `CHOICE.json`, `FOLDS.csv` | Chiavi, supporti, famiglie, esclusioni, punteggi, scelta e blocchi |
+| `NOISE.csv`, `SCORES.csv`, `BANDS.csv`, `DEPENDENCE.json` | Covarianze, convergenza, guadagni, diagnostiche osservate, estremi, scenari, conteggi e dipendenze |
+| `REPLICATES.jsonl.gz`, `LEVEL.csv`, `NUMERIC.json`, `TIMING.json` | Fase, scenario, media, replica, seme, selezioni, statistiche, fallimenti e costi |
+| `STATUS.json` e ricevuta finale | Accesso autorizzato, data e perimetro dell’eventuale lettura, esclusioni, adeguatezza, dipendenza, arresti, livello e perimetro verificato |
+
+**Codex rivede prima del congelamento** filtri di lettura, equivalenza fisica E1/B1, famiglie transitive, date, SG e unità, Q e scelta, separazione dei blocchi, REML e varianza predittiva, bande e selezione replicata, dipendenza, semi, costi e stabilità.
+
+Prove obbligatorie con ritorni a cavallo di ciclo, lacune, supporti al bordo, cataloghi duplicati, perdita di rango, covarianza densa contro fattorizzata con errore relativo ≤\(10^{-8}\) su score e varianze con pavimento 1, segnale M2 e nulli. Dopo la corsa Claude e Codex ricontano indipendentemente da chiavi, statistiche e repliche. Confrontano scelte, massimi, bande, falsi positivi e arresti prima del passaggio a P11c. Claude aggiorna il documento di passaggio e la proposta per la tabella D dopo doppio riscontro.
+
+## 8. Vincolo per P11c–d
+
+Congelare in P11c la modifica dichiarata del § 16 di Gianluca. Riportare sempre in P11d stime ed errori di \(a_k,b_k,\delta_k,\tau\), mediana, 1σ, intervalli 5–95% e 95% e inversione calibrata, anche per insiemi disgiunti o illimitati. Scrivere **«τ non identificato sul dato»** se falliscono O3 o identificazione. Conservare O1–O3 e soglia di discriminazione dell’80%.
+
+Includere probabilità percentuali M0/M1/M2, prior e sensibilità, classi di affidabilità e Brier, superamenti di 0,5/1/2 anni contro prior, limiti al 95%, Λ₂₁ e Λ₁₀ con p calibrati, potenza ed effetto minimo rilevabile. Ogni uscita porta l’etichetta calibrato, nominale o non affidabile. In caso di impedimento numerico dichiarare l’uscita indisponibile e il motivo.
+
+Prima del congelamento verificare l’espansione degli intervalli di semi calcolati indirettamente, l’ammissibilità dei blocchi del ciclo 24 parziale e l’equivalenza fisica della risposta ARISE. In P11b-3, prima del lancio ordinario, misurare i tempi e fissare la griglia in `TIMING.json` come al § 6. Le soglie nuove di scelta e adozione sono proposte di questa revisione.
+
+exec
+/bin/bash -lc 'cat reviews/AUTONOMA_20261227_P11/P11B1_EQUIVALENZA_E1_H6.md' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+# P11b-1 — Equivalenza della risposta MDI E1/H6 con HMI 03 e MWO B1
+
+Data: 27/12/2026. Autore: Claude, sottoagente della sessione autonoma P11. Stato: **proposta per la revisione di Codex**.
+Non è un protocollo e non è congelata.
+
+Il compito viene da `docs/PROTOCOL_EQ8_P11B_DRAFT.md` rev. 3, § 2, capoverso «R1, C2 e confrontabilità fisica», riga 64:
+«dimostrare algebricamente l'equivalenza della risposta MDI E1/H6 con HMI 03 e MWO B1, a meno di un fattore costante
+assorbibile nella composizione [...]. In assenza della dimostrazione dichiarare MDI non ammissibile per P11c. Vietate
+correzioni stimate dai contrasti osservati.»
+
+Punti della nota (`docs/sharp_bl_diagnostics.pdf`):
+- § 2, eq. (3): contributo dipolare δDᵢ ∝ Φᵢ dᵢ cos λᵢ sin αᵢ;
+- § 4.1, eq. (9)–(10), e § 5.1, eq. (13): efficienza normalizzata in flusso;
+- § 9.2–9.3: tilt di Joy firmato e Hᵢ;
+- eq. (8): attraverso la scelta del catalogo per P11c.
+
+Verifica numerica: `scripts/eq8_p11b_bipoles.py`, solo su bipoli artificiali.
+
+**Accessi dichiarati.** Ho letto:
+- codice e documentazione;
+- le righe 1–2 di intestazione dei due fogli ARISE (solo celle di testo);
+- le intestazioni FITS (solo metadati) di due mappe sinottiche locali: MDI polfil CR 2000 e HMI CR 2100.
+
+Non ho letto nessun valore di Dᵢ, efficienza, tilt, posizione delle polarità o segno individuale, in nessun catalogo e in
+nessuna era. Una lettura va però dichiarata: il `README.md` della release MWO, letto per le definizioni delle colonne,
+contiene la tabella descrittiva «Joy's law per cycle», cioè coefficienti di tilt aggregati per ciclo ed emisfero. È
+già nota al progetto (B1 § 0) e non è stata usata.
+
+---
+
+## 0. Verdetto
+
+**Equivalenza non dimostrata.** Come identità con un fattore costante, l'equivalenza è **falsa**. Vale solo al primo
+ordine nella geometria della regione, con **k = 1**.
+
+L'algebra (§ 2) dà, per qualunque distribuzione di pixel:
+
+ε_HMI / ε_MDI = G(δ) · [cos λ̄ / cos λ_m] · Q_forma,  con G(δ) = (δ/2) / sin(δ/2),
+
+dove:
+- δ è la separazione angolare dei centroidi;
+- λ̄ è la latitudine media pesata dell'intera regione;
+- λ_m è la latitudine del punto medio dei centroidi;
+- Q_forma dipende dall'estensione delle polarità e dalla selezione dei pixel.
+
+Nessuno dei tre fattori è costante:
+- G dipende dalla separazione, quindi dal flusso (+0,13 % a 10°, +0,29 % a 15°, +0,51 % a 20°, +1,15 % a 30°);
+- cos λ̄ / cos λ_m dipende dallo sbilanciamento di flusso e dalla latitudine;
+- Q_forma dipende da estensione e soglie.
+
+Sui bipoli gaussiani misurati con le pipeline originali, lo scarto da k = 1 arriva a 0,7 % per HMI 03 e a 1,5 % per
+MWO B1 (separazioni ≤ 20°). Lo scarto varia con separazione, latitudine e scala del flusso. Un fattore che dipende da
+ciascuna regione non si assorbe esattamente nella composizione, che è additiva nelle colonne e moltiplicata dal
+denominatore di quenching (§ 2.8).
+
+Per la regola del protocollo, ripresa dal compito («nel dubbio, non dimostrata»), **MDI non è ammissibile per P11c**.
+Vale la scelta del § 2: MWO se ammissibile, altrimenti l'arresto del § 3.
+
+Cosa invece **è** dimostrato:
+- Segno, convenzione di Joy, trattamento anti-Hale, emisfero, unità (Mm), normalizzazione per flusso e fattori
+  geometrici di ARISE coincidono con HMI 03 e MWO B1. La parte d'ordine zero è identica, con k = 1 esatto e nessun
+  segno da correggere.
+- Il fattore di calibrazione 1,36 di ARISE e il raggio R_A si elidono esattamente.
+
+Le differenze residue sono termini di secondo ordine, cioè della curvatura e della forma delle polarità, più le
+differenze di misura del § 4. **Anche HMI 03 e MWO B1 non sono esattamente proporzionali** al secondo ordine: e_MWO/e_HMI
+varia fra 0,999 e 1,008 (controllo B8). Il loro rapporto ha però la stessa formula sulle colonne di catalogo, mentre
+quella di E1/H6 è diversa. La decisione se «fattore costante» ammetta termini di secondo ordine limitati spetta a
+Codex e Gianluca (§ 6–7).
+
+---
+
+## 1. Definizioni esatte delle tre risposte
+
+Notazione:
+- R = 696 Mm;
+- P, N sono i centroidi delle polarità positiva e negativa;
+- L, F sono i centroidi della leading (la più a ovest, cioè a longitudine di Carrington maggiore) e della following;
+- p_L è il segno della leading;
+- c_n(ciclo) è il segno atteso della leading a nord: +1 per i cicli dispari, −1 per i pari (`python/sharpbl/cycle.py:59-62`);
+- ⟨·⟩ indica la media pesata con |B| sui pixel di una polarità.
+
+### 1.1 HMI 03 (`response_e_mm`)
+
+- **Formula:** `scripts/eq8_hmi_r1_observed.py:152-155` (funzione `read_response`, 147-159; colonna scritta a 678; letta
+  da `eq8_a_bayes.py:559-561` e `eq8_p10c.py:400-402`):
+  eᵢ = (d_cm/10⁸) · cos λ̄ · sin γ · H, con γ = sign(λ̄) · asin(sin tilt), in Mm.
+  È l'eq. (9) divisa per Φ; la coerenza con la s_bl di P1 è verificata in `eq8_hmi_sources.py:70-79`.
+- **Ingressi** dal catalogo `results/EQ8_HMI/SOURCES/SOURCE_AND_JOY_BY_HARP.csv`, prodotto da P1 con
+  `python/sharpbl/measure.py` `measure_v84` (140-200):
+  - pixel con |Br| ≥ 100 G, bitmap ≥ 33 (righe 24, 141, 148-150);
+  - λ̄ = centroide sferico |B|-pesato di tutti i pixel forti (163-165, `geometry.weighted_centroid` 83-91);
+  - P, N come centroidi sferici delle due polarità (178-179);
+  - d = R · distanza di cerchio massimo (181-182, R = RSUN_REF = 6,96·10¹⁰ cm);
+  - leading = la polarità più a ovest (185-187);
+  - tilt = angolo del vettore L→F nel piano tangente al punto medio (188, `geometry.tilt_deg` 100-119);
+  - H = +1 se p_L coincide con il segno atteso (190-191).
+  - Ciclo P1c: per data fuori dalle finestre, per latitudine dentro.
+
+### 1.2 MWO B1 (§ 1)
+
+- **Formula:** `scripts/eq8_b1_mwo.py:134-140`; `docs/PROTOCOL_EQ8_B1_MWO.md:210-216`:
+  eᵢ = (separation_deg · π · 696/180) · cos λ̄ · sin(joy_gamma_deg) · leading_polarity_sign · hale_expected_sign.
+- **Ingressi** (`scripts/t3_mwo_catalogue.py:282-300, 426-428`; `results/MWO_TILT_CATALOGUE_RELEASE/COLUMNS.csv`):
+  - Br = B_LOS/μ;
+  - pixel 50 ≤ |Br| ≤ 4000 G in una finestra ±6° × ±8°;
+  - λ̄ = media **aritmetica** pesata delle latitudini (294);
+  - centroidi, tilt e separazione con le **stesse** funzioni di `sharpbl.geometry` (295-300);
+  - γ = copysign(1, λ̄) · asin(sin tilt) (426);
+  - H atteso = `expected_leading_sign(ciclo per data, λ̄)` (428).
+
+  Come funzione delle colonne è **la stessa formula di HMI 03**.
+
+### 1.3 MDI E1/H6 (ARISE v4.0): risposta effettiva
+
+- **Formula del lettore:** `scripts/eq8_h6_areas.py:547-567` (`observed_response`), che usa
+  `scripts/eq8_arise_efficiency_e1.py:93-95`; `docs/PROTOCOL_EQ8_H6_AREAS.md:71-75`:
+  e^A = σ_c · 8π R_A² R_ref · Dᵢ / (3 Φ_A) / 10⁸, in Mm, con:
+  - Dᵢ = colonna N `Di (G)`;
+  - Φ_A = K + |L| = Flux(pos) + |Flux(neg)| nella scala **nativa** (righe 562-564);
+  - R_A = 6,955·10¹⁰ cm, R_ref = 6,96·10¹⁰ cm (E1:34-35);
+  - σ₂₃ = −1, σ₂₄ = +1 (H6:61), con il ciclo dato dalla regola E-b P1/P1c sulle |Lat(whole)| ARISE
+    (`eq8_e_power.py:113-142`).
+- **Che cosa calcola ARISE** (ARISE `ARparameters.py` e `ARdetection.py`, letti integralmente nelle parti pertinenti):
+  - Mappa di ingresso: MDI `mdi.synoptic_Mr_96m` per CR < 2097, HMI `hmi.Synoptic_Mr_720s` dopo
+    (`ARdetection.py:522-525`). È una sinottica radiale da LOS, 1440 × 3600, righe uniformi in sin λ; i NaN diventano 0
+    (537-540).
+  - Regione: etichetta di crescita per regioni. Per MDI: soglia 50 G, apertura 11×11, dilatazione 19×19, rimozione
+    delle regioni decadute con T_B = 130 G, area ≥ 351 pixel (569-594). Include **tutti** i pixel dell'etichetta,
+    campo debole compreso.
+  - `ARFlux` (169-190): F± = Σ B± · Δφ Δ(sin λ) · rs² · 10¹⁶ Mx, con rs = 695,5 Mm (11-20).
+  - `ARLocat`/`GetCentroid` (24-99): Lat(pos/neg/whole) = arcsin di ⟨sin λ⟩, perché sin λ è lineare nell'indice di
+    riga (49); Lon = media aritmetica delle colonne.
+  - `IDF` = `Di` (257-292): bilanciamento moltiplicativo di Yeates (2020), con le due polarità riscalate a (p+n)/2
+    (276-283), poi Dᵢ = (3/4π) Σ B_bal sin λ Δ(sin λ) Δφ, in G (285-289). **Non dipende da λ_R**: il λ_R = 6,44° del
+    README entra solo in `Df` e `Df_bmr` (`FDF` 212-254, `FDFBMR` 375-381).
+  - `Di_bmr` (`FDFBMR` 359-372): (3/(4π rs²)) · mean(|F±|) · (Lat(pos) − Lat(neg)) [rad] · cos Lat(whole) · 10⁻¹⁶
+    (sensibilità di H6).
+  - Ordine delle colonne del foglio = `param` di `Get_ARP` (629-676): A CR, B Label, C–F Lat/Lon(pos/neg),
+    G–H Lat/Lon(whole), I–J aree, K–L flussi, M Bmax, N Di, O Df, P Di_bmr, Q Df_bmr. L'ho verificato sulla riga 2 di
+    entrambi i fogli.
+  - Fattore 1,36 (README:53): da moltiplicare a mano per le regioni HMI (CR ≥ 2097). Nel codice nessun fattore è
+    applicato a flussi o dipoli.
+  - Orientamento verificato sulle intestazioni FITS locali (CRPIX2 = 720,5, CDELT2 = 2/1440 in seno della latitudine):
+    sin λ_j = (j + 0,5)/720 − 1, cioè proprio la formula di `GetCentroid`/`IDF`. Riga 0 = sud. Longitudine
+    = (col + 0,5) · 0,1°, entro mezzo pixel dalla WCS.
+- **Risposta effettiva** (conseguenza esatta delle righe sopra, § 2.5):
+  e^A = σ_c · R_ref · [sin Lat(pos) − sin Lat(neg)] / 10⁸ = σ_c · R · (⟨sin λ⟩_P − ⟨sin λ⟩_N).
+
+  Dipende solo dalle latitudini dei centroidi in sin λ delle due polarità e dal segno del ciclo. Non dipende da
+  longitudine, separazione come tale, intensità del flusso, unità, fattore 1,36, R_A o emisfero. Verificato a
+  4·10⁻¹³ Mm sulle funzioni originali di ARISE (controllo B1).
+
+---
+
+## 2. Derivazione algebrica
+
+### 2.1 Lemma 1: contabilità di Hale ed emisfero
+
+H = p_L · p_atteso, con p_atteso = c_n · hemi(λ̄) (`cycle.py:59-62`). Per λ̄ ≠ 0, sign(λ̄) · hemi(λ̄) = 1, quindi
+sin γ · H = sin(tilt) · p_L · c_n.
+
+**Fatto verificato.** HMI usa sign(λ̄) per γ e λ̄ ≥ 0 per il segno atteso, con la stessa λ̄ (`measure.py:190`,
+`eq8_hmi_r1_observed.py:153`). MWO usa copysign e λ̄ ≥ 0 sulla stessa `lat_bar`. A λ̄ = 0 esatto HMI dà e = 0: insieme di
+misura nulla.
+
+### 2.2 Lemma 2: invarianza rispetto alla scelta della leading
+
+Se si scambiano L e F, tilt aumenta di 180°, quindi sin(tilt) cambia segno; anche p_L cambia segno. Il prodotto
+p_L · sin(tilt) resta invariato. Le risposte HMI e MWO **non dipendono** dalla regola che sceglie la leading
+(controllo A5, 1,3·10⁻¹³ Mm).
+
+### 2.3 Lemma 3: tilt nel piano tangente
+
+Siano u_L, u_F i versori dei centroidi, v = u_F − u_L e m̂ = (u_L + u_F)/|u_L + u_F|.
+
+- Poiché |u_L| = |u_F| = 1, v ⊥ m̂ e |v| = 2 sin(δ/2).
+- Da ẑ = sin λ_m m̂ + cos λ_m n̂ segue v·ẑ = cos λ_m (v·n̂).
+- Quindi sin(tilt) = (v·n̂)/|v| = (sin λ_F − sin λ_L) / (2 sin(δ/2) cos λ_m).
+
+Con d = Rδ:
+
+**d · sin(tilt) = R · G(δ) · (sin λ_F − sin λ_L) / cos λ_m,  G(δ) = (δ/2)/sin(δ/2).**
+
+Poiché p_L (sin λ_F − sin λ_L) = −(sin λ_P − sin λ_N) per ogni p_L:
+
+### 2.4 Identità HMI 03 e MWO B1 (esatte)
+
+e_HMI = −c_n · R · G(δ) · (cos λ̄ / cos λ_m) · (sin λ_P^c − sin λ_N^c),
+
+dove sin λ^c = ⟨sin λ⟩/ρ e ρ = |⟨u⟩| ≤ 1 è la lunghezza risultante media della polarità (centroide sferico).
+
+MWO B1 segue la stessa identità, con λ̄ media aritmetica delle latitudini. Verificata a 1,2·10⁻¹³ Mm su 2744 bipoli a
+due punti (controlli A3–A4).
+
+### 2.5 Identità E1/H6
+
+Dato che Φ_A = (p+n) rs² 10¹⁶ ΔΩ e Σ B_bal sin λ ΔΩ = ((p+n)/2) (⟨sin λ⟩_P − ⟨sin λ⟩_N):
+
+e^A = σ_c · R_ref · (R_A² / (rs² 10¹⁶)) · (⟨sin λ⟩_P − ⟨sin λ⟩_N) = σ_c · R · (⟨sin λ⟩_P − ⟨sin λ⟩_N).
+
+R_A² = (6,955·10¹⁰ cm)² = rs² 10¹⁶ esattamente. Inoltre σ_c = −c_n: σ₂₃ = −1 = −c_n(23) e σ₂₄ = +1 = −c_n(24)
+(controllo A1). La stessa uguaglianza vale per il ciclo 25 di E1 (`CYCLE_SIGN` 41).
+
+### 2.6 Rapporto e termini che rompono l'equivalenza
+
+e_HMI / e^A = G(δ) · (cos λ̄ / cos λ_m) · Q_forma,
+
+Q_forma = (⟨s⟩_P/ρ_P − ⟨s⟩_N/ρ_N)_HMI / (⟨s⟩_P − ⟨s⟩_N)_ARISE, con s = sin λ.
+
+| Termine | Da che cosa dipende | Ordine di grandezza | Costante? |
+|---|---|---|---|
+| G(δ) − 1 ≈ δ²/24 | separazione e quindi flusso (d cresce con Φ) | 0,13 % a 10°, 0,51 % a 20°, 1,15 % a 30° | no |
+| cos λ̄ / cos λ_m | sbilanciamento Φ₊ ≠ Φ₋ (HMI non bilancia, ARISE sì); per MWO anche la media aritmetica, che cresce con la latitudine | ≤ 0,4 % (negativa × 0,7); MWO fino a 1,5 % a 35°, 20° | no |
+| ρ_P ≠ ρ_N | estensione diversa delle due polarità; termine additivo ≈ R sin λ (s_P² − s_N²)/2, divergente in senso relativo per tilt → 0 | ~0,1–0,2 Mm per polarità di 1–2° | no |
+| selezione dei pixel (soglie 100/50 G contro crescita a 50 G con campo debole) | flusso e forma della regione | −0,45 %…+0,15 % fra B₀ = 300 e 3000 G a pari geometria | no |
+| unità, R_A, 1,36, segno di ciclo, Hale, Joy, emisfero | — | identici | sì, k = 1 |
+
+Il termine d'ordine zero è identico, con k = 1. **I termini di secondo ordine non sono costanti.** Per poli puntiformi
+bilanciati il rapporto vale esattamente G(δ): va da 1,000013 a 1° fino a 1,011515 a 30° (controllo A7).
+
+### 2.7 Celle C2 ed eq. (13)
+
+Per MDI Φ_A · e^A = σ_c (8π R_A² R/3) Dᵢ, quindi la cella pesata per flusso vale σ_c (8π R_A² R/3) ΣDᵢ / ΣΦ_A. È la forma
+dell'eq. (13) in unità fisiche. Il riscalamento /1,36 di Φ nei pesi di E-b e di P11b § 2 (riga 42) è costante nell'era
+MDI e si elide nei pesi normalizzati.
+
+**Attenzione:** se Φ/1,36 entrasse nel denominatore di e^A, e^A risulterebbe moltiplicata per 1,36. Sarebbe una
+costante assorbibile, ma diversa dal lettore E1/H6, che usa la scala nativa (H6:72-73).
+
+### 2.8 Assorbimento nella composizione
+
+Le forme dell'eq. (8) in P10–P11 sono ε = Cβ/D(T, τṪ), con C che contiene intercette ciclo × emisfero, |λ| − 15 per
+ciclo e log Φ/Φ_med per catalogo.
+
+- Un fattore costante k dà kε = C(kβ)/D: si assorbe esattamente in β, mentre a_k, b_k e τ non cambiano. Il rumore va
+  scalato di k, ma è stimato per catalogo.
+- Un fattore kᵢ = 1 + κ(δᵢ, λᵢ, Φᵢ, forma) dà kᵢ Cᵢβ. È un'interazione non contenuta in C, quindi **non si assorbe
+  esattamente**.
+
+Poiché separazioni e latitudini cambiano con la fase del ciclo (farfalla, regioni più grandi al massimo), κ può
+correlare debolmente con T e Ṫ. L'ordine è ≤ 1 % di ε, piccolo rispetto ai δ del 20 % simulati, ma non nullo.
+
+---
+
+## 3. Joy, anti-Hale, unità e normalizzazione
+
+| Aspetto | HMI 03 | MWO B1 | MDI E1/H6 | Esito |
+|---|---|---|---|---|
+| Joy firmato (§ 9.2) | γ = sign(λ̄) asin(sin tilt), > 0 se la leading è più vicina all'equatore | idem (COLUMNS.csv) | implicito: segno di σ_c(sin λ_P − sin λ_N) | identico: segno + per (Hale, Joy) e (anti-Hale, anti-Joy) in 2 cicli × 2 emisferi (A6, B2) |
+| Anti-Hale (§ 9.3) | H = −1 esplicito | H = leading × atteso | implicito; Hᵢ non serve (Lemma 1) | identico (A6, B2); ARISE non può marcare le anti-Hale, ma la risposta le tratta allo stesso modo |
+| Segno di ciclo | c_n nel segno atteso, ciclo P1c | c_n, ciclo per data | σ_c = −c_n, ciclo E-b P1/P1c | identico nella formula; le **regole** di assegnazione del ciclo differiscono (§ 4) |
+| Unità | Mm, R = 6,96·10¹⁰ cm | Mm, R = 696 Mm | Mm, R_ref = 6,96·10¹⁰ cm | k = 1 |
+| Raggio interno | — | — | R_A = rs = 695,5 Mm si elide (B6: con R_ref al posto di R_A il fattore sarebbe 1,001438, costante) | esatto |
+| Calibrazione di strumento | — | — | 1,36 moltiplica D e Φ e si elide (B5: 2·10⁻¹⁴) | esatto |
+| Normalizzazione per flusso | Φ in eq. (9)/(13) si semplifica: e è geometria pura | idem | D/Φ, con bilanciamento: geometria pura | equivalente; i pesi di cella usano flussi definiti diversamente (§ 4) |
+
+---
+
+## 4. Differenze di misura non coperte dall'algebra (fatti dal codice)
+
+1. **Dati.**
+   - MDI: sinottica `Mr_96m`, radiale da LOS, composta da strisce al meridiano centrale lungo una rotazione e
+     ricampionata a 1440 × 3600.
+   - HMI 03: Br vettoriale SHARP CEA a un solo istante.
+   - MWO: LOS/μ a un istante, risoluzione 10–20″.
+2. **Pixel.**
+   - ARISE: tutti i pixel dell'etichetta, campo debole incluso (soglia di crescita 50 G su MDI, operatori morfologici).
+   - HMI: |Br| ≥ 100 G e bitmap ≥ 33.
+   - MWO: 50–4000 G nella finestra.
+
+   Il campo debole sposta ⟨sin λ⟩ in modo dipendente da età, flusso e ambiente.
+3. **Regola del ciclo.** E-b (P1/P1c sulle |Lat(whole)| ARISE, ambigue escluse), P1c (SHARP), per data (MWO). Un ciclo
+   assegnato male inverte il segno della risposta allo stesso modo in tutte e tre le formule.
+4. **Omogeneità MDI → HMI.** E-c non è mai stato fatto: l'omogeneità della risposta ARISE fra strumenti non è verificata
+   (H6:76-79).
+
+Sono differenze dello stesso tipo di quelle fra HMI 03 e MWO B1, che il protocollo accetta. Non si possono dimostrare
+algebricamente né correggere con contrasti osservati, perché il protocollo lo vieta.
+
+---
+
+## 5. Verifica su bipoli artificiali
+
+**Script.** `scripts/eq8_p11b_bipoles.py`, file nuovo. Importa senza modificarle le funzioni originali:
+- `sharpbl.cycle`, `sharpbl.geometry` e `sharpbl.measure.measure_v84`;
+- `ARparameters.ARFlux`, `ARLocat`, `IDF` e `FDFBMR` dalla cartella ARISE;
+- `eq8_arise_efficiency_e1.efficiency`.
+
+Riproduce con citazione di riga solo le formule interne non importabili: HMI 152-155, B1 137-140, misura MWO 282-300 e
+426. Confronta ogni riproduzione con l'originale quando questo è importabile (tolleranze 10⁻⁹–10⁻¹⁴).
+
+Due famiglie di prove:
+- **A. Bipoli a due punti** (algebra pura): 2744 casi, cioè cicli 23/24 × N/S × Hale/anti-Hale × tilt
+  {−30, −10, −3, 0, 3, 10, 30}° × latitudini 5–35° × separazioni 1–30°.
+- **B. Bipoli gaussiani**: 192 + 20 varianti.
+  - HMI: `measure_v84` su una patch CEA obliqua sintetica.
+  - MWO: misura riprodotta senza finestra DPD e con μ = 1.
+  - ARISE: funzioni originali su una sinottica 1440 × 3600 sintetica.
+  - Griglia: latitudini 5/15/25/35°, separazioni 4/10/20°, Joy ±8°.
+  - Varianti: B₀ = 300/3000 G, negativa × 0,7, mappa × 1/1,36.
+
+Esito (comando sotto, uscita 0, circa 60 s su un processo): **tutti i 17 controlli superati**, coerenti con il verdetto.
+
+| Separazione (due punti) | G(δ) = e_HMI/e^A | e_MWO/e^A |
+|---|---|---|
+| 1° | 1,000013 | 1,000013–1,000031 |
+| 10° | 1,001270 | 1,001292–1,003128 |
+| 20° | 1,005095 | 1,005183–1,012478 |
+| 30° | 1,011515 | 1,011713–1,027951 |
+
+| Gaussiani, separazione | e_HMI/e^A | e_MWO/e^A (5° → 35°) | e_bmr/e^A |
+|---|---|---|---|
+| 4° | 1,0006–1,0008 | 0,9998–1,0003 | 1,0000 |
+| 10° | 1,0019 | 1,0019–1,0038 | 1,0000–1,0001 |
+| 20° | 1,0068 | 1,0072–1,0147 | 1,0001–1,0002 |
+
+- Segni identici in tutte le 16 configurazioni (ciclo × emisfero × Hale × Joy) per HMI, MWO, ARISE `Di` e `Di_bmr`.
+- Controllo negativo C1: con σ₂₃ = +1 i segni del ciclo 23 risultano opposti, quindi la prova è sensibile al segno.
+- A pari geometria lo scarto HMI dipende dalla scala del flusso: 0,9955 con B₀ = 300 G contro 1,0011 con 3000 G, a
+  separazione 4°. È l'effetto della soglia di 100 G.
+
+---
+
+## 6. Conseguenze e opzioni (decisioni di Gianluca, da discutere con Codex)
+
+1. **Lettura del protocollo, quella adottata:** l'equivalenza non è dimostrata, quindi MDI non è ammissibile per P11c.
+   Il § 3 prosegue con MWO, se ammissibile.
+2. **Lettura alternativa:** «fattore costante» ammette termini di secondo ordine limitati (≤ 1,5 % per δ ≤ 20°). In
+   questo caso l'equivalenza sarebbe dimostrata con **k = 1**. Lo stesso criterio deve però valere anche per HMI–MWO
+   (B8). Serve un limite massimo di δ, che oggi è ignoto per ARISE MDI perché le posizioni sono chiuse.
+3. **Riconciliazione esatta della formula, senza stime dai contrasti** (regola nuova, quindi nuovo protocollo):
+   - (a) per MDI, la formula HMI/MWO applicata alle colonne C–H di ARISE (centroidi delle polarità e Lat(whole)): la
+     formula diventa identica, restano solo differenze di definizione dei centroidi dell'ordine ρ;
+   - (b) per tutti e tre i cataloghi, la forma «dipolo» −c_n R (sin λ_P − sin λ_N) dalle latitudini dei centroidi.
+
+   Entrambe le varianti leggono posizioni separate delle polarità: si potrebbero usare solo dopo il congelamento e con
+   l'accesso autorizzato. Inoltre la (b) cambierebbe la risposta congelata di HMI 03 e di MWO B1.
+
+---
+
+## 7. Dubbi residui per la revisione di Codex
+
+1. **Criterio.** Il «fattore costante assorbibile» del § 2 va letto in senso esatto (verdetto attuale) o al primo
+   ordine? Con la lettura esatta, nemmeno MWO B1 è esattamente proporzionale a HMI 03 (B8).
+2. **Coerenza fra foglio e codice.** Non è verificato che `Di` e `Flux` del foglio v4.0 vengano da questo
+   `ARparameters.py` senza fattori successivi, per esempio un 1,36 applicato al solo D. Esiste un controllo
+   deterministico, che non usa contrasti: l'identità B1, e^A = σ_c R (sin Lat(pos) − sin Lat(neg)), sulle righe del
+   foglio. Richiede però Dᵢ e posizioni, oggi vietati. Si potrebbe eseguire in un processo isolato che esporta solo
+   il massimo residuo, con un'autorizzazione esplicita.
+3. **Intestazioni MDI.** Le `mdi.synoptic_Mr_96m` usate da ARISE non sono in locale. L'orientamento (riga 0 = sud,
+   CDELT2 > 0) è verificato sulle copie `polfil` MDI e sulle HMI locali, non sulle Mr_96m stesse.
+4. **Fedeltà della prova MWO.** La misura MWO è riprodotta con μ = 1, area dei pixel costante e senza finestra DPD:
+   verifica la formula, non le perdite di finestra per δ > ~12°.
+5. **Modello dei bipoli.** I bipoli gaussiani sono isotropi e ben separati (≥ 8σ). Regioni multipolari, polarità
+   frammentate e campo debole esteso, che ARISE include e HMI taglia, producono un Q_forma più grande, non quantificato
+   qui.
+6. **Effetto sull'eq. (8).** Il residuo κ(δ, λ, Φ) può correlare con la fase del ciclo. L'ordine stimato è ≤ 1 % di ε,
+   ma non è stato simulato nel generatore di P11c.
+
+---
+
+## 8. Fatti verificati e ipotesi
+
+- **Verificati nel codice e con lo script:**
+  - le formule e le righe del § 1;
+  - σ_c = −c_n;
+  - l'invarianza rispetto alla leading;
+  - le identità esatte del § 2 (a 10⁻¹³ Mm);
+  - R_A e 1,36 che si elidono;
+  - il bilanciamento di ARISE e l'indipendenza di Di da λ_R;
+  - la mappatura riga ↔ sin λ (intestazioni FITS locali);
+  - i segni in tutte le configurazioni.
+- **Ipotesi:**
+  - il foglio v4.0 coincide con l'uscita di `Get_ARP`, senza fattori successivi;
+  - le Mr_96m MDI hanno lo stesso orientamento delle copie polfil;
+  - i bipoli artificiali rappresentano l'ordine di grandezza dei termini di secondo ordine sulle regioni reali.
+
+Comando: `cd /home/gianluca/BL_v8_3_stable && PYTHONDONTWRITEBYTECODE=1 OPENBLAS_NUM_THREADS=1 python3 scripts/eq8_p11b_bipoles.py`
+
+exec
+/bin/bash -lc "rg -n '"'^def |''^class '"' scripts/eq8_p11b*.py" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+scripts/eq8_p11b_bipoles.py:53:def load_originals():
+scripts/eq8_p11b_bipoles.py:84:def expected_leading_sign(cycle, lat_deg):
+scripts/eq8_p11b_bipoles.py:90:def unit_vectors(lon_deg, lat_deg):
+scripts/eq8_p11b_bipoles.py:97:def to_lonlat(v):
+scripts/eq8_p11b_bipoles.py:104:def weighted_centroid(lon_deg, lat_deg, weights):
+scripts/eq8_p11b_bipoles.py:111:def great_circle_deg(lon1, lat1, lon2, lat2):
+scripts/eq8_p11b_bipoles.py:117:def tilt_deg(lead, follow):
+scripts/eq8_p11b_bipoles.py:129:def hmi_response(d_cm, lat_mean_deg, tilt, hale_sign):
+scripts/eq8_p11b_bipoles.py:137:def mwo_gamma(lat_bar, tilt):
+scripts/eq8_p11b_bipoles.py:142:def mwo_response(separation_deg, lat_flux_weighted_deg, joy_gamma_deg, leading_sign, hale_expected):
+scripts/eq8_p11b_bipoles.py:150:def e1_efficiency(sigma, D, phi, r_flux):
+scripts/eq8_p11b_bipoles.py:167:def arise_flux(lab, img):
+scripts/eq8_p11b_bipoles.py:173:def arise_centroid(vals, locat):
+scripts/eq8_p11b_bipoles.py:180:def arise_locat(lab, img):
+scripts/eq8_p11b_bipoles.py:190:def arise_idf(lab, img):
+scripts/eq8_p11b_bipoles.py:199:def arise_idf_bmr(flux, loc):
+scripts/eq8_p11b_bipoles.py:205:def arise_parameters(lab, img):
+scripts/eq8_p11b_bipoles.py:220:def hmi_measure_pixels(lon, lat, br, r_cm):
+scripts/eq8_p11b_bipoles.py:235:def mwo_measure_pixels(lon, lat, br, cycle):
+scripts/eq8_p11b_bipoles.py:256:def cyc_sign(cycle, lat):
+scripts/eq8_p11b_bipoles.py:266:def bipole_centres(lat0, sep_deg, joy_deg, lon0=LON0):
+scripts/eq8_p11b_bipoles.py:279:def polarity_signs(cycle, lat0, hale):
+scripts/eq8_p11b_bipoles.py:284:def field(lon, lat, blobs, sigma_deg):
+scripts/eq8_p11b_bipoles.py:294:def hmi_patch(blobs, sigma, half_width, lat0, cycle):
+scripts/eq8_p11b_bipoles.py:330:def arise_map(blobs, sigma, box, label_floor=1.0):
+scripts/eq8_p11b_bipoles.py:342:def one_bipole(cycle, lat0, sep, joy, hale, b0=1000.0, neg_scale=1.0, map_scale=1.0):
+scripts/eq8_p11b_bipoles.py:374:def two_point(cycle, lat0, sep, joy, hale):
+scripts/eq8_p11b_bipoles.py:424:def sgn(x, tol):
+scripts/eq8_p11b_bipoles.py:428:def main():
+scripts/eq8_p11b.py:44:def _read_guard(event, args):
+scripts/eq8_p11b.py:133:def stop(msg):
+scripts/eq8_p11b.py:137:def sha(p):
+scripts/eq8_p11b.py:145:def rss_mib():
+scripts/eq8_p11b.py:149:def allow(*paths):
+scripts/eq8_p11b.py:156:def header_csv(path):
+scripts/eq8_p11b.py:160:def read_cols(path, cols, **kw):
+scripts/eq8_p11b.py:170:def xlsx_header(path):
+scripts/eq8_p11b.py:185:def read_arise_blind(path):
+scripts/eq8_p11b.py:207:class DSU:
+scripts/eq8_p11b.py:227:def b0_pairs(a, b, dcrs, same=False):
+scripts/eq8_p11b.py:254:def chain_labels(frame):
+scripts/eq8_p11b.py:263:def same_partition(a, b):
+scripts/eq8_p11b.py:268:def make_blocks(cr_first, cr_last):
+scripts/eq8_p11b.py:278:def block_of(cr, blocks):
+scripts/eq8_p11b.py:288:def support_windows(x):
+scripts/eq8_p11b.py:300:def sg_predictors(src, hemisphere, x):
+scripts/eq8_p11b.py:326:def rank_info(M, names):
+scripts/eq8_p11b.py:344:def projection(C, names, t2, z):
+scripts/eq8_p11b.py:355:def q_positive(Q, z):
+scripts/eq8_p11b.py:361:def composition(cycle, hemisphere, lat_abs, logphi_rel, cycles):
+scripts/eq8_p11b.py:377:def build_c2(reg, cycles, phi_med):
+scripts/eq8_p11b.py:398:def aggregate_cells(cells, reg, member):
+scripts/eq8_p11b.py:422:def folds(units, C, names, t2, z, blocks, level, check_counts):
+scripts/eq8_p11b.py:487:def design_checks(cat):
+scripts/eq8_p11b.py:537:def choice_rule(hmi_ok, mwo_ok, mdi_design_ok, S_mwo, S_mdi, mdi_physically_admissible=False):
+scripts/eq8_p11b.py:558:def read_harps():
+scripts/eq8_p11b.py:576:def noaa_hits(cr, noaa, harps, max_dcr=2):
+scripts/eq8_p11b.py:592:def hmi_design():
+scripts/eq8_p11b.py:657:def mwo_frame(c):
+scripts/eq8_p11b.py:672:def B_mod():
+scripts/eq8_p11b.py:681:def E_START():
+scripts/eq8_p11b.py:685:def mwo_design(harps):
+scripts/eq8_p11b.py:771:def ea2_mdi():
+scripts/eq8_p11b.py:803:def mdi_components(prim, allars, harps):
+scripts/eq8_p11b.py:853:def mdi_design(harps, src_info):
+scripts/eq8_p11b.py:908:def candidate(name, reg, cycles, units, info):
+scripts/eq8_p11b.py:919:def finish(cat):
+scripts/eq8_p11b.py:941:def cycle24_partial(cat):
+scripts/eq8_p11b.py:953:def overlap(mdi, mwo):
+scripts/eq8_p11b.py:986:def overlap_cells(mdi_cat, mwo_cat):
+scripts/eq8_p11b.py:994:def p11a_mwo_rows():
+scripts/eq8_p11b.py:1039:def members_table(cat, members=None):
+scripts/eq8_p11b.py:1056:def design_table(cat):
+scripts/eq8_p11b.py:1065:def summary(cat):
+scripts/eq8_p11b.py:1077:def write_outputs(out, cats, members, audits, choice):
+scripts/eq8_p11b.py:1094:def check_out(out):
+scripts/eq8_p11b.py:1102:def dry1(out, mdi_physically_admissible=False):
+scripts/eq8_p11b.py:1174:def print_summary(cats, rule, hypo, strict, rep, ov, choice):
+scripts/eq8_p11b.py:1195:def p11a_native_hmi(out):
+scripts/eq8_p11b.py:1215:def selftest():
+scripts/eq8_p11b.py:1324:def freeze1(*_a, **_k):
+scripts/eq8_p11b.py:1329:def choose(*_a, **_k):
+scripts/eq8_p11b.py:1334:def main():
+
+exec
+/bin/bash -lc "rg -n '"'^def |assert|check'"\\(' scripts/eq8_p11b_bipoles.py" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+53:def load_originals():
+84:def expected_leading_sign(cycle, lat_deg):
+90:def unit_vectors(lon_deg, lat_deg):
+97:def to_lonlat(v):
+104:def weighted_centroid(lon_deg, lat_deg, weights):
+111:def great_circle_deg(lon1, lat1, lon2, lat2):
+117:def tilt_deg(lead, follow):
+129:def hmi_response(d_cm, lat_mean_deg, tilt, hale_sign):
+137:def mwo_gamma(lat_bar, tilt):
+142:def mwo_response(separation_deg, lat_flux_weighted_deg, joy_gamma_deg, leading_sign, hale_expected):
+150:def e1_efficiency(sigma, D, phi, r_flux):
+155:        assert np.allclose(out, mine, rtol=1e-14, atol=0), "E1 reproduction differs from the original"
+167:def arise_flux(lab, img):
+173:def arise_centroid(vals, locat):
+180:def arise_locat(lab, img):
+190:def arise_idf(lab, img):
+199:def arise_idf_bmr(flux, loc):
+205:def arise_parameters(lab, img):
+211:        assert np.allclose(flux, arise_flux(lab, img), rtol=1e-12, atol=0)
+212:        assert np.allclose(loc, arise_locat(lab, img), rtol=1e-12, atol=1e-12)
+213:        assert np.allclose(idf, arise_idf(lab, img), rtol=1e-9, atol=0)
+214:        assert np.allclose(idf_bmr, arise_idf_bmr(flux, loc), rtol=1e-12, atol=0)
+220:def hmi_measure_pixels(lon, lat, br, r_cm):
+235:def mwo_measure_pixels(lon, lat, br, cycle):
+256:def cyc_sign(cycle, lat):
+259:        assert v == expected_leading_sign(cycle, lat)
+266:def bipole_centres(lat0, sep_deg, joy_deg, lon0=LON0):
+279:def polarity_signs(cycle, lat0, hale):
+284:def field(lon, lat, blobs, sigma_deg):
+294:def hmi_patch(blobs, sigma, half_width, lat0, cycle):
+309:        assert out["valid_bl"] == 1 and out["cycle"] == cycle, out.get("quality_string")
+312:            assert np.isclose(mine[k], out[k], rtol=1e-9, atol=1e-9), (k, mine[k], out[k])
+330:def arise_map(blobs, sigma, box, label_floor=1.0):
+342:def one_bipole(cycle, lat0, sep, joy, hale, b0=1000.0, neg_scale=1.0, map_scale=1.0):
+374:def two_point(cycle, lat0, sep, joy, hale):
+424:def sgn(x, tol):
+428:def main():
+437:    def check(name, ok, detail):
+447:    check("A1 sigma_c = -c_n (cicli 23, 24)", bool((A.sigma_c == -A.c_n).all()),
+449:    check("A2 e^A = sigma_c R (sin lam_P - sin lam_N) (E1 + IDF, esatta)",
+451:    check("A3 e_HMI = -c_n R G(delta) cos(lam_bar)/cos(lam_mid) (sin lam_P - sin lam_N) (identita esatta)",
+453:    check("A4 e_MWO = stessa identita con lam_bar aritmetica (esatta)",
+455:    check("A5 invarianza allo scambio leading/following (H e tilt si compensano)",
+458:    check("A6 segni: + per (Hale, Joy) e (anti-Hale, anti-Joy), - per i misti, 0 a tilt nullo, tre risposte",
+463:    check("A7 rapporto e_HMI/e^A = G(delta) (lam_bar = lam_mid per poli bilanciati): NON costante",
+466:    check("A8 rapporto e_MWO/e^A non costante (G(delta) e lam_bar aritmetica)",
+485:    check("B1 ARISE: e^A (Di, Flux) = sigma_c R (sin Lat(pos) - sin Lat(neg)) sulle colonne ARISE (esatta)",
+489:    check("B2 segni concordi su mappe (HMI measure_v84, MWO, ARISE IDF e BMR): 16 configurazioni di segno x 4 lat x 3 sep",
+493:    check("B3 primo ordine: |e_X/e^A - 1| <= 2 % per HMI, MWO, Di_bmr (k = 1)", all(v <= 0.02 for v in dev.values()),
+495:    check("B4 il rapporto e_HMI/e^A non e costante fra bipoli (varia con separazione/latitudine/sbilanciamento)",
+501:    check("B5 unita: e^A invariata riscalando la mappa di 1/1,36 (Di e Flux scalano insieme)",
+505:    check("B6 R_A di ARISE: usare R_ref al posto di R_A darebbe un fattore costante (6,96/6,955)^2",
+508:    check("B8 (riferimento) anche e_MWO/e_HMI non e costante al secondo ordine (latitudine aritmetica, soglie 50/100 G)",
+512:    check("B7 sbilanciamento di flusso (negativa x 0,7): ARISE bilancia, HMI no; scarto resta del secondo ordine",
+533:    check("C1 controllo negativo: con sigma_23 = +1 i segni ARISE del ciclo 23 risultano opposti",
+
+exec
+/bin/bash -lc "rg -n '"'^def |read_|open'"\\(|import |assert |rank|support' scripts/eq8_p11b.py" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+11:A, B, G, H, K, L of the ARISE sheets via eq8_e_power.read_arise); an audit hook refuses to open any data file that is
+27:import os
+31:import sys  # noqa: E402
+44:def _read_guard(event, args):
+65:sys.addaudithook(_read_guard)
+67:import argparse  # noqa: E402
+68:import hashlib  # noqa: E402
+69:import json  # noqa: E402
+70:import re  # noqa: E402
+71:import resource  # noqa: E402
+72:import time  # noqa: E402
+73:import unicodedata  # noqa: E402
+74:import zipfile  # noqa: E402
+75:from pathlib import Path  # noqa: E402
+76:from types import SimpleNamespace  # noqa: E402
+78:import numpy as np  # noqa: E402
+79:import pandas as pd  # noqa: E402
+82:import eq8_p11a as P11A  # noqa: E402  (write guard; blind_hmi_setup, name_columns, gls_diag, b1_truncated, CUT_2009)
+83:import eq8_arise_match_p0 as M0  # noqa: E402  (HARP P1 primary/both -> P0 coordinates)
+84:import eq8_hmi_r1_prechecks as PC  # noqa: E402  (series, sg, MASKED, CARRINGTON_DAYS)
+88:EB = A.EB                                            # eq8_e_power (read_arise, assign_cycles, ea_series, PREDICTORS)
+133:def stop(msg):
+137:def sha(p):
+139:    with open(p, "rb") as fh:
+145:def rss_mib():
+149:def allow(*paths):
+156:def header_csv(path):
+157:    return list(pd.read_csv(path, nrows=0).columns)
+160:def read_cols(path, cols, **kw):
+167:    return pd.read_csv(path, usecols=list(cols), **kw)
+170:def xlsx_header(path):
+185:def read_arise_blind(path):
+186:    """eq8_e_power.read_arise (columns A, B, G, H, K, L only; (CR, Label) unique within the sheet; X = CR + 1 - lon/360;
+194:        stop("eq8_e_power.read_arise columns differ from the positive list A, B, G, H, K, L")
+197:                                   reader="eq8_e_power.read_arise (regex on sheet1.xml, only the six letters)")
+198:    f = EB.read_arise(path)
+227:def b0_pairs(a, b, dcrs, same=False):
+254:def chain_labels(frame):
+263:def same_partition(a, b):
+268:def make_blocks(cr_first, cr_last):
+278:def block_of(cr, blocks):
+288:def support_windows(x):
+300:def sg_predictors(src, hemisphere, x):
+303:    consecutive CR, NaN where invalid); support windows and validity of the whole support."""
+306:    sw = support_windows(x)
+322:        stop("support validity differs from the finiteness of T and Tdot")
+326:def rank_info(M, names):
+331:        return dict(rank=0, p=p, full=False, involved=list(names), zero=list(names))
+340:        inv = [nm for j, nm in enumerate(names) if np.linalg.matrix_rank(np.delete(Mn, j, axis=1), tol=tol) == r]
+341:    return dict(rank=r, p=p, full=r == p, involved=inv, zero=zero)
+344:def projection(C, names, t2, z):
+355:def q_positive(Q, z):
+361:def composition(cycle, hemisphere, lat_abs, logphi_rel, cycles):
+377:def build_c2(reg, cycles, phi_med):
+398:def aggregate_cells(cells, reg, member):
+422:def folds(units, C, names, t2, z, blocks, level, check_counts):
+423:    """Training sets of every block: drop the 7 CR on each side of the test block, every unit whose SG support shares a
+424:    (hemisphere, CR) source point with the test supports, every unit sharing a family with the test (C2: whole cell).
+425:    Test units are all kept. Checks in every training: composition and X full rank; for C2 also >= 100 cells, >= 8 blocks
+452:        r = dict(base, n_train=int(train.sum()), n_excl_guard=int(guard.sum()), n_excl_support=int(shared_sup.sum()),
+454:                 n_excl_support_only=int((shared_sup & ~guard & ~shared_fam).sum()),
+456:        rc = rank_info(C[train], names)
+457:        rx = rank_info(np.column_stack([C[train], t2[train]]), list(names) + ["T2"])
+458:        r.update(rank_C=rc["rank"], p_C=rc["p"], rank_X=rx["rank"], p_X=rx["p"],
+459:                 rank_involved=" ".join(rx["involved"]), zero_columns=" ".join(rx["zero"]),
+464:            reasons.append(f"rango composizione {rc['rank']} < {rc['p']} (colonne: {' '.join(rc['involved'])})")
+466:            reasons.append(f"rango X {rx['rank']} < {rx['p']}")
+487:def design_checks(cat):
+492:    rc = rank_info(C, names)
+493:    rx = rank_info(np.column_stack([C, t2]), list(names) + ["T2"])
+498:        reasons.append(f"rango composizione C2 {rc['rank']} < {rc['p']} ({' '.join(rc['involved'])})")
+500:        reasons.append(f"rango X C2 {rx['rank']} < {rx['p']}")
+527:        p=rc["p"], rank_C=rc["rank"], rank_X=rx["rank"], columns=" ".join(names) + " T2", dropped_columns=c2["dropped"],
+531:        admissible_C2=not reasons, reasons_C2=reasons, r1_training_rank_ok=not bad_r1, reasons_R1=reasons_r1,
+537:def choice_rule(hmi_ok, mwo_ok, mdi_design_ok, S_mwo, S_mdi, mdi_physically_admissible=False):
+558:def read_harps():
+559:    """HARP P1 primary/both in P0 coordinates (eq8_arise_match_p0.read_ours, columns OUR_COLUMNS) and their NOAA list."""
+564:                                         reader="eq8_arise_match_p0.read_ours (OUR_COLUMNS) + NOAA_ARS")
+565:    h = M0.read_ours()
+566:    nz = pd.read_csv(M0.CATALOG, usecols=P1_NOAA_COLS)
+576:def noaa_hits(cr, noaa, harps, max_dcr=2):
+592:def hmi_design():
+597:    r1 = read_cols(A.ROWS_R1, P11A.R1_ALLOWED)
+601:    c2 = read_cols(A.ROWS_C2, P11A.C2_ALLOWED)
+605:    p10b = json.loads(P10B_FREEZE.read_text())["ref"]
+612:    # audit of the original SG support with the masked activity series (predictor file)
+613:    act = read_cols(PC.MASKED, MASKED_COLS)
+621:        stop(f"HMI: frozen T0/R7 not reproduced on a complete support (dT {dT}, dR {dR}, incomplete {int((~P.sup_ok).sum())})")
+651:                          support="T0/R7 congelati riprodotti da MASKED_ACTIVITY (source_mask) su supporto SG7 completo",
+657:def mwo_frame(c):
+672:def B_mod():
+674:        import eq8_b1_mwo as B                       # sets runner attributes (scale sqrt, block origin, fast fitting)
+681:def E_START():
+685:def mwo_design(harps):
+688:    raw_cat = read_cols(MWO_CAT, MWO_META, dtype={"noaa": str})
+745:    cut.loc[lost, "excluded"] = np.where((cut.sup_hi > last_h)[lost], "supporto SG7 oltre il taglio",
+746:                                         np.where((cut.sup_lo < first_h)[lost], "supporto SG7 prima della serie",
+747:                                                  "supporto SG7 incompleto (lacuna)"))
+757:                lost_sg_cut_edge=int((cut.excluded == "supporto SG7 oltre il taglio").sum()),
+758:                lost_sg_gap=int((cut.excluded == "supporto SG7 incompleto (lacuna)").sum()),
+759:                lost_sg_start=int((cut.excluded == "supporto SG7 prima della serie").sum()),
+771:def ea2_mdi():
+773:    p = read_cols(EB.PREDICTORS, EA2_COLS)
+803:def mdi_components(prim, allars, harps):
+853:def mdi_design(harps, src_info):
+856:    prim = read_arise_blind(M0.ARISE_MAIN)
+857:    allars = read_arise_blind(M0.ARISE_ALL)
+878:    mdi.loc[lost, "excluded"] = np.where(mdi.sup_hi[lost] > MDI_CR[1], "supporto SG7 oltre la CR 2096",
+879:                                         np.where(mdi.sup_lo[lost] < MDI_CR[0], "supporto SG7 prima della CR 1909",
+880:                                                  "supporto SG7 incompleto (lacuna)"))
+897:                max_support_cr=int(reg.sup_hi.max()) if len(reg) else None,
+908:def candidate(name, reg, cycles, units, info):
+919:def finish(cat):
+941:def cycle24_partial(cat):
+953:def overlap(mdi, mwo):
+986:def overlap_cells(mdi_cat, mwo_cat):
+994:def p11a_mwo_rows():
+1033:FOLD_COLS = ["catalogue", "level", "block", "cr_lo", "cr_hi", "n_test", "n_train", "n_excl_guard", "n_excl_support",
+1034:             "n_excl_family", "n_excl_total", "n_excl_support_only", "n_excl_family_only", "rank_C", "p_C", "rank_X",
+1035:             "p_X", "rank_involved", "zero_columns", "n_train_N", "n_train_S", "blocks_with_train", "Q_train", "Q0_train",
+1039:def members_table(cat, members=None):
+1056:def design_table(cat):
+1065:def summary(cat):
+1077:def write_outputs(out, cats, members, audits, choice):
+1094:def check_out(out):
+1102:def dry1(out, mdi_physically_admissible=False):
+1111:    harps = read_harps()
+1147:                  if_mdi_physically_admissible=hypo, strict_reading_R1_training_rank=strict,
+1174:def print_summary(cats, rule, hypo, strict, rep, ov, choice):
+1178:              f"blocchi {len(c['blocks'])} (con celle {ch['blocks_with_cells']}), p {ch['p']}, rango {ch['rank_X']}; "
+1180:              f"ammissibile C2 {ch['admissible_C2']}, rango R1 negli addestramenti {ch['r1_training_rank_ok']}")
+1195:def p11a_native_hmi(out):
+1215:def selftest():
+1219:    assert b[["lo", "hi"]].values.tolist() == [[100, 111], [112, 123], [124, 140]], b
+1221:    assert b[["lo", "hi"]].values.tolist() == [[100, 111], [112, 123], [124, 135], [136, 141]], b
+1222:    assert make_blocks(5, 9)[["lo", "hi"]].values.tolist() == [[5, 9]]
+1223:    # 2. support windows: centre -> one window; elsewhere two
+1224:    s = support_windows([10.5, 10.7, 10.2])
+1225:    assert (s["w1_lo"][0], s["w1_hi"][0], s["w2_lo"][0], s["sup_hi"][0]) == (7, 13, -1, 13)
+1226:    assert (s["w1_lo"][1], s["w1_hi"][1], s["w2_lo"][1], s["w2_hi"][1]) == (7, 13, 8, 14)
+1227:    assert (s["w1_lo"][2], s["w2_hi"][2]) == (6, 13)
+1235:    assert P.sup_ok.tolist() == [True, True, True, False, False, True, False, True], P.sup_ok.tolist()
+1236:    assert abs(P["T"][1] - (0.2 * v[9] + 0.8 * v[10])) < 1e-12
+1237:    assert abs(P["Tdot"][0] - (0.01 + 0.002 * 5.0) / PC.CARRINGTON_DAYS) < 1e-14
+1242:    assert lab[0] == lab[1] == lab[2] == lab[3] and len({lab[0], lab[4], lab[5]}) == 3, lab
+1245:    assert same_partition(B.families(g), lab)
+1248:    assert dup.duplicated(["CR", "Label"]).any()
+1253:    assert cells.cycle.tolist() == [23, 24] and mem.tolist() == [0, 0, 0, 0, 1, 1, 1]
+1254:    assert abs(cells.AT2[0] - (1 * 0 + 1 * 1 + 1.5 * 4 + 0.5 * 9) / 4) < 1e-12
+1265:    assert counts["primary_with_2plus_allARs"] == 1 and counts["primary_without_allARs"] == 3, counts
+1266:    assert comp_of[0] == comp_of[1] and comp_of[2] == comp_of[3]
+1268:    assert exc[comp_of[2]] and exc[comp_of[4]] and not exc[comp_of[0]] and not exc[comp_of[5]], comp
+1271:    assert noaa_hits([2098, 2097, 2101], ["11100a", "11100", "x"], hn) == [[0], [], []]
+1272:    # 8. folds: guard, shared SG support beyond the guard, shared family; rank loss of a cycle present in one block
+1278:    units.loc[(units.cr == 1004) & (units.hemisphere == "N"), "sup_hi"] = 1009   # support reaching block 1 below its guard
+1289:    assert r1["n_excl_guard"] == 28 and r1["n_excl_support_only"] == 1, r1
+1291:    assert r0["n_excl_family_only"] == 1, r0
+1293:    assert not last["admissible"] and "rango composizione" in last["reason"] and "g24N" in last["reason"], last
+1297:    assert not q_positive(Q, zz) and q_positive(Q0, zz)
+1298:    assert abs(2.0 * YEAR ** 4 / 3.0 ** 4 - 2.0 * (YEAR / 3.0) ** 4) < 1e-6
+1300:    assert choice_rule(True, True, True, 1.0, 1.3, False)["choice"] == "MWO"
+1301:    assert choice_rule(True, True, True, 1.0, 1.3, True)["choice"] == "MDI"
+1302:    assert choice_rule(True, True, True, 1.0, 1.2, True)["choice"] == "MWO"
+1303:    assert choice_rule(True, False, True, 1.0, 0.1, True)["choice"] == "MDI"
+1304:    assert choice_rule(True, False, True, 1.0, 0.1, False)["stop"]
+1305:    assert choice_rule(False, True, True, 1.0, 9.0, True)["stop"]
+1306:    # 11. rank helper names the zero column
+1307:    ri = rank_info(np.column_stack([np.ones(5), np.zeros(5), np.arange(5.0)]), ["a", "b", "c"])
+1308:    assert ri["rank"] == 2 and ri["zero"] == ["b"] and "b" in ri["involved"]
+1312:            open(probe)
+1324:def freeze1(*_a, **_k):
+1329:def choose(*_a, **_k):
+1334:def main():
+
+exec
+/bin/bash -lc 'head -40 /tmp/claude-p11b/dry1_review/CHOICE.json' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+{
+ "step": "P11b-1 (dry run, solo predittori)",
+ "protocol": "docs/PROTOCOL_EQ8_P11B_DRAFT.md",
+ "protocol_sha256": "83ae379a8aa44db3b3be018c15b9539a08c97d502074a4a184ad7951a3c9dbe9",
+ "script_sha256": "50b84b95707f082575475bda2bc348d814dba5fd75f7a02e4775b4b5e2f0aeb7",
+ "date": "2026-12-27 17:01:30 CET",
+ "rule": {
+  "choice": "MWO",
+  "stop": false,
+  "rule": "MWO ammissibile, MDI non ammissibile (equivalenza fisica non dimostrata)",
+  "mdi_physically_admissible": false,
+  "margin": 1.2,
+  "S_ratio_MDI_over_MWO": 0.006175383893010583,
+  "if_mdi_physically_admissible": {
+   "choice": "MWO",
+   "stop": false,
+   "rule": "MWO ammissibile, MDI non ammissibile"
+  },
+  "strict_reading_R1_training_rank": {
+   "choice": null,
+   "stop": true,
+   "rule": "nessun candidato ammissibile: arresto prima delle risposte"
+  },
+  "note": "la scelta irrevocabile (choose) non è implementata in questo passo"
+ },
+ "catalogues": {
+  "HMI": {
+   "regions": 1938,
+   "cells": 255,
+   "regions_in_C2": 1870,
+   "blocks": 17,
+   "blocks_with_cells": 16,
+   "block_table": [
+    {
+     "block": 0,
+     "lo": 2106,
+     "hi": 2117
+    },
+    {
+     "block": 1,
+
+exec
+/bin/bash -lc 'head -1 /tmp/claude-p11b/dry1_review/{DESIGN,MEMBERS,MATCH_AUDIT,FOLDS}.csv' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+==> /tmp/claude-p11b/dry1_review/DESIGN.csv <==
+catalogue,level,cell,cr,hemisphere,cycle,n,phi,mphi,lat_w,AT2,ATd2,block,sup_lo,sup_hi,n_families,families,zres2
+
+==> /tmp/claude-p11b/dry1_review/MEMBERS.csv <==
+catalogue,key,cr,x,hemisphere,cycle,family,phi,phi_native,lat,lat_pos,lon_pos,T,Tdot,w1_lo,w1_hi,w2_lo,w2_hi,sup_lo,sup_hi,sup_ok,in_design,excluded,block,c2_cell,c2_weight
+
+==> /tmp/claude-p11b/dry1_review/MATCH_AUDIT.csv <==
+catalogue,component,n_nodes,n_primary,n_allARs,n_design_candidates,n_post_cut,cr_min,cr_max,hemispheres,cycles,contains_hmi_row,n_harp_geo,harps_geo,n_harp_noaa,harps_noaa,n_ambiguous_links,excluded,reason
+
+==> /tmp/claude-p11b/dry1_review/FOLDS.csv <==
+catalogue,level,block,cr_lo,cr_hi,n_test,n_train,n_excl_guard,n_excl_support,n_excl_family,n_excl_total,n_excl_support_only,n_excl_family_only,rank_C,p_C,rank_X,p_X,rank_involved,zero_columns,n_train_N,n_train_S,blocks_with_train,Q_train,Q0_train,admissible,reason
+
+exec
+/bin/bash -lc 'sha256sum scripts/eq8_p11b.py docs/PROTOCOL_EQ8_P11B_DRAFT.md' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+5027d7788ef0403475e9379680fe19e69164b48deaeacf71609743687e9c8820  scripts/eq8_p11b.py
+83ae379a8aa44db3b3be018c15b9539a08c97d502074a4a184ad7951a3c9dbe9  docs/PROTOCOL_EQ8_P11B_DRAFT.md
+
+exec
+/bin/bash -lc "rg -n 'def read_arise|def assign_cycles|read_text|usecols' scripts/eq8_e_power.py" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+84:def read_arise(path=ARISE):
+113:def assign_cycles(f):
+233:    cat = pd.read_csv(CATALOG, usecols=["HARPNUM", "phi_mx"])
+368:        S["gen"] = json.loads(GENERATOR.read_text())
+648:    if meta_path.is_file() and json.loads(meta_path.read_text()) != meta:
+655:        for line in path.read_text().splitlines():
+694:    rows = [json.loads(l) for l in path.read_text().splitlines()]
+697:        if json.loads((OUT / "META_E_B.json").read_text()) != run_meta():
+806:    r = json.loads(RECEIPT.read_text())
+
+exec
+/bin/bash -lc "rg -n 'P11a|P11b|artificial' docs/PROTOCOL_EQ8_P11B_DRAFT.md | tail -6" in /home/gianluca/BL_v8_3_stable
+exec
+/bin/bash -lc "sed -n '35,65p;170,221p;361,396p;592,643p;688,739p;853,876p;994,1031p;1195,1214p' scripts/eq8_p11b.py" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+82:**MWO è la scelta predefinita.** Scegliere MDI solo se unico ammissibile o se \(S_{\rm MDI}>1{,}20 S_{\rm MWO}\). Il 20% è il margine convenzionale proposto per cambiare il piano accettato. Escludere potenza, rumore stimato e risposta dalla decisione. Se MWO è ammissibile, usare HMI–MWO per la prima prova artificiale di P11b-3, anche se MDI vince. Se MDI vince, usare per MWO solo predittori e media artificiale. Registrare la prova fra quelle del § 7 con \(f=0\) e includerne il costo nel tetto di 48 ore. Per il timing e le quattro serie di repliche del § 6 usare HMI e il catalogo scelto.
+185:Prima dell’accesso usare intercette 10 Mm, altre colonne zero e G0 alla prima iniziale. Per il timing artificiale dei 13 scenari usare le sette medie definite sotto con numeratore artificiale, G0 e G1 alle rispettive prime iniziali e le modifiche previste per ciascuno scenario. Per lo scenario 13 ricavare i residui M1 da un campione artificiale G0 generato con un figlio dedicato del seme di timing. Dopo accesso usare numeratore M1 interno per catalogo ed errori centrati ricavati dal REML M1 post-congelamento. Condizionare a disegno, supporti, selezione di regioni e famiglie osservati. Controllare identità di maschere, flussi, classi e aggregazione in ogni replica. La calibrazione resta condizionata alla selezione osservabile. Una selezione ignota dipendente da \(y\) rimane fuori dalla verifica.
+209:- M2 con entrambe a 0,10 e τ comune da \(\delta_H=0{,}20\) secondo P11a § 4.
+216:**P11b-3. Pilota congiunto su C2 per l’eq. (8).** Implementare in `scripts/eq8_p11_joint.py` la statistica condivisa da P11b e P11c. Calcolare Λ₁₀ e Λ₂₁ come due volte le differenze di log-verosimiglianza gaussiane profilate, con rumore selezionato comune alle forme nella replica, composizioni e \(a_k\) liberi per catalogo e unico τ. Usare nodi \(c\) e τ P10b aggiungendo le verità, zero, assi e chiusure di sola derivata nel limite comune \(\tau\to\infty\) con \(b_k\) liberi. Nel caso indipendente sommare i profili dei cataloghi a ciascun τ prima di massimizzare. P11b mette alla prova il prodotto anche nei mondi dipendenti. P11c usa lo stesso modulo e ricalibra integralmente la procedura definitiva.
+222:**Tetto di 48 ore di macchina per P11b-3.** Prima del lancio ordinario misurare 32 repliche congiunte complete per ciascuno dei 13 scenari di rumore e ciascuna delle sette medie, su dati artificiali, con la concorrenza prevista per la corsa. Includere nel preventivo timing, raffinamenti numerici, letture, scritture e checkpoint secondo il § 7. Congelare in `TIMING.json` tempi, preventivi e griglia prima di esaminare gli esiti del pilota. Usare l’ordine di priorità **1, 2, 3, 5, 7, 8, 13, 4, 6, 9, 10, 11, 12**. Se il preventivo completo supera 48 ore, scegliere il più lungo prefisso che rientra nel tetto e comprende almeno i primi sette scenari. Conservare tutte le medie e tutte le repliche per combinazione. Se i primi sette superano il tetto, fermarsi per revisione. Al raggiungimento del tetto effettivo salvare lo stato e sospendere la corsa incompleta per revisione. Registrare gli scenari omessi come non verificati e mantenere gli identificativi originari.
+256:Prima del congelamento verificare l’espansione degli intervalli di semi calcolati indirettamente, l’ammissibilità dei blocchi del ciclo 24 parziale e l’equivalenza fisica della risposta ARISE. In P11b-3, prima del lancio ordinario, misurare i tempi e fissare la griglia in `TIMING.json` come al § 6. Le soglie nuove di scelta e adozione sono proposte di questa revisione.
+
+ succeeded in 0ms:
+# ---------------------------------------------------------------------------- read guard (positive list of inputs)
+_REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+_GUARD_ROOTS = (_REPO + os.sep, "/storage" + os.sep, "/home/gianluca/MWO-HMI-MDI-Polar-Flux-Signed-Sunspots" + os.sep)
+_DATA_SUFFIXES = (".csv", ".json", ".jsonl", ".npz", ".npy", ".txt", ".xlsx", ".gz", ".pkl", ".fits", ".parquet", ".h5",
+                  ".dat", ".zip")
+_ALLOWED_READ = set()                                # absolute paths of the positive input list (filled per sub-command)
+OPENED = []                                          # data files actually opened (provenance)
+
+
+def _read_guard(event, args):
+    if event != "open" or not args or isinstance(args[0], int):
+        return
+    s = os.path.abspath(os.fsdecode(args[0]))
+    base = os.path.basename(s).lower()
+    if "signed" in base:
+        raise PermissionError(f"P11b read guard: no SIGNED file may be opened ({s})")
+    if not s.startswith(_GUARD_ROOTS) or not base.endswith(_DATA_SUFFIXES):
+        return
+    mode = args[1] if len(args) > 1 else "r"
+    flags = args[2] if len(args) > 2 else 0
+    writing = (isinstance(mode, str) and any(ch in mode for ch in "wax+")) or (isinstance(flags, int) and flags & (
+        os.O_WRONLY | os.O_RDWR | os.O_CREAT | os.O_APPEND | os.O_TRUNC))
+    if writing:
+        return                                       # writes inside the repository are refused by the P11a write guard
+    if s not in _ALLOWED_READ:
+        raise PermissionError(f"P11b read guard: {s} is not in the positive list of inputs")
+    if s not in OPENED:
+        OPENED.append(s)
+
+
+sys.addaudithook(_read_guard)
+def xlsx_header(path):
+    """Column letters and names of the header row (row 2) of the first worksheet; no value row is parsed."""
+    with zipfile.ZipFile(path) as z:
+        strings = [re.sub(r"<[^>]+>", "", s) for s in
+                   re.findall(r"<si>(.*?)</si>", z.read("xl/sharedStrings.xml").decode(), re.S)]
+        sheet = z.read("xl/worksheets/sheet1.xml").decode()
+    rows = re.findall(r"<row [^>]*>(.*?)</row>", sheet, re.S, )[:2]
+    out = {}
+    for ref, attrs, body in re.findall(r'<c r="([A-Z]+)\d+"([^>]*?)(?:/>|>(.*?)</c>)', rows[1], re.S):
+        v = re.search(r"<v>(.*?)</v>", body or "")
+        v = v.group(1) if v else None
+        out[ref] = strings[int(v)] if v is not None and 't="s"' in attrs else v
+    return out
+
+
+def read_arise_blind(path):
+    """eq8_e_power.read_arise (columns A, B, G, H, K, L only; (CR, Label) unique within the sheet; X = CR + 1 - lon/360;
+    date >= 01/08/1996; Phi = (F_pos + |F_neg|) / 1.36 for CR <= 2096) after checking the header letters."""
+    hdr = xlsx_header(path)
+    names = [unicodedata.normalize("NFKC", hdr.get(k) or "") for k in sorted(hdr, key=lambda s: (len(s), s))]
+    if names != [unicodedata.normalize("NFKC", h) for h in ARISE_FULL_HEADER]:
+        stop(f"{path}: unexpected ARISE header {names}")
+    if EB.ARISE_COLUMNS != {k: v for k, v in zip(ARISE_LETTERS, ["CR", "Label", "lat", "lon", "fpos", "fneg"])} or \
+            [hdr[k] for k in ARISE_LETTERS] != EB.ARISE_HEADER:
+        stop("eq8_e_power.read_arise columns differ from the positive list A, B, G, H, K, L")
+    COLUMNS_READ[str(path)] = dict(read=[f"{k}:{v}" for k, v in ARISE_LETTERS.items()],
+                                   not_read=[f"{k}:{v}" for k, v in hdr.items() if k not in ARISE_LETTERS], n_header=len(hdr),
+                                   reader="eq8_e_power.read_arise (regex on sheet1.xml, only the six letters)")
+    f = EB.read_arise(path)
+    if f.duplicated(["CR", "Label"]).any():
+        stop(f"{path}: (CR, Label) not unique")
+    f["phi_native_mx"] = f.fpos + f.fneg.abs()
+    return f
+
+
+# ============================================================================ generic tools (also used by the selftest)
+
+class DSU:
+    def __init__(self, n):
+        self.p = list(range(n))
+
+    def find(self, i):
+        p = self.p
+        while p[i] != i:
+            p[i] = p[p[i]]
+            i = p[i]
+        return i
+
+    def union(self, i, j):
+        a, b = self.find(i), self.find(j)
+        if a != b:
+            self.p[max(a, b)] = min(a, b)
+def composition(cycle, hemisphere, lat_abs, logphi_rel, cycles):
+    cols, names = [], []
+    for c in cycles:
+        for h in ("N", "S"):
+            cols.append(((cycle == c) & (hemisphere == h)).astype(float))
+            names.append(f"g{c}{h}")
+    for c in cycles:
+        cols.append((lat_abs - 15.0) * (cycle == c))
+        names.append(f"joy{c}")
+    cols.append(logphi_rel)
+    names.append("logphi")
+    C = np.column_stack(cols)
+    keep = np.abs(C).sum(axis=0) > 0                 # only categories structurally absent from the whole design
+    return C[:, keep], [n for n, k in zip(names, keep) if k], [n for n, k in zip(names, keep) if not k]
+
+
+def build_c2(reg, cycles, phi_med):
+    """C2 = CR x hemisphere cells with >= 3 members; flux weights normalised per cell (A); cycle of maximum flux (tie:
+    older cycle, as B1); flux-weighted |lat|; log(mean Phi / Phi_med); regional T^2 and Tdot^2 aggregated with A."""
+    key = reg.cr.astype(str) + reg.hemisphere
+    memb = reg[key.map(key.value_counts()).to_numpy() >= 3]
+    g = memb.assign(wl=memb.phi * memb.lat.abs()).groupby(["cr", "hemisphere"], sort=True)
+    cells = g.agg(phi=("phi", "sum"), wl=("wl", "sum"), n=("phi", "size"), mphi=("phi", "mean")).reset_index()
+    cyc = memb.groupby(["cr", "hemisphere", "cycle"]).phi.sum().reset_index()
+    cyc = cyc.sort_values(["cr", "hemisphere", "phi", "cycle"], ascending=[True, True, False, True])
+    cyc = cyc.drop_duplicates(["cr", "hemisphere"]).set_index(["cr", "hemisphere"]).cycle
+    cells["cycle"] = cyc.loc[list(zip(cells.cr, cells.hemisphere))].to_numpy()
+    cells["lat_w"] = cells.wl / cells.phi
+    member = np.full(len(reg), -1)
+    ckey = pd.Index(cells.cr.astype(str) + cells.hemisphere)
+    member[reg.index.get_indexer(memb.index)] = ckey.get_indexer(memb.cr.astype(str) + memb.hemisphere)
+    cells, w = aggregate_cells(cells, reg, member)
+    C, names, dropped = composition(cells.cycle.to_numpy(), cells.hemisphere.to_numpy(), cells.lat_w.to_numpy(),
+                                    np.log(cells.mphi.to_numpy() / phi_med), cycles)
+    return cells, member, C, names, dropped, w
+
+def hmi_design():
+    allow(A.ROWS_R1, A.ROWS_C2, PC.MASKED, P10B_FREEZE)
+    hdr = header_csv(A.ROWS_R1)
+    if set(P11A.R1_ALLOWED) & (set(A.RESPONSE_COLUMNS) | set(E.RESPONSE_COLUMNS)) or not set(P11A.R1_ALLOWED) <= set(hdr):
+        stop("HMI: allowed R1 columns inconsistent")
+    r1 = read_cols(A.ROWS_R1, P11A.R1_ALLOWED)
+    if r1.duplicated(["HARPNUM", "T_REC"]).any():
+        stop("HMI: (HARPNUM, T_REC) not unique")
+    lv1, lv2 = E.Level("R1", r1, None), E.Level("C2", r1, None)
+    c2 = read_cols(A.ROWS_C2, P11A.C2_ALLOWED)
+    if not (np.array_equal(c2.cr.to_numpy(), lv2.cr) and np.array_equal(c2.hemisphere.to_numpy(), lv2.hemisphere)):
+        stop("HMI: C2 cells differ from the frozen ROWS_C2 keys")
+    ref = E.reference(lv1, r1[["T0", "R7"]])
+    p10b = json.loads(P10B_FREEZE.read_text())["ref"]
+    if not all(abs(ref[k] - p10b[k]) <= 1e-12 * abs(p10b[k]) for k in p10b):
+        stop("HMI: reference differs from P10b")
+    # regions in the common frame
+    reg = pd.DataFrame(dict(key=r1.HARPNUM.astype(str) + "|" + r1.T_REC, cr=r1.cr, x=r1.x, hemisphere=r1.hemisphere,
+                            cycle=r1.cycle, family=r1.family_id, phi=r1.phi_mx, phi_native=r1.phi_mx, lat=r1.lat_mean_deg,
+                            T=r1.T0, Tdot=r1.R7))
+    # audit of the original SG support with the masked activity series (predictor file)
+    act = read_cols(PC.MASKED, MASKED_COLS)
+    act = act[act.status == "ok"]
+    raw = PC.series(act[act.method == "source_mask"], "raw_activity_g")
+    src = {h: E.transform(raw[h]) for h in "NS"}
+    P = sg_predictors(src, reg.hemisphere.to_numpy(), reg.x.to_numpy())
+    dT = float(np.nanmax(np.abs(P["T"].to_numpy() - reg["T"].to_numpy())))
+    dR = float(np.nanmax(np.abs(P["Tdot"].to_numpy() - reg["Tdot"].to_numpy())))
+    if not P.sup_ok.all() or dT > 1e-10 or dR > 1e-12:
+        stop(f"HMI: frozen T0/R7 not reproduced on a complete support (dT {dT}, dR {dR}, incomplete {int((~P.sup_ok).sum())})")
+    for k in ("w1_lo", "w1_hi", "w2_lo", "w2_hi", "sup_lo", "sup_hi", "sup_ok"):
+        reg[k] = P[k].to_numpy()
+    reg["in_design"] = True
+    reg["excluded"] = ""
+    # composition (original HMI: groups 24/25 x N/S, Joy per cycle, log Phi, age), C2 cells of A
+    lat1 = r1.lat_mean_deg.abs().to_numpy()
+    C1 = lv1.C[:, np.abs(lv1.C).sum(axis=0) > 0]
+    n1 = P11A.name_columns(C1, r1, (24, 25), lat1, np.log(r1.phi_mx.to_numpy()), r1.age_days.to_numpy())
+    rows2 = lv2.rows
+    keep2 = np.abs(lv2.C).sum(axis=0) > 0
+    C2 = lv2.C[:, keep2]
+    n2 = P11A.name_columns(C2, rows2, (24, 25), (rows2.wl / rows2.phi).to_numpy(), np.log(rows2.mphi.to_numpy()),
+                           rows2.age.to_numpy())
+    member = np.full(len(reg), -1)
+    member[lv2.reg_index] = lv2.member
+    cells = pd.DataFrame(dict(cr=rows2.cr, hemisphere=rows2.hemisphere, phi=rows2.phi, n=rows2.n, mphi=rows2.mphi,
+                              cycle=rows2.cycle, lat_w=(rows2.wl / rows2.phi)))
+    cells, wcell = aggregate_cells(cells, reg, member)
+    Ad = A.aggregation(lv2, r1.phi_mx.to_numpy())
+    W = np.zeros_like(Ad)
+    m = member >= 0
+    W[member[m], np.flatnonzero(m)] = wcell[m]
+    raw_cat = read_cols(MWO_CAT, MWO_META, dtype={"noaa": str})
+    if raw_cat.noaa.duplicated().any():
+        stop("MWO: noaa not unique")
+    full = mwo_frame(raw_cat)
+    full["chain_full"] = B.families(full)            # B0 on the whole sample: audit of the families across the cut
+    cut = full[(full.time <= CUT_2009).to_numpy()].sort_values(["cr", "noaa"]).reset_index(drop=True)
+    fam = B.families(cut)                            # B0 rebuilt AFTER the cut (protocol section 2)
+    if not same_partition(fam, chain_labels(cut)):
+        stop("MWO: B0 chains of eq8_b1_mwo.families and of b0_pairs differ")
+    cut["family"] = fam
+    # audit against HMI: geometric (same hemisphere, +-1 CR, B0 tolerances) and NOAA (+-2 CR) on the whole chains
+    gi, gj = b0_pairs(full, harps, [-1, 0, 1])
+    geo = pd.Series(gj, index=gi).groupby(level=0).agg(list)
+    nh = noaa_hits(full.cr, full.noaa, harps)
+    full["harp_geo"] = [geo.get(i, []) for i in range(len(full))]
+    full["harp_noaa"] = nh
+    full["post_cut"] = (full.time > CUT_2009).to_numpy()
+    comp = []
+    for ch, g in full.groupby("chain_full"):
+        hg = sorted({harps.HARPNUM.iat[k] for ks in g.harp_geo for k in ks})
+        hn = sorted({harps.HARPNUM.iat[k] for ks in g.harp_noaa for k in ks})
+        pre = int((~g.post_cut).sum())
+        comp.append(dict(catalogue="MWO", component=f"MWO-{ch}", n_nodes=len(g), n_design_candidates=pre,
+                         n_post_cut=int(g.post_cut.sum()), cr_min=int(g.cr.min()), cr_max=int(g.cr.max()),
+                         hemispheres="".join(sorted(set(g.hemisphere))), cycles=" ".join(map(str, sorted(set(g.cycle)))),
+                         contains_hmi_row=False, n_harp_geo=len(hg), harps_geo=" ".join(map(str, hg[:8])),
+                         n_harp_noaa=len(hn), harps_noaa=" ".join(map(str, hn[:8])), n_ambiguous_links=0,
+                         excluded=bool(pre and (hg or hn)),
+                         reason=("; ".join(x for x in ("HARP entro ±1 CR e tolleranze B0" if hg else "",
+                                                        "NOAA comune entro ±2 CR" if hn else "") if x)
+                                 if pre and (hg or hn) else "")))
+    comp = pd.DataFrame(comp)
+    bad = set(comp.loc[comp.excluded, "component"].str.slice(4).astype(int))
+    chain_of_cut = full.set_index("noaa").chain_full.reindex(cut.noaa).to_numpy()
+    cut["excluded"] = np.where(np.isin(chain_of_cut, list(bad)), "audit HMI (famiglia condivisa)", "")
+    # predictors on the area series cut at the H6 rule (only CR entirely before 1 Jan 2010)
+    old = B.H.END_DATE
+    B.H.END_DATE = AREA_END_2009
+    try:
+        raw = B.area_raw()
+    finally:
+        B.H.END_DATE = old
+    last = {h: int(s.dropna().index.max()) for h, s in raw.items()}
+    first = {h: int(s.dropna().index.min()) for h, s in raw.items()}
+    src = {h: E.transform(raw[h]) for h in "NS"}
+    P = sg_predictors(src, cut.hemisphere.to_numpy(), cut.x.to_numpy())
+    for k in P.columns:
+        cut[k] = P[k].to_numpy()
+    # native P11a mask (all predictor columns of the runner finite) for the comparison
+    Pn = B.Level("R1", cut).predictors(raw)
+    native_ok = Pn.notna().all(axis=1).to_numpy()
+    if np.nanmax(np.abs(Pn.T0.to_numpy() - cut["T"].to_numpy())) > 1e-12 or \
+def mdi_design(harps, src_info):
+    allow(M0.ARISE_MAIN, M0.ARISE_ALL)
+    src, eb_series, ea_info = src_info
+    prim = read_arise_blind(M0.ARISE_MAIN)
+    allars = read_arise_blind(M0.ARISE_ALL)
+    cyc, groups = EB.assign_cycles(prim)             # E-b rule on the full primary sheet (metadata only)
+    prim["cycle"] = cyc
+    mdi_only = prim[prim.CR <= MDI_CR[1]].copy()
+    cyc_m, _ = EB.assign_cycles(mdi_only)            # check: same rule on the MDI rows only
+    diff = int((~((cyc_m.fillna(-1).to_numpy() == prim.loc[mdi_only.index, "cycle"].fillna(-1).to_numpy()))).sum())
+    for f in (prim, allars):
+        f["cr"] = f.CR
+    comp_of_prim, comp, counts = mdi_components(prim, allars, harps)
+    prim["family"] = comp_of_prim
+    bad = set(comp.loc[comp.excluded, "component"].str.slice(4).astype(int))
+    mdi = prim[(prim.CR >= MDI_CR[0]) & (prim.CR <= MDI_CR[1])].copy()
+    mdi["excluded"] = ""
+    mdi.loc[mdi.cycle.isna(), "excluded"] = "ciclo ambiguo (E-b)"
+    mdi.loc[(mdi.excluded == "") & ~mdi.cycle.isin(MDI_CYCLES), "excluded"] = "ciclo fuori da 23-24"
+    mdi.loc[(mdi.excluded == "") & ~(mdi.phi > 0), "excluded"] = "flusso non positivo"
+    mdi.loc[(mdi.excluded == "") & mdi.family.isin(bad), "excluded"] = "audit HMI (componente condivisa)"
+    P = sg_predictors(src, mdi.hemisphere.to_numpy(), mdi.X.to_numpy())
+    for k in P.columns:
+        mdi[k] = P[k].to_numpy()
+def p11a_mwo_rows():
+    B = B_mod()
+    E_ = E
+    u = "T² = (T/√10)², Ṫ² = (Ṫ/√10)², cella al centro; W = I"
+
+    def names(lv):
+        r = lv.rows
+        return P11A.name_columns(lv.C, r, B.CYCLES, (r.wl / r.phi).to_numpy(), np.log(r.mphi.to_numpy()))
+    lvt, Pt, info = P11A.b1_truncated(B)
+    out = [P11A.gls_diag("Mount Wilson C2 ≤ 2009, (i) principale", lvt.C, names(lvt), (Pt.T0.to_numpy() / E_.T_SCALE) ** 2,
+                         (Pt[f"R{E_.W}"].to_numpy() / E_.T_SCALE) ** 2, None, str(info), u, "W = I")]
+    SB = B.setup()
+    lvb, Pb = SB["lv"]["C2"], SB["P"]["C2"]
+    t2b, zb = (Pb.T0.to_numpy() / E_.T_SCALE) ** 2, (Pb[f"R{E_.W}"].to_numpy() / E_.T_SCALE) ** 2
+    jd = E_.CR_EPOCH_JD + (lvb.rows.cr.to_numpy() + 0.5) * E_.CR_SYNODIC
+    m = np.asarray(pd.to_datetime(jd - 2440587.5, unit="D") <= CUT_2009)
+    Cm = lvb.C[m]
+    keep = np.abs(Cm).sum(axis=0) > 0
+    nmb = names(lvb)
+    out.append(P11A.gls_diag("Mount Wilson C2 ≤ 2009, (ii) seconda", Cm[:, keep], [n for n, k in zip(nmb, keep) if k],
+                             t2b[m], zb[m], None, f"{int(m.sum())} di {len(m)} celle", u, "W = I"))
+    for row, key in zip(out, ("(i)", "(ii)")):
+        c = P11A_CTRL[key]
+        row["control_dry_r2"] = c
+        row["control_match"] = bool(row["n"] == c["n"] and abs(row["Q"] - c["Q"]) <= 1e-9 * c["Q"]
+                                    and abs(row["Q0"] - c["Q0"]) <= 1e-9 * c["Q0"])
+    return out
+
+
+# ============================================================================ outputs
+
+MEMBER_COLS = ["catalogue", "key", "cr", "x", "hemisphere", "cycle", "family", "phi", "phi_native", "lat", "lat_pos",
+               "lon_pos", "T", "Tdot", "w1_lo", "w1_hi", "w2_lo", "w2_hi", "sup_lo", "sup_hi", "sup_ok", "in_design",
+               "excluded", "block", "c2_cell", "c2_weight"]
+DESIGN_COLS = ["catalogue", "level", "cell", "cr", "hemisphere", "cycle", "n", "phi", "mphi", "lat_w", "AT2", "ATd2",
+               "block", "sup_lo", "sup_hi", "n_families", "families", "zres2"]
+AUDIT_COLS = ["catalogue", "component", "n_nodes", "n_primary", "n_allARs", "n_design_candidates", "n_post_cut", "cr_min",
+              "cr_max", "hemispheres", "cycles", "contains_hmi_row", "n_harp_geo", "harps_geo", "n_harp_noaa",
+def p11a_native_hmi(out):
+    """P11a section 6 HMI 03 C2 row at native weights (fixed_theta('hmi') reads GENERATOR_E_B.json, derived from
+    responses: kept OUT of the selector, run only on explicit request)."""
+    out = check_out(out)
+    os.chdir(_REPO)
+    allow(A.ROWS_R1, A.ROWS_C2, GENERATOR_EB)
+    S = P11A.blind_hmi_setup()
+    lv2, d2 = S["lv"]["C2"], S["data"]["C2"]
+    rows2 = lv2.rows
+    keep0 = np.abs(lv2.C).sum(axis=0) > 0
+    nm = [n for n, k in zip(P11A.name_columns(lv2.C, rows2, (24, 25), (rows2.wl / rows2.phi).to_numpy(),
+                                              np.log(rows2.mphi.to_numpy()), rows2.age.to_numpy()), keep0) if k]
+    row = P11A.gls_diag("HMI 03 C2 (celle A/P10b)", d2.C, nm, d2.t2, d2.r ** 2, d2.cov(S["theta"]), "celle C2 di A",
+                        "come P11a", "GLS fixed_theta('hmi')")
+    P11A.write_atomic(out / "P11A_NATIVE_HMI.json", P11A.dumps(dict(row=row, opened=OPENED)) + "\n")
+    print(row)
+
+
+# ============================================================================ selftest (synthetic only)
+
+
+exec
+/bin/bash -lc 'head -2 /tmp/claude-p11b/dry1_review/DESIGN.csv' in /home/gianluca/BL_v8_3_stable
+exec
+/bin/bash -lc "sed -n '326,360p;430,484p;771,799p;1102,1127p;1334,1374p' scripts/eq8_p11b.py" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+catalogue,level,cell,cr,hemisphere,cycle,n,phi,mphi,lat_w,AT2,ATd2,block,sup_lo,sup_hi,n_families,families,zres2
+HMI,C2,2106N,2106,N,24,5,1.2071053429258781e+22,2.414210685851756e+21,19.53715473595713,4.323626385502729,4.716933854996474e-05,0,2103,2110,5,359 362 364 371 372,7.360289094140758e-10
+
+ succeeded in 0ms:
+def rank_info(M, names):
+    """Rank after normalising the columns to unit Euclidean norm; relative singular values > 1e-10."""
+    M = np.asarray(M, float)
+    p = M.shape[1]
+    if M.shape[0] == 0:
+        return dict(rank=0, p=p, full=False, involved=list(names), zero=list(names))
+    nrm = np.linalg.norm(M, axis=0)
+    zero = [nm for nm, v in zip(names, nrm) if v == 0]
+    Mn = M / np.where(nrm > 0, nrm, 1.0)
+    s = np.linalg.svd(Mn, compute_uv=False)
+    r = int(np.sum(s > RANK_TOL * s[0])) if s.size and s[0] > 0 else 0
+    inv = []
+    if r < p:
+        tol = RANK_TOL * s[0] if s.size and s[0] > 0 else 0
+        inv = [nm for j, nm in enumerate(names) if np.linalg.matrix_rank(np.delete(Mn, j, axis=1), tol=tol) == r]
+    return dict(rank=r, p=p, full=r == p, involved=inv, zero=zero)
+
+
+def projection(C, names, t2, z):
+    """Q = residual sum of squares of z projected on X = [C, t2] (W = I); Q0 on the cycle x hemisphere intercepts only."""
+    X = np.column_stack([C, t2])
+    beta = np.linalg.lstsq(X, z, rcond=None)[0]
+    r = z - X @ beta
+    gi = [j for j, nm in enumerate(names) if nm.startswith("g")]
+    G = C[:, gi]
+    r0 = z - G @ np.linalg.lstsq(G, z, rcond=None)[0] if gi else z
+    return float(r @ r), float(r0 @ r0), r
+
+
+def q_positive(Q, z):
+    return Q > Q_REL_TOL * float(z @ z)
+
+
+# ============================================================================ composition and levels (section 2)
+
+    slo, shi = units.sup_lo.to_numpy(), units.sup_hi.to_numpy()
+    fams = list(units.fams)
+    grid0 = int(min(slo.min(), cr.min())) - 1
+    grid1 = int(max(shi.max(), cr.max())) + 2
+    rows = []
+    for b, lo, hi in blocks[["block", "lo", "hi"]].itertuples(index=False):
+        test = blk == b
+        base = dict(level=level, block=int(b), cr_lo=int(lo), cr_hi=int(hi), n_test=int(test.sum()))
+        if not test.any():
+            rows.append(dict(base, n_train=0, admissible=True, reason="blocco senza unità di test"))
+            continue
+        guard = (cr >= lo - GUARD_CR) & (cr <= hi + GUARD_CR) & ~test
+        cover = {}
+        for h in ("N", "S"):
+            mark = np.zeros(grid1 - grid0 + 1, int)
+            for a, e in zip(slo[test & (hemi == h)], shi[test & (hemi == h)]):
+                mark[a - grid0:e - grid0 + 1] = 1
+            cover[h] = np.concatenate([[0], np.cumsum(mark)])
+        shared_sup = np.array([cover[h][e - grid0 + 1] - cover[h][a - grid0] > 0 for h, a, e in zip(hemi, slo, shi)]) & ~test
+        tf = frozenset().union(*[fams[i] for i in np.flatnonzero(test)])
+        shared_fam = np.array([bool(f & tf) for f in fams]) & ~test
+        train = ~test & ~guard & ~shared_sup & ~shared_fam
+        r = dict(base, n_train=int(train.sum()), n_excl_guard=int(guard.sum()), n_excl_support=int(shared_sup.sum()),
+                 n_excl_family=int(shared_fam.sum()), n_excl_total=int((guard | shared_sup | shared_fam).sum()),
+                 n_excl_support_only=int((shared_sup & ~guard & ~shared_fam).sum()),
+                 n_excl_family_only=int((shared_fam & ~guard & ~shared_sup).sum()))
+        rc = rank_info(C[train], names)
+        rx = rank_info(np.column_stack([C[train], t2[train]]), list(names) + ["T2"])
+        r.update(rank_C=rc["rank"], p_C=rc["p"], rank_X=rx["rank"], p_X=rx["p"],
+                 rank_involved=" ".join(rx["involved"]), zero_columns=" ".join(rx["zero"]),
+                 n_train_N=int((train & (hemi == "N")).sum()), n_train_S=int((train & (hemi == "S")).sum()),
+                 blocks_with_train=int(len(np.unique(blk[train]))))
+        reasons = []
+        if not rc["full"]:
+            reasons.append(f"rango composizione {rc['rank']} < {rc['p']} (colonne: {' '.join(rc['involved'])})")
+        if not rx["full"]:
+            reasons.append(f"rango X {rx['rank']} < {rx['p']}")
+        if check_counts:
+            if train.sum() < MIN_CELLS:
+                reasons.append(f"{int(train.sum())} celle < {MIN_CELLS}")
+            if r["blocks_with_train"] < MIN_BLOCKS:
+                reasons.append(f"{r['blocks_with_train']} blocchi con celle < {MIN_BLOCKS}")
+            for h in ("N", "S"):
+                if r[f"n_train_{h}"] < MIN_CELLS_HEMI:
+                    reasons.append(f"{r[f'n_train_{h}']} celle {h} < {MIN_CELLS_HEMI}")
+            if train.sum() > 0 and rx["full"]:
+                Q, Q0, _ = projection(C[train], names, t2[train], z[train])
+                r.update(Q_train=Q, Q0_train=Q0)
+                if not q_positive(Q0, z[train]):
+                    reasons.append("Q0 = 0")
+                if not q_positive(Q, z[train]):
+                    reasons.append("Q = 0")
+        r.update(admissible=not reasons, reason="; ".join(reasons))
+        rows.append(r)
+    return rows
+def ea2_mdi():
+    allow(EB.PREDICTORS)
+    p = read_cols(EB.PREDICTORS, EA2_COLS)
+    m = p[p.instrument == "MDI"]
+    if m.cr.max() >= SWITCH_CR or (p[p.instrument == "HMI"].cr.min() < SWITCH_CR):
+        stop("E-a2: instrument switch not at CR 2097")
+    grid = np.arange(MDI_CR[0], MDI_CR[1] + 1)
+    src, ref = {}, {}
+    for h in "NS":
+        g = m[m.hemisphere == h].set_index("cr")
+        src[h] = g.T_raw.where(g.status == "ok").reindex(grid)
+        ref[h] = g[["T", "Tdot_per_day"]].reindex(grid)
+    # reconcile the interior with the local E-a2 series (SG7 recomputed on T_raw within the MDI rows)
+    dmax = 0.0
+    for h in "NS":
+        T7, R7 = PC.sg(src[h], SG_W, 0), PC.sg(src[h], SG_W, 1)
+        for mine, theirs in ((T7, ref[h]["T"]), (R7, ref[h]["Tdot_per_day"])):
+            if not np.array_equal(np.isfinite(mine.to_numpy()), np.isfinite(theirs.to_numpy())):
+                stop(f"E-a2 MDI {h}: finite pattern of the recomputed SG7 differs from the local series")
+            ok = np.isfinite(mine.to_numpy())
+            dmax = max(dmax, float(np.max(np.abs(mine.to_numpy()[ok] - theirs.to_numpy()[ok]))))
+    if dmax > 1e-12:
+        stop(f"E-a2 MDI: recomputed SG7 differs from the local series by {dmax}")
+    eb_series = {}
+    gridb = np.arange(EB.GRID_CR[0], EB.GRID_CR[1] + 1)
+    for h in "NS":                                    # = eq8_e_power.ea_series, from the positive-list read
+        g = p[p.hemisphere == h].set_index("cr")
+        eb_series[h] = dict(T7=g["T"].reindex(gridb), R7=g["Tdot_per_day"].reindex(gridb), raw=g["T_raw"].reindex(gridb))
+    return src, eb_series, dict(max_abs_diff_vs_Ea2=dmax, grid=list(MDI_CR),
+def dry1(out, mdi_physically_admissible=False):
+    t_start = time.perf_counter()
+    out = check_out(out)
+    os.chdir(_REPO)
+    timings = {}
+    t = time.perf_counter()
+    hmi = hmi_design()
+    timings["hmi"] = time.perf_counter() - t
+    t = time.perf_counter()
+    harps = read_harps()
+    timings["harps"] = time.perf_counter() - t
+    t = time.perf_counter()
+    mwo_reg, mwo_members, mwo_audit, mwo_full, mwo_info = mwo_design(harps)
+    mwo = candidate("MWO", mwo_reg, MWO_CYCLES,
+                    dict(T="√(A/100 µhem) (aree emisferiche giornaliere H6, SG7 quadratico)", Tdot="stessa unità al giorno",
+                         phi="Mx (flux_window_mx)"), mwo_info)
+    timings["mwo"] = time.perf_counter() - t
+    t = time.perf_counter()
+    src = ea2_mdi()
+    mdi_reg, mdi_members, mdi_audit, mdi_info = mdi_design(harps, src)
+    mdi = candidate("MDI", mdi_reg, MDI_CYCLES,
+                    dict(T="√G scala HMI (E-a2 T_raw = √A_hmi_g, SG7 ricalcolato sulle sole righe MDI)",
+                         Tdot="√G al giorno", phi="Mx scala HMI (nativo / 1,36)"), mdi_info)
+    timings["mdi"] = time.perf_counter() - t
+    t = time.perf_counter()
+    cats = [finish(hmi), finish(mwo), finish(mdi)]
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("mode", choices=("selftest", "dry1", "p11a-native-hmi", "freeze1", "choose"))
+    ap.add_argument("--out", default=None)
+    ap.add_argument("--mdi-physically-admissible", action="store_true",
+                    help="set only after the algebraic proof of physical equivalence of the ARISE response (section 2)")
+    a = ap.parse_args()
+    if os.path.abspath(os.getcwd()) != _REPO:
+        stop("run from the BL repository root")
+    if a.mode == "selftest":
+        selftest()
+    elif a.mode == "dry1":
+        if not a.out:
+            stop("dry1 needs --out below /tmp/claude-p11b")
+        dry1(a.out, a.mdi_physically_admissible)
+    elif a.mode == "p11a-native-hmi":
+        if not a.out:
+            stop("p11a-native-hmi needs --out below /tmp/claude-p11b")
+        p11a_native_hmi(a.out)
+    elif a.mode == "freeze1":
+        freeze1()
+    else:
+        choose()
+
+
+if __name__ == "__main__":
+    main()
+
+exec
+/bin/bash -lc "sed -n '84,141p' scripts/eq8_e_power.py" in /home/gianluca/BL_v8_3_stable
+exec
+/bin/bash -lc "rg '"'^(MWO|MDI),'"' /tmp/claude-p11b/dry1_review/MEMBERS.csv | head -1" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+def read_arise(path=ARISE):
+    """Columns A, B, G, H, K, L of the first worksheet only (no D_i, D_f, polarity positions)."""
+    with zipfile.ZipFile(path) as z:
+        strings = [re.sub(r"<[^>]+>", "", s) for s in
+                   re.findall(r"<si>(.*?)</si>", z.read("xl/sharedStrings.xml").decode(), re.S)]
+        sheet = z.read("xl/worksheets/sheet1.xml").decode()
+    rows = []
+    for row in re.findall(r"<row [^>]*>(.*?)</row>", sheet, re.S):
+        values = {}
+        for ref, attrs, body in re.findall(r'<c r="([A-Z]+)\d+"([^>]*?)(?:/>|>(.*?)</c>)', row, re.S):
+            if ref in ARISE_COLUMNS:
+                v = re.search(r"<v>(.*?)</v>", body or "")
+                v = v.group(1) if v else None
+                values[ARISE_COLUMNS[ref]] = strings[int(v)] if v is not None and 't="s"' in attrs else v
+        rows.append(values)
+    if [rows[1].get(k) for k in ARISE_COLUMNS.values()] != ARISE_HEADER:
+        raise ValueError("unexpected ARISE header")
+    f = pd.DataFrame(rows[2:]).astype({"CR": int, "Label": int, "lat": float, "lon": float, "fpos": float, "fneg": float})
+    if f.duplicated(["CR", "Label"]).any():
+        raise ValueError("ARISE (CR, Label) is not unique")
+    f = f[f.CR <= CR_MAX].copy()
+    f["X"] = f.CR + 1 - f.lon / 360                       # central-meridian passage
+    f["date"] = pd.to_datetime(JD0 + PERIOD * f.X - 2440587.5, unit="D")
+    f = f[f.date >= DATE_MIN].copy()
+    f["hemisphere"] = np.where(f.lat >= 0, "N", "S")
+    f["phi"] = (f.fpos + f.fneg.abs()) / np.where(f.CR <= SWITCH_CR - 1, FACTOR_ARISE, 1.0)   # HMI scale
+    return f.sort_values(["CR", "Label"]).reset_index(drop=True)
+
+
+def assign_cycles(f):
+    """P1/P1c on ARISE |Lat(whole)| only: semesters in the overlap windows, groups < 15 merged, gmm2; in bimodal
+    groups new cycle if p_new >= 0.5 and AMBIGUOUS if 0.2 < p_new < 0.8; elsewhere by date."""
+    cyc = pd.Series(np.nan, index=f.index)
+    by_date = np.where(f.date < DATE_SWITCH[0][0], 23, np.where(f.date < DATE_SWITCH[1][0], 24, 25))
+    cyc[:] = by_date
+    groups_out = []
+    for a, b, old, new in WINDOWS_P1:
+        sem = semesters(a.to_pydatetime(), b.to_pydatetime())
+        counts = [int(((f.date >= s) & (f.date < e)).sum()) for s, e in sem]
+        groups, counts = merge_small(sem, counts)
+        for (s, e), n in zip(groups, counts):
+            m = (f.date >= s) & (f.date < e)
+            x = f.loc[m, "lat"].abs().to_numpy()
+            if len(x) < MIN_GROUP:          # no regions in the window (or too few): decided by date
+                groups_out.append(dict(window=f"{old}/{new}", start=str(s.date()), end=str(e.date()), n=n, state="DATE"))
+                continue
+            w, mu, sd, ll = gmm2(x)
+            single = (w.min() < MIN_WEIGHT or mu[0] > P1C_MAX_MU_OLD or mu[1] < P1C_MIN_MU_NEW
+                      or mu[1] - mu[0] < P1C_MIN_SEPARATION)
+            row = dict(window=f"{old}/{new}", start=str(s.date()), end=str(e.date()), n=n, w_old=w[0], mu_old=mu[0],
+                       sd_old=sd[0], w_new=w[1], mu_new=mu[1], sd_new=sd[1], state="DATE" if single else "LATITUDE")
+            groups_out.append(row)
+            if single:
+                continue
+            p = np.array([p_new(v, row) for v in x])
+            idx = f.index[m]
+            cyc[idx] = np.where(p >= 0.5, new, old)
+            cyc[idx[(p > 0.2) & (p < 0.8)]] = np.nan          # AMBIGUOUS
+
+ succeeded in 0ms:
+MWO,686,1639,1639.2168508662596,S,21.0,0,1.1205977478811972e+21,1.1205977478811972e+21,-34.086075722429904,-34.09,290.74,1.17864927821079,0.0016921483971059643,1635,1641,1636,1642,1635,1642,True,True,,0,1639S,0.1693869248349521
+
+exec
+/bin/bash -lc "rg -n 'def setup|read_csv|response' scripts/eq8_b1_mwo.py | head -15" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+15:response); noise from the observed M1 residuals: cell part u_c * s * W_L(t) (Bartlett band L per hemisphere) and
+122:    c = pd.read_csv(path, usecols=META_COLS, dtype={"noaa": str})
+134:def response(c, path=CAT):
+136:    r = pd.read_csv(path, usecols=["noaa"] + RESPONSE_COLS, dtype={"noaa": str}).set_index("noaa").loc[c.noaa]
+258:        # C2 has one value per cell: the within-cell part is taken from the regional responses of the cell's members
+293:def setup(path=CAT):
+710:    y = response(S["regions"])
+771:def synthetic_response(S_, seed=90_800_000):
+798:    gen = generator(synthetic_response(S_), S_)
+831:        S["gen"] = generator(synthetic_response(S), S)
+846:        g = generator(synthetic_response(S), S)
+857:            np.savez(gen, **generator(response(S["regions"]), S))
+
+exec
+/bin/bash -lc "rg '"'^(MWO,R1,36|MDI,C2,3,)'"' /tmp/claude-p11b/dry1_review/FOLDS.csv" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+MWO,R1,36,2071,2085,6,5348,1.0,0.0,0.0,1.0,0.0,0.0,10.0,13.0,11.0,14.0,g24N g24S joy24,g24N g24S joy24,2536.0,2812.0,35.0,,,False,rango composizione 10 < 13 (colonne: g24N g24S joy24); rango X 11 < 14
+MDI,C2,3,1952,1963,24,81,16.0,18.0,7.0,18.0,2.0,0.0,5.0,6.0,6.0,7.0,g24N joy24,,36.0,45.0,11.0,,,False,rango composizione 5 < 6 (colonne: g24N joy24); rango X 6 < 7; 81 celle < 100
+
+codex
+Ho verificato che le impronte del protocollo e dello script coincidono con quelle della prova. Nell’ultimo blocco MWO vedo sei regioni R1 di test e tre colonne nulle nell’addestramento. Ricontrollo i conteggi e la proiezione direttamente dai CSV.
+exec
+/bin/bash -lc "sed -n '488,521p;908,940p;1131,1146p' scripts/eq8_p11b.py" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+    """Full-design checks of section 3 on C2 (W = I, X = [C, A T^2], z = A Tdot^2) and score S = Q 365.25^4 / T*^4."""
+    c2 = cat["c2"]
+    C, names, cells = c2["C"], c2["names"], c2["cells"]
+    t2, z = cells.AT2.to_numpy(), cells.ATd2.to_numpy()
+    rc = rank_info(C, names)
+    rx = rank_info(np.column_stack([C, t2]), list(names) + ["T2"])
+    Q, Q0, r = projection(C, names, t2, z)
+    cells["zres2"] = r ** 2
+    reasons = []
+    if not rc["full"]:
+        reasons.append(f"rango composizione C2 {rc['rank']} < {rc['p']} ({' '.join(rc['involved'])})")
+    if not rx["full"]:
+        reasons.append(f"rango X C2 {rx['rank']} < {rx['p']}")
+    if len(cells) < MIN_CELLS:
+        reasons.append(f"{len(cells)} celle < {MIN_CELLS}")
+    nb = int(cells.block.nunique())
+    if nb < MIN_BLOCKS:
+        reasons.append(f"{nb} blocchi con celle < {MIN_BLOCKS}")
+    nh = cells.hemisphere.value_counts().reindex(["N", "S"], fill_value=0).to_dict()
+    for h, v in nh.items():
+        if v < MIN_CELLS_HEMI:
+            reasons.append(f"{v} celle {h} < {MIN_CELLS_HEMI}")
+    if not q_positive(Q0, z):
+        reasons.append("Q0 = 0")
+    if not q_positive(Q, z):
+        reasons.append("Q = 0")
+    tstar = cat["ref"]["T_med"]
+    S = Q * YEAR ** 4 / tstar ** 4
+    share = lambda key: {str(k): float(v / Q) for k, v in cells.groupby(key).zres2.sum().items()} if Q > 0 else {}  # noqa
+    fold_c2 = [f for f in cat["folds"] if f["level"] == "C2"]
+    fold_r1 = [f for f in cat["folds"] if f["level"] == "R1"]
+    bad_c2 = [f for f in fold_c2 if not f["admissible"]]
+    bad_r1 = [f for f in fold_r1 if not f["admissible"]]
+    for f in bad_c2:
+def candidate(name, reg, cycles, units, info):
+    phi_med = float(reg.phi.median())
+    C1, n1, d1 = composition(reg.cycle.to_numpy(), reg.hemisphere.to_numpy(), reg.lat.abs().to_numpy(),
+                             np.log(reg.phi.to_numpy() / phi_med), cycles)
+    cells, member, C2, n2, d2, wcell = build_c2(reg, cycles, phi_med)
+    ref = E.reference(SimpleNamespace(cr=reg.cr.to_numpy(), hemisphere=reg.hemisphere.to_numpy()),
+                      pd.DataFrame({"T0": reg["T"].to_numpy(), f"R{E.W}": reg["Tdot"].to_numpy()}))
+    return dict(name=name, regions=reg, ref=ref, phi_med=phi_med, r1=dict(C=C1, names=n1, dropped=d1),
+                c2=dict(cells=cells, member=member, C=C2, names=n2, dropped=d2, weights=wcell), cycles=cycles, units=units, info=info)
+
+
+def finish(cat):
+    """Blocks, folds (R1 and C2) and full-design checks."""
+    reg, c2 = cat["regions"], cat["c2"]
+    blocks = make_blocks(reg.cr.min(), reg.cr.max())
+    reg["block"] = block_of(reg.cr, blocks)
+    cells = c2["cells"]
+    cells["block"] = block_of(cells.cr, blocks)
+    reg["fams"] = [frozenset([f]) for f in reg.family]
+    rows = folds(reg, cat["r1"]["C"], cat["r1"]["names"], reg["T"].to_numpy() ** 2, reg["Tdot"].to_numpy() ** 2,
+                 blocks, "R1", check_counts=False)
+    rows += folds(cells, c2["C"], c2["names"], cells.AT2.to_numpy(), cells.ATd2.to_numpy(), blocks, "C2",
+                  check_counts=True)
+    cat.update(blocks=blocks, folds=rows)
+    cat["checks"] = design_checks(cat)
+    fam = reg.groupby("family")
+    cat["family_stats"] = dict(families=int(reg.family.nunique()), families_2plus=int((fam.size() >= 2).sum()),
+                               families_cross_cycle=int((fam.cycle.nunique() >= 2).sum()),
+                               families_cross_block=int((fam.block.nunique() >= 2).sum()),
+                               largest_family=int(fam.size().max()))
+    return cat
+
+
+    timings["p11a_reproduction"] = time.perf_counter() - t
+    ov = overlap(mdi["regions"], mwo["regions"])
+    ov["cr_hemisphere_common_C2"] = overlap_cells(mdi, mwo)
+    ch = {c["name"]: c["checks"] for c in cats}
+    rule = choice_rule(ch["HMI"]["admissible_C2"], ch["MWO"]["admissible_C2"], ch["MDI"]["admissible_C2"],
+                       ch["MWO"]["S"], ch["MDI"]["S"], mdi_physically_admissible)
+    hypo = choice_rule(ch["HMI"]["admissible_C2"], ch["MWO"]["admissible_C2"], ch["MDI"]["admissible_C2"],
+                       ch["MWO"]["S"], ch["MDI"]["S"], True)
+    strict = choice_rule(ch["HMI"]["admissible_C2_and_R1"], ch["MWO"]["admissible_C2_and_R1"],
+                         ch["MDI"]["admissible_C2_and_R1"], ch["MWO"]["S"], ch["MDI"]["S"], mdi_physically_admissible)
+    inputs = {p: sha(p) for p in sorted(_ALLOWED_READ)}
+    choice = dict(
+        step="P11b-1 (dry run, solo predittori)", protocol=str(PROTOCOL), protocol_sha256=sha(PROTOCOL),
+        script_sha256=sha(Path(__file__)), date=time.strftime("%Y-%m-%d %H:%M:%S %Z"),
+        rule=dict(rule, mdi_physically_admissible=mdi_physically_admissible, margin=MARGIN,
+                  S_ratio_MDI_over_MWO=(ch["MDI"]["S"] / ch["MWO"]["S"] if ch["MWO"]["S"] > 0 else None),
+
+exec
+/bin/bash -lc "rg -n 'def |import|except' scripts/eq8_p11b_bipoles.py | head -24" in /home/gianluca/BL_v8_3_stable
+exec
+/bin/bash -lc "rg -n 'cycle|2097|nonpositive|non_positive|Q0|\"S\"' /tmp/claude-p11b/dry1_review/CHOICE.json | tail -23" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+571:     "S": 1590
+575:     "S": 2090
+673:    "families_cross_cycle": 0,
+714:     "S": 66
+725:    "Q0": 3.143148124210225e-08,
+726:    "Q_over_Q0": 0.9449500908312961,
+729:    "S": 6.038554666662457,
+731:    "Q_share_by_cycle": {
+793:    "cycle_assignment": "E-b assign_cycles sul foglio primario intero",
+794:    "cycle_mdi_only_differences": 0,
+795:    "cycle_groups": [
+977: "cycle24_partial": {
+1058:    "Q0": 1.4620650784057103e-08,
+1059:    "Q_over_Q0": 0.9863445334249946,
+1067:     "Q0": 1.4620650784057103e-08
+1079:    "Q0": 1.4620650784057103e-08,
+1080:    "Q_over_Q0": 0.9863445334249946,
+1088:     "Q0": 1.4620650784057103e-08
+1114:    "cycle",
+1209:    "cycle",
+1237:    "cycle_state",
+1258:    "leg_cycle",
+1291:    "cycle",
+
+ succeeded in 0ms:
+8:  * Gaussian bipoles measured with the ORIGINAL pipelines where they are importable:
+13:      - ARISE: ARparameters.py ARFlux / ARLocat / IDF / FDFBMR (imported from the ARISE folder, unchanged) on a
+14:        synthetic 1440 x 3600 synoptic map, then E1/H6 efficiency (scripts/eq8_arise_efficiency_e1.py:93-95, imported).
+15:Every reproduced function cites the original lines; when the original is importable the reproduction is checked
+21:import math
+22:import os
+23:import sys
+28:import warnings  # noqa: E402
+29:from datetime import datetime  # noqa: E402
+30:from pathlib import Path  # noqa: E402
+32:import numpy as np  # noqa: E402
+33:import pandas as pd  # noqa: E402
+53:def load_originals():
+59:        from sharpbl import cycle
+61:    except Exception as exc:   # pragma: no cover
+62:        NOTES.append(f"sharpbl.cycle non importabile ({exc!r}): uso la riproduzione")
+64:        from sharpbl import geometry, measure
+66:    except Exception as exc:   # pragma: no cover
+67:        NOTES.append(f"sharpbl.geometry/measure non importabili ({exc!r}): uso la riproduzione su griglia propria")
+71:        import ARparameters
+73:    except Exception as exc:   # pragma: no cover
+74:        NOTES.append(f"ARparameters non importabile ({exc!r}): uso la riproduzione")
+76:        import eq8_arise_efficiency_e1 as E1
+78:    except Exception as exc:   # pragma: no cover
+
+exec
+/bin/bash -lc "python3 -B - <<'PY'
+import pandas as pd,numpy as np
+p='/tmp/claude-p11b/dry1_review/'
+m,d,f=[pd.read_csv(p+k+'.csv') for k in ['MEMBERS','DESIGN','FOLDS']]
+for k in ['HMI','MWO','MDI']:
+ r=m[(m.catalogue==k)&m.in_design]
+ a=d[d.catalogue==k]
+ print(k,len(r),len(a),r.groupby('cycle').size().to_dict(),a.groupby('cycle').size().to_dict())
+ print(f[(f.catalogue==k)&(f.level=='C2')].admissible.value_counts())
+ if k=='MWO':print(r[r.block==36][['cycle','cr','hemisphere']])
+ if k=='HMI':continue
+ G=pd.get_dummies(a.cycle.astype(str)+a.hemisphere).values.astype(float)
+ C=np.c_[G,pd.get_dummies(a.cycle).values*(a.lat_w.values[:,None]-15),np.log(a.mphi/r.phi.median()),a.AT2]
+ z=a.ATd2.values
+ for X in [C,G]:
+  e=z-X@np.linalg.lstsq(X,z,rcond=None)[0]
+  print(e@e,(e@e)*(365.25/r.groupby(['cr','hemisphere']).T.mean().median())**4 if False else (e@e)*(365.25/r.groupby(['cr','hemisphere'])['T'].mean().median())**4)
+PY" in /home/gianluca/BL_v8_3_stable
+ succeeded in 157ms:
+HMI 1938 255 {24.0: 1023, 25.0: 915} {24: 140, 25: 115}
+admissible
+True    17
+Name: count, dtype: int64
+MWO 5355 519 {21.0: 1471, 22.0: 1905, 23.0: 1973, 24.0: 6} {21: 144, 22: 191, 23: 184}
+admissible
+True    37
+Name: count, dtype: int64
+      cycle    cr hemisphere
+7287   24.0  2078          N
+7288   24.0  2083          N
+7289   24.0  2083          S
+7290   24.0  2084          N
+7291   24.0  2084          S
+7292   24.0  2085          S
+1.1532662329695566e-06 977.8427983229375
+1.1693786226360374e-06 991.5043308890757
+MDI 809 123 {23.0: 793, 24.0: 16} {23: 122, 24: 1}
+admissible
+False    13
+True      2
+Name: count, dtype: int64
+2.9701181054673575e-08 6.038554666659787
+3.143148124208905e-08 6.390342437395454
+
+exec
+/bin/bash -lc "sed -n '977,994p;1280,1325p' /tmp/claude-p11b/dry1_review/CHOICE.json" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+ "cycle24_partial": {
+  "MWO": {
+   "regions": 6,
+   "families": 6,
+   "cells": 0,
+   "regions_in_C2": 0,
+   "cr_range": [
+    2078,
+    2085
+   ],
+   "Q_share_C2": 0.0
+  },
+  "MDI": {
+   "regions": 16,
+   "families": 14,
+   "cells": 1,
+   "regions_in_C2": 6,
+   "cr_range": [
+    "complete_series",
+    "validation_passed"
+   ],
+   "n_header": 81,
+   "reader": "eq8_arise_match_p0.read_ours (OUR_COLUMNS) + NOAA_ARS"
+  },
+  "results/MWO_TILT_CATALOGUE_RELEASE/MWO_TILT_CATALOGUE_ALL_1974_2012.csv": {
+   "read": [
+    "noaa",
+    "mwo_time_utc",
+    "epoch",
+    "cycle",
+    "lat_flux_weighted_deg",
+    "dpd_lat_deg",
+    "dpd_carrington_lon_deg",
+    "dpd_area_msh",
+    "flux_window_mx"
+   ],
+   "not_read": [
+    "day_utc",
+    "mwo_file",
+    "resolution_class",
+    "carrington_rotation",
+    "hemisphere",
+    "dpd_lcm_deg",
+    "tilt_deg",
+    "joy_gamma_deg",
+    "leading_polarity_sign",
+    "hale_expected_sign",
+    "lon_pos_deg",
+    "lat_pos_deg",
+    "lon_neg_deg",
+    "lat_neg_deg",
+    "separation_deg",
+    "isolated_day",
+    "n_neighbours",
+    "candidate_rank",
+    "n_candidate_days",
+    "n_blank_window",
+    "activity_dpd_norm"
+   ],
+   "n_header": 30
+  },
+  "results/EQ8_E/PREDICTORS_MDI_HMI.csv": {
+   "read": [
+    "cr",
+
+exec
+/bin/bash -lc "sed -n '652,675p;919,952p' scripts/eq8_p11b.py" in /home/gianluca/BL_v8_3_stable
+exec
+/bin/bash -lc "sed -n '48,84p;434,444p;536,560p' scripts/eq8_p11b_bipoles.py" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+                          cell_cycle="ciclo 'first' della composizione HMI originale (A/P10b)"))
+
+
+# ============================================================================ Mount Wilson <= 2009
+
+def mwo_frame(c):
+    t = pd.to_datetime(c.mwo_time_utc, format="ISO8601")
+    c = c[(t >= E_START()) & c.cycle.isin(MWO_CYCLES)].copy()
+    t = pd.to_datetime(c.mwo_time_utc, format="ISO8601")
+    c["time"] = t.to_numpy()
+    c["x"] = ((t.map(pd.Timestamp.to_julian_date) - E.CR_EPOCH_JD) / E.CR_SYNODIC).to_numpy()
+    c["cr"] = np.floor(c.x).astype(int)
+    c["hemisphere"] = np.where(c.lat_flux_weighted_deg >= 0, "N", "S")
+    c["lat"], c["lon"] = c.dpd_lat_deg, c.dpd_carrington_lon_deg
+    return c.sort_values(["cr", "noaa"]).reset_index(drop=True)
+
+
+_B = {}
+
+
+def B_mod():
+    if "B" not in _B:
+        import eq8_b1_mwo as B                       # sets runner attributes (scale sqrt, block origin, fast fitting)
+        if list(B.META_COLS) != MWO_META or str(B.CAT) != str(MWO_CAT) or B.H.AREAS != AREAS:
+def finish(cat):
+    """Blocks, folds (R1 and C2) and full-design checks."""
+    reg, c2 = cat["regions"], cat["c2"]
+    blocks = make_blocks(reg.cr.min(), reg.cr.max())
+    reg["block"] = block_of(reg.cr, blocks)
+    cells = c2["cells"]
+    cells["block"] = block_of(cells.cr, blocks)
+    reg["fams"] = [frozenset([f]) for f in reg.family]
+    rows = folds(reg, cat["r1"]["C"], cat["r1"]["names"], reg["T"].to_numpy() ** 2, reg["Tdot"].to_numpy() ** 2,
+                 blocks, "R1", check_counts=False)
+    rows += folds(cells, c2["C"], c2["names"], cells.AT2.to_numpy(), cells.ATd2.to_numpy(), blocks, "C2",
+                  check_counts=True)
+    cat.update(blocks=blocks, folds=rows)
+    cat["checks"] = design_checks(cat)
+    fam = reg.groupby("family")
+    cat["family_stats"] = dict(families=int(reg.family.nunique()), families_2plus=int((fam.size() >= 2).sum()),
+                               families_cross_cycle=int((fam.cycle.nunique() >= 2).sum()),
+                               families_cross_block=int((fam.block.nunique() >= 2).sum()),
+                               largest_family=int(fam.size().max()))
+    return cat
+
+
+def cycle24_partial(cat):
+    reg, cells = cat["regions"], cat["c2"]["cells"]
+    m = reg.cycle == 24
+    ch = cat["checks"]
+    return dict(regions=int(m.sum()), families=int(reg.family[m].nunique()), cells=int((cells.cycle == 24).sum()),
+                regions_in_C2=int(((cat["c2"]["member"] >= 0) & m.to_numpy()).sum()),
+                cr_range=[int(reg.cr[m].min()), int(reg.cr[m].max())] if m.any() else None,
+                Q_share_C2=ch["Q_share_by_cycle"].get("24", 0.0))
+
+
+# ============================================================================ MDI x MWO overlap (tabulated only)
+
+
+ succeeded in 0ms:
+
+ORIG = {}
+NOTES = []
+
+
+def load_originals():
+    """Import the original functions without modifying them; record what is missing."""
+    for p in (ROOT / "python", ROOT / "scripts"):
+        if str(p) not in sys.path:
+            sys.path.insert(0, str(p))
+    try:
+        from sharpbl import cycle
+        ORIG["cyc"] = cycle
+    except Exception as exc:   # pragma: no cover
+        NOTES.append(f"sharpbl.cycle non importabile ({exc!r}): uso la riproduzione")
+    try:
+        from sharpbl import geometry, measure
+        ORIG["geo"], ORIG["measure"] = geometry, measure
+    except Exception as exc:   # pragma: no cover
+        NOTES.append(f"sharpbl.geometry/measure non importabili ({exc!r}): uso la riproduzione su griglia propria")
+    try:
+        if str(ARISE_DIR) not in sys.path:
+            sys.path.append(str(ARISE_DIR))
+        import ARparameters
+        ORIG["AP"] = ARparameters
+    except Exception as exc:   # pragma: no cover
+        NOTES.append(f"ARparameters non importabile ({exc!r}): uso la riproduzione")
+    try:
+        import eq8_arise_efficiency_e1 as E1
+        ORIG["E1"] = E1
+    except Exception as exc:   # pragma: no cover
+        NOTES.append(f"eq8_arise_efficiency_e1 non importabile ({exc!r}): uso la riproduzione")
+
+
+# ----------------------------------------------------------------------------- reproductions (with line citations)
+
+def expected_leading_sign(cycle, lat_deg):
+        print("  nota:", n)
+    checks = []
+
+    def check(name, ok, detail):
+        checks.append(dict(controllo=name, esito="OK" if ok else "FALLITO", dettaglio=detail))
+
+    # --- A. two-point algebra
+    rows = [two_point(c, s * la, sep, joy, hale)
+            for c in (23, 24) for s in (1, -1) for hale in (True, False)
+            for joy in (-30, -10, -3, 0, 3, 10, 30) for la in (5, 10, 15, 20, 25, 30, 35)
+            for sep in (1, 3, 5, 10, 15, 20, 30)]
+
+    print("\nControlli")
+    C = pd.DataFrame(checks)
+    print(C.to_string(index=False))
+    ok = bool((C.esito == "OK").all())
+    print("\nVERDETTO (coerente con i controlli): equivalenza NON dimostrata come identita a fattore costante.")
+    print("  e_HMI/e^A = G(delta) cos(lam_bar)/cos(lam_mid) x (fattore di forma delle polarita), con G = (delta/2)/sin(delta/2):")
+    print("  k = 1 al primo ordine (stesso segno per cicli, emisferi, Hale/anti-Hale, Joy/anti-Joy; stesse unita in Mm),")
+    print("  ma il fattore residuo dipende dalla separazione (quindi dal flusso), dallo sbilanciamento e dall'estensione")
+    print("  delle polarita: non e una costante assorbibile esattamente nella composizione.")
+    print("ESITO DEI CONTROLLI:", "tutti superati" if ok else "ALMENO UN CONTROLLO FALLITO")
+    return 0 if ok else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
+
+exec
+/bin/bash -lc "rg -n 'def reference|T_med' scripts/eq8_hmi_r1.py | head" in /home/gianluca/BL_v8_3_stable
+exec
+/bin/bash -lc "rg '2097|SWITCH_CR|CR_MAX' scripts/eq8_e_power.py | head" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+CR_MAX = 2303
+SWITCH_CR = 2097
+    f = f[f.CR <= CR_MAX].copy()
+    f["phi"] = (f.fpos + f.fneg.abs()) / np.where(f.CR <= SWITCH_CR - 1, FACTOR_ARISE, 1.0)   # HMI scale
+    era = (regions.CR >= SWITCH_CR).to_numpy()
+    hmi = (regions.CR >= SWITCH_CR).to_numpy()
+
+ succeeded in 0ms:
+377:    """delta = 1 - D(T_med, |rate| Q1) / D(T_med, |rate| Q3) for form (2)."""
+378:    u1 = (ref["T_med"] / T_SCALE) ** 2 + (tau * ref["q1"] / T_SCALE) ** 2
+379:    u3 = (ref["T_med"] / T_SCALE) ** 2 + (tau * ref["q3"] / T_SCALE) ** 2
+384:    u1 = (ref["T_med"] / T_SCALE) ** 2 + (tau * ref["q1"] / T_SCALE) ** 2
+385:    u3 = (ref["T_med"] / T_SCALE) ** 2 + (tau * ref["q3"] / T_SCALE) ** 2
+478:    a1 = (1 / 0.9 - 1) / (ref["T_med"] / T_SCALE) ** 2  # 10 % at the median T, zero rate
+499:        b = d * (1 + a1 * (ref["T_med"] / T_SCALE) ** 2) / ((1 - d) * r3 ** 2 - r1 ** 2)
+505:    t2 = (ref["T_med"] / T_SCALE) ** 2
+557:def reference(lv_r1, P):
+560:    return dict(T_med=float(cells["T"].median()), q1=float(cells.r.quantile(.25)), q3=float(cells.r.quantile(.75)))
+
+exec
+/bin/bash -lc "rg 'MWO,.*2078|MWO,.*208[345]' /tmp/claude-p11b/dry1_review/MEMBERS.csv | tail -6" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+MWO,11017,2083,2083.501668292589,N,24.0,5350,1.2855857847183708e+21,1.2855857847183708e+21,18.442206021019658,18.38,185.41,0.1894809820089809,-0.00018775765300954334,2080,2086,2081,2087,2080,2087,True,True,,36,,
+MWO,11017m,2083,2083.645672569341,S,24.0,5351,8.539386190573683e+19,8.539386190573683e+19,-7.972449933983655,-7.01,109.16,0.2647771081288843,0.0013310514331036159,2080,2086,2081,2087,2080,2087,True,True,,36,,
+MWO,11019,2084,2084.2036803578653,N,24.0,5352,1.264219166304815e+21,1.264219166304815e+21,26.01679392517624,25.16,297.19,0.1891489986972299,-0.00012693616209067863,2080,2086,2081,2087,2080,2087,True,True,,36,,
+MWO,11023,2084,2084.9300078292763,S,24.0,5353,2.0711965867053607e+20,2.0711965867053607e+20,-23.39405679100457,-23.11,20.62,0.3432020676290175,0.0002842203178020201,2081,2087,2082,2088,2081,2088,True,True,,36,,
+MWO,11024,2085,2085.2967997040546,S,24.0,5354,1.5036965483366148e+21,1.5036965483366148e+21,-25.99113171989893,-25.6,248.92,0.3242943039591034,8.208858748125827e-05,2081,2087,2082,2088,2081,2088,True,True,,36,,
+MWO,11027,2088,2088.309638465788,N,24.0,5355,9.424597626827348e+20,9.424597626827348e+20,23.267367493490656,23.08,240.21,,,2084,2090,2085,2091,2084,2091,False,False,supporto SG7 oltre il taglio,-1,,
+
+exec
+/bin/bash -lc "sed -n '227,254p;803,831p;1094,1101p' scripts/eq8_p11b.py" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+def b0_pairs(a, b, dcrs, same=False):
+    """Pairs (i, j): same hemisphere, cr_b - cr_a in dcrs, |dlat| <= 5 deg and circular |dlon| <= 15 deg (B0 rule of
+    eq8_b1_mwo.families, same arithmetic). a, b: frames with columns cr, hemisphere, lat, lon."""
+    by = {}
+    bc, bh = b.cr.to_numpy().astype(int), b.hemisphere.to_numpy()
+    for j in range(len(b)):
+        by.setdefault((int(bc[j]), bh[j]), []).append(j)
+    by = {k: np.asarray(v) for k, v in by.items()}
+    blat, blon = b.lat.to_numpy(float), b.lon.to_numpy(float)
+    ac, ah = a.cr.to_numpy().astype(int), a.hemisphere.to_numpy()
+    alat, alon = a.lat.to_numpy(float), a.lon.to_numpy(float)
+    I, J = [], []
+    for i in range(len(a)):
+        for d in dcrs:
+            js = by.get((int(ac[i]) + d, ah[i]))
+            if js is None:
+                continue
+            dl = np.abs((alon[i] - blon[js] + 180) % 360 - 180)
+            ok = (np.abs(alat[i] - blat[js]) <= B0_DLAT) & (dl <= B0_DLON)
+            for j in js[ok]:
+                if same and int(j) == i:
+                    continue
+                I.append(i)
+                J.append(int(j))
+    return np.asarray(I, int), np.asarray(J, int)
+
+
+def chain_labels(frame):
+def mdi_components(prim, allars, harps):
+    """Graph of section 2: B0 chains on allARs, links primary <-> allARs (same CR, hemisphere, B0 tolerances, all
+    candidates kept), B0 among primaries. Components are flagged if they contain an ARISE HMI row (CR >= 2097) or touch
+    a HARP (same hemisphere, +-1 CR, B0 tolerances). ARISE has no NOAA: the NOAA rule is not applicable."""
+    nP, nA = len(prim), len(allars)
+    d = DSU(nP + nA)
+    ia, ja = b0_pairs(allars, allars, [-1], same=True)
+    for a, b in zip(ia, ja):
+        d.union(nP + a, nP + b)
+    ip, jp = b0_pairs(prim, allars, [0])
+    for a, b in zip(ip, jp):
+        d.union(a, nP + b)
+    iq, jq = b0_pairs(prim, prim, [-1], same=True)
+    for a, b in zip(iq, jq):
+        d.union(a, b)
+    lab = d.labels()
+    nodes = pd.concat([prim[["CR", "Label", "lat", "lon", "hemisphere"]].assign(sheet="primary"),
+                       allars[["CR", "Label", "lat", "lon", "hemisphere"]].assign(sheet="allARs")], ignore_index=True)
+    nodes["cr"] = nodes.CR
+    nodes["comp"] = lab
+    hi, hj = b0_pairs(nodes, harps, [-1, 0, 1])
+    geo = pd.Series(hj, index=hi).groupby(level=0).agg(list)
+    nodes["harps"] = [geo.get(i, []) for i in range(len(nodes))]
+    n_all_of_prim = np.bincount(ip, minlength=nP)
+    n_prim_of_all = np.bincount(jp, minlength=nA)
+    nodes["n_links"] = np.concatenate([n_all_of_prim, n_prim_of_all])
+    comp = []
+    for c, g in nodes.groupby("comp"):
+        hs = sorted({harps.HARPNUM.iat[k] for ks in g.harps for k in ks})
+def check_out(out):
+    out = Path(out).resolve()
+    if not (out == OUT_ROOT or str(out).startswith(str(OUT_ROOT) + os.sep)):
+        stop(f"outputs only below {OUT_ROOT} (got {out})")
+    out.mkdir(parents=True, exist_ok=True)
+    return out
+
+
+
+exec
+/bin/bash -lc "rg 'def |time|allARS' scripts/eq8_arise_match_p0.py | head -15" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+def sha(path):
+def read_arise(path):
+def read_yeates(path=YEATES):
+    jd = pd.to_datetime(y.date).map(pd.Timestamp.to_julian_date) + 0.5  # noon UTC
+def carrington_time(car_rot, crln_obs, lon_stony):
+    """Carrington time of the central-meridian passage. CAR_ROT is the integer rotation of the record, during which the
+def read_ours():
+    c["X"] = carrington_time(c.key_CAR_ROT, c.key_CRLN_OBS, c.lon_mean_stony)
+def theta_matrix(left, right):
+def second_nearest(theta, axis):
+def match(left, right, theta_max=THETA_MAX):
+def wilson(k, n, z=1.959964):
+def phase0(ours, theta_max):
+def removed_passes(every, kept, tolerance):
+def coverage(frame, mask, by):
+
+exec
+/bin/bash -lc "rg 'MWO|Mount Wilson' results/EQ8_P11A/DESIGN_P11A.csv | rg '2009' | cut -c1-230" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+"Mount Wilson C2 ≤ 2009, (i) principale",519,11,11,g21N g21S g22N g22S g23N g23S joy21 joy22 joy23 logphi T2,1.4420998975970585e-08,2.7786125194548335e-11,1.4620650784057103e-08,0.9863445334249946,0.06202865182734044,W = I,"T² 
+"Mount Wilson C2 ≤ 2009, (ii) seconda",519,11,11,g21N g21S g22N g22S g23N g23S joy21 joy22 joy23 logphi T2,1.4420998975970585e-08,2.7786125194548335e-11,1.4620650784057103e-08,0.9863445334249946,0.06202865182734044,W = I,"T² = 
+
+exec
+/bin/bash -lc 'python3 -B scripts/eq8_p11b.py selftest' in /home/gianluca/BL_v8_3_stable
+ exited 1 in 526ms:
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.10/dist-packages/matplotlib/__init__.py", line 534, in _get_config_or_cache_dir
+    tmpdir = tempfile.mkdtemp(prefix="matplotlib-")
+  File "/usr/lib/python3.10/tempfile.py", line 512, in mkdtemp
+    prefix, suffix, dir, output_type = _sanitize_params(prefix, suffix, dir)
+  File "/usr/lib/python3.10/tempfile.py", line 265, in _sanitize_params
+    dir = gettempdir()
+  File "/usr/lib/python3.10/tempfile.py", line 454, in gettempdir
+    return _os.fsdecode(_gettempdir())
+  File "/usr/lib/python3.10/tempfile.py", line 447, in _gettempdir
+    tempdir = _get_default_tempdir()
+  File "/usr/lib/python3.10/tempfile.py", line 362, in _get_default_tempdir
+    raise FileNotFoundError(_errno.ENOENT,
+FileNotFoundError: [Errno 2] No usable temporary directory found in ['/tmp', '/var/tmp', '/usr/tmp', '/home/gianluca/BL_v8_3_stable']
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/gianluca/BL_v8_3_stable/scripts/eq8_p11b.py", line 82, in <module>
+    import eq8_p11a as P11A  # noqa: E402  (write guard; blind_hmi_setup, name_columns, gls_diag, b1_truncated, CUT_2009)
+  File "/home/gianluca/BL_v8_3_stable/scripts/eq8_p11a.py", line 70, in <module>
+    import eq8_atv_lik as V  # noqa: E402  (delta_of, tau_days, grids, truth_list, scenario_sets, seed_of; SIGNED audit hook)
+  File "/home/gianluca/BL_v8_3_stable/scripts/eq8_atv_lik.py", line 45, in <module>
+    import eq8_at_bayes as ATB  # noqa: E402
+  File "/home/gianluca/BL_v8_3_stable/scripts/eq8_at_bayes.py", line 38, in <module>
+    import eq8_a_all_T as AT  # noqa: E402
+  File "/home/gianluca/BL_v8_3_stable/scripts/eq8_a_all_T.py", line 28, in <module>
+    import eq8_bic_tau_versions as BV  # noqa: E402
+  File "/home/gianluca/BL_v8_3_stable/scripts/eq8_bic_tau_versions.py", line 26, in <module>
+    import eq8_figures_nota as F  # noqa: E402
+  File "/home/gianluca/BL_v8_3_stable/scripts/eq8_figures_nota.py", line 22, in <module>
+    import matplotlib
+  File "/usr/local/lib/python3.10/dist-packages/matplotlib/__init__.py", line 977, in <module>
+    dict.update(rcParams, _rc_params_in_file(matplotlib_fname()))
+  File "/usr/local/lib/python3.10/dist-packages/matplotlib/__init__.py", line 625, in matplotlib_fname
+    for fname in gen_candidates():
+  File "/usr/local/lib/python3.10/dist-packages/matplotlib/__init__.py", line 622, in gen_candidates
+    yield os.path.join(get_configdir(), 'matplotlibrc')
+  File "/usr/local/lib/python3.10/dist-packages/matplotlib/__init__.py", line 335, in wrapper
+    ret = func(**kwargs)
+  File "/usr/local/lib/python3.10/dist-packages/matplotlib/__init__.py", line 568, in get_configdir
+    return _get_config_or_cache_dir(_get_xdg_config_dir)
+  File "/usr/local/lib/python3.10/dist-packages/matplotlib/__init__.py", line 536, in _get_config_or_cache_dir
+    raise OSError(
+OSError: Matplotlib requires access to a writable cache directory, but the default path (/home/gianluca/.config/matplotlib) is not a writable directory, and a temporary directory could not be created; set the MPLCONFIGDIR environment variable to a writable directory
+
+exec
+/bin/bash -lc "sed -n '557,561p' scripts/eq8_hmi_r1.py" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+def reference(lv_r1, P):
+    cells = pd.DataFrame({"cr": lv_r1.cr, "h": lv_r1.hemisphere, "T": P["T0"].to_numpy(),
+                          "r": np.abs(P[f"R{W}"].to_numpy())}).groupby(["cr", "h"]).mean()
+    return dict(T_med=float(cells["T"].median()), q1=float(cells.r.quantile(.25)), q3=float(cells.r.quantile(.75)))
+
+
+exec
+/bin/bash -lc "rg 'xlsx|/storage|/home/' /tmp/claude-p11b/dry1_review/CHOICE.json | tail -9" in /home/gianluca/BL_v8_3_stable
+exec
+/bin/bash -lc "rg -n 'CR|date' scripts/eq8_arise_match_p0.py | rg 'ours|floor|round|X' | head" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+  "/home/gianluca/BL_v8_3_stable/results/EQ8_HMI/R1/OBSERVED/ROWS_C2_sqrt_masked.csv",
+  "/home/gianluca/BL_v8_3_stable/results/EQ8_P10B/FREEZE_P10B.json",
+  "/home/gianluca/BL_v8_3_stable/results/EQ8_HMI/MASK/MASKED_ACTIVITY.csv",
+  "/home/gianluca/BL_v8_3_stable/results/P1/P1_SBL_CATALOG_BY_HARP.csv",
+  "/home/gianluca/BL_v8_3_stable/results/MWO_TILT_CATALOGUE_RELEASE/MWO_TILT_CATALOGUE_ALL_1974_2012.csv",
+  "/home/gianluca/MWO-HMI-MDI-Polar-Flux-Signed-Sunspots/data/external/SUNSPOT_AREA_HEMI/daily_area.txt",
+  "/home/gianluca/BL_v8_3_stable/results/EQ8_E/PREDICTORS_MDI_HMI.csv",
+  "/storage/shared/gianluca/ARISE/A-live-homogeneous-database-of-solar-active-regions-4.0/database_remove_repeat_ARs.xlsx",
+  "/storage/shared/gianluca/ARISE/A-live-homogeneous-database-of-solar-active-regions-4.0/database_allARs.xlsx"
+
+ succeeded in 0ms:
+79:    frame["X"] = frame.CR + (1 - frame.lon / 360)
+113:    c["X"] = carrington_time(c.key_CAR_ROT, c.key_CRLN_OBS, c.lon_mean_stony)
+115:    c["CR_syn"] = np.floor(c.X).astype(int)
+231:    ours["cr_from_first_pass"] = ours.CR_syn - ours.groupby("family_id").CR_syn.transform("min")
+234:    ours = ours[ours.CR_syn.between(*CR_RANGE)].reset_index(drop=True)
+237:    summary = dict(perimeter_cr=CR_RANGE, our_primary_harps=len(ours), arise_regions=len(arise),
+243:        table = ours[["HARPNUM", "T_REC", "CR_syn", "X", "lat", "lon", "family_id", "family_rank",
+296:            primary = dict(harp=table, arise=arise[["CR", "Label", "X", "lat", "lon"]].assign(
+376:    arise["X"] = arise.CR + (1 - arise.lon / 360)
+380:    every["X"] = every.CR + (1 - every.lon / 360)
+
+exec
+/bin/bash -lc "sed -n '26,47p;353,372p' scripts/eq8_p11b_bipoles.py" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+for _v in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS"):
+    os.environ.setdefault(_v, "1")
+import warnings  # noqa: E402
+from datetime import datetime  # noqa: E402
+from pathlib import Path  # noqa: E402
+
+import numpy as np  # noqa: E402
+import pandas as pd  # noqa: E402
+
+ROOT = Path(__file__).resolve().parents[1]
+ARISE_DIR = Path("/storage/shared/gianluca/ARISE/A-live-homogeneous-database-of-solar-active-regions-4.0")
+
+R_REF = 6.96e10          # cm, scripts/eq8_arise_efficiency_e1.py:34 (RSUN_REF of our d_cm)
+R_ARISE = 6.955e10       # cm, scripts/eq8_arise_efficiency_e1.py:35 = ARparameters.py:11 (rs = 695.5 Mm)
+R_MWO_MM = 696.0         # Mm, scripts/eq8_b1_mwo.py:46
+SIGMA_C = {23: -1.0, 24: 1.0}   # scripts/eq8_h6_areas.py:61 (sign of the cycle in e^A)
+FACTOR_ARISE = 1.36      # scripts/eq8_e_power.py:51; ARISE README "Note"
+HMI_THRESHOLD_G = 100.0  # python/sharpbl/measure.py:24
+MWO_THRESH_G, MWO_MAX_G = 50.0, 4000.0   # scripts/mwo_pilot_tilt.py:46
+T_REC = {23: "2001.06.15_00:00:00_TAI", 24: "2013.06.15_00:00:00_TAI"}   # outside the P1 overlap windows
+CDELT_HMI = 0.06         # deg, synthetic SHARP-like patch
+LON0 = 180.0
+    cl = max(1e-3, np.cos(np.radians(abs(lat0) + half)))
+    box = ((lat0 - half, lat0 + half), (LON0 - half / cl, LON0 + half / cl))
+    lab, img = arise_map(blobs, sigma, box)
+    img = img * map_scale
+    flux, loc, idf, idf_bmr = arise_parameters(lab, img)
+    phi_native = flux[0, 0] + abs(flux[1, 0])
+    e_a = float(e1_efficiency(SIGMA_C[cycle], idf[0], phi_native, R_ARISE))
+    e_bmr = float(e1_efficiency(SIGMA_C[cycle], idf_bmr[0], phi_native, R_ARISE))
+    e_a_cols = SIGMA_C[cycle] * R_REF / 1e8 * (np.sin(np.radians(loc[0, 0])) - np.sin(np.radians(loc[2, 0])))
+    e_a_rref = float(e1_efficiency(SIGMA_C[cycle], idf[0], phi_native, R_REF))
+    # expected sign: + for (Hale, Joy) and (anti-Hale, anti-Joy)
+    expected = 0 if joy == 0 else (1 if (joy > 0) == hale else -1)
+    return dict(cycle=cycle, hemi="N" if lat0 > 0 else "S", hale="Hale" if hale else "anti-Hale",
+                joy=joy, lat=abs(lat0), sep=sep, b0=b0, neg_scale=neg_scale, map_scale=map_scale,
+                e_hmi=e_hmi, e_mwo=e_mwo, e_arise=e_a, e_arise_bmr=e_bmr, e_arise_cols=float(e_a_cols),
+                e_arise_rref=e_a_rref, expected_sign=expected, d_mm=meas["d_cm"] / 1e8,
+                coslat=np.cos(np.radians(lat0)))
+
+
+# ----------------------------------------------------------------------------- two-point algebra
+
+exec
+/bin/bash -lc "python3 -B - <<'PY'
+import sys,runpy
+from unittest.mock import MagicMock
+sys.path.insert(0,'scripts')
+for k in ['matplotlib','matplotlib.pyplot','matplotlib.ticker','matplotlib.dates','matplotlib.colors','matplotlib.patches','matplotlib.lines','matplotlib.backends','matplotlib.backends.backend_pdf']:sys.modules[k]=MagicMock()
+sys.argv=['scripts/eq8_p11b.py','selftest']
+runpy.run_path(sys.argv[0],run_name='__main__')
+PY" in /home/gianluca/BL_v8_3_stable
+ succeeded in 530ms:
+P11b self-test passed (synthetic only, no data file opened)
+
+exec
+/bin/bash -lc "sed -n '147,158p;462,472p;499,505p' scripts/eq8_p11b_bipoles.py" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+    return d * np.cos(lat) * np.sin(np.radians(joy_gamma_deg)) * H
+
+
+def e1_efficiency(sigma, D, phi, r_flux):
+    """E1/H6 efficiency: scripts/eq8_arise_efficiency_e1.py:93-95; e = sigma 8 pi R_flux^2 R_ref D / (3 Phi), Mm."""
+    if "E1" in ORIG:
+        out = ORIG["E1"].efficiency(sigma, D, phi, r_flux)
+        mine = sigma * 8 * np.pi * r_flux ** 2 * R_REF * D / (3 * phi) / 1e8
+        assert np.allclose(out, mine, rtol=1e-14, atol=0), "E1 reproduction differs from the original"
+        return out
+    return sigma * 8 * np.pi * r_flux ** 2 * R_REF * D / (3 * phi) / 1e8
+
+    spread_h = nz.r_hmi.max() - nz.r_hmi.min()
+    check("A7 rapporto e_HMI/e^A = G(delta) (lam_bar = lam_mid per poli bilanciati): NON costante",
+          bool(np.allclose(nz.r_hmi, nz.G, rtol=1e-9) and spread_h > 1e-4),
+          f"rapporto da {nz.r_hmi.min():.6f} (sep 1 gradi) a {nz.r_hmi.max():.6f} (sep 30 gradi)")
+    check("A8 rapporto e_MWO/e^A non costante (G(delta) e lam_bar aritmetica)",
+          bool(nz.r_mwo.max() - nz.r_mwo.min() > 1e-4), f"da {nz.r_mwo.min():.6f} a {nz.r_mwo.max():.6f}")
+    print("\nA. Bipoli a due punti (algebra pura): rapporto con e^A per separazione (tilt != 0)")
+    tab = nz.groupby("sep").agg(G=("G", "mean"), r_hmi_min=("r_hmi", "min"), r_hmi_max=("r_hmi", "max"),
+                                r_mwo_min=("r_mwo", "min"), r_mwo_max=("r_mwo", "max"))
+    print(tab.to_string(float_format=lambda v: f"{v:.6f}"))
+
+    m = sc.merge(ref, on=["cycle", "hemi", "hale", "joy", "lat", "sep"], suffixes=("", "_ref")).drop_duplicates(
+        ["cycle", "hemi", "lat", "sep"])
+    check("B5 unita: e^A invariata riscalando la mappa di 1/1,36 (Di e Flux scalano insieme)",
+          bool(len(m) == 4 and np.allclose(m.e_arise, m.e_arise_ref, rtol=1e-12)),
+          f"max scarto relativo {np.abs(m.e_arise / m.e_arise_ref - 1).max():.1e}")
+    k_rref = B.e_arise_rref / B.e_arise
+    check("B6 R_A di ARISE: usare R_ref al posto di R_A darebbe un fattore costante (6,96/6,955)^2",
+
+exec
+/bin/bash -lc "sed -n '558,590p;953,980p;1310,1324p' scripts/eq8_p11b.py" in /home/gianluca/BL_v8_3_stable
+exec
+/bin/bash -lc "rg -n 'rango|soglia|10\\"'^|100 celle'"' docs/PROTOCOL_EQ8_P11B_DRAFT.md | tail -6" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+def read_harps():
+    """HARP P1 primary/both in P0 coordinates (eq8_arise_match_p0.read_ours, columns OUR_COLUMNS) and their NOAA list."""
+    allow(M0.CATALOG)
+    hdr = header_csv(M0.CATALOG)
+    cols = list(dict.fromkeys(M0.OUR_COLUMNS + P1_NOAA_COLS))
+    COLUMNS_READ[str(M0.CATALOG)] = dict(read=cols, not_read=[c for c in hdr if c not in cols], n_header=len(hdr),
+                                         reader="eq8_arise_match_p0.read_ours (OUR_COLUMNS) + NOAA_ARS")
+    h = M0.read_ours()
+    nz = pd.read_csv(M0.CATALOG, usecols=P1_NOAA_COLS)
+    nz = nz[nz.role.isin(["primary", "both"])].drop(columns="role")
+    h = h.merge(nz, on=["HARPNUM", "T_REC"], how="left", validate="one_to_one")
+    h["cr"] = h.CR_syn.astype(int)
+    h["hemisphere"] = np.where(h.lat >= 0, "N", "S")
+    h["noaa_set"] = [frozenset(int(t) for t in re.findall(r"\d+", str(s))) if str(s) != "MISSING" else frozenset()
+                     for s in h.NOAA_ARS]
+    return h.reset_index(drop=True)
+
+
+def noaa_hits(cr, noaa, harps, max_dcr=2):
+    """For every row with a numeric NOAA (leading digits), the HARPs carrying that NOAA within +-2 CR."""
+    idx = {}
+    for k, (s, c) in enumerate(zip(harps.noaa_set, harps.cr)):
+        for n in s:
+            idx.setdefault(n, []).append((k, int(c)))
+    out = []
+    for c, s in zip(cr, noaa):
+        m = re.match(r"\d+", str(s)) if s is not None else None
+        hits = [] if m is None else [k for k, hc in idx.get(int(m.group(0)), []) if abs(hc - int(c)) <= max_dcr]
+        out.append(hits)
+    return out
+
+
+# ============================================================================ HMI 03
+def overlap(mdi, mwo):
+    a = mdi.assign(lat=mdi.lat_pos, lon=mdi.lon_pos)
+    b = mwo.assign(lat=mwo.lat_pos, lon=mwo.lon_pos)
+    i, j = b0_pairs(a, b, [-1, 0, 1])
+    t0, t1 = max(a.time.min(), b.time.min()), min(a.time.max(), b.time.max())
+    k1 = set(zip(a.cr, a.hemisphere)) & set(zip(b.cr, b.hemisphere))
+    d = DSU(len(a) + len(b))
+    for p, q in zip(i, j):
+        d.union(p, len(a) + q)
+    fa = pd.factorize(a.family)[0]
+    fb = pd.factorize(b.family)[0]
+    for arr, off in ((fa, 0), (fb, len(a))):
+        first = {}
+        for k, f in enumerate(arr):
+            if f in first:
+                d.union(first[f], off + k)
+            else:
+                first[f] = off + k
+    lab = d.labels()
+    side = np.r_[np.zeros(len(a), int), np.ones(len(b), int)]
+    joint = pd.DataFrame(dict(lab=lab, side=side)).groupby("lab").side.agg(["min", "max"])
+    both = joint[(joint["min"] == 0) & (joint["max"] == 1)]
+    na = np.bincount(i, minlength=len(a))
+    nb = np.bincount(j, minlength=len(b))
+    return dict(time_intersection=[str(t0), str(t1)] if t0 <= t1 else None,
+                cr_intersection=[int(max(a.cr.min(), b.cr.min())), int(min(a.cr.max(), b.cr.max()))],
+                cr_hemisphere_common_R1=len(k1), geometric_pairs=int(len(i)), mdi_rows_matched=int((na > 0).sum()),
+                mwo_rows_matched=int((nb > 0).sum()), mdi_rows_ambiguous=int((na >= 2).sum()),
+    for probe in (Path(_REPO) / "results/EQ8_P11B_PROBE/REPLICATES_X.csv", Path(_REPO) / "results/x/ROWS_signed.csv"):
+        try:
+            open(probe)
+        except PermissionError:
+            pass
+        else:
+            stop(f"read guard did not refuse {probe}")
+    if OPENED:
+        stop(f"selftest opened data files {OPENED}")
+    print("P11b self-test passed (synthetic only, no data file opened)")
+
+
+# ============================================================================ reserved sub-commands
+
+def freeze1(*_a, **_k):
+
+exec
+/bin/bash -lc "rg -n 'def families|hemisphere|latitude' scripts/eq8_b1_mwo.py | head -10" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+119:L-BFGS-B in coordinate riscalate a \([0,1]\). Iniziali \((s,q,v,\phi,w)=(15;-0{,}25;25;0{,}18;12{,}5)\) e \((30;0;100;0{,}5;50)\). G1 parte con scale uguali a \(s\), \(\rho=0\) e \(p\) rispettivamente 0,1 e 0,5. Minimo convergente, parità a \(10^{-8}\) al primo avvio. Fallimento di entrambi gli avvii comporta arresto. Usare fattorizzazioni a rango ridotto e riscontri densi.
+220:Per ciascuna statistica fissare un’unica soglia pari al massimo dei quantili `higher` 0,99, 990° valore ordinato su 999, su tutti gli scenari trattenuti e tutte le medie nulle pertinenti. Rifiuto stretto. Per Λ₂₁ le nulle sono M0 e le quattro M1, per Λ₁₀ solo M0. Per ciascun conteggio di verifica calcolare il limite superiore Clopper–Pearson unilaterale con probabilità di coda \(0{,}05/78\), mantenendo il divisore 78 anche con griglia ridotta. Per procedere col riferimento indipendente ogni limite deve essere ≤5%, ossia al massimo 28 rifiuti su 1.000 per ciascun controllo eseguito. Riportare Wilson 95%, denominatori, frequenze per modello adottato e guadagni. In caso di superamento sospendere il riferimento indipendente, identificare scenario e causa e richiedere revisione. Il superamento favorevole del pilota riguarda solo la griglia eseguita e le soglie ottenute. P11c rifà tutte le calibrazioni con procedura definitiva, disturbi, scelta e stima ripetute, generatori asimmetrici, M3/M5, prior e inversioni.
+224:Riprendere integralmente il controllo numerico P10b, inclusi casi entro 10% dalla soglia e di bordo, primi 200 per scenario, griglie annidate conservando nodi speciali, poi ulteriore dimezzamento, tolleranza 0,02 e cambi di classe ≤1% per scenario. Controllare anche soglie ricalcolate raffinando tutti i casi di calibrazione sopra il 98° percentile per nulla. Registrare gli scarti.
+226:Λ sotto \(-10^{-9}\), valori non finiti, Cholesky fallita, chiave mancante, replica fallita o discrepanza irrisolta comportano arresto senza sostituzione. Piccoli negativi entro tolleranza a zero. Il controllo storico P10b resta registrato.
+248:Prove obbligatorie con ritorni a cavallo di ciclo, lacune, supporti al bordo, cataloghi duplicati, perdita di rango, covarianza densa contro fattorizzata con errore relativo ≤\(10^{-8}\) su score e varianze con pavimento 1, segnale M2 e nulli. Dopo la corsa Claude e Codex ricontano indipendentemente da chiavi, statistiche e repliche. Confrontano scelte, massimi, bande, falsi positivi e arresti prima del passaggio a P11c. Claude aggiorna il documento di passaggio e la proposta per la tabella D dopo doppio riscontro.
+252:Congelare in P11c la modifica dichiarata del § 16 di Gianluca. Riportare sempre in P11d stime ed errori di \(a_k,b_k,\delta_k,\tau\), mediana, 1σ, intervalli 5–95% e 95% e inversione calibrata, anche per insiemi disgiunti o illimitati. Scrivere **«τ non identificato sul dato»** se falliscono O3 o identificazione. Conservare O1–O3 e soglia di discriminazione dell’80%.
+
+exec
+/bin/bash -lc "rg -n 'def read_ours|OUR_COLUMNS|cycle|primary' scripts/eq8_arise_match_p0.py | head -9" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+6:Response: e_i = d_i cos(lambda_i) sin(gamma_i) H_i in Mm (R1, flux weights); C2 = CR x hemisphere cells with >= 3 regions,
+9:(rev. 3): cycle x hemisphere intercepts, Joy slope per cycle, log Phi (no epoch intercepts; epochs = descriptive
+15:response); noise from the observed M1 residuals: cell part u_c * s * W_L(t) (Bartlett band L per hemisphere) and
+93:        g = frame[frame.hemisphere == h].set_index("cr")
+98:def families(c):
+99:    """Recurrence chains (B0 rule): same hemisphere, consecutive CR, |dlat| <= 5 deg, |dL| <= 15 deg, union-find."""
+109:    by = {k: g for k, g in idx.groupby(["cr", "hemisphere"])}
+128:    c["hemisphere"] = np.where(c.lat_flux_weighted_deg >= 0, "N", "S")
+146:    """Same interface as the runner's Level. Composition: cycle x hemisphere, Joy per cycle, log Phi (+ epochs if asked)."""
+162:            key = regions.cr.astype(str) + regions.hemisphere
+
+ succeeded in 0ms:
+2:"""Equation (8), pilot P0: match ARISE v4.0 regions to our primary HARPs by rotation and position only.
+43:OUR_COLUMNS = ["HARPNUM", "T_REC", "role", "key_CAR_ROT", "key_CRLN_OBS", "lat_mean_deg", "lon_mean_stony",
+44:               "family_id", "family_rank", "first_seen_on_disk", "cycle"]
+107:def read_ours():
+108:    c = pd.read_csv(CATALOG, usecols=OUR_COLUMNS)
+109:    c = c[c.role.isin(["primary", "both"])].drop(columns="role")
+111:        raise ValueError("More than one primary record per HARP")
+230:    # Rotations since the first pass of the family, on the whole primary catalogue before the CR filter.
+237:    summary = dict(perimeter_cr=CR_RANGE, our_primary_harps=len(ours), arise_regions=len(arise),
+
+exec
+/bin/bash -lc "sed -n '102,119p' python/sharpbl/geometry.py" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+
+    Stessa convenzione della v8.3 (atan2(dy, dx) con x verso ovest = longitudine
+    di Carrington crescente, y verso nord): sin(alpha) > 0 se la following e' a
+    nord della leading.
+    """
+    a = unit_vectors(*lead)
+    b = unit_vectors(*follow)
+    m = a + b
+    if np.linalg.norm(m) == 0:
+        return np.nan
+    m = m / np.linalg.norm(m)
+    west = np.array([-m[1], m[0], 0.0])  # direzione di longitudine crescente
+    if np.linalg.norm(west) == 0:
+        return np.nan
+    west /= np.linalg.norm(west)
+    north = np.cross(m, west)
+    v = b - a
+    return float(np.degrees(np.arctan2(np.dot(v, north), np.dot(v, west))))
+
+exec
+/bin/bash -lc "sed -n '149,156p' scripts/eq8_hmi_r1_observed.py" in /home/gianluca/BL_v8_3_stable
+exec
+/bin/bash -lc "sed -n '112,122p' scripts/eq8_arise_match_p0.py" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+    c = c.rename(columns={"lat_mean_deg": "lat"})
+    c["X"] = carrington_time(c.key_CAR_ROT, c.key_CRLN_OBS, c.lon_mean_stony)
+    c["lon"] = (c.key_CRLN_OBS + c.lon_mean_stony) % 360
+    c["CR_syn"] = np.floor(c.X).astype(int)
+    return c.reset_index(drop=True)
+
+
+# ----------------------------------------------------------------------------- matcher
+
+def theta_matrix(left, right):
+    """Great-circle angle (deg) on the unwrapped longitude axis; NaN outside the candidate window."""
+
+ succeeded in 0ms:
+    cols = ["HARPNUM", "T_REC", "tilt_deg", "hale_sign", "area_cm2", "alpha_joy_deg", "latitude_joy"]
+    cat = pd.read_csv(E.CATALOG, usecols=cols)
+    m = regions[["HARPNUM", "T_REC"]].merge(cat, on=["HARPNUM", "T_REC"], how="left", validate="one_to_one")
+    lat = regions.lat_mean_deg.to_numpy()
+    gamma = np.sign(lat) * np.degrees(np.arcsin(np.sin(np.radians(m.tilt_deg.to_numpy()))))
+    shape = np.cos(np.radians(lat)) * np.sin(np.radians(gamma)) * m.hale_sign.to_numpy()
+    e = regions.d_cm.to_numpy() / 1e8 * shape
+    if not (np.isfinite(e).all() and np.isfinite(m.area_cm2).all() and np.isfinite(m.alpha_joy_deg).all()):
+
+exec
+/bin/bash -lc "rg -n 'def |import ' /storage/shared/gianluca/ARISE/A-live-homogeneous-database-of-solar-active-regions-4.0/ARparameters.py | head -10" in /home/gianluca/BL_v8_3_stable
+exec
+/bin/bash -lc "sed -n '130,140p;378,410p' scripts/eq8_p11b_bipoles.py" in /home/gianluca/BL_v8_3_stable
+exec
+/bin/bash -lc "sed -n '1138,1168p' scripts/eq8_p11b.py" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+6:import numpy as np
+7:from skimage import measure
+8:from math import erf
+24:def GetCentroid(AR, locat):
+56:def ARLocat(img_label, img_input):
+102:def Distance(loc):
+127:def Tilt(loc):
+148:def ARArea(img_label, img_input):
+169:def ARFlux(img_label, img_input):
+193:def ARBmax(img_label, img_input):
+
+ succeeded in 0ms:
+    """HMI 03 `response_e_mm`: scripts/eq8_hmi_r1_observed.py:152-155 (e = d cos(lambda) sin(gamma) H, Mm)."""
+    lat = np.asarray(lat_mean_deg, float)
+    gamma = np.sign(lat) * np.degrees(np.arcsin(np.sin(np.radians(tilt))))
+    shape = np.cos(np.radians(lat)) * np.sin(np.radians(gamma)) * hale_sign
+    return np.asarray(d_cm, float) / 1e8 * shape
+
+
+def mwo_gamma(lat_bar, tilt):
+    """MWO `joy_gamma_deg`: scripts/t3_mwo_catalogue.py:426."""
+    return math.copysign(1.0, lat_bar) * math.degrees(math.asin(math.sin(math.radians(tilt))))
+
+    p_lead, _ = polarity_signs(cycle, lat0, hale)
+    P, N = (lead, foll) if p_lead > 0 else (foll, lead)
+    geo = ORIG.get("geo")
+    wc = geo.weighted_centroid if geo else weighted_centroid
+    gc = geo.great_circle_deg if geo else great_circle_deg
+    tl = geo.tilt_deg if geo else tilt_deg
+    lons, lats = np.array([P[0], N[0]]), np.array([P[1], N[1]])
+    # HMI 03 (measure_v84 logic, lines 163-191, on two pixels of equal |B|)
+    lat_mean = wc(lons, lats, np.ones(2))[1]
+    d_deg = gc(*P, *N)
+    t_np = tl(N, P)
+    leading = 1 if abs(t_np) < 90.0 else -1
+    ld, fl = (P, N) if leading == 1 else (N, P)
+    tilt = tl(ld, fl)
+    hale_sign = 1 if leading == cyc_sign(cycle, lat_mean) else -1
+    e_hmi = float(hmi_response(np.radians(d_deg) * R_REF, lat_mean, tilt, hale_sign))
+    # same region with the leading/following labels swapped (bookkeeping invariance)
+    tilt_sw = tl(fl, ld)
+    hale_sw = 1 if -leading == cyc_sign(cycle, lat_mean) else -1
+    e_hmi_swapped = float(hmi_response(np.radians(d_deg) * R_REF, lat_mean, tilt_sw, hale_sw))
+    # MWO B1 (arithmetic latitude, copysign gamma, Hale by cycle and sign of lat_bar)
+    lat_bar = float(lats.mean())
+    e_mwo = float(mwo_response(d_deg, lat_bar, mwo_gamma(lat_bar, tilt), leading, cyc_sign(cycle, lat_bar)))
+    # ARISE E1/H6: balanced point fluxes Phi/2 each; D from the IDF definition (ARparameters.py:276-289) in G
+    phi = 2e22
+    dsin = np.sin(np.radians(P[1])) - np.sin(np.radians(N[1]))
+    D = 3 / (4 * np.pi * R_ARISE ** 2) * (phi / 2) * dsin
+    e_a = float(e1_efficiency(SIGMA_C[cycle], D, phi, R_ARISE))
+    # closed forms
+    c_n = cyc_sign(cycle, 1.0)
+    delta = np.radians(d_deg)
+    G = (delta / 2) / np.sin(delta / 2) if delta > 0 else 1.0
+    mid = unit_vectors(*P) + unit_vectors(*N)
+
+ succeeded in 0ms:
+                       ch["MWO"]["S"], ch["MDI"]["S"], True)
+    strict = choice_rule(ch["HMI"]["admissible_C2_and_R1"], ch["MWO"]["admissible_C2_and_R1"],
+                         ch["MDI"]["admissible_C2_and_R1"], ch["MWO"]["S"], ch["MDI"]["S"], mdi_physically_admissible)
+    inputs = {p: sha(p) for p in sorted(_ALLOWED_READ)}
+    choice = dict(
+        step="P11b-1 (dry run, solo predittori)", protocol=str(PROTOCOL), protocol_sha256=sha(PROTOCOL),
+        script_sha256=sha(Path(__file__)), date=time.strftime("%Y-%m-%d %H:%M:%S %Z"),
+        rule=dict(rule, mdi_physically_admissible=mdi_physically_admissible, margin=MARGIN,
+                  S_ratio_MDI_over_MWO=(ch["MDI"]["S"] / ch["MWO"]["S"] if ch["MWO"]["S"] > 0 else None),
+                  if_mdi_physically_admissible=hypo, strict_reading_R1_training_rank=strict,
+                  note="la scelta irrevocabile (choose) non è implementata in questo passo"),
+        catalogues={c["name"]: summary(c) for c in cats},
+        cycle24_partial={"MWO": cycle24_partial(mwo), "MDI": cycle24_partial(mdi)},
+        overlap_MDI_MWO=ov,
+        audit=dict(MWO=dict(components=len(mwo_audit), excluded_components=int(mwo_audit.excluded.sum()),
+                            excluded_geo=int((mwo_audit.excluded & (mwo_audit.n_harp_geo > 0)).sum()),
+                            excluded_noaa=int((mwo_audit.excluded & (mwo_audit.n_harp_noaa > 0)).sum()),
+                            chains_crossing_cut=int(((mwo_audit.n_post_cut > 0) & (mwo_audit.n_design_candidates > 0)).sum())),
+                   MDI=dict(components=len(mdi_audit), excluded_components=int(mdi_audit.excluded.sum()),
+                            excluded_hmi_row=int((mdi_audit.excluded & mdi_audit.contains_hmi_row).sum()),
+                            excluded_harp=int((mdi_audit.excluded & (mdi_audit.n_harp_geo > 0)).sum()),
+                            components_with_ambiguous_links=int((mdi_audit.n_ambiguous_links > 0).sum()),
+                            graph=mdi_info["graph"])),
+        p11a_reproduction=dict(rows=rep, hmi_native="non eseguito nel selettore: i pesi nativi HMI richiedono "
+                               "GENERATOR_E_B.json (parametri derivati dalle risposte); sottocomando separato p11a-native-hmi"),
+        external_calibrations=dict(arise_flux_factor=EB.FACTOR_ARISE, ea2_k_mdi_to_hmi=1.367,
+                                   areas="H6: daily_area.txt (SHA registrato in eq8_h6_areas)",
+                                   carrington_days_sg=PC.CARRINGTON_DAYS, year_days=YEAR),
+        columns_read=COLUMNS_READ, inputs_sha256=inputs, opened=list(OPENED),
+        run=dict(seconds=time.perf_counter() - t_start, parts=timings, max_rss_mib=rss_mib()),
+        notes=NOTES)
+
+codex
+1. **MODIFICO — codice P11b-1, giro 1.** La prova a secco indica **MWO**. Con la rev. 3 letta alla lettera, il difetto di rango R1 impone però l’arresto prima delle risposte. Accetto la soluzione proposta al punto a come emendamento da trascrivere e verificare prima del congelamento. `freeze1` e `choose` restano da rivedere quando saranno implementati.
+
+2. **ACCETTO — riscontro numerico sui predittori.** Le impronte dello script e del protocollo coincidono con `CHOICE.json`. Ho ricostruito dai CSV la composizione C2, le proiezioni e i punteggi dei due candidati. Ho anche confrontato entrambi i tagli MWO con [DESIGN_P11A.csv](/home/gianluca/BL_v8_3_stable/results/EQ8_P11A/DESIGN_P11A.csv).
+
+   | Catalogo | Regioni R1 | Celle C2 | Addestramenti C2 ammessi | \(S\) |
+   |---|---:|---:|---:|---:|
+   | HMI 03 | 1.938 | 255 | 17/17 | — |
+   | MWO ≤ 2009 | 5.355 | 519 | 37/37 | 977,843 |
+   | MDI ARISE | 809 | 123 | 2/15 | 6,039 |
+
+   Confermo \(S_{\rm MDI}/S_{\rm MWO}=0{,}00617538\). Per entrambi i tagli nativi MWO ritrovo \(n=519\), \(Q=1{,}4420998975970585\,10^{-8}\), \(Q_0=1{,}4620650784057103\,10^{-8}\) e \(Q/Q_0=0{,}9863445334\). Il disegno di scelta usa invece i quadrati regionali aggregati e le unità native. Per MWO ottengo \(Q=1{,}153266233\,10^{-6}\). MDI fallisce già sul disegno, indipendentemente da E1/H6.
+
+3. **Decisioni a–d.**
+
+   - **a. MODIFICO — accolgo la proposta con una restrizione.** Nell’ultimo blocco MWO, CR 2071–2085, tutte e sei le regioni di test sono del ciclo 24. Nessuna entra in C2. In R1 l’addestramento ha 5.348 regioni, rango \(10/13\) per \(C\) e \(11/14\) per \(X\). Il blocco resta valido per C2. Propongo di aggiungere ai §§ 2–4 il testo seguente.
+
+     > L’ammissibilità per la scelta si valuta su C2. In R1, per ogni addestramento, si eliminano esclusivamente le intercette ciclo×emisfero delle categorie assenti e la pendenza di latitudine dei cicli interamente assenti. Si richiede rango pieno sulle colonne residue. Ogni altra perdita di rango comporta arresto per revisione. Si conservano tutte le chiavi del test e si marcano prima delle risposte le righe con categoria assente dall’addestramento. Queste righe sono prive di predizione e sono escluse da residui, coppie, score e denominatori fuori blocco. Se il test valutabile è vuoto, il blocco non contribuisce allo score di quel livello. Si riportano conteggi e cause. La stessa maschera vale per entrambi i rumori, per tutte le repliche e per la procedura selezionata. Le righe restano nel disegno completo e negli altri addestramenti ove ammesse.
+
+     In `folds` registrare rango originale e ridotto, colonne rimosse, `n_test`, `n_predictable`, `n_unpredictable` e motivo per chiave in `MEMBERS.csv`. Per MWO attendo **5.349/5.355** predizioni R1 potenziali e **0/6** nell’ultimo blocco. Aggiungere una prova con categoria assente e una con collinearità fra colonne presenti, che deve ancora fallire. Conservare l’esito di arresto della lettura stretta nella ricevuta.
+
+   - **b. ACCETTO — riscontro HMI separato dopo il congelamento irrevocabile.** Esplicitare la sequenza nel § 3. Eseguire `p11a-native-hmi` in un processo distinto, verificare l’impronta del generatore rispetto alla ricevuta P11a e confrontare automaticamente \(n,Q,Q_0,Q/Q_0\). Oggi il sottocomando esporta la riga senza verificare l’accordo. Una discrepanza sospende il passaggio alla diagnosi e lascia registrata la scelta.
+   - **c. ACCETTO — NOAA ARISE non applicabile.** Registrare `applicable=false` con motivo per entrambi i fogli. Distinguere il controllo indisponibile da un controllo eseguito con zero coincidenze.
+   - **d. ACCETTO — dichiarare i proxy.** \(S\) è invariante a un cambio di scala moltiplicativo di \(T\). La trasformazione da area a campo può cambiare forma temporale e derivata. Il rapporto misura la leva dei disegni alle rispettive scale di riferimento. Da solo non misura la precisione di \(\tau\).
+
+4. **Decisioni sulle 18 scelte implementative.**
+
+   | N. | Esito | Decisione |
+   |---:|---|---|
+   | 1 | **MODIFICO** | C2 decide la scelta. Applicare ad R1 la regola del punto a e rendere bloccanti le altre perdite di rango prima della diagnosi. |
+   | 2 | **ACCETTO** | Rango pieno di \(C\) e di \(X=[C,AT^2]\) su C2 completo e in ogni addestramento con test. Dichiarare la soglia relativa \(10^{-10}\) dopo normalizzazione delle colonne. |
+   | 3 | **ACCETTO** | Applicare \(10^{-12}z^\top z\) a \(Q\) e \(Q_0\). In `reason` distinguere il valore sotto soglia dallo zero esatto. |
+   | 4 | **ACCETTO** | Prima CR R1 valida per ciascun catalogo, 2106, 1639 e 1916. Stessa griglia per R1 e C2. |
+   | 5 | **ACCETTO** | Supporto identificato da emisfero e CR sorgente, unione sui membri. Aggiungere l’identificativo della serie quando si confrontano cataloghi. |
+   | 6 | **ACCETTO** | Guardia di sette CR sulla CR dell’unità. I blocchi senza test restano nel calendario e vanno esclusi dai denominatori dei blocchi valutabili. |
+   | 7 | **ACCETTO** | \(A(T^2)\) e \(A(\dot T^2)\) con pesi di flusso. Conservare il centro cella per il riscontro nativo P11a. |
+   | 8 | **ACCETTO** | \(T_*\) sul proprio R1 con `E.reference`, \(Q\) in unità native e conversione annua nel punteggio. |
+   | 9 | **ACCETTO** | CR dal tempo MWO, coordinate DPD per B0 ed emisfero dalla latitudine pesata per flusso, coerentemente con B1. |
+   | 10 | **ACCETTO** | Escludere tutti i membri pre-taglio della catena segnalata. Cifre NOAA iniziali, ±2 CR per NOAA e ±1 CR per geometria rispetto al passaggio HARP. |
+   | 11 | **ACCETTO** | Supporto completo di T0 e R7, cinque righe aggiuntive documentate. Conservare le famiglie costruite dopo il taglio e prima delle perdite SG. |
+   | 12 | **MODIFICO** | Usare direttamente `cyc_m` calcolato sui soli metadati MDI per assegnare i cicli. Limitare le righe HMI all’audit. Il codice registra zero differenze, ma oggi usa `cyc` del foglio intero. Accetto lo scarto di \(\Phi\le0\) con conteggio. |
+   | 13 | **ACCETTO** | Componente connessa con tutti i candidati, inclusi i primari isolati. Esclusione per presenza ARISE HMI dalla CR 2097 o contatto geometrico HARP. |
+   | 14 | **ACCETTO** | SG7 quadratico su `T_raw`, stato diverso da `ok` reso mancante, confronto di maschera e valori con E-a2 entro la sola era MDI. |
+   | 15 | **ACCETTO** | HMI conserva `first` e composizione con età di A/P10b. Il massimo flusso vale per i due candidati storici. |
+   | 16 | **ACCETTO** | Tutte le HARP P1 `primary/both` in coordinate P0. |
+   | 17 | **ACCETTO** | Tabulare sovrapposizioni e ambiguità MDI–MWO. Entra un solo storico. |
+   | 18 | **ACCETTO** | Estrarre solo `ref` da `FREEZE_P10B.json` e registrarne l’impronta. Precisare nell’audit che `json.loads` deserializza l’intero documento e il selettore usa solo `ref`. |
+
+5. **ACCETTO — verdetto E1/H6. MODIFICO — formulazione della dimostrazione.** Il controesempio dei poli puntiformi bilanciati è sufficiente. A ciclo comune, latitudine media HMI diversa da zero e tilt non nullo, il rapporto vale \(G(\delta)\). A 10° e 20° assume rispettivamente 1,001270 e 1,005095. Due valori diversi escludono un unico \(k\) esatto. **MDI resta inammissibile per P11c** ai sensi del § 2. HMI 03 e MWO B1 adottano la stessa funzione delle grandezze di catalogo. Il controllo B8 misura l’effetto delle diverse procedure di misura sul bipolo sintetico.
+
+   Correggerei quattro passaggi del [testo E1/H6](/home/gianluca/BL_v8_3_stable/reviews/AUTONOMA_20261227_P11/P11B1_EQUIVALENZA_E1_H6.md).
+
+   - **§§ 2.4–2.6.** Scrivere prima le identità separate e formare il rapporto solo per \(e^A\ne0\), a parità di ciclo e con piano tangente definito. A \(\bar\lambda=0\) HMI restituisce zero per `np.sign(0)`. Per polarità estese con risultanti diverse può cambiare anche il segno vicino a dipolo nullo. La convenzione Hale/Joy coincide sotto le ipotesi del lemma.
+   - **§§ 2.6, 2.8 e 7.** Limitare \(k=1\) al termine lineare del bipolo compatto con geometria e selezione comuni. Già con poli puntiformi sbilanciati, \(\bar\lambda-\lambda_m\) può essere di ordine \(\delta\), quindi lo scarto **relativo** può essere di primo ordine. Togliere il limite generale dell’1% e l’opzione di equivalenza entro l’1,5%. Gli estremi citati descrivono le griglie provate. Lo stesso documento riporta 1,47% per MWO a 20°.
+   - **§ 2.7.** Per una cella a cicli misti scrivere \(\frac{8\pi R_A^2R}{3}\frac{\sum_i\sigma_{c_i}D_i}{\sum_i\Phi_{A,i}}\) con \(R\) in Mm e \(R_A\) in cm. Portare \(\sigma_c\) fuori dalla somma solo per segno comune. Il fattore 1,36 uniforme si cancella nei pesi normalizzati.
+   - **§§ 1 e 8.** Distinguere l’identità dedotta dal codice ARISE dalla corrispondenza con i valori del foglio. Conservare esplicitamente le ipotesi sulle intestazioni MDI e sulle elaborazioni successive. Il controesempio basta per decidere senza aprire `Di` o le posizioni separate.
+
+6. **MODIFICO — prove e congelamento.** In [eq8_p11b_bipoles.py](/home/gianluca/BL_v8_3_stable/scripts/eq8_p11b_bipoles.py:53) un’importazione fallita consente di superare i controlli usando le riproduzioni. Per la prova da congelare richiedere `cyc`, `geo`, `measure`, `AP`, `E1` e registrare percorsi e impronte. Se manca un originale, marcare la verifica corrispondente incompleta. In B5 verificare tutte le configurazioni abbinate prima di ridurre la tabella per la stampa. In [eq8_p11b.py](/home/gianluca/BL_v8_3_stable/scripts/eq8_p11b.py:1334) riservare l’ipotesi MDI ammissibile al confronto controfattuale della prova a secco. Per `choose` vincolare il verdetto alla dimostrazione improntata e rendere bloccante ogni `control_match=False`.
+
+7. **Perimetro verificato.** Ho eseguito il `selftest` sintetico con gli import grafici sostituiti in memoria perché Matplotlib richiede una cache scrivibile. Ho esaminato il codice dei 17 controlli sui bipoli senza rieseguire la serie completa. Ho ricontato i risultati dai CSV della prova disponibile. Per la nota di aprile, §§ 3 e 7.1, questo passaggio verifica quanta variazione di \(\dot T^2\) resta a pari \(T^2\) e composizione. Il confronto osservato fra \(\varepsilon_{\rm BL}=f(T)\) e \(\varepsilon_{\rm BL}=f(T,\tau\dot T)\) e la stima di \(\tau\) restano aperti.
+tokens used
+55,648
+1. **MODIFICO — codice P11b-1, giro 1.** La prova a secco indica **MWO**. Con la rev. 3 letta alla lettera, il difetto di rango R1 impone però l’arresto prima delle risposte. Accetto la soluzione proposta al punto a come emendamento da trascrivere e verificare prima del congelamento. `freeze1` e `choose` restano da rivedere quando saranno implementati.
+
+2. **ACCETTO — riscontro numerico sui predittori.** Le impronte dello script e del protocollo coincidono con `CHOICE.json`. Ho ricostruito dai CSV la composizione C2, le proiezioni e i punteggi dei due candidati. Ho anche confrontato entrambi i tagli MWO con [DESIGN_P11A.csv](/home/gianluca/BL_v8_3_stable/results/EQ8_P11A/DESIGN_P11A.csv).
+
+   | Catalogo | Regioni R1 | Celle C2 | Addestramenti C2 ammessi | \(S\) |
+   |---|---:|---:|---:|---:|
+   | HMI 03 | 1.938 | 255 | 17/17 | — |
+   | MWO ≤ 2009 | 5.355 | 519 | 37/37 | 977,843 |
+   | MDI ARISE | 809 | 123 | 2/15 | 6,039 |
+
+   Confermo \(S_{\rm MDI}/S_{\rm MWO}=0{,}00617538\). Per entrambi i tagli nativi MWO ritrovo \(n=519\), \(Q=1{,}4420998975970585\,10^{-8}\), \(Q_0=1{,}4620650784057103\,10^{-8}\) e \(Q/Q_0=0{,}9863445334\). Il disegno di scelta usa invece i quadrati regionali aggregati e le unità native. Per MWO ottengo \(Q=1{,}153266233\,10^{-6}\). MDI fallisce già sul disegno, indipendentemente da E1/H6.
+
+3. **Decisioni a–d.**
+
+   - **a. MODIFICO — accolgo la proposta con una restrizione.** Nell’ultimo blocco MWO, CR 2071–2085, tutte e sei le regioni di test sono del ciclo 24. Nessuna entra in C2. In R1 l’addestramento ha 5.348 regioni, rango \(10/13\) per \(C\) e \(11/14\) per \(X\). Il blocco resta valido per C2. Propongo di aggiungere ai §§ 2–4 il testo seguente.
+
+     > L’ammissibilità per la scelta si valuta su C2. In R1, per ogni addestramento, si eliminano esclusivamente le intercette ciclo×emisfero delle categorie assenti e la pendenza di latitudine dei cicli interamente assenti. Si richiede rango pieno sulle colonne residue. Ogni altra perdita di rango comporta arresto per revisione. Si conservano tutte le chiavi del test e si marcano prima delle risposte le righe con categoria assente dall’addestramento. Queste righe sono prive di predizione e sono escluse da residui, coppie, score e denominatori fuori blocco. Se il test valutabile è vuoto, il blocco non contribuisce allo score di quel livello. Si riportano conteggi e cause. La stessa maschera vale per entrambi i rumori, per tutte le repliche e per la procedura selezionata. Le righe restano nel disegno completo e negli altri addestramenti ove ammesse.
+
+     In `folds` registrare rango originale e ridotto, colonne rimosse, `n_test`, `n_predictable`, `n_unpredictable` e motivo per chiave in `MEMBERS.csv`. Per MWO attendo **5.349/5.355** predizioni R1 potenziali e **0/6** nell’ultimo blocco. Aggiungere una prova con categoria assente e una con collinearità fra colonne presenti, che deve ancora fallire. Conservare l’esito di arresto della lettura stretta nella ricevuta.
+
+   - **b. ACCETTO — riscontro HMI separato dopo il congelamento irrevocabile.** Esplicitare la sequenza nel § 3. Eseguire `p11a-native-hmi` in un processo distinto, verificare l’impronta del generatore rispetto alla ricevuta P11a e confrontare automaticamente \(n,Q,Q_0,Q/Q_0\). Oggi il sottocomando esporta la riga senza verificare l’accordo. Una discrepanza sospende il passaggio alla diagnosi e lascia registrata la scelta.
+   - **c. ACCETTO — NOAA ARISE non applicabile.** Registrare `applicable=false` con motivo per entrambi i fogli. Distinguere il controllo indisponibile da un controllo eseguito con zero coincidenze.
+   - **d. ACCETTO — dichiarare i proxy.** \(S\) è invariante a un cambio di scala moltiplicativo di \(T\). La trasformazione da area a campo può cambiare forma temporale e derivata. Il rapporto misura la leva dei disegni alle rispettive scale di riferimento. Da solo non misura la precisione di \(\tau\).
+
+4. **Decisioni sulle 18 scelte implementative.**
+
+   | N. | Esito | Decisione |
+   |---:|---|---|
+   | 1 | **MODIFICO** | C2 decide la scelta. Applicare ad R1 la regola del punto a e rendere bloccanti le altre perdite di rango prima della diagnosi. |
+   | 2 | **ACCETTO** | Rango pieno di \(C\) e di \(X=[C,AT^2]\) su C2 completo e in ogni addestramento con test. Dichiarare la soglia relativa \(10^{-10}\) dopo normalizzazione delle colonne. |
+   | 3 | **ACCETTO** | Applicare \(10^{-12}z^\top z\) a \(Q\) e \(Q_0\). In `reason` distinguere il valore sotto soglia dallo zero esatto. |
+   | 4 | **ACCETTO** | Prima CR R1 valida per ciascun catalogo, 2106, 1639 e 1916. Stessa griglia per R1 e C2. |
+   | 5 | **ACCETTO** | Supporto identificato da emisfero e CR sorgente, unione sui membri. Aggiungere l’identificativo della serie quando si confrontano cataloghi. |
+   | 6 | **ACCETTO** | Guardia di sette CR sulla CR dell’unità. I blocchi senza test restano nel calendario e vanno esclusi dai denominatori dei blocchi valutabili. |
+   | 7 | **ACCETTO** | \(A(T^2)\) e \(A(\dot T^2)\) con pesi di flusso. Conservare il centro cella per il riscontro nativo P11a. |
+   | 8 | **ACCETTO** | \(T_*\) sul proprio R1 con `E.reference`, \(Q\) in unità native e conversione annua nel punteggio. |
+   | 9 | **ACCETTO** | CR dal tempo MWO, coordinate DPD per B0 ed emisfero dalla latitudine pesata per flusso, coerentemente con B1. |
+   | 10 | **ACCETTO** | Escludere tutti i membri pre-taglio della catena segnalata. Cifre NOAA iniziali, ±2 CR per NOAA e ±1 CR per geometria rispetto al passaggio HARP. |
+   | 11 | **ACCETTO** | Supporto completo di T0 e R7, cinque righe aggiuntive documentate. Conservare le famiglie costruite dopo il taglio e prima delle perdite SG. |
+   | 12 | **MODIFICO** | Usare direttamente `cyc_m` calcolato sui soli metadati MDI per assegnare i cicli. Limitare le righe HMI all’audit. Il codice registra zero differenze, ma oggi usa `cyc` del foglio intero. Accetto lo scarto di \(\Phi\le0\) con conteggio. |
+   | 13 | **ACCETTO** | Componente connessa con tutti i candidati, inclusi i primari isolati. Esclusione per presenza ARISE HMI dalla CR 2097 o contatto geometrico HARP. |
+   | 14 | **ACCETTO** | SG7 quadratico su `T_raw`, stato diverso da `ok` reso mancante, confronto di maschera e valori con E-a2 entro la sola era MDI. |
+   | 15 | **ACCETTO** | HMI conserva `first` e composizione con età di A/P10b. Il massimo flusso vale per i due candidati storici. |
+   | 16 | **ACCETTO** | Tutte le HARP P1 `primary/both` in coordinate P0. |
+   | 17 | **ACCETTO** | Tabulare sovrapposizioni e ambiguità MDI–MWO. Entra un solo storico. |
+   | 18 | **ACCETTO** | Estrarre solo `ref` da `FREEZE_P10B.json` e registrarne l’impronta. Precisare nell’audit che `json.loads` deserializza l’intero documento e il selettore usa solo `ref`. |
+
+5. **ACCETTO — verdetto E1/H6. MODIFICO — formulazione della dimostrazione.** Il controesempio dei poli puntiformi bilanciati è sufficiente. A ciclo comune, latitudine media HMI diversa da zero e tilt non nullo, il rapporto vale \(G(\delta)\). A 10° e 20° assume rispettivamente 1,001270 e 1,005095. Due valori diversi escludono un unico \(k\) esatto. **MDI resta inammissibile per P11c** ai sensi del § 2. HMI 03 e MWO B1 adottano la stessa funzione delle grandezze di catalogo. Il controllo B8 misura l’effetto delle diverse procedure di misura sul bipolo sintetico.
+
+   Correggerei quattro passaggi del [testo E1/H6](/home/gianluca/BL_v8_3_stable/reviews/AUTONOMA_20261227_P11/P11B1_EQUIVALENZA_E1_H6.md).
+
+   - **§§ 2.4–2.6.** Scrivere prima le identità separate e formare il rapporto solo per \(e^A\ne0\), a parità di ciclo e con piano tangente definito. A \(\bar\lambda=0\) HMI restituisce zero per `np.sign(0)`. Per polarità estese con risultanti diverse può cambiare anche il segno vicino a dipolo nullo. La convenzione Hale/Joy coincide sotto le ipotesi del lemma.
+   - **§§ 2.6, 2.8 e 7.** Limitare \(k=1\) al termine lineare del bipolo compatto con geometria e selezione comuni. Già con poli puntiformi sbilanciati, \(\bar\lambda-\lambda_m\) può essere di ordine \(\delta\), quindi lo scarto **relativo** può essere di primo ordine. Togliere il limite generale dell’1% e l’opzione di equivalenza entro l’1,5%. Gli estremi citati descrivono le griglie provate. Lo stesso documento riporta 1,47% per MWO a 20°.
+   - **§ 2.7.** Per una cella a cicli misti scrivere \(\frac{8\pi R_A^2R}{3}\frac{\sum_i\sigma_{c_i}D_i}{\sum_i\Phi_{A,i}}\) con \(R\) in Mm e \(R_A\) in cm. Portare \(\sigma_c\) fuori dalla somma solo per segno comune. Il fattore 1,36 uniforme si cancella nei pesi normalizzati.
+   - **§§ 1 e 8.** Distinguere l’identità dedotta dal codice ARISE dalla corrispondenza con i valori del foglio. Conservare esplicitamente le ipotesi sulle intestazioni MDI e sulle elaborazioni successive. Il controesempio basta per decidere senza aprire `Di` o le posizioni separate.
+
+6. **MODIFICO — prove e congelamento.** In [eq8_p11b_bipoles.py](/home/gianluca/BL_v8_3_stable/scripts/eq8_p11b_bipoles.py:53) un’importazione fallita consente di superare i controlli usando le riproduzioni. Per la prova da congelare richiedere `cyc`, `geo`, `measure`, `AP`, `E1` e registrare percorsi e impronte. Se manca un originale, marcare la verifica corrispondente incompleta. In B5 verificare tutte le configurazioni abbinate prima di ridurre la tabella per la stampa. In [eq8_p11b.py](/home/gianluca/BL_v8_3_stable/scripts/eq8_p11b.py:1334) riservare l’ipotesi MDI ammissibile al confronto controfattuale della prova a secco. Per `choose` vincolare il verdetto alla dimostrazione improntata e rendere bloccante ogni `control_match=False`.
+
+7. **Perimetro verificato.** Ho eseguito il `selftest` sintetico con gli import grafici sostituiti in memoria perché Matplotlib richiede una cache scrivibile. Ho esaminato il codice dei 17 controlli sui bipoli senza rieseguire la serie completa. Ho ricontato i risultati dai CSV della prova disponibile. Per la nota di aprile, §§ 3 e 7.1, questo passaggio verifica quanta variazione di \(\dot T^2\) resta a pari \(T^2\) e composizione. Il confronto osservato fra \(\varepsilon_{\rm BL}=f(T)\) e \(\varepsilon_{\rm BL}=f(T,\tau\dot T)\) e la stima di \(\tau\) restano aperti.

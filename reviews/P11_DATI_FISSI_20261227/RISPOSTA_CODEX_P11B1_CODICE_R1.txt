@@ -1,0 +1,59 @@
+1. **MODIFICO — codice P11b-1, giro 1.** La prova a secco indica **MWO**. Con la rev. 3 letta alla lettera, il difetto di rango R1 impone però l’arresto prima delle risposte. Accetto la soluzione proposta al punto a come emendamento da trascrivere e verificare prima del congelamento. `freeze1` e `choose` restano da rivedere quando saranno implementati.
+
+2. **ACCETTO — riscontro numerico sui predittori.** Le impronte dello script e del protocollo coincidono con `CHOICE.json`. Ho ricostruito dai CSV la composizione C2, le proiezioni e i punteggi dei due candidati. Ho anche confrontato entrambi i tagli MWO con [DESIGN_P11A.csv](/home/gianluca/BL_v8_3_stable/results/EQ8_P11A/DESIGN_P11A.csv).
+
+   | Catalogo | Regioni R1 | Celle C2 | Addestramenti C2 ammessi | \(S\) |
+   |---|---:|---:|---:|---:|
+   | HMI 03 | 1.938 | 255 | 17/17 | — |
+   | MWO ≤ 2009 | 5.355 | 519 | 37/37 | 977,843 |
+   | MDI ARISE | 809 | 123 | 2/15 | 6,039 |
+
+   Confermo \(S_{\rm MDI}/S_{\rm MWO}=0{,}00617538\). Per entrambi i tagli nativi MWO ritrovo \(n=519\), \(Q=1{,}4420998975970585\,10^{-8}\), \(Q_0=1{,}4620650784057103\,10^{-8}\) e \(Q/Q_0=0{,}9863445334\). Il disegno di scelta usa invece i quadrati regionali aggregati e le unità native. Per MWO ottengo \(Q=1{,}153266233\,10^{-6}\). MDI fallisce già sul disegno, indipendentemente da E1/H6.
+
+3. **Decisioni a–d.**
+
+   - **a. MODIFICO — accolgo la proposta con una restrizione.** Nell’ultimo blocco MWO, CR 2071–2085, tutte e sei le regioni di test sono del ciclo 24. Nessuna entra in C2. In R1 l’addestramento ha 5.348 regioni, rango \(10/13\) per \(C\) e \(11/14\) per \(X\). Il blocco resta valido per C2. Propongo di aggiungere ai §§ 2–4 il testo seguente.
+
+     > L’ammissibilità per la scelta si valuta su C2. In R1, per ogni addestramento, si eliminano esclusivamente le intercette ciclo×emisfero delle categorie assenti e la pendenza di latitudine dei cicli interamente assenti. Si richiede rango pieno sulle colonne residue. Ogni altra perdita di rango comporta arresto per revisione. Si conservano tutte le chiavi del test e si marcano prima delle risposte le righe con categoria assente dall’addestramento. Queste righe sono prive di predizione e sono escluse da residui, coppie, score e denominatori fuori blocco. Se il test valutabile è vuoto, il blocco non contribuisce allo score di quel livello. Si riportano conteggi e cause. La stessa maschera vale per entrambi i rumori, per tutte le repliche e per la procedura selezionata. Le righe restano nel disegno completo e negli altri addestramenti ove ammesse.
+
+     In `folds` registrare rango originale e ridotto, colonne rimosse, `n_test`, `n_predictable`, `n_unpredictable` e motivo per chiave in `MEMBERS.csv`. Per MWO attendo **5.349/5.355** predizioni R1 potenziali e **0/6** nell’ultimo blocco. Aggiungere una prova con categoria assente e una con collinearità fra colonne presenti, che deve ancora fallire. Conservare l’esito di arresto della lettura stretta nella ricevuta.
+
+   - **b. ACCETTO — riscontro HMI separato dopo il congelamento irrevocabile.** Esplicitare la sequenza nel § 3. Eseguire `p11a-native-hmi` in un processo distinto, verificare l’impronta del generatore rispetto alla ricevuta P11a e confrontare automaticamente \(n,Q,Q_0,Q/Q_0\). Oggi il sottocomando esporta la riga senza verificare l’accordo. Una discrepanza sospende il passaggio alla diagnosi e lascia registrata la scelta.
+   - **c. ACCETTO — NOAA ARISE non applicabile.** Registrare `applicable=false` con motivo per entrambi i fogli. Distinguere il controllo indisponibile da un controllo eseguito con zero coincidenze.
+   - **d. ACCETTO — dichiarare i proxy.** \(S\) è invariante a un cambio di scala moltiplicativo di \(T\). La trasformazione da area a campo può cambiare forma temporale e derivata. Il rapporto misura la leva dei disegni alle rispettive scale di riferimento. Da solo non misura la precisione di \(\tau\).
+
+4. **Decisioni sulle 18 scelte implementative.**
+
+   | N. | Esito | Decisione |
+   |---:|---|---|
+   | 1 | **MODIFICO** | C2 decide la scelta. Applicare ad R1 la regola del punto a e rendere bloccanti le altre perdite di rango prima della diagnosi. |
+   | 2 | **ACCETTO** | Rango pieno di \(C\) e di \(X=[C,AT^2]\) su C2 completo e in ogni addestramento con test. Dichiarare la soglia relativa \(10^{-10}\) dopo normalizzazione delle colonne. |
+   | 3 | **ACCETTO** | Applicare \(10^{-12}z^\top z\) a \(Q\) e \(Q_0\). In `reason` distinguere il valore sotto soglia dallo zero esatto. |
+   | 4 | **ACCETTO** | Prima CR R1 valida per ciascun catalogo, 2106, 1639 e 1916. Stessa griglia per R1 e C2. |
+   | 5 | **ACCETTO** | Supporto identificato da emisfero e CR sorgente, unione sui membri. Aggiungere l’identificativo della serie quando si confrontano cataloghi. |
+   | 6 | **ACCETTO** | Guardia di sette CR sulla CR dell’unità. I blocchi senza test restano nel calendario e vanno esclusi dai denominatori dei blocchi valutabili. |
+   | 7 | **ACCETTO** | \(A(T^2)\) e \(A(\dot T^2)\) con pesi di flusso. Conservare il centro cella per il riscontro nativo P11a. |
+   | 8 | **ACCETTO** | \(T_*\) sul proprio R1 con `E.reference`, \(Q\) in unità native e conversione annua nel punteggio. |
+   | 9 | **ACCETTO** | CR dal tempo MWO, coordinate DPD per B0 ed emisfero dalla latitudine pesata per flusso, coerentemente con B1. |
+   | 10 | **ACCETTO** | Escludere tutti i membri pre-taglio della catena segnalata. Cifre NOAA iniziali, ±2 CR per NOAA e ±1 CR per geometria rispetto al passaggio HARP. |
+   | 11 | **ACCETTO** | Supporto completo di T0 e R7, cinque righe aggiuntive documentate. Conservare le famiglie costruite dopo il taglio e prima delle perdite SG. |
+   | 12 | **MODIFICO** | Usare direttamente `cyc_m` calcolato sui soli metadati MDI per assegnare i cicli. Limitare le righe HMI all’audit. Il codice registra zero differenze, ma oggi usa `cyc` del foglio intero. Accetto lo scarto di \(\Phi\le0\) con conteggio. |
+   | 13 | **ACCETTO** | Componente connessa con tutti i candidati, inclusi i primari isolati. Esclusione per presenza ARISE HMI dalla CR 2097 o contatto geometrico HARP. |
+   | 14 | **ACCETTO** | SG7 quadratico su `T_raw`, stato diverso da `ok` reso mancante, confronto di maschera e valori con E-a2 entro la sola era MDI. |
+   | 15 | **ACCETTO** | HMI conserva `first` e composizione con età di A/P10b. Il massimo flusso vale per i due candidati storici. |
+   | 16 | **ACCETTO** | Tutte le HARP P1 `primary/both` in coordinate P0. |
+   | 17 | **ACCETTO** | Tabulare sovrapposizioni e ambiguità MDI–MWO. Entra un solo storico. |
+   | 18 | **ACCETTO** | Estrarre solo `ref` da `FREEZE_P10B.json` e registrarne l’impronta. Precisare nell’audit che `json.loads` deserializza l’intero documento e il selettore usa solo `ref`. |
+
+5. **ACCETTO — verdetto E1/H6. MODIFICO — formulazione della dimostrazione.** Il controesempio dei poli puntiformi bilanciati è sufficiente. A ciclo comune, latitudine media HMI diversa da zero e tilt non nullo, il rapporto vale \(G(\delta)\). A 10° e 20° assume rispettivamente 1,001270 e 1,005095. Due valori diversi escludono un unico \(k\) esatto. **MDI resta inammissibile per P11c** ai sensi del § 2. HMI 03 e MWO B1 adottano la stessa funzione delle grandezze di catalogo. Il controllo B8 misura l’effetto delle diverse procedure di misura sul bipolo sintetico.
+
+   Correggerei quattro passaggi del [testo E1/H6](/home/gianluca/BL_v8_3_stable/reviews/AUTONOMA_20261227_P11/P11B1_EQUIVALENZA_E1_H6.md).
+
+   - **§§ 2.4–2.6.** Scrivere prima le identità separate e formare il rapporto solo per \(e^A\ne0\), a parità di ciclo e con piano tangente definito. A \(\bar\lambda=0\) HMI restituisce zero per `np.sign(0)`. Per polarità estese con risultanti diverse può cambiare anche il segno vicino a dipolo nullo. La convenzione Hale/Joy coincide sotto le ipotesi del lemma.
+   - **§§ 2.6, 2.8 e 7.** Limitare \(k=1\) al termine lineare del bipolo compatto con geometria e selezione comuni. Già con poli puntiformi sbilanciati, \(\bar\lambda-\lambda_m\) può essere di ordine \(\delta\), quindi lo scarto **relativo** può essere di primo ordine. Togliere il limite generale dell’1% e l’opzione di equivalenza entro l’1,5%. Gli estremi citati descrivono le griglie provate. Lo stesso documento riporta 1,47% per MWO a 20°.
+   - **§ 2.7.** Per una cella a cicli misti scrivere \(\frac{8\pi R_A^2R}{3}\frac{\sum_i\sigma_{c_i}D_i}{\sum_i\Phi_{A,i}}\) con \(R\) in Mm e \(R_A\) in cm. Portare \(\sigma_c\) fuori dalla somma solo per segno comune. Il fattore 1,36 uniforme si cancella nei pesi normalizzati.
+   - **§§ 1 e 8.** Distinguere l’identità dedotta dal codice ARISE dalla corrispondenza con i valori del foglio. Conservare esplicitamente le ipotesi sulle intestazioni MDI e sulle elaborazioni successive. Il controesempio basta per decidere senza aprire `Di` o le posizioni separate.
+
+6. **MODIFICO — prove e congelamento.** In [eq8_p11b_bipoles.py](/home/gianluca/BL_v8_3_stable/scripts/eq8_p11b_bipoles.py:53) un’importazione fallita consente di superare i controlli usando le riproduzioni. Per la prova da congelare richiedere `cyc`, `geo`, `measure`, `AP`, `E1` e registrare percorsi e impronte. Se manca un originale, marcare la verifica corrispondente incompleta. In B5 verificare tutte le configurazioni abbinate prima di ridurre la tabella per la stampa. In [eq8_p11b.py](/home/gianluca/BL_v8_3_stable/scripts/eq8_p11b.py:1334) riservare l’ipotesi MDI ammissibile al confronto controfattuale della prova a secco. Per `choose` vincolare il verdetto alla dimostrazione improntata e rendere bloccante ogni `control_match=False`.
+
+7. **Perimetro verificato.** Ho eseguito il `selftest` sintetico con gli import grafici sostituiti in memoria perché Matplotlib richiede una cache scrivibile. Ho esaminato il codice dei 17 controlli sui bipoli senza rieseguire la serie completa. Ho ricontato i risultati dai CSV della prova disponibile. Per la nota di aprile, §§ 3 e 7.1, questo passaggio verifica quanta variazione di \(\dot T^2\) resta a pari \(T^2\) e composizione. Il confronto osservato fra \(\varepsilon_{\rm BL}=f(T)\) e \(\varepsilon_{\rm BL}=f(T,\tau\dot T)\) e la stima di \(\tau\) restano aperti.

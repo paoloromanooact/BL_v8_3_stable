@@ -49,3 +49,20 @@
   da R1); Precomp 1441 nodi 2,5 s (R1), 0,23 s (C2). Con la procedura § 6 letterale (blocchi, G0+G1, alternanze REML su R1 in ogni
   replica) la stima è ~0,5 h per replica HMI e ~16 h per MWO R1 (n ≈ 5350): il pilota sarebbe fuori dal tetto di 48 h di diversi
   ordini di grandezza. Da documentare e discutere con Codex (revisione del § 6 prima del congelamento).
+- **17:20 — P11b-1, codice del selettore** (`scripts/eq8_p11b.py`, agente; prova a secco /tmp/claude-p11b/dry1_review): HMI 03
+  ammissibile; MWO ≤ 2009 ammissibile su C2 (519 celle, 37/37 addestramenti); MDI ARISE inammissibile (una sola cella del ciclo 24,
+  addestramenti dei blocchi 3–5 sotto 100 celle; S_MDI/S_MWO = 0,006) → **scelta MWO** (anche indipendentemente dall'equivalenza).
+  Riscontro con P11a: tagli (i), (ii) identici a DESIGN_P11A.csv. Punto aperto: rango R1 nell'ultimo addestramento MWO (ciclo 24
+  parziale). Revisione di Codex lanciata (`PROMPT_CODEX_P11B1_CODICE_R1.txt`).
+- **17:30 — costi di P11b-2/3** (`P11B_COSTI.md`): Woodbury su R1 (MWO 0,3 s per valutazione REML contro 5,5 s densa); procedura
+  letterale del § 6 ≈ 4,5 h per replica MWO → ~1200 volte il tetto di 48 h; proposta di rev. 4 (ristima in C2 a forma chiusa per
+  replica, scelta per blocchi solo su sottoinsieme, bande ridotte) inviata a Codex (`PROMPT_CODEX_P11B_COSTI_R1.txt`).
+- **17:50 — P11b rev. 4.** Codex sui costi: MODIFICO con testi sostitutivi per §§ 4, 6, 7 (ristima REML in C2 a forma chiusa per
+  replica con la famiglia scelta sul dato; bande con parametri di blocco osservati fissi, scenari 1–5 × M0/M1; controllo di stabilità
+  descrittivo su 32 verifiche; 109 941 repliche con 7 scenari). Codex su P11b-1: MODIFICO (regola del rango R1 per addestramento,
+  riscontro HMI nativo dopo il congelamento, NOAA ARISE non applicabile, cicli MDI da `cyc_m`, prove più severe) e ACCETTO del
+  verdetto E1/H6 («non dimostrata», MDI inammissibile) con 4 correzioni di forma. Trascritto tutto in `docs/PROTOCOL_EQ8_P11B_DRAFT.md`
+  (rev. 4); **Codex ACCETTO della trascrizione** (`RISPOSTA_CODEX_P11B_REV4_R1.txt`). Correzioni di codice affidate agli agenti
+  autori (selettore; bipoli/dimostrazione). Decisione informativa D1 in `DECISIONI_PER_GIANLUCA.md`.
+  Prossimo: modulo condiviso `scripts/eq8_p11_joint.py` (rumore G0/G1 R1 Woodbury e C2 forma chiusa, REML/addestramento, operatori
+  fuori blocco, statistiche, Λ congiunti, generatori dei 13 scenari).
