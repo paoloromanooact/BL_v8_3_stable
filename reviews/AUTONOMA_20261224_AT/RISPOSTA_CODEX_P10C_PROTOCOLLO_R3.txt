@@ -1,0 +1,20 @@
+**Protocollo, giro 3 — MODIFICO**  
+**Codice, giro 1 — MODIFICO**
+
+Il punto che può cambiare la decisione su τ è la copertura dopo selezione. Il codice conta come insuccesso anche i casi in cui l’inviluppo contiene il τ vero ma manca il nodo di riferimento. Prima del congelamento correggerei anche il controllo GLS e il legame della ripresa con i dati.
+
+### Protocollo
+
+1. **Allineare l’ordine del § 4 al § 2 e al codice.** La sequenza scritta è ancora calibrazione → validazione → bande. Va corretta in calibrazione → bande → validazione → scrittura e impronta di `CALIBRATION_P10C.json` → lettura osservata. [Bozza, § 4](docs/PROTOCOL_EQ8_P10C_DRAFT.md:104)
+2. **Precisare la misura di ampiezza.** Il § 1 usa «illimitata» anche al contatto con \(a_{\min}/8\), mentre il § 2 riporta la mediana. Distinguere l’ampiezza discreta finita dal limite superiore indeterminato e specificare se la mediana riguarda solo le ampiezze finite. Nella prova a secco, per v3, v5 e v7, il codice esclude tutte e 30 le repliche dalla mediana. [Bozza, § 1](docs/PROTOCOL_EQ8_P10C_DRAFT.md:42) · [Riepilogo sintetico](/tmp/p10c_dry3/CALIBRATION_P10C.json)
+3. **Confermo gli altri criteri del giro 2.** Sono espliciti il vincolo di O2 alle verità sulla griglia, la distinzione fra copertura descrittiva e dopo selezione, il confronto fra le tre soglie e le convenzioni di s2 e s4. [Bozza, §§ 1–3](docs/PROTOCOL_EQ8_P10C_DRAFT.md:44)
+
+### Codice
+
+1. **Correggere la copertura che decide la pubblicazione.** Per le selezionate v3–v8 calcolare direttamente `tau_min <= tau_vero <= tau_max` sull’unica componente. Oggi `val_task` impone anche la presenza del nodo vero o vicino. Riservare questo vincolo alla verifica descrittiva fuori nodo e riportare separatamente `covered` fra le selezionate v3–v6. Aggiungere un caso di prova con nodo escluso e τ interno all’inviluppo. [Validazione](scripts/eq8_p10c.py:249) · [Wilson e riepilogo](scripts/eq8_p10c.py:293)
+2. **Eseguire il controllo GLS prescritto durante `run`.** Il `selftest` confronta una sola risposta sintetica. Mancano il confronto sull’osservato e su cinque repliche, i cinque nodi più vicini alla soglia e l’arresto alla tolleranza prescritta. Anche il test del rumore stampa valori senza verificarli contro un caso noto. [Selftest](scripts/eq8_p10c.py:322) · [Analisi osservata](scripts/eq8_p10c.py:415)
+3. **Legare la ripresa agli ingressi effettivi.** `freeze` registra l’impronta della ricevuta P10b, ma `run` verifica solo i file elencati direttamente. Includere o verificare ricorsivamente dati R1/C2, parametri del rumore e dipendenze usate. Rifiutare anche `CAL_DONE.npy` senza matrice o metadati coerenti. Alla ripresa, verificare e preservare la calibrazione già firmata prima di riaprire l’osservato. [Ripresa](scripts/eq8_p10c.py:362) · [Congelamento](scripts/eq8_p10c.py:466)
+4. **Correggere geometria e resoconto.** `tau_unbounded_verified = amin8` attribuisce al bordo una conclusione fisica che la griglia lascia aperta. Registrare il contatto con il bordo, produrre gli estremi e l’ampiezza per componente, contare le proiezioni con zero e qualificare `width_median` come mediana delle sole ampiezze finite. Se fallisce il controllo del rumore, indicarlo esplicitamente nella lettura di O2. [Geometria](scripts/eq8_p10c.py:175) · [Riepilogo](scripts/eq8_p10c.py:282) · [O2](scripts/eq8_p10c.py:444)
+5. **Confermo soglie e ordine nel codice.** Sono corretti i ranghi 937°, 951° e 964°, le bande 6°–995° su 1.000 valori validi, la verifica congiunta entro M0 oppure M1 e il calcolo delle bande prima della validazione. La lettura esplicita della risposta segue l’impronta della calibrazione. In `/tmp/p10c_dry3` coincidono le impronte della matrice e della calibrazione richiamate dai rispettivi JSON. Le nove verità hanno zero selezionate, quindi questa prova sintetica lascia scoperto l’errore del punto 1. [Ordine di esecuzione](scripts/eq8_p10c.py:399) · [Prova a secco](/tmp/p10c_dry3/SUMMARY_P10C.json)
+
+Revisione sui file locali e sui prodotti sintetici. Nessuna lettura della risposta HMI osservata, modifica dei file, congelamento o lancio a 12 processi.

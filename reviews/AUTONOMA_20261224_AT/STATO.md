@@ -245,3 +245,24 @@
   Copia congelata `docs/PROTOCOL_EQ8_P10B.md`, ricevuta `results/EQ8_P10B/FREEZE_P10B.json`, semi 47_850_000–47_999_999 registrati.
   Corsa `bl-p10b-corsa` (12 processi) avviata alle 10:38. L'accesso alla risposta osservata resta chiuso in ogni caso. Prossimi:
   riconteggi di P10b; proposta di P10c (Claude propone, Codex rivede).
+- **27/12 10:45 — P10b terminato con codice 0** (10:38:46–10:45:21; 76 000 risposte + 1800 repliche del disegno con errore del proxy;
+  calibrazione 4c26fde7…). Esito grezzo (da riconteggiare): C2 c₂₁ = 2,810; **Λ₂₁ calibrato** (falsi positivi 22–41/2000 nelle 9 nulle, limite
+  75); **potenza insufficiente** (δ = 20 %: 339/2000; δ = 30 %: 560/2000; serve ≥ 1636) → «Λ₂₁ non decidibile per il contrasto previsto:
+  nessun test osservato»; Λ₁₀ calibrato, potenza 59/2000; specificità controllata (M3 15, M5 9 su 1000); sola derivata 222 e 364/1000; R1 e
+  spline stessa lettura (R1: 638 e 965/2000). Controllo numerico: cambi di classificazione oltre l'1 % in 13 scenari (es. M2_c0.25_t3 4/200),
+  nessuno scarto irrisolto: arresto numerico registrato a parte (la decisione per precedenza è la potenza). Disegno con errore del proxy:
+  nessuna nulla con limite inferiore di Wilson > 5 % (massimo 8/200); latenti j = 38 e 50 senza M2 (τ fuori dominio).
+- **P10c, proposta** `docs/PROTOCOL_EQ8_P10C_DRAFT.md` rev. 1: Codex **MODIFICO** al giro 1 (9 punti: proiezione su τ e origine, raffinamenti
+  fuori griglia e continuità, scelta dei nodi delle verità, criterio di validazione mal dimensionato (500 repliche e Wilson ≥ 0,93 bocciano
+  quasi sempre), selezione non circolare, dettagli del controllo del rumore, bande con statistiche d'ordine 6ª e 995ª e verità unica, P10b,
+  O2 e controlli numerici). Rev. 2 da scrivere. Poi: riconteggi di P10b (Claude e Codex), codice e corsa di P10c, addendum a P7/P8, FINITO.
+- **27/12 ~10:50 — P10b, riconteggio di Codex:** concorda su soglie, conteggi, limiti Clopper–Pearson e decisione (C2: «Λ₂₁ non decidibile per
+  il contrasto previsto: nessun test osservato»); corregge la mia descrizione del controllo numerico: **13 scenari con almeno un cambio, 6
+  oltre l'1 %** (M1 c = 0,10; M0 con famiglia; M2 (0,05; 0,25), (0,05; 5), (0,10; 2), (0,25; 3)); c₁₀ = 2,4768 (refuso mio 2,4764). Riconteggio
+  di Claude: 0 differenze. **P10b chiuso** (testo nell'addendum).
+- **27/12 10:59 — P10c congelato e lanciato:** protocollo rev. 4 (Codex MODIFICO ai giri 1–3, **ACCETTO al giro 4**), codice
+  `scripts/eq8_p10c.py` (MODIFICO ai giri 1–2, **ACCETTO al giro 3**); griglia 46 × 43 = 1978 punti con estensioni, 1000 repliche per punto,
+  bande del rumore, 9 verità di validazione, controllo d'adeguatezza del rumore nuovo (solo P10c), regione osservata letta dopo la
+  calibrazione firmata. Verifica d'identificabilità a secco: τ atteso non identificato. Copia congelata `docs/PROTOCOL_EQ8_P10C.md`, ricevuta
+  `results/EQ8_P10C/FREEZE_P10C.json`, semi 48_000_000–50_199_999 registrati. Corsa `bl-p10c-corsa` (12 processi, ≈ 10–15 min).
+  Prossimi: riconteggi di P10c, addendum datato a P7 e P8 (P10a–c), revisione di Codex, FINITO.
