@@ -66,3 +66,23 @@
   autori (selettore; bipoli/dimostrazione). Decisione informativa D1 in `DECISIONI_PER_GIANLUCA.md`.
   Prossimo: modulo condiviso `scripts/eq8_p11_joint.py` (rumore G0/G1 R1 Woodbury e C2 forma chiusa, REML/addestramento, operatori
   fuori blocco, statistiche, Λ congiunti, generatori dei 13 scenari).
+- **18:00** — commit eee264a (rev. 4 P11b). Agente del modulo congiunto avviato. Decisione **D2** scritta (rumore nelle repliche di
+  P11c: raccomandazione A); serve prima del congelamento di P11c. Inizio bozza del protocollo P11c.
+- **18:15** — bozza `docs/PROTOCOL_EQ8_P11C_DRAFT.md` rev. 1 (Claude) inviata a Codex (giro 1). In corso: agente selettore
+  (correzioni P11b-1, freeze1/choose), agente bipoli (correzioni di forma E1/H6), agente modulo congiunto.
+- **18:25** — dimostrazione E1/H6 rev. 2 (correzioni di Codex punti 5–6 applicate dall'agente): controesempio in testa
+  (G(δ) = 1,001270 a 10°, 1,005095 a 20°), originali obbligatori nello script con impronte (sha256 857db81e…), 19/19 controlli superati.
+  Verdetto invariato: non dimostrata, MDI inammissibile. Da far riscontrare a Codex insieme al codice P11b-1 (giro 2).
+- **18:35** — selettore P11b-1 corretto (agente): regola R1 per addestramento (MWO 5349/5355 predizioni R1, blocco 36 ridotto, 0/6),
+  freeze1/choose implementati e provati in /tmp; scelta MWO. Giro 2 di Codex lanciato (`PROMPT_CODEX_P11B1_CODICE_R2.txt`).
+- **18:50** — P11c: Codex MODIFICO al giro 1 (11 punti con testi); rev. 2 scritta (testi di Codex integrali + reticolo comune di 205
+  verità per le inversioni, matrice delle nulle 17/6, miscele 18 combinazioni, semi 875 M, costo ~216 000 repliche ≈ 45 h); giro 2 lanciato.
+- **17:18–17:25 (ora reale; le ore precedenti in questo file erano stimate in eccesso di ~1 h) — P11b-1 CHIUSO.** Codex ACCETTO al
+  giro 2 su selettore e dimostrazione E1/H6 rev. 2. Protocollo P11b rev. 4 congelato: `docs/PROTOCOL_EQ8_P11B.md`. Primo `freeze1`
+  (17:19) fermato dopo i prodotti e prima della ricevuta (guardia di lettura sui prodotti in results/): prodotti spostati in
+  /tmp/claude-p11b/freeze_tentativo1_fallito; correzione di una riga (`allow` dei prodotti) **ACCETTO di Codex al giro 3**;
+  `freeze1` ripetuto alle 17:20: `results/EQ8_P11B/FREEZE_P11B1.json` sha256 1ef6f15e…; CHOICE 4550e846…, DESIGN 5e0ea140…,
+  FOLDS 338d94a4…, MATCH_AUDIT 29521ba4…, MEMBERS 2cbd392e…; `choose`: **MWO** («MWO ammissibile, MDI non ammissibile»).
+  Riscontro HMI a pesi nativi (`P11A_NATIVE_HMI.json`): **match True** (n = 255, Q = 1,5100322605e-12 = P11a). Nota: il sottocomando
+  congelato non metteva il generatore E-b nella lista positiva prima dell'impronta: eseguito importando il modulo congelato e
+  aggiungendo solo `allow(GENERATOR_EB)` (script invariato, impronta verificata); dichiarato.

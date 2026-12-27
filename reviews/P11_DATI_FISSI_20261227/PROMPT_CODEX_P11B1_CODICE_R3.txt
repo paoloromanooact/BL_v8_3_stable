@@ -1,0 +1,12 @@
+Regola permanente: non eseguire comandi Git né usare strumenti Git, nemmeno in sola lettura. Lavori solo su file e risultati locali.
+
+P11b-1, giro 3 (correzione dopo l'ACCETTO del giro 2; nota §§ 3, 7.1, 8.1, 9.2–9.7). Il primo `freeze1` reale in results/EQ8_P11B
+(27/12 17:19) si è fermato DOPO aver scritto i cinque prodotti e PRIMA della ricevuta: la guardia di lettura (_read_guard) rifiutava
+di aprire results/EQ8_P11B/CHOICE.json per calcolarne l'impronta (nelle prove in /tmp la guardia non scatta perché /tmp non è sotto
+_GUARD_ROOTS). Correzione di una riga in scripts/eq8_p11b.py, subito dopo write_outputs in freeze1:
+    allow(*[out / k for k in PRODUCTS])   # the products just written are hashed (read guard inside the repository)
+Prodotti parziali e marcatore spostati (non cancellati) in /tmp/claude-p11b/freeze_tentativo1_fallito/; results/EQ8_P11B è vuota.
+Nuova prova in /tmp/claude-p11b/freeze_t2/ con il protocollo congelato docs/PROTOCOL_EQ8_P11B.md: ricevuta scritta; DESIGN, FOLDS,
+MATCH_AUDIT, MEMBERS identici byte per byte al tentativo fallito; CHOICE.json differisce solo per script_sha256, data e tempi.
+Il tentativo fallito sarà dichiarato nella ricevuta finale e in STATO.md. Confermi la correzione e la ripetizione di freeze1 nel
+repository? Rispondi in italiano: ACCETTO / MODIFICO.

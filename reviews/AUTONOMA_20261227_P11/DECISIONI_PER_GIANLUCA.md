@@ -15,3 +15,21 @@ Ogni voce: data, passo, domanda, opzioni, raccomandazione, stato. La sessione pr
   dell'intera procedura adattiva (dichiarato nel protocollo).
 - **Possibile domanda futura (P11c):** se anche P11c («scelta e ristima del rumore in ogni replica», COMPITO) risulta impraticabile,
   la sessione scriverà qui le opzioni prima di congelare P11c.
+
+## D2 — P11c, rumore nelle repliche della procedura definitiva (27/12 ~18:00) — DOMANDA APERTA (serve prima di congelare P11c)
+
+- **Domanda.** Il COMPITO chiede per P11c «la scelta e ristima del rumore in ogni replica». La ristima per replica è fattibile
+  (C2 a forma chiusa, ~7 s per replica); la **scelta per blocchi** G0/G1 in ogni replica no (~4 min per replica anche in C2 →
+  migliaia di ore per ~10⁵ repliche; su R1 ~4,5 h per replica). Codex (`RISPOSTA_CODEX_P11B_COSTI_R1.txt`, punto 3): estendere a
+  P11c–d la riduzione di P11b rev. 4 richiede una decisione di Gianluca.
+- **Opzioni.**
+  - **A (raccomandata):** in P11c ristima REML del rumore in ogni replica con la famiglia (G0 o G1) scelta sul dato in P11b-2,
+    più il controllo descrittivo di stabilità della scelta a parametri di blocco fissi; dichiarare che la calibrazione è condizionata
+    alla famiglia scelta e non misura il livello dell'intera procedura adattiva; sensibilità con l'altra famiglia sulle stesse repliche
+    per le uscite principali (costo ×2 sul solo profilo).
+  - **B:** scelta per blocchi in ogni replica su un sottocampione (per esempio 200 repliche per scenario nullo centrale) per stimare
+    quanto la scelta adattiva sposta livello e copertura; il resto come A. Costo aggiuntivo stimato ~10–15 h.
+  - **C:** rumore fisso alla stima osservata (plug-in, come P10b/A): costo minimo, ma niente incertezza di stima del rumore
+    (Codex lo respinge come calibrazione primaria).
+- **Raccomandazione di Claude:** A (eventualmente A + B se il tempo macchina lo consente). La sessione prepara P11c in forma A con la
+  variante B come opzione e attende la risposta prima del congelamento.
