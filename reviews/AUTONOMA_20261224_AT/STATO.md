@@ -169,3 +169,22 @@
   A-T-V: Λ₂₁ e Λ₁₀ non decidibili per potenza (09 C2: Λ₂₁ «non calibrato»), τ non identificato. **Piano:** chiudere P5 (inserimento
   del § 35.1 e della riga D sotto lock, commit), poi P6 (riconteggi di A-L di Claude e Codex, § 35.2, righe D), riconteggi di A-T-V,
   poi P7, P8, P10a–c.
+- **27/12 09:45 — P5 chiuso:** testo di A-T inserito nel § 35.1 del programma della nota e riga D (sotto lock), calendario § 4 del
+  programma con gli orari reali; commit 536fb93 (anche lanciatore, nota d'esecuzione, log di catena).
+- **27/12 10:00 — P6, riconteggio di A-L di Claude:** `riconteggio_al_claude.py` (indipendente, legge `REPLICATES_AL_FINE.jsonl`)
+  → `RICONTEGGIO_AL_CLAUDE.json`: 14 controlli superati, **0 differenze** (soglie, 59 × 2 verità, flag, O2, O3, nodi, letture, BIC,
+  Brier, τ_d). Esito grezzo: BF21 osservato +1,27 ma falsi favori 613–980/1000 sotto le nulle → «favore apparente a M2, non
+  calibrato»; BF10 non decisivo, non decidibile per potenza; Λ21 e Λ10 calibrati, potenza 3–25 %, M2 a δ = 20 % e 30 % non realizzati
+  in G2 → non decidibili per potenza; O2 nessun margine; O3 0/1000; τ non identificato sul dato. Riconteggio di Codex avviato.
+- **27/12 ~10:20 — P6:** riconteggio di A-L di Codex **CONFERMO** (`RISPOSTA_CODEX_AL_RICONTEGGIO_R1.txt`; in più: sotto M0 il BF₂₁
+  osservato è superato in 529/1000 repliche G1 e 907/1000 G2, P(M2 | y) media sotto M0 0,79 e 0,97; contrasti dinamici G2 a δ 20/30 %
+  14,25 % e 20,21 % contro minimi 15 % e 22,5 %). **Riconteggio di A-T-V di Claude** (`riconteggio_atv_claude.py` →
+  `RICONTEGGIO_ATV_CLAUDE.json`): 10 controlli superati, **0 differenze**; esito: Λ₂₁ e Λ₁₀ non decidibili per potenza (09 C2: Λ₂₁ non
+  calibrato, 66/1000 sotto M1 c = 0,45), **O2 «δ < 0,20 (95 % calibrato sul reticolo verificato)» in C2 per 01b e 09** (δ < 0,30 in R1)
+  ma O2 non superato (potenza sotto M1 393 e 259 per mille), O3 0/1000, τ non identificato sul dato. Riconteggio di Codex di A-T-V in
+  corso; bozza `TESTO_AL_ATV_35_E_D.md` (§§ 35.2, 35.4, righe D).
+- **27/12 ~10:45 — P6 chiuso, A-T-V riconteggiato:** riconteggio di A-T-V di Codex **CONFERMO** (`RISPOSTA_CODEX_ATV_RICONTEGGIO_R1.txt`;
+  in più: nodi d'inversione τ = 0,25 e 10 anni non calibrati in 09 R1). Testo dei §§ 35.2 (A-L) e 35.4 (A-T-V, nuovo) e tre righe D
+  (`TESTO_AL_ATV_35_E_D.md`): Codex MODIFICO al giro 1 (2 punti: «log₁₀ BF₂₁» esplicito, frase sul confronto con C lungo come
+  conclusione e non come esito dichiarato; verdetti separati per proxy nella riga D di A-T-V), **ACCETTO al giro 2**; inseriti sotto
+  lock; calendario aggiornato. Prossimo: P7 (bozza `SINTESI_AT_AL.md` scritta, revisione di Codex).

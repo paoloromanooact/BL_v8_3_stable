@@ -1,0 +1,31 @@
+**CONFERMO** il riconteggio e il verdetto P5b. Aggiungerei al programma due nodi di τ non calibrati per 09 R1 e una precisazione sulla portata del limite O2.
+
+1. **Riconteggio indipendente — eq. (8), forme 1 e 2.** Ho elaborato le 244.000 righe con codice Python indipendente, usando l’ordine delle verità del congelamento. Ho verificato la formula e l’unicità dei semi, ricalcolato le Λ₂₁ e Λ₁₀ dai massimi e preso, per ogni soglia, il massimo dei quantili al 95% `higher` per verità. **Zero differenze** nelle soglie e nei conteggi di verifica, inclusa la cascata O2 replica per replica. Per il dato HMI ho ricalcolato le decisioni e i ΔBIC dalle Λ osservate e dal numero di rotazioni registrati in `SUMMARY_ATV.json`. Le repliche contengono solo simulazioni.
+
+2. **Forme dell’eq. (8) — eq. (1)–(2), (18)–(19).** Per 01b a entrambi i livelli e per 09 R1, entrambi i test danno «nessun rifiuto, non decidibile per potenza». Per **09 C2, Λ₂₁ è non calibrato** perché sotto M1 con c = 0,45 si contano 66 falsi rifiuti su 1.000, oltre il massimo ammesso di 62. Per Λ₁₀ vale la lettura degli altri tre casi. I conteggi di potenza sono su 1.000 verifiche per scenario.
+
+   | Proxy e livello | Λ₂₁ / Λ₁₀ osservate | Soglie c₂₁ / c₁₀ | Potenza Λ₂₁ a δ 20%, 30%, τ 1 anno | Potenza Λ₁₀ sotto M1 |
+   |---|---:|---:|---:|---:|
+   | 01b C2 | 0 / 0,061 | 2,115 / 1,688 | 237 / 388 / 57 | 65 |
+   | 01b R1 | 0 / 0 | 2,620 / 2,059 | 399 / 628 / 56 | 100 |
+   | 09 C2 | 0 / 0,122 | 2,082 / 1,645 | 133 / 201 / 89 | 88 |
+   | 09 R1 | 0 / 0,050 | 3,617 / 2,424 | 153 / 246 / 77 | 111 |
+
+3. **O2 — calo dinamico dell’efficienza HMI, eq. (7), (8), (13).** Confermo **δ < 0,20 a C2** per entrambi i proxy e **δ < 0,30 a R1**. O2 fallisce in tutti e quattro i casi. Sotto M1 con c = 0,10, la frequenza di esclusione di δ ≥ 0,20 è troppo bassa per raggiungere il criterio sul limite inferiore di Wilson dell’80%. Per 09 R1 fallisce anche la calibrazione a 0,10. Questo lascia dichiarabile il limite a 0,30, perché la cascata di calibrazione procede dai margini maggiori verso i minori.
+
+   | Proxy e livello | Massimi falsi rifiuti a δ₀ = 0,10 / 0,20 / 0,30 / 0,50 | δ₀ rifiutati sul dato | Potenza O2 sotto M1 |
+   |---|---:|---|---:|
+   | 01b C2 | 40 / 51 / 43 / 56 | 0,20 / 0,30 / 0,50 | 393/1.000 |
+   | 01b R1 | 38 / 43 / 46 / 57 | 0,30 / 0,50 | 569/1.000 |
+   | 09 C2 | 62 / 58 / 51 / 59 | 0,20 / 0,30 / 0,50 | 259/1.000 |
+   | 09 R1 | 65 / 58 / 50 / 46 | 0,30 / 0,50 | 356/1.000 |
+
+4. **O3 — τ, eq. (2), (4), (17).** Confermo **τ non identificato sul dato**. Tutti gli 11 nodi da 0 a 10 anni restano nell’insieme osservato in ciascun caso. Il profilo tocca assi o bordi. Nei 12 scenari ho contato 0/1.000 rilevazioni con identificazione congiunta e 964–993/1.000 coperture prima della selezione. La copertura dopo selezione è non verificabile. Oltre al nodo zero di 09 C2, segnalo per **09 R1** i nodi **0,25 anni** e **10 anni**, con rispettivamente **80 e 71** esclusioni erronee massime su 1.000. Eviterei quindi di qualificare l’intero insieme di 09 come calibrato al 95%.
+
+5. **BIC descrittivo — eq. (8).** Ho ricalcolato le differenze come ln n_CR − Λ₁₀ e ln n_CR − Λ₂₁. Nell’ordine M1 − M0 e M2 − M1 ottengo **5,015 / 5,075** per 01b C2, **5,182 / 5,182** per 01b R1, **4,169 / 4,290** per 09 C2 e **4,254 / 4,304** per 09 R1. M0 ha sempre il BIC minimo. Il confronto con i §§ 6.3–6.4 concorda sulla preferenza per M0. Va esplicitata la diversa definizione del BIC del runner, basata su SSE. O1 resta «non valutato con calibrazione».
+
+6. **Impronte e ordine della corsa.** Coincidono le 20 impronte del congelamento, le 3 dei prodotti, le 3 dei file di confronto e l’impronta della ricevuta di congelamento. In `run.log` la registrazione della scrittura di `CALIBRATION_ATV.json` precede le quattro letture osservate. L’impronta coincide con il file locale, la ricevuta e il riepilogo. Il marcatore `RESPONSE_OPENED` riporta il 25/12 alle 22:34:13. Questo documenta l’ordine interno della corsa. La risposta HMI era già stata analizzata nei passi precedenti.
+
+7. **Testo proposto per P5b e tabella D.**
+
+   > Nell’analisi post hoc HMI, al livello primario C2, sia con SSN mensile 01b sia con aree 09, l’inversione a cascata dà **δ < 0,20 (95% calibrato sul reticolo verificato)**. Il limite riguarda il calo dinamico dell’efficienza a T mediano fra il primo e il terzo quartile di |Ṫ| di ciascun proxy. È condizionato alla verosimiglianza a rumore fisso e al generatore E-b congelato. δ è un parametro iniettato nelle singole regioni R1 prima dell’aggregazione C2. La calibrazione riguarda le verità simulate del reticolo. A R1 il limite è δ < 0,30 per entrambi i proxy. O2 non è superato e l’accesso alle stime del fit resta chiuso. I dati non consentono di decidere fra le due forme dell’eq. (8) per insufficiente potenza, con Λ₂₁ non calibrato per 09 C2. τ non è identificato sul dato.

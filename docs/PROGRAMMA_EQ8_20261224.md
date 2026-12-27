@@ -131,7 +131,7 @@ superiore). **Le date di P4–P8 sono condizionate alla fine di S5**, che si agg
 - **Avvio:** le stesse condizioni di P2 (congelamento dopo ACCETTO, A-L concluso e verificato, lock di S5 per tutta la corsa).
 - **Costo atteso:** dell'ordine di A-T (decine di minuti di CPU), da misurare con il timing. Corsa in catena dopo A-L (§ 5).
 
-### P6 — Esiti di A-L (subito dopo la corsa di A-L)
+### P6 — Esiti di A-L (subito dopo la corsa di A-L) — **fatto** (27/12; § 35.2 della nota, righe D)
 
 - Riconteggi di Claude e di Codex, letture sotto G1 e G2 (verdetto robusto solo se passa sotto entrambi), § 35.2, righe D.
   La resa polare (eq. 23) è una verifica **indiretta** dell'efficienza dell'eq. (8); τ con le stesse tre condizioni di A-T.
@@ -198,8 +198,8 @@ repository MWO (rinviato il 18/11), filoni non legati all'eq. (8).
 | dopo la fine di S5 (stima: 25/12, metà mattina–sera; reale: S5 finito il 25/12 alle 06:34; A-T 06:34:53–06:38:48, codice 0; A-L tentativo 1 06:38:53, codice 1 per il gancio d'audit sul lock di S5, tentativo 2 dopo ACCETTO di Codex 06:43:26–22:24:34, codice 0; A-T-V 22:25:32–22:34:14, codice 0) | A-T (≈ 5–10 min) → A-L (dal timing, se congelato e A-T riuscito) → A-T-V (se congelato e A-L riuscito) | catena in corsa | automatico |
 | dopo la fine di S5 (reale: P4 chiuso il 25/12 dall'altra sessione; P5 riconteggi e testo con ACCETTO il 25/12 06:38–06:46, inserito nei file condivisi il 27/12 alle 09:45 dopo la sosta per il limite d'uso settimanale di Claude, 25/12 06:46 → 27/12 09:35) | P4 (S5, sessione autonoma) e P5 (A-T): riconteggi e letture; P3: corsa e riconteggio B_φ | catena se in corsa | Claude, Codex |
 | 25/12, dopo il congelamento di A-L (reale: 24/12, 20:10–20:34; Codex ACCETTO; catena `bl-atv-corsa` armata) | P5b: protocollo e codice A-T-V, revisione, congelamento (condizioni di P2) | S5 o catena + 1 processo in tutto | Claude, Codex |
-| subito dopo la corsa di A-L | P6 (A-L): riconteggi e letture | catena se in corsa | Claude, Codex |
-| dopo la corsa di A-T-V (stima: 26/12) | riconteggi di A-T-V, poi P7 (sintesi) | libera (catena conclusa) | Claude, Codex |
+| subito dopo la corsa di A-L (reale: 27/12 09:50–10:45, dopo la sosta per il limite d'uso; riconteggi concordi, testo ACCETTO al giro 2, § 35.2) | P6 (A-L): riconteggi e letture | catena se in corsa | Claude, Codex |
+| dopo la corsa di A-T-V (stima: 26/12; reale: riconteggi concordi il 27/12 10:00–10:35, § 35.4; P7 dal 27/12 10:40) | riconteggi di A-T-V, poi P7 (sintesi) | libera (catena conclusa) | Claude, Codex |
 | dopo P7 (stima: 26–27/12; D4 decisa: ordine del § 7) | P8 (resoconto), decisioni D1–D4 | libera | Claude, Codex, Gianluca |
 | dopo P7 e i riconteggi della catena (stima: dal 27/12) | P10a: specifica dei predittori (Codex propone, Claude rivede), protocollo, congelamento, poi prove su segnali sintetici con derivata nota | libera, un processo | Codex, Claude |
 | dopo P10a (stima: 28–29/12; durata dal timing) | P10b, solo se P7 non trova una calibrazione equivalente di Λ₂₁ su HMI 03: protocollo, dimensionamento di repliche e margine, congelamento, corsa (calibrazione e verifica con semi distinti), riconteggi | una corsa pesante alla volta | Claude, Codex |
