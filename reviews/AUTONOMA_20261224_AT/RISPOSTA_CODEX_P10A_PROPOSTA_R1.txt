@@ -1,0 +1,212 @@
+# P10a — Proposta di specifica dei predittori per Claude
+
+**Propongo come riferimento la versione 03 del passo A, con SG quadratico centrato su 7 rotazioni di Carrington e derivata diretta dello stesso polinomio.** La spline cubica misura la sensibilità al filtro. Per l’eq. (15) aggiungo il segno di ciclo dopo la filtratura e l’interpolazione, conservando anche le colonne originali di A. La distinzione conta soprattutto nelle finestre che attraversano il minimo.
+
+P10a verifica sui sintetici quanto bene si recuperano \(T\) e \(\dot T\) e prepara le repliche di P10b e P10c. Il verdetto di P7 resta **forme dell’eq. (8) non decidibili, \(\tau\) non identificato**. Manca una calibrazione equivalente di \(\Lambda_{21}\) su HMI 03, quindi P10b resta in programma. P10c si esegue sempre. [Programma rev. 7, § 7](/home/gianluca/BL_v8_3_stable/docs/PROGRAMMA_EQ8_20261224.md:246) · [Programma statistico R2, § 1](/home/gianluca/BL_v8_3_stable/reviews/REVISIONE_MUTUA_EQ8_STAT_20261224/PROGRAMMA_EQ8_STAT_R2.md) · [Sintesi P7](/home/gianluca/BL_v8_3_stable/reviews/AUTONOMA_20261224_AT/SINTESI_AT_AL.md)
+
+## 1. Oggetto, stato e ordine operativo
+
+1.1. Approfondimento post hoc HMI, pilastro quenching BQ. Risponde alle eq. (5), (15)–(17), ai §§ 9.5–9.7 e prepara il confronto delle due forme dell’eq. (8), test 1, eq. (18)–(19), e la stima di \(\tau\).
+
+1.2. Codex propone, Claude rivede. Seguono bozza di protocollo, revisione reciproca di testo e codice, controllo dei costi, registrazione dei semi, congelamento con impronte degli ingressi e delle regole, esecuzione a un processo e riconteggio indipendente. Prima del congelamento si chiudono anche le eventuali osservazioni sulla sintesi P7.
+
+1.3. Le soglie numeriche sotto sono **proposte da sottoporre a Claude prima delle prove**. Il programma R2 prescrive le verifiche di P10a e lascia da fissare le tolleranze del filtro. Lo spazio di stato è rinviato.
+
+## 2. Proxy grezzo e maschere comuni — eq. (5), §§ 9.5–9.7
+
+2.1. Leggere l’esportazione `PC.MASKED` di `eq8_hmi_r1_prechecks.py`, selezionando `method == "source_mask"` e `status == "ok"`. Usare `raw_activity_g` prima di ogni filtro. Ricostruire separatamente N e S sull’intera griglia intera delle CR dell’esportazione, comprese le rotazioni senza risposta BL. Una sola riga per chiave CR × emisfero. Duplicati, indici temporali incoerenti e valori negativi finiti richiedono arresto tecnico e verifica della provenienza.
+
+2.2. Conservare la definizione congelata di \(A_h\) in G. Nella fascia \(0<|\lambda|\le40^\circ\), con impronte SHARP sorgente mascherate, i pixel validi sotto 50 G contribuiscono zero al numeratore e restano nel denominatore. Rispettare la dilatazione 7 × 7 della maschera, area trattenuta ≥ 80% e copertura finita ≥ 95%. Usare la maschera sorgente effettiva. Le traslazioni di controllo hanno un uso diagnostico separato. [Estrazione HMI](/home/gianluca/BL_v8_3_stable/scripts/eq8_hmi_mask.py:116)
+
+2.3. Definire \(U_h=\sqrt{A_h}\) in \(\sqrt{\mathrm G}\). Zero è un dato valido. CR assenti, stati non validi e valori mancanti restano buchi. Vietati riempimento, compressione del calendario, extrapolazione e sostituzione con zero. Applicare la stessa maschera temporale alle verità simulate prima di filtrare, conservando a parte la verità completa per il confronto.
+
+2.4. Congelare prima delle prove una tabella con chiavi, stato, area, copertura, disponibilità dei centri, finestre, posizioni richieste e motivo di ogni esclusione. Accedere alle sole colonne di disegno, proxy e composizione. Escludere \(\varepsilon\), residui e statistiche di confronto fra modelli da ogni scelta di P10a.
+
+## 3. Campione, tempi e pesi — eq. (5), (8), § 10.5
+
+3.1. Partire dalle righe R1 congelate di A, con identificatori, famiglie, flussi, covariate, CR, emisfero, ciclo e posizione frazionaria `x`. Ricostruire C2 con `eq8_hmi_r1.Level` sulla stessa base regionale di A. Il controllo iniziale atteso è **1.938 regioni R1 e 255 celle C2**. Verificare anche chiavi, ordine, appartenenze, flussi e valori esportati `T0`, `R7`. Una divergenza blocca la dichiarazione di equivalenza ad A. [Protocollo A](/home/gianluca/BL_v8_3_stable/docs/PROTOCOL_EQ8_A_BAYES.md) · [Ricostruzione dei livelli](/home/gianluca/BL_v8_3_stable/scripts/eq8_a_bayes.py:125)
+
+3.2. C2 primario usa una cella CR × emisfero con almeno tre regioni, risposta media ponderata per flusso e predittore al centro \(x=k+0{,}5\). R1 di sensibilità usa le singole regioni al loro `x` congelato, incluse quelle di celle sotto soglia C2. Conservare pesi e composizione del livello pertinente. Per le metriche dei predittori usare peso unitario per cella C2 e \(\Phi_i/\sum\Phi_i\) per R1, rinormalizzato nel sottoinsieme valutato. Riportare anche il conteggio delle CR distinte. [Definizione di C2 e R1](/home/gianluca/BL_v8_3_stable/scripts/eq8_hmi_r1.py:145)
+
+3.3. Usare \(\Delta=27{,}2753\) giorni e \(t=(x-2223)\Delta\). Per R1 interpolare linearmente **separatamente** il livello e la derivata fra centri consecutivi. Riprodurre il requisito di `interp_at` sui due centri anche quando il peso destro è zero. Verificare la stessa convenzione per C2 contro gli export. Confrontare con la verità analitica al tempo effettivo \(x\), così l’errore comprende anche l’interpolazione.
+
+3.4. Campione comune significa identiche chiavi per SG, spline, verità e repliche **entro ciascun livello**. Costruire il supporto sulla griglia del proxy prima di valutare l’efficienza. Congelare anche la disponibilità delle colonne ritardate e di memoria richieste da M3/M5. Se manca un predittore necessario su una chiave di A, documentare la differenza e fermare il passaggio automatico al test sul disegno A. Ogni riduzione richiede una decisione esplicita sul nuovo disegno prima delle prove. Nessuna cancellazione dipendente dalla replica.
+
+## 4. Segno, scala e derivata — eq. (15)–(17)
+
+4.1. La versione 03 di `t_versions()` è **senza segno**. Il passo A usa `T0` e `R7` senza segno nel denominatore quadratico. S5 applica il segno alla radice prima del filtro lungo. Per P10a fissare \(s(x)=+1\) per \(\lfloor x\rfloor<2223\) e \(-1\) da CR 2223, uguale nei due emisferi. Conservare separatamente il ciclo di catalogo usato nella composizione. [Versione 03](/home/gianluca/BL_v8_3_stable/scripts/eq8_figures_nota.py) · [Convenzione S5](/home/gianluca/BL_v8_3_stable/scripts/eq8_s5_br_long_smoothing.py:56)
+
+4.2. Per entrambi i filtri calcolare sull’ampiezza \(U\) le colonne \(L,\dot L\), interpolarle e poi salvare
+
+\[
+T_0=L,\qquad R_7=\dot L,\qquad T=s(x)L,\qquad \dot T_{\rm ramo}=s(x)\dot L .
+\]
+
+Per la spline usare nomi espliciti `T_spline`, `R_spline`. Il segno è quello del tempo di valutazione. Evita che l’interpolazione fra segni opposti introduca una pendenza artificiale. \(\dot T_{\rm ramo}\) è la derivata entro il ciclo. Al salto convenzionale la derivata classica del segnale firmato con fondo positivo è indefinita. Marcare \(x=2223\), riportare il valore di ramo destro per il disegno A ed escludere quel punto soltanto dalle metriche della derivata firmata classica. Rendicontare separatamente le finestre che attraversano il cambio.
+
+4.3. Salvare unità fisiche e colonne del fit \(u=T/\sqrt{10\,\mathrm G}\), \(v=\dot T_{\rm ramo}/\sqrt{10\,\mathrm G}\) in giorni\(^{-1}\). Nessuna centratura. Usare la stessa scala per entrambi, come in A. Verificare in ogni riga \(u^2=T_0^2/10\) e \(v^2=R_7^2/10\) nelle unità indicate. Per l’eq. (17) esportare la funzione \(\chi(\tau)=\tau\dot T_{\rm ramo}\), con \(\tau\) in giorni. La scala di \(\tau\) resta da identificare. [Denominatore di A](/home/gianluca/BL_v8_3_stable/scripts/eq8_a_bayes.py:212)
+
+## 5. Filtri prefissati — eq. (16), §§ 9.5–9.7
+
+5.1. **SG7 di riferimento.** Polinomio di grado 2, centrato, sette CR consecutive valide, coefficienti `savgol_coeffs(..., use="dot")` per ordini 0 e 1, `delta=27.2753`. La derivata viene dalla pendenza del polinomio locale. Per \(j=-3,\ldots,3\) verificare indipendentemente i pesi
+
+\[
+w_0=(-2,3,6,7,6,3,-2)/21,\qquad w_{1,j}=j/(28\Delta).
+\]
+
+Scartare i primi e ultimi tre centri di ogni segmento continuo. Conservare eventuali livelli filtrati negativi con indicatore diagnostico. [Implementazione SG e interpolazione](/home/gianluca/BL_v8_3_stable/scripts/eq8_hmi_r1_prechecks.py)
+
+5.2. **Spline cubica naturale di sensibilità.** Per ciascun segmento continuo di almeno sette CR e per emisfero minimizzare, in coordinate \(z=t/\Delta\),
+
+\[
+\sum_i[U_i-f(z_i)]^2+\lambda\int [f''(z)]^2\,dz,
+\qquad \lambda=(12/2\pi)^4.
+\]
+
+La scelta corrisponde approssimativamente a guadagno \(1/2\) a 12 CR nel limite continuo uniforme. È una convenzione di sensibilità fissata prima delle prove. Usare `scipy.interpolate.make_smoothing_spline` con `lam` esplicito, pesi unitari, derivata analitica \(f'/\Delta\), medesimi centri ammessi da SG e medesima interpolazione. Registrare il guadagno effettivo sulla griglia discreta. Nessuna ottimizzazione su \(\varepsilon\) o sui risultati sintetici.
+
+5.3. Verifiche deterministiche su costante, retta, quadratica per SG, costante e retta per spline, impulso, buco interno, bordi, cambio di ciclo e CR frazionaria. Tolleranza assoluta più relativa \(10^{-10}(1+|y|)\) in unità native per i confronti numerici con valori attesi o export a piena precisione. Per export arrotondati aggiungere metà dell’ultima unità decimale documentata. Qualunque errore di chiave, tempo, segno o supporto arresta l’esecuzione.
+
+## 6. Verità sintetica con derivata nota — eq. (5), (15), (16)
+
+6.1. Definire \(z=x-2223\) in CR. Per ogni emisfero e ciclo fra due minimi \(m,m+P\), porre \(q=(z-m)/P\), \(0\le q\le1\), e
+
+\[
+p(q)=
+\begin{cases}
+q/(2r),&q\le r,\\
+1/2+(q-r)/[2(1-r)],&q>r,
+\end{cases}
+\quad
+U_*(z)=F_h+B_{h,c}\sin^2(\pi p),
+\quad
+\dot U_*=\frac{\pi B_{h,c}}{P\Delta}\sin(2\pi p)\,p'(q).
+\]
+
+Ai minimi e al massimo porre la derivata uguale a zero. La continuità della derivata vale anche con cicli ad ampiezza diversa. La verità grezza è \(A_*=U_*^2\) in G. Moltiplicare per \(s(x)\) livello e derivata di ramo come al punto 4.
+
+6.2. Ancorare il minimo fra i cicli 24 e 25 a \(z=0\). Estendere in entrambe le direzioni fino a coprire griglia e memoria. Usare \(P\in\{120,147,174\}\) CR, \(r\in\{0{,}50,0{,}35,0{,}65\}\). Fissare per emisfero \(F_h=Q_{10}(U_h)\) e \(B_h=Q_{90}(U_h)-Q_{10}(U_h)\) sui centri grezzi validi, quantili lineari, prima di applicare il campione BL. Richiedere \(B_h>0\). Pubblicare le costanti in \(\sqrt{\mathrm G}\). Per i cicli 24 e 25 usare le coppie di moltiplicatori \((1,1),(0{,}7,1{,}3),(1{,}3,0{,}7)\), estendendo alle estremità con il valore del ciclo adiacente.
+
+6.3. Incrociare le 27 combinazioni con due disegni emisferici. Nel primo i minimi coincidono e ciascun emisfero usa le proprie scale. Nel secondo anticipare il Nord di 4 CR e ritardare il Sud di 4 CR, moltiplicando \(B_N\) per 1,15 e \(B_S\) per 0,85. Mantenere il cambio convenzionale di segno a 2223. Totale **54 verità**. Le nove con ampiezze \((1,1)\) e fasi coincidenti sono primarie. Le altre 45 verificano la robustezza.
+
+6.4. Aggiungere come prova separata di variazioni rapide le nove verità primarie con
+
+\[
+U_{\rm rapido}=F_h+(U_*-F_h)[1+0{,}10\sin(2\pi z/12+\varphi_h)],
+\quad \varphi_N=0,\quad\varphi_S=\pi/2.
+\]
+
+Usare la regola del prodotto per la derivata, con fattore \(2\pi/(12\Delta)\). Totale **63 verità**. Questo caso distingue la capacità di seguire il ciclo dalla capacità di recuperare una variazione su 12 CR. Ogni conclusione va riferita alla banda temporale verificata.
+
+## 7. Errore del proxy grezzo — §§ 9.5–9.7
+
+7.1. Stimare una scala descrittiva senza risposta BL. Sulle terne valide consecutive di `raw_activity_g` calcolare per emisfero \(d_k=\Delta^2 A_k\), dove qui \(\Delta^2 A_k=A_{k+1}-2A_k+A_{k-1}\), e
+
+\[
+S_h=\frac{\operatorname{MAD}(d_k)}{0{,}67448975\sqrt6}.
+\]
+
+Richiedere almeno 30 terne e scala positiva. Riportare anche la dispersione per terzile dell’attività e le differenze appaiate con le cinque maschere traslate. Queste ultime misurano sensibilità al mascheramento. Le seconde differenze includono evoluzione solare reale e dipendenza temporale.
+
+7.2. **Propongo fin dall’inizio di qualificare il rumore come sensibilità.** Per una calibrazione osservativa dell’errore servirebbero misure ripetute indipendenti dello stesso segnale, oppure una covarianza strumentale validata e propagata attraverso soglia e maschera. La sola serie 03 e le maschere traslate non identificano quella distribuzione. Se la scala empirica è indisponibile usare \(S_h=0{,}05\,\mathrm{mediana}(A_h)\), indicandolo come scenario convenzionale. Se anche questa scala è nulla, arresto tecnico.
+
+7.3. Simulare sulla griglia completa
+
+\[
+A^{\rm rep}_{h,k}=\max(0,A_{*,h,k}+cS_h\,g_{h,k}Z_{h,k}).
+\]
+
+Usare cinque scenari, con il primo deterministico.
+
+| Scenario | \(c\) | \(g\) | AR(1) \(\rho\) | Correlazione contemporanea N–S delle innovazioni |
+|---|---:|---|---:|---:|
+| E0, assenza di errore | 0 | 1 | 0 | 0 |
+| E1, errore lieve | 0,5 | 1 | 0 | 0 |
+| E2, riferimento di sensibilità | 1 | 1 | 0 | 0 |
+| E3, persistente | 1 | 1 | 0,6 | 0,3 |
+| E4, forte ed eteroschedastico | 2 | \(\sqrt{A_*/\mathrm{mediana}(A_*)}\) per emisfero | 0,6 | 0,3 |
+
+7.4. Usare \(Z_k=\rho Z_{k-1}+\sqrt{1-\rho^2}\,\eta_k\), innovazioni gaussiane standard bivariate e inizializzazione stazionaria con la medesima correlazione. Evolvere anche nelle CR mancanti, poi applicare la maschera reale. Contare i troncamenti a zero. In ogni replica ripartire da \(A^{\rm rep}\), prendere la radice, rifiltrare, derivare, interpolare, firmare e scalare. Usare una sola realizzazione per tutti i membri della stessa serie, entrambi i filtri e i due livelli. Vietato aggiungere rumore indipendente alle regioni o perturbare direttamente `R7`.
+
+## 8. Metriche, copertura e criteri di accettazione — eq. (16), § 9.7
+
+8.1. Per \(Y=T,\dot T\) calcolare errore medio, MAE, RMSE, correlazione, rapporto delle deviazioni standard e guadagno
+
+\[
+G_Y=\frac{\sum w_i(Y_i^*-\bar Y^*)(\widehat Y_i-\overline{\widehat Y})}
+{\sum w_i(Y_i^*-\bar Y^*)^2},
+\qquad
+E_Y=\frac{\mathrm{RMSE}_w(\widehat Y-Y^*)}{\mathrm{sd}_w(Y^*)}.
+\]
+
+Per il livello calcolare il guadagno sull’ampiezza senza segno, così il salto convenzionale non migliora artificialmente il risultato. Riportare anche le metriche firmate. Per la derivata usare il ramo coerente con la verità. Segnalare guadagno ed errore normalizzato indefiniti se la varianza vera è nulla. Riportare inoltre errori su \(u^2,v^2\), correlazione dei due errori e frequenza di segno errato dove \(|\dot T_*|\ge0{,}25\,\mathrm{RMS}(\dot T_*)\).
+
+8.2. Distinguere **copertura del campione** e **copertura degli intervalli**. La prima richiede il 100% delle chiavi congelate per entrambi i filtri e tutte le repliche. Pubblicare anche la frazione rispetto alla griglia grezza e al disegno A, incluse le perdite per bordi e buchi.
+
+8.3. Per la seconda, in ciascuna combinazione verità × E1–E4 usare 1.000 repliche di costruzione e 2.000 indipendenti di verifica. Per filtro, emisfero, posizione e grandezza ricavare dai primi 1.000 errori i quantili empirici lineari 2,5% e 97,5%. Nelle repliche di verifica usare \([\widehat Y-q_{97,5},\widehat Y-q_{2,5}]\). Riportare copertura puntuale, copertura media ponderata e ampiezza mediana. Sono intervalli **condizionati alla verità e allo scenario simulato**. La copertura così costruita verifica la riproducibilità della propagazione, senza dimostrare la validità di intervalli solari. E0 ha solo errore deterministico.
+
+8.4. Propongo le seguenti tolleranze per SG7, da congelare su **ciascuna delle nove verità primarie, C2, N e S separati**. Usare il guadagno medio e la radice dell’errore quadratico medio su posizioni e repliche, con normalizzazione alla verità dello stesso disegno.
+
+| Criterio | \(T\) | \(\dot T\) |
+|---|---:|---:|
+| E0, guadagno | 0,98–1,02 | 0,95–1,05 |
+| E0, errore normalizzato massimo | 0,05 | 0,10 |
+| E2, guadagno | 0,90–1,10 | 0,80–1,20 |
+| E2, errore normalizzato massimo | 0,25 | 0,50 |
+| E2, copertura media nominale 95% | 0,92–0,98 | 0,92–0,98 |
+| E2, ampiezza mediana dell’intervallo divisa per la deviazione standard vera, massimo | 1,0 | 2,0 |
+
+8.5. Le soglie sono tolleranze operative proposte per distinguere distorsione deterministica e rumore. Il limite \(E_{\dot T}=0{,}50\) ammette un errore quadratico pari a un quarto della varianza della derivata vera. Per la precisione Monte Carlo usare la replica intera come unità indipendente, conservando la dipendenza fra tempi ed emisferi. Riportare errori standard per medie e coperture e per RMSE con il metodo delta. Se una stima è entro due errori standard dalla soglia, classificare il criterio come **incerto**. Nessuna estensione adattiva delle repliche. Queste tolleranze descrivono il filtro e sono distinte dai limiti simultanei di P10b.
+
+8.6. R1, spline, E1/E3/E4, cicli sbilanciati, fasi diverse e modulazione rapida ricevono le stesse tabelle, con esiti separati. Riportare anche per ciclo, salita/discesa, centri entro tre CR dal cambio di segno e centri prossimi ai buchi. Se E0 fallisce, SG7 è inadeguato per la ricostruzione primaria proposta. Se fallisce E2, il recupero sotto quel rumore è insufficiente. Se un esito è incerto, la relativa verifica resta aperta. **Nessun passaggio automatico alla spline.** P10b conserva le prove sintetiche e P10c resta obbligatorio. Un fallimento limita le conclusioni fisiche sul predittore latente. Un errore tecnico di riproduzione richiede correzione e nuova revisione prima di procedere.
+
+## 9. Passaggio a P10b — eq. (8), (18)–(19)
+
+9.1. Il test primario \(\Lambda_{21}\) usa **C2, `T0` e `R7` SG7 di A**, normalizzati entrambi per \(\sqrt{10\,\mathrm G}\), derivata per giorno. Il segno di ramo dà lo stesso denominatore \(1+a u^2+b v^2\). R1 e spline sono sensibilità appaiate. Conservare il riferimento di normalizzazione del passo A e documentare nel protocollo P10b come si fissano gli effetti veri prima delle repliche.
+
+9.2. Preparare due disegni espliciti.
+
+- **A predittore fissato**, usare le colonne osservate congelate sia per generare il fattore di quenching sia nel fit. Il risultato è condizionato al disegno 03.
+- **Con errore del proxy**, generare la risposta dalla verità latente analitica e dalla composizione congelata. Rifare l’intera costruzione dal proxy grezzo rumoroso in ogni replica. Nel fit usare le colonne ricostruite. Ripetere anche per M0 e per ogni intensità di M1, **compreso M1 forte**. In M1 la risposta dipende dal livello vero, con \(b=0\). La derivata ricostruita può assorbire errore del livello e produrre falsi favori dinamici.
+
+9.3. Trasmettere anche le posizioni, le famiglie, gli indici regionali di C2, i pesi di flusso e le serie per ritardi e memorie. Per M3 e M5 rigenerare dalle stesse realizzazioni le colonne del runner con le regole originali di ritardo e memoria. Dichiarare nel protocollo P10b la corrispondente verità latente. Conservare per C2 il predittore al centro e l’aggregazione della risposta regionale secondo il disegno A.
+
+9.4. Claude fissa in P10b generatore della risposta, dipendenza residua, griglia del nullo composito, M3/M5, scenari primari, margine, repliche e semi distinti di calibrazione e verifica. Applicare i limiti simultanei R2 del 95% sui falsi positivi ≤ 5% e sulla potenza ≥ 80%, incluso \(\delta=20\%\). In caso di insufficienza si arresta il nuovo test osservato. Il confronto M1 contro M0 resta necessario per dichiarare la forma 1. Una calibrazione condizionata al proxy fissato va pubblicata come tale.
+
+## 10. Passaggio a P10c — eq. (8), (17), stima di τ
+
+10.1. Consegnare lo stesso generatore e gli stessi operatori di filtratura per ogni punto della griglia di Neyman in \((a,b)\). Distinguere la regione a predittore fissato dalle verifiche con errore del proxy. Rigenerare e rifiltrare a ogni replica anche sugli assi, vicino all’origine e per effetti deboli. Verificare copertura prima e dopo la regola di pubblicazione.
+
+10.2. P10c si esegue indipendentemente dall’esito di P10b e dal \(p\) osservato. Costi e identificabilità determinano griglia e repliche. Proiettare su \(\tau=\sqrt{b/a}\) per \(a>0\), in giorni. Se la regione comprende l’origine, tutti i tempi finiti restano compatibili. Se si avvicina ad \(a=0,b>0\), verificare l’eventuale assenza di limite superiore. Distinguere il limite di sola derivata da \(b=0,a>0\), dove \(\tau=0\). Verificare fuori griglia gli estremi e conservare insiemi aperti o disgiunti. La mancata identificazione è un esito pubblicabile nella tabella D.
+
+## 11. Semi, costo e arresti
+
+11.1. Propongo **`47_830_000–47_839_999`**. La ricerca locale con `grep -rnE` in `scripts/` e `docs/`, con cifre continue o separatori, non ha trovato corrispondenze nell’intervallo. Il registro consultato non mostra una riserva sovrapposta. **L’intervallo è candidato e resta da registrare** in [SEED_REGISTRY.md](/home/gianluca/BL_v8_3_stable/docs/SEED_REGISTRY.md) prima del lancio, ripetendo il controllo anche sulle formule e sugli intervalli che potrebbero includerlo.
+
+11.2. Usare `numpy.random.Generator(PCG64(SeedSequence([base+r,j,e])))`, dove `j=0…62` segue l’ordine lessicografico delle configurazioni del punto 6, con le nove rapide in coda, ed `e=1…4`. Registrare l’elenco esplicito delle configurazioni. Basi `47_830_000` per costruzione, `47_832_000` per verifica e `47_835_000` per timing e controlli, con `r=0…999`, `0…1999` e `0…99` rispettivamente. Dichiarare l’appaiamento intenzionale fra filtri e livelli. Riservare il resto dell’intervallo a P10a. P10b e P10c avranno riserve proprie.
+
+11.3. Costo previsto di **756.000 repliche bivariate rumorose** più 63 casi deterministici. Un processo, un thread BLAS, calcolo per blocchi, matrici degli operatori fissi precalcolate e verificate contro SG e spline diretti. Applicare gli operatori a ogni nuova radice rumorosa. Conservare un solo scenario alla volta. Obiettivo di memoria ≤ 1 GiB. La durata resta da misurare.
+
+11.4. Dopo congelamento, timing su 100 repliche per ciascuno dei quattro scenari rumorosi della prima verità, con entrambi i filtri e livelli. Proiettare il tempo usando il costo per replica e aggiungere il 30% per scritture e riepiloghi. Se la previsione supera due ore, programmare la corsa di notte. Controllare spazio, lock e precedenze prima del lancio. Nessuna riduzione delle repliche in base agli esiti. Ripresa per blocchi conclusi con verifica delle impronte e degli identificatori dei semi.
+
+## 12. File, prodotti e revisione
+
+12.1. Riuso in sola lettura, con import mirati.
+
+- `scripts/eq8_hmi_activity.py` e `scripts/eq8_hmi_r1_prechecks.py` per costanti, `MASKED`, `series`, `sg`, `interp_at`.
+- `scripts/eq8_hmi_r1.py` per `Level`, `transform`, `T_SCALE`, `CYCLE_START_CR`, `memory` e controllo di `predictor_table`.
+- `scripts/eq8_a_bayes.py` per i percorsi `ROWS_R1`, `ROWS_C2` e il confronto con la convenzione di A. Leggere solo le colonne autorizzate tramite `usecols`. Evitare la lettura integrale di C2 che avviene in `hmi_levels()`.
+- `scripts/eq8_hmi_mask.py`, `scripts/eq8_figures_nota.py`, `scripts/eq8_s5_br_long_smoothing.py` come riferimenti per la verifica indipendente di maschera, versione 03 e differenza di segno. `scripts/eq8_e_power.py` resta il riferimento per il successivo raccordo con E-b.
+
+12.2. Nuovi file proposti per la fase di protocollo e implementazione.
+
+- `docs/PROTOCOL_EQ8_P10A_DRAFT.md` con formule, tabella degli scenari, criteri, semi, costi, arresti e contratto di consegna a P10b/c.
+- `scripts/eq8_p10a_design.py` per ingressi, chiavi, maschere, supporto e riproduzione di A.
+- `scripts/eq8_p10a_filters.py` per SG, spline, segno, interpolazione e colonne del fit.
+- `scripts/eq8_p10a_synthetic.py` per verità, derivate, errore grezzo e semi.
+- `scripts/eq8_p10a_run.py` per controlli, timing, repliche, metriche, ripresa e manifest.
+- `scripts/eq8_p10a_recount.py` per il riconteggio indipendente delle chiavi, dei coefficienti, delle metriche e del verdetto.
+
+12.3. In `results/EQ8_P10A/` conservare manifest con SHA-256 e versioni, tabella di supporto ed esclusioni, confronto numerico con A, predittori SG e spline, parametri delle verità, diagnostica del rumore, metriche per replica, coperture per posizione, riepilogo delle soglie, costi e verbale del riconteggio. Conservare esempi completi delle prime tre repliche di ogni scenario per riproduzione. Consegnare a P10b/c il generatore ripetibile, le chiavi e le unità fisiche.
+
+12.4. **Stato della consegna.** Questa è la specifica proposta per Claude. Ho verificato i riferimenti locali e cercato l’intervallo dei semi. La registrazione, la bozza su disco, il codice e le prove restano alla fase successiva di revisione e congelamento. Nessuna corsa avviata.

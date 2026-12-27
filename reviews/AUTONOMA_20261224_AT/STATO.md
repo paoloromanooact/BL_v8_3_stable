@@ -169,22 +169,36 @@
   A-T-V: Λ₂₁ e Λ₁₀ non decidibili per potenza (09 C2: Λ₂₁ «non calibrato»), τ non identificato. **Piano:** chiudere P5 (inserimento
   del § 35.1 e della riga D sotto lock, commit), poi P6 (riconteggi di A-L di Claude e Codex, § 35.2, righe D), riconteggi di A-T-V,
   poi P7, P8, P10a–c.
-- **27/12 09:45 — P5 chiuso:** testo di A-T inserito nel § 35.1 del programma della nota e riga D (sotto lock), calendario § 4 del
+- **27/12 09:37 — P5 chiuso:** testo di A-T inserito nel § 35.1 del programma della nota e riga D (sotto lock), calendario § 4 del
   programma con gli orari reali; commit 536fb93 (anche lanciatore, nota d'esecuzione, log di catena).
-- **27/12 10:00 — P6, riconteggio di A-L di Claude:** `riconteggio_al_claude.py` (indipendente, legge `REPLICATES_AL_FINE.jsonl`)
+- **27/12 09:41 — P6, riconteggio di A-L di Claude:** `riconteggio_al_claude.py` (indipendente, legge `REPLICATES_AL_FINE.jsonl`)
   → `RICONTEGGIO_AL_CLAUDE.json`: 14 controlli superati, **0 differenze** (soglie, 59 × 2 verità, flag, O2, O3, nodi, letture, BIC,
   Brier, τ_d). Esito grezzo: BF21 osservato +1,27 ma falsi favori 613–980/1000 sotto le nulle → «favore apparente a M2, non
   calibrato»; BF10 non decisivo, non decidibile per potenza; Λ21 e Λ10 calibrati, potenza 3–25 %, M2 a δ = 20 % e 30 % non realizzati
   in G2 → non decidibili per potenza; O2 nessun margine; O3 0/1000; τ non identificato sul dato. Riconteggio di Codex avviato.
-- **27/12 ~10:20 — P6:** riconteggio di A-L di Codex **CONFERMO** (`RISPOSTA_CODEX_AL_RICONTEGGIO_R1.txt`; in più: sotto M0 il BF₂₁
+- **27/12 09:45 — P6:** riconteggio di A-L di Codex **CONFERMO** (`RISPOSTA_CODEX_AL_RICONTEGGIO_R1.txt`; in più: sotto M0 il BF₂₁
   osservato è superato in 529/1000 repliche G1 e 907/1000 G2, P(M2 | y) media sotto M0 0,79 e 0,97; contrasti dinamici G2 a δ 20/30 %
   14,25 % e 20,21 % contro minimi 15 % e 22,5 %). **Riconteggio di A-T-V di Claude** (`riconteggio_atv_claude.py` →
   `RICONTEGGIO_ATV_CLAUDE.json`): 10 controlli superati, **0 differenze**; esito: Λ₂₁ e Λ₁₀ non decidibili per potenza (09 C2: Λ₂₁ non
   calibrato, 66/1000 sotto M1 c = 0,45), **O2 «δ < 0,20 (95 % calibrato sul reticolo verificato)» in C2 per 01b e 09** (δ < 0,30 in R1)
   ma O2 non superato (potenza sotto M1 393 e 259 per mille), O3 0/1000, τ non identificato sul dato. Riconteggio di Codex di A-T-V in
   corso; bozza `TESTO_AL_ATV_35_E_D.md` (§§ 35.2, 35.4, righe D).
-- **27/12 ~10:45 — P6 chiuso, A-T-V riconteggiato:** riconteggio di A-T-V di Codex **CONFERMO** (`RISPOSTA_CODEX_ATV_RICONTEGGIO_R1.txt`;
+- **27/12 09:49 — P6 chiuso, A-T-V riconteggiato:** riconteggio di A-T-V di Codex **CONFERMO** (`RISPOSTA_CODEX_ATV_RICONTEGGIO_R1.txt`;
   in più: nodi d'inversione τ = 0,25 e 10 anni non calibrati in 09 R1). Testo dei §§ 35.2 (A-L) e 35.4 (A-T-V, nuovo) e tre righe D
   (`TESTO_AL_ATV_35_E_D.md`): Codex MODIFICO al giro 1 (2 punti: «log₁₀ BF₂₁» esplicito, frase sul confronto con C lungo come
   conclusione e non come esito dichiarato; verdetti separati per proxy nella riga D di A-T-V), **ACCETTO al giro 2**; inseriti sotto
   lock; calendario aggiornato. Prossimo: P7 (bozza `SINTESI_AT_AL.md` scritta, revisione di Codex).
+- **27/12 09:50–10:00 — P7:** bozza `SINTESI_AT_AL.md`; Codex **MODIFICO** al giro 1 (6 punti: potenze separate per disegno invece di
+  un intervallo generico, O2 con la formulazione concordata, campioni ARISE e Wilson per livello, diciture dei verdetti, probabilità
+  osservate e condizionate con sensibilità ai prior, coperture prima e dopo selezione; conferma che P10b va eseguito); rev. 2 scritta (in
+  più: coperture bayesiane di τ in A-L 19–561/1000, intervalli stretti e spostati; riga del test 5 HMI/MDI). `DECISIONI_PER_GIANLUCA.md`
+  (D1, D2; D3 non attivata). P10a: richiesta a Codex della proposta di specifica (in corso). (Orari di questa sessione corretti con
+  quelli reali dei file: P5 09:37, riconteggi 09:41–09:46, testo ACCETTO 09:49, commit 09:49.)
+- **27/12 09:56 — P7 chiuso:** sintesi `SINTESI_AT_AL.md` rev. 2 con Codex MODIFICO ai giri 1 (6 punti) e 2 (3 punti: coperture di A-L nei
+  tre scenari O3 e due selezioni distinte; ARISE 0,54–0,59; |log₁₀ BF| ≤ 0,29 riferito ai prior primari), **ACCETTO al giro 3**.
+  Risposta: forme dell'eq. (8) non decidibili con nessun dato (nessun confronto calibrato decide), τ non identificato; unico esito
+  calibrato nuovo: O2 di A-T-V (δ < 0,20 in C2, δ < 0,30 in R1, O2 non superato); P10b necessario. D3 non attivata; D1 e D2 in
+  `DECISIONI_PER_GIANLUCA.md` (raccomandazioni: fermarsi su dinamo/D3-R3; scaletta dopo P10). Nota: una modifica puntuale del
+  calendario (orari reali, 09:5x) è stata scritta senza `flock` (altra sessione ferma, nessun conflitto); le successive sotto lock.
+  Prossimi: P8 (resoconto 27/12: copia datata `reports/RESOCONTO_EQ8_20261227/`, correzioni P9 già applicate, nuova sezione 6.7) e
+  P10a (proposta di Codex ricevuta, `RISPOSTA_CODEX_P10A_PROPOSTA_R1.txt`; da rivedere e trasformare in protocollo).
