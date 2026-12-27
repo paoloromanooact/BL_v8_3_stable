@@ -1,0 +1,59 @@
+1. **MODIFICO — P11a, codice, giro 1.** Prima del congelamento chiedo due correzioni ai controlli del § 1 e un’integrazione alla ricevuta. I conteggi che ho verificato sui file locali coincidono con la rev. 3. Le correzioni riguardano anomalie che il lettore oggi lascerebbe passare. Per la nota di aprile, il riesame riguarda la distinguibilità delle due forme della (8) e il dimensionamento in τ, eq. (2), (4), (17), (18)–(19) e § 9.7.
+
+2. **P10b, § 1 — [righe 270–278](/home/gianluca/BL_v8_3_stable/scripts/eq8_p11a.py:270).** Il lettore verifica la presenza di `j`, ma accetterebbe un `j` incompatibile con `l`. Il generatore usa `PA.PRIMARY[l]`. Ho verificato tutte le 1.800 righe reali, con 200 repliche per ciascuna delle nove coppie attese. Sostituire il blocco `if kd == "proxy"` con:
+
+   ```python
+   if kd == "proxy":
+       if not {"l", "j", "r", "resp"} <= set(x):
+           stop(f"P10b proxy row {i} without the fields l, j, r, resp")
+       l, j, r = x["l"], x["j"], x["r"]
+       if any(type(v) is not int for v in (l, j, r)):
+           stop(f"P10b proxy row {i}: invalid indices {(l, j, r)}")
+       if not 0 <= l < len(P10B.PA.PRIMARY) or j != P10B.PA.PRIMARY[l]:
+           stop(f"P10b proxy row {i}: inconsistent l, j = {(l, j)}")
+       key = ("proxy", l, r)
+       if key in seen:
+           stop(f"P10b duplicate replicate {key}")
+       seen.add(key)
+       info["proxy"] += 1
+       continue
+   ```
+
+3. **A-L, § 1 — [righe 337–339](/home/gianluca/BL_v8_3_stable/scripts/eq8_p11a.py:337).** Per `mix` e `taud`, il seme originale ignora `b` e `k`. Il controllo finale conserva solo `(a, r)`, quindi una fase o un generatore errati passerebbero entrambi i controlli. Nei file reali ho trovato sempre `(b, k) = (0, 0)`, come nel generatore. Sostituire il blocco con:
+
+   ```python
+   if kd != "truth":
+       if (b, k) != (0, 0):
+           stop(f"A-L {kd} row {i}: expected (b, k) = (0, 0), got {(b, k)}")
+       info[f"{kd}_keys"].append((a, r))
+       continue
+   ```
+
+4. **Ricevuta e uscite, § 7 — [righe 1346–1357](/home/gianluca/BL_v8_3_stable/scripts/eq8_p11a.py:1346) e [riga 1384](/home/gianluca/BL_v8_3_stable/scripts/eq8_p11a.py:1384).** I cinque prodotti previsti sono presenti nel codice. `declared_choices` compare nel riepilogo, mentre `freeze()` registra solo approvazione, data, impronte, dizionari, prodotti, semi e accesso osservato. Per riportare le dichiarazioni anche nella ricevuta, spostare la lista esistente in `DECLARED_CHOICES` a livello di modulo, aggiungere le tre voci seguenti e usare `declared_choices=DECLARED_CHOICES` sia in `summ` sia in `rec`.
+
+   ```python
+   "B1: M1 dello slot 1 ha c = 0,10 come etichetta del generatore originale.",
+   "HMI: A.S['theta'] = A.fixed_theta('hmi') prima di AT.version_data.",
+   "Diagnostica in processo figlio spawn per isolare gli audit hook e le modifiche al runner.",
+   ```
+
+   In `rec` aggiungere anche:
+
+   ```python
+   pre_freeze=dict(
+       source="dichiarazione della sessione interattiva di Claude",
+       dry="dry --limit 0 in /tmp, 30 s, 0,4 GB, prima del congelamento",
+       scope="sole repliche sintetiche e predittori, nessuna risposta osservata",
+       checks="riconteggi concordi con i riepiloghi originali, selftest OK",
+       b1_c21_node4_C2=5.103261,
+       official=False,
+   ),
+   ```
+
+   Le impronte aggiuntive sono già in `MODULES`. Per consentire la verifica indipendente, conservare nella ricevuta anche `sha256` dei quattro moduli locali aggiunti, come già implementato.
+
+5. **Taglio MWO e GLS, § 6 — confermati.** B1 assegna `cr = floor(x)`. Il centro della rotazione è `cr + 0,5`. La variante (ii) include la CR 2091, centrata il 20 dicembre 2009, ed esclude la 2092, centrata il 17 gennaio 2010. La variante (i) applica la regola di fine serie di H6 e ripristina `END_DATE` nel `finally`. In `gls_diag` lo sbiancamento con \(L^{-1}\) precede la proiezione di entrambi i predittori sulle stesse intercette `g*`. Il prodotto scalare normalizzato dei residui dà la correlazione pesata richiesta. Anche \(Q_0\) usa le sole intercette.
+
+6. **B1 e conteggi, §§ 1–5.** Confermo `c = 0,10` per M1 dello slot 1. Il generatore originale imposta una soppressione del 10% a T mediano e derivata nulla. Ho riprodotto dai file la soglia C2 del nodo 4, **5,103261127621587**, e verificato le numerosità per verità, fase e livello di P10b, A-T-V, A-L e B1. Per B1 risultano 81 gruppi C2 da 199 e 41 da 200, più 9 gruppi R1 da 99 e 9 da 100. Le scelte dichiarate per α, buchi G2, stabilità, arresto P10b e verifiche parziali B1 sono compatibili con la rev. 3.
+
+7. **Limiti della verifica.** Il mio `selftest` si è fermato durante l’import di Matplotlib perché il sandbox impedisce la creazione della cache anche in `/tmp`. Ho eseguito i controlli sui file reali in sola lettura. Il `selftest` riuscito e la prova completa precongelamento restano attribuiti alla sessione di Claude. Nessuna scrittura in `results/`.

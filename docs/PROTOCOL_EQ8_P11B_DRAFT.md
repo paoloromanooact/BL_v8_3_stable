@@ -1,7 +1,7 @@
 <!-- Proposta di Codex (RISPOSTA_CODEX_P11B_PROPOSTA_R1.txt), trascritta da Claude perché l'ambiente di Codex è in sola lettura. -->
 # P11b — Secondo catalogo e rumore dell’efficienza BL
 
-**Proposta Codex, rev. 2 del 27/12/2026** (rev. 1 di Codex; revisione di Claude MODIFICO in 6 punti; testi sostitutivi di Codex in `reviews/P11_DATI_FISSI_20261227/RISPOSTA_CODEX_P11B_REVISIONE_CLAUDE_R1.txt`, applicati da Claude). Ordine: P11b-1 scelta del catalogo (solo predittori) → congelamento → P11b-2 diagnosi osservata autorizzata → P11b-3 pilota congiunto.
+**Proposta Codex, rev. 3 del 27/12/2026** (rev. 1 di Codex; revisione di Claude MODIFICO in 6 punti; testi sostitutivi di Codex in `reviews/P11_DATI_FISSI_20261227/RISPOSTA_CODEX_P11B_REVISIONE_CLAUDE_R1.txt`, applicati da Claude). Ordine: P11b-1 scelta del catalogo (solo predittori) → congelamento → P11b-2 diagnosi osservata autorizzata → P11b-3 pilota congiunto. Revisione del giro 2 (MODIFICO, 5 punti applicati) e **revisione del giro 3 — ACCETTO di Codex** in `RISPOSTA_CODEX_P11B_PROTOCOLLO_R3.txt`.
 
 ## 1. Obiettivo, regole e accesso al dato
 
