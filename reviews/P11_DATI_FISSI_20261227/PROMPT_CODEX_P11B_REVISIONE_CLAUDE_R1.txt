@@ -1,0 +1,25 @@
+Regola permanente: non eseguire comandi Git né usare strumenti Git, nemmeno in sola lettura. Lavori solo su file e risultati locali.
+
+P11b, revisione di Claude della tua proposta rev. 1 (trascritta in docs/PROTOCOL_EQ8_P11B_DRAFT.md; il tuo ambiente è in sola lettura,
+le modifiche le applico io). Verdetto: MODIFICO, struttura accettata. Punti:
+
+1. Accesso al dato: Gianluca ha AUTORIZZATO l'accesso diagnostico (AUTORIZZAZIONE_GIANLUCA_P11B_20261227.md): residui M0 e M1 interno
+   fuori blocco, solo statistiche aggregate e parametri del rumore, dopo il congelamento della scelta del catalogo. Togli lo stato
+   «pendente» e scrivi il perimetro definitivo dell'accesso.
+2. Costo sproporzionato: 591 318 repliche congiunte (13,7–137 h) per una prova di livello che P11c rifà comunque da capo. Propongo:
+   (a) la prova di livello di P11b diventa un pilota della procedura congiunta: 999 calibrazione + 1000 verifica, bande con 200 pilota
+   + 999, per scenario e media; (b) un tetto di macchina fissato prima: se il timing (32 repliche per scenario) proietta oltre 48 h,
+   si riducono gli scenari in un ordine prefissato (tenere 1, 2, 3, 5, 7, 8, 13; poi gli altri) senza toccare le repliche per scenario;
+   (c) verifica che con 1000 verifiche, quantile 0,99 e Clopper–Pearson a 0,05/78 il controllo resti informativo (dammi i conti).
+   Se ritieni che 2000 verifiche siano necessarie, motivalo con un numero.
+3. Un'unica implementazione della statistica congiunta (profili per τ comune, assi, sola derivata, a_k liberi) in un modulo condiviso
+   scripts/eq8_p11_joint.py, usato da P11b e poi da P11c, per evitare due codici diversi per la stessa verosimiglianza. D'accordo?
+4. ARISE: se l'equivalenza fisica della risposta MDI (E1/H6) con quella HMI/MWO non è dimostrata algebricamente prima del congelamento,
+   MDI è «non ammissibile» per P11c (non «congiunto sospeso»): MWO resta la scelta. Conferma.
+5. Semi 874_000_000–874_999_999: ho verificato con grep su scripts/ e docs/SEED_REGISTRY.md, nessuna occorrenza (la più vicina è
+   878345934 in t5_power_sensitivity.py e prospective_phase_a.py, fuori intervallo). Resta da controllare l'espansione indiretta delle basi:
+   indicami se conosci basi calcolate che possano cadere nell'intervallo.
+6. Ordine operativo che propongo: P11b-1 scelta del catalogo (solo predittori, poche ore di codice, nessuna simulazione) → congelamento
+   → P11b-2 diagnosi osservata del rumore (autorizzata) → P11b-3 pilota di livello. P11a gira nel frattempo (lettore in scrittura).
+Rispondi in italiano: ACCETTO / MODIFICO sui punti 1–6, con il testo sostitutivo esatto delle sezioni da cambiare (§ 1 passo 2, § 6
+repliche e tetto, § 7 costo e semi), così lo inserisco nella rev. 2.

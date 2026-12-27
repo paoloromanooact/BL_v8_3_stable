@@ -1,0 +1,1628 @@
+Reading additional input from stdin. Close stdin to start the turn.
+WARNING: This thread is configured to ask a human for approval. `codex exec` runs non-interactively and immediately rejects approval requests it receives.
+- To review requests yourself, run this turn from the TUI.
+- To change the thread's saved reviewer, pass `--approvals-reviewer auto-review` to `codex exec resume`.
+- To disable approval prompts for this and future turns, pass `--config 'approval_policy="never"'` to `codex exec resume`.
+OpenAI Codex v0.180.0
+--------
+workdir: /home/gianluca/BL_v8_3_stable
+model: gpt-6.2-sol
+provider: openai
+approval: on-request
+sandbox: read-only
+reasoning effort: high
+reasoning summaries: none
+session id: 01a2b80d-2fe4-7ac0-81ba-e715d5b8948f
+--------
+user
+Regola permanente: non eseguire comandi Git né usare strumenti Git, nemmeno in sola lettura. Lavori solo su file e risultati locali.
+
+P11b — tocca a te scrivere (piano P11 ACCETTO al tuo giro 2, punto 5.2: «Codex scrive P11b per disegno e diagnosi del rumore; Claude
+revisiona e implementa»). P11a è ACCETTO al giro 3 (docs/PROTOCOL_EQ8_P11A_DRAFT.md rev. 3); il lettore è in scrittura.
+Requisito di Gianluca: REQUISITO_GIANLUCA_20261227.md; decisione § 16 per P11c–d: DECISIONE_GIANLUCA_P16_20261227.md (stessa cartella).
+
+Scrivi la proposta di protocollo completa di P11b, in italiano, pronta da trasformare in docs/PROTOCOL_EQ8_P11B_DRAFT.md, con:
+(1) disegno del secondo catalogo da affiancare a HMI 03 in P11c: MWO fino al 31/12/2009 (taglio, celle, famiglie, finestre SG7,
+dipendenza residua fra cicli) contro MDI di ARISE deduplicato rispetto a HMI (dove sono i file locali, deduplica, sovrapposizione con
+MWO), con un criterio di scelta fissato prima e non dipendente dalla risposta osservata (es. dalla diagnostica di disegno di P11a e da
+quantità sui soli predittori/numerosità);
+(2) diagnosi del rumore per HMI 03 R1/C2 (bande simultanee sui residui M0 standardizzati, classi di flusso, ritardi, famiglie,
+correlazione N–S, persistenza oltre una rotazione), stima su blocchi di addestramento con famiglie separate, verifica fuori blocco,
+regola di adozione di un modello di rumore alternativo ripetuta dentro ogni replica, e controllo dei falsi positivi sotto persistenza,
+famiglie e M2; stesso schema per il catalogo scelto;
+(3) l'indipendenza fra i due cataloghi (come verificarla o modellarla, cosa succede se non regge);
+(4) semi (intervallo libero da verificare con grep in scripts/ e docs/SEED_REGISTRY.md), costo stimato, uscite, criteri di arresto;
+(5) chi scrive il codice (io implemento) e i punti che devi rivedere. Chiarisci se P11b legge risposte osservate (residui M0 osservati:
+è accesso al dato; dichiaralo e giustificalo rispetto alle regole, oppure proponi una via sui soli sintetici).
+codex
+Leggo i vincoli locali e i protocolli accettati, poi verifico file dei cataloghi e semi disponibili. Terrò esplicito il punto in cui la diagnosi richiede accesso alle risposte osservate.
+exec
+/bin/bash -lc 'head -20 docs/BL_WORK_PLAN.md' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+# Piano comune Codex–Claude — sorgente BL e quenching
+
+## Punti fissi del lavoro — decisione corrente dell'utente
+
+**Due pilastri, fase attuale solo HMI.** Questo riquadro prevale sugli ordini storici conservati sotto.
+
+1. **Sorgente BL regione per regione:** P1 e il prodotto osservativo gia costruito. La sua verifica e ancora
+   un obiettivo: mappa–bipolo dentro lo stesso SFT; confronto con osservazioni successive e ripetibilita C;
+   quindi BT, confronto bayesiano dei trasporti con un modello d'errore esplicito. Non presentare i piloti
+   pianificati o i test sintetici come validazione gia ottenuta contro il Sole. Il rapporto con i precedenti
+   bibliografici va dichiarato come replica/estensione, con le differenze di metodo documentate.
+2. **Quenching del tilt:** BQ-HMI confronta la dipendenza dall'attivita; BQ-D studia termini e forme predefiniti
+   (lineare, saturante o altre motivate prima dei nuovi fit), senza trasformare un'associazione in una causa.
+
+**BQ-M e rinviato:** HMI+MWO/eventuale MDI e ponte DPD appartengono alla fase multi-strumento futura, non
+alla fase solo HMI. Gli esiti HMI/MWO/MDI precedenti restano conservati e non vengono riabilitati dal piano.
+L'eventuale sintesi futura sorgente→campo polare (voce P gia pianificata sotto) appartiene al pilastro BL;
+non e un terzo obiettivo operativo ne una ricostruzione del campo polare gia validata.
+
+**Assegnazioni:** Claude implementa e completa i test in corso; Codex rivede metodi/codice e prepara controlli
+
+exec
+/bin/bash -lc "rg --files --hidden -g '"'!**/.git/**'"' | rg '(REQUISITO_GIAN|DECISIONE_GIAN|P11|ARISE.*csv)' | head -40" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+figures/EQ8_NOTA/data/fig1h_efficienza_ARISE.csv
+figures/EQ8_NOTA/data/fig1j_ARISE_MDI_HMI.csv
+figures/EQ8_NOTA/grandezze/data/G14_ARISE_mappa_e_bipolo.csv
+results/EQ8_HMI/ARISE_P0/MATCH_TABLE_ARISE.csv
+results/EQ8_HMI/ARISE_P0/YEATES_PHASE0.csv
+results/EQ8_HMI/ARISE_P0/MATCH_TABLE_HARP.csv
+results/EQ8_HMI/ARISE_E1/E1_PAIRS.csv
+reviews/NOTE_CODEX/P11_DATI_FISSI_PROPOSTA_PER_CODEX.txt
+reviews/P11_DATI_FISSI_20261227/codex_exec_p11a_protocollo_r2.log
+reviews/P11_DATI_FISSI_20261227/PROPOSTA_P11_CLAUDE_R1.md
+reviews/P11_DATI_FISSI_20261227/RISPOSTA_CODEX_P11A_PROTOCOLLO_R3.txt
+reviews/P11_DATI_FISSI_20261227/codex_exec_p11_proposta_r1.log
+reviews/P11_DATI_FISSI_20261227/RISPOSTA_CODEX_P11A_PROTOCOLLO_R1.txt
+reviews/P11_DATI_FISSI_20261227/codex_exec_p11b_proposta_r1.log
+reviews/P11_DATI_FISSI_20261227/RISPOSTA_CODEX_P11_PROPOSTA_R1.txt
+reviews/P11_DATI_FISSI_20261227/codex_exec_p11a_protocollo_r1.log
+reviews/P11_DATI_FISSI_20261227/RISPOSTA_CODEX_P11B_PROPOSTA_R1.txt
+reviews/P11_DATI_FISSI_20261227/RISPOSTA_CODEX_P11_PROPOSTA_R2.txt
+reviews/P11_DATI_FISSI_20261227/PROMPT_CODEX_P11A_PROTOCOLLO_R1.txt
+reviews/P11_DATI_FISSI_20261227/codex_round.sh
+reviews/P11_DATI_FISSI_20261227/codex_exec_p11a_protocollo_r3.log
+reviews/P11_DATI_FISSI_20261227/PROMPT_CODEX_P11A_PROTOCOLLO_R3.txt
+reviews/P11_DATI_FISSI_20261227/codex_exec_p11_proposta_r2.log
+reviews/P11_DATI_FISSI_20261227/DECISIONE_GIANLUCA_P16_20261227.md
+reviews/P11_DATI_FISSI_20261227/REQUISITO_GIANLUCA_20261227.md
+reviews/P11_DATI_FISSI_20261227/RISPOSTA_CODEX_P11A_PROTOCOLLO_R2.txt
+reviews/P11_DATI_FISSI_20261227/PROMPT_CODEX_P11_PROPOSTA_R1.txt
+reviews/P11_DATI_FISSI_20261227/PROMPT_CODEX_P11B_PROPOSTA_R1.txt
+reviews/P11_DATI_FISSI_20261227/PROMPT_CODEX_P11_PROPOSTA_R2.txt
+reviews/P11_DATI_FISSI_20261227/PROMPT_CODEX_P11A_PROTOCOLLO_R2.txt
+docs/PROTOCOL_EQ8_P11A_DRAFT.md
+
+exec
+/bin/bash -lc 'head -6 docs/HANDOFF.md' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+# Cold restart — SHARP BL
+
+## Ripresa — 25 dicembre 2026, sessione autonoma del 24/12 (P4: esiti di S5)
+
+- **S5** (lisciatura lunga di T come nella ricostruzione SINDy; protocollo congelato rev. 4) finito il 25/12 alle 06:34; riconteggi
+  indipendenti di Claude e Codex concordi (CONFERMO/ACCETTO). **Non decidibile per potenza** con SSN al Nord e al Sud e con B<sub>r</sub>
+
+exec
+/bin/bash -lc 'head -4 README.md' in /home/gianluca/BL_v8_3_stable
+exec
+/bin/bash -lc 'head -4 docs/PROJECT_STATUS.md' in /home/gianluca/BL_v8_3_stable
+exec
+/bin/bash -lc 'cat docs/PROTOCOL_EQ8_P11A_DRAFT.md' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+# SHARP BL — sorgente Babcock–Leighton e quenching del tilt con HMI
+
+**Ultimo aggiornamento:** 11 dicembre 2026. Branch `v8.4-python-gianluca` (porting Python di Gianluca Santagati della
+pipeline SHARP BL v8.3 di Paolo Romano). Questo README spiega **che cosa abbiamo fatto, che cosa abbiamo ottenuto, come
+
+ succeeded in 0ms:
+# Stato del progetto
+
+## Punti fissi correnti — fase solo HMI
+
+
+exec
+/bin/bash -lc 'cat reviews/P11_DATI_FISSI_20261227/{REQUISITO*,DECISIONE*,RISPOSTA_CODEX_P11_PROPOSTA_R2.txt}' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+# Protocollo P11a — effetto minimo rilevabile (MDE) e diagnostica di disegno sui soli predittori (bozza rev. 3, 27/12/2026)
+
+**Stato:** bozza di Claude; rev. 1 → MODIFICO di Codex al giro 1 (`reviews/P11_DATI_FISSI_20261227/RISPOSTA_CODEX_P11A_PROTOCOLLO_R1.txt`,
+8 punti, applicati nella rev. 2); rev. 2 → MODIFICO al giro 2 (2 punti, applicati nella rev. 3: limite B1 con la famiglia
+congiunta; varianti del taglio MWO). Dopo ACCETTO: copia congelata `docs/PROTOCOL_EQ8_P11A.md`, ricevuta `results/EQ8_P11A/FREEZE_P11A.json`
+(impronte di ingressi, lettore e testo), corsa a un processo, riconteggio indipendente di Codex dalle repliche originali e mio con script
+separato.
+**Programma:** P11 (`reviews/P11_DATI_FISSI_20261227/`; piano ACCETTO da Codex al giro 2; requisito di Gianluca
+`REQUISITO_GIANLUCA_20261227.md`; la decisione sul § 16 `DECISIONE_GIANLUCA_P16_20261227.md` riguarda P11c–d, non P11a).
+**Punti della nota:** § 3, eq. (8) nelle due forme e τ (eq. 2, 4, 17); § 7.1 test 1, eq. (18)–(19); § 9.7. P11a non stima nulla sul dato:
+dice **quanto grande deve essere il termine dinamico perché ciascun disegno esistente lo rilevi** e quanta informazione su Ṫ² resta nei
+predittori, per dimensionare P11b–c (analisi congiunta HMI 03 + Mount Wilson fino al 2009 o MDI di ARISE).
+**Cecità e natura:** **riesame sintetico post hoc dichiarato**. Si leggono solo repliche sintetiche già prodotte (già viste nei riepiloghi
+dei passi originari) e predittori con liste esplicite di colonne ammesse; nessuna risposta osservata (gli accessi chiusi di P10b e B1
+restano chiusi). Il criterio comune P11 è nuovo; criteri, arresti ed esiti storici (O1–O3, specificità M3/M5, arresto numerico di P10b)
+restano invariati e sono riportati accanto. **Nessuna nuova simulazione, nessun seme nuovo.**
+
+## 1. Ingressi e controlli (impronte SHA-256 al congelamento; arresto se cambiano)
+
+| Disegno | File | Righe e repliche | Campi e selezione |
+|---|---|---|---|
+| P10b, HMI 03 | `results/EQ8_P10B/REPLICATES_P10B.jsonl`, `CALIBRATION_P10B.json`, `REPLICATES_META.json`, `FREEZE_P10B.json` | 77 800 righe: `kind="fixed"` 18 000 `cal` (k = 0) e 58 000 `ver` (k = 1); t = 0…8: 2000 per fase; t = 9, 10: 2000 `ver`; t = 11…46: 1000 `ver`. Le 1800 `kind="proxy"` (campi `l, j, r, resp`) restano fuori dall'MDE | `kind, t, k, r, seed`; livelli `C2` (primario), `R1`, `C2sp`; campi `lam21, lam10` |
+| A-T-V, T da SSN 01b e aree 09 | `results/EQ8_ATV/REPLICATES_ATV.jsonl`, `CALIBRATION_ATV.json`, `FREEZE_ATV.json` | 244 000 righe = 2 proxy × 61 verità × 2 fasi × 1000 | `proxy` ∈ {`01b`, `09`}, `t, k, r, seed`; `C2, R1`; `lam21, lam10` (`lup, ltau` non usati) |
+| A-L, resa polare secolare (confronto; fuori da L1) | **`results/EQ8_AL/REPLICATES_AL_FINE.jsonl`** (`fine_procedure = true`), `CALIBRATION_AL.json`, `REALIZATION_AL.json`, `FREEZE_AL.json` | 247 000 righe; `kind="truth"`: 59 verità × 2 generatori × 2 fasi × 1000 = 236 000; 9000 `mix` e 2000 `taud` fuori curva. Il file iniziale `REPLICATES_AL.jsonl` riusa gli stessi semi e non si usa | `kind, a, b, k, r, seed` (a = indice di verità, b = 0/1 per G1/G2); `d1.lam21, d1.lam10` |
+| B1, Mount Wilson 1976–2012 | `results/EQ8_B1_MWO/REPLICATES_B1.jsonl`, `FREEZE_B1.json`, `SUMMARY_B1_C2.json`, `SUMMARY_B1_R1.json` | 24 319 righe C2: 16 119 `cal`, 8200 `ver`; R1 presente in 891 `cal` e 900 `ver` (già comprese); C2 199/200 repliche per scenario, R1 99/100 | `slot, phase, seed, node, truth, variant`; `[livello].sse.M0/M1/M2`; r ricavato dal seme e dallo slot come nel codice originale |
+
+Si congelano anche i dizionari delle verità, i riferimenti (T_*, q₁, q₃ per disegno), le maschere e i riepiloghi sintetici usati.
+Controlli prima della lettura: insieme esatto delle chiavi e corrispondenza col seme previsto dal codice originale (`eq8_p10b.py`,
+`eq8_atv_lik.py`, `eq8_al_bayes.py`, `eq8_b1_mwo.py`); conteggi per (verità, fase, livello) uguali a quelli sopra; nessun duplicato;
+finitezza dei campi richiesti da ciascuno scenario; Λ < −10⁻⁹ → arresto; discrepanze coi riepiloghi originali → arresto con elenco.
+
+## 2. Statistiche e soglie
+
+- **Primaria:** Λ₂₁ (forma 2 contro forma 1, nullo composito). **Secondaria separata:** Λ₁₀ (forma 1 contro M0), con verifica del livello
+  solo su M0 e sue varianti.
+- **Soglie congelate dei passi originari, mai ricalcolate**, lette a piena precisione dai JSON: P10b `[livello].c21/c10`; A-T-V
+  `[proxy].levels[livello].thresholds`; A-L `thresholds` di `d1` (una soglia comune massimizzata sui due generatori). Valori di controllo
+  di c₂₁: P10b C2/R1/C2sp 2,809512 / 3,769128 / 3,201955; 01b C2/R1 2,115079 / 2,619898; 09 C2/R1 2,082016 / 3,616543; A-L 9,286865.
+  P10b usa il quantile 97,5 %, A-T-V e A-L il 95 %, tutti `higher` prima del massimo sulle nulle. Rifiuto solo se Λ > c (stretto).
+- **Arresti storici:** P10b ha `numeric_check.stop = true` e la decisione C2 «potenza insufficiente»: la curva P10b si pubblica
+  **descrittiva, con MDE decisionale sospeso per controllo numerico**, anche se passa il controllo del livello P11.
+- **B1, statistica empirica derivata (post hoc, dichiarata):** ℓ = ln(SSE_M1/SSE_M2) e ℓ₀ = ln(SSE_M0/SSE_M1) dalle SSE del fit completo;
+  tolleranza sul log-rapporto **prima** di moltiplicare: ℓ ∈ (−10⁻⁹, 0) → 0, ℓ < −10⁻⁹ oppure SSE non positiva o non finita → arresto.
+  Λ₂₁^B1 = N ℓ, Λ₁₀^B1 = N ℓ₀, con N = 574 celle C2 e N = 5780 regioni R1 (dai soli metadati del disegno). Il profilo gaussiano è solo
+  una motivazione: la calibrazione è empirica. Soglia per livello e nodo: c₂₁^B1 = massimo dei due quantili 95 % `higher` calcolati
+  **separatamente** su M0 `cal` e M1 `cal` del nodo; c₁₀^B1 dal solo M0 `cal`. M3 e M5 misurano specificità. Il nodo generatore è noto
+  e la soglia è condizionata a quel nodo (la procedura storica sceglie il nodo dalle statistiche della replica: dichiarato). O1 e O2
+  storici restano separati.
+
+## 3. Perimetro delle verifiche disponibili
+
+- **P10b:** nulle t = 0…8 (M0, M1 a c ∈ {0,05; 0,10; 0,25; 0,45}, famiglie, persistenza) con 2000 `ver`; M2 a δ ∈ {0,1; 0,2; 0,3; 0,5}
+  (c = 0,10) e reticolo (c, τ), sola derivata, M3, M5 con 1000–2000 `ver`.
+- **A-T-V:** per proxy e livello, nulle M0 e M1 (4 valori di c) e reticolo M2 (c ∈ {0,05; 0,10; 0,25; 0,45} × τ fino a 10 anni), 1000 `ver`.
+- **A-L:** come A-L § 4, sotto G1 e G2. In G2 solo **23 dei 54 nodi M2** realizzano il contrasto dinamico e tutti i quattro nodi a
+  δ = 0,20 lo mancano: si conservano δ nominale, `delta_hat`, `delta_hat_M0`, differenza e `realized_dyn`; le righe non realizzate si
+  mostrano con motivo, senza riassegnarle a un altro δ.
+- **B1, `ver`:** nodo 4, slot 0–8 (C2 200, R1 100): M0, M1, M3, M5 con κ = 3 e 8, M2 a c = 0,10 e δ ∈ {0,05; 0,10; 0,20; 0,30}; nodo 4,
+  C2, slot 9–20: `M2tau` a c = 0,10 con τ ∈ {0,25; 0,5; 1; 2; 3; 5} anni e a c ∈ {0,05; 0,20} con τ ∈ {1; 3; 5} (curve per coordinate
+  fisiche; per c = 0,05 e 0,20 manca una `ver` M1 corrispondente: potenza descrittiva); slot 21–22 (`M4_rise`, `M2_rate_only`) fuori
+  curva; slot 23–32 (`boot=blocks`, `t_error=true`, ciascuno con M1 e i quattro δ): sensibilità con soglia centrale e verifica parziale
+  del nullo segnalata; nodi 0, 2, 6, 8, slot 50–57: solo M1 e M2 a δ = 0,20; nodi 1, 3, 5, 7 senza `ver`. **Nessun MDE completo ai nodi
+  periferici.**
+
+## 4. Conversione δ ↔ τ
+
+Con T_* il riferimento del disegno, q₁, q₃ i quartili di |Ṫ| e unità coerenti:
+δ = c τ² (q₃² − q₁²) / (T_*² + c τ² q₃²),  τ² = δ T_*² / (c [(1 − δ) q₃² − q₁²]),
+con c > 0 e denominatore positivo per l'inversione; M0 lascia τ indeterminato; sola derivata e `rate_only` a parte. Coordinate a piena
+precisione dai manifest (non dai nomi arrotondati). Funzioni dei passi originari, importate senza modifiche:
+- HMI 03, 01b, 09 e B1: riferimenti R1 del rispettivo disegno, tassi giornalieri, 365,25 giorni/anno; `eq8_atv_lik.delta_of/tau_days`,
+  `eq8_a_bayes.delta_ab`, per B1 `a1_for`, `E.tau_for`, `E.reference`. Controllo: a c = 0,10, δ = 0,20 ↔ 2,9494 anni (03), 2,7514 (01b),
+  1,4285 (09). L'iniezione avviene sulle regioni prima dell'aggregazione.
+- A-L: `eq8_al_bayes.delta_of/tau_of`, `Tref`, tassi annui.
+Si pubblicano distintamente i confronti **a δ locale uguale** e **a τ comune** sui nodi disponibili.
+
+## 5. Criterio comune P11 per l'MDE
+
+- **Famiglia:** disegno × proxy × livello × procedura con soglia comune (A-L: G1 e G2 insieme). Garanzia congiunta al 95 % con limiti
+  Clopper–Pearson unilaterali a α = 0,05/(m₀ + m₂), con m₀ nulle verificate e m₂ nodi M2 previsti nella famiglia (tutti i c inclusi).
+  Nessuna selezione del disegno migliore con garanzia globale implicita.
+- **Controllo del livello:** limite superiore dei falsi positivi di Λ₂₁ ≤ 0,05 in tutte le nulle della famiglia. Se fallisce: curva
+  pubblicata con etichetta **«livello non dimostrato»** (descrittiva). Nota: A-T-V ha massimi di 50, 56, 66 e 47 falsi positivi su 1000
+  nelle quattro combinazioni proxy/livello; B1 nodo 4 C2 con la soglia derivata dà 6/200 sotto M0: con la famiglia centrale di base (2 nulle M0, M1 e 16 nodi M2
+  degli slot 5–20, m₀ + m₂ = 18) il limite superiore è 8,06 %: l'esito atteso per
+  entrambi è «livello non dimostrato», ed è un risultato del riesame.
+- **Asse:** δ al riferimento del disegno a **c = 0,10** primario; c = 0,05, 0,25, 0,45 come sensibilità (B1: c = 0,05 e 0,20).
+- **`MDE80_primo`:** il primo nodo verificato (δ crescente) con limite inferiore simultaneo della potenza ≥ 0,80. **`MDE80_stabile`:** il
+  primo nodo da cui **tutti** i successivi verificabili passano; ricadute e buchi elencati; nodo successivo mancante → «stabilità
+  incompleta». Stessa regola al 50 % (`MDE50_primo`, `MDE50_stabile`, orientativi). Nessuna interpolazione o estrapolazione.
+- **Etichette d'esito distinte:** «livello non dimostrato», «verifiche insufficienti», «arresto storico» (P10b), «80 % non raggiunto
+  sulla griglia (δ massimo verificato = …)», «calibrato» (livello controllato e criterio verificato).
+- **Uscite parallele:** per ogni nulla e alternativa conteggi, denominatori, Wilson bilaterale 95 %, Clopper–Pearson simultaneo; τ in
+  anni corrispondente a ogni nodo; per O2 storico, accanto e non ricalcolati: A-T-V `o2_reject` alla posizione di δ₀ = 0,20 sotto M1
+  (c = 0,10), B1 `excl_0.2` della tabella storica.
+
+## 6. Diagnostica di disegno sui soli predittori (nessuna risposta letta)
+
+- **Disegni:** HMI 03 C2 (celle di A/P10b), HMI 01b e 09 C2 (A-T-V), Mount Wilson C2 (B1) intero 1976–2012 e taglio ≤ 2009. A-L escluso
+  (covarianza dipendente dal modello e risposta aggregata).
+- **Matrice:** X = [C, T²] con le colonne originali di composizione C (senza duplicare l'intercetta), z = Ṫ² con stessi filtri e scale;
+  Q₀ dalla proiezione sulle sole intercette ciclo × emisfero (stessa centratura anche per la correlazione pesata fra T² e Ṫ²).
+- **Pesi:** HMI 03: `Data.cov(fixed_theta("hmi"))` di A (varianza regionale s₀²(Φ/Φ_med)^{2q}, AR(1) di cella per emisfero, famiglia
+  w = v/2), C2 = A Σ_R1 Aᵀ con pesi di flusso; 01b e 09: maschere finite proprie di `version_data` e sottomatrice della covarianza C2 già
+  aggregata; B1 C2: W = I (riproduce i pesi del fit). `GENERATOR_B1.npz` escluso (usa residui osservati).
+- **Uscite:** Q = rᵀWr con r = z − X β̂_GLS, Q/n, Q₀ e quota Q/Q₀ («indisponibile» se Q₀ = 0), correlazione pesata, n, rango (tolleranza
+  relativa 10⁻¹⁰ sui valori singolari; rango carente → arresto con elenco delle colonne), unità.
+- **Taglio MWO ≤ 2009, due varianti:** (i) **principale:** regioni filtrate al 31/12/2009 **prima** di ricostruire le celle B1, con i
+  predittori T e Ṫ **ricalcolati sulla serie troncata** (include l'effetto del bordo SG7); (ii) **seconda:** celle già aggregate della
+  serie intera filtrate per epoca ≤ 31/12/2009, con i predittori della serie intera (isola il costo in numerosità a predittori invariati).
+- Lettura: Q/Q₀ piccola = Ṫ² quasi colineare con T² e composizione (forme poco distinguibili a pari ampiezza); il costo in numerosità si
+  legge da n e Q. Misura di disegno, non test.
+- **Cecità:** caricamento limitato a liste esplicite di colonne ammesse (identificatori, composizione, flussi, T, Ṫ, epoche), anche per
+  `eq8_a_bayes` (che nel percorso ordinario legge l'intero CSV C2): il lettore costruisce i dati senza leggere le colonne di risposta.
+
+## 7. Uscite, codice, costo, revisione
+
+- `results/EQ8_P11A/MDE_P11A.csv` (una riga per famiglia × nodo: disegno, proxy, livello, generatore/nodo, c, δ, τ_anni, n, rifiuti,
+  potenza, Wilson, CP simultaneo, realizzato sì/no, etichetta), `NULLS_P11A.csv` (falsi positivi per nulla), `MDE_SUMMARY_P11A.json`
+  (livello controllato, `MDE80_primo/stabile`, `MDE50_primo/stabile`, arresti storici, motivi), `DESIGN_P11A.csv` (§ 6),
+  `B1_LAMBDA_P11A.json` (soglie per nodo e livello, verifiche), ricevuta con impronte.
+- Lettore `scripts/eq8_p11a.py`: lettura in streaming, sola lettura, import senza modifiche dei moduli citati; selftest su un estratto
+  sintetico con conteggi noti; costo atteso pochi minuti, un processo.
+- Codex rivede questo protocollo e il codice fino ad ACCETTO; poi corsa, riconteggi indipendenti (Codex e Claude), testo per la tabella D
+  rivisto da Codex. Il risultato alimenta P11b (rumore e catalogo da affiancare a HMI) e il dimensionamento di P11c.
+
+ succeeded in 0ms:
+# Requisito di Gianluca per P11 (27/12/2026, dopo la proposta rev. 1)
+
+«Dall'analisi dei dati dobbiamo ottenere informazioni sulle formule dell'eq. 8 e su τ, ovviamente con errori e percentuali di
+probabilità. Quello che proponi potrebbe andare bene; revisionati mutuamente con Codex.»
+
+Conseguenze per il protocollo di P11 (da fissare prima delle corse):
+- **Uscite obbligatorie sul dato congiunto (L1, con L2 se adottato):**
+  1. probabilità delle forme P(M0), P(M1), P(M2 | tutti i dati) in percentuale, con sensibilità ai prior e **verifica di affidabilità**
+     sui sintetici (classi di probabilità, Brier); se non affidabili, scriverlo accanto al numero, senza ometterlo;
+  2. τ: stima puntuale, intervallo di credibilità (5–95 %) e intervallo di confidenza calibrato (Neyman/inversione del profilo), con
+     copertura verificata; P(τ > 0,5 anni), P(τ > 1 anno), P(τ > 2 anni) contro i valori del prior; se l'intervallo tocca i bordi,
+     riportare il limite superiore (o inferiore) con il suo livello;
+  3. a, b (o δ a T fissato) con errori (1σ e 95 %) e limite superiore calibrato al 95 % sul termine dinamico;
+  4. Λ₂₁, Λ₁₀ congiunti con p-value calibrati, potenza e MDE (L3).
+- Ogni numero porta la sua etichetta di affidabilità (calibrato / nominale / non affidabile), senza letture sopra il dato.
+# Decisione di Gianluca — modifica dichiarata del § 16 per P11 (27/12/2026)
+
+Domanda (Claude, dopo l'ACCETTO di Codex al giro 2, RISPOSTA_CODEX_P11_PROPOSTA_R2.txt punto 2, «Accesso osservato»): il § 16 del
+programma della nota (docs/PROGRAMMA_EQ8_NOTA_20261215.md) mostra stime osservate con errori solo se O1 oppure O2 è superato, e la stima
+fisica di τ solo con O3. Modificarlo per P11?
+
+Risposta di Gianluca: **Sì, modifica dichiarata.** Per P11 (P11c–P11d) si riportano SEMPRE, sul dato osservato, stime ed errori di a_k,
+b_k, δ_k e τ (mediana, 1σ, intervalli 5–95 % e 95 %, intervallo calibrato per inversione), con etichetta di affidabilità
+(calibrato / nominale / non affidabile) e la frase «τ non identificato sul dato» quando O3 o l'identificazione falliscono (origine
+ammessa, insiemi illimitati o bordi). Le etichette e i criteri O1–O3 restano calcolati e riportati come prima; la modifica riguarda solo
+l'accesso alle stime, non la loro lettura. Da scrivere nel protocollo P11c prima del congelamento e da far rivedere a Codex.
+1. **ACCETTO il piano corretto.** Per l’eq. (8), §§ 3 e 7.1 della nota, confermo P11a → P11b → P11c → P11d e le responsabilità concordate. Il primo congiunto sintetico usa HMI 03 completo e MWO fino al 2009, con nuova calibrazione. In P11b valuterò MDI di ARISE deduplicato come alternativa a MWO. A-L resta una verifica separata dell’eq. (23).
+
+   **Il 31–44% era una proiezione illustrativa.** Entrambi gli estremi includevano A-L. Per due cataloghi indipendenti informativi quanto 01b C2 la proiezione era 37%. La potenza di HMI 03–MWO a \(\delta_{\rm HMI}=20\%\) resta da misurare e dipende anche da \(a_{\rm MWO}\) [nominale, scenari di pianificazione]. L’80% resta il criterio per dichiarare discriminazione. Sotto quella soglia si pubblicano comunque le uscite ammesse dal protocollo con la loro incertezza. [Revisione del giro 1, punto 3](/home/gianluca/BL_v8_3_stable/reviews/P11_DATI_FISSI_20261227/RISPOSTA_CODEX_P11_PROPOSTA_R1.txt)
+
+2. **P11c — Integrare il requisito di Gianluca nel protocollo prima delle simulazioni.**
+
+   - **Posteriori congiunte.** Inserire il calcolo bayesiano accanto al profilo frequentista fin dalla fase sintetica. M0 ha tutti gli \(a_k=b_k=0\), M1 ha \(a_k\ge0,\ b_k=0\), M2 ha \(b_k=a_k\tau^2\) con un solo \(\tau\) in anni. Integrare la verosimiglianza congiunta su **un solo τ**, con \(a_k\), composizione e rumore propri dei cataloghi. Condizionare il prodotto delle verosimiglianze all’indipendenza verificata in P11b. Se resta dipendenza, modellarla e simularla. Includere l’eventuale scelta L2 nell’intera procedura replicata. Usare prior propri comuni ai tre modelli per i parametri condivisi. Riportare \(P(M_j\mid D)\) in percentuale per ciascun modello e \(P(M_2\mid D)\) come probabilità della forma dinamica nel confronto previsto. \(P(M_0\mid D)+P(M_1\mid D)\) dà la probabilità complessiva di assenza del termine dinamico.
+   - **Prior.** Propongo \(P(M_j)=1/3\), \(c_k=a_kT_{\mathrm{ref},k}^{2}/(1+a_kT_{\mathrm{ref},k}^{2})\) indipendenti uniformi da 0 a 0,5, con massimi alternativi 0,3 e 0,8. Per \(\tau\mid M_2\), log-uniforme primaria **0,1–5 anni**, sensibilità **0,1–2, 0,5–10, 0,05–10** e, come in A-L, **1–5 e 1–10**. Incrociare i tre prior di \(c_k\) con i sei di τ. Per ogni combinazione mostrare mediana, quantili 5–95% e \(P(\tau>0,5),P(\tau>1),P(\tau>2)\) condizionate a M2, accanto ai valori del prior. Sotto M0 τ è indeterminato. Sotto M1 con almeno un \(a_k>0\) vale zero. [A-T §§ 2 e 5](/home/gianluca/BL_v8_3_stable/docs/PROTOCOL_EQ8_AT.md:57) · [A-L § 3](/home/gianluca/BL_v8_3_stable/docs/PROTOCOL_EQ8_AL.md:114)
+   - **Affidabilità delle percentuali.** Simulare prima dalla miscela dei modelli e dei prior usati per l’inferenza, poi dalla stessa miscela con i generatori alternativi di P11b. Per ogni modello e classe di 10 punti percentuali riportare numerosità, previsione media, frequenza vera, scarto firmato, Wilson 95% e Brier per modello con errore Monte Carlo. Mostrare la quota in classi con meno di 30 casi. Propongo di etichettare la classe osservata **nominale** se troppo rada, **non affidabile** se lo scarto è incompatibile con zero nelle verifiche prefissate, **calibrato** solo entro gli scenari e la precisione verificati. Congelare tolleranza e molteplicità prima delle corse. Una classe poco popolata non dimostra accordo. [A-L § 8](/home/gianluca/BL_v8_3_stable/docs/PROTOCOL_EQ8_AL.md:302)
+   - **τ e copertura, eq. (2), (8), (17).** Verificare per scenario la copertura del 5–95% bayesiano prima della selezione, dopo \(\log_{10}BF_{21}>1\) e dopo selezione più identificazione. Registrare anche le verità fuori supporto. Per O3 manterrei i quattro prior A-T, contrazione dell’ampiezza logaritmica almeno della metà, mediane entro 0,15 dex dalla primaria e profilo congiunto che escluda origine e limiti degeneri. Un solo \(a_k=0\) lascia aperta l’identificazione tramite l’altro catalogo. Richiedere limite inferiore Wilson 95% ≥80% per selezione e identificazione congiunte. Fra almeno 50 selezionate e identificate, per la copertura primaria richiedere Wilson bilaterale con estremi inferiore ≥0,80 e superiore ≥0,90. Separatamente invertire il profilo di τ al 90% con disturbi profilati e verifica indipendente della copertura. Conservare eventuali insiemi disgiunti o illimitati. Se è ammessa l’origine comune, **τ non identificato**. Un bordo numerico non dà un limite fisico. [A-T § 5](/home/gianluca/BL_v8_3_stable/docs/PROTOCOL_EQ8_AT.md:108)
+   - **Effetti e test, eq. (18)–(19).** Per \(a_k,\delta_k\) fissare mediana, deviazione standard posteriore e intervallo centrale 95% per modello pertinente. Invertire il test unilaterale al 95% per \(\delta_{\rm HMI}\), profilando gli altri parametri. Per \(\Lambda_{21}\) e \(\Lambda_{10}\) congiunti usare il rispettivo nullo composito, includere gli assi e l’origine, riportare p-value con errore Monte Carlo, falsi positivi, potenza e MDE. Calibrare anche l’eventuale regola per dichiarare una forma. Tenere distinti il favore bayesiano, la discriminazione e il limite O2.
+   - **Accesso osservato.** Congelare in P11c l’elenco delle uscite e applicarlo in P11d dopo verifica sintetica e riconteggio indipendente. Propongo il precedente A-L per il blocco diagnostico post hoc, con evidenze, percentuali, posteriori accanto ai prior, probabilità di superamento, massimi necessari ai test e insiemi d’inversione. Per ciascun test fissare prima le condizioni di accesso e di validità numerica. **Il fit con stime ed errori richiede O1 oppure O2. La stima fisica di τ richiede anche O3 e identificazione sul dato.** Se P11c valuta solo i rapporti di verosimiglianza, resta O2 per aprire il fit, perché O1 richiede previsione fuori blocco. Se Gianluca esige mediana di τ ed errori osservati anche a fit chiuso, occorre una modifica esplicita del § 16 prima del congelamento. La sola etichetta «non affidabile» non autorizza quel passaggio. Per ogni uscita bloccata registrare il motivo. [Programma § 16](/home/gianluca/BL_v8_3_stable/docs/PROGRAMMA_EQ8_NOTA_20261215.md:520) · [Precedente A-L](/home/gianluca/BL_v8_3_stable/docs/PROTOCOL_EQ8_AL.md:290) · [Requisito di Gianluca](/home/gianluca/BL_v8_3_stable/reviews/P11_DATI_FISSI_20261227/REQUISITO_GIANLUCA_20261227.md)
+
+3. **P11a — Minimo da congelare prima del riconteggio, §§ 3, 7.1 e 9.7.**
+
+   1. **Inventario e ammissibilità.** Per disegno, proxy, C2/R1 e generatore indicare file, impronte, chiavi, semi, numerosità attese, ruolo calibrazione/verifica e controlli di duplicati, mancanti, errori numerici e arresti. Segnalare le repliche già viste. P11a legge i sintetici esistenti. Le curve mancanti restano da produrre in P11c–d.
+   2. **Statistica e confronto.** Fissare \(\Lambda_{21}\) per l’MDE dinamico, \(\Lambda_{10}\) separato, nulli, soglie, trattamento dei pareggi e livello nominale 5%. Conservare criteri e arresti storici. Applicare il criterio comune P11 solo dove statistica, soglie e repliche lo consentono. B1 O1, copertura P10c e contrasti G2 mancati vanno indicati separatamente.
+   3. **Griglia fisica.** Fissare \(c\), \(T_{\rm ref}\), quartili di \(|\dot T|\), pesi, unità, livello d’iniezione, conversione \(\delta\leftrightarrow\tau\), nodi disponibili e contrasto effettivamente realizzato. Proporrei \(c=0,10\) e C2 primari dove disponibili. Tenere distinte le curve a δ locale uguale e a τ comune.
+   4. **Regola MDE.** Fissare famiglia dei confronti e correzione per molteplicità, denominatori, Wilson e trattamento dei fallimenti. Primo nodo verificato con limite inferiore simultaneo ≥80% dopo controllo del livello. Pubblicare l’intera curva, eventuali ricadute sotto soglia e «80% non raggiunto sulla griglia» dove necessario. Nessuna estrapolazione.
+   5. **Diagnostica sui soli predittori.** Fissare matrice \(X\) con intercette, \(T^2\) e composizione, \(z=\dot T^2\), maschere, aggregazione, pesi \(W=\Sigma^{-1}\) prefissati e regola per rango carente. Riportare \(r^\top Wr\) con \(r=z-X\hat\beta_{\rm GLS}\) e la quota residua rispetto al modello con sole intercette, anche prima e dopo il taglio MWO. La quota permette il confronto tra scale diverse. L’MDE richiede le repliche.
+   6. **Consegna e controllo.** Una riga per scenario con conteggi, denominatori, intervalli, etichetta e causa di eventuale indisponibilità. Congelare protocollo, lettore e manifest dopo revisione reciproca. Farò il riconteggio indipendente dalle repliche originali. P11a lascia chiusi gli accessi osservati di P10b e B1.
+exec
+/bin/bash -lc "sed -n '520,531p' docs/PROGRAMMA_EQ8_NOTA_20261215.md" in /home/gianluca/BL_v8_3_stable
+exec
+/bin/bash -lc 'tail -7 docs/SEED_REGISTRY.md' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+5. **Risolte il 27/11:** selftest del bridge spostato da 36_406_000/001 (risposte G1 del driver) a 36_411_99x;
+   verifica appaiata spostata da 36_407_xxx (risposte G2) a 36_411_xxx.
+6. **E-b contro H3 (annotata il 16/12 sera, al congelamento di H6).** I semi di E-b (default_rng(37_520_000 + 100·k),
+   k = 0–799, `scripts/eq8_e_power.py`) non risultano registrati; la taratura k = 100–199 usa 37_530_000–37_539_900, che cade
+   nell'intervallo di H3 (37_530_000–37_539_999: 37_531_000 + j, 37_532_000–37_534_999, 37_535_000 + j, 37_536_000 + j,
+   37_537_000 + 100·k). Stessi interi in usi diversi (generatori diversi), nessun risultato cambia; da evitare d'ora in poi.
+   L'intervallo 37_520_000–37_599_999 va considerato occupato da E-b.
+
+ succeeded in 0ms:
+- **O1.** La derivata migliora la previsione dell'efficienza BL a pari T? Il criterio è il guadagno fuori blocco di M2 su M1,
+  calibrato anche contro il ritardo (M3) e la memoria (M5).
+- **O2.** Quanto vale il calo dinamico δ (dal 1° al 3° quartile di |Ṫ| a T mediano), oppure fino a quanto lo escludiamo? I
+  limiti vengono da test calibrati invertiti; «nessun margine dichiarabile» è un esito ammesso.
+- **O3.** Quanto vale τ, con il suo intervallo? Serve un limite inferiore di Wilson al 95% ≥ 80% per rilevazione e
+  identificazione congiunte, scenario per scenario, con copertura verificata. τ = √(b/a) si riporta solo con entrambi i
+  coefficienti vincolati e un intervallo chiuso lontano dai bordi della griglia.
+
+**Correzioni di metodo, per ogni passo nuovo**
+- **(i)** Il generatore usa i residui di M1 calcolati dopo il congelamento. Deve riprodurre dispersione, dipendenza temporale,
+  eteroschedasticità e selezione. Va verificato anche su statistiche diverse da quelle usate per tararlo.
+- **(ii)** Le soglie sono simulate, con repliche indipendenti per calibrazione e verifica. Ogni replica ripete l'intera
+
+exec
+/bin/bash -lc "rg -in 'P11b|rumore|MDI|famigli|L2|costo' reviews/P11_DATI_FISSI_20261227/PROPOSTA*" in /home/gianluca/BL_v8_3_stable
+exec
+/bin/bash -lc "rg --files --no-ignore data | rg -i 'arise|yeates|mwo.*(csv|txt)' | head -25" in /home/gianluca/BL_v8_3_stable
+exec
+/bin/bash -lc "rg -n 'R1|C2|famigli|SG7|celle|blocchi' docs/PROTOCOL_EQ8_{P10B,B1_MWO}.md | head -35" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+10:(lo stimatore attuale è gaussiano a rumore fisso), (iii) **porre la domanda a cui i dati possono rispondere** (limiti, non scoperte).
+19:ARISE MDI+HMI escluso o solo sensibilità (contiene HMI). Test Λ₂₁ congiunto (nullo composito: forma 1 con a_k liberi), Λ₁₀
+25:**L2 — Modello d'errore più efficiente sull'efficienza HMI (R1).** Se la dispersione delle efficienze regionali dipende dal flusso
+29:sintetici con la stessa struttura. Va confrontato con l'adeguatezza del rumore già fatta in P10c.
+33:Costo basso; utile per la nota e per l'eventuale scaletta.
+36:Nessun nuovo dato, nessuna quarta famiglia di dinamo (D1), nessun prior informativo su τ spacciato per informazione, nessun prodotto
+43:3. L2: la struttura dei residui giustifica un modello eteroschedastico? Come evitare circolarità?
+44:4. Proposta di sequenza: L3 (subito, poche ore) → L1 (protocollo, codice, corsa) → L2 se la diagnosi lo motiva. D'accordo?
+
+ succeeded in 0ms:
+docs/PROTOCOL_EQ8_B1_MWO.md:24:1. **Curtosi entro cella anche in C2.**
+docs/PROTOCOL_EQ8_B1_MWO.md:25:   - In C2 si calcola sulle risposte regionali dei membri delle celle, togliendo la media di cella pesata per Φ, sia nelle
+docs/PROTOCOL_EQ8_B1_MWO.md:65:1. **Rumore entro cella ricentrato.** Dopo i segni di Rademacher per famiglia, la componente regionale si ricentra per
+docs/PROTOCOL_EQ8_B1_MWO.md:82:- **Costo aggiornato:** calibrazione 9 nodi × 9 verità × 199 ≈ 16 100 repliche C2; verifica ≈ 8 600; R1 centrale ≈ 1 800
+docs/PROTOCOL_EQ8_B1_MWO.md:90:   - Con guardia e famiglie separate, C2 scende a rango 18/19 nei blocchi CR 1892–1903 e 1904–1915.
+docs/PROTOCOL_EQ8_B1_MWO.md:91:   - Senza epoche il rango è pieno (13/13) in tutti i 37 blocchi C2 e i 41 R1.
+docs/PROTOCOL_EQ8_B1_MWO.md:94:   (famiglie separate, statistiche O1–O3), su repliche mirate vicine alle soglie. Le decisioni devono coincidere. Esito
+docs/PROTOCOL_EQ8_B1_MWO.md:112:     - 23–32 varianti (blocchi, errore di T; banda e ampiezza sono ora nella griglia);
+docs/PROTOCOL_EQ8_B1_MWO.md:115:   - **R1:** soglie calibrate al solo nodo centrale (99 repliche per nullo e per margine), verifica 100 repliche negli
+docs/PROTOCOL_EQ8_B1_MWO.md:118:## REV. 2 (17/12 pomeriggio) — MODIFICO R1 di Codex (sei punti) e scelte del § 17
+docs/PROTOCOL_EQ8_B1_MWO.md:122:1. **Livello che governa i verdetti: C2** (celle con almeno 3 regioni; 574 nel disegno B1).
+docs/PROTOCOL_EQ8_B1_MWO.md:123:   - R1 si riporta a confronto, con 100 repliche per slot di verifica e soli scenari centrali.
+docs/PROTOCOL_EQ8_B1_MWO.md:124:   - La leva su Ṫ² a pari T si ricalcola sulle 574 celle B1, sui soli predittori, prima del congelamento.
+docs/PROTOCOL_EQ8_B1_MWO.md:126:   - in C2 si esclude dall'addestramento ogni cella che contiene una famiglia presente nel blocco di verifica;
+docs/PROTOCOL_EQ8_B1_MWO.md:127:   - in R1 si escludono le regioni di quelle famiglie.
+docs/PROTOCOL_EQ8_B1_MWO.md:130:   addestramento sui soli predittori, prima del congelamento; i blocchi a rango incompleto si riportano.
+docs/PROTOCOL_EQ8_B1_MWO.md:139:   Il codice calcola queste statistiche dalle SSE fuori blocco per blocco (funzione propria con famiglie separate, sopra
+docs/PROTOCOL_EQ8_B1_MWO.md:154:6. **O2 e O3, livello e regole.** Governa C2.
+docs/PROTOCOL_EQ8_B1_MWO.md:171:   | 23–42 | varianti: blocchi, banda 3, banda 12, errore di T; ciascuna M1 + 4 margini |
+docs/PROTOCOL_EQ8_B1_MWO.md:180:   - Sul campione MWO: fit 5× più rapido in R1 e 1,8× in C2. Le SSE coincidono col runner entro 10⁻¹¹ e τ, ritardo e
+docs/PROTOCOL_EQ8_B1_MWO.md:182:   - Costo stimato (C2 circa 18 s, R1 circa 37 s per replica, 14 processi):
+docs/PROTOCOL_EQ8_B1_MWO.md:184:     - verifica C2: circa 3,4 ore;
+docs/PROTOCOL_EQ8_B1_MWO.md:185:     - R1 ridotto: circa 1 ora;
+docs/PROTOCOL_EQ8_B1_MWO.md:210:- **Risposta per regione (R1), eq. (9)/(13) della nota:**
+docs/PROTOCOL_EQ8_B1_MWO.md:219:- **Celle (C2):** CR × emisfero con almeno 3 regioni valide; εcella = Σ Φᵢ eᵢ / Σ Φᵢ, con pari peso per cella.
+docs/PROTOCOL_EQ8_B1_MWO.md:235:  (eq. 18–19), come in R1.
+docs/PROTOCOL_EQ8_B1_MWO.md:239:    di Ṫ² resta 0,911 contro 0,916, cioè 13,3 contro 13,2 blocchi equivalenti;
+docs/PROTOCOL_EQ8_B1_MWO.md:248:- **Modelli e statistiche** come nella tappa A di R1: M0, M1, M2 (τ profilato), M2b, M3 (ritardo ℓ = 0–6), M4 (salita
+docs/PROTOCOL_EQ8_B1_MWO.md:256:- **Scale fisse:** T/√10 e tasso/0,01 per giorno, come la variante A di R1.
+docs/PROTOCOL_EQ8_B1_MWO.md:269:    di Bartlett di banda 6 CR. ε*ᵢ = εᵢ · vᵢ, con Rademacher condivisi per famiglia.
+docs/PROTOCOL_EQ8_B1_MWO.md:270:  - **Varianti:** blocchi mobili di 6 CR (ricentrati); bande 3 e 12; errore di T (AR(1) sull'area, ampiezza dal rumore
+docs/PROTOCOL_EQ8_B1_MWO.md:275:    C2;
+docs/PROTOCOL_EQ8_B1_MWO.md:276:  - frazioni misurate e celle superstiti si verificano su blocchi riservati.
+docs/PROTOCOL_EQ8_B1_MWO.md:294:| 20– | varianti del generatore (blocchi, bande 3 e 12, errore di T, selezione): M1 più M2 ai 4 margini | verifica 200 |
+docs/PROTOCOL_EQ8_B1_MWO.md:323:- **Costo stimato:** circa 15 s per replica R1 + C2 su 5942 regioni (da misurare con `timing`). Con circa 7000 repliche
+
+ succeeded in 0ms:
+exec
+/bin/bash -lc "rg -n '87_?4[0-9]_?000|874[0-9]{4}|874[0-9]{5}' scripts docs/SEED_REGISTRY.md | cut -c1-100 | head" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+exec
+/bin/bash -lc "rg -n 'fam|C2|SG7|M0|cov' docs/PROTOCOL_EQ8_A.md | head -20" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+rg: docs/PROTOCOL_EQ8_A.md: IO error for operation on docs/PROTOCOL_EQ8_A.md: No such file or directory (os error 2)
+
+exec
+/bin/bash -lc "rg -n 'fam|C2|SG7|M0|cov' docs/PROTOCOL_EQ8_P10C.md | head -22" in /home/gianluca/BL_v8_3_stable
+exec
+/bin/bash -lc "sed -n '530,541p' docs/PROGRAMMA_EQ8_NOTA_20261215.md" in /home/gianluca/BL_v8_3_stable
+exec
+/bin/bash -lc "sed -n '203,233p' docs/PROTOCOL_EQ8_B1_MWO.md" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+8:l'origine); programma statistico R2 § 3. Predittori da P10a (C2, `T0` e `R7` SG7 di A). P10c si esegue indipendentemente dall'esito di
+20:- **Domanda.** Quale insieme di (a, b) del dominio fisico a ≥ 0, b ≥ 0 è compatibile al 95 % con l'efficienza HMI (versione 03, C2, campione
+21:  e aggregazione per flusso del passo A, predittori e rumore fissi, `family = False`, φ di cella 0,18 nel generatore), per inversione di test
+27:- Verosimiglianza del passo A (rumore fisso, β profilato, `A.Precomp(d, theta, gs).ll(y, profiled=True)`), livello **C2** (R1 non si calcola:
+34:  **1000 repliche** generate da θ₀ (E-b del passo A, D = 1 + a₀ (T0/√10)² + b₀ (R7/√10)² sulle righe R1, aggregazione C2); accettazione
+44:  compatibili** e M0 resta possibile; i limiti sono **discreti, al passo della griglia**. **Ampiezza:** log₁₀(τ_max/τ_min) sui nodi con a > 0,
+61:  v0 M0 (origine); v1 M1 (c = 0,10, b = 0); v2 sola derivata (a = 0, b al nodo più vicino al b del calo del 20 %, verificato raggiungibile);
+82:- **Adeguatezza del rumore (nuova, solo di P10c; P10b resta chiuso dal suo protocollo):** fit GLS di M0 (sola composizione, rumore fisso) in
+83:  ogni risposta C2 (osservata e replica); residui standardizzati z = e/√diag(Σ − C(CᵀΣ⁻¹C)⁻¹Cᵀ). Statistiche: **s1** √(media z²); **s2**
+88:  1000 repliche E-b sotto M0 e, separatamente, sotto M1 (c = 0,10), estremi inclusi. **Adeguatezza superata** se **tutte** le statistiche non
+89:  degeneri rientrano **insieme** nelle bande di M0 **oppure** tutte insieme in quelle di M1 (per scambiabilità le otto code hanno probabilità
+91:  validazione (i residui M0 contengono il segnale dinamico). Restano **senza verifica**, dichiarati: persistenza oltre la prima rotazione
+92:  (riportata descrittivamente a due e tre rotazioni) e famiglie (assenti in C2).
+104:  50_110_000 + 1000·m + r (m = 0 M0, 1 M1, r < 1000); timing 50_120_000–50_120_999; prova a secco con basi +50_000_000 (98_000_000–
+107:  Comandi `selftest` (griglia = `ab_axes` più le estensioni; Λ ≥ 0 e Λ = 0 nel nodo del massimo; generatore con a = b = 0 uguale a M0;
+112:- **Costo:** ≈ 1,99 milioni di analisi C2, più 11 000 di validazione e bande; **misurato il 27/12 con `timing`**: 3,0 ms per analisi (un
+
+ succeeded in 0ms:
+  eteroschedasticità e selezione. Va verificato anche su statistiche diverse da quelle usate per tararlo.
+- **(ii)** Le soglie sono simulate, con repliche indipendenti per calibrazione e verifica. Ogni replica ripete l'intera
+  procedura, compresa la stima del rumore. «Non calibrato» resta distinto da «potenza insufficiente».
+
+**Accesso al fit (modifica del vincolo del § 14, approvata da Gianluca il 17/12)**
+- Il fit unico si fa se almeno uno fra O1 e O2 supera i propri criteri, fissati nel protocollo prima delle simulazioni.
+- La stima di τ è subordinata, separatamente, a O3.
+- Il riconteggio indipendente di Codex è obbligatorio.
+
+**Passi**
+- **P0.** H6 SSN (in corsa) e riconteggi di Codex di A-HMI e di H6 SSN.
+- **P1.** A, stadio `arise`: secondario e post hoc, con congelamento proprio dopo H6 e 5000 repliche. Dichiara l'eccezione
+
+ succeeded in 0ms:
+  - L'audit B0 ha letto solo metadati e presenza della polarità.
+
+## 1. Dati e risposta
+
+- **Campione primario.** Catalogo MWO tabella `ALL` (5942 regioni), dal 1976-03 (inizio del ciclo 21) al 2012-12. Le 162
+  regioni del ciclo 20 (1974–1976) sono escluse dal primario: coprono una sola fase.
+- **Sensibilità:** tabella `ISOLATED` (5223 regioni).
+- **Risposta per regione (R1), eq. (9)/(13) della nota:**
+  - eᵢ = dᵢ cos λᵢ sin γᵢ Hᵢ, in Mm;
+  - dᵢ = `separation_deg` × π R☉ / 180, con R☉ = 696 Mm;
+  - λᵢ = `lat_flux_weighted_deg`;
+  - γᵢ = `joy_gamma_deg`;
+  - Hᵢ = `leading_polarity_sign` × `hale_expected_sign`;
+  - peso Φᵢ = `flux_window_mx` / media.
+
+  «H mancante» resta separato da H = +1: le righe senza H sono escluse dal primario e contate (nel catalogo sono zero).
+- **Celle (C2):** CR × emisfero con almeno 3 regioni valide; εcella = Σ Φᵢ eᵢ / Σ Φᵢ, con pari peso per cella.
+- **Riscontri:**
+  - proxy in area (12)/(14), Σ Aᵢ cos λᵢ sin γᵢ Hᵢ / Σ Aᵢ, con l'area DPD;
+  - tilt in luce bianca DPD (`WL_TILTS.csv`) sul campione isolato abbinato. È descrittivo e non entra nelle decisioni.
+- **Modifica rispetto al § 16:** la risposta primaria è l'efficienza magnetica (9)/(13), non il proxy in area (12)/(14),
+  che resta un riscontro. Il catalogo magnetico ha flusso e polarità per ogni regione.
+
+## 2. Predittori e composizione
+
+- **T e Ṫ dalle aree emisferiche giornaliere** (nessuna SSN), come in H6 aree:
+  - T = √(A/100), con A in microemisferi;
+  - Savitzky–Golay quadratico su 7 CR complete;
+  - Ṫ al giorno;
+  - valore all'istante della regione per interpolazione fra centri di CR (funzione `predictors` di H6).
+- **τ** in giorni nel fit, riportato in anni (÷ 365,25).
+
+exec
+/bin/bash -lc "rg -i 'arise' docs/PROTOCOL_EQ8* | rg 'data/|output/' | head -10" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+exec
+/bin/bash -lc "rg -in 'arise|\\.sav|\\.dat|\\.xlsx' scripts/eq8*arise* | head -22" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+scripts/eq8_arise_match_p0.py:2:"""Equation (8), pilot P0: match ARISE v4.0 regions to our primary HARPs by rotation and position only.
+scripts/eq8_arise_match_p0.py:9:Blind split: from ARISE only CR, Label, Lat(whole) and Lon(whole) (sheet columns A, B, G, H) are parsed; dipoles,
+scripts/eq8_arise_match_p0.py:11:docs/PROTOCOL_EQ8_ARISE_MATCH_P0.md.
+scripts/eq8_arise_match_p0.py:24:PROTOCOL = Path("docs/PROTOCOL_EQ8_ARISE_MATCH_P0.md")
+scripts/eq8_arise_match_p0.py:25:ARISE_DIR = Path("/storage/shared/gianluca/ARISE/A-live-homogeneous-database-of-solar-active-regions-4.0")
+scripts/eq8_arise_match_p0.py:26:ARISE_MAIN = ARISE_DIR / "database_remove_repeat_ARs.xlsx"
+scripts/eq8_arise_match_p0.py:27:ARISE_ALL = ARISE_DIR / "database_allARs.xlsx"
+scripts/eq8_arise_match_p0.py:32:OUT = Path("results/EQ8_HMI/ARISE_P0")
+scripts/eq8_arise_match_p0.py:36:CR_RANGE = (2097, 2303)  # HMI part of ARISE v4.0
+scripts/eq8_arise_match_p0.py:41:ARISE_COLUMNS = {"A": "CR", "B": "Label", "G": "lat", "H": "lon"}
+scripts/eq8_arise_match_p0.py:42:ARISE_HEADER = ["CR", "Label", "Lat(whole)", "Lon(whole)"]
+scripts/eq8_arise_match_p0.py:57:def read_arise(path):
+scripts/eq8_arise_match_p0.py:67:            if ref not in ARISE_COLUMNS:
+scripts/eq8_arise_match_p0.py:71:            values[ARISE_COLUMNS[ref]] = strings[int(v)] if v is not None and 't="s"' in attrs else v
+scripts/eq8_arise_match_p0.py:73:    header = [rows[1].get(k) for k in ARISE_COLUMNS.values()]
+scripts/eq8_arise_match_p0.py:74:    if header != ARISE_HEADER:
+scripts/eq8_arise_match_p0.py:75:        raise ValueError(f"Unexpected ARISE header {header}")
+scripts/eq8_arise_match_p0.py:76:    frame = pd.DataFrame(rows[2:]).astype({"CR": int, "Label": int, "lat": float, "lon": float})
+scripts/eq8_arise_match_p0.py:78:        raise ValueError("ARISE (CR, Label) is not unique")
+scripts/eq8_arise_match_p0.py:90:    jd = pd.to_datetime(y.date).map(pd.Timestamp.to_julian_date) + 0.5  # noon UTC
+scripts/eq8_arise_match_p0.py:191:    table = pd.DataFrame(dict(SHARP=y.SHARP, class_=m["right_class"], in_our_catalogue=in_ours))
+scripts/eq8_arise_match_p0.py:200:    position, not by Label, because ARISE renumbers labels after removals and merges (Codex, 15/12)."""
+
+exec
+/bin/bash -lc "rg -n '87[0-9]_[0-9]{3}_[0-9]{3}|87[0-9]{7}|87[0-9]{1,6}_000' scripts docs/SEED_REGISTRY.md | head -3" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+scripts/prospective_phase_a.py:80:TARGET_T5_E0 = {0.20: -3.668606838064011e-26, 0.10: -1.8331887834593406e-26}   # 39c010c
+scripts/t5_power_sensitivity.py:88:PLAN_DBETA = {"L1": -1.8331887834593406e-26, "L2": -3.668606838064011e-26}
+
+exec
+/bin/bash -lc "rg -n 'MDI|209[0-9]|database_remove' scripts/eq8*.py | head -15" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+scripts/eq8_a_bayes.py:6:our HMI R1/C2 rows with the variant-A magnetic T. Stage 'arise' (secondary, after H6): ARISE MDI + HMI, cycles 23-25,
+scripts/eq8_e_power.py:2:"""Equation (8), step E-b: design and power for tau with ARISE on MDI + HMI (cycles 23-25), predictors only.
+scripts/eq8_e_power.py:42:             "database_remove_repeat_ARs.xlsx")
+scripts/eq8_e_power.py:43:PREDICTORS = Path("results/EQ8_E/PREDICTORS_MDI_HMI.csv")
+scripts/eq8_e_power.py:50:SWITCH_CR = 2097
+scripts/eq8_e_power.py:51:FACTOR_ARISE = 1.36                      # regional fluxes, MDI -> HMI (ARISE)
+scripts/eq8_h6_ssn.py:4:the CR mean of the daily SILSO hemispheric number from CR 1850), ARISE efficiency on MDI + HMI over the full ARISE period
+scripts/eq8_h6_ssn.py:5:(CR 1909-2303, cycles 23-25), test 1 of the note (M0, M1, M2; Eq. 18 against Eq. 19). POST HOC: the ARISE MDI response
+scripts/eq8_h6_ssn.py:9:the designs (mdi = cycle 23, MDI era; both = ARISE cycles 23-25, MDI + HMI; r1_ours = our HMI R1, cycles 24-25), the seeds,
+scripts/eq8_h6_ssn.py:30:SSN = Path("/home/gianluca/MWO-HMI-MDI-Polar-Flux-Signed-Sunspots/results/calibration/HEMISPHERIC_SERIES_BY_CR.csv")
+scripts/eq8_h6_ssn.py:234:    (Codex H6S_R2: holding out CR 2088-2099 removes the only cycle-24 MDI-era cells, so the era intercept is not
+scripts/eq8_d_dynamo.py:29:MWO = Path("/home/gianluca/MWO-HMI-MDI-Polar-Flux-Signed-Sunspots")
+scripts/eq8_d_dynamo.py:147:        elif r.instrument == "MDI":
+scripts/eq8_d_dynamo.py:148:            names.append("MDI")
+scripts/eq8_d_dynamo.py:180:        elif r.instrument == "MDI":
+
+exec
+/bin/bash -lc "rg '87[0-9]?[ _]?[0-9]{3}[ _]?[0-9]{3}' scripts docs/SEED_REGISTRY.md | head -3" in /home/gianluca/BL_v8_3_stable
+exec
+/bin/bash -lc "sed -n '83,87p' docs/PROTOCOL_EQ8_P10C.md" in /home/gianluca/BL_v8_3_stable
+exec
+/bin/bash -lc "rg -in 'MDI|ARISE_DIR|database_remove|209[0-9]|family|SG7' scripts/eq8_a_bayes.py docs/PROTOCOL_EQ8_ARISE_MATCH_P0.md | head -22" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+scripts/prospective_phase_a.py:TARGET_T5_E0 = {0.20: -3.668606838064011e-26, 0.10: -1.8331887834593406e-26}   # 39c010c
+scripts/mdi_q4_recount.py:                a2="c834077011ff7e201d01eabc318de7e6fbfc547bbffcfca05a0091e87636203e",
+scripts/t5_power_sensitivity.py:E_L = {"L1": -0.051494066951105075, "L2": -0.10305075387820256}
+
+ succeeded in 0ms:
+  ogni risposta C2 (osservata e replica); residui standardizzati z = e/√diag(Σ − C(CᵀΣ⁻¹C)⁻¹Cᵀ). Statistiche: **s1** √(media z²); **s2**
+  correlazione di Pearson di z fra celle dello stesso emisfero a distanza esatta di una rotazione; **s3** correlazione di z fra Nord e Sud alla
+  stessa rotazione; **s4** rapporto delle varianze di z (divisore n − 1) fra celle con più e con meno regioni R1 membri della mediana (celle
+  alla mediana escluse). Le coppie di s2 dei due emisferi si raggruppano con peso unitario. Una statistica con meno di 10 coppie (s2, s3) o
+  meno di 10 celle **per gruppo** (s4), o con varianza nulla, è «degenere» e non entra. Bande: per ciascuna statistica il **6° e il 995° valore ordinato** di
+
+ succeeded in 0ms:
+docs/PROTOCOL_EQ8_ARISE_MATCH_P0.md:19:  la prima riga di dati (CR 1909, era MDI, fuori dal perimetro) di `database_remove_repeat_ARs.xlsx`. Per Yeates 2020
+docs/PROTOCOL_EQ8_ARISE_MATCH_P0.md:26:| ARISE v4.0 (Zenodo 10.5281/zenodo.18830004; copia GitHub `v4.0`, SHA-256 tar `2e8a44b6…`) | `/storage/shared/gianluca/ARISE/…-4.0/database_remove_repeat_ARs.xlsx` (primario), `database_allARs.xlsx` (stadio) | `CR`, `Label`, `Lat(whole)`, `Lon(whole)` (colonne A, B, G, H) |
+docs/PROTOCOL_EQ8_ARISE_MATCH_P0.md:28:| Nostro catalogo | `results/P1/P1_SBL_CATALOG_BY_HARP.csv`, righe `role` ∈ {primary, both} | `HARPNUM`, `T_REC`, `key_CAR_ROT`, `key_CRLN_OBS`, `lat_mean_deg`, `lon_mean_stony`, `NOAA_AR`, `NOAA_ARS`, `family_id`, `family_rank`, `first_seen_on_disk`, `cycle` |
+docs/PROTOCOL_EQ8_ARISE_MATCH_P0.md:69:5. **Perimetro ARISE.** CR 2097–2303 (HMI; ARISE v4.0 si ferma al 2303), nostre HARP con ⌊X⌋ nello stesso intervallo.
+docs/PROTOCOL_EQ8_ARISE_MATCH_P0.md:73:- Per ogni coppia netta (solo per le nette): `family_rank`, `first_seen_on_disk`, ⌊X⌋ − ⌊X⌋ del primo passaggio della
+docs/PROTOCOL_EQ8_ARISE_MATCH_P0.md:75:- Passaggi rimossi: regioni di `database_allARs.xlsx` senza alcuna regione di `database_remove_repeat_ARs.xlsx` della
+docs/PROTOCOL_EQ8_ARISE_MATCH_P0.md:79:- Distribuzione di `family_rank` fra coppie nette e HARP senza corrispondente.
+scripts/eq8_a_bayes.py:3:tau), with a common frozen likelihood (dependence per CR and per family) whose noise is fixed BEFORE the response is read,
+scripts/eq8_a_bayes.py:5:frozen E-b generator (and a family variant), out-of-block predictive score alongside. Stage 'hmi' (primary, POST HOC):
+scripts/eq8_a_bayes.py:6:our HMI R1/C2 rows with the variant-A magnetic T. Stage 'arise' (secondary, after H6): ARISE MDI + HMI, cycles 23-25,
+scripts/eq8_a_bayes.py:65:                  {"kind": "M2fix", "tau_days": 365.25}, {"kind": "M0", "family": True},
+scripts/eq8_a_bayes.py:66:                  {"kind": "M1", "family": True}),
+scripts/eq8_a_bayes.py:74:BOUNDS = [(1.0, 200.0), (-1.0, 0.5), (0.0, 4000.0), (0.0, 0.95), (0.0, 4000.0)]   # s0, q, v, phi, w_family
+scripts/eq8_a_bayes.py:89:    R1: Sigma = diag(s0^2 (Phi/Phi_med)^(2q)) + v K_AR1(CR, per hemisphere) + w F(family). C2: Sigma = A Sigma_R1 A' with A
+scripts/eq8_a_bayes.py:141:              r1.hemisphere.to_numpy(), r1.family_id.to_numpy(), ref)
+scripts/eq8_a_bayes.py:145:                family=r1.family_id.to_numpy())
+scripts/eq8_a_bayes.py:149:    """ARISE regions of the E-b common sample (cycles 23-25, E-a2 predictors), LevelE R1 and C2; no family term (the
+scripts/eq8_a_bayes.py:161:    return dict(rows=reg, lv={"R1": lv1, "C2": lv2}, data={"R1": d1, "C2": d2}, ref=ref, family=None)
+scripts/eq8_a_bayes.py:165:    """Noise fixed before the response (protocol section 2): s0, q, v, phi of the frozen E-b generator; family variance
+scripts/eq8_a_bayes.py:192:    """REML under M0 (flat beta): noise parameters (s0, q, v, phi, w_family). Sensitivity only (observed response)."""
+scripts/eq8_a_bayes.py:412:    family variant: + f_family, f ~ N(0, v / 2) per family (our HMI R1)."""
+scripts/eq8_a_bayes.py:425:    if truth.get("family"):
+
+exec
+/bin/bash -lc "rg -n 'Path\\(|\\.csv|family|cycle' scripts/eq8_b1_mwo.py | head -22" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+9:(rev. 3): cycle x hemisphere intercepts, Joy slope per cycle, log Phi (no epoch intercepts; epochs = descriptive
+12:regions (R1) sharing a reconstructed family with the held-out block are removed.
+16:within-cell part with Rademacher signs shared by family. Noise grid (rev. 3): s in {0.75, 1, 1.33}, L in {3, 6, 12}.
+38:PROTOCOL = Path("docs/PROTOCOL_EQ8_B1_MWO.md")
+39:OUT = Path("results/EQ8_B1_MWO")
+41:CAT = Path("results/MWO_TILT_CATALOGUE_RELEASE/MWO_TILT_CATALOGUE_ALL_1974_2012.csv")
+42:CAT_ISO = Path("results/MWO_TILT_CATALOGUE_RELEASE/MWO_TILT_CATALOGUE_ISOLATED_1974_2012.csv")
+43:META_COLS = ["noaa", "mwo_time_utc", "epoch", "cycle", "lat_flux_weighted_deg", "dpd_lat_deg", "dpd_carrington_lon_deg",
+69:    """Note eq. 15-17 on cycles 21-24: s = +1 for even cycles, -1 for odd ones (the runner's rule is +1 only for 24)."""
+70:    s = np.where(np.asarray(lv.cycle) % 2 == 0, 1.0, -1.0)
+82:    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+124:    c = c[(t >= START) & c.cycle.isin(CYCLES)].copy()
+130:    c["family"] = families(c)
+146:    """Same interface as the runner's Level. Composition: cycle x hemisphere, Joy per cycle, log Phi (+ epochs if asked)."""
+160:            self.fam_sets = [{f} for f in r.family]
+168:            cyc = reg.groupby(["cr", "hemisphere", "cycle"]).flux_window_mx.sum().reset_index()
+169:            cyc = cyc.sort_values(["cr", "hemisphere", "flux_window_mx", "cycle"], ascending=[True, True, False, True])
+170:            cyc = cyc.drop_duplicates(["cr", "hemisphere"]).set_index(["cr", "hemisphere"]).cycle
+171:            cells["cycle"] = cyc.loc[list(zip(cells.cr, cells.hemisphere))].to_numpy()
+180:            for f, cell in zip(reg.family, self.member):
+183:        groups = [((r.cycle == c) & (r.hemisphere == h)).to_numpy(float) for c in CYCLES for h in "NS"]
+185:        joy = [((lat - 15) * (r.cycle == c)).to_numpy(float) for c in CYCLES]
+
+exec
+/bin/bash -lc 'ls /storage/shared/gianluca/ARISE/A-live-homogeneous-database-of-solar-active-regions-4.0' in /home/gianluca/BL_v8_3_stable
+ succeeded in 118ms:
+ARdetection.py
+ARmaps(Luo2026).zip
+ARmaps.zip
+ARparameters.py
+Batch_processing_MG_OutputARmap.py
+Batch_processing_MG_param.py
+LICENSE
+Output_ARmap.py
+Output_BoundaryARs.py
+README.md
+Single_processing_MG.py
+Smooth_Resize_img.py
+database_allARs.xlsx
+database_remove_repeat_ARs.xlsx
+
+exec
+/bin/bash -lc 'ls docs/PROTOCOL_EQ8_P11B_DRAFT.md' in /home/gianluca/BL_v8_3_stable
+ exited 2 in 0ms:
+ls: cannot access 'docs/PROTOCOL_EQ8_P11B_DRAFT.md': No such file or directory
+
+exec
+/bin/bash -lc "sed -n '116,134p;164,175p' scripts/eq8_a_bayes.py" in /home/gianluca/BL_v8_3_stable
+exec
+/bin/bash -lc "sed -n '53,106p' scripts/eq8_e_power.py" in /home/gianluca/BL_v8_3_stable
+exec
+/bin/bash -lc "sed -n '94,114p;231,254p' scripts/eq8_b1_mwo.py" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+
+def aggregation(lv, phi):
+    """Rows: C2 cells; columns: all R1 rows; weights Phi / sum(Phi) of the member regions (as lv.aggregate)."""
+    A = np.zeros((len(lv.rows), len(phi)))
+    idx = lv.reg_index
+    A[lv.member, idx] = phi[idx]
+    return A / A.sum(axis=1, keepdims=True)
+
+
+def hmi_levels():
+    """Our R1 rows (variant A, runner composition) and C2 cells rebuilt with the runner's Level (>= 3 regions,
+    flux-weighted means; keys equal to ROWS_C2); predictors T0 and R7 of the frozen exports."""
+    header = pd.read_csv(ROWS_R1, nrows=0).columns
+    r1 = pd.read_csv(ROWS_R1, usecols=[c for c in header if c not in RESPONSE_COLUMNS])   # response read in observed()
+    lv1 = E.Level("R1", r1, None)
+    cols = [f"T{k}" for k in range(7)] + ["R7"] + [f"M{k}" for k in (1, 2, 3, 5, 8)]
+    P1 = r1[cols]
+    ref = E.reference(lv1, P1)
+    lv2 = E.Level("C2", r1, None)
+def fixed_theta(stage):
+    """Noise fixed before the response (protocol section 2): s0, q, v, phi of the frozen E-b generator; family variance
+    w = v / 2 for our HMI R1 (recurrent families), 0 for ARISE."""
+    g = json.loads(GENERATOR.read_text())
+    v = g["cell"]["v"]
+    return np.array([g["sigma"]["s0"], g["sigma"]["q"], v, g["cell"]["phi"], v / 2 if stage == "hmi" else 0.0])
+
+
+# ----------------------------------------------------------------------------- likelihood
+
+def restricted_ll(y, d, theta, g=None):
+    """log p(y | g, noise) with a flat prior on beta (beta = efficiency at T_med, zero rate):
+
+ succeeded in 0ms:
+DATE_MIN = pd.Timestamp("1996-08-01")
+WINDOWS_P1 = [(pd.Timestamp("2006-07-01"), pd.Timestamp("2010-07-01"), 23, 24),
+              (pd.Timestamp("2017-01-01"), pd.Timestamp("2022-01-01"), 24, 25)]
+DATE_SWITCH = [(pd.Timestamp("2008-12-01"), 23, 24), (pd.Timestamp("2019-12-01"), 24, 25)]
+CYCLES = (23, 24, 25)
+GRID_CR = (1909, 2316)
+SEED = 37_520_000
+N_TUNE, N_CAL, N_VER = 200, 200, 200
+SD_TARGET, SD_TOL = 13.9, 0.278
+AR_TARGET, AR_TOL = 0.16, 0.02
+PHI_GRID = np.round(np.arange(0, 0.6001, 0.02), 2)
+V_MAX = 400.0
+Q_GRID = np.round(np.arange(-1.0, 0.5001, 0.01), 2)
+C2_MIN_CELLS = 100
+NULLS = [{"kind": "M0"}, {"kind": "M1"}, {"kind": "M3", "lag": 3}, {"kind": "M5", "kappa": 3}, {"kind": "M5", "kappa": 8}]
+DYNAMIC = [{"kind": "M2", "delta": d} for d in E.MARGINS]
+TRUTHS = NULLS + DYNAMIC
+MANDATORY = [{"noise": 2.0}, {"phi": 0.4}] + [{"jump": [s, b]} for s in (0.9, 1.1) for b in (-1.0, 1.0)]
+DESIGNS = ("three", "hmi")
+
+
+def sha(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+# ----------------------------------------------------------------------------- catalogue and cycles
+
+def read_arise(path=ARISE):
+    """Columns A, B, G, H, K, L of the first worksheet only (no D_i, D_f, polarity positions)."""
+    with zipfile.ZipFile(path) as z:
+        strings = [re.sub(r"<[^>]+>", "", s) for s in
+                   re.findall(r"<si>(.*?)</si>", z.read("xl/sharedStrings.xml").decode(), re.S)]
+        sheet = z.read("xl/worksheets/sheet1.xml").decode()
+    rows = []
+    for row in re.findall(r"<row [^>]*>(.*?)</row>", sheet, re.S):
+        values = {}
+        for ref, attrs, body in re.findall(r'<c r="([A-Z]+)\d+"([^>]*?)(?:/>|>(.*?)</c>)', row, re.S):
+            if ref in ARISE_COLUMNS:
+                v = re.search(r"<v>(.*?)</v>", body or "")
+                v = v.group(1) if v else None
+                values[ARISE_COLUMNS[ref]] = strings[int(v)] if v is not None and 't="s"' in attrs else v
+        rows.append(values)
+    if [rows[1].get(k) for k in ARISE_COLUMNS.values()] != ARISE_HEADER:
+        raise ValueError("unexpected ARISE header")
+    f = pd.DataFrame(rows[2:]).astype({"CR": int, "Label": int, "lat": float, "lon": float, "fpos": float, "fneg": float})
+    if f.duplicated(["CR", "Label"]).any():
+        raise ValueError("ARISE (CR, Label) is not unique")
+    f = f[f.CR <= CR_MAX].copy()
+    f["X"] = f.CR + 1 - f.lon / 360                       # central-meridian passage
+    f["date"] = pd.to_datetime(JD0 + PERIOD * f.X - 2440587.5, unit="D")
+
+ succeeded in 0ms:
+        raw[h] = (g.A.where(g.status == "ok") / 100.0).reindex(grid)
+    return raw
+
+
+def families(c):
+    """Recurrence chains (B0 rule): same hemisphere, consecutive CR, |dlat| <= 5 deg, |dL| <= 15 deg, union-find."""
+    parent = list(range(len(c)))
+
+    def find(i):
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
+
+    idx = c.reset_index(drop=True)
+    by = {k: g for k, g in idx.groupby(["cr", "hemisphere"])}
+    for (cr, h), g in by.items():
+        p = by.get((cr - 1, h))
+        if p is None:
+            continue
+        for i, row in g.iterrows():
+            pred = (lv.C[test] @ beta) / E.denominator(n, params, extra, P)[test]
+            out[n][b] = float(np.sum(lv.w[test] * (y[test] - pred) ** 2))
+        for k, X in lin.items():
+            beta = E.sse_for(np.ones(len(y)), y, lv, train, X)[1]
+            out[k][b] = float(np.sum(lv.w[test] * (y[test] - X[test] @ beta) ** 2))
+    return out
+
+
+def scores(oob):
+    om = [None] + sorted(oob["M1"])
+    g = lambda a, b, o: E.gain(oob, a, b, o)  # noqa: E731
+    return dict(O1=min(min(g("M2", "M1", o), g("M2", "M3", o), g("M2", "M5", o)) for o in om),
+                detect_general=E.detection_score(oob), form2=E.form2_score(oob), pred1=E.pred1_score(oob),
+                eq19=E.eq19_score(oob), m1_over_m0=min(g("M1", "M0", o) for o in om))
+
+
+def extra_stats(y, lv, P, y_reg=None):
+    """Adequacy statistics NOT used to tune the generator (protocol § 4): kurtosis of the within-cell M1 residuals and
+    lag-2 autocorrelation of the cell-mean M1 residuals (mean of the two hemispheres)."""
+    s, params, beta, extra = E.fit_models(y, lv, P, np.ones(len(y), bool))["M1"]
+    r = y - (lv.C @ beta) / E.denominator("M1", params, extra, P)
+    key = pd.Series(lv.cr.astype(str)) + lv.hemisphere
+    df = pd.DataFrame({"k": key, "rw": r * lv.w, "w": lv.w, "cr": lv.cr, "h": lv.hemisphere})
+    cmean = key.map(df.groupby("k").rw.sum() / df.groupby("k").w.sum()).to_numpy()
+
+exec
+/bin/bash -lc "rg -n 'P11b|L2|MDI' reviews/P11_DATI_FISSI_20261227/RISPOSTA_CODEX_P11_PROPOSTA_R1.txt | head -8" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+1:1. **Verdetto sulla direzione — MODIFICO.** Accetto L3 subito e L2 come diagnosi. Per L1 propongo di combinare prima le efficienze regionali HMI e Mount Wilson, subordinando la corsa a una verifica di comparabilità. Terrei la resa polare come verifica distinta della previsione 5, eq. (23). Per l’eq. (8) punterei prima a un limite sul calo dinamico e poi alla regione di τ.
+7:   **2.1 — Legittimità e priorità.** Le tre leve sono legittime. L3 viene prima perché permette di verificare quanto manca all’80% e dove esistono già simulazioni confrontabili. Farei precedere L1 dalla diagnosi di L2, perché il rumore determina il peso relativo dei cataloghi. Un modello a spazio di stato viene dopo. P10a ha trovato, sotto il rumore di riferimento E2, un errore normalizzato di Ṫ fra 0,82 e 3,14. Quel rumore include evoluzione solare. Una ricostruzione latente richiederebbe di dimostrare sui sintetici che si riescono a distinguere errore del proxy e memoria della sorgente. [Addendum P10](/home/gianluca/BL_v8_3_stable/reviews/AUTONOMA_20261224_AT/ADDENDUM_P10_20261227.md:11)
+42:   - Recuperare **la sola porzione MDI di ARISE** già locale, dopo deduplicazione rispetto a HMI. Valutarla come alternativa a MWO per estendere la sorgente magnetica. Anche MDI si sovrappone a MWO.
+49:   2. **Codex scrive P11b per disegno e diagnosi del rumore. Claude revisiona e implementa.** Congelare HMI 03 primario per continuità con P10, 01b come riferimento O2, tagli, controlli delle sovrapposizioni, unità, blocchi, bande e regola di scelta del rumore. Verificare anche la stabilità numerica che ha fermato P10b.
+
+exec
+/bin/bash -lc 'head -2 results/EQ8_E/PREDICTORS_MDI_HMI.csv' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+cr,hemisphere,instrument,status,coverage,A_native_g,A_hmi_g,T_raw,T,Tdot_per_day
+1909,N,MDI,low_coverage,0.7366666666666667,,,,,
+
+exec
+/bin/bash -lc "sed -n '107,122p' scripts/eq8_e_power.py" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+    f = f[f.date >= DATE_MIN].copy()
+    f["hemisphere"] = np.where(f.lat >= 0, "N", "S")
+    f["phi"] = (f.fpos + f.fneg.abs()) / np.where(f.CR <= SWITCH_CR - 1, FACTOR_ARISE, 1.0)   # HMI scale
+    return f.sort_values(["CR", "Label"]).reset_index(drop=True)
+
+
+def assign_cycles(f):
+    """P1/P1c on ARISE |Lat(whole)| only: semesters in the overlap windows, groups < 15 merged, gmm2; in bimodal
+    groups new cycle if p_new >= 0.5 and AMBIGUOUS if 0.2 < p_new < 0.8; elsewhere by date."""
+    cyc = pd.Series(np.nan, index=f.index)
+    by_date = np.where(f.date < DATE_SWITCH[0][0], 23, np.where(f.date < DATE_SWITCH[1][0], 24, 25))
+    cyc[:] = by_date
+    groups_out = []
+    for a, b, old, new in WINDOWS_P1:
+        sem = semesters(a.to_pydatetime(), b.to_pydatetime())
+        counts = [int(((f.date >= s) & (f.date < e)).sum()) for s, e in sem]
+
+exec
+/bin/bash -lc "rg -n 'ROWS_R1|GENERATOR =' scripts/eq8_a_bayes.py" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+43:ROWS_R1 = Path("results/EQ8_HMI/R1/OBSERVED/ROWS_R1_sqrt_masked.csv")
+45:GENERATOR = EB.GENERATOR
+128:    header = pd.read_csv(ROWS_R1, nrows=0).columns
+129:    r1 = pd.read_csv(ROWS_R1, usecols=[c for c in header if c not in RESPONSE_COLUMNS])   # response read in observed()
+559:        resp = pd.read_csv(ROWS_R1, usecols=["HARPNUM", "T_REC", "response_e_mm"])
+574:            Path("python/sharpbl/provenance.py"), GENERATOR, EB.RECEIPT, ROWS_R1, ROWS_C2]
+
+exec
+/bin/bash -lc 'ls -l reviews/P11_DATI_FISSI_20261227/RISPOSTA_CODEX_P11B_PROPOSTA_R1.txt' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+-rw-rw-r-- 1 gianluca gianluca 0 Dec 27 16:10 reviews/P11_DATI_FISSI_20261227/RISPOSTA_CODEX_P11B_PROPOSTA_R1.txt
+
+exec
+/bin/bash -lc "rg -n 'numeric|numerico|tolleranza' docs/PROTOCOL_EQ8_P10B.md | tail -5" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+52:  dell'1 % delle repliche controllate di uno scenario, **oppure** se uno scarto oltre tolleranza resta irrisolto dopo il ricalcolo (cioè lo
+53:  scarto fra griglia fine e una seconda griglia fine a passo dimezzato supera ancora 0,02), «errore numerico irrisolto» → arresto del
+96:  3. controllo numerico irrisolto → arresto;
+105:  In ogni caso si riportano curva di potenza, falsi positivi, errori numerici, R1 e spline.
+141:  (≈ 3–5 minuti con 12 processi), più il controllo numerico su C2.
+
+exec
+/bin/bash -lc "rg -n 'D_i|D_f|dipole|response|efficiency' scripts/eq8_e*.py | rg 'arise|ARISE|D_i|D_f' | head -10" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+scripts/eq8_e_power.py:4:No observed ARISE response is read: only catalogue metadata (CR, Label, Lat(whole), Lon(whole), Flux(pos), Flux(neg)),
+scripts/eq8_e_power.py:85:    """Columns A, B, G, H, K, L of the first worksheet only (no D_i, D_f, polarity positions)."""
+scripts/eq8_e_power.py:438:    composition (C0-C7) and weights; then (v, phi) are applied to ARISE. No ARISE response is involved."""
+
+exec
+/bin/bash -lc "grep -REn '("'^|[''^0-9])87_?4_?[0-9]{3}_?[0-9]{3}([''^0-9]|$)|(''^|[''^0-9])87[0-9]_?[0-9]{3}_?[0-9]{3}([''^0-9]|$)'"' scripts/ docs/SEED_REGISTRY.md | head -4" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+codex
+Ho verificato i due fogli ARISE locali e il passaggio da MDI a HMI alla CR 2097. Il § 16 richiede residui M1 per il generatore, mentre P10c usa M0 per la diagnosi. Nella bozza propongo due passaggi distinti e un’autorizzazione esplicita per l’accesso osservato in P11b.
+exec
+/bin/bash -lc "sed -n '45,54p' docs/PROTOCOL_EQ8_P10B.md" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+  (interni, assi, frontiere) e della **chiusura di sola derivata** a = 0, b ∈ i 40 valori positivi di `ab_axes` (`g_of(d, 0, b=b)`).
+  Il ramo che realizza sup ℓ₂ si registra (interno, asse, frontiera, sola derivata; con parità entro 10⁻⁹ tutti i rami compatibili). Il
+  tratto a > 0, τ > 10 anni resta fuori dalla griglia (dichiarato). |Λ| ≤ 10⁻⁹ → 0; Λ < −10⁻⁹ ferma il calcolo (annidamento); niente χ².
+- **Controllo numerico (prima del verdetto, C2):** repliche di verifica con massimo su un bordo della griglia (c = 0,80; τ = 0,05 o 10
+  anni; b massimo) o vicine alla soglia del rispettivo test (|Λ − c|/c < 0,1 se c > 0; Λ ≤ 0,02 se c = 0), fino a 200 per scenario (le prime
+  in ordine di r); ricalcolo su una **griglia fine che contiene quella originaria** (tutti i nodi speciali, di frontiera e i 40 valori
+  positivi di b) più c a passo 0,01, 61 nodi regolari di τ e 81 valori di b; tolleranza 0,02 su Λ. Se la classificazione cambia in più
+  dell'1 % delle repliche controllate di uno scenario, **oppure** se uno scarto oltre tolleranza resta irrisolto dopo il ricalcolo (cioè lo
+  scarto fra griglia fine e una seconda griglia fine a passo dimezzato supera ancora 0,02), «errore numerico irrisolto» → arresto del
+  verdetto. Valori non finiti → arresto.
+
+exec
+/bin/bash -lc "rg -n 'def predictors|savgol|interp' scripts/eq8_b1_mwo.py" in /home/gianluca/BL_v8_3_stable
+exec
+/bin/bash -lc "rg -n 'def |D_i|D_f' scripts/eq8_e_power.py | head -16" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+195:    def predictors(self, raw):
+
+ succeeded in 0ms:
+74:def sha(path):
+84:def read_arise(path=ARISE):
+85:    """Columns A, B, G, H, K, L of the first worksheet only (no D_i, D_f, polarity positions)."""
+113:def assign_cycles(f):
+147:def ea_series():
+158:def predictor_table(series, hemisphere, x):
+179:    def __init__(self, kind, regions):
+215:    def aggregate(self, e_regions):
+225:def our_r1():
+230:def phi_map(regions):
+248:    def __init__(self, w, C):
+252:def mu0_coefficients(r1):
+262:def helmert(n):
+272:def sigma_model(r1):
+324:def ar1_unit(z, phi):
+339:def setup(generator=True):
+
+exec
+/bin/bash -lc "rg -n 'response|D_i|D_f|dipole' scripts/eq8_h6_ssn.py | head -12" in /home/gianluca/BL_v8_3_stable
+exec
+/bin/bash -lc "rg -n 'MDI|ARISE' docs/PROTOCOL_EQ8_H6_SSN.md | head -8" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+5:(CR 1909-2303, cycles 23-25), test 1 of the note (M0, M1, M2; Eq. 18 against Eq. 19). POST HOC: the ARISE MDI response
+
+ succeeded in 0ms:
+1:# Equazione (8), passo H6 con SSN — § 8.3 della nota: T dai numeri di macchie emisferici, risposta ARISE su MDI e HMI
+13:dichiarato … con T_N e T_S del repository MWO (sola lettura), stessa risposta ARISE, periodo ARISE completo»). Compito:
+25:- **Post hoc, dichiarato.** La risposta ARISE dell'era MDI sarà già stata aperta in H6 aree (stesso campione del ciclo 23);
+26:  l'era HMI è informata (B, C1, H3, H4, H8); il ciclo 25 ARISE non è mai stato messo in relazione con (T, Ṫ), ma la nostra
+28:  fissati quando dell'era MDI era vista una sola riga (CR 1909, E1); la **gerarchia cambia in questo passo**: il primario
+29:  è il combinato `both`, non la sola era MDI. La sensibilità con intercetta d'era resta descrittiva finché manca E-c.
+35:- **File:** `/home/gianluca/MWO-HMI-MDI-Polar-Flux-Signed-Sunspots/results/calibration/HEMISPHERIC_SERIES_BY_CR.csv` (sola
+55:- **Risposta:** efficienza ARISE firmata col lettore di E1, come H6 aree, con σ₂₅ = −1 per il ciclo 25; dopo il
+
+exec
+/bin/bash -lc "sed -n '147,176p' scripts/eq8_e_power.py" in /home/gianluca/BL_v8_3_stable
+exec
+/bin/bash -lc "sed -n '49,62p' docs/PROTOCOL_EQ8_H6_SSN.md" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+def ea_series():
+    """Per hemisphere, on consecutive CR: T7, Tdot7 (E-a2 columns T, Tdot_per_day) and raw T = sqrt(A)."""
+    p = pd.read_csv(PREDICTORS)
+    grid = np.arange(GRID_CR[0], GRID_CR[1] + 1)
+    out = {}
+    for h in "NS":
+        g = p[p.hemisphere == h].set_index("cr")
+        out[h] = dict(T7=g["T"].reindex(grid), R7=g["Tdot_per_day"].reindex(grid), raw=g["T_raw"].reindex(grid))
+    return out
+
+
+def predictor_table(series, hemisphere, x):
+    """Columns of the runner: T0-T6 (lags of the E-a2 T7), R7 (E-a2 rate), M1-M8 (causal memory of raw T)."""
+    n = len(x)
+    cols = {}
+    for h in "NS":
+        m = hemisphere == h
+        s = series[h]
+        for lag in E.LAGS:
+            cols.setdefault(f"T{lag}", np.full(n, np.nan))[m] = E.interp_at(s["T7"], x[m] - lag)
+        cols.setdefault(f"R{E.W}", np.full(n, np.nan))[m] = E.interp_at(s["R7"], x[m])
+        for k in E.KAPPAS:
+            cols.setdefault(f"M{k}", np.full(n, np.nan))[m] = E.interp_at(E.memory(s["raw"], k), x[m])
+    return pd.DataFrame(cols)
+
+
+# ----------------------------------------------------------------------------- levels
+
+class LevelE:
+    """Same interface as eq8_hmi_r1.Level: composition = cycle x hemisphere intercepts, Joy slope per cycle, log Phi_A
+
+ succeeded in 0ms:
+  su finestre complete di 7 CR SILSO consecutive (come E-a e H6 aree): centri validi **1898–2309**; valori SG negativi di T
+  posti a 0 (nessuno nel file, verificato il 16/12); interpolazione del runner alla posizione X. Il segno per ciclo entra
+  solo nelle eq. (18)–(19) (T_s, χ_s); M1 e M2 usano i quadrati.
+
+## 2. Risposta e disegni
+
+- **Risposta:** efficienza ARISE firmata col lettore di E1, come H6 aree, con σ₂₅ = −1 per il ciclo 25; dopo il
+  congelamento e dopo le soglie. Periodo ARISE completo: CR del catalogo 1909–2303; campione dopo il taglio di data
+  (≥ 1996-08-01) CR 1912–2303; cicli 23, 24, 25 (regola di E-b; nessuna ambigua).
+- **Disegni** (conteggi dai soli metadati e predittori, 16/12):
+
+| Disegno | Ruolo | Righe R1 | Celle C2 |
+|---|---|---|---|
+| `both` (ARISE MDI + HMI, cicli 23–25, CR ≤ 2303) | **primario di questo passo** (post hoc) | 2851 | 456 |
+
+exec
+/bin/bash -lc "rg -n 'def reference' scripts/eq8*.py | head -3" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+scripts/eq8_hmi_r1.py:557:def reference(lv_r1, P):
+scripts/eq8_al_bayes.py:240:def references(df):
+
+exec
+/bin/bash -lc 'ls -d /storage/shared/gianluca/ARISE/*4.0' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+/storage/shared/gianluca/ARISE/A-live-homogeneous-database-of-solar-active-regions-4.0
+
+exec
+/bin/bash -lc "sed -n '557,565p' scripts/eq8_hmi_r1.py" in /home/gianluca/BL_v8_3_stable
+exec
+/bin/bash -lc "sed -n '32,42p' scripts/eq8_e_power.py" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+def reference(lv_r1, P):
+    cells = pd.DataFrame({"cr": lv_r1.cr, "h": lv_r1.hemisphere, "T": P["T0"].to_numpy(),
+                          "r": np.abs(P[f"R{W}"].to_numpy())}).groupby(["cr", "h"]).mean()
+    return dict(T_med=float(cells["T"].median()), q1=float(cells.r.quantile(.25)), q3=float(cells.r.quantile(.75)))
+
+
+SETUP = {}
+
+
+
+ succeeded in 0ms:
+import eq8_hmi_r1 as E  # noqa: E402  (runner: models, procedure, reference, tau_for, wilson, q95)
+from sharpbl.cycle_boundary import (MIN_GROUP, MIN_WEIGHT, P1C_MAX_MU_OLD, P1C_MIN_MU_NEW,  # noqa: E402
+                                    P1C_MIN_SEPARATION, gmm2, merge_small, p_new, semesters)
+
+PROTOCOL = Path("docs/PROTOCOL_EQ8_E_ARISE_THREE_CYCLES.md")
+AMENDMENT = Path("docs/PROTOCOL_EQ8_E_B_AMENDMENT.md")
+OUT = Path("results/EQ8_E/POWER_E_B")
+GENERATOR = OUT / "GENERATOR_E_B.json"
+RECEIPT = OUT / "FREEZE_E_B.json"
+ARISE = Path("/storage/shared/gianluca/ARISE/A-live-homogeneous-database-of-solar-active-regions-4.0/"
+             "database_remove_repeat_ARs.xlsx")
+
+exec
+/bin/bash -lc "rg -n 'START =|T_ref|intercept|def reference' scripts/eq8_b1_mwo.py | head -5" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+9:(rev. 3): cycle x hemisphere intercepts, Joy slope per cycle, log Phi (no epoch intercepts; epochs = descriptive
+47:START = pd.Timestamp("1976-03-01")
+
+exec
+/bin/bash -lc "rg -n 'T_raw|sqrt' docs/PROTOCOL_EQ8_E*.md | head -5" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+docs/PROTOCOL_EQ8_E_B_AMENDMENT.md:30:- **μ₀:** numeratore di M1 pooled sulle righe osservate del nostro R1 (`results/EQ8_HMI/R1/OBSERVED/ROWS_R1_sqrt_masked.csv`,
+
+exec
+/bin/bash -lc "rg -n 'ARISE_MAIN =' scripts/eq8_arise_match_p0.py" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+26:ARISE_MAIN = ARISE_DIR / "database_remove_repeat_ARs.xlsx"
+
+exec
+/bin/bash -lc "rg 'SG|T_raw|√' docs/PROTOCOL_EQ8_E_ARISE_THREE_CYCLES.md | head -4" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+  del 95% e interrompono le finestre SG, come le lacune HMI.
+  danno al più 2 centri SG validi per emisfero (CR 2100 e 2101), cioè al più 4 confronti. Metrica: |Ṫ_MDI,HMI − Ṫ_HMI| /
+- **Serie:** MDI per CR ≤ 2096, HMI per CR ≥ 2097. T = √A (variante A): la radice si prende prima del filtro, poi
+  Savitzky–Golay a 7 CR per T e Ṫ, come nel proxy HMI. Ogni finestra SG sta **interamente nello stesso strumento e senza
+
+exec
+/bin/bash -lc "python3 -c 'from pathlib import Path; print([p.name for p in Path(\"/storage/shared/gianluca/ARISE\").glob(\"*4.0/*.xlsx\")])'" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+['database_remove_repeat_ARs.xlsx', 'database_allARs.xlsx']
+
+exec
+/bin/bash -lc "python3 - <<'PY'
+from pathlib import Path
+s=\"\"\"- Alternativa **MDI di ARISE v4.0**. Verificata la presenza in /storage/shared/gianluca/ARISE/A-live-homogeneous-database-of-solar-active-regions-4.0/ di database_remove_repeat_ARs.xlsx (primario) e database_allARs.xlsx (audit dei ritorni). Primo foglio, A,B,G,H,K,L come scripts/eq8_e_power.py, chiave unica CR,Label interna al foglio. CR 1909–2096, passaggio X=CR+1−lon/360, data come E-b dal 01/08/1996. Φ=(Fpos+|Fneg|)/1,36 in Mx dopo conversione delle unità native secondo E-b. Cicli 23–24 secondo E-b, assegnazione su soli metadati MDI, esclusione ambigui. T e Ṫ di E-a2 da results/EQ8_E/PREDICTORS_MDI_HMI.csv, sole righe MDI, documentare conversioni, copertura e supporto SG7. Per la scelta ricalcolare SG7 quadratico sulla serie T_raw MDI con le stesse maschere e unità E-a2, senza attraversare 2097. Riconciliare l’interno con E-a2. Nessun surrogato per buchi o bordi.\"\"\"
+for p in Path('/storage/shared/gianluca/ARISE').glob('*4.0/*.xlsx'):
+ print(p.name in s,str(p.parent) in s,p.name)
+PY" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+True True database_remove_repeat_ARs.xlsx
+True True database_allARs.xlsx
+
+codex
+La bozza è pronta. Ho fissato la scelta del catalogo sui soli predittori e incluso il controllo numerico che aveva fermato P10b. Salvo il testo in `docs/` come proposta da revisionare.
+exec
+/bin/bash -lc "python3 - <<'PY'
+from pathlib import Path
+p=Path('docs/PROTOCOL_EQ8_P11B_DRAFT.md')
+s=\"\"\"# P11b — secondo catalogo e rumore dell’efficienza BL · proposta Codex rev. 1 · 27/12/2026
+
+Bozza per revisione di Claude. Nota §§ 3, 4.1, 5.1, 6, 7.1, 8.1, 9.2–7, 10.4–5 e 12. Per distinguere ε=f(T) da ε=f(T,τṪ) a parità di composizione occorrono variazione di Ṫ² indipendente da T² e una distribuzione degli errori che riproduca la dipendenza fra regioni. P11b consegna disegno, procedura di stima del rumore e generatori di verifica per P11c. Nessuna decisione sulle forme o su τ in questa fase.
+
+## 1. Accessi e congelamenti
+
+Valgono piano P11 accettato al giro 2 §5.2, P11a rev.3, programma §16 e i due testi del 27/12 in reviews/P11_DATI_FISSI_20261227/. Analisi post hoc su serie già studiate. Registrare accessi precedenti, incluso H6. Tre passaggi in ordine.
+
+1. Congelare testo, programmi, ambiente, prove numeriche, registro semi, elenchi positivi di colonne e SHA-256 degli ingressi. B0 di P11b legge solo disegno, metadati e sintetici. Escludere risposte, posizioni separate delle polarità, tilt, segni individuali, residui, generatori derivati dalle risposte e risultati di potenza dal selettore. Firmare scelta, righe e blocchi prima di aprire y.
+2. **B1 di P11b legge risposte osservate**, anche se pubblica solo statistiche aggregate. I residui M0 richiedono y e il generatore del §16 richiede residui M1 dopo congelamento. Propongo autorizzazione esplicita di Gianluca nel verbale di congelamento a questo accesso diagnostico circoscritto, incluso M1 interno sui training. La deroga del 27/12 riguarda P11c–d. Fino a tale autorizzazione eseguire B0 e prove sintetiche con media artificiale indicata al §6, lasciare diagnosi osservata e adozione pendenti. Vietato accedere a fit, repliche osservate o stime chiuse dei passi storici. Processo isolato, nessuna esportazione di y, residui individuali, coefficienti di media, profili o confronti delle forme. Log degli accessi e delle colonne, risposte solo di HMI e del prescelto.
+3. B2 verifica sul sintetico. Congelare algoritmo prima di B1, poi improntare esito e scenari per P11c. Nessun cambio del secondo catalogo dopo B0. Ogni modifica sostanziale richiede nuova revisione e dichiarazione degli accessi già avvenuti.
+
+## 2. Disegni (§§4–6, 8.1, 9)
+
+- HMI **03** completo, R1 e C2 ricostruiti come A/P10b da results/EQ8_HMI/R1/OBSERVED/ROWS_R1_sqrt_masked.csv, famiglia originale family_id, T0 e R7 congelati. Riconciliare chiavi HARPNUM,T_REC, membri e pesi con A. 01b solo riferimento storico O2. 
+- Mount Wilson, results/MWO_TILT_CATALOGUE_RELEASE/MWO_TILT_CATALOGUE_ALL_1974_2012.csv. B1 rev.3, dal 1976-03-01 al **2009-12-31 incluso UTC** per mwo_time_utc, cicli 21–24. Tagliare prima di famiglie, predittori e celle. Famiglie B0 per componenti connesse nello stesso emisfero fra CR consecutive, |Δlat|≤5°, distanza circolare in longitudine ≤15°, senza azzerare al cambio ciclo. Riprodurre entrambi i tagli di P11a §6 a riscontro. Solo il primo informa la scelta. Conservare il ciclo 24 parziale, contarlo a parte.
+- Alternativa **MDI di ARISE v4.0**. Verificata la presenza in /storage/shared/gianluca/ARISE/A-live-homogeneous-database-of-solar-active-regions-4.0/ di database_remove_repeat_ARs.xlsx (primario) e database_allARs.xlsx (audit dei ritorni). Primo foglio, A,B,G,H,K,L come scripts/eq8_e_power.py, chiave unica CR,Label interna al foglio. CR 1909–2096, passaggio X=CR+1−lon/360, data come E-b dal 01/08/1996. Φ=(Fpos+|Fneg|)/1,36 in Mx dopo conversione delle unità native secondo E-b. Cicli 23–24 secondo E-b, assegnazione su soli metadati MDI, esclusione ambigui. T e Ṫ di E-a2 da results/EQ8_E/PREDICTORS_MDI_HMI.csv, sole righe MDI, documentare conversioni, copertura e supporto SG7. Per la scelta ricalcolare SG7 quadratico sulla serie T_raw MDI con le stesse maschere e unità E-a2, senza attraversare 2097. Riconciliare l’interno con E-a2. Nessun surrogato per buchi o bordi.
+- Deduplica aggiuntiva MDI. Trasformare le HARP P1 primary/both in coordinate P0 (scripts/eq8_arise_match_p0.py). Su allARs costruire catene B0 come sopra, collegare il primario per CR, emisfero e distanze entro le stesse tolleranze, anche in caso di più candidati. Usare anche le posizioni ARISE HMI dal 2097 per l’audit. Eliminare l’intera componente MDI se contiene una riga HMI o tocca una HARP nello stesso emisfero entro ±1 CR e le tolleranze B0, oppure ha un NOAA comune documentato entro ±2 CR. Nessuna uguaglianza di Label fra fogli presunta. Primari senza legame ad allARs restano nodi con posizione propria e stessi controlli. Riapplicare B0 sui primari collegando anche i membri della stessa catena. Contare esclusioni e ambiguità. 
+- Anche per MWO audit contro HMI con le stesse regole geometriche e NOAA, usando per l’audit anche le righe successive al taglio per rintracciare famiglie a cavallo. Escludere le famiglie condivise, senza importare membri futuri nel disegno. MDI e MWO coprono insieme parte del 1996–2009. Tabulare intersezione temporale, CR×emisfero comuni, abbinamenti geometrici e componenti ambigue. Mai sommare i due candidati.
+- MWO usa le aree giornaliere emisferiche H6 di B1, √(A/100), SG7 quadratico, solo CR complete entro il taglio. Per entrambi documentare per riga le due finestre di sette CR dell’interpolazione lineare fra centri (una se coincidente), richiedere supporto intero valido, nessuna estrapolazione. Riportare differenze dalla maschera nativa P11a. HMI conserva il disegno congelato con audit del supporto originario. Registrare anche dipendenze da calibrazioni esterne comuni. τ in anni di 365,25 giorni, Ṫ al giorno, scale e riferimenti R1 di ciascun disegno.
+- R1 contiene tutte le regioni valide. C2 primaria per P11c, CR×emisfero con ≥3 membri, A con pesi Φ normalizzati per cella. Iniezione regionale e successiva aggregazione anche della media non lineare. Composizione HMI originale, per entrambi i candidati intercette ciclo×emisfero, |lat|−15° per ciclo e log(Φ/mediana), celle come B1 con ciclo di massimo flusso per i raggruppamenti. Eliminare solo categorie strutturalmente assenti sull’intero disegno. Risposta HMI response_e_mm, MWO B1 §1, MDI lettore E1 di H6 aree con segno del ciclo pertinente. Prima di B1 verificare algebricamente su bipoli artificiali orientamento Joy, anti-Hale, unità e normalizzazione. Documentare fattori geometrici propri di ARISE e risposta effettiva. Se manca equivalenza a un fattore costante assorbibile nella composizione, sospendere quel congiunto. Nessuna correzione stimata dai contrasti osservati.
+
+## 3. Scelta irrevocabile sui predittori (§§3, 7.1, 9.7)
+
+Blocchi consecutivi di 12 CR da min CR, entrambi gli emisferi, ultimo resto <6 unito al precedente. Escludere dal training le 7 CR per lato attorno al test, ogni supporto SG condiviso e ogni famiglia del test, in C2 l’intera cella contaminata. Conservare tutte le regioni del test. Richiedere rango pieno della composizione in ogni training, valori singolari relativi >10⁻¹⁰ dopo normalizzazione delle colonne, ≥100 celle totali, ≥8 blocchi con celle, ≥30 celle per emisfero, Q₀>0 e Q>0. Un candidato non ammissibile è escluso con motivo. HMI inammissibile o entrambi esclusi → arresto prima delle risposte. Controllare specialmente gli ultimi blocchi MDI del ciclo 24.
+
+Riprodurre Q,Q₀,Q/Q₀,n di P11a a pesi nativi. Per scegliere ricalcolare per entrambi W=I C2, X=[C,A T²], z=A Ṫ², Q della proiezione residua di z su X, Q₀ residuo di z sulle sole intercette come P11a. Punteggio adimensionale S=Q T_*⁻⁴ (365,25)⁴, con T_* T_med positivo di eq8_hmi_r1.reference (mediana delle medie CR×emisfero di T0 su R1). Equivale alla leva sulla derivata annua al riferimento comune di ampiezza a parità di varianza di cella. Riportare quote di Q per ciclo e blocco, n famiglie, regioni, celle, finestre perse e rango. **MWO predefinito**, scegliere MDI solo se unico ammissibile o S_MDI > 1,20 S_MWO (margine convenzionale per cambiare il piano). Nessun uso di potenza, rumore stimato o risposta per decidere. Prima prova congiunta sintetica HMI–MWO come concordato se ammissibile, anche se MDI vince, con sole risposte artificiali per MWO in quel caso.
+
+## 4. Rumore (§§7.1, 9.7, 10.4–5)
+
+Stessa procedura separata per HMI e secondo. Fissare prima del dato le classi di Φ ai terzili R1 di catalogo (quantile lineare, uguaglianze nella classe inferiore), C2 per Φ totale. Usare identificativi globali delle famiglie anche a cavallo dei cicli. 
+
+**Riferimento.** Su HMI documentare separatamente A fixed_theta(hmi) con w=v/2 e P10c con w=0 e φ=0,18 nel generatore, statistiche s1–s4 e bande storiche dal riepilogo autorizzato, senza riaprire i fit. Riportare differenze di perimetro. Per la nuova procedura G0 usare struttura A per tutti, con parametri ristimati. Su R1
+
+Σ = diag[s²(Φ/Φmed)"'^(2q)] + v K + w F,  
+Kij = 1[h_i=h_j] φ''^|CR_i−CR_j|, Fij = 1[f_i=f_j].
+
+G1 aggiunge tre scale regionali per classe al posto della legge di potenza, K con correlazione emisferica ρ al posto dello zero fra emisferi e persistenza (1−p)φ''^d+p·0,8''^d. Famiglie senza coppie → w=0 strutturale. C2 sempre AΣAᵀ, nessuna moltiplicazione delle due likelihood. 
+
+Stima su ogni training R1. M1 interno con c su 0…0,80 passo 0,05, composizione divisa per 1+aT², a=c/[(1−c)T_*²]. Primo fit OLS, poi due alternanze fra REML sui residui della media corrente (matrice di media corrente, §16) e profilo GLS M1 a rumore fissato, parità al c minore. Stesso numero di passi per tutti. s o scale in [1,200] Mm, q in [−1,0,5], v,w in [0,4000] Mm², φ in [0,0,75], ρ in [−0,8,0,8], p in [0,1] (da zero a uno). L-BFGS-B in coordinate riscalate a [0,1], iniziali (15,−0,25,25,0,18,12,5) e (30,0,100,0,5,50), G1 scale uguali a s, ρ=0 e p rispettivamente 0,1 e 0,5. Minimo convergente, parità a 10⁻⁸ primo avvio. Fallimento di entrambi → arresto. Usare fattorizzazioni a rango ridotto e riscontri densi. 
+
+**Diagnosi fuori blocco.** Blocchi del §3. Per ogni training stimare entrambi i rumori, rifare GLS M0 di sola composizione con ciascuno, separatamente R1 e C2. Sul test e=y_test−C_test β_train, V=[I,−B]Σ_(test,train)[I,−B]ᵀ con B=C_test(C_trainᵀW C_train)⁻¹C_trainᵀW e W inversa della covarianza training al livello pertinente. z=e/√diag V. Nessun aggiornamento dal test. Conservare anche il controllo in-sample M0 di P10c con la sua varianza proiettata. 
+
+Unire le predizioni fuori blocco per chiave unica. Statistiche per catalogo, modello e livello, coppie non ordinate con peso unitario, distanze in CR effettive:
+
+- s1–s4 di P10c § adeguatezza su C2, RMS globale anche R1, RMS e media per terzile e rapporto delle varianze alto/basso.
+- Pearson sulle medie di z per CR×emisfero (R1 pesato per Φ, C2 diretto), stesso emisfero a d=1,2,3,4–6,7–12, anche separato N e S. N–S a d=0 e N(t) contro S(t+d) per d=±1,±2,±3.
+- Media dei prodotti z_i z_j per membri di stessa famiglia a d=1 e 2–6 e differenza dalla media delle altre coppie allo stesso d ed emisfero, ponderata secondo le coppie familiari. In C2 usare intersezione delle liste. Anche fra cicli diversi dello stesso emisfero a d=1–6 e 7–12, e prodotti delle medie per blocchi consecutivi ai cambi ciclo. Riportare conteggi per confine. 
+- Verifiche riservate, escluse dalla scelta: eccesso di curtosi entro cella come B1, quota |z|>2, correlazione dei quadrati delle medie a d=2–6. Meno di 10 unità per gruppo o coppie, meno di 5 famiglie distinte per contrasto familiare, varianza nulla → indisponibile con causa. Se mancano RMS, classi, d=1, d=2–3 entrambi o N–S simultaneo, diagnosi incompleta. Contrasto familiare assente con ritorni esistenti o pochi confini → stress obbligatorio, nessuna attestazione di indipendenza da questi confronti.
+
+**Adozione.** Score predittivo gaussiano marginale del blocco con M0 e V, −(log|V|+eᵀV⁻¹e+n log(2π))/(2n). Per ogni livello media dei guadagni G1−G0 pesata per n. Adottare G1 nel singolo catalogo se guadagno C2 >0,01 nat/cella, R1 ≥0 e guadagno C2 strettamente positivo in ≥2/3 dei blocchi non vuoti. Altrimenti G0. Nessuna scelta di statistiche dopo l’ispezione. Ristimare il prescelto sull’intero catalogo solo per costruire il generatore M1 e la covarianza finale. Per ogni eventuale previsione O1 ripetere la scelta nei soli training esterni con blocchi interni e stesse esclusioni. Se impossibile, O1 indisponibile. 
+
+**Bande simultanee.** Per ciascun mondo del §6 usare 500 sintetici pilota indipendenti per centro e deviazione standard di ciascuna statistica, quindi 1999 nuovi per il massimo degli scarti assoluti standardizzati su cataloghi, livelli e statistiche, includendo G0, G1 e procedura selezionata. Limite al 1900° massimo ordinato, estremi inclusi, p=(1+# massimi ≥ osservato)/2000. Coordinate strutturalmente degeneri escluse a priori, scala simulata nulla richiede uguaglianza esatta, altre degenerazioni inattese fermano il confronto. Inviluppo come unione di **vettori interi** compatibili per scenario, mai scelta della banda coordinata per coordinata. Mostrare separatamente M0, M1 e M2. Per l’adozione verificare le bande della procedura selezionata con massimo proprio sulle due serie e livelli comprese statistiche riservate. Se nessun mondo centrale M0/M1 passa, sospendere la validazione del rumore anche se passa solo M2. Segnalare possibile segnale nella media. Nessun ritorno opportunistico a G0. Bande condizionate a parametri stimati, verifica della frequenza di esclusione su ver indipendente.
+
+## 5. Dipendenza (§§8.1, 9.7, 10.5)
+
+Verificare chiavi, catene, supporti SG e fonti comuni, distanza fra ultimo e primo membro, calibrazioni, cicli comuni e quote di leva. Un ciclo comune può avere un errore condiviso anche con anni disgiunti. Senza epoche comuni la correlazione simultanea fra strumenti non è stimabile. Riportare anche prodotti delle medie z ai due lati del taglio per emisfero nelle ultime/prime 12 e 24 CR. Confrontarli nelle bande, descrittivi se meno di 10 coppie. Una mancata reiezione non dimostra indipendenza.
+
+Assunzione primaria condizionata a predittori e composizione, blocchi diagonali solo se audit pulito, supporti disgiunti e nessuna dipendenza documentata residua. Stress con componente U per ciclo solare condivisa fra strumenti ed emisferi, carico regionale u=(|lat|−15)/15, e K temporale attraverso il taglio con distanza CR assoluta, stesso emisfero, φ=0,8. Per catalogo k aggiungere s_k√η u_i U_ciclo + √(η v_k) L_CR,h, U standard indipendenti per ciclo, L AR unitario, η=0,25 e 1, invertendo anche il segno dei due carichi del secondo. s_k scala alla mediana. Simulare e aggregare con A. Se supporti comuni aggiungere una componente condivisa con carichi dati dai pesi SG della derivata normalizzati in norma euclidea per serie sorgente, ampiezza √(η v_k). Eliminare dai training congiunti supporti e famiglie condivisi. 
+
+Se dipendenza plausibile documentata, imporre in P11c covarianza a blocchi con termini incrociati di questi fattori, distribuzione congiunta anche per le evidenze e calibrazione sul caso peggiore degli scenari, inclusa η=0. Se manca giustificazione dei carichi o l’audit trova duplicati irrisolti, fermare il prodotto indipendente e il verdetto congiunto. Consegnare disegni separati per revisione. Se il livello fallisce sotto dipendenza, congiunto sospeso fino a nuova calibrazione. 
+
+## 6. Sintetici, livello e stabilità (§§3, 7.1, 9.7, 12)
+
+Prima dell’accesso, usare intercette 10 Mm, altre colonne zero, G0 prima iniziale. Dopo accesso usare numeratore M1 interno per catalogo, errori centrati ricavati dal REML M1 post-congelamento. Disegno, supporti, selezione di regioni e famiglie condizionati come osservati. Controllare identità di maschere, flussi, classi e aggregazione in ogni replica. La calibrazione è condizionata alla selezione osservabile, senza garanzia per selezione ignota dipendente da y.
+
+Scenari minimi congiunti. Per entrambi partire da G0 stimato. Otto mondi: base, φ=0,6, w=v/2, φ=0,6 con w=v, G1 stimato, G1 con innovazioni regionali t₅ standardizzate e p=0,5, stress di confine del §5 con η=1 e segno positivo e negativo. In entrambi gli stress usare G0 con φ=0,6 e w=v. Aggiungere i due η=0,25 e due scenari asimmetrici col solo primo o solo secondo persistente e familiare (φ=0,6,w=v). Se v nullo negli stress usare v=max(v, 0.1 s²). Aggiungere controllo semiparametrico §16 con residui R1 M1 centrati per cella, segni per famiglia e medie di cella con moltiplicatori gaussiani Bartlett di banda 6 come B1, ricentratura esatta dopo i segni. Per celle singole sola media. Totale 13 mondi, ordine di elenco. 
+
+Per mondo generare M0, M1 con coppie (c_H,c_k)=(0,10;0,10),(0;0,10),(0,10;0),(0,45;0,45), M2 con entrambe a 0,10 e τ comune da δ_H=0,20 secondo P11a §4, più M2 a τ=1 anno e c=(0,10;0). Sette medie, 91 scenari. Sotto M2 un rifiuto di M2 contro M1 misura **potenza**. Misurare separatamente falsa segnalazione di rumore sotto M2 corretto tramite bande generate sotto la medesima media, frequenze di adozione G1 e mancata diagnosi. 
+
+Per replica ricreare y R1 e C2 derivata, ripetere blocchi, stima, scelta, ristima, GLS e controlli. Riutilizzare soltanto matrici indipendenti da y. Prova di livello P11b economica C2: Λ₁₀ e Λ₂₁ da due volte le differenze di log-verosimiglianza gaussiane profilate, rumore selezionato comune alle forme nella replica, composizioni e c separati, unico τ. Usare nodi c P10b con aggiunta delle verità, τ P10b con verità, zero, assi e chiusure di sola derivata nel limite comune τ→∞ con b_k liberi. Sommare i profili per τ prima del massimo nel caso indipendente. P11b stressa il prodotto anche nei mondi dipendenti. Nessuna soglia trasferita a P11c.
+
+Per scenario 1999 cal e 2000 ver indipendenti. Soglia massima dei quantili higher 0,99 su tutte le nulle cal pertinenti. Rifiuto stretto. Per Λ₂₁ nulle M0 e M1, per Λ₁₀ solo M0. Limite superiore CP unilaterale a 0,05/78 sui 13×(5+1) conteggi ver, tutti ≤5% per procedere col riferimento indipendente. Riportare anche Wilson 95%, denominatori, frequenze per modello adottato e guadagni. Se fallisce fermare la certificazione, identificare scenario e causa, richiedere revisione prima di riaprire. Se passa, validità limitata alla griglia. P11c rifà tutte le calibrazioni con procedura definitiva, disturbi, scelta e stima ripetute, generatori asimmetrici, M3/M5, prior e inversioni. 
+
+Riprendere integralmente P10b § controllo numerico, inclusi casi entro 10% dalla soglia e di bordo, primi 200 per scenario, griglie annidate conservando nodi speciali, poi ulteriore dimezzamento, tolleranza 0,02 e cambi di classe ≤1% per scenario. Controllare anche soglie cal ricalcolate su sottoinsieme completo dei nodi critici (tutti i cal sopra il 98° percentile per nulla), registrare scarti. Λ<−10⁻⁹, non finiti, Cholesky fallita, chiave mancante, replica fallita o discrepanza irrisolta → arresto senza sostituzione. Piccoli negativi entro tolleranza a zero. Il controllo storico P10b resta registrato.
+
+## 7. Semi, risorse e consegna
+
+Intervallo candidato **874_000_000–874_999_999**. Ricerca grep in scripts/ e docs/SEED_REGISTRY.md senza occorrenze letterali trovate nella fascia 870–879 milioni. Prima di assegnare ricontrollare anche basi, offset, progressioni e prenotazioni indirette con espansione, registrare l’intervallo al congelamento e fermarsi per collisioni. Seme 874_000_000+100_000 f+1000 j+r con j=7 mondo+media a base zero, r da zero. f=0 prove, 1 timing, 2 pilota. Per bande, cal, ver usare rispettivamente f=3,5,7 più ⌊r/1000⌋ e resto r mod 1000 nella formula. f=9 riscontro indipendente sintetico. PCG64 con SeedSequence e figli fissi per cataloghi, componenti comuni e innovazioni. Una replica congiunta per seme. Riconteggio della stessa replica usa gli stessi figli. Nessun riuso fra fasi. 
+
+Costo massimo ordinario 91×(500+1999+1999+2000)=591.318 repliche congiunte, oltre a prove e raffinamenti. Cal e ver possono alimentare in parallelo i conteggi diagnostici, bande con f dedicato. Misurare prima 32 repliche complete per scenario senza risposte vere, registrare RAM, tempo normale e fine, dimensione su disco. A 1 s/replica e 12 processi efficienti circa 13,7 ore, a 10 s circa 137 ore, prima dei raffinamenti. Proiezione illustrativa. Usare tempi misurati e costo delle griglie fini per il calendario, BLAS a un thread, corse lunghe notturne automatiche a lotti riprendibili, checkpoint atomici per chiave, nessun taglio delle verifiche per costo. Se il preventivo supera le risorse assegnate, rivedere il piano prima dell’accesso.
+
+Claude revisiona testo, implementa scripts/eq8_p11b.py e controlli separati. In results/EQ8_P11B/ produrre FREEZE_P11B.json, ACCESS.json, DESIGN.csv, MEMBERS.csv (chiavi, supporti e famiglie), MATCH_AUDIT.csv, CHOICE.json, FOLDS.csv, NOISE.csv (parametri di covarianza, bordi e convergenza), SCORES.csv, BANDS.csv (osservato, estremi, scenari, denominatori, indisponibilità), DEPENDENCE.json, REPLICATES.jsonl.gz, LEVEL.csv, NUMERIC.json, TIMING.json, STATUS.json e ricevuta finale. Output sintetici con fase, mondo, media, replica, seme, selezioni, statistiche e fallimenti. Nessuna riga osservata identificabile di risposta. Stati distinti per accesso pendente, disegno escluso, adeguatezza sospesa, dipendenza irrisolta, errore numerico, livello non dimostrato e verificato sulla griglia. 
+
+Codex rivede prima del congelamento filtri di lettura, equivalenza fisica E1/B1, famiglie transitive, date, SG e unità, Q e scelta, separazione dei blocchi, REML e varianza predittiva, bande e selezione replicata, dipendenza, semi, costi e stabilità. Selftest obbligatori con ritorni a cavallo di ciclo, gap, supporti al bordo, cataloghi duplicati, rank loss, covariance densa contro fattorizzata (errore relativo ≤10⁻⁸ su score e varianze con pavimento 1), segnale M2 e nulli. Dopo corsa Claude e Codex ricontano indipendentemente da chiavi, statistiche e repliche, confrontano scelte, massimi, bande, falsi positivi e arresti prima del passaggio a P11c. Claude aggiorna passaggio e proposta per tabella D dopo doppio riscontro.
+
+## 8. Vincolo per P11c–d
+
+Congelare in P11c la modifica dichiarata del §16 di Gianluca. Riportare sempre in P11d stime ed errori di a_k,b_k,δ_k e τ, mediana, 1σ, 5–95%, 95% e inversione calibrata, anche per insiemi disgiunti o illimitati, con «τ non identificato sul dato» se falliscono O3 o identificazione. Conservare O1–O3 e soglia di discriminazione 80%. Includere probabilità percentuali M0/M1/M2, prior e sensibilità, classi di affidabilità e Brier, superamenti di 0,5/1/2 anni contro prior, limiti al 95%, Λ₂₁ e Λ₁₀ con p calibrati, potenza ed effetto minimo rilevabile, etichette calibrato / nominale / non affidabile. In caso di impedimento numerico dichiarare l’uscita indisponibile e il motivo. P11b non autorizza alcuna lettura fisica di τ.
+"""
+with p.open('"'x') as f:
+    f.write(s)
+assert p.read_text()==s
+print(p,len(s.split()))
+PY" in /home/gianluca/BL_v8_3_stable
+2026-12-27T15:14:05.436257Z ERROR codex_app_server::bespoke_event_handling: client approval request failed
+ exited 1:
+2026-12-27T15:14:05.437851Z ERROR codex_core::tools::router: error=exec_command failed: CreateProcess { message: "Rejected(\"approval request failed\")" }
+ERROR: Reconnecting... 1/5
+codex
+Ho preparato la proposta P11b rev. 1. La richiesta di autorizzazione alla scrittura è stata respinta dall’ambiente in sola lettura, quindi `docs/PROTOCOL_EQ8_P11B_DRAFT.md` resta da creare. Riporto qui il testo per la revisione di Claude.
+
+**P11b richiede accesso alle risposte osservate per la diagnosi del rumore.** Propongo di congelare prima la scelta del catalogo e di chiedere a Gianluca un’autorizzazione circoscritta ai residui M0 e alla stima interna M1. La decisione del 27 dicembre sul § 16 riguarda P11c–d. In questa sessione ho consultato protocolli, codice, percorsi e intestazioni dei predittori. Non ho calcolato residui osservati né eseguito simulazioni.
+
+# P11b — Secondo catalogo e rumore dell’efficienza BL
+
+**Proposta Codex, rev. 1 del 27/12/2026, per revisione di Claude**
+
+## 1. Obiettivo, regole e accesso al dato
+
+Per la nota di aprile, §§ 3, 7.1 e 12, eq. (8), (18)–(19) e (24), P11b stabilisce quale secondo catalogo affiancare a HMI 03 e come trattare il rumore nel confronto fra le due forme dell’efficienza. La scelta del catalogo misura quanta variazione di Ṫ² resta a pari T² e composizione. La diagnosi verifica quanto la dipendenza fra regioni, rotazioni e strumenti incida sul confronto. P11c userà questi risultati per calibrare l’inferenza su \(a_k,b_k,\delta_k\) e sul tempo comune \(\tau\).
+
+Si applicano il piano P11 accettato al giro 2, § 5.2, P11a rev. 3, il § 16 del programma e i due documenti del 27 dicembre nella cartella `reviews/P11_DATI_FISSI_20261227/`. Analisi post hoc su serie già studiate. Registrare gli accessi precedenti, incluso H6.
+
+Tre passaggi in ordine.
+
+1. **Disegno e prove artificiali.** Congelare testo, programmi, ambiente, prove numeriche, registro dei semi, liste positive di colonne e SHA-256 degli ingressi. Il selettore legge solo metadati e predittori. Escludere risposte, posizioni separate delle polarità, tilt, segni individuali, residui, generatori derivati dalle risposte e risultati di potenza. Improntare scelta, righe e blocchi prima di aprire \(y\).
+2. **Diagnosi osservata.** I residui M0 richiedono \(y\). Il § 16 richiede inoltre residui M1 dopo congelamento per costruire il generatore. Propongo di registrare nel verbale di congelamento un’autorizzazione esplicita di Gianluca a questo accesso diagnostico, incluso M1 interno sui blocchi di addestramento. Fino a quel momento eseguire il disegno e le prove sintetiche del § 6 con media artificiale. Lasciare pendenti diagnosi osservata e adozione. Leggere le risposte solo di HMI e del prescelto, in un processo isolato con registro delle colonne. Esportare statistiche aggregate e parametri del rumore. Escludere dalle uscite risposte e residui individuali, coefficienti di media, profili e confronti osservati delle forme. Restano chiusi gli accessi storici di P10b e B1.
+3. **Verifica sintetica.** Congelare l’algoritmo prima della diagnosi, poi improntare esito e scenari per P11c. La scelta del catalogo diventa definitiva al primo passaggio. Ogni modifica sostanziale richiede nuova revisione e dichiarazione degli accessi già avvenuti.
+
+## 2. Cataloghi, finestre e famiglie
+
+Nota §§ 4.1, 5.1, 6, 8.1 e 9.2–9.7, eq. (9), (13), (15)–(17).
+
+### HMI 03
+
+Usare R1 completo e C2 ricostruito come in A/P10b da `results/EQ8_HMI/R1/OBSERVED/ROWS_R1_sqrt_masked.csv`. Conservare `family_id`, T0 e R7 congelati. Riconciliare chiavi `HARPNUM,T_REC`, membri e pesi con A. HMI 01b resta il riferimento storico per O2.
+
+### Mount Wilson
+
+Usare `results/MWO_TILT_CATALOGUE_RELEASE/MWO_TILT_CATALOGUE_ALL_1974_2012.csv`, tabella ALL di B1 rev. 3, dal 01/03/1976 al **31/12/2009 incluso UTC** per `mwo_time_utc`, cicli 21–24. Tagliare prima di costruire famiglie, predittori e celle. Conservare il ciclo 24 parziale e contarne separatamente il contributo.
+
+Ricostruire le famiglie come in B0 mediante componenti connesse nello stesso emisfero fra CR consecutive, \(|\Delta\mathrm{lat}|\le5°\) e distanza circolare in longitudine ≤15°. Proseguire le catene al cambio di ciclo.
+
+Riprodurre entrambi i tagli di P11a § 6 per riscontro. Il taglio regionale con predittori ricalcolati è quello che interessa la scelta. Usare le aree giornaliere emisferiche H6 di B1, \(T=\sqrt{A/100}\), SG7 quadratico e sole CR complete entro il taglio.
+
+### MDI di ARISE v4.0
+
+Ho verificato la presenza locale di entrambi i fogli nella cartella `/storage/shared/gianluca/ARISE/A-live-homogeneous-database-of-solar-active-regions-4.0/`.
+
+- `database_remove_repeat_ARs.xlsx` è il primario.
+- `database_allARs.xlsx` serve per ricostruire i ritorni e verificare le esclusioni.
+- `results/EQ8_E/PREDICTORS_MDI_HMI.csv` contiene la serie E-a2 con strumento, copertura, `T_raw`, `T` e `Tdot_per_day`.
+
+Primo foglio, colonne A, B, G, H, K, L come in `scripts/eq8_e_power.py`. Chiave unica `(CR,Label)` interna a ciascun foglio. CR 1909–2096, passaggio \(X=\mathrm{CR}+1-\mathrm{lon}/360\), data come E-b dal 01/08/1996. La parte HMI di ARISE inizia alla **CR 2097**. Flusso \(\Phi=(F_{\rm pos}+|F_{\rm neg}|)/1{,}36\) sulla scala E-b, registrando le unità native. Cicli 23–24 secondo E-b con soli metadati MDI ed esclusione degli ambigui.
+
+Usare le sole righe MDI di E-a2. Ricalcolare SG7 quadratico sulla serie `T_raw` con maschere e unità E-a2. Riconciliare l’interno con la serie locale e verificare che nessuna finestra attraversi la CR 2097.
+
+### Deduplica e sovrapposizioni
+
+Trasformare le HARP P1 `primary` e `both` in coordinate P0 con `scripts/eq8_arise_match_p0.py`. Su `allARs` costruire catene B0 come sopra. Collegare il primario per CR, emisfero e distanze entro le stesse tolleranze, conservando tutti i candidati nelle ambiguità. Le etichette possono cambiare fra fogli.
+
+Usare anche le posizioni ARISE HMI dalla CR 2097 per l’audit. Eliminare l’intera componente MDI se contiene una riga HMI, tocca una HARP nello stesso emisfero entro ±1 CR e le tolleranze B0, oppure ha un NOAA comune documentato entro ±2 CR. I primari senza legame ad `allARs` restano nodi con posizione propria e stessi controlli. Riapplicare B0 sui primari collegando anche i membri della stessa catena. Contare esclusioni e ambiguità.
+
+Per MWO eseguire lo stesso audit geometrico e NOAA contro HMI. Usare le righe successive al taglio esclusivamente per rintracciare famiglie a cavallo. Escludere le famiglie condivise senza importare membri futuri nel disegno.
+
+MDI e MWO coprono insieme parte del 1996–2009. Tabulare intersezione temporale, CR×emisfero comuni, abbinamenti geometrici e componenti ambigue. **Entra in P11c un solo catalogo storico.**
+
+### R1, C2 e confrontabilità fisica
+
+Per entrambi i candidati documentare per riga le due finestre di sette CR dell’interpolazione lineare fra centri, una se coincidente. Richiedere supporto intero valido, senza estrapolazioni. Riportare differenze dalla maschera nativa P11a. HMI conserva il disegno congelato con audit del supporto originario. Registrare anche le calibrazioni esterne comuni. Ṫ al giorno, τ in anni di 365,25 giorni.
+
+R1 contiene tutte le regioni valide. C2, livello primario proposto per P11c, usa CR×emisfero con almeno tre membri. \(A\) aggrega con pesi di flusso normalizzati per cella. Iniettare il segnale regionale e aggregare successivamente anche la media non lineare.
+
+Composizione HMI originale. Per entrambi i candidati usare intercette ciclo×emisfero, \(|\mathrm{lat}|-15°\) per ciclo e \(\log(\Phi/\Phi_{\rm med})\). Per i raggruppamenti C2 usare il ciclo di massimo flusso come in B1. Eliminare solo categorie strutturalmente assenti sull’intero disegno.
+
+Risposta HMI `response_e_mm`, MWO B1 § 1, MDI lettore E1 di H6 aree con segno del ciclo pertinente. Prima della diagnosi verificare algebricamente su bipoli artificiali orientamento Joy, anti-Hale, unità e normalizzazione. Documentare fattori geometrici propri di ARISE e risposta effettiva. Se manca equivalenza a un fattore costante assorbibile nella composizione, sospendere quel congiunto. Vietate correzioni stimate dai contrasti osservati.
+
+## 3. Scelta irrevocabile sui predittori
+
+Nota §§ 3, 7.1 e 9.7.
+
+Blocchi consecutivi di 12 CR dalla prima CR, entrambi gli emisferi. Unire l’ultimo resto inferiore a 6 CR al precedente. Escludere dall’addestramento le 7 CR per lato attorno al test, ogni supporto SG condiviso e ogni famiglia del test. In C2 escludere l’intera cella contaminata. Conservare tutte le regioni del test.
+
+Richiedere rango pieno della composizione in ogni addestramento, valori singolari relativi \(>10^{-10}\) dopo normalizzazione delle colonne, almeno 100 celle totali, 8 blocchi con celle, 30 celle per emisfero, \(Q_0>0\) e \(Q>0\). Controllare specialmente gli ultimi blocchi MDI del ciclo 24. Escludere ogni candidato inammissibile con motivo. HMI inammissibile o entrambi i candidati esclusi comportano arresto prima delle risposte.
+
+Riprodurre \(Q,Q_0,Q/Q_0,n\) di P11a a pesi nativi. Per scegliere ricalcolare per entrambi con \(W=I\) su C2, \(X=[C,A T^2]\), \(z=A\dot T^2\), \(Q\) somma dei quadrati residui della proiezione di \(z\) su \(X\) e \(Q_0\) sulle sole intercette. Usare il punteggio adimensionale
+
+\[
+S=Q\,365{,}25^4/T_*^4,
+\]
+
+con \(T_*>0\) da `eq8_hmi_r1.reference`, mediana delle medie CR×emisfero di T0 su R1. Misura la leva sulla derivata annua al riferimento di ampiezza a parità di varianza di cella. Riportare quote di \(Q\) per ciclo e blocco, famiglie, regioni, celle, finestre perse e rango.
+
+**MWO è la scelta predefinita.** Scegliere MDI solo se unico ammissibile o se \(S_{\rm MDI}>1{,}20 S_{\rm MWO}\). Il 20% è il margine convenzionale proposto per cambiare il piano accettato. Escludere potenza, rumore stimato e risposta dalla decisione. Eseguire la prima prova congiunta artificiale HMI–MWO se ammissibile, anche se MDI vince.
+
+## 4. Diagnosi e scelta del rumore
+
+Nota §§ 7.1, 9.7 e 10.4–5. Applicare separatamente la stessa procedura a HMI e al secondo catalogo.
+
+Fissare prima del dato le classi di flusso ai terzili R1 di catalogo, quantile lineare, uguaglianze nella classe inferiore. In C2 usare i terzili del flusso totale di cella. Usare identificativi globali delle famiglie anche a cavallo dei cicli.
+
+### Modelli candidati
+
+Per HMI documentare separatamente A `fixed_theta(hmi)` con \(w=v/2\) e P10c con \(w=0\) e \(\phi=0{,}18\) nel generatore. Confrontare s1–s4 e bande storiche del riepilogo autorizzato. Registrare le differenze di perimetro.
+
+Per la nuova procedura G0 usare la struttura A con parametri ristimati su ciascun catalogo. Su R1 porre
+
+\[
+\Sigma_0=\operatorname{diag}\{s^2(\Phi/\Phi_{\rm med})^{2q}\}+vK+wF,
+\quad K_{ij}=1_{h_i=h_j}\phi^{|\mathrm{CR}_i-\mathrm{CR}_j|},
+\quad F_{ij}=1_{f_i=f_j}.
+\]
+
+G1 sostituisce la legge di potenza con tre scale regionali per classe, ammette correlazione emisferica \(\rho\) al posto dello zero fra emisferi e persistenza \((1-p)\phi^d+p\,0{,}8^d\). Famiglie senza coppie implicano \(w=0\) strutturale. C2 usa sempre \(A\Sigma A^\top\). R1 e C2 rappresentano gli stessi dati e le loro verosimiglianze non si moltiplicano.
+
+### Addestramento
+
+Su ogni addestramento R1 stimare M1 interno con \(c=0,\ldots,0{,}80\) a passo 0,05, composizione divisa per \(1+aT^2\), \(a=c/[(1-c)T_*^2]\). Primo fit OLS, poi due alternanze fra REML sui residui della media corrente con matrice di media corrente e profilo GLS M1 a rumore fissato. Parità al \(c\) minore.
+
+Vincoli proposti in Mm e Mm² per scale e varianze rispettivamente.
+
+| Parametro | Intervallo |
+|---|---|
+| \(s\) o scale di classe | 1–200 |
+| \(q\) | −1–0,5 |
+| \(v,w\) | 0–4000 |
+| \(\phi\) | 0–0,75 |
+| \(\rho\) | −0,8–0,8 |
+| \(p\) | 0–1 |
+
+L-BFGS-B in coordinate riscalate a \([0,1]\). Iniziali \((s,q,v,\phi,w)=(15;-0{,}25;25;0{,}18;12{,}5)\) e \((30;0;100;0{,}5;50)\). G1 parte con scale uguali a \(s\), \(\rho=0\) e \(p\) rispettivamente 0,1 e 0,5. Minimo convergente, parità a \(10^{-8}\) al primo avvio. Fallimento di entrambi gli avvii comporta arresto. Usare fattorizzazioni a rango ridotto e riscontri densi.
+
+### Residui osservati fuori blocco
+
+Per ogni addestramento stimare entrambi i rumori, rifare GLS M0 di sola composizione con ciascuno, separatamente R1 e C2. Sul test calcolare
+
+\[
+B=C_{\rm test}(C_{\rm train}^{\top}W C_{\rm train})^{-1}C_{\rm train}^{\top}W,
+\quad e=y_{\rm test}-B y_{\rm train},
+\]
+\[
+V=[I,-B]\Sigma_{(\rm test,train)}[I,-B]^\top,\qquad
+z_i=e_i/\sqrt{V_{ii}},
+\]
+
+con \(W=\Sigma_{\rm train}^{-1}\) al livello pertinente. Nessun aggiornamento dal test. Conservare anche il controllo M0 sul campione completo di P10c con la sua varianza proiettata.
+
+Unire le predizioni fuori blocco per chiave unica. Statistiche per catalogo, modello e livello, coppie non ordinate con peso unitario e distanze in CR effettive.
+
+- s1–s4 di P10c su C2, RMS globale anche R1, RMS e media per terzile e rapporto delle varianze alto/basso.
+- Pearson sulle medie di \(z\) per CR×emisfero, R1 pesato per flusso e C2 diretto. Stesso emisfero a \(d=1,2,3,4–6,7–12\), anche separato N e S. N–S a \(d=0\) e N(t) contro S(t+d) per \(d=\pm1,\pm2,\pm3\).
+- Media dei prodotti \(z_i z_j\) per membri della stessa famiglia a \(d=1\) e \(2–6\). Sottrarre la media delle altre coppie allo stesso \(d\) ed emisfero, ponderata secondo le coppie familiari. In C2 usare l’intersezione delle liste. Ripetere fra cicli diversi dello stesso emisfero a \(d=1–6\) e \(7–12\). Riportare prodotti delle medie dei blocchi consecutivi ai cambi ciclo e conteggi per confine.
+- Verifiche riservate, escluse dalla scelta del modello, su eccesso di curtosi entro cella come B1, quota \(|z|>2\) e correlazione dei quadrati delle medie a \(d=2–6\).
+
+Meno di 10 unità per gruppo o coppie, meno di 5 famiglie distinte per contrasto familiare o varianza nulla rendono la statistica indisponibile con causa. Se mancano RMS, classi, \(d=1\), entrambi i ritardi 2 e 3 o N–S simultaneo, diagnosi incompleta. Contrasto familiare assente con ritorni esistenti o pochi confini richiedono gli stress del § 5.
+
+### Adozione e verifica
+
+Score predittivo gaussiano marginale del blocco con M0 e \(V\),
+
+\[
+-\{\log|V|+e^\top V^{-1}e+n\log(2\pi)\}/(2n).
+\]
+
+Per ogni livello calcolare la media dei guadagni G1−G0 pesata per \(n\). **Adottare G1 nel singolo catalogo** se il guadagno C2 supera 0,01 nat/cella, quello R1 è ≥0 e il guadagno C2 è strettamente positivo in almeno due terzi dei blocchi non vuoti. Altrimenti usare G0.
+
+Ristimare il prescelto sull’intero catalogo per costruire il generatore M1 e la covarianza finale. Per ogni eventuale previsione O1 ripetere la scelta nei soli addestramenti esterni con blocchi interni e stesse esclusioni. Se impossibile, O1 indisponibile.
+
+Per ciascuno scenario del § 6 usare 500 sintetici pilota indipendenti per centro e deviazione standard di ciascuna statistica, quindi 1999 nuovi per il massimo degli scarti assoluti standardizzati su cataloghi, livelli e statistiche, includendo G0, G1 e procedura selezionata. Limite al 1900° massimo ordinato, estremi inclusi, \(p=(1+\#\{\max\ge\max_{\rm oss}\})/2000\). Coordinate strutturalmente degeneri escluse a priori. Scala simulata nulla richiede uguaglianza esatta. Altre degenerazioni inattese fermano il confronto.
+
+Mostrare separatamente M0, M1 e M2. Verificare la procedura selezionata con un massimo proprio sulle due serie e livelli, comprese le statistiche riservate. Un vettore osservato deve rientrare **per intero** nelle bande di uno stesso scenario. Se nessuno scenario centrale M0/M1 passa, sospendere la validazione del rumore anche se passa solo M2. Segnalare possibile segnale nella media. Nessun ritorno opportunistico a G0. Le bande sono condizionate a parametri stimati. Verificare la frequenza di esclusione su repliche indipendenti.
+
+## 5. Dipendenza fra cicli e cataloghi
+
+Nota §§ 8.1, 9.7 e 10.5.
+
+Verificare chiavi, catene, supporti SG e fonti comuni, distanza fra ultimo e primo membro, calibrazioni, cicli comuni e quote di leva. Un ciclo comune può avere un errore condiviso anche con anni disgiunti. Senza epoche comuni la correlazione simultanea fra strumenti non è stimabile.
+
+Riportare anche i prodotti delle medie \(z\) ai due lati del taglio per emisfero nelle ultime e prime 12 e 24 CR. Confrontarli nelle bande, descrittivi se meno di 10 coppie. Una mancata reiezione lascia aperta l’ipotesi di dipendenza.
+
+Assunzione primaria condizionata a predittori e composizione. Ammettere blocchi diagonali solo se audit pulito, supporti disgiunti e nessuna dipendenza documentata residua.
+
+Per gli stress introdurre una componente \(U\) per ciclo solare condivisa fra strumenti ed emisferi, carico regionale \(u_i=(|\mathrm{lat}_i|-15)/15\), e una componente temporale attraverso il taglio con distanza CR assoluta, stesso emisfero e \(\phi=0{,}8\). Per catalogo \(k\) aggiungere
+
+\[
+s_k\sqrt\eta\,u_i U_{\rm ciclo}+\sqrt{\eta v_k}\,L_{\rm CR,h},
+\]
+
+con \(U\) standard indipendenti per ciclo, \(L\) AR unitario, \(\eta=0{,}25\) e 1, invertendo anche il segno dei due carichi del secondo. \(s_k\) è la scala alla mediana. Se ci sono supporti comuni aggiungere una componente condivisa con carichi dati dai pesi SG della derivata normalizzati in norma euclidea per serie sorgente, ampiezza \(\sqrt{\eta v_k}\). Simulare e aggregare con \(A\).
+
+Se emerge dipendenza documentata, imporre in P11c covarianza a blocchi con termini incrociati di questi fattori, distribuzione congiunta anche per le evidenze e calibrazione sul caso peggiore degli scenari, inclusa \(\eta=0\). Se manca giustificazione dei carichi o l’audit trova duplicati irrisolti, fermare il prodotto indipendente e il verdetto congiunto. Consegnare disegni separati per revisione. Se il livello fallisce sotto dipendenza, sospendere il congiunto fino a nuova calibrazione.
+
+## 6. Sintetici, falsi positivi e stabilità numerica
+
+Nota §§ 3, 7.1, 9.7 e 12.
+
+Prima dell’accesso usare intercette 10 Mm, altre colonne zero e G0 alla prima iniziale. Dopo accesso usare numeratore M1 interno per catalogo ed errori centrati ricavati dal REML M1 post-congelamento. Condizionare a disegno, supporti, selezione di regioni e famiglie osservati. Controllare identità di maschere, flussi, classi e aggregazione in ogni replica. La calibrazione resta condizionata alla selezione osservabile. Una selezione ignota dipendente da \(y\) rimane fuori dalla verifica.
+
+**Tredici scenari di rumore**, nell’ordine seguente, partendo da G0 stimato per entrambi.
+
+1. Base.
+2. \(\phi=0{,}6\).
+3. \(w=v/2\).
+4. \(\phi=0{,}6,\ w=v\).
+5. G1 stimato.
+6. G1 con innovazioni regionali t₅ standardizzate e \(p=0{,}5\).
+7. Stress di confine con \(\eta=1\), segno positivo.
+8. Stesso stress, segno negativo.
+9. Stress con \(\eta=0{,}25\), segno positivo.
+10. Stesso stress, segno negativo.
+11. Solo HMI persistente e familiare.
+12. Solo il secondo persistente e familiare.
+13. Controllo semiparametrico § 16 con residui R1 M1 centrati per cella, segni per famiglia e medie di cella con moltiplicatori gaussiani Bartlett di banda 6 come B1. Ricentratura esatta dopo i segni. Per celle singole usare la sola media.
+
+Negli stress 7–12 usare \(\phi=0{,}6,w=v\) nei cataloghi interessati. Se \(v=0\) negli stress usare \(v=\max(v,0.1s^2)\).
+
+Per scenario generare sette medie.
+
+- M0.
+- M1 con coppie \((c_H,c_k)\) pari a \((0{,}10;0{,}10),(0;0{,}10),(0{,}10;0),(0{,}45;0{,}45)\).
+- M2 con entrambe a 0,10 e τ comune da \(\delta_H=0{,}20\) secondo P11a § 4.
+- M2 a τ=1 anno e \(c=(0{,}10;0)\).
+
+Sono 91 combinazioni. **Sotto M2 il rifiuto di M1 da parte di Λ₂₁ misura potenza.** Misurare separatamente la falsa segnalazione di rumore sotto M2 corretto tramite bande generate sotto la medesima media, la frequenza di adozione G1 e le mancate diagnosi.
+
+Per ogni replica ricreare \(y\) R1 e C2 derivata, ripetere blocchi, stima, scelta, ristima, GLS e controlli. Riutilizzare soltanto matrici indipendenti da \(y\).
+
+Prova di livello P11b su C2 con Λ₁₀ e Λ₂₁ da due volte le differenze di log-verosimiglianza gaussiane profilate, rumore selezionato comune alle forme nella replica, composizioni e \(c\) separati, unico τ. Usare nodi \(c\) e τ P10b aggiungendo le verità, zero, assi e chiusure di sola derivata nel limite comune \(\tau\to\infty\) con \(b_k\) liberi. Sommare i profili per τ prima del massimo nel caso indipendente. P11b mette alla prova il prodotto anche nei mondi dipendenti. P11c ricalcola le proprie soglie.
+
+Per scenario usare **1999 repliche di calibrazione e 2000 di verifica indipendenti**. Soglia massima dei quantili `higher` 0,99 su tutte le nulle pertinenti. Rifiuto stretto. Per Λ₂₁ le nulle sono M0 e M1, per Λ₁₀ solo M0. Limite superiore Clopper–Pearson unilaterale a \(0{,}05/78\) sui \(13\times(5+1)\) conteggi di verifica. Tutti devono essere ≤5% per procedere col riferimento indipendente.
+
+Riportare anche Wilson 95%, denominatori, frequenze per modello adottato e guadagni. Se il controllo fallisce fermare la certificazione, identificare scenario e causa, richiedere revisione prima di riaprire. Se passa, validità limitata alla griglia. P11c rifà tutte le calibrazioni con procedura definitiva, disturbi, scelta e stima ripetute, generatori asimmetrici, M3/M5, prior e inversioni.
+
+Riprendere integralmente il controllo numerico P10b, inclusi casi entro 10% dalla soglia e di bordo, primi 200 per scenario, griglie annidate conservando nodi speciali, poi ulteriore dimezzamento, tolleranza 0,02 e cambi di classe ≤1% per scenario. Controllare anche soglie ricalcolate raffinando tutti i casi di calibrazione sopra il 98° percentile per nulla. Registrare gli scarti.
+
+Λ sotto \(-10^{-9}\), valori non finiti, Cholesky fallita, chiave mancante, replica fallita o discrepanza irrisolta comportano arresto senza sostituzione. Piccoli negativi entro tolleranza a zero. Il controllo storico P10b resta registrato.
+
+## 7. Semi, risorse, uscite e responsabilità
+
+**Intervallo candidato 874_000_000–874_999_999.** La ricerca con `grep` in `scripts/` e `docs/SEED_REGISTRY.md` non ha trovato occorrenze letterali nella fascia 870–879 milioni. Prima di assegnare i semi, ricontrollare anche basi, offset, progressioni e prenotazioni indirette con espansione. Registrare l’intervallo al congelamento e fermarsi per collisioni.
+
+Seme \(874\,000\,000+100\,000f+1000j+r\) con \(j=7\,\mathrm{mondo}+\mathrm{media}\) a base zero. \(f=0\) prove, 1 timing, 2 pilota. Per bande, calibrazione e verifica usare rispettivamente \(f=3,5,7\) più \(\lfloor r/1000\rfloor\) e resto \(r\bmod1000\) nella formula. \(f=9\) per il riscontro indipendente sintetico. PCG64 con `SeedSequence` e figli fissi per cataloghi, componenti comuni e innovazioni. Una replica congiunta per seme. Il riconteggio della stessa replica usa gli stessi figli.
+
+Costo ordinario \(91(500+1999+1999+2000)=591\,318\) repliche congiunte, oltre a prove e raffinamenti. Misurare prima 32 repliche complete per scenario senza risposte vere. Registrare RAM, tempo normale e fine, spazio su disco. A 1 s/replica e 12 processi efficienti circa 13,7 ore, a 10 s circa 137 ore, prima dei raffinamenti. Sono proiezioni illustrative. Usare i tempi misurati per il calendario, BLAS a un thread, corse lunghe notturne automatiche a lotti riprendibili e checkpoint atomici per chiave. Se il preventivo supera le risorse assegnate, rivedere il piano prima dell’accesso.
+
+**Claude revisiona il testo e implementa** `scripts/eq8_p11b.py` e i controlli separati. In `results/EQ8_P11B/` produrre i seguenti file.
+
+| Uscite | Contenuto |
+|---|---|
+| `FREEZE_P11B.json`, `ACCESS.json` | Impronte, ambiente, autorizzazione, colonne e cronologia |
+| `DESIGN.csv`, `MEMBERS.csv`, `MATCH_AUDIT.csv`, `CHOICE.json`, `FOLDS.csv` | Chiavi, supporti, famiglie, esclusioni, punteggi, scelta e blocchi |
+| `NOISE.csv`, `SCORES.csv`, `BANDS.csv`, `DEPENDENCE.json` | Covarianze, convergenza, guadagni, diagnostiche osservate, estremi, scenari, conteggi e dipendenze |
+| `REPLICATES.jsonl.gz`, `LEVEL.csv`, `NUMERIC.json`, `TIMING.json` | Fase, scenario, media, replica, seme, selezioni, statistiche, fallimenti e costi |
+| `STATUS.json` e ricevuta finale | Accesso pendente, esclusioni, adeguatezza, dipendenza, arresti, livello e perimetro verificato |
+
+**Codex rivede prima del congelamento** filtri di lettura, equivalenza fisica E1/B1, famiglie transitive, date, SG e unità, Q e scelta, separazione dei blocchi, REML e varianza predittiva, bande e selezione replicata, dipendenza, semi, costi e stabilità.
+
+Prove obbligatorie con ritorni a cavallo di ciclo, lacune, supporti al bordo, cataloghi duplicati, perdita di rango, covarianza densa contro fattorizzata con errore relativo ≤\(10^{-8}\) su score e varianze con pavimento 1, segnale M2 e nulli. Dopo la corsa Claude e Codex ricontano indipendentemente da chiavi, statistiche e repliche. Confrontano scelte, massimi, bande, falsi positivi e arresti prima del passaggio a P11c. Claude aggiorna il documento di passaggio e la proposta per la tabella D dopo doppio riscontro.
+
+## 8. Vincolo per P11c–d
+
+Congelare in P11c la modifica dichiarata del § 16 di Gianluca. Riportare sempre in P11d stime ed errori di \(a_k,b_k,\delta_k,\tau\), mediana, 1σ, intervalli 5–95% e 95% e inversione calibrata, anche per insiemi disgiunti o illimitati. Scrivere **«τ non identificato sul dato»** se falliscono O3 o identificazione. Conservare O1–O3 e soglia di discriminazione dell’80%.
+
+Includere probabilità percentuali M0/M1/M2, prior e sensibilità, classi di affidabilità e Brier, superamenti di 0,5/1/2 anni contro prior, limiti al 95%, Λ₂₁ e Λ₁₀ con p calibrati, potenza ed effetto minimo rilevabile. Ogni uscita porta l’etichetta calibrato, nominale o non affidabile. In caso di impedimento numerico dichiarare l’uscita indisponibile e il motivo.
+
+**Restano da verificare prima del congelamento** l’espansione degli intervalli di semi calcolati indirettamente, l’ammissibilità dei blocchi del ciclo 24 parziale, l’equivalenza fisica della risposta ARISE e i tempi misurati. Le soglie nuove di scelta e adozione sono proposte di questa revisione.
+tokens used
+57,701
+Ho preparato la proposta P11b rev. 1. La richiesta di autorizzazione alla scrittura è stata respinta dall’ambiente in sola lettura, quindi `docs/PROTOCOL_EQ8_P11B_DRAFT.md` resta da creare. Riporto qui il testo per la revisione di Claude.
+
+**P11b richiede accesso alle risposte osservate per la diagnosi del rumore.** Propongo di congelare prima la scelta del catalogo e di chiedere a Gianluca un’autorizzazione circoscritta ai residui M0 e alla stima interna M1. La decisione del 27 dicembre sul § 16 riguarda P11c–d. In questa sessione ho consultato protocolli, codice, percorsi e intestazioni dei predittori. Non ho calcolato residui osservati né eseguito simulazioni.
+
+# P11b — Secondo catalogo e rumore dell’efficienza BL
+
+**Proposta Codex, rev. 1 del 27/12/2026, per revisione di Claude**
+
+## 1. Obiettivo, regole e accesso al dato
+
+Per la nota di aprile, §§ 3, 7.1 e 12, eq. (8), (18)–(19) e (24), P11b stabilisce quale secondo catalogo affiancare a HMI 03 e come trattare il rumore nel confronto fra le due forme dell’efficienza. La scelta del catalogo misura quanta variazione di Ṫ² resta a pari T² e composizione. La diagnosi verifica quanto la dipendenza fra regioni, rotazioni e strumenti incida sul confronto. P11c userà questi risultati per calibrare l’inferenza su \(a_k,b_k,\delta_k\) e sul tempo comune \(\tau\).
+
+Si applicano il piano P11 accettato al giro 2, § 5.2, P11a rev. 3, il § 16 del programma e i due documenti del 27 dicembre nella cartella `reviews/P11_DATI_FISSI_20261227/`. Analisi post hoc su serie già studiate. Registrare gli accessi precedenti, incluso H6.
+
+Tre passaggi in ordine.
+
+1. **Disegno e prove artificiali.** Congelare testo, programmi, ambiente, prove numeriche, registro dei semi, liste positive di colonne e SHA-256 degli ingressi. Il selettore legge solo metadati e predittori. Escludere risposte, posizioni separate delle polarità, tilt, segni individuali, residui, generatori derivati dalle risposte e risultati di potenza. Improntare scelta, righe e blocchi prima di aprire \(y\).
+2. **Diagnosi osservata.** I residui M0 richiedono \(y\). Il § 16 richiede inoltre residui M1 dopo congelamento per costruire il generatore. Propongo di registrare nel verbale di congelamento un’autorizzazione esplicita di Gianluca a questo accesso diagnostico, incluso M1 interno sui blocchi di addestramento. Fino a quel momento eseguire il disegno e le prove sintetiche del § 6 con media artificiale. Lasciare pendenti diagnosi osservata e adozione. Leggere le risposte solo di HMI e del prescelto, in un processo isolato con registro delle colonne. Esportare statistiche aggregate e parametri del rumore. Escludere dalle uscite risposte e residui individuali, coefficienti di media, profili e confronti osservati delle forme. Restano chiusi gli accessi storici di P10b e B1.
+3. **Verifica sintetica.** Congelare l’algoritmo prima della diagnosi, poi improntare esito e scenari per P11c. La scelta del catalogo diventa definitiva al primo passaggio. Ogni modifica sostanziale richiede nuova revisione e dichiarazione degli accessi già avvenuti.
+
+## 2. Cataloghi, finestre e famiglie
+
+Nota §§ 4.1, 5.1, 6, 8.1 e 9.2–9.7, eq. (9), (13), (15)–(17).
+
+### HMI 03
+
+Usare R1 completo e C2 ricostruito come in A/P10b da `results/EQ8_HMI/R1/OBSERVED/ROWS_R1_sqrt_masked.csv`. Conservare `family_id`, T0 e R7 congelati. Riconciliare chiavi `HARPNUM,T_REC`, membri e pesi con A. HMI 01b resta il riferimento storico per O2.
+
+### Mount Wilson
+
+Usare `results/MWO_TILT_CATALOGUE_RELEASE/MWO_TILT_CATALOGUE_ALL_1974_2012.csv`, tabella ALL di B1 rev. 3, dal 01/03/1976 al **31/12/2009 incluso UTC** per `mwo_time_utc`, cicli 21–24. Tagliare prima di costruire famiglie, predittori e celle. Conservare il ciclo 24 parziale e contarne separatamente il contributo.
+
+Ricostruire le famiglie come in B0 mediante componenti connesse nello stesso emisfero fra CR consecutive, \(|\Delta\mathrm{lat}|\le5°\) e distanza circolare in longitudine ≤15°. Proseguire le catene al cambio di ciclo.
+
+Riprodurre entrambi i tagli di P11a § 6 per riscontro. Il taglio regionale con predittori ricalcolati è quello che interessa la scelta. Usare le aree giornaliere emisferiche H6 di B1, \(T=\sqrt{A/100}\), SG7 quadratico e sole CR complete entro il taglio.
+
+### MDI di ARISE v4.0
+
+Ho verificato la presenza locale di entrambi i fogli nella cartella `/storage/shared/gianluca/ARISE/A-live-homogeneous-database-of-solar-active-regions-4.0/`.
+
+- `database_remove_repeat_ARs.xlsx` è il primario.
+- `database_allARs.xlsx` serve per ricostruire i ritorni e verificare le esclusioni.
+- `results/EQ8_E/PREDICTORS_MDI_HMI.csv` contiene la serie E-a2 con strumento, copertura, `T_raw`, `T` e `Tdot_per_day`.
+
+Primo foglio, colonne A, B, G, H, K, L come in `scripts/eq8_e_power.py`. Chiave unica `(CR,Label)` interna a ciascun foglio. CR 1909–2096, passaggio \(X=\mathrm{CR}+1-\mathrm{lon}/360\), data come E-b dal 01/08/1996. La parte HMI di ARISE inizia alla **CR 2097**. Flusso \(\Phi=(F_{\rm pos}+|F_{\rm neg}|)/1{,}36\) sulla scala E-b, registrando le unità native. Cicli 23–24 secondo E-b con soli metadati MDI ed esclusione degli ambigui.
+
+Usare le sole righe MDI di E-a2. Ricalcolare SG7 quadratico sulla serie `T_raw` con maschere e unità E-a2. Riconciliare l’interno con la serie locale e verificare che nessuna finestra attraversi la CR 2097.
+
+### Deduplica e sovrapposizioni
+
+Trasformare le HARP P1 `primary` e `both` in coordinate P0 con `scripts/eq8_arise_match_p0.py`. Su `allARs` costruire catene B0 come sopra. Collegare il primario per CR, emisfero e distanze entro le stesse tolleranze, conservando tutti i candidati nelle ambiguità. Le etichette possono cambiare fra fogli.
+
+Usare anche le posizioni ARISE HMI dalla CR 2097 per l’audit. Eliminare l’intera componente MDI se contiene una riga HMI, tocca una HARP nello stesso emisfero entro ±1 CR e le tolleranze B0, oppure ha un NOAA comune documentato entro ±2 CR. I primari senza legame ad `allARs` restano nodi con posizione propria e stessi controlli. Riapplicare B0 sui primari collegando anche i membri della stessa catena. Contare esclusioni e ambiguità.
+
+Per MWO eseguire lo stesso audit geometrico e NOAA contro HMI. Usare le righe successive al taglio esclusivamente per rintracciare famiglie a cavallo. Escludere le famiglie condivise senza importare membri futuri nel disegno.
+
+MDI e MWO coprono insieme parte del 1996–2009. Tabulare intersezione temporale, CR×emisfero comuni, abbinamenti geometrici e componenti ambigue. **Entra in P11c un solo catalogo storico.**
+
+### R1, C2 e confrontabilità fisica
+
+Per entrambi i candidati documentare per riga le due finestre di sette CR dell’interpolazione lineare fra centri, una se coincidente. Richiedere supporto intero valido, senza estrapolazioni. Riportare differenze dalla maschera nativa P11a. HMI conserva il disegno congelato con audit del supporto originario. Registrare anche le calibrazioni esterne comuni. Ṫ al giorno, τ in anni di 365,25 giorni.
+
+R1 contiene tutte le regioni valide. C2, livello primario proposto per P11c, usa CR×emisfero con almeno tre membri. \(A\) aggrega con pesi di flusso normalizzati per cella. Iniettare il segnale regionale e aggregare successivamente anche la media non lineare.
+
+Composizione HMI originale. Per entrambi i candidati usare intercette ciclo×emisfero, \(|\mathrm{lat}|-15°\) per ciclo e \(\log(\Phi/\Phi_{\rm med})\). Per i raggruppamenti C2 usare il ciclo di massimo flusso come in B1. Eliminare solo categorie strutturalmente assenti sull’intero disegno.
+
+Risposta HMI `response_e_mm`, MWO B1 § 1, MDI lettore E1 di H6 aree con segno del ciclo pertinente. Prima della diagnosi verificare algebricamente su bipoli artificiali orientamento Joy, anti-Hale, unità e normalizzazione. Documentare fattori geometrici propri di ARISE e risposta effettiva. Se manca equivalenza a un fattore costante assorbibile nella composizione, sospendere quel congiunto. Vietate correzioni stimate dai contrasti osservati.
+
+## 3. Scelta irrevocabile sui predittori
+
+Nota §§ 3, 7.1 e 9.7.
+
+Blocchi consecutivi di 12 CR dalla prima CR, entrambi gli emisferi. Unire l’ultimo resto inferiore a 6 CR al precedente. Escludere dall’addestramento le 7 CR per lato attorno al test, ogni supporto SG condiviso e ogni famiglia del test. In C2 escludere l’intera cella contaminata. Conservare tutte le regioni del test.
+
+Richiedere rango pieno della composizione in ogni addestramento, valori singolari relativi \(>10^{-10}\) dopo normalizzazione delle colonne, almeno 100 celle totali, 8 blocchi con celle, 30 celle per emisfero, \(Q_0>0\) e \(Q>0\). Controllare specialmente gli ultimi blocchi MDI del ciclo 24. Escludere ogni candidato inammissibile con motivo. HMI inammissibile o entrambi i candidati esclusi comportano arresto prima delle risposte.
+
+Riprodurre \(Q,Q_0,Q/Q_0,n\) di P11a a pesi nativi. Per scegliere ricalcolare per entrambi con \(W=I\) su C2, \(X=[C,A T^2]\), \(z=A\dot T^2\), \(Q\) somma dei quadrati residui della proiezione di \(z\) su \(X\) e \(Q_0\) sulle sole intercette. Usare il punteggio adimensionale
+
+\[
+S=Q\,365{,}25^4/T_*^4,
+\]
+
+con \(T_*>0\) da `eq8_hmi_r1.reference`, mediana delle medie CR×emisfero di T0 su R1. Misura la leva sulla derivata annua al riferimento di ampiezza a parità di varianza di cella. Riportare quote di \(Q\) per ciclo e blocco, famiglie, regioni, celle, finestre perse e rango.
+
+**MWO è la scelta predefinita.** Scegliere MDI solo se unico ammissibile o se \(S_{\rm MDI}>1{,}20 S_{\rm MWO}\). Il 20% è il margine convenzionale proposto per cambiare il piano accettato. Escludere potenza, rumore stimato e risposta dalla decisione. Eseguire la prima prova congiunta artificiale HMI–MWO se ammissibile, anche se MDI vince.
+
+## 4. Diagnosi e scelta del rumore
+
+Nota §§ 7.1, 9.7 e 10.4–5. Applicare separatamente la stessa procedura a HMI e al secondo catalogo.
+
+Fissare prima del dato le classi di flusso ai terzili R1 di catalogo, quantile lineare, uguaglianze nella classe inferiore. In C2 usare i terzili del flusso totale di cella. Usare identificativi globali delle famiglie anche a cavallo dei cicli.
+
+### Modelli candidati
+
+Per HMI documentare separatamente A `fixed_theta(hmi)` con \(w=v/2\) e P10c con \(w=0\) e \(\phi=0{,}18\) nel generatore. Confrontare s1–s4 e bande storiche del riepilogo autorizzato. Registrare le differenze di perimetro.
+
+Per la nuova procedura G0 usare la struttura A con parametri ristimati su ciascun catalogo. Su R1 porre
+
+\[
+\Sigma_0=\operatorname{diag}\{s^2(\Phi/\Phi_{\rm med})^{2q}\}+vK+wF,
+\quad K_{ij}=1_{h_i=h_j}\phi^{|\mathrm{CR}_i-\mathrm{CR}_j|},
+\quad F_{ij}=1_{f_i=f_j}.
+\]
+
+G1 sostituisce la legge di potenza con tre scale regionali per classe, ammette correlazione emisferica \(\rho\) al posto dello zero fra emisferi e persistenza \((1-p)\phi^d+p\,0{,}8^d\). Famiglie senza coppie implicano \(w=0\) strutturale. C2 usa sempre \(A\Sigma A^\top\). R1 e C2 rappresentano gli stessi dati e le loro verosimiglianze non si moltiplicano.
+
+### Addestramento
+
+Su ogni addestramento R1 stimare M1 interno con \(c=0,\ldots,0{,}80\) a passo 0,05, composizione divisa per \(1+aT^2\), \(a=c/[(1-c)T_*^2]\). Primo fit OLS, poi due alternanze fra REML sui residui della media corrente con matrice di media corrente e profilo GLS M1 a rumore fissato. Parità al \(c\) minore.
+
+Vincoli proposti in Mm e Mm² per scale e varianze rispettivamente.
+
+| Parametro | Intervallo |
+|---|---|
+| \(s\) o scale di classe | 1–200 |
+| \(q\) | −1–0,5 |
+| \(v,w\) | 0–4000 |
+| \(\phi\) | 0–0,75 |
+| \(\rho\) | −0,8–0,8 |
+| \(p\) | 0–1 |
+
+L-BFGS-B in coordinate riscalate a \([0,1]\). Iniziali \((s,q,v,\phi,w)=(15;-0{,}25;25;0{,}18;12{,}5)\) e \((30;0;100;0{,}5;50)\). G1 parte con scale uguali a \(s\), \(\rho=0\) e \(p\) rispettivamente 0,1 e 0,5. Minimo convergente, parità a \(10^{-8}\) al primo avvio. Fallimento di entrambi gli avvii comporta arresto. Usare fattorizzazioni a rango ridotto e riscontri densi.
+
+### Residui osservati fuori blocco
+
+Per ogni addestramento stimare entrambi i rumori, rifare GLS M0 di sola composizione con ciascuno, separatamente R1 e C2. Sul test calcolare
+
+\[
+B=C_{\rm test}(C_{\rm train}^{\top}W C_{\rm train})^{-1}C_{\rm train}^{\top}W,
+\quad e=y_{\rm test}-B y_{\rm train},
+\]
+\[
+V=[I,-B]\Sigma_{(\rm test,train)}[I,-B]^\top,\qquad
+z_i=e_i/\sqrt{V_{ii}},
+\]
+
+con \(W=\Sigma_{\rm train}^{-1}\) al livello pertinente. Nessun aggiornamento dal test. Conservare anche il controllo M0 sul campione completo di P10c con la sua varianza proiettata.
+
+Unire le predizioni fuori blocco per chiave unica. Statistiche per catalogo, modello e livello, coppie non ordinate con peso unitario e distanze in CR effettive.
+
+- s1–s4 di P10c su C2, RMS globale anche R1, RMS e media per terzile e rapporto delle varianze alto/basso.
+- Pearson sulle medie di \(z\) per CR×emisfero, R1 pesato per flusso e C2 diretto. Stesso emisfero a \(d=1,2,3,4–6,7–12\), anche separato N e S. N–S a \(d=0\) e N(t) contro S(t+d) per \(d=\pm1,\pm2,\pm3\).
+- Media dei prodotti \(z_i z_j\) per membri della stessa famiglia a \(d=1\) e \(2–6\). Sottrarre la media delle altre coppie allo stesso \(d\) ed emisfero, ponderata secondo le coppie familiari. In C2 usare l’intersezione delle liste. Ripetere fra cicli diversi dello stesso emisfero a \(d=1–6\) e \(7–12\). Riportare prodotti delle medie dei blocchi consecutivi ai cambi ciclo e conteggi per confine.
+- Verifiche riservate, escluse dalla scelta del modello, su eccesso di curtosi entro cella come B1, quota \(|z|>2\) e correlazione dei quadrati delle medie a \(d=2–6\).
+
+Meno di 10 unità per gruppo o coppie, meno di 5 famiglie distinte per contrasto familiare o varianza nulla rendono la statistica indisponibile con causa. Se mancano RMS, classi, \(d=1\), entrambi i ritardi 2 e 3 o N–S simultaneo, diagnosi incompleta. Contrasto familiare assente con ritorni esistenti o pochi confini richiedono gli stress del § 5.
+
+### Adozione e verifica
+
+Score predittivo gaussiano marginale del blocco con M0 e \(V\),
+
+\[
+-\{\log|V|+e^\top V^{-1}e+n\log(2\pi)\}/(2n).
+\]
+
+Per ogni livello calcolare la media dei guadagni G1−G0 pesata per \(n\). **Adottare G1 nel singolo catalogo** se il guadagno C2 supera 0,01 nat/cella, quello R1 è ≥0 e il guadagno C2 è strettamente positivo in almeno due terzi dei blocchi non vuoti. Altrimenti usare G0.
+
+Ristimare il prescelto sull’intero catalogo per costruire il generatore M1 e la covarianza finale. Per ogni eventuale previsione O1 ripetere la scelta nei soli addestramenti esterni con blocchi interni e stesse esclusioni. Se impossibile, O1 indisponibile.
+
+Per ciascuno scenario del § 6 usare 500 sintetici pilota indipendenti per centro e deviazione standard di ciascuna statistica, quindi 1999 nuovi per il massimo degli scarti assoluti standardizzati su cataloghi, livelli e statistiche, includendo G0, G1 e procedura selezionata. Limite al 1900° massimo ordinato, estremi inclusi, \(p=(1+\#\{\max\ge\max_{\rm oss}\})/2000\). Coordinate strutturalmente degeneri escluse a priori. Scala simulata nulla richiede uguaglianza esatta. Altre degenerazioni inattese fermano il confronto.
+
+Mostrare separatamente M0, M1 e M2. Verificare la procedura selezionata con un massimo proprio sulle due serie e livelli, comprese le statistiche riservate. Un vettore osservato deve rientrare **per intero** nelle bande di uno stesso scenario. Se nessuno scenario centrale M0/M1 passa, sospendere la validazione del rumore anche se passa solo M2. Segnalare possibile segnale nella media. Nessun ritorno opportunistico a G0. Le bande sono condizionate a parametri stimati. Verificare la frequenza di esclusione su repliche indipendenti.
+
+## 5. Dipendenza fra cicli e cataloghi
+
+Nota §§ 8.1, 9.7 e 10.5.
+
+Verificare chiavi, catene, supporti SG e fonti comuni, distanza fra ultimo e primo membro, calibrazioni, cicli comuni e quote di leva. Un ciclo comune può avere un errore condiviso anche con anni disgiunti. Senza epoche comuni la correlazione simultanea fra strumenti non è stimabile.
+
+Riportare anche i prodotti delle medie \(z\) ai due lati del taglio per emisfero nelle ultime e prime 12 e 24 CR. Confrontarli nelle bande, descrittivi se meno di 10 coppie. Una mancata reiezione lascia aperta l’ipotesi di dipendenza.
+
+Assunzione primaria condizionata a predittori e composizione. Ammettere blocchi diagonali solo se audit pulito, supporti disgiunti e nessuna dipendenza documentata residua.
+
+Per gli stress introdurre una componente \(U\) per ciclo solare condivisa fra strumenti ed emisferi, carico regionale \(u_i=(|\mathrm{lat}_i|-15)/15\), e una componente temporale attraverso il taglio con distanza CR assoluta, stesso emisfero e \(\phi=0{,}8\). Per catalogo \(k\) aggiungere
+
+\[
+s_k\sqrt\eta\,u_i U_{\rm ciclo}+\sqrt{\eta v_k}\,L_{\rm CR,h},
+\]
+
+con \(U\) standard indipendenti per ciclo, \(L\) AR unitario, \(\eta=0{,}25\) e 1, invertendo anche il segno dei due carichi del secondo. \(s_k\) è la scala alla mediana. Se ci sono supporti comuni aggiungere una componente condivisa con carichi dati dai pesi SG della derivata normalizzati in norma euclidea per serie sorgente, ampiezza \(\sqrt{\eta v_k}\). Simulare e aggregare con \(A\).
+
+Se emerge dipendenza documentata, imporre in P11c covarianza a blocchi con termini incrociati di questi fattori, distribuzione congiunta anche per le evidenze e calibrazione sul caso peggiore degli scenari, inclusa \(\eta=0\). Se manca giustificazione dei carichi o l’audit trova duplicati irrisolti, fermare il prodotto indipendente e il verdetto congiunto. Consegnare disegni separati per revisione. Se il livello fallisce sotto dipendenza, sospendere il congiunto fino a nuova calibrazione.
+
+## 6. Sintetici, falsi positivi e stabilità numerica
+
+Nota §§ 3, 7.1, 9.7 e 12.
+
+Prima dell’accesso usare intercette 10 Mm, altre colonne zero e G0 alla prima iniziale. Dopo accesso usare numeratore M1 interno per catalogo ed errori centrati ricavati dal REML M1 post-congelamento. Condizionare a disegno, supporti, selezione di regioni e famiglie osservati. Controllare identità di maschere, flussi, classi e aggregazione in ogni replica. La calibrazione resta condizionata alla selezione osservabile. Una selezione ignota dipendente da \(y\) rimane fuori dalla verifica.
+
+**Tredici scenari di rumore**, nell’ordine seguente, partendo da G0 stimato per entrambi.
+
+1. Base.
+2. \(\phi=0{,}6\).
+3. \(w=v/2\).
+4. \(\phi=0{,}6,\ w=v\).
+5. G1 stimato.
+6. G1 con innovazioni regionali t₅ standardizzate e \(p=0{,}5\).
+7. Stress di confine con \(\eta=1\), segno positivo.
+8. Stesso stress, segno negativo.
+9. Stress con \(\eta=0{,}25\), segno positivo.
+10. Stesso stress, segno negativo.
+11. Solo HMI persistente e familiare.
+12. Solo il secondo persistente e familiare.
+13. Controllo semiparametrico § 16 con residui R1 M1 centrati per cella, segni per famiglia e medie di cella con moltiplicatori gaussiani Bartlett di banda 6 come B1. Ricentratura esatta dopo i segni. Per celle singole usare la sola media.
+
+Negli stress 7–12 usare \(\phi=0{,}6,w=v\) nei cataloghi interessati. Se \(v=0\) negli stress usare \(v=\max(v,0.1s^2)\).
+
+Per scenario generare sette medie.
+
+- M0.
+- M1 con coppie \((c_H,c_k)\) pari a \((0{,}10;0{,}10),(0;0{,}10),(0{,}10;0),(0{,}45;0{,}45)\).
+- M2 con entrambe a 0,10 e τ comune da \(\delta_H=0{,}20\) secondo P11a § 4.
+- M2 a τ=1 anno e \(c=(0{,}10;0)\).
+
+Sono 91 combinazioni. **Sotto M2 il rifiuto di M1 da parte di Λ₂₁ misura potenza.** Misurare separatamente la falsa segnalazione di rumore sotto M2 corretto tramite bande generate sotto la medesima media, la frequenza di adozione G1 e le mancate diagnosi.
+
+Per ogni replica ricreare \(y\) R1 e C2 derivata, ripetere blocchi, stima, scelta, ristima, GLS e controlli. Riutilizzare soltanto matrici indipendenti da \(y\).
+
+Prova di livello P11b su C2 con Λ₁₀ e Λ₂₁ da due volte le differenze di log-verosimiglianza gaussiane profilate, rumore selezionato comune alle forme nella replica, composizioni e \(c\) separati, unico τ. Usare nodi \(c\) e τ P10b aggiungendo le verità, zero, assi e chiusure di sola derivata nel limite comune \(\tau\to\infty\) con \(b_k\) liberi. Sommare i profili per τ prima del massimo nel caso indipendente. P11b mette alla prova il prodotto anche nei mondi dipendenti. P11c ricalcola le proprie soglie.
+
+Per scenario usare **1999 repliche di calibrazione e 2000 di verifica indipendenti**. Soglia massima dei quantili `higher` 0,99 su tutte le nulle pertinenti. Rifiuto stretto. Per Λ₂₁ le nulle sono M0 e M1, per Λ₁₀ solo M0. Limite superiore Clopper–Pearson unilaterale a \(0{,}05/78\) sui \(13\times(5+1)\) conteggi di verifica. Tutti devono essere ≤5% per procedere col riferimento indipendente.
+
+Riportare anche Wilson 95%, denominatori, frequenze per modello adottato e guadagni. Se il controllo fallisce fermare la certificazione, identificare scenario e causa, richiedere revisione prima di riaprire. Se passa, validità limitata alla griglia. P11c rifà tutte le calibrazioni con procedura definitiva, disturbi, scelta e stima ripetute, generatori asimmetrici, M3/M5, prior e inversioni.
+
+Riprendere integralmente il controllo numerico P10b, inclusi casi entro 10% dalla soglia e di bordo, primi 200 per scenario, griglie annidate conservando nodi speciali, poi ulteriore dimezzamento, tolleranza 0,02 e cambi di classe ≤1% per scenario. Controllare anche soglie ricalcolate raffinando tutti i casi di calibrazione sopra il 98° percentile per nulla. Registrare gli scarti.
+
+Λ sotto \(-10^{-9}\), valori non finiti, Cholesky fallita, chiave mancante, replica fallita o discrepanza irrisolta comportano arresto senza sostituzione. Piccoli negativi entro tolleranza a zero. Il controllo storico P10b resta registrato.
+
+## 7. Semi, risorse, uscite e responsabilità
+
+**Intervallo candidato 874_000_000–874_999_999.** La ricerca con `grep` in `scripts/` e `docs/SEED_REGISTRY.md` non ha trovato occorrenze letterali nella fascia 870–879 milioni. Prima di assegnare i semi, ricontrollare anche basi, offset, progressioni e prenotazioni indirette con espansione. Registrare l’intervallo al congelamento e fermarsi per collisioni.
+
+Seme \(874\,000\,000+100\,000f+1000j+r\) con \(j=7\,\mathrm{mondo}+\mathrm{media}\) a base zero. \(f=0\) prove, 1 timing, 2 pilota. Per bande, calibrazione e verifica usare rispettivamente \(f=3,5,7\) più \(\lfloor r/1000\rfloor\) e resto \(r\bmod1000\) nella formula. \(f=9\) per il riscontro indipendente sintetico. PCG64 con `SeedSequence` e figli fissi per cataloghi, componenti comuni e innovazioni. Una replica congiunta per seme. Il riconteggio della stessa replica usa gli stessi figli.
+
+Costo ordinario \(91(500+1999+1999+2000)=591\,318\) repliche congiunte, oltre a prove e raffinamenti. Misurare prima 32 repliche complete per scenario senza risposte vere. Registrare RAM, tempo normale e fine, spazio su disco. A 1 s/replica e 12 processi efficienti circa 13,7 ore, a 10 s circa 137 ore, prima dei raffinamenti. Sono proiezioni illustrative. Usare i tempi misurati per il calendario, BLAS a un thread, corse lunghe notturne automatiche a lotti riprendibili e checkpoint atomici per chiave. Se il preventivo supera le risorse assegnate, rivedere il piano prima dell’accesso.
+
+**Claude revisiona il testo e implementa** `scripts/eq8_p11b.py` e i controlli separati. In `results/EQ8_P11B/` produrre i seguenti file.
+
+| Uscite | Contenuto |
+|---|---|
+| `FREEZE_P11B.json`, `ACCESS.json` | Impronte, ambiente, autorizzazione, colonne e cronologia |
+| `DESIGN.csv`, `MEMBERS.csv`, `MATCH_AUDIT.csv`, `CHOICE.json`, `FOLDS.csv` | Chiavi, supporti, famiglie, esclusioni, punteggi, scelta e blocchi |
+| `NOISE.csv`, `SCORES.csv`, `BANDS.csv`, `DEPENDENCE.json` | Covarianze, convergenza, guadagni, diagnostiche osservate, estremi, scenari, conteggi e dipendenze |
+| `REPLICATES.jsonl.gz`, `LEVEL.csv`, `NUMERIC.json`, `TIMING.json` | Fase, scenario, media, replica, seme, selezioni, statistiche, fallimenti e costi |
+| `STATUS.json` e ricevuta finale | Accesso pendente, esclusioni, adeguatezza, dipendenza, arresti, livello e perimetro verificato |
+
+**Codex rivede prima del congelamento** filtri di lettura, equivalenza fisica E1/B1, famiglie transitive, date, SG e unità, Q e scelta, separazione dei blocchi, REML e varianza predittiva, bande e selezione replicata, dipendenza, semi, costi e stabilità.
+
+Prove obbligatorie con ritorni a cavallo di ciclo, lacune, supporti al bordo, cataloghi duplicati, perdita di rango, covarianza densa contro fattorizzata con errore relativo ≤\(10^{-8}\) su score e varianze con pavimento 1, segnale M2 e nulli. Dopo la corsa Claude e Codex ricontano indipendentemente da chiavi, statistiche e repliche. Confrontano scelte, massimi, bande, falsi positivi e arresti prima del passaggio a P11c. Claude aggiorna il documento di passaggio e la proposta per la tabella D dopo doppio riscontro.
+
+## 8. Vincolo per P11c–d
+
+Congelare in P11c la modifica dichiarata del § 16 di Gianluca. Riportare sempre in P11d stime ed errori di \(a_k,b_k,\delta_k,\tau\), mediana, 1σ, intervalli 5–95% e 95% e inversione calibrata, anche per insiemi disgiunti o illimitati. Scrivere **«τ non identificato sul dato»** se falliscono O3 o identificazione. Conservare O1–O3 e soglia di discriminazione dell’80%.
+
+Includere probabilità percentuali M0/M1/M2, prior e sensibilità, classi di affidabilità e Brier, superamenti di 0,5/1/2 anni contro prior, limiti al 95%, Λ₂₁ e Λ₁₀ con p calibrati, potenza ed effetto minimo rilevabile. Ogni uscita porta l’etichetta calibrato, nominale o non affidabile. In caso di impedimento numerico dichiarare l’uscita indisponibile e il motivo.
+
+**Restano da verificare prima del congelamento** l’espansione degli intervalli di semi calcolati indirettamente, l’ammissibilità dei blocchi del ciclo 24 parziale, l’equivalenza fisica della risposta ARISE e i tempi misurati. Le soglie nuove di scelta e adozione sono proposte di questa revisione.

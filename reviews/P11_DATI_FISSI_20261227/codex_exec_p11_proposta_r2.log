@@ -1,0 +1,569 @@
+Reading additional input from stdin. Close stdin to start the turn.
+WARNING: This thread is configured to ask a human for approval. `codex exec` runs non-interactively and immediately rejects approval requests it receives.
+- To review requests yourself, run this turn from the TUI.
+- To change the thread's saved reviewer, pass `--approvals-reviewer auto-review` to `codex exec resume`.
+- To disable approval prompts for this and future turns, pass `--config 'approval_policy="never"'` to `codex exec resume`.
+OpenAI Codex v0.180.0
+--------
+workdir: /home/gianluca/BL_v8_3_stable
+model: gpt-6.2-sol
+provider: openai
+approval: on-request
+sandbox: read-only
+reasoning effort: high
+reasoning summaries: none
+session id: 01a2b7fe-e6ad-7d10-b832-18d548878bbf
+--------
+user
+Regola permanente: non eseguire comandi Git né usare strumenti Git, nemmeno in sola lettura. Lavori solo su file e risultati locali.
+
+P11, giro 2 (cartella reviews/P11_DATI_FISSI_20261227/). Ho letto la tua RISPOSTA_CODEX_P11_PROPOSTA_R1.txt (MODIFICO). Accetto:
+- le due correzioni alla premessa (Λ₂₁ osservato noto solo per A-T-V e A-L; P10b fermato prima del test osservato, B1 fit chiuso);
+- A-L fuori da L1, come verifica separata dell'eq. (23) (sorgente condivisa, G2 non realizza i contrasti);
+- L1 come HMI completo + MWO fino al 2009 (taglio con nuova calibrazione), con MDI di ARISE deduplicato come alternativa a MWO
+  da valutare nello stesso P11b; τ comune in anni, a_k liberi, δ_k separati, bersaglio O2 δ_HMI profilato; casi a_k = 0 e origine;
+- la sequenza e le responsabilità del tuo punto 5: P11a (L3, scrivo io protocollo e lettore delle repliche; tu verifichi e
+  riconteggi), P11b (tu scrivi disegno e diagnosi del rumore; io rivedo e implemento), P11c (scrivo io protocollo e codice congiunto,
+  prima solo sintetico HMI–MWO; tu revisioni e scrivi il controllo indipendente), P11d corsa e riconteggi;
+- la misura sui soli predittori della variazione di Ṫ² residua dopo T² e composizione (la aggiungo a P11a come diagnostica di disegno).
+
+Aggiunta vincolante di Gianluca (oggi, dopo la tua risposta): REQUISITO_GIANLUCA_20261227.md nella stessa cartella. Dall'analisi
+dobbiamo ottenere informazioni sulle forme dell'eq. (8) e su τ con errori e percentuali di probabilità: P(M0), P(M1), P(M2 | dati) con
+sensibilità ai prior e verifica di affidabilità; τ con stima, intervallo 5–95 %, intervallo calibrato con copertura, P(τ > 0,5/1/2 anni)
+contro il prior; a, b o δ con errori e limite superiore calibrato; Λ congiunti con p-value calibrati, potenza, MDE; ogni numero con
+etichetta (calibrato / nominale / non affidabile). La tua stima a priori (31–44 % a δ = 20 %) dice che la discriminazione all'80 % non
+sarà raggiunta: questi numeri vanno comunque prodotti e riportati con le loro incertezze.
+
+Rispondi in italiano, in punti numerati: (1) ACCETTO / MODIFICO sul piano così corretto; (2) come integrare il requisito in P11c senza
+violare le regole (in particolare: dove la posteriore bayesiana sul dato congiunto entra nel disegno, prior di τ primario e
+sensibilità come in A-T/A-L, verifica di affidabilità per classi e copertura dell'intervallo di τ sui sintetici, accesso osservato);
+(3) l'elenco minimo di ciò che P11a deve fissare prima del riconteggio (per scriverne subito il protocollo).
+codex
+Leggo il requisito di Gianluca e i protocolli locali per verificare i prior, le regole di accesso e cosa va fissato prima del riconteggio P11a.
+exec
+/bin/bash -lc 'head -10 docs/HANDOFF.md' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+# Cold restart — SHARP BL
+
+## Ripresa — 25 dicembre 2026, sessione autonoma del 24/12 (P4: esiti di S5)
+
+- **S5** (lisciatura lunga di T come nella ricostruzione SINDy; protocollo congelato rev. 4) finito il 25/12 alle 06:34; riconteggi
+  indipendenti di Claude e Codex concordi (CONFERMO/ACCETTO). **Non decidibile per potenza** con SSN al Nord e al Sud e con B<sub>r</sub>
+  al Nord (O1 a δ = 20%: 8,5%, 6,5%, 12,5%); nessun margine, O3 non superato in nessuno dei 16 scenari, **fit non ammesso** (nessun fit osservato eseguito), τ non stimato; B<sub>r</sub> Sud senza
+  supporto. Programma della nota § 34.4, tabella D (riga S5; τ; §§ 9.5–9.7; § 10.5).
+- La catena S5 → A-T → A-L → A-T-V prosegue da sola (sessione `reviews/AUTONOMA_20261224_AT/`).
+
+
+exec
+/bin/bash -lc 'head -12 docs/BL_WORK_PLAN.md' in /home/gianluca/BL_v8_3_stable
+exec
+/bin/bash -lc 'head -6 README.md' in /home/gianluca/BL_v8_3_stable
+exec
+/bin/bash -lc 'ls reviews/P11_DATI_FISSI_20261227' in /home/gianluca/BL_v8_3_stable
+exec
+/bin/bash -lc 'head -6 docs/PROJECT_STATUS.md' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+# SHARP BL — sorgente Babcock–Leighton e quenching del tilt con HMI
+
+**Ultimo aggiornamento:** 11 dicembre 2026. Branch `v8.4-python-gianluca` (porting Python di Gianluca Santagati della
+pipeline SHARP BL v8.3 di Paolo Romano). Questo README spiega **che cosa abbiamo fatto, che cosa abbiamo ottenuto, come
+si confronta con la letteratura e che cosa si può migliorare**. La parte tecnica (installazione, avvio della pipeline,
+parametri) è in [docs/README_TECNICO.md](docs/README_TECNICO.md). Considerazioni e decisioni recenti dell'utente:
+
+ succeeded in 0ms:
+# Piano comune Codex–Claude — sorgente BL e quenching
+
+## Punti fissi del lavoro — decisione corrente dell'utente
+
+**Due pilastri, fase attuale solo HMI.** Questo riquadro prevale sugli ordini storici conservati sotto.
+
+1. **Sorgente BL regione per regione:** P1 e il prodotto osservativo gia costruito. La sua verifica e ancora
+   un obiettivo: mappa–bipolo dentro lo stesso SFT; confronto con osservazioni successive e ripetibilita C;
+   quindi BT, confronto bayesiano dei trasporti con un modello d'errore esplicito. Non presentare i piloti
+   pianificati o i test sintetici come validazione gia ottenuta contro il Sole. Il rapporto con i precedenti
+   bibliografici va dichiarato come replica/estensione, con le differenze di metodo documentate.
+2. **Quenching del tilt:** BQ-HMI confronta la dipendenza dall'attivita; BQ-D studia termini e forme predefiniti
+
+ succeeded in 0ms:
+PROMPT_CODEX_P11_PROPOSTA_R1.txt
+PROMPT_CODEX_P11_PROPOSTA_R2.txt
+PROPOSTA_P11_CLAUDE_R1.md
+REQUISITO_GIANLUCA_20261227.md
+RISPOSTA_CODEX_P11_PROPOSTA_R1.txt
+RISPOSTA_CODEX_P11_PROPOSTA_R2.txt
+codex_exec_p11_proposta_r1.log
+codex_exec_p11_proposta_r2.log
+codex_round.sh
+
+ succeeded in 0ms:
+# Stato del progetto
+
+## Punti fissi correnti — fase solo HMI
+
+- **Sorgente BL:** P1 gia prodotto; mappa–bipolo, C ed evoluzione osservata in preparazione/verifica;
+  BT successivo con modello d'errore. Nessuna nuova validazione contro il Sole gia ottenuta dai sintetici.
+
+exec
+/bin/bash -lc 'head -10 README_V84.md docs/PROTOCOL_P{1_SBL_SERIES,2_QUENCHING}.md' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+==> README_V84.md <==
+# SHARP BL — v8.4 (Python), branch `v8.4-python-gianluca`
+
+> **Priorita comuni Codex–Claude:** [piano di lavoro](docs/BL_WORK_PLAN.md).
+> **1.** Evoluzione della mappa HMI contro il bipolo del proxy nello stesso SFT.
+> **2.** Confronto con osservazioni successive, separate dallo sviluppo del modello.
+> Stato delle altre linee e prossimi passi: [HANDOFF](docs/HANDOFF.md).
+
+Questo branch porta in Python la pipeline SHARP BL v8.3 di Paolo Romano,
+corregge geometria, maschera e assegnazione del ciclo, e la estende da un
+singolo istante a una **serie di tutta l'era HMI (2010–2026), con una misura
+
+==> docs/PROTOCOL_P1_SBL_SERIES.md <==
+# Protocollo P1 — Serie S_BL per regione e per rotazione di Carrington (v8.4)
+
+Stato: **congelato il 2026-11-03**, prima della selezione dei record, dello
+scaricamento dei FITS e di qualunque calcolo della serie. Dopo il congelamento
+questo file non si modifica: ogni cambiamento di regola richiede un nuovo
+protocollo (P1b, P2, …). Lo script che esegue P1 registra lo SHA-256 di questo
+file in ogni output.
+
+## 0. Cosa è già stato visto (protocollo non del tutto cieco)
+
+
+==> docs/PROTOCOL_P2_QUENCHING.md <==
+# Protocollo P2 — Test osservativi del quenching Babcock–Leighton (v8.4)
+
+Stato: **congelato il 2026-11-03** (commit), **prima** di calcolare
+la serie P1. Dopo il congelamento questo file non si modifica: ogni
+cambiamento richiede un nuovo protocollo (P2b, …). Lo script che esegue P2
+registra lo SHA-256 di questo file e di `PROTOCOL_P1_SBL_SERIES.md` in ogni
+output.
+
+## 0. Cosa è già stato visto
+
+
+exec
+/bin/bash -lc 'cat reviews/P11*/REQUISITO* reviews/P11*/RISPOSTA*R1.txt' in /home/gianluca/BL_v8_3_stable
+exec
+/bin/bash -lc 'cat reviews/P11*/PROPOSTA*md' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+# P11 — Far bastare i dati che ci sono (proposta di Claude, rev. 1, 27/12/2026)
+
+**Mandato di Gianluca (27/12 pomeriggio):** «i dati sono questi e dobbiamo farceli bastare, non ci sono altri dati disponibili;
+dobbiamo fare qualcosa»; ogni passo rivisto mutuamente con Codex. Domanda della nota: eq. (8) nelle due forme e τ (§ 3; eq. 2, 4, 17).
+
+**Punto di partenza (P1–P10c chiusi, c2efac5).** Ogni dato preso da solo dà «non decidibile per potenza»: Λ₂₁ osservato = 0 ovunque,
+potenza a δ = 20 % fra 15 % e 40 % dove calibrato; τ non identificato (P10c: regione di Neyman con l'origine); unico limite calibrato
+O2 di A-T-V (δ < 0,20 C2). Nessun trucco statistico crea informazione: le sole leve legittime a dati fissi sono (i) **sommare
+l'informazione di dati indipendenti** che condividono lo stesso parametro fisico, (ii) **usare un modello d'errore più efficiente**
+(lo stimatore attuale è gaussiano a rumore fisso), (iii) **porre la domanda a cui i dati possono rispondere** (limiti, non scoperte).
+
+## Leve proposte (in ordine di priorità)
+
+**L1 — Analisi congiunta calibrata con τ comune.** Verosimiglianza congiunta su risposte indipendenti con τ (anni) condiviso e
+scala a_k, α_k e composizione propri di ciascun dato (le scale di T differiscono, τ = √(b/a) è fisico):
+(a) efficienza HMI 2010–2025 (una sola versione primaria di T, scelta prima: proposta 03 come P10c, oppure 01b come A-T-V);
+(b) resa polare secolare 1907–2016 (A-L; risposta diversa, ma: verificare sovrapposizione con HMI nel ciclo 24);
+(c) efficienza Mount Wilson 1976–2012 (B1; sovrapposizione temporale con HMI 2010–2012 da escludere o modellare).
+ARISE MDI+HMI escluso o solo sensibilità (contiene HMI). Test Λ₂₁ congiunto (nullo composito: forma 1 con a_k liberi), Λ₁₀
+congiunto, O2 congiunto per inversione (limite su δ comune, definito a T fissato per ogni dato), O3/regione di τ. Calibrazione per
+simulazione con generatori dei singoli passi (E-b, G1/G2, B1), semi distinti per calibrazione e verifica. **Non cieco:** i Λ₂₁ osservati
+sono già noti (tutti 0), quindi il Λ₂₁ congiunto osservato è prevedibilmente 0 → l'esito ottenibile è un **limite calibrato congiunto
+su δ (e sulla regione di τ)**, più stretto dei singoli, oppure «nessun margine». Da dichiarare nel protocollo.
+
+**L2 — Modello d'errore più efficiente sull'efficienza HMI (R1).** Se la dispersione delle efficienze regionali dipende dal flusso
+(o dalla fase/emisfero), una verosimiglianza eteroschedastica (varianza ∝ Φ^−γ, γ stimato o fissato da criterio non legato a ε
+nei confronti fra modelli) o con effetti casuali per CR × emisfero può aumentare la potenza senza nuovi dati. Prima: diagnosi
+descrittiva della struttura dei residui sotto M0 (non sotto M1/M2), regola di scelta fissata prima, poi ricalcolo di potenza su
+sintetici con la stessa struttura. Va confrontato con l'adeguatezza del rumore già fatta in P10c.
+
+**L3 — Effetto minimo rilevabile (MDE) per dato e congiunto.** Per ogni disegno, δ a cui la potenza di Λ₂₁ raggiunge l'80 %
+(limite inferiore di Wilson), con le simulazioni già esistenti dove possibile; tabella «cosa questi dati possono e non possono dire».
+Costo basso; utile per la nota e per l'eventuale scaletta.
+
+## Cosa NON si fa
+Nessun nuovo dato, nessuna quarta famiglia di dinamo (D1), nessun prior informativo su τ spacciato per informazione, nessun prodotto
+di evidenze dipendenti (versioni di T sullo stesso campione), nessuna scelta guidata da ε osservata, nessuna bozza d'articolo.
+
+## Domande per Codex
+1. Le tre leve sono legittime e nell'ordine giusto? Ne manca una migliore (es. inferenza a livello di serie temporale/spazio di stato)?
+2. L1: quali risposte sono davvero indipendenti e con quale τ comune difendibile (resa polare e efficienza misurano la stessa
+   efficienza BL? il δ è confrontabile fra dati?); stima a priori del guadagno di potenza (somma delle non centralità) prima di spendere.
+3. L2: la struttura dei residui giustifica un modello eteroschedastico? Come evitare circolarità?
+4. Proposta di sequenza: L3 (subito, poche ore) → L1 (protocollo, codice, corsa) → L2 se la diagnosi lo motiva. D'accordo?
+
+ succeeded in 0ms:
+# Requisito di Gianluca per P11 (27/12/2026, dopo la proposta rev. 1)
+
+«Dall'analisi dei dati dobbiamo ottenere informazioni sulle formule dell'eq. 8 e su τ, ovviamente con errori e percentuali di
+probabilità. Quello che proponi potrebbe andare bene; revisionati mutuamente con Codex.»
+
+Conseguenze per il protocollo di P11 (da fissare prima delle corse):
+- **Uscite obbligatorie sul dato congiunto (L1, con L2 se adottato):**
+  1. probabilità delle forme P(M0), P(M1), P(M2 | tutti i dati) in percentuale, con sensibilità ai prior e **verifica di affidabilità**
+     sui sintetici (classi di probabilità, Brier); se non affidabili, scriverlo accanto al numero, senza ometterlo;
+  2. τ: stima puntuale, intervallo di credibilità (5–95 %) e intervallo di confidenza calibrato (Neyman/inversione del profilo), con
+     copertura verificata; P(τ > 0,5 anni), P(τ > 1 anno), P(τ > 2 anni) contro i valori del prior; se l'intervallo tocca i bordi,
+     riportare il limite superiore (o inferiore) con il suo livello;
+  3. a, b (o δ a T fissato) con errori (1σ e 95 %) e limite superiore calibrato al 95 % sul termine dinamico;
+  4. Λ₂₁, Λ₁₀ congiunti con p-value calibrati, potenza e MDE (L3).
+- Ogni numero porta la sua etichetta di affidabilità (calibrato / nominale / non affidabile), senza letture sopra il dato.
+1. **Verdetto sulla direzione — MODIFICO.** Accetto L3 subito e L2 come diagnosi. Per L1 propongo di combinare prima le efficienze regionali HMI e Mount Wilson, subordinando la corsa a una verifica di comparabilità. Terrei la resa polare come verifica distinta della previsione 5, eq. (23). Per l’eq. (8) punterei prima a un limite sul calo dinamico e poi alla regione di τ.
+
+   Due correzioni alla premessa di Claude cambiano la decisione. **Λ₂₁ osservato non è noto ovunque.** P10b su HMI 03 si è fermato prima del test osservato e B1 ha tenuto chiuso il fit. Lo zero è documentato per A-T-V e A-L. Inoltre A-T-V riporta, separatamente per 01b e 09, **δ < 0,20 in C2 e δ < 0,30 in R1** sul reticolo verificato. Il criterio di potenza di O2 resta insufficiente. [Sintesi P7](/home/gianluca/BL_v8_3_stable/reviews/AUTONOMA_20261224_AT/SINTESI_AT_AL.md:49) · [Addendum P10](/home/gianluca/BL_v8_3_stable/reviews/AUTONOMA_20261224_AT/ADDENDUM_P10_20261227.md:12)
+
+2. **Risposte alle quattro domande di Claude**
+
+   **2.1 — Legittimità e priorità.** Le tre leve sono legittime. L3 viene prima perché permette di verificare quanto manca all’80% e dove esistono già simulazioni confrontabili. Farei precedere L1 dalla diagnosi di L2, perché il rumore determina il peso relativo dei cataloghi. Un modello a spazio di stato viene dopo. P10a ha trovato, sotto il rumore di riferimento E2, un errore normalizzato di Ṫ fra 0,82 e 3,14. Quel rumore include evoluzione solare. Una ricostruzione latente richiederebbe di dimostrare sui sintetici che si riescono a distinguere errore del proxy e memoria della sorgente. [Addendum P10](/home/gianluca/BL_v8_3_stable/reviews/AUTONOMA_20261224_AT/ADDENDUM_P10_20261227.md:11)
+
+   **2.2 — Indipendenza, τ e δ.** Nessuna delle tre coppie ha oggi un’indipendenza dimostrata.
+
+   - **HMI e Mount Wilson** misurano entrambe l’efficienza dipolare per flusso. B1 usa \(d\cos\lambda\sin\gamma\,H\), pesata per flusso, da marzo 1976 a dicembre 2012. Nel 2010–2012 possono entrare le stesse regioni solari. Proporrei HMI completo e MWO fino al 2009, con verifica delle famiglie, delle finestre del filtro e della dipendenza residua fra cicli. Il taglio cambia il disegno e richiede una nuova calibrazione. [Codice B1](/home/gianluca/BL_v8_3_stable/scripts/eq8_b1_mwo.py:6) · [Campione B1](/home/gianluca/BL_v8_3_stable/docs/PROTOCOL_EQ8_B1_MWO_DRAFT.md:203)
+   - **A-L** copre anche gran parte di B1. Nel file delle 127 celle trovo otto celle dal 2010 al 2014, con incrementi polari che si estendono oltre l’epoca della cella. A-L usa anche magnetogrammi HMI. La resa integra sorgente, trasporto e differenze fra epoche polari. Il generatore fisico G2 non realizza i contrasti dinamici richiesti al 20–30%. Per includerla servirebbe simulare la sorgente condivisa e propagarla alle calotte, con covarianza fra risposte. [Celle effettive](/home/gianluca/BL_v8_3_stable/results/EQ8_C_LONG/CELLS_C_LONG.csv:121) · [Protocollo A-L](/home/gianluca/BL_v8_3_stable/docs/PROTOCOL_EQ8_AL.md:213)
+   - **HMI 03, 01b e 09** riutilizzano la risposta HMI. Anche R1 e C2 derivano dalle stesse regioni. ARISE completo comprende HMI. Nessuno di questi confronti dà repliche indipendenti.
+   - **τ comune** è un’ipotesi fisica da verificare. Una riscalatura moltiplicativa di T si assorbe in \(a_k\), mentre filtri, errori di Ṫ e risposte temporali diverse possono cambiare il τ apparente. Con \(b_k=a_k\tau^2\), il calo locale è
+     \[
+     \delta_k=\frac{a_k\tau^2(q_{3k}^2-q_{1k}^2)}
+     {1+a_kT_{\mathrm{ref},k}^2+a_k\tau^2q_{3k}^2}.
+     \]
+     A-T-V e P10b lo iniettano sulle regioni prima dell’aggregazione. B1 usa mediane e quartili delle celle costruite da R1. A-L usa riferimenti delle 127 celle annuali e una media sulle rotazioni pesata per area. A \(c=0,10\), δ del 20% equivale a **2,7514 anni per 01b, 1,4285 per 09 e 2,4089 per A-L**. Imporre anche δ uguale vincola gli \(a_k\) che la proposta lascia liberi. Riporterei i \(\delta_k\) separati e come bersaglio O2 il \(\delta_{\rm HMI}\) profilato sugli altri parametri. [A-T-V](/home/gianluca/BL_v8_3_stable/docs/PROTOCOL_EQ8_ATV.md:100) · [B1](/home/gianluca/BL_v8_3_stable/scripts/eq8_hmi_r1.py:557) · [A-L](/home/gianluca/BL_v8_3_stable/docs/PROTOCOL_EQ8_AL.md:64)
+
+   **2.3 — Rumore e circolarità.** Il modello HMI ha già varianza regionale \(s_0^2(\Phi/\Phi_{\rm med})^{2q}\), effetto di cella AR(1) per emisfero e termine di famiglia. C2 propaga la covarianza con i pesi di flusso. I parametri sono prefissati. P10c ha superato le quattro verifiche C2 sotto M0, con la correlazione Nord–Sud appena 0,0001 sopra il bordo inferiore. Restano da verificare la dispersione per flusso in R1, le famiglie e la persistenza oltre una rotazione. B1 usa invece residui M1, moltiplicatori Bartlett e segni per famiglia. [Covarianza A](/home/gianluca/BL_v8_3_stable/scripts/eq8_a_bayes.py:89) · [Diagnosi P10c](/home/gianluca/BL_v8_3_stable/docs/PROTOCOL_EQ8_P10C.md:82) · [Generatore B1](/home/gianluca/BL_v8_3_stable/scripts/eq8_b1_mwo.py:14)
+
+   Fisserei prima bande simultanee sui residui M0 standardizzati, classi di flusso, ritardi, famiglie e correlazione N–S. Stimerei i parametri su blocchi di addestramento separando le famiglie e verificherei sui blocchi esclusi. La scelta del rumore va ripetuta dentro ogni replica di calibrazione e verifica. Userei il modello nuovo solo se migliora la previsione fuori blocco e conserva il controllo dei falsi positivi sotto persistenza, famiglie e segnale M2.
+
+   **2.4 — Sequenza e MDE.** Sì a L3 subito, con un protocollo breve anche per il riconteggio. P10b ha già 339/2000, 560/2000 e **477/1000 a δ del 20, 30 e 50%** su C2, \(c=0,10\). Nessuno dei tre punti raggiunge l’80%. A-T-V conserva repliche di calibrazione e verifica, incluse frontiere fino al 50%. A-L conserva le repliche, con il vincolo di realizzazione G2. B1 arriva al 30% per O1. P10c misura copertura di Neyman. Per B1 e per il congiunto manca una curva equivalente di Λ₂₁. Va riportato il primo nodo che supera il criterio, oppure «soglia non raggiunta sulla griglia», senza estrapolare. [P10b](/home/gianluca/BL_v8_3_stable/results/EQ8_P10B/CALIBRATION_P10B.json:888) · [A-T-V](/home/gianluca/BL_v8_3_stable/results/EQ8_ATV/REPLICATES_ATV.jsonl) · [A-L](/home/gianluca/BL_v8_3_stable/results/EQ8_AL/REPLICATES_AL.jsonl) · [Scenari B1](/home/gianluca/BL_v8_3_stable/scripts/eq8_b1_mwo.py:59)
+
+3. **Guadagno a priori di L1.** Per pianificare la spesa userei un’approssimazione normale unilaterale al 5%, un’unica direzione dinamica nota, punteggi indipendenti, effetti concordi e pesi ottimali. Con \(z(p)=\Phi^{-1}(p)\), pongo \(\lambda_k\simeq[1,645+z(p_k)]^2\) e \(p_{\rm congiunta}\simeq\Phi(\sqrt{\sum_k\lambda_k}-1,645)\). A δ locale del 20% ottengo queste proiezioni illustrative.
+
+   | Scenario | Somma delle non centralità | Potenza stimata |
+   |---|---:|---:|
+   | HMI 01b C2 da sola, 23,7% | 0,86 | 23,7% |
+   | HMI 01b C2 + A-L G1, 17,3% | 1,35 | **31%** |
+   | Due cataloghi di efficienza informativi quanto 01b C2 ciascuno | 1,73 | **37%** |
+   | I due cataloghi ipotetici + A-L G1 | 2,22 | **44%** |
+
+   Il guadagno indicativo è **+8 punti** aggiungendo A-L G1 a 01b e **+13 punti** se MWO apportasse quanto HMI. Per l’80% servirebbe \(\lambda\simeq6,18\). Il 45,5% di B1 riguarda O1 fuori blocco e non permette di stimare la sua \(\lambda_{21}\). Per 03, usando la soglia effettiva P10b \(\sqrt{2,8095}=1,676\) e il 16,95% di potenza, due disegni indipendenti altrettanto informativi darebbero circa **26%** alla stessa soglia. [Calibrazione P10b](/home/gianluca/BL_v8_3_stable/results/EQ8_P10B/CALIBRATION_P10B.json:3) · [Tabella P7](/home/gianluca/BL_v8_3_stable/reviews/AUTONOMA_20261224_AT/SINTESI_AT_AL.md:53)
+
+   Sono scenari di pianificazione a contrasti locali, con livelli nominali diversi nei lavori originari. **La potenza del vero test a τ comune resta da calibrare.** Occorre iniettare gli stessi anni, consentire \(a_k\) diversi e includere i casi \(a_k=0\). Se i massimi separati di Λ₂₁ sono tutti zero sullo stesso dominio e M1 è incluso, anche il congiunto indipendente vale esattamente zero. Questa premessa manca per 03 e B1.
+
+4. **Leve che proporrei prima di un modello a spazio di stato.**
+
+   - Recuperare **la sola porzione MDI di ARISE** già locale, dopo deduplicazione rispetto a HMI. Valutarla come alternativa a MWO per estendere la sorgente magnetica. Anche MDI si sovrappone a MWO.
+   - Misurare sui soli predittori quanta variazione di \(\dot T^2\) resta dopo aver tenuto conto di \(T^2\) e composizione, con la covarianza prevista. Questo quantifica la capacità di distinguere le eq. (18) e (19) a pari ampiezza e permette di valutare il costo del taglio temporale.
+   - Per O2 confrontare la probabilità di escludere δ ≥ 0,20 sotto M1 con il riferimento **393/1000 di 01b C2**. Un limite congiunto più stretto va dimostrato. Se tutti gli \(a_k\) possono annullarsi, l’origine lascia τ indeterminato anche nel modello congiunto.
+
+5. **Sequenza e responsabilità proposte.**
+
+   1. **Claude scrive P11a–L3 e il lettore delle repliche. Codex verifica protocollo e codice** con un riconteggio indipendente dopo il congelamento. Fissare statistica, livello C2, \(c\), griglia δ e τ, semi di verifica, intervalli e molteplicità. Mantenere i criteri originari nelle tabelle storiche e dichiarare separatamente il criterio comune P11.
+   2. **Codex scrive P11b per disegno e diagnosi del rumore. Claude revisiona e implementa.** Congelare HMI 03 primario per continuità con P10, 01b come riferimento O2, tagli, controlli delle sovrapposizioni, unità, blocchi, bande e regola di scelta del rumore. Verificare anche la stabilità numerica che ha fermato P10b.
+   3. **Claude scrive P11c–L1 e il codice congiunto. Codex revisiona entrambi e scrive il controllo indipendente.** Prima fase solo sintetica HMI–MWO. Fissare τ comune in anni, \(a_k\) liberi, assi e origine, alternative a τ comune e discordante, nulli compositi, famiglie, persistenza, errore del proxy, ritardo e memoria concorrenti. Congelare semi distinti, griglia fine, costo massimo e arresti. Richiederei livello nominale 5% verificato per scenario, limite inferiore simultaneo di potenza ≥80% per dichiarare discriminazione e verifica separata della copertura O2/O3. Per O2 misurare anche il guadagno rispetto a HMI sola sulle stesse repliche.
+   4. **Claude esegue dopo ACCETTO di Codex e congelamento. Codex riconteggia, Claude aggiorna il passaggio e la tabella D.** Accesso osservato secondo regole fissate separatamente per Λ₂₁, O2 e regione di τ. Dichiarare l’analisi post hoc. Se la regione include l’origine, riportare τ non identificato. Se G2 continua a mancare il contrasto, A-L resta una verifica separata dell’eq. (23).
+
+Ho svolto la revisione sui soli file locali. Nessuna corsa avviata e nessun file modificato.
+exec
+/bin/bash -lc "rg --files docs | rg 'PROTOCOL.*(A_T|A_L|AT_|AL_|P10|B1)'" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+docs/PROTOCOL_EQ8_B1_MWO_DRAFT.md
+docs/PROTOCOL_EQ8_HMI_PHYSICAL_LAG_FREEZE.json
+docs/PROTOCOL_EQ8_P10B.md
+docs/PROTOCOL_P3_EXTERNAL_VALIDATION.md
+docs/PROTOCOL_EQ8_TEST5_RECAL_DRAFT.md
+docs/PROTOCOL_P2B_TEMPORAL_DEPENDENCE.md
+docs/PROTOCOL_B1_NORTH_POLAR_ATTRIBUTION.md
+docs/PROTOCOL_EQ8_P10C_DRAFT.md
+docs/PROTOCOL_BMAX_LOCAL_QUENCHING_FREEZE.json
+docs/PROTOCOL_BMAX_LOCAL_QUENCHING.md
+docs/PROTOCOL_BMAX_LOCAL_QUENCHING_DRAFT.md
+docs/PROTOCOL_EQ8_B1_MWO.md
+docs/PROTOCOL_EQ8_H1_H7_REVERSAL_QUADRATURE_DRAFT.md
+docs/PROTOCOL_EQ8_K_KODAIKANAL_DRAFT.md
+docs/PROTOCOL_B1_NORTH_POLAR_ATTRIBUTION_FREEZE.json
+docs/PROTOCOL_EQ8_P10C.md
+docs/PROTOCOL_EQ8_P10A.md
+docs/PROTOCOL_EQ8_P10A_DRAFT.md
+docs/PROTOCOL_EQ8_AT_DRAFT.md
+docs/PROTOCOL_EQ8_AL_DRAFT.md
+docs/PROTOCOL_EQ8_H1_H7_REVERSAL_QUADRATURE.md
+docs/PROTOCOL_EQ8_HMI_PHYSICAL_LAG.md
+docs/PROTOCOL_TILT_3G_GRADUAL_DRAFT.md
+docs/PROTOCOL_EQ8_P10B_DRAFT.md
+docs/PROTOCOL_P3B_AXIAL_TILT_STATISTICS.md
+
+exec
+/bin/bash -lc 'cat reviews/P11*/codex_round.sh | tail -23' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+#!/bin/bash
+# Uso: bash codex_round.sh NOME  (legge PROMPT_CODEX_NOME.txt, scrive RISPOSTA_CODEX_NOME.txt e codex_exec_nome.log)
+# Ogni tentativo precedente viene archiviato con data e ora; esce con il codice di codex exec e con 3 se la risposta non è
+# stata scritta in questo tentativo. Stampa «exit N».
+set -u
+D=/home/gianluca/BL_v8_3_stable/reviews/P11_DATI_FISSI_20261227
+N="$1"; low=$(echo "$N" | tr 'A-Z' 'a-z'); ts=$(date +%Y%m%d_%H%M%S)_$$
+R="$D/RISPOSTA_CODEX_${N}.txt"; L="$D/codex_exec_${low}.log"
+if [ -e "$R" ]; then mv -n "$R" "$D/RISPOSTA_CODEX_${N}_tentativo_$ts.txt" && [ ! -e "$R" ] || { echo "exit 4 (archiviazione della risposta non riuscita)"; exit 4; }; fi
+if [ -e "$L" ]; then mv -n "$L" "$D/codex_exec_${low}_tentativo_$ts.log" && [ ! -e "$L" ] || { echo "exit 4 (archiviazione del log non riuscita)"; exit 4; }; fi
+start=$(date +%s)
+/home/gianluca/.local/bin/codex exec -C /home/gianluca/BL_v8_3_stable -s read-only --skip-git-repo-check -o "$R" "$(cat "$D/PROMPT_CODEX_${N}.txt")" > "$L" 2>&1 < /dev/null
+rc=$?
+if [ $rc -eq 0 ] && { [ ! -s "$R" ] || [ "$(stat -c %Y "$R")" -lt "$start" ]; }; then rc=3; fi
+echo "exit $rc"; [ -e "$R" ] && cat "$R"; grep -iE "out of credits|usage limit|rate.?limit" "$L" | tail -1
+exit $rc
+
+exec
+/bin/bash -lc "rg -in 'accesso|potenza|livello|wilson|arresto' docs/PROTOCOL_EQ8_P10B.md" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+24:  al disegno 03, ai predittori fissati e alla covarianza prefissata del passo A. **C2 è l'unico livello decisionale**; R1 è sensibilità con
+25:  soglie proprie, sulla stessa risposta sintetica per replica, e non riapre un arresto di C2. La sensibilità alla spline di P10a (colonne
+37:  d'adeguatezza** applicabile al disegno 03. La verifica richiesta da R2 non è quindi documentata: **l'accesso alla risposta osservata di
+38:  P10b resta chiuso in ogni caso** (anche se calibrazione e potenza passassero); si riportano i risultati sintetici e il manifest registra
+53:  scarto fra griglia fine e una seconda griglia fine a passo dimezzato supera ancora 0,02), «errore numerico irrisolto» → arresto del
+54:  verdetto. Valori non finiti → arresto.
+64:- **Curva di potenza (t = 11–42, descrittiva):** c ∈ {0,05; 0,10; 0,25; 0,45} × τ ∈ {0,25; 0,5; 1; 2; τ₂₀; 3; τ₃₀; 5} anni, tolte le due
+72:## 3. Calibrazione, verifica, potenza, specificità e sequenza decisionale (C2)
+83:  | Falsi positivi Λ₂₁ | 9 nulle, livello 1 − 0,05/9 | ≤ 75 su 2000 |
+84:  | Falsi positivi Λ₁₀ | 3 nulle, livello 1 − 0,05/3 | ≤ 79 su 2000 |
+85:  | Potenza Λ₂₁ | 2 alternative, livello 1 − 0,05/2 | ≥ 1636 su 2000 |
+86:  | Potenza Λ₁₀ | M1 c = 0,10, livello 1 − 0,05 | ≥ 1630 su 2000 |
+87:  | Falsa attribuzione (M3, M5) | 2 scenari, livello 1 − 0,05/2 | ≤ 81 su 1000 |
+91:  probabilità 57,7 % (75/2000 = 3,75 % è il massimo **osservato** ammesso); con potenza vera 83 % le due alternative passano insieme circa
+92:  l'86 % delle volte. Probabilità d'arresto accettata.
+93:- **Sequenza decisionale (C2), scritta con impronta prima di ogni accesso alla risposta osservata:**
+95:  2. potenza di Λ₂₁ insufficiente → «non decidibile per il contrasto previsto»: **nessun test osservato**;
+96:  3. controllo numerico irrisolto → arresto;
+101:     livello rilevabile»; la **forma 1** si dichiara solo se anche Λ₁₀ è calibrato, ha potenza e rifiuta M0; negli altri casi la forma 1
+105:  In ogni caso si riportano curva di potenza, falsi positivi, errori numerici, R1 e spline.
+120:- **Lettura (esplorativa):** frequenza di Λ₂₁ > c₂₁ (soglia del disegno a predittore fissato) con Wilson; con 200 repliche il limite
+121:  inferiore di Wilson supera il 5 % da 17 rifiuti: su 45 scenari nulli è un segnale per scenario, non un test. E2 misura la sensibilità al
+139:  se il tempo è per livello); **misurato il 27/12 con `timing`** (un processo, macchina libera): 0,016 s per risposta a predittore
+143:  volta; ripresa per chiave; calibrazione, verifiche e decisione scritte con impronta prima di ogni accesso alla risposta.
+
+exec
+/bin/bash -lc "rg -in 'prior|brier|affidab|accesso|classe|classi' docs/PROTOCOL_EQ8_{AT,AL}.md" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+docs/PROTOCOL_EQ8_AL.md:7:completo P1–P10», che ha già deciso: prior proprio comune su α; rumore primario G2 propagato alle rese più componente solare con
+docs/PROTOCOL_EQ8_AL.md:8:prior proprio; G1 come robustezza). Via di Gianluca ad A-L il 24/12 («dobbiamo farle entrambe»). **Rev. 2:** recepito il MODIFICO
+docs/PROTOCOL_EQ8_AL.md:9:di Codex al giro 1 (`reviews/AUTONOMA_20261224_AT/RISPOSTA_CODEX_AL_PROTOCOLLO_R1.txt`, nove punti: prior di α centrato in zero;
+docs/PROTOCOL_EQ8_AL.md:34:  consentono di **identificare τ** (O3 del § 16 del programma generale)? Quanto sono affidabili le probabilità P(M | dati)?
+docs/PROTOCOL_EQ8_AL.md:41:  MWO (H1, SINDy); T dalle aree in H6 aree. Usano numeri pubblicati di C lungo: il centro dell'intervallo del prior della scala solare
+docs/PROTOCOL_EQ8_AL.md:42:  (§ 2) e il prior di α di sensibilità N(0,10; 0,10²) (§ 3). Nessun esito di A-L è confermativo.
+docs/PROTOCOL_EQ8_AL.md:54:  `eq8_c_long.setup`, `eq8_c_long.build_cells`, classe `eq8_c_long.Polar`; tagli del § 2 di C lungo): **127 celle (64 N, 63 S), 22
+docs/PROTOCOL_EQ8_AL.md:85:    D_{i,e} = ± s_c/(Ā_i/100) sulle due epoche della cella). **σ_s incognita**, prior proprio log-uniforme su [0,025; 2,5] (10²² Mx),
+docs/PROTOCOL_EQ8_AL.md:101:    (disegno aumentato [Z, U] con prior N(0, Ω) sulle sei componenti: matrici 28 × 28 per nodo (a, τ) e nodo di σ_s, con i blocchi di Z
+docs/PROTOCOL_EQ8_AL.md:107:## 3. Prior e integrazione
+docs/PROTOCOL_EQ8_AL.md:109:- **α_{c,h}:** prior proprio comune, indipendente, **N(0; 0,30²)** (10²² Mx per 100 μHem), uguale in M0, M1, M2 (stesso significato
+docs/PROTOCOL_EQ8_AL.md:114:- **τ log-uniforme** su [0,1; 5] anni primario. Altri prior: corto [0,1; 2], lungo [0,5; 10], largo [0,05; 10] (i quattro di A-T, nella
+docs/PROTOCOL_EQ8_AL.md:119:  del prior (la risoluzione annuale non distingue τ < 1 anno).
+docs/PROTOCOL_EQ8_AL.md:122:- **Uscite osservate:** log₁₀ BF₁₀, BF₂₁, BF₂₀ per le 3 × 6 combinazioni di prior di c e τ; P(M | y); posteriore di c sotto M1;
+docs/PROTOCOL_EQ8_AL.md:123:  posteriore di τ sotto M2 (quantili 5–50–95 %, P(τ < 1 anno)) per i sei prior accanto ai quantili dei prior; posteriore di σ_s;
+docs/PROTOCOL_EQ8_AL.md:124:  sensibilità al prior di α; convergenza a risoluzione doppia (c a passo 0,01, 61 nodi regolari di τ, 81 nodi di σ_s) sull'osservato.
+docs/PROTOCOL_EQ8_AL.md:128:- **Profilo:** ℓ(c, τ) = max su α (minimi quadrati generalizzati, senza prior) e σ_s, con le sei componenti di scala integrate (sono
+docs/PROTOCOL_EQ8_AL.md:150:  di un ciclo escluso si possono integrare solo con il prior proprio, e la previsione fuori ciclo dipenderebbe allora dalla
+docs/PROTOCOL_EQ8_AL.md:198:- **Reticolo di verità (riferimenti del § 1).** C_N = {0,05; 0,10; 0,25; 0,45} (valori del disturbo c, dentro il prior primario);
+docs/PROTOCOL_EQ8_AL.md:208:    selftest. Matrice verità × prior di τ (dentro o fuori da ciascuno dei sei prior) registrata al congelamento.
+docs/PROTOCOL_EQ8_AL.md:213:- **G2 (traiettoria polare fisica, primario del rumore):** la traiettoria di C lungo (classe `eq8_c_long.G2`, metodi `G2.trajectories`, `G2.epoch_values`,
+docs/PROTOCOL_EQ8_AL.md:240:  presenti nell'era (colonne vuote tolte, rango pieno verificato), la sottomatrice di Σ, prior primari; BF₂₁, BF₁₀, Λ₂₁, Λ₁₀ con soglie
+docs/PROTOCOL_EQ8_AL.md:260:    lettura porta «(condizionato ai prior e al modello di rumore)».
+docs/PROTOCOL_EQ8_AL.md:265:## 7. τ: identificabilità bayesiana, O3 bayesiano, pubblicazione, accesso al fit
+docs/PROTOCOL_EQ8_AL.md:267:- **Per ogni replica di verifica sotto M2** (scenari O3 e, descrittivi, tutti i nodi M2), con i prior primari: quantili 5–50–95 %
+docs/PROTOCOL_EQ8_AL.md:269:  più stretti dell'intervallo 5–95 % del prior; prima della selezione (1000) e dopo (log₁₀ BF₂₁ > 1), con denominatori e Wilson; le stesse
+docs/PROTOCOL_EQ8_AL.md:270:  coperture anche con gli altri cinque prior (zero quando il τ vero è fuori supporto e il denominatore è positivo).
+docs/PROTOCOL_EQ8_AL.md:271:- **Regola d'identificabilità (come A-T § 5):** τ è «identificato» se (1) per ciascuno dei quattro prior di A-T (primario, corto, lungo,
+docs/PROTOCOL_EQ8_AL.md:272:  largo) l'intervallo 5–95 % ha ampiezza in log₁₀ τ ≤ 0,5 × 0,9 × log₁₀(τ_max/τ_min) del proprio prior; (2) le mediane con i prior corto,
+docs/PROTOCOL_EQ8_AL.md:273:  lungo e largo distano ≤ 0,15 dex da quella con il prior primario; (3) nel profilo (a, b = aτ²) l'insieme {Δ log L ≤ 3} non tocca assi
+docs/PROTOCOL_EQ8_AL.md:279:  identificato, limite inferiore di Wilson ≥ 80 %; (2) copertura dell'intervallo 5–95 % con il prior primario fra le selezionate e
+docs/PROTOCOL_EQ8_AL.md:281:  scenari sotto G1 e sotto G2. Solo il prior primario decide la copertura (come A-T).
+docs/PROTOCOL_EQ8_AL.md:288:  Altrimenti posteriore e prior affiancati e insieme di inversione nodo per nodo, con «τ identificato sul dato, stima non riportabile»
+docs/PROTOCOL_EQ8_AL.md:290:- **Accesso al fit osservato (§ 16).** O1 non è valutato; l'accesso al fit è subordinato a **O2 superato** (§ 4).
+docs/PROTOCOL_EQ8_AL.md:292:    vincoli (per Λ₂₁, Λ₁₀, Λ_up, Λ_τ, BIC e R(τ)), le evidenze e P(M | y), le posteriori di c (come densità sulla griglia accanto al prior, senza
+docs/PROTOCOL_EQ8_AL.md:293:    quantili presentati come stime) e di τ accanto ai prior (come A-T), l'insieme di
+docs/PROTOCOL_EQ8_AL.md:297:    generalizzati, intervalli di c e δ: quantili 5–95 % delle posteriori di c sotto M1 e sotto M2 e di δ sotto M2, prior
+docs/PROTOCOL_EQ8_AL.md:299:    lungo). Senza O2 si riportano le statistiche dei test, le posteriori accanto ai prior e il limite (o «nessun margine dichiarabile»).
+docs/PROTOCOL_EQ8_AL.md:302:## 8. Affidabilità delle probabilità P(M | dati) e controllo numerico
+docs/PROTOCOL_EQ8_AL.md:308:- **(ii) Stessa miscela di (M, c, τ) con G1 e con G2** (segnale come le verità del § 5): affidabilità sotto modelli d'errore diversi da
+docs/PROTOCOL_EQ8_AL.md:311:- **Uscite di (i) e (ii), per modello:** classi di P(M | y) di ampiezza 0,1; per classe numerosità, probabilità media prevista, frequenza
+docs/PROTOCOL_EQ8_AL.md:312:  vera, scarto firmato con Wilson 95 %; quota delle repliche in classi con meno di 30 casi; punteggio di Brier. Lettura descrittiva classe
+docs/PROTOCOL_EQ8_AL.md:313:  per classe, senza verdetto globale (come A-T § 6).
+docs/PROTOCOL_EQ8_AL.md:321:  cambi di classificazione. **Ordine:** le soglie calcolate con la procedura a griglia sono **provvisorie**; il controllo usa queste soglie;
+docs/PROTOCOL_EQ8_AL.md:322:  le classificazioni confrontate sono: log₁₀ BF₂₁ e BF₁₀ rispetto a ±1, Λ₂₁ e Λ₁₀ rispetto alle soglie, Λ_up(δ₀) rispetto a c(δ₀),
+docs/PROTOCOL_EQ8_AL.md:323:  Λ_τ(τ_j) rispetto a c(τ_j), identificazione bayesiana (intervalli posteriori dei quattro prior e profilo (a, b)) e identificazione per
+docs/PROTOCOL_EQ8_AL.md:324:  inversione. **Se una classificazione cambia** in qualunque replica del campione, si ricalcolano con la procedura fine (81 nodi, Brent sui
+docs/PROTOCOL_EQ8_AL.md:326:  comprese) e le soglie; la procedura fine diventa quella di ogni criterio anche sull'osservato. **Se nessuna classificazione cambia** ma
+docs/PROTOCOL_EQ8_AL.md:327:  uno scarto supera la tolleranza, lo scarto si riporta e le soglie a griglia restano (gli scarti non spostano alcuna classe del campione).
+docs/PROTOCOL_EQ8_AL.md:343:  (`logsumexp_trapz`, `a_of_c`). Comandi: `selftest`, `design` (celle, chiavi, riferimenti, reticolo, τ impliciti, matrice verità × prior,
+docs/PROTOCOL_EQ8_AL.md:351:  impliciti; verosimiglianza costante → BF = 1 e posteriore = prior; riga c = 0 di M2 uguale a M0; marginale e profilo contro il calcolo
+docs/PROTOCOL_EQ8_AT.md:8:affidabilità senza verdetto globale, semi, matrice scenario × prior, completezza e costo). Rev. 3: recepito il MODIFICO del giro 2
+docs/PROTOCOL_EQ8_AT.md:9:(`RISPOSTA_CODEX_AT_PROTOCOLLO_R2.txt`: il prior primario decide la copertura di O3; «τ identificato sul dato, stima non riportabile»). Via di Gianluca ad A-T il 24/12 («dobbiamo fare
+docs/PROTOCOL_EQ8_AT.md:20:  fissate prima)? (b) τ è **identificato**, con copertura verificata? (c) quanto sono affidabili le probabilità P(M | dati)?
+docs/PROTOCOL_EQ8_AT.md:23:  sono descrittive. A-T dà a questi due proxy la stessa calibrazione del passo A, più l'affidabilità delle probabilità e la
+docs/PROTOCOL_EQ8_AT.md:25:- **Stato: post hoc, non cieco (dichiarato).** I fattori di Bayes osservati di 01b e 09 sono già noti dal § 6.6 (prior primari):
+docs/PROTOCOL_EQ8_AT.md:52:## 2. Verosimiglianza, prior, integrazione (importati senza modifiche dal passo A)
+docs/PROTOCOL_EQ8_AT.md:55:  a = c/((1 − c) t_med²); β integrato con prior piatto; rumore fisso (s₀, q, v, φ) = (20,52 Mm; 0,13; 194,9 Mm²; 0,18), w = v/2
+docs/PROTOCOL_EQ8_AT.md:57:- Prior: c ~ U(0; 0,5) primario (sensibilità 0,3 e 0,8); τ log-uniforme 0,1–5 anni primario (sensibilità 0,1–2, 0,5–10,
+docs/PROTOCOL_EQ8_AT.md:59:- **Uscite osservate:** log₁₀ BF₁₀, BF₂₁, BF₂₀ per le 12 combinazioni di prior; P(M | y); posteriore di τ sotto M2 (quantili
+docs/PROTOCOL_EQ8_AT.md:60:  5–50–95 %, P(τ > 1 anno) accanto al prior) per i 4 prior di τ; profilo (a, b) del passo A (§ 3) e convergenza a risoluzione
+docs/PROTOCOL_EQ8_AT.md:71:  1,4285 e 1,8829 anni. Tutti nel prior primario (0,1–5 anni); quelli di 01b sono **fuori dal prior corto** (0,1–2 anni).
+docs/PROTOCOL_EQ8_AT.md:72:  **Matrice scenario × prior** (τ vero dentro o fuori da ciascuno dei quattro prior di τ) registrata al congelamento. **Solo la
+docs/PROTOCOL_EQ8_AT.md:73:  copertura sotto il prior primario decide O3** (§ 5); per gli altri tre prior la copertura si registra prima e dopo selezione, con
+docs/PROTOCOL_EQ8_AT.md:74:  zero quando il τ vero è fuori supporto e il denominatore è positivo; il prior corto concorre comunque all'identificabilità tramite
+docs/PROTOCOL_EQ8_AT.md:75:  ampiezza e stabilità della mediana (§ 5, punti 1–2). Se il τ vero esce dal prior primario, O3 fallisce per quello scenario.
+docs/PROTOCOL_EQ8_AT.md:81:- **1000 repliche per verità e proxy**, analizzate con la stessa verosimiglianza, il rumore fisso e i prior primari; R1 e C2 dalla
+docs/PROTOCOL_EQ8_AT.md:97:  - ogni lettura porta «(condizionato ai prior e al rumore fisso)»; «non calibrato» e «non decidibile per potenza» restano distinti.
+docs/PROTOCOL_EQ8_AT.md:108:- **Per ogni replica sotto M2** (δ = 20 %, 30 %, τ = 1 anno), per proxy e livello, con i prior primari: quantili 5–50–95 % della
+docs/PROTOCOL_EQ8_AT.md:110:  frazione degli intervalli più stretti dell'intervallo 5–95 % del prior. Tutte queste grandezze **prima della selezione** (su tutte
+docs/PROTOCOL_EQ8_AT.md:113:  1. per **ciascuno** dei quattro prior di τ, l'intervallo 5–95 % della posteriore ha ampiezza in log₁₀ τ ≤ 0,5 volte l'ampiezza
+docs/PROTOCOL_EQ8_AT.md:114:     5–95 % **del proprio prior**, cioè ≤ 0,5 × 0,9 × log₁₀(τ_max/τ_min) (prior primario: 0,5 × 0,9 × log₁₀ 50 = 0,76454 dex;
+docs/PROTOCOL_EQ8_AT.md:116:  2. le **mediane a posteriori** ottenute con i prior corto, lungo e largo distano al più 0,15 dex dalla mediana a posteriori ottenuta
+docs/PROTOCOL_EQ8_AT.md:117:     con il prior primario;
+docs/PROTOCOL_EQ8_AT.md:119:  Altrimenti «τ non identificato», anche con buona copertura: un intervallo uguale al prior copre ma non informa. Il profilo si
+docs/PROTOCOL_EQ8_AT.md:125:  2. **copertura verificata**: fra le repliche selezionate e identificate (almeno 50), copertura dell'intervallo 5–95 % del prior
+docs/PROTOCOL_EQ8_AT.md:127:     repliche «copertura non verificabile». **Decide solo il prior primario**; le coperture sotto gli altri prior si riportano
+docs/PROTOCOL_EQ8_AT.md:134:  identificato sull'osservato. Altrimenti si riportano posteriore e prior affiancati, con una di queste diciture:
+docs/PROTOCOL_EQ8_AT.md:138:## 6. Affidabilità delle probabilità P(M | dati)
+docs/PROTOCOL_EQ8_AT.md:145:  sulla composizione C_ℓ (R1: sulle regioni; C2: della media di cella pesata per Φ). Il prior piatto su β impedisce una verifica
+docs/PROTOCOL_EQ8_AT.md:148:  poi aggregazione e maschere come nell'osservato): affidabilità sotto un modello d'errore diverso da quello assunto. 3000 repliche
+docs/PROTOCOL_EQ8_AT.md:152:- **Uscite di (i) e (ii), per modello (M0, M1, M2):** classi di P(M | y) di ampiezza 0,1; per classe numerosità, probabilità media
+docs/PROTOCOL_EQ8_AT.md:154:  delle repliche che cadono in classi con meno di 30 casi; punteggio di Brier. **Lettura descrittiva, classe per classe**, senza un
+docs/PROTOCOL_EQ8_AT.md:155:  verdetto globale: un intervallo che contiene la previsione indica compatibilità alla precisione disponibile; si indicano le classi
+docs/PROTOCOL_EQ8_AT.md:168:  valori del § 6.6 riprodotti per 01b e 09; numerosità e chiavi; riga c = 0 di M2 = M0; posteriore = prior con verosimiglianza
+docs/PROTOCOL_EQ8_AT.md:173:- **Prodotti:** `results/EQ8_AT/<proxy>/` (repliche `*.jsonl` per chiave, calibrazione, affidabilità, osservato), ricevute di
+docs/PROTOCOL_EQ8_AT.md:176:  per la copertura con 50 repliche identificate ≈ ±10 punti (per questo il criterio a due limiti del § 5); per le classi di
+docs/PROTOCOL_EQ8_AT.md:177:  affidabilità dipende dalla numerosità (riportata).
+
+exec
+/bin/bash -lc "sed -n '114,119p;277,284p' docs/PROTOCOL_EQ8_AL.md" in /home/gianluca/BL_v8_3_stable
+exec
+/bin/bash -lc "sed -n '57,59p;118,128p' docs/PROTOCOL_EQ8_AT.md" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+- **τ log-uniforme** su [0,1; 5] anni primario. Altri prior: corto [0,1; 2], lungo [0,5; 10], largo [0,05; 10] (i quattro di A-T, nella
+  regola d'identificabilità del § 7) e, come sensibilità del COMPITO, [1; 5] e [1; 10]. Griglia: 31 nodi regolari in log₁₀ τ su
+  [0,05; 10] più i nodi esatti {0,05; 0,1; 0,25; 0,5; 1; 2; 3; 5; 10}, τ(δ = 0,20) e τ(δ = 0,30) a c = 0,10 a precisione piena; i τ
+  delle verità di frontiera di O2 (§ 5) sono nodi esatti della griglia estesa dei massimi (§ 4), non della griglia prodotto; trapezi
+  in log₁₀ τ. **Massa sotto un anno:** P(τ < 1 anno | y, M2) in blocco accanto a quella
+  del prior (la risoluzione annuale non distingue τ < 1 anno).
+  bayesiano le repliche non selezionate contano come insuccessi.
+- **Criterio O3 bayesiano, per scenario principale M2 (tre) e generatore:** (1) frequenza delle 1000 repliche con log₁₀ BF₂₁ > 1 e τ
+  identificato, limite inferiore di Wilson ≥ 80 %; (2) copertura dell'intervallo 5–95 % con il prior primario fra le selezionate e
+  identificate (almeno 50), Wilson bilaterale con limite inferiore ≥ 0,80 e superiore ≥ 0,90. Superato solo se (1) e (2) valgono nei tre
+  scenari sotto G1 e sotto G2. Solo il prior primario decide la copertura (come A-T).
+- **Pubblicazione di τ (fissata prima delle simulazioni).** τ si riporta come stima per una delle due vie, solo se tutte le sue
+  condizioni valgono:
+  - **bayesiana:** favore calibrato a M2 (§ 6), O3 bayesiano superato, τ identificato sull'osservato → mediana e intervallo 5–95 %;
+
+ succeeded in 0ms:
+- Prior: c ~ U(0; 0,5) primario (sensibilità 0,3 e 0,8); τ log-uniforme 0,1–5 anni primario (sensibilità 0,1–2, 0,5–10,
+  0,05–10); P(M0) = P(M1) = P(M2) = 1/3. Griglie, nodi esatti dei supporti e regola dei trapezi del passo A.
+- **Uscite osservate:** log₁₀ BF₁₀, BF₂₁, BF₂₀ per le 12 combinazioni di prior; P(M | y); posteriore di τ sotto M2 (quantili
+  3. nel profilo (a, b) del passo A (§ 3), `set_touches_axes_or_limits == False` per l'insieme {Δ log L ≤ 3}.
+  Altrimenti «τ non identificato», anche con buona copertura: un intervallo uguale al prior copre ma non informa. Il profilo si
+  calcola nelle repliche solo dopo la selezione (log₁₀ BF₂₁ > 1); le repliche non selezionate contano come **insuccessi** nel
+  denominatore di 1000 del criterio O3.
+- **Criterio O3, per proxy, livello e scenario M2 (tre scenari):**
+  1. **rilevazione e identificazione congiunte**: frazione delle 1000 repliche con log₁₀ BF₂₁ > 1 **e** τ identificato, con limite
+     inferiore di Wilson 95 % ≥ 80 %;
+  2. **copertura verificata**: fra le repliche selezionate e identificate (almeno 50), copertura dell'intervallo 5–95 % del prior
+     primario con intervallo di Wilson 95 % bilaterale di **limite inferiore ≥ 0,80 e limite superiore ≥ 0,90**; con meno di 50
+     repliche «copertura non verificabile». **Decide solo il prior primario**; le coperture sotto gli altri prior si riportano
+     (prima e dopo selezione) senza entrare nel criterio.
+
+exec
+/bin/bash -lc "rg -n 'accesso|Accesso' docs/PROGRAMMA_EQ8_NOTA_20261215.md | tail -5" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+1228:| Alla fine di S5 (reale: 25/12, 06:34; riconteggi concordi alle 07:20) | Riconteggi indipendenti di Claude e Codex; poi fit osservato solo dove O1/O2 lo ammettono (**nessun accesso**: § 34.4) | [Protocollo S5](PROTOCOL_EQ8_S5_LONG_SMOOTHING.md) |
+1239:accesso, 270 celle della verità incrociata; semi completi e unici; impronte delle ricevute e delle chiavi). Analisi post hoc.
+1253:- **Accesso al fit: assente in tutti e tre i primari** (né O1 né O2) → nessun fit osservato, nessuna statistica dinamica
+1353:    dichiarabile»**; O2 non superato; accesso al fit chiuso.
+1420:    l'accesso al fit resta chiuso. Il limite vale per la verosimiglianza a rumore fisso e sul reticolo di verità verificato (δ e τ come
+
+exec
+/bin/bash -lc "sed -n '290,299p' docs/PROTOCOL_EQ8_AL.md" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+- **Accesso al fit osservato (§ 16).** O1 non è valutato; l'accesso al fit è subordinato a **O2 superato** (§ 4).
+  - **Sempre calcolati sull'osservato (servono ai test, ai BF e all'inversione):** i valori dei massimi profilati ℓ̂ dei modelli e dei
+    vincoli (per Λ₂₁, Λ₁₀, Λ_up, Λ_τ, BIC e R(τ)), le evidenze e P(M | y), le posteriori di c (come densità sulla griglia accanto al prior, senza
+    quantili presentati come stime) e di τ accanto ai prior (come A-T), l'insieme di
+    inversione, il profilo (a, b) ridotto all'indicatore «l'insieme {Δ log L ≤ 3} tocca assi o bordi» (per l'identificabilità), il fit M1
+    a pesi w che fissa i generatori (§ 5) e i controlli del generatore.
+  - **Solo con O2 superato:** il calcolo e la scrittura dei massimi destinati alle stime (argomenti ĉ, τ̂, δ̂ del massimo profilato, α̂
+    generalizzati, intervalli di c e δ: quantili 5–95 % delle posteriori di c sotto M1 e sotto M2 e di δ sotto M2, prior
+    primari, livello 90 %, accanto al limite frequentista di O2) e il confronto del profilo SSE osservato con `C_LONG.json` (coerenza con la secondaria 3 di C
+    lungo). Senza O2 si riportano le statistiche dei test, le posteriori accanto ai prior e il limite (o «nessun margine dichiarabile»).
+
+exec
+/bin/bash -lc "rg -n 'O1 ou|O1 o O2|accesso al fit|"'^## 16'"' docs/PROGRAMMA_EQ8_NOTA_20261215.md | head -8" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+514:## 16. Programma per τ e le due forme (17/12; Codex ACCETTO alla REV. 2; Gianluca: «ok va bene»)
+1185:4. **Esiti di S5.** S5-SSN usa SG49 mesi e S5-B<sub>r</sub> SG55 rotazioni (solo Nord). Dopo i riconteggi distinguere per ciascun emisfero mancata calibrazione, potenza insufficiente o assenza di un margine dichiarabile e accesso al fit. Eseguire il fit osservato solo dove ammesso da O1 oppure O2, a verifica preliminare superata. Riportare τ solo se O3 lo consente. Aggiornare le righe D pertinenti e le sezioni dei due PDF a partire dagli esiti.
+1353:    dichiarabile»**; O2 non superato; accesso al fit chiuso.
+1420:    l'accesso al fit resta chiuso. Il limite vale per la verosimiglianza a rumore fisso e sul reticolo di verità verificato (δ e τ come
+
+exec
+/bin/bash -lc "sed -n '520,540p' docs/PROGRAMMA_EQ8_NOTA_20261215.md" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+- **O1.** La derivata migliora la previsione dell'efficienza BL a pari T? Il criterio è il guadagno fuori blocco di M2 su M1,
+  calibrato anche contro il ritardo (M3) e la memoria (M5).
+- **O2.** Quanto vale il calo dinamico δ (dal 1° al 3° quartile di |Ṫ| a T mediano), oppure fino a quanto lo escludiamo? I
+  limiti vengono da test calibrati invertiti; «nessun margine dichiarabile» è un esito ammesso.
+- **O3.** Quanto vale τ, con il suo intervallo? Serve un limite inferiore di Wilson al 95% ≥ 80% per rilevazione e
+  identificazione congiunte, scenario per scenario, con copertura verificata. τ = √(b/a) si riporta solo con entrambi i
+  coefficienti vincolati e un intervallo chiuso lontano dai bordi della griglia.
+
+**Correzioni di metodo, per ogni passo nuovo**
+- **(i)** Il generatore usa i residui di M1 calcolati dopo il congelamento. Deve riprodurre dispersione, dipendenza temporale,
+  eteroschedasticità e selezione. Va verificato anche su statistiche diverse da quelle usate per tararlo.
+- **(ii)** Le soglie sono simulate, con repliche indipendenti per calibrazione e verifica. Ogni replica ripete l'intera
+  procedura, compresa la stima del rumore. «Non calibrato» resta distinto da «potenza insufficiente».
+
+**Accesso al fit (modifica del vincolo del § 14, approvata da Gianluca il 17/12)**
+- Il fit unico si fa se almeno uno fra O1 e O2 supera i propri criteri, fissati nel protocollo prima delle simulazioni.
+- La stima di τ è subordinata, separatamente, a O3.
+- Il riconteggio indipendente di Codex è obbligatorio.
+
+**Passi**
+- **P0.** H6 SSN (in corsa) e riconteggi di Codex di A-HMI e di H6 SSN.
+
+codex
+1. **ACCETTO il piano corretto.** Per l’eq. (8), §§ 3 e 7.1 della nota, confermo P11a → P11b → P11c → P11d e le responsabilità concordate. Il primo congiunto sintetico usa HMI 03 completo e MWO fino al 2009, con nuova calibrazione. In P11b valuterò MDI di ARISE deduplicato come alternativa a MWO. A-L resta una verifica separata dell’eq. (23).
+
+   **Il 31–44% era una proiezione illustrativa.** Entrambi gli estremi includevano A-L. Per due cataloghi indipendenti informativi quanto 01b C2 la proiezione era 37%. La potenza di HMI 03–MWO a \(\delta_{\rm HMI}=20\%\) resta da misurare e dipende anche da \(a_{\rm MWO}\) [nominale, scenari di pianificazione]. L’80% resta il criterio per dichiarare discriminazione. Sotto quella soglia si pubblicano comunque le uscite ammesse dal protocollo con la loro incertezza. [Revisione del giro 1, punto 3](/home/gianluca/BL_v8_3_stable/reviews/P11_DATI_FISSI_20261227/RISPOSTA_CODEX_P11_PROPOSTA_R1.txt)
+
+2. **P11c — Integrare il requisito di Gianluca nel protocollo prima delle simulazioni.**
+
+   - **Posteriori congiunte.** Inserire il calcolo bayesiano accanto al profilo frequentista fin dalla fase sintetica. M0 ha tutti gli \(a_k=b_k=0\), M1 ha \(a_k\ge0,\ b_k=0\), M2 ha \(b_k=a_k\tau^2\) con un solo \(\tau\) in anni. Integrare la verosimiglianza congiunta su **un solo τ**, con \(a_k\), composizione e rumore propri dei cataloghi. Condizionare il prodotto delle verosimiglianze all’indipendenza verificata in P11b. Se resta dipendenza, modellarla e simularla. Includere l’eventuale scelta L2 nell’intera procedura replicata. Usare prior propri comuni ai tre modelli per i parametri condivisi. Riportare \(P(M_j\mid D)\) in percentuale per ciascun modello e \(P(M_2\mid D)\) come probabilità della forma dinamica nel confronto previsto. \(P(M_0\mid D)+P(M_1\mid D)\) dà la probabilità complessiva di assenza del termine dinamico.
+   - **Prior.** Propongo \(P(M_j)=1/3\), \(c_k=a_kT_{\mathrm{ref},k}^{2}/(1+a_kT_{\mathrm{ref},k}^{2})\) indipendenti uniformi da 0 a 0,5, con massimi alternativi 0,3 e 0,8. Per \(\tau\mid M_2\), log-uniforme primaria **0,1–5 anni**, sensibilità **0,1–2, 0,5–10, 0,05–10** e, come in A-L, **1–5 e 1–10**. Incrociare i tre prior di \(c_k\) con i sei di τ. Per ogni combinazione mostrare mediana, quantili 5–95% e \(P(\tau>0,5),P(\tau>1),P(\tau>2)\) condizionate a M2, accanto ai valori del prior. Sotto M0 τ è indeterminato. Sotto M1 con almeno un \(a_k>0\) vale zero. [A-T §§ 2 e 5](/home/gianluca/BL_v8_3_stable/docs/PROTOCOL_EQ8_AT.md:57) · [A-L § 3](/home/gianluca/BL_v8_3_stable/docs/PROTOCOL_EQ8_AL.md:114)
+   - **Affidabilità delle percentuali.** Simulare prima dalla miscela dei modelli e dei prior usati per l’inferenza, poi dalla stessa miscela con i generatori alternativi di P11b. Per ogni modello e classe di 10 punti percentuali riportare numerosità, previsione media, frequenza vera, scarto firmato, Wilson 95% e Brier per modello con errore Monte Carlo. Mostrare la quota in classi con meno di 30 casi. Propongo di etichettare la classe osservata **nominale** se troppo rada, **non affidabile** se lo scarto è incompatibile con zero nelle verifiche prefissate, **calibrato** solo entro gli scenari e la precisione verificati. Congelare tolleranza e molteplicità prima delle corse. Una classe poco popolata non dimostra accordo. [A-L § 8](/home/gianluca/BL_v8_3_stable/docs/PROTOCOL_EQ8_AL.md:302)
+   - **τ e copertura, eq. (2), (8), (17).** Verificare per scenario la copertura del 5–95% bayesiano prima della selezione, dopo \(\log_{10}BF_{21}>1\) e dopo selezione più identificazione. Registrare anche le verità fuori supporto. Per O3 manterrei i quattro prior A-T, contrazione dell’ampiezza logaritmica almeno della metà, mediane entro 0,15 dex dalla primaria e profilo congiunto che escluda origine e limiti degeneri. Un solo \(a_k=0\) lascia aperta l’identificazione tramite l’altro catalogo. Richiedere limite inferiore Wilson 95% ≥80% per selezione e identificazione congiunte. Fra almeno 50 selezionate e identificate, per la copertura primaria richiedere Wilson bilaterale con estremi inferiore ≥0,80 e superiore ≥0,90. Separatamente invertire il profilo di τ al 90% con disturbi profilati e verifica indipendente della copertura. Conservare eventuali insiemi disgiunti o illimitati. Se è ammessa l’origine comune, **τ non identificato**. Un bordo numerico non dà un limite fisico. [A-T § 5](/home/gianluca/BL_v8_3_stable/docs/PROTOCOL_EQ8_AT.md:108)
+   - **Effetti e test, eq. (18)–(19).** Per \(a_k,\delta_k\) fissare mediana, deviazione standard posteriore e intervallo centrale 95% per modello pertinente. Invertire il test unilaterale al 95% per \(\delta_{\rm HMI}\), profilando gli altri parametri. Per \(\Lambda_{21}\) e \(\Lambda_{10}\) congiunti usare il rispettivo nullo composito, includere gli assi e l’origine, riportare p-value con errore Monte Carlo, falsi positivi, potenza e MDE. Calibrare anche l’eventuale regola per dichiarare una forma. Tenere distinti il favore bayesiano, la discriminazione e il limite O2.
+   - **Accesso osservato.** Congelare in P11c l’elenco delle uscite e applicarlo in P11d dopo verifica sintetica e riconteggio indipendente. Propongo il precedente A-L per il blocco diagnostico post hoc, con evidenze, percentuali, posteriori accanto ai prior, probabilità di superamento, massimi necessari ai test e insiemi d’inversione. Per ciascun test fissare prima le condizioni di accesso e di validità numerica. **Il fit con stime ed errori richiede O1 oppure O2. La stima fisica di τ richiede anche O3 e identificazione sul dato.** Se P11c valuta solo i rapporti di verosimiglianza, resta O2 per aprire il fit, perché O1 richiede previsione fuori blocco. Se Gianluca esige mediana di τ ed errori osservati anche a fit chiuso, occorre una modifica esplicita del § 16 prima del congelamento. La sola etichetta «non affidabile» non autorizza quel passaggio. Per ogni uscita bloccata registrare il motivo. [Programma § 16](/home/gianluca/BL_v8_3_stable/docs/PROGRAMMA_EQ8_NOTA_20261215.md:520) · [Precedente A-L](/home/gianluca/BL_v8_3_stable/docs/PROTOCOL_EQ8_AL.md:290) · [Requisito di Gianluca](/home/gianluca/BL_v8_3_stable/reviews/P11_DATI_FISSI_20261227/REQUISITO_GIANLUCA_20261227.md)
+
+3. **P11a — Minimo da congelare prima del riconteggio, §§ 3, 7.1 e 9.7.**
+
+   1. **Inventario e ammissibilità.** Per disegno, proxy, C2/R1 e generatore indicare file, impronte, chiavi, semi, numerosità attese, ruolo calibrazione/verifica e controlli di duplicati, mancanti, errori numerici e arresti. Segnalare le repliche già viste. P11a legge i sintetici esistenti. Le curve mancanti restano da produrre in P11c–d.
+   2. **Statistica e confronto.** Fissare \(\Lambda_{21}\) per l’MDE dinamico, \(\Lambda_{10}\) separato, nulli, soglie, trattamento dei pareggi e livello nominale 5%. Conservare criteri e arresti storici. Applicare il criterio comune P11 solo dove statistica, soglie e repliche lo consentono. B1 O1, copertura P10c e contrasti G2 mancati vanno indicati separatamente.
+   3. **Griglia fisica.** Fissare \(c\), \(T_{\rm ref}\), quartili di \(|\dot T|\), pesi, unità, livello d’iniezione, conversione \(\delta\leftrightarrow\tau\), nodi disponibili e contrasto effettivamente realizzato. Proporrei \(c=0,10\) e C2 primari dove disponibili. Tenere distinte le curve a δ locale uguale e a τ comune.
+   4. **Regola MDE.** Fissare famiglia dei confronti e correzione per molteplicità, denominatori, Wilson e trattamento dei fallimenti. Primo nodo verificato con limite inferiore simultaneo ≥80% dopo controllo del livello. Pubblicare l’intera curva, eventuali ricadute sotto soglia e «80% non raggiunto sulla griglia» dove necessario. Nessuna estrapolazione.
+   5. **Diagnostica sui soli predittori.** Fissare matrice \(X\) con intercette, \(T^2\) e composizione, \(z=\dot T^2\), maschere, aggregazione, pesi \(W=\Sigma^{-1}\) prefissati e regola per rango carente. Riportare \(r^\top Wr\) con \(r=z-X\hat\beta_{\rm GLS}\) e la quota residua rispetto al modello con sole intercette, anche prima e dopo il taglio MWO. La quota permette il confronto tra scale diverse. L’MDE richiede le repliche.
+   6. **Consegna e controllo.** Una riga per scenario con conteggi, denominatori, intervalli, etichetta e causa di eventuale indisponibilità. Congelare protocollo, lettore e manifest dopo revisione reciproca. Farò il riconteggio indipendente dalle repliche originali. P11a lascia chiusi gli accessi osservati di P10b e B1.
+tokens used
+26,576
+1. **ACCETTO il piano corretto.** Per l’eq. (8), §§ 3 e 7.1 della nota, confermo P11a → P11b → P11c → P11d e le responsabilità concordate. Il primo congiunto sintetico usa HMI 03 completo e MWO fino al 2009, con nuova calibrazione. In P11b valuterò MDI di ARISE deduplicato come alternativa a MWO. A-L resta una verifica separata dell’eq. (23).
+
+   **Il 31–44% era una proiezione illustrativa.** Entrambi gli estremi includevano A-L. Per due cataloghi indipendenti informativi quanto 01b C2 la proiezione era 37%. La potenza di HMI 03–MWO a \(\delta_{\rm HMI}=20\%\) resta da misurare e dipende anche da \(a_{\rm MWO}\) [nominale, scenari di pianificazione]. L’80% resta il criterio per dichiarare discriminazione. Sotto quella soglia si pubblicano comunque le uscite ammesse dal protocollo con la loro incertezza. [Revisione del giro 1, punto 3](/home/gianluca/BL_v8_3_stable/reviews/P11_DATI_FISSI_20261227/RISPOSTA_CODEX_P11_PROPOSTA_R1.txt)
+
+2. **P11c — Integrare il requisito di Gianluca nel protocollo prima delle simulazioni.**
+
+   - **Posteriori congiunte.** Inserire il calcolo bayesiano accanto al profilo frequentista fin dalla fase sintetica. M0 ha tutti gli \(a_k=b_k=0\), M1 ha \(a_k\ge0,\ b_k=0\), M2 ha \(b_k=a_k\tau^2\) con un solo \(\tau\) in anni. Integrare la verosimiglianza congiunta su **un solo τ**, con \(a_k\), composizione e rumore propri dei cataloghi. Condizionare il prodotto delle verosimiglianze all’indipendenza verificata in P11b. Se resta dipendenza, modellarla e simularla. Includere l’eventuale scelta L2 nell’intera procedura replicata. Usare prior propri comuni ai tre modelli per i parametri condivisi. Riportare \(P(M_j\mid D)\) in percentuale per ciascun modello e \(P(M_2\mid D)\) come probabilità della forma dinamica nel confronto previsto. \(P(M_0\mid D)+P(M_1\mid D)\) dà la probabilità complessiva di assenza del termine dinamico.
+   - **Prior.** Propongo \(P(M_j)=1/3\), \(c_k=a_kT_{\mathrm{ref},k}^{2}/(1+a_kT_{\mathrm{ref},k}^{2})\) indipendenti uniformi da 0 a 0,5, con massimi alternativi 0,3 e 0,8. Per \(\tau\mid M_2\), log-uniforme primaria **0,1–5 anni**, sensibilità **0,1–2, 0,5–10, 0,05–10** e, come in A-L, **1–5 e 1–10**. Incrociare i tre prior di \(c_k\) con i sei di τ. Per ogni combinazione mostrare mediana, quantili 5–95% e \(P(\tau>0,5),P(\tau>1),P(\tau>2)\) condizionate a M2, accanto ai valori del prior. Sotto M0 τ è indeterminato. Sotto M1 con almeno un \(a_k>0\) vale zero. [A-T §§ 2 e 5](/home/gianluca/BL_v8_3_stable/docs/PROTOCOL_EQ8_AT.md:57) · [A-L § 3](/home/gianluca/BL_v8_3_stable/docs/PROTOCOL_EQ8_AL.md:114)
+   - **Affidabilità delle percentuali.** Simulare prima dalla miscela dei modelli e dei prior usati per l’inferenza, poi dalla stessa miscela con i generatori alternativi di P11b. Per ogni modello e classe di 10 punti percentuali riportare numerosità, previsione media, frequenza vera, scarto firmato, Wilson 95% e Brier per modello con errore Monte Carlo. Mostrare la quota in classi con meno di 30 casi. Propongo di etichettare la classe osservata **nominale** se troppo rada, **non affidabile** se lo scarto è incompatibile con zero nelle verifiche prefissate, **calibrato** solo entro gli scenari e la precisione verificati. Congelare tolleranza e molteplicità prima delle corse. Una classe poco popolata non dimostra accordo. [A-L § 8](/home/gianluca/BL_v8_3_stable/docs/PROTOCOL_EQ8_AL.md:302)
+   - **τ e copertura, eq. (2), (8), (17).** Verificare per scenario la copertura del 5–95% bayesiano prima della selezione, dopo \(\log_{10}BF_{21}>1\) e dopo selezione più identificazione. Registrare anche le verità fuori supporto. Per O3 manterrei i quattro prior A-T, contrazione dell’ampiezza logaritmica almeno della metà, mediane entro 0,15 dex dalla primaria e profilo congiunto che escluda origine e limiti degeneri. Un solo \(a_k=0\) lascia aperta l’identificazione tramite l’altro catalogo. Richiedere limite inferiore Wilson 95% ≥80% per selezione e identificazione congiunte. Fra almeno 50 selezionate e identificate, per la copertura primaria richiedere Wilson bilaterale con estremi inferiore ≥0,80 e superiore ≥0,90. Separatamente invertire il profilo di τ al 90% con disturbi profilati e verifica indipendente della copertura. Conservare eventuali insiemi disgiunti o illimitati. Se è ammessa l’origine comune, **τ non identificato**. Un bordo numerico non dà un limite fisico. [A-T § 5](/home/gianluca/BL_v8_3_stable/docs/PROTOCOL_EQ8_AT.md:108)
+   - **Effetti e test, eq. (18)–(19).** Per \(a_k,\delta_k\) fissare mediana, deviazione standard posteriore e intervallo centrale 95% per modello pertinente. Invertire il test unilaterale al 95% per \(\delta_{\rm HMI}\), profilando gli altri parametri. Per \(\Lambda_{21}\) e \(\Lambda_{10}\) congiunti usare il rispettivo nullo composito, includere gli assi e l’origine, riportare p-value con errore Monte Carlo, falsi positivi, potenza e MDE. Calibrare anche l’eventuale regola per dichiarare una forma. Tenere distinti il favore bayesiano, la discriminazione e il limite O2.
+   - **Accesso osservato.** Congelare in P11c l’elenco delle uscite e applicarlo in P11d dopo verifica sintetica e riconteggio indipendente. Propongo il precedente A-L per il blocco diagnostico post hoc, con evidenze, percentuali, posteriori accanto ai prior, probabilità di superamento, massimi necessari ai test e insiemi d’inversione. Per ciascun test fissare prima le condizioni di accesso e di validità numerica. **Il fit con stime ed errori richiede O1 oppure O2. La stima fisica di τ richiede anche O3 e identificazione sul dato.** Se P11c valuta solo i rapporti di verosimiglianza, resta O2 per aprire il fit, perché O1 richiede previsione fuori blocco. Se Gianluca esige mediana di τ ed errori osservati anche a fit chiuso, occorre una modifica esplicita del § 16 prima del congelamento. La sola etichetta «non affidabile» non autorizza quel passaggio. Per ogni uscita bloccata registrare il motivo. [Programma § 16](/home/gianluca/BL_v8_3_stable/docs/PROGRAMMA_EQ8_NOTA_20261215.md:520) · [Precedente A-L](/home/gianluca/BL_v8_3_stable/docs/PROTOCOL_EQ8_AL.md:290) · [Requisito di Gianluca](/home/gianluca/BL_v8_3_stable/reviews/P11_DATI_FISSI_20261227/REQUISITO_GIANLUCA_20261227.md)
+
+3. **P11a — Minimo da congelare prima del riconteggio, §§ 3, 7.1 e 9.7.**
+
+   1. **Inventario e ammissibilità.** Per disegno, proxy, C2/R1 e generatore indicare file, impronte, chiavi, semi, numerosità attese, ruolo calibrazione/verifica e controlli di duplicati, mancanti, errori numerici e arresti. Segnalare le repliche già viste. P11a legge i sintetici esistenti. Le curve mancanti restano da produrre in P11c–d.
+   2. **Statistica e confronto.** Fissare \(\Lambda_{21}\) per l’MDE dinamico, \(\Lambda_{10}\) separato, nulli, soglie, trattamento dei pareggi e livello nominale 5%. Conservare criteri e arresti storici. Applicare il criterio comune P11 solo dove statistica, soglie e repliche lo consentono. B1 O1, copertura P10c e contrasti G2 mancati vanno indicati separatamente.
+   3. **Griglia fisica.** Fissare \(c\), \(T_{\rm ref}\), quartili di \(|\dot T|\), pesi, unità, livello d’iniezione, conversione \(\delta\leftrightarrow\tau\), nodi disponibili e contrasto effettivamente realizzato. Proporrei \(c=0,10\) e C2 primari dove disponibili. Tenere distinte le curve a δ locale uguale e a τ comune.
+   4. **Regola MDE.** Fissare famiglia dei confronti e correzione per molteplicità, denominatori, Wilson e trattamento dei fallimenti. Primo nodo verificato con limite inferiore simultaneo ≥80% dopo controllo del livello. Pubblicare l’intera curva, eventuali ricadute sotto soglia e «80% non raggiunto sulla griglia» dove necessario. Nessuna estrapolazione.
+   5. **Diagnostica sui soli predittori.** Fissare matrice \(X\) con intercette, \(T^2\) e composizione, \(z=\dot T^2\), maschere, aggregazione, pesi \(W=\Sigma^{-1}\) prefissati e regola per rango carente. Riportare \(r^\top Wr\) con \(r=z-X\hat\beta_{\rm GLS}\) e la quota residua rispetto al modello con sole intercette, anche prima e dopo il taglio MWO. La quota permette il confronto tra scale diverse. L’MDE richiede le repliche.
+   6. **Consegna e controllo.** Una riga per scenario con conteggi, denominatori, intervalli, etichetta e causa di eventuale indisponibilità. Congelare protocollo, lettore e manifest dopo revisione reciproca. Farò il riconteggio indipendente dalle repliche originali. P11a lascia chiusi gli accessi osservati di P10b e B1.

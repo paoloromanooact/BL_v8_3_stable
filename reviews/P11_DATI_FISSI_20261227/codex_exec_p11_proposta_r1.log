@@ -1,0 +1,982 @@
+Reading additional input from stdin. Close stdin to start the turn.
+WARNING: This thread is configured to ask a human for approval. `codex exec` runs non-interactively and immediately rejects approval requests it receives.
+- To review requests yourself, run this turn from the TUI.
+- To change the thread's saved reviewer, pass `--approvals-reviewer auto-review` to `codex exec resume`.
+- To disable approval prompts for this and future turns, pass `--config 'approval_policy="never"'` to `codex exec resume`.
+OpenAI Codex v0.180.0
+--------
+workdir: /home/gianluca/BL_v8_3_stable
+model: gpt-6.2-sol
+provider: openai
+approval: on-request
+sandbox: read-only
+reasoning effort: high
+reasoning summaries: none
+session id: 01a2b7fc-7be3-7ef0-af0a-62fc0ed3c9cc
+--------
+user
+Regola permanente: non eseguire comandi Git né usare strumenti Git, nemmeno in sola lettura. Lavori solo su file e risultati locali.
+
+Revisione mutua — proposta P11 di Claude: reviews/P11_DATI_FISSI_20261227/PROPOSTA_P11_CLAUDE_R1.md (leggila per intera).
+Cartella: /home/gianluca/BL_v8_3_stable. Contesto: programma docs/PROGRAMMA_EQ8_20261224.md rev. 7 chiuso (P1–P10c), sintesi P7
+reviews/AUTONOMA_20261224_AT/SINTESI_AT_AL.md, addendum reviews/AUTONOMA_20261224_AT/ADDENDUM_P10_20261227.md, protocolli
+docs/PROTOCOL_EQ8_ATV.md, PROTOCOL_EQ8_AL.md, PROTOCOL_EQ8_P10B.md, PROTOCOL_EQ8_P10C.md, B1 (scripts/eq8_b1_mwo.py).
+Gianluca oggi: i dati sono questi, non ce ne sono altri, dobbiamo farceli bastare e fare qualcosa; revisione mutua con Codex sempre.
+
+Rispondi in italiano, in punti numerati: (1) verdetto ACCETTO / MODIFICO / RESPINGO sulla direzione; (2) risposte alle 4 domande
+della proposta, verificando sui file (indipendenza delle risposte, sovrapposizioni temporali, definizione di δ nei diversi passi,
+modello di rumore attuale, simulazioni già disponibili per l'MDE); (3) una stima quantitativa a priori del guadagno di potenza
+congiunto di L1 dai numeri già calcolati (dichiara le ipotesi); (4) eventuali leve migliori che mi sfuggono; (5) la sequenza che
+proponi e chi scrive cosa (protocollo, codice), con i criteri da fissare prima di ogni corsa. Nessuna corsa senza protocollo congelato.
+codex
+Leggo la proposta integrale e verifico sui file locali quali misure dell’eq. (8) si possono combinare e quali simulazioni servono per stimare la potenza.
+exec
+/bin/bash -lc 'head -12 docs/BL_WORK_PLAN.md' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+# Piano comune Codex–Claude — sorgente BL e quenching
+
+## Punti fissi del lavoro — decisione corrente dell'utente
+
+**Due pilastri, fase attuale solo HMI.** Questo riquadro prevale sugli ordini storici conservati sotto.
+
+1. **Sorgente BL regione per regione:** P1 e il prodotto osservativo gia costruito. La sua verifica e ancora
+   un obiettivo: mappa–bipolo dentro lo stesso SFT; confronto con osservazioni successive e ripetibilita C;
+   quindi BT, confronto bayesiano dei trasporti con un modello d'errore esplicito. Non presentare i piloti
+   pianificati o i test sintetici come validazione gia ottenuta contro il Sole. Il rapporto con i precedenti
+   bibliografici va dichiarato come replica/estensione, con le differenze di metodo documentate.
+2. **Quenching del tilt:** BQ-HMI confronta la dipendenza dall'attivita; BQ-D studia termini e forme predefiniti
+
+exec
+/bin/bash -lc 'head -4 docs/PROJECT_STATUS.md' in /home/gianluca/BL_v8_3_stable
+exec
+/bin/bash -lc 'cat reviews/P11_DATI_FISSI_20261227/PROPOSTA_P11_CLAUDE_R1.md' in /home/gianluca/BL_v8_3_stable
+exec
+/bin/bash -lc 'head -5 docs/HANDOFF.md' in /home/gianluca/BL_v8_3_stable
+exec
+/bin/bash -lc 'head -4 README.md' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+# Stato del progetto
+
+## Punti fissi correnti — fase solo HMI
+
+
+ succeeded in 0ms:
+# P11 — Far bastare i dati che ci sono (proposta di Claude, rev. 1, 27/12/2026)
+
+**Mandato di Gianluca (27/12 pomeriggio):** «i dati sono questi e dobbiamo farceli bastare, non ci sono altri dati disponibili;
+dobbiamo fare qualcosa»; ogni passo rivisto mutuamente con Codex. Domanda della nota: eq. (8) nelle due forme e τ (§ 3; eq. 2, 4, 17).
+
+**Punto di partenza (P1–P10c chiusi, c2efac5).** Ogni dato preso da solo dà «non decidibile per potenza»: Λ₂₁ osservato = 0 ovunque,
+potenza a δ = 20 % fra 15 % e 40 % dove calibrato; τ non identificato (P10c: regione di Neyman con l'origine); unico limite calibrato
+O2 di A-T-V (δ < 0,20 C2). Nessun trucco statistico crea informazione: le sole leve legittime a dati fissi sono (i) **sommare
+l'informazione di dati indipendenti** che condividono lo stesso parametro fisico, (ii) **usare un modello d'errore più efficiente**
+(lo stimatore attuale è gaussiano a rumore fisso), (iii) **porre la domanda a cui i dati possono rispondere** (limiti, non scoperte).
+
+## Leve proposte (in ordine di priorità)
+
+**L1 — Analisi congiunta calibrata con τ comune.** Verosimiglianza congiunta su risposte indipendenti con τ (anni) condiviso e
+scala a_k, α_k e composizione propri di ciascun dato (le scale di T differiscono, τ = √(b/a) è fisico):
+(a) efficienza HMI 2010–2025 (una sola versione primaria di T, scelta prima: proposta 03 come P10c, oppure 01b come A-T-V);
+(b) resa polare secolare 1907–2016 (A-L; risposta diversa, ma: verificare sovrapposizione con HMI nel ciclo 24);
+(c) efficienza Mount Wilson 1976–2012 (B1; sovrapposizione temporale con HMI 2010–2012 da escludere o modellare).
+ARISE MDI+HMI escluso o solo sensibilità (contiene HMI). Test Λ₂₁ congiunto (nullo composito: forma 1 con a_k liberi), Λ₁₀
+congiunto, O2 congiunto per inversione (limite su δ comune, definito a T fissato per ogni dato), O3/regione di τ. Calibrazione per
+simulazione con generatori dei singoli passi (E-b, G1/G2, B1), semi distinti per calibrazione e verifica. **Non cieco:** i Λ₂₁ osservati
+sono già noti (tutti 0), quindi il Λ₂₁ congiunto osservato è prevedibilmente 0 → l'esito ottenibile è un **limite calibrato congiunto
+su δ (e sulla regione di τ)**, più stretto dei singoli, oppure «nessun margine». Da dichiarare nel protocollo.
+
+**L2 — Modello d'errore più efficiente sull'efficienza HMI (R1).** Se la dispersione delle efficienze regionali dipende dal flusso
+(o dalla fase/emisfero), una verosimiglianza eteroschedastica (varianza ∝ Φ^−γ, γ stimato o fissato da criterio non legato a ε
+nei confronti fra modelli) o con effetti casuali per CR × emisfero può aumentare la potenza senza nuovi dati. Prima: diagnosi
+descrittiva della struttura dei residui sotto M0 (non sotto M1/M2), regola di scelta fissata prima, poi ricalcolo di potenza su
+sintetici con la stessa struttura. Va confrontato con l'adeguatezza del rumore già fatta in P10c.
+
+**L3 — Effetto minimo rilevabile (MDE) per dato e congiunto.** Per ogni disegno, δ a cui la potenza di Λ₂₁ raggiunge l'80 %
+(limite inferiore di Wilson), con le simulazioni già esistenti dove possibile; tabella «cosa questi dati possono e non possono dire».
+Costo basso; utile per la nota e per l'eventuale scaletta.
+
+## Cosa NON si fa
+Nessun nuovo dato, nessuna quarta famiglia di dinamo (D1), nessun prior informativo su τ spacciato per informazione, nessun prodotto
+di evidenze dipendenti (versioni di T sullo stesso campione), nessuna scelta guidata da ε osservata, nessuna bozza d'articolo.
+
+## Domande per Codex
+1. Le tre leve sono legittime e nell'ordine giusto? Ne manca una migliore (es. inferenza a livello di serie temporale/spazio di stato)?
+2. L1: quali risposte sono davvero indipendenti e con quale τ comune difendibile (resa polare e efficienza misurano la stessa
+   efficienza BL? il δ è confrontabile fra dati?); stima a priori del guadagno di potenza (somma delle non centralità) prima di spendere.
+3. L2: la struttura dei residui giustifica un modello eteroschedastico? Come evitare circolarità?
+4. Proposta di sequenza: L3 (subito, poche ore) → L1 (protocollo, codice, corsa) → L2 se la diagnosi lo motiva. D'accordo?
+
+ succeeded in 0ms:
+# Cold restart — SHARP BL
+
+## Ripresa — 25 dicembre 2026, sessione autonoma del 24/12 (P4: esiti di S5)
+
+- **S5** (lisciatura lunga di T come nella ricostruzione SINDy; protocollo congelato rev. 4) finito il 25/12 alle 06:34; riconteggi
+
+ succeeded in 0ms:
+# SHARP BL — sorgente Babcock–Leighton e quenching del tilt con HMI
+
+**Ultimo aggiornamento:** 11 dicembre 2026. Branch `v8.4-python-gianluca` (porting Python di Gianluca Santagati della
+pipeline SHARP BL v8.3 di Paolo Romano). Questo README spiega **che cosa abbiamo fatto, che cosa abbiamo ottenuto, come
+
+exec
+/bin/bash -lc 'head -3 README_V84.md docs/PROTOCOL_P{1_SBL_SERIES,2_QUENCHING}.md' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+==> README_V84.md <==
+# SHARP BL — v8.4 (Python), branch `v8.4-python-gianluca`
+
+> **Priorita comuni Codex–Claude:** [piano di lavoro](docs/BL_WORK_PLAN.md).
+
+==> docs/PROTOCOL_P1_SBL_SERIES.md <==
+# Protocollo P1 — Serie S_BL per regione e per rotazione di Carrington (v8.4)
+
+Stato: **congelato il 2026-11-03**, prima della selezione dei record, dello
+
+==> docs/PROTOCOL_P2_QUENCHING.md <==
+# Protocollo P2 — Test osservativi del quenching Babcock–Leighton (v8.4)
+
+Stato: **congelato il 2026-11-03** (commit), **prima** di calcolare
+
+exec
+/bin/bash -lc "rg -in 'rev. 7|P10c' docs/PROGRAMMA_EQ8_20261224.md | head" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+10:resi espliciti in P1, P5b e P7, come nel resoconto (§§ 6.3–6.4). **Rev. 7** (Gianluca, 24/12 sera: P10c «sì» sempre eseguito): la verifica di costi e identificabilità fissa solo griglia e
+11:repliche di P10c (§§ 2, 4, 7, § 35.3 del programma generale). **Rev. 6** (Codex MODIFICO al giro 6, 3 punti, applicati; Gianluca, 24/12 sera: il programma statistico R2
+161:### P10 — Programma statistico R2 del 24/12: filtro, Λ₂₁ calibrato su HMI 03, regione di (a, b) e τ (dopo P7; dettagli nel § 7) — **fatto** (27/12: P10a completato, P10b fermato per potenza, P10c completato; addendum ACCETTO)
+166:  nullo composito e verificato con semi distinti, solo se P7 mostra che manca una calibrazione equivalente), P10c (regione congiunta
+206:| dopo P10b, oppure dopo P10a se P7 documenta una calibrazione equivalente di Λ₂₁; la verifica di costi e identificabilità di (a, b) fissa griglia e repliche, non se farlo (reale: P10c protocollo e codice 10:45–10:59, corsa 10:59–11:16, riconteggi concordi, addendum ACCETTO alle 11:3x) | P10c (sempre eseguito): protocollo, griglia di Neyman, corsa, riconteggi; addendum datato a P7 e P8 (o motivo dell'arresto) | una corsa pesante alla volta | Claude, Codex |
+253:- **P10c, sempre eseguito (decisione di Gianluca del 24/12 sera, rev. 7; prima «subordinato alla verifica dei costi e
+259:  deboli e sugli assi, verificando anche la copertura dopo selezione. Eseguire P10c indipendentemente dal p osservato e
+
+exec
+/bin/bash -lc "rg -n 'delta|δ|sigma|rumore|griglia|1976|2012|def ' scripts/eq8_b1_mwo.py docs/PROTOCOL_EQ8_{ATV,AL,P10B,P10C}.md | head -90" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+docs/PROTOCOL_EQ8_P10C.md:7:del 24/12 sera: costi e identificabilità fissano solo griglia e repliche; la regione si riporta anche se illimitata, disgiunta o con
+docs/PROTOCOL_EQ8_P10C.md:12:delle soglie, dettagli del controllo del rumore e ordine). **Rev. 4:** ordine del § 4 allineato, ampiezza discreta distinta dal limite
+docs/PROTOCOL_EQ8_P10C.md:21:  e aggregazione per flusso del passo A, predittori e rumore fissi, `family = False`, φ di cella 0,18 nel generatore), per inversione di test
+docs/PROTOCOL_EQ8_P10C.md:22:  puntuali calibrati per simulazione in ogni punto della griglia, e che cosa ne segue per τ = √(b/a)?
+docs/PROTOCOL_EQ8_P10C.md:27:- Verosimiglianza del passo A (rumore fisso, β profilato, `A.Precomp(d, theta, gs).ll(y, profiled=True)`), livello **C2** (R1 non si calcola:
+docs/PROTOCOL_EQ8_P10C.md:32:  g = 43·i_a + i_b. La stessa griglia dà il massimo per l'osservato e per ogni replica.
+docs/PROTOCOL_EQ8_P10C.md:33:- **Statistica puntuale:** Λ(θ₀) = 2[max_{θ ∈ griglia} ℓ(θ) − ℓ(θ₀)] ≥ 0. **Valore critico:** c(θ₀) = 951° valore ordinato di Λ(θ₀) su
+docs/PROTOCOL_EQ8_P10C.md:41:  dimostrata, cosa che questa griglia non fa)? nodi delle
+docs/PROTOCOL_EQ8_P10C.md:42:  righe e colonne d'estensione (limite non fisico: il massimo della griglia non vincola)?
+docs/PROTOCOL_EQ8_P10C.md:44:  compatibili** e M0 resta possibile; i limiti sono **discreti, al passo della griglia**. **Ampiezza:** log₁₀(τ_max/τ_min) sui nodi con a > 0,
+docs/PROTOCOL_EQ8_P10C.md:48:- **Limite O2:** δ di ogni nodo con `A.delta_ab(a, b, ref)` (a T mediano e ai quartili fissati di |Ṫ| del passo A); si riporta **sempre** il
+docs/PROTOCOL_EQ8_P10C.md:49:  massimo su R come «massimo sui nodi»; la dicitura «δ ≤ δ_max (95 %, Neyman, per verità sulla griglia)» solo se la validazione del § 2 è
+docs/PROTOCOL_EQ8_P10C.md:50:  adeguata e R non tocca le righe o colonne d'estensione (le due prove fuori nodo verificano τ e lasciano aperta la copertura di δ nel
+docs/PROTOCOL_EQ8_P10C.md:53:  origine, assi, connessione, contatto con le estensioni, estremi di τ, massimo di δ o decisione geometrica di pubblicazione (il 951° resta
+docs/PROTOCOL_EQ8_P10C.md:60:- **Verità su nodi** (scelte ora; b al nodo più vicino in log τ al bersaglio, parità al nodo inferiore; indici, τ e δ effettivi registrati):
+docs/PROTOCOL_EQ8_P10C.md:70:  a_min/8 o d'estensione, proiezione dentro [0,5; 5] anni) **e** adeguatezza del rumore della replica (§ 3, stesse bande). Per v3–v8: numero
+docs/PROTOCOL_EQ8_P10C.md:80:## 3. Adeguatezza del rumore e regola di pubblicazione di τ (fissate ora)
+docs/PROTOCOL_EQ8_P10C.md:82:- **Adeguatezza del rumore (nuova, solo di P10c; P10b resta chiuso dal suo protocollo):** fit GLS di M0 (sola composizione, rumore fisso) in
+docs/PROTOCOL_EQ8_P10C.md:93:- **Pubblicazione di τ (come stima):** solo se (1) la validazione del § 2 è adeguata; (2) l'adeguatezza del rumore sull'osservato è superata;
+docs/PROTOCOL_EQ8_P10C.md:97:  condizione mancante, la regione nodo per nodo, la proiezione discreta e il massimo di δ sui nodi; se l'adeguatezza del rumore fallisce,
+docs/PROTOCOL_EQ8_P10C.md:103:  48_000_000 + 1000·g + r (g = 0–1977, r < 1000; fino a 49_977_999); validazione 50_100_000 + 1000·v + r (v = 0–8, r < 1000); bande del rumore
+docs/PROTOCOL_EQ8_P10C.md:107:  Comandi `selftest` (griglia = `ab_axes` più le estensioni; Λ ≥ 0 e Λ = 0 nel nodo del massimo; generatore con a = b = 0 uguale a M0;
+docs/PROTOCOL_EQ8_P10C.md:108:  statistiche del rumore su un caso noto; inviluppo con nodo vero escluso; ℓ precalcolata = GLS diretto; semi distinti), `timing`,
+docs/PROTOCOL_EQ8_P10C.md:109:  `freeze`, `run` (calibrazione dei 1978 punti → bande del rumore → validazione → controllo GLS su 5 repliche → `CALIBRATION_P10C.json` con
+docs/PROTOCOL_EQ8_P10C.md:110:  impronta **prima** della lettura osservata → controllo GLS sull'osservato → adeguatezza e regione osservate → `SUMMARY_P10C.json`), `run --dry --out /tmp/... --scale s`; ripresa legata alle impronte di dati, codice, griglia e protocollo;
+docs/PROTOCOL_EQ8_AL.md:7:completo P1–P10», che ha già deciso: prior proprio comune su α; rumore primario G2 propagato alle rese più componente solare con
+docs/PROTOCOL_EQ8_AL.md:12:calo effettivo anche su δ e verdetto robusto chiuso se G2 non realizza lo scenario; ere separate con soglie proprie, Δ = 2
+docs/PROTOCOL_EQ8_AL.md:13:esplicito, selftest sull'intera griglia di C lungo, accessi ai file durante gli import; semi e costo). **Rev. 3:** recepito il MODIFICO
+docs/PROTOCOL_EQ8_AL.md:14:del giro 2 (`RISPOSTA_CODEX_AL_PROTOCOLLO_R2.txt`, cinque punti: κ per Δ = 2 e per le ere; reticolo delle verità separato dalla griglia
+docs/PROTOCOL_EQ8_AL.md:19:quattro punti: stessa griglia estesa per il massimo libero e per i vincoli di O2, con arresto per Λ < −10⁻⁹; campione di controllo con
+docs/PROTOCOL_EQ8_AL.md:21:intervalli di c e δ dopo O2). **Rev. 4.1 (revisione del codice, `RISPOSTA_CODEX_AL_CODICE_R1..R3.txt`):** quattro modifiche
+docs/PROTOCOL_EQ8_AL.md:23:nodi della griglia estesa (§ 3); tolleranza del selftest 10⁻⁸ + 10⁻¹¹|ℓ| (§§ 2, 9); calo effettivo di G2 misurato come contrasto
+docs/PROTOCOL_EQ8_AL.md:38:  uguale a tutta la griglia 0–5 anni).
+docs/PROTOCOL_EQ8_AL.md:46:  (C lungo: potenza 23,9 % a un calo del 20 % per deviazione standard di |Ṫ|; secondaria 3: tutta la griglia di τ ammessa).
+docs/PROTOCOL_EQ8_AL.md:69:## 2. Verosimiglianza: media e rumore
+docs/PROTOCOL_EQ8_AL.md:76:  **Calo dinamico:** δ(c, τ) = a τ² (q₃² − q₁²)/(1 + a T_ref² + a τ² q₃²) (calo a T_ref fra i quartili di |Ṫ|, `delta_ab` del passo A).
+docs/PROTOCOL_EQ8_AL.md:78:  - **Errori di osservazione di G2 propagati alle rese** (esatti per linearità sulla traiettoria G2 senza rumore P0(κ), § 5):
+docs/PROTOCOL_EQ8_AL.md:91:    Il controllo ai bordi non esclude in sé massimi esterni alla finestra: il selftest verifica l'uguaglianza con la griglia intera
+docs/PROTOCOL_EQ8_AL.md:96:    differenze a due anni (rese senza rumore a Δ = 2 delle traiettorie a κ unitario) e si applica al fit M1 a Δ = 2. **Ere separate:**
+docs/PROTOCOL_EQ8_AL.md:104:  assunte, verifica la robustezza del modello di rumore. La covarianza di G1 non si usa come primaria (singolare quando più celle
+docs/PROTOCOL_EQ8_AL.md:112:- **c ~ U(0; 0,5)** primario (sensibilità U(0; 0,3) e U(0; 0,8)), griglia c = 0; 0,02; …; 0,80 più i nodi esatti {0,05; 0,25; 0,45}
+docs/PROTOCOL_EQ8_AL.md:116:  [0,05; 10] più i nodi esatti {0,05; 0,1; 0,25; 0,5; 1; 2; 3; 5; 10}, τ(δ = 0,20) e τ(δ = 0,30) a c = 0,10 a precisione piena; i τ
+docs/PROTOCOL_EQ8_AL.md:117:  delle verità di frontiera di O2 (§ 5) sono nodi esatti della griglia estesa dei massimi (§ 4), non della griglia prodotto; trapezi
+docs/PROTOCOL_EQ8_AL.md:129:  parte del modello di rumore). Il massimo su σ_s di ogni nodo si ottiene dai 41 nodi con interpolazione parabolica in log σ_s
+docs/PROTOCOL_EQ8_AL.md:132:  (gli unici usati per l'integrazione) più i nodi esatti di frontiera (c, τ(c, δ₀)) per ogni c > 0 della griglia di ricerca e ogni δ₀,
+docs/PROTOCOL_EQ8_AL.md:133:  quando τ(c, δ₀) cade in [0,05; 10] (per esempio c = 0,20, δ₀ = 0,20: τ = 1,70 anni). **La stessa griglia estesa** dà il massimo libero
+docs/PROTOCOL_EQ8_AL.md:134:  ℓ̂(M2) (in Λ₂₁, Λ_up, Λ_τ) e, filtrata, ogni massimo vincolato (δ ≥ δ₀ per O2; τ = τ_j per O3; τ = 0 per M1). L'appartenenza a un
+docs/PROTOCOL_EQ8_AL.md:135:  vincolo δ ≥ δ₀ usa δ ≥ δ₀ − 10⁻¹² (uguaglianza inclusa). **Zeri numerici:** un Λ con |Λ| ≤ 10⁻⁹ si pone a 0; un Λ < −10⁻⁹ ferma il
+docs/PROTOCOL_EQ8_AL.md:136:  calcolo (errore di griglia); un valore critico pari a 0 è ammesso e il rifiuto richiede Λ > c in senso stretto.
+docs/PROTOCOL_EQ8_AL.md:144:  - **Potenza:** Λ₂₁ sotto M2 a δ = 20 % e 30 % (c = 0,10) e descrittiva per tutte le verità M2; Λ₁₀ sotto M1 (c = 0,10). Adeguata se il
+docs/PROTOCOL_EQ8_AL.md:153:- **O2, limite sul calo dinamico δ per inversione del test calibrato.** δ₀ ∈ {0,10; 0,20; 0,30; 0,50}. Λ_up(δ₀) = 2[ℓ̂(M2) −
+docs/PROTOCOL_EQ8_AL.md:154:  max_{nodi con δ ≥ δ₀} ℓ] (zero se il massimo libero ha δ ≥ δ₀). **Nulla composta δ ≥ δ₀:** c(δ₀) = massimo dei quantili 95 % di
+docs/PROTOCOL_EQ8_AL.md:155:  Λ_up(δ₀) sulle repliche di calibrazione di **tutte le verità del reticolo con δ ≥ δ₀** (frontiera δ = δ₀ con c ∈ {0,05; 0,10; 0,25;
+docs/PROTOCOL_EQ8_AL.md:156:  0,45} e interno), per G1 e G2. **Rifiuto di δ ≥ δ₀** se Λ_up(δ₀) > c(δ₀) **e** sono rifiutati anche tutti i δ₀′ > δ₀ della griglia.
+docs/PROTOCOL_EQ8_AL.md:157:  **Limite:** δ_up = il più piccolo δ₀ rifiutato («δ < δ_up, 95 % calibrato sul reticolo verificato»); se nessuno: **«nessun margine
+docs/PROTOCOL_EQ8_AL.md:158:  dichiarabile»**. **Verifica:** sulle repliche di verifica di ogni verità con δ ≥ δ₀, rifiuti erronei di δ ≥ δ₀ ≤ 62/1000 in G1 e G2
+docs/PROTOCOL_EQ8_AL.md:159:  (Wilson riportato). **δ₀ calibrato** se questa verifica passa e tutte le verità con δ ≥ δ₀ sono realizzate in G2 (§ 5); altrimenti δ₀ è
+docs/PROTOCOL_EQ8_AL.md:160:  «non calibrato» e la dicitura «95 % calibrato» è bloccata per δ₀ **e per ogni δ₀′ < δ₀** (il cui rifiuto richiede quello di δ₀):
+docs/PROTOCOL_EQ8_AL.md:161:  δ_up si dichiara solo se tutti i δ₀′ ≥ δ_up sono calibrati e rifiutati. **O2 superato** se tutti i δ₀ sono calibrati **e** sotto M1
+docs/PROTOCOL_EQ8_AL.md:162:  (c = 0,10) la frequenza di rifiuto di δ ≥ 0,20 ha limite inferiore di Wilson ≥ 80 % in G1 e in G2.
+docs/PROTOCOL_EQ8_AL.md:164:  τ(δ = 0,20; 0,30) a c = 0,10, precisione piena; 0,05 e 10 sono i limiti della ricerca). Λ_τ(τ_j) = 2[ℓ̂(M2) − max(ℓ(M0),
+docs/PROTOCOL_EQ8_AL.md:168:  vuoto** (nessun nodo ammesso, nemmeno τ = 0) non ha inviluppo e si legge «insieme vuoto: nessun τ della griglia compatibile, τ non
+docs/PROTOCOL_EQ8_AL.md:172:  I Λ restano sul dominio finito della griglia (c ≤ 0,80, τ ∈ [0,05; 10]); il ramo di sola derivata (a = 0, b > 0) non è nel massimo
+docs/PROTOCOL_EQ8_AL.md:176:  non tocca gli assi (a = 0 con b ≥ 0, compreso il ramo di sola derivata; b = 0) né i bordi della griglia (compreso il bordo superiore di a,
+docs/PROTOCOL_EQ8_AL.md:183:  + 1 per M1, + 2 per M2; ΔBIC(M1 − M0), ΔBIC(M2 − M1); R(τ_j) = exp[−(BIC_M2(τ_j) − min BIC_M2)/2] sui nodi di τ della griglia. La soglia
+docs/PROTOCOL_EQ8_AL.md:189:  (separatamente Δ = 2), M1 ai minimi quadrati pesati con w = Ā/media(Ā) (la stima della secondaria 3 con τ = 0: ĉ sulla griglia di c
+docs/PROTOCOL_EQ8_AL.md:193:  analisi (κ, P0, U per il rumore; α, c, τ, σ_s nel fit).
+docs/PROTOCOL_EQ8_AL.md:199:  a(c) = c/((1 − c) T_ref²); τ(c, δ) dalla formula del § 2: τ² = δ T_ref² / (c [(q₃² − q₁²) − δ q₃²]).
+docs/PROTOCOL_EQ8_AL.md:202:  - **M2 frontiere di O2:** c ∈ C_N × δ₀ ∈ {0,10; 0,20; 0,30; 0,50}, τ = τ(c, δ₀) (quelle a c = 0,10 con δ₀ = 0,20 e 0,30 coincidono con i
+docs/PROTOCOL_EQ8_AL.md:205:    **scenari O3** = i tre M2 con τ₂₀ = 2,4089 anni (δ = 20 %), τ₃₀ = 3,3448 anni (δ = 30 %) e τ = 1 anno (δ = 4,623 %); **scenari aggiuntivi
+docs/PROTOCOL_EQ8_AL.md:206:    di O2** = M2 con δ = 10 % (τ = 1,5409) e δ = 50 % (τ = 6,5896); **alternativa di BF₁₀ e Λ₁₀** = M1 a c = 0,10; **insieme del controllo
+docs/PROTOCOL_EQ8_AL.md:210:    di O2 non coincidenti (δ₀, poi c crescenti). Circa 59 verità.
+docs/PROTOCOL_EQ8_AL.md:213:- **G2 (traiettoria polare fisica, primario del rumore):** la traiettoria di C lungo (classe `eq8_c_long.G2`, metodi `G2.trajectories`, `G2.epoch_values`,
+docs/PROTOCOL_EQ8_AL.md:214:  `G2.epoch_noise`, `G2.yields`), con κ_gen per minimi quadrati pesati fra la resa senza rumore a Δ = 1 e α̂_{g(i)} (κ pre-campione e cicli
+docs/PROTOCOL_EQ8_AL.md:222:  alla resa G2 senza rumore: ĉ, τ̂ (nodo, con i nodi equivalenti entro 10⁻⁶ relativo sulla forma quadratica GLS), δ̂. **M0 sotto G2 è la
+docs/PROTOCOL_EQ8_AL.md:224:  [t − 0,5; t + 0,5) e l'intervallo polare [t, t + Δ]): il suo calo apparente ĉ₀, δ̂₀ si riporta e non richiede realizzazione. Per le
+docs/PROTOCOL_EQ8_AL.md:225:  altre verità la realizzazione si misura come **contrasto rispetto a M0**, per ruolo: **dinamica** |(δ̂ − δ̂₀) − δ| ≤ max(0,25 δ; 0,01);
+docs/PROTOCOL_EQ8_AL.md:227:  Λ₂₁, e M1 come nulla δ = 0 nella potenza di O2) e tutte le verità M2 (O2, O3, potenza della forma 2) richiedono la realizzazione
+docs/PROTOCOL_EQ8_AL.md:232:  legge come recupero della memoria della sorgente. (Prova a secco: sotto M0 il G2 senza rumore dà ĉ₀ ≈ 0,06 con δ̂₀ = 0 e amplifica
+docs/PROTOCOL_EQ8_AL.md:241:  calibrate sulle repliche di calibrazione di M0 e M1 (C_N) ristrette all'era, falsi favori e potenza (δ = 20 %) sulle repliche di
+docs/PROTOCOL_EQ8_AL.md:254:  - log₁₀ BF₂₁ < −1 → «favore a M1 rispetto a M2» solo se, sotto M2 a δ = 20 % (c = 0,10), log₁₀ BF₂₁ < −1 accade ≤ 62/1000 in G1 e in G2;
+docs/PROTOCOL_EQ8_AL.md:257:    della discriminazione sotto M2 a δ = 20 % è < 80 % in G1 o in G2;
+docs/PROTOCOL_EQ8_AL.md:260:    lettura porta «(condizionato ai prior e al modello di rumore)».
+docs/PROTOCOL_EQ8_AL.md:274:  (a = 0 con b ≥ 0, b = 0 con a ≥ 0) né limiti della griglia (a dai nodi di c fino a 0,80; b = 0 più 40 valori log-equispaziati da a_min·0,05²
+docs/PROTOCOL_EQ8_AL.md:292:    vincoli (per Λ₂₁, Λ₁₀, Λ_up, Λ_τ, BIC e R(τ)), le evidenze e P(M | y), le posteriori di c (come densità sulla griglia accanto al prior, senza
+docs/PROTOCOL_EQ8_AL.md:296:  - **Solo con O2 superato:** il calcolo e la scrittura dei massimi destinati alle stime (argomenti ĉ, τ̂, δ̂ del massimo profilato, α̂
+docs/PROTOCOL_EQ8_AL.md:297:    generalizzati, intervalli di c e δ: quantili 5–95 % delle posteriori di c sotto M1 e sotto M2 e di δ sotto M2, prior
+docs/PROTOCOL_EQ8_AL.md:316:  bordo della griglia o con statistica vicina a una soglia (|log₁₀ BF − (±1)| < 0,1; per i Λ, dopo la regola sugli zeri: |Λ − c|/c < 0,1
+docs/PROTOCOL_EQ8_AL.md:321:  cambi di classificazione. **Ordine:** le soglie calcolate con la procedura a griglia sono **provvisorie**; il controllo usa queste soglie;
+docs/PROTOCOL_EQ8_AL.md:322:  le classificazioni confrontate sono: log₁₀ BF₂₁ e BF₁₀ rispetto a ±1, Λ₂₁ e Λ₁₀ rispetto alle soglie, Λ_up(δ₀) rispetto a c(δ₀),
+
+exec
+/bin/bash -lc "rg -in 'potenza|δ|rumore|B1' reviews/AUTONOMA_20261224_AT/{SINTESI_AT_AL,ADDENDUM_P10_20261227}.md" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+reviews/AUTONOMA_20261224_AT/ADDENDUM_P10_20261227.md:11:| **P10a** — predittori T e Ṫ su segnali sintetici con derivata nota (`docs/PROTOCOL_EQ8_P10A.md`) | **completato** (corsa 27/12 10:16–10:22; riconteggi di Claude 0 differenze, Codex CONFERMO) | **E0 superato**: senza errore del proxy il filtro di riferimento SG7 ricostruisce T e Ṫ (guadagno di Ṫ 0,993–1,003, errore normalizzato ≤ 0,016). **Sotto il rumore di riferimento E2, recupero insufficiente di Ṫ**: errore normalizzato 0,82–3,14 (soglia 0,50) e larghezza 2,4–10,1 (soglia 2,0) nei 18 casi primari, mentre T è recuperato (errore 0,17–0,23); controllo di propagazione superato; spline di sensibilità 0,49–1,87. La scala del rumore viene dalle seconde differenze del proxy (include evoluzione solare): è una **sensibilità**, non una misura dell'errore strumentale. Il fallimento in E2 limita le conclusioni fisiche sulla derivata latente e quindi l'interpretazione di τ. |
+reviews/AUTONOMA_20261224_AT/ADDENDUM_P10_20261227.md:12:| **P10b** — test Λ₂₁ = 2[sup ℓ₂ − sup ℓ₁] calibrato sul nullo composito (`docs/PROTOCOL_EQ8_P10B.md`) | **fermato** (corsa 27/12 10:38–10:45; riconteggi concordi): **«non decidibile per il contrasto previsto»** | Λ₂₁ **calibrato** (falsi rifiuti 22–41 su 2000 nelle 9 nulle, limite 75: M0, M1 debole, intermedio e forte, famiglie, persistenza) ma **potenza insufficiente**: 339/2000 (17 %) a δ = 20 % e 560/2000 (28 %) a δ = 30 %, contro ≥ 1636 richiesti (limite inferiore simultaneo dell'80 %); Λ₁₀ calibrato, potenza 59/2000. Specificità controllata (falsa attribuzione sotto ritardo M3 15/1000 e memoria M5 9/1000, limite 81). Nessun test osservato; l'accesso alla risposta osservata era comunque chiuso (adeguatezza del rumore non documentata per il disegno 03 nel passo A). Il controllo numerico su griglia fine avrebbe a sua volta fermato il verdetto (6 scenari con cambi di classificazione oltre l'1 %, nessuno scarto irrisolto). Disegno con errore del proxy (esplorativo): nelle nulle al più 8/200 rifiuti alla soglia a predittore fissato. La calibrazione vale per i 9 scenari nulli verificati, condizionata al predittore fissato e alla covarianza del passo A. P10b non stima τ. |
+reviews/AUTONOMA_20261224_AT/ADDENDUM_P10_20261227.md:13:| **P10c** — regione congiunta calibrata di (a, b) per costruzione di Neyman e proiezione su τ (`docs/PROTOCOL_EQ8_P10C.md`) | **completato** (corsa 27/12 10:59–11:16; riconteggi: Claude 0 differenze, Codex CONFERMO) | **Regione calibrata** sulle verità della griglia (copertura del nodo vero 939–964 su 1000 in 7 verità, limiti inferiori Clopper–Pearson 0,918–0,947, soglia 0,90). **Adeguatezza del rumore superata** sull'osservato (quattro statistiche dei residui M0 insieme dentro le bande simultanee di M0; s3, la correlazione Nord–Sud, supera il limite inferiore solo di 0,0001; restano senza verifica la persistenza oltre una rotazione e le famiglie). Regione osservata: **1242 dei 1978 nodi**, una componente, **contiene l'origine** e interseca b = 0, a = 0, la colonna a_min/8 e le estensioni della griglia → **«τ non identificato: tutti i τ finiti non negativi sono compatibili e M0 resta possibile»** (τ dei nodi con a, b > 0 da 0,002 a 15 anni: estremi discreti al passo della griglia, **non un intervallo di confidenza** per il tempo di memoria; limite superiore indeterminato; i nodi di sola derivata, a = 0 e b > 0, sono il caso limite senza τ finito e si riportano a parte). Nessuna replica di validazione soddisfa la geometria richiesta per pubblicare τ (origine nel 53–94 % delle repliche delle verità M2): la copertura dopo selezione non è verificabile. δ massimo sui nodi della regione 0,227, da leggere come **massimo sui nodi** (la regione tocca le estensioni: nessun limite O2 al 95 %). Con il 937° e il 964° valore cambiano il numero dei nodi (1234 e 1255), il massimo di δ (0,217 e 0,252) e, al 964°, i nodi di sola derivata (da 23 a 24); la decisione geometrica resta la stessa. |
+reviews/AUTONOMA_20261224_AT/ADDENDUM_P10_20261227.md:18:  forme**: il test controlla i falsi positivi ma ha potenza 17–28 % ai contrasti previsti. Il quadro di P7 non cambia.
+reviews/AUTONOMA_20261224_AT/ADDENDUM_P10_20261227.md:23:- **O2:** P10c non dà un limite calibrato su δ (regione fino ai bordi estesi); resta il limite di A-T-V con SSN mensile e aree
+reviews/AUTONOMA_20261224_AT/ADDENDUM_P10_20261227.md:24:  (δ < 0,20 in C2, rumore fisso, O2 non superato), su un altro proxy.
+reviews/AUTONOMA_20261224_AT/SINTESI_AT_AL.md:10:con significatività calibrata** (falsi favori o falsi rifiuti, potenza, copertura) e che cosa resta descrittivo. Nessuna lettura oltre
+reviews/AUTONOMA_20261224_AT/SINTESI_AT_AL.md:12:Probabilità, fattori di Bayes e posteriori sono **condizionati ai prior e al modello di rumore** di ciascun passo.
+reviews/AUTONOMA_20261224_AT/SINTESI_AT_AL.md:18:  1907–2016). La potenza a un calo dinamico del 20 % resta sotto la soglia dell'80 % in ogni disegno calibrato: per Λ₂₁ (forma 2
+reviews/AUTONOMA_20261224_AT/SINTESI_AT_AL.md:22:  l'assenza di quenching (M0) è non decidibile per potenza in tutti i disegni calibrati.
+reviews/AUTONOMA_20261224_AT/SINTESI_AT_AL.md:27:- **Unica informazione calibrata nuova: un limite sul calo dinamico (O2 di A-T-V).** Per 01b e 09, separatamente, A-T-V dà **δ < 0,20 in
+reviews/AUTONOMA_20261224_AT/SINTESI_AT_AL.md:28:  C2 e δ < 0,30 in R1 (95 % calibrato sul reticolo verificato)**. Il limite riguarda il calo fra il primo e il terzo quartile di |Ṫ| di
+reviews/AUTONOMA_20261224_AT/SINTESI_AT_AL.md:29:  ciascun proxy a T mediano, con rumore fisso e generatore E-b congelato. Nelle simulazioni δ e τ sono iniettati nelle singole regioni R1
+reviews/AUTONOMA_20261224_AT/SINTESI_AT_AL.md:30:  prima dell'aggregazione in C2. **O2 non superato**: sotto M1 al 10 % il test rifiuta δ ≥ 0,20 in 393/1000 repliche per 01b e 259/1000
+reviews/AUTONOMA_20261224_AT/SINTESI_AT_AL.md:31:  per 09 in C2. Il fit resta chiuso e τ resta indeterminato. (In 09 R1 il δ₀ = 0,10 non è calibrato, 65/1000; il limite a 0,30 resta
+reviews/AUTONOMA_20261224_AT/SINTESI_AT_AL.md:43:limite inferiore dell'intervallo di Wilson 95 %. δ = calo dinamico a T mediano fra i quartili di |Ṫ|. Livello primario per primo.
+reviews/AUTONOMA_20261224_AT/SINTESI_AT_AL.md:45:| Dato (risposta; T) | Passo | Bayes sulle due forme (log₁₀ BF₂₁, log₁₀ BF₁₀) | Λ₂₁ (forma 2 contro 1) | Λ₁₀ (forma 1 contro M0) | ΔBIC (M1−M0; M2−M1), descrittivo | O1 (previsione fuori blocco) | O2 (limite su δ) | O3 e τ | R(τ) e posteriore di τ (descrittivi) | Affidabilità di P(M \| dati) |
+reviews/AUTONOMA_20261224_AT/SINTESI_AT_AL.md:47:| Efficienza HMI; T da B_r HMI mascherato (03), C2 e R1 | A (§ 20); B, C1, H3 | −0,037 e +0,042 (C2), −0,026 e −0,051 (R1): **«evidenza non decisiva; non decidibile per potenza»** (Wilson inf. della discriminazione di BF₂₁ 22,6 % C2, 25,6 % R1) | n.d. (nessuna calibrazione equivalente: P10b) | n.d.; B, osservato: «M1 non migliora su M0» (descrittivo); B, potenza sintetica a calo del 10 %: 8,5 % C2, 19 % R1 | +4,8; +5,1 (C2); +5,2; +5,2 (R1): M0 | **non decidibile per potenza** (C1, test 1: guadagno −2,89 % C2, −0,35 % R1; potenza 17 % e 16,5 % a δ = 20 %) | **nessun margine dichiarabile** (C1; rilevazione di δ in C1: potenza 43 % C2, 56,5 % R1 a δ = 20 %) | **O3 non superato** (C1: τ identificato al più nel 7–8 %, forma 2 dichiarabile al più nel 3 %); insieme Δ log L ≤ 3 con b = 0 | R(τ) 0,86–1 su 0–3000 giorni; posteriore C2: mediana 0,57 anni, 90 % 0,12–2,84, P(τ > 1 anno) 32 % contro 41 % del prior (23–61 % con i 4 prior di τ); copertura n.d. | P(M0, M1, M2) = 0,32/0,35/0,32 (C2), 0,37/0,33/0,31 (R1); affidabilità per classi n.d. |
+reviews/AUTONOMA_20261224_AT/SINTESI_AT_AL.md:48:| Efficienza ARISE MDI+HMI (cicli 23–25; 2176 regioni R1, 351 celle C2); T da B_r MDI+HMI | A (secondario), E-b | +0,139 e +0,241 (C2), +0,008 e −0,288 (R1): **«non decisiva; non decidibile per potenza»** (Wilson inf. 23,3 % C2, 36,7 % R1) | n.d. | n.d. | n.d. | n.d. | n.d. | **O3 non superato** (E-b, R1: 1/200 repliche con τ identificato a δ = 20 %, Wilson 0,09–2,8 %) | posteriore C2: mediana 1,06 anni, 90 % 0,13–3,93, P(τ > 1) 52 % contro 41 % | P = 0,19/0,34/0,47 (C2), 0,49/0,25/0,26 (R1); n.d. |
+reviews/AUTONOMA_20261224_AT/SINTESI_AT_AL.md:49:| Efficienza HMI; T = ±√SSN mensile (01b), C2 254 celle e R1 1931 regioni | A-T, A-T-V (§§ 35.1, 35.4) | −0,051 e −0,062 (C2): **«evidenza non decisiva; non decidibile per potenza»** (discriminazione di BF₂₁ 269/1000 a δ = 20 %, Wilson inf. 24,2 %; falsi favori ≤ 32/1000); R1 stessa lettura | 0: **«nessun rifiuto della forma 1; non decidibile per potenza»** (calibrato; potenza 237/1000 C2, 399/1000 R1 a δ = 20 %) | 0,06 (C2): **«nessun rifiuto di M0; non decidibile per potenza»** (potenza 65/1000) | +5,0; +5,1 (A-T-V, C2); +5,1; +5,1 (§ 6.3): M0 | «O1 non valutato con calibrazione» | **δ < 0,20 in C2, δ < 0,30 in R1 (95 % calibrato sul reticolo verificato); O2 non superato** (393/1000 sotto M1) | **O3 non superato** (0/1000; copertura prima della selezione: bayesiana 987–997/1000 in C2 e 960–987 in R1, per inversione 970–993; fra le repliche che superano il criterio congiunto O3, zero, la copertura è non verificabile); **«τ non identificato sul dato»** | R(τ) ≥ 0,97 (A-T-V, C2); posteriore § 6.6 C2: mediana 0,55 anni, P(τ > 1) 31 % contro 41 % | P(M) osservate C2 0,38/0,33/0,29; P(M2) troppo sicura nelle classi 0,8–1 (classe 0,9–1: 96 % previsto, 73 % vero); Brier 0,66 e 0,62 |
+reviews/AUTONOMA_20261224_AT/SINTESI_AT_AL.md:50:| Efficienza HMI mensile (eq. 24), mese × emisfero; T = ±√SSN mensile, χ = τṪ firmato | S2 (§ 28) | n.d. | n.d. | n.d. | n.d. | **non decidibile per potenza** (20,5 % N, 16,5 % S a δ = 20 %; al Nord il limite superiore di Wilson dei falsi positivi supera il 10 % in due angoli) | **nessun margine dichiarabile** | **O3 non superato** (0/16 scenari); fit non ammesso | n.d. | n.d. |
+reviews/AUTONOMA_20261224_AT/SINTESI_AT_AL.md:51:| Efficienza HMI mensile; T lisciato lungo: SSN mensile con SG su 49 mesi; B_r con SG su 55 rotazioni | S5 (§ 34.4) | n.d. | n.d. | n.d. | n.d. | **non decidibile per potenza** (SSN: 8,5 % N, 6,5 % S; B_r Nord 12,5 %; B_r Sud senza supporto) | **nessun margine dichiarabile** | **O3 non superato** (0/16); fit non ammesso | n.d. | n.d. |
+reviews/AUTONOMA_20261224_AT/SINTESI_AT_AL.md:52:| Efficienza HMI; T dalle aree delle macchie (09), C2 125 celle e R1 920 regioni | A-T, A-T-V | −0,124 e −0,053 (C2): **«non decisiva; non decidibile per potenza»** (discriminazione 54/1000, Wilson inf. 4,2 %) | 0: **«non calibrato»** in C2 (66/1000 sotto M1 con c = 0,45); R1: **«nessun rifiuto della forma 1; non decidibile per potenza»** (153/1000) | 0,122 (C2): **«nessun rifiuto di M0; non decidibile per potenza»** (88/1000) | +4,2; +4,3 (A-T-V); +3,9; +4,3 (§ 6.3): M0 | «O1 non valutato con calibrazione» | **δ < 0,20 in C2, δ < 0,30 in R1 (95 % calibrato sul reticolo verificato); O2 non superato** (259/1000 sotto M1) | **O3 non superato** (0/1000; copertura prima della selezione 994–999 bayesiana, 964–990 per inversione); **«τ non identificato sul dato»**; nodi d'inversione non calibrati: τ = 0 (C2), 0,25 e 10 anni (R1) | R(τ) ≥ 0,94; posteriore § 6.6 C2: mediana 0,43 anni, P(τ > 1) 22 % | P(M) osservate C2 0,39/0,35/0,26; classe 0,9–1: 96 % previsto, 71 % vero; Brier 0,64 e 0,61 |
+reviews/AUTONOMA_20261224_AT/SINTESI_AT_AL.md:53:| Efficienza Mount Wilson 1976–2012; T dalle aree, C2 | B1 (§ 19) | n.d. | n.d. | n.d. | n.d. | **non decidibile per potenza** (O1: 45,5 % a δ = 20 %) | **nessun margine dichiarabile** | **O3 non superato** (nessuno dei 16 scenari consente di pubblicare τ); fit chiuso | n.d. | n.d. |
+reviews/AUTONOMA_20261224_AT/SINTESI_AT_AL.md:54:| Resa polare HMI e MDI (eq. 23; test 5, previsione 5) | C, C esteso, test 5 ricalibrato (§§ 15, 20) | n.a. | n.a. | n.a. | n.d. | n.a. (test γ, ricalibrato post hoc: **indeciso**; potenza 69 % a −20 % con HMI, 25,9 % con MDI) | n.d. | n.d. | n.d. | n.d. |
+reviews/AUTONOMA_20261224_AT/SINTESI_AT_AL.md:55:| Resa polare secolare (eq. 23, prima forma), 127 celle 1907–2016; T dalle aree | C lungo (§ 22.1) | n.a. | n.a. | n.a. | n.d. | n.a. (test γ, previsione 5: **calibrato, non decidibile per potenza**, 23,9 % a −20 % per DS di \|Ṫ\|) | n.d. | τ: tutta la griglia 0–5 anni ammessa (secondaria 3) | n.d. | n.d. |
+reviews/AUTONOMA_20261224_AT/SINTESI_AT_AL.md:56:| Stessa resa polare secolare | A-L (§ 35.2) | +1,27: **«favore apparente a M2, non calibrato»** (BF₂₁ > 10 sotto le nulle in 613–980/1000); +0,02: **«non decisiva; non decidibile per potenza»** (falsi favori di BF₁₀ sotto M0 249 e 158/1000) | 0: **«nessun rifiuto della forma 1; non decidibile per potenza»** (calibrato; 173/1000 sotto G1; sotto G2 M2 a δ = 20 % non realizzato) | 0: **«nessun rifiuto di M0; non decidibile per potenza»** (74 e 3/1000) | +4,84; +4,84 (massimi coincidenti a c = 0): M0 | «O1 non valutato con calibrazione» | **«nessun margine dichiarabile»** (frontiere non realizzate in G2) | **O3 non superato** (0/1000, entrambe le vie); **«τ non identificato sul dato»**; copertura bayesiana dell'intervallo 5–95 % nei tre scenari O3 (c = 0,10), G1 e G2, prima della selezione 19–561/1000 (intervalli stretti e spostati verso τ lunghi), 18–559 fra le 854–1000 repliche selezionate da log₁₀ BF₂₁ > 1, non verificabile fra quelle che superano il criterio congiunto (zero); per inversione 969–1000 prima della selezione | R(τ) = 1 su tutta la griglia (Λ_τ = 0); posteriore 5–50–95 % 0,90/3,13/4,78 anni contro prior primario 0,12/0,71/4,11 (col prior corto 0,20/1,41/1,94) | P = 0,05/0,05/0,91 **non affidabili**: con G1 e G2 la classe 0,9–1 di P(M2) ha frequenza vera 0,39 e 0,35; Brier 0,37 (forma del modello), 1,11, 1,27 |
+reviews/AUTONOMA_20261224_AT/SINTESI_AT_AL.md:61:- I ΔBIC usano definizioni diverse (§ 6.3: SSE del runner; A-T-V: verosimiglianza a rumore fisso; A-L: rumore G2 con scala solare): si
+reviews/AUTONOMA_20261224_AT/SINTESI_AT_AL.md:64:- C lungo, secondaria 3: profilo piatto, ΔSSE 1,8·10⁻⁶ contro soglia 0,145.
+reviews/AUTONOMA_20261224_AT/SINTESI_AT_AL.md:70:- **Massimi di log-verosimiglianza** (differenze Δℓ = Λ/2, stesso livello e stesso campione): A-T-V Δℓ(M2 − M1) = 0 in tutti i casi;
+reviews/AUTONOMA_20261224_AT/SINTESI_AT_AL.md:71:  Δℓ(M1 − M0) = 0,030 (01b C2), 0 (01b R1), 0,061 (09 C2), 0,025 (09 R1); A-L 0 e 0.
+reviews/AUTONOMA_20261224_AT/SINTESI_AT_AL.md:84:  tutti nella banda [−1; 1]: evidenza non decisiva, e la discriminazione a δ = 20 % è troppo bassa (limiti inferiori di Wilson fra il 4 %
+reviews/AUTONOMA_20261224_AT/SINTESI_AT_AL.md:88:  della forma 1); dove il test è calibrato, la potenza a δ = 20 % è 23,7 % e 39,9 % (01b C2, R1), 15,3 % (09 R1), 17,3 % (A-L, G1). Λ₂₁
+reviews/AUTONOMA_20261224_AT/SINTESI_AT_AL.md:92:- **Obiettivi del 17/12 (O1–O3):** O1 mai superato dove valutato (C1, S2, S5, B1), «non valutato con calibrazione» in A-T-V e A-L; O2 senza
+reviews/AUTONOMA_20261224_AT/SINTESI_AT_AL.md:95:  classe); sulla resa polare (A-L) P(M2) è affidabile solo se il modello di rumore assunto è vero, e non lo è sotto G1 e G2; anche la
+reviews/AUTONOMA_20261224_AT/SINTESI_AT_AL.md:102:  la resa polare undici, ma con rumore grande rispetto all'effetto e con un generatore fisico (G2) che non realizza gli scenari dinamici
+reviews/AUTONOMA_20261224_AT/SINTESI_AT_AL.md:103:  richiesti (δ = 20–30 %).
+reviews/AUTONOMA_20261224_AT/SINTESI_AT_AL.md:104:- Con le celle HMI disponibili la potenza attesa di O1 a δ = 20 % è dell'ordine del 20 % (proiezione della tabella D, non eseguita).
+reviews/AUTONOMA_20261224_AT/SINTESI_AT_AL.md:109:  ricalibrazione post hoc); forma 1 (B, potenza); S5-B_r Nord (filtro diverso, SG su 55 rotazioni, e campione mensile diverso).
+
+exec
+/bin/bash -lc "sed -n '82,91p' docs/PROTOCOL_EQ8_P10C.md" in /home/gianluca/BL_v8_3_stable
+exec
+/bin/bash -lc "rg -n 'delta|quart|noise|sigma|1976|2012|Hale|flux|area' scripts/eq8_b1_mwo.py | head -40" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+- **Adeguatezza del rumore (nuova, solo di P10c; P10b resta chiuso dal suo protocollo):** fit GLS di M0 (sola composizione, rumore fisso) in
+  ogni risposta C2 (osservata e replica); residui standardizzati z = e/√diag(Σ − C(CᵀΣ⁻¹C)⁻¹Cᵀ). Statistiche: **s1** √(media z²); **s2**
+  correlazione di Pearson di z fra celle dello stesso emisfero a distanza esatta di una rotazione; **s3** correlazione di z fra Nord e Sud alla
+  stessa rotazione; **s4** rapporto delle varianze di z (divisore n − 1) fra celle con più e con meno regioni R1 membri della mediana (celle
+  alla mediana escluse). Le coppie di s2 dei due emisferi si raggruppano con peso unitario. Una statistica con meno di 10 coppie (s2, s3) o
+  meno di 10 celle **per gruppo** (s4), o con varianza nulla, è «degenere» e non entra. Bande: per ciascuna statistica il **6° e il 995° valore ordinato** di
+  1000 repliche E-b sotto M0 e, separatamente, sotto M1 (c = 0,10), estremi inclusi. **Adeguatezza superata** se **tutte** le statistiche non
+  degeneri rientrano **insieme** nelle bande di M0 **oppure** tutte insieme in quelle di M1 (per scambiabilità le otto code hanno probabilità
+  al più 48/1001 sotto lo scenario generatore). Si misurano e riportano anche le frequenze di superamento sotto le verità M2 della
+  validazione (i residui M0 contengono il segnale dinamico). Restano **senza verifica**, dichiarati: persistenza oltre la prima rotazione
+
+ succeeded in 0ms:
+2:"""Equation (8), step B1: power study and fit rules on the Mount Wilson magnetic tilt catalogue 1976-2012
+6:Response: e_i = d_i cos(lambda_i) sin(gamma_i) H_i in Mm (R1, flux weights); C2 = CR x hemisphere cells with >= 3 regions,
+8:sqrt(A/100) from the daily hemispheric sunspot areas (no SSN), with the frozen runner's predictor_table. Composition
+15:response); noise from the observed M1 residuals: cell part u_c * s * W_L(t) (Bartlett band L per hemisphere) and
+35:import eq8_h6_areas as H  # noqa: E402  (frozen H6 areas: area aggregation per CR)
+41:CAT = Path("results/MWO_TILT_CATALOGUE_RELEASE/MWO_TILT_CATALOGUE_ALL_1974_2012.csv")
+42:CAT_ISO = Path("results/MWO_TILT_CATALOGUE_RELEASE/MWO_TILT_CATALOGUE_ISOLATED_1974_2012.csv")
+43:META_COLS = ["noaa", "mwo_time_utc", "epoch", "cycle", "lat_flux_weighted_deg", "dpd_lat_deg", "dpd_carrington_lon_deg",
+44:             "dpd_area_msh", "flux_window_mx"]
+47:START = pd.Timestamp("1976-03-01")
+87:def area_raw():
+89:    frame, last = H.area_by_cr()
+128:    c["hemisphere"] = np.where(c.lat_flux_weighted_deg >= 0, "N", "S")
+139:    lat = np.radians(c.lat_flux_weighted_deg.to_numpy())
+154:            self.w = (r.flux_window_mx / r.flux_window_mx.mean()).to_numpy()
+155:            lat = r.lat_flux_weighted_deg.abs().to_numpy()
+156:            logphi = np.log(r.flux_window_mx.to_numpy())
+165:            g = reg.assign(wl=reg.flux_window_mx * reg.lat_flux_weighted_deg.abs()).groupby(["cr", "hemisphere"], sort=True)
+166:            cells = g.agg(phi=("flux_window_mx", "sum"), wl=("wl", "sum"), n=("flux_window_mx", "size"),
+167:                          mphi=("flux_window_mx", "mean"), epoch=("epoch", lambda s: s.mode().iloc[0])).reset_index()
+168:            cyc = reg.groupby(["cr", "hemisphere", "cycle"]).flux_window_mx.sum().reset_index()
+169:            cyc = cyc.sort_values(["cr", "hemisphere", "flux_window_mx", "cycle"], ascending=[True, True, False, True])
+202:        num = np.bincount(self.member, weights=reg.flux_window_mx.to_numpy() * e[self.reg_index], minlength=len(self.rows))
+259:        # (flux-weighted cell mean removed), as in the R1 statistic
+262:        w = reg.flux_window_mx.to_numpy()
+295:    raw = area_raw()
+342:def noise(rng, gen, S_, node, variant):
+361:    # recentre the within-cell part per cell with the flux weights, so that it adds nothing to the cell mean (C1 fix)
+381:    dyn = [{"kind": "M2", "delta": d} for d in DELTAS]
+388:    out.append((21, {"kind": "M4_rise", "delta": 0.2}, {}, CENTRAL, "ver", 200, ("C2",)))
+389:    out.append((22, {"kind": "M2_rate_only", "delta": 0.2}, {}, CENTRAL, "ver", 200, ("C2",)))
+393:            out.append((24 + 5 * k + j, {"kind": "M2", "delta": d}, v, CENTRAL, "ver", 200, ("C2",)))
+396:        out.append((51 + 2 * c_i, {"kind": "M2", "delta": 0.20}, {}, node, "ver", 200, ("C2",)))
+416:        return E.tau_for(truth["delta"], a1_for(0.10, ref), ref)
+425:    y = mean_for(t["truth"], gen, S) + noise(rng, gen, S, t["node"], t["variant"])
+519:        v[f"excl_{m}"] = bool(inside and x["margins"][str(m)] > t["margin"][str(m)] and x["delta"] < m)
+582:        o1 = dict(false_positive_upper=[table[i]["O1"][2] for i in range(len(NULLS))], power_delta=
+606:        tau_slots = {**{5 + j: f"delta {d}" for j, d in enumerate(DELTAS)}, **{9 + j: f"tau {t} yr" for j, t in enumerate(TAUS_YR)},
+636:    """True tau (days) of an O3 scenario label ("delta 0.2", "tau 3 yr", "tau 3 yr, amp 20%")."""
+637:    if label.startswith("delta"):
+
+exec
+/bin/bash -lc "rg -n 'sigma|family|0.18|varianza' scripts/eq8_a.py | head -18" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+rg: scripts/eq8_a.py: IO error for operation on scripts/eq8_a.py: No such file or directory (os error 2)
+
+exec
+/bin/bash -lc "rg -n 'potenza|δ =|M2 a|quartili' docs/PROTOCOL_EQ8_{ATV,P10B}.md | head -22" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+docs/PROTOCOL_EQ8_P10B.md:38:  P10b resta chiuso in ogni caso** (anche se calibrazione e potenza passassero); si riportano i risultati sintetici e il manifest registra
+docs/PROTOCOL_EQ8_P10B.md:40:- **Griglia:** esattamente `grids` e `node_table` di `scripts/eq8_atv_lik.py` con il riferimento della versione 03 (T_med e quartili di
+docs/PROTOCOL_EQ8_P10B.md:63:- **Alternative primarie (t = 9, 10):** M2 a c = 0,10 con δ = 20 % (τ₂₀) e 30 % (τ₃₀): D = 1 + a[(T0/√10)² + τ²(R7/√10)²].
+docs/PROTOCOL_EQ8_P10B.md:64:- **Curva di potenza (t = 11–42, descrittiva):** c ∈ {0,05; 0,10; 0,25; 0,45} × τ ∈ {0,25; 0,5; 1; 2; τ₂₀; 3; τ₃₀; 5} anni, tolte le due
+docs/PROTOCOL_EQ8_P10B.md:65:  primarie (30 verità), più δ = 10 % e 50 % a c = 0,10 (2 verità).
+docs/PROTOCOL_EQ8_P10B.md:66:- **Sola derivata (t = 43, 44):** D = 1 + b (R7/√10)² con b = δ/[(1 − δ) q₃² − q₁²], q₁, q₃ = quartili di |R7|/√10 per giorno, δ = 20 % e
+docs/PROTOCOL_EQ8_P10B.md:72:## 3. Calibrazione, verifica, potenza, specificità e sequenza decisionale (C2)
+docs/PROTOCOL_EQ8_P10B.md:91:  probabilità 57,7 % (75/2000 = 3,75 % è il massimo **osservato** ammesso); con potenza vera 83 % le due alternative passano insieme circa
+docs/PROTOCOL_EQ8_P10B.md:95:  2. potenza di Λ₂₁ insufficiente → «non decidibile per il contrasto previsto»: **nessun test osservato**;
+docs/PROTOCOL_EQ8_P10B.md:101:     livello rilevabile»; la **forma 1** si dichiara solo se anche Λ₁₀ è calibrato, ha potenza e rifiuta M0; negli altri casi la forma 1
+docs/PROTOCOL_EQ8_P10B.md:105:  In ogni caso si riportano curva di potenza, falsi positivi, errori numerici, R1 e spline.
+docs/PROTOCOL_EQ8_P10B.md:110:  c = 0,05, 0,10, 0,25, 0,45; M2 a c = 0,10 con δ = 20 %. Per ogni latente: riferimento (T_med, quartili di |Ṫ|) calcolato con la regola di
+docs/PROTOCOL_EQ8_ATV.md:13:quantili per verità, verifica e cascata di O2 anche nella potenza, c(0) = c₂₁ con le nulle con famiglia, insieme e copertura di O3; δ e τ
+docs/PROTOCOL_EQ8_ATV.md:37:- **Parametri:** c = calo quasi statico a T_med, a = c/((1 − c) t_med²), b = a τ² (passo A); δ(c, τ) = calo a T_med fra i quartili di |Ṫ|
+docs/PROTOCOL_EQ8_ATV.md:53:  ≥ 80 % sotto M2 a δ = 20 % (c = 0,10) per Λ₂₁ (criterio decisionale) e sotto M1 (c = 0,10) per Λ₁₀; per Λ₂₁ la potenza a δ = 30 % (e a
+docs/PROTOCOL_EQ8_ATV.md:61:  allo stesso modo nell'osservato, nelle verifiche e nella potenza); **verifica:** sulle repliche di verifica di ciascuna verità con
+docs/PROTOCOL_EQ8_ATV.md:100:  **δ e τ sono parametri del generatore a livello R1** e come tali si leggono anche nella copertura e nella potenza a livello C2; nessun
+docs/PROTOCOL_EQ8_ATV.md:104:  famiglia** (come A-T). Insiemi: scenari O3 = M2 a c = 0,10 con τ₂₀, τ₃₀, τ = 1 anno; alternativa di Λ₁₀ = M1 a c = 0,10. τ impliciti di A-T:
+
+exec
+/bin/bash -lc "rg --files --hidden --no-ignore output reviews | rg -i '(summary.*(atv|p10b|b1|_al)|esito.*b1|risultati.*b1)' | head -20" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+reviews/NOTE_CODEX/BT_ESITO_E_B1_PRONTO_PER_CODEX.txt
+
+exec
+/bin/bash -lc "sed -n '17,31p;53,62p' docs/PROTOCOL_EQ8_P10B.md" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+  (eq. 18 contro 19); efficienza dell'eq. (7) e (13); T e Ṫ dell'eq. (5), (15)–(16). **P10b non fornisce una stima di τ** (eq. 2, 4, 17):
+  quella è P10c.
+- **Domanda.** Sull'efficienza BL HMI con T da B_r HMI mascherato (versione 03), il test Λ₂₁ = 2[sup ℓ₂ − sup ℓ₁], calibrato per simulazione
+  sul nullo composito e verificato con semi distinti, rifiuta la forma 1 a favore della forma 2? Per dichiarare la forma 1 serve anche
+  Λ₁₀ = 2[sup ℓ₁ − ℓ₀] contro M0.
+- **Stato: post hoc** (la risposta HMI è stata analizzata in B, C1, H3, H4, H8, A, A-T, A-T-V). Nessun esito confermativo.
+- **Ambito (da scrivere in ogni lettura):** il controllo dei falsi positivi vale per i **nove scenari nulli verificati**, condizionatamente
+  al disegno 03, ai predittori fissati e alla covarianza prefissata del passo A. **C2 è l'unico livello decisionale**; R1 è sensibilità con
+  soglie proprie, sulla stessa risposta sintetica per replica, e non riapre un arresto di C2. La sensibilità alla spline di P10a (colonne
+  ricostruite dal proxy osservato con la spline, `scripts/eq8_p10a.py`) si calcola su C2 con soglie proprie, sulle stesse repliche, ed è
+  descrittiva. La calibrazione si pubblica **sempre** come condizionata al predittore fissato.
+
+## 1. Dati, verosimiglianza, griglia dei massimi
+
+- Risposta, livelli, composizione, rumore fisso e verosimiglianza del passo A (`scripts/eq8_a_bayes.py`: `setup("hmi")`, `Precomp`,
+  scarto fra griglia fine e una seconda griglia fine a passo dimezzato supera ancora 0,02), «errore numerico irrisolto» → arresto del
+  verdetto. Valori non finiti → arresto.
+
+## 2. Generatore e verità (componenti A/E-b compatibili)
+
+- **Generatore E-b del passo A** (eccezione dichiarata alla regola (i) del § 16): una funzione locale riproduce `eq8_at_bayes.gen_y`
+  (stesse estrazioni e stesso ordine; uguaglianza verificata nel selftest a φ = 0,18) con φ dell'AR(1) di cella come parametro, **a varianza
+  stazionaria v invariata**; ricentraggio pesato, termine di famiglia, aggregazione C2 e maschere come in A-T.
+- **Nullo composito (t = 0–8):** M0; M1 con c = 0,05, 0,10, 0,25, 0,45; M0 e M1 (c = 0,10) con famiglia; M0 e M1 (c = 0,10) con persistenza
+  φ = 0,4 (scenario obbligatorio di E-b). D = 1 + a (T0/√10)² sulle righe R1 originarie, a = `a_of_c(c, t2_med)` (riferimento T0 di A).
+
+exec
+/bin/bash -lc "rg -n 'calibrazione|quantile' docs/PROTOCOL_EQ8_ATV.md | head -5" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+36:  La risposta osservata si legge solo dopo la calibrazione (come A-T).
+45:  di calibrazione; ogni verifica usa le repliche di verifica (distinte) di ciascuna verità.
+56:- **O1: «O1 non valutato con calibrazione».** Motivo: i modelli M3 (ritardo) e M5 (memoria) del § 16 esistono solo come predittori della
+60:  calibrazione di tutte le verità del reticolo con δ ≥ δ₀; rifiuto di δ ≥ δ₀ solo se rifiutati anche tutti i δ₀′ > δ₀ (cascata, applicata
+106:- **Repliche:** per proxy e verità 1000 di calibrazione e 1000 di verifica; R1 e C2 dalla stessa replica; profilo (a, b) nelle repliche di
+
+exec
+/bin/bash -lc "sed -n '5,20p;47,54p;402,418p' scripts/eq8_b1_mwo.py" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+
+Response: e_i = d_i cos(lambda_i) sin(gamma_i) H_i in Mm (R1, flux weights); C2 = CR x hemisphere cells with >= 3 regions,
+sum(Phi e) / sum(Phi), equal weights. C2 GOVERNS the verdicts; R1 is reported for comparison. Predictors: T = SG7 of
+sqrt(A/100) from the daily hemispheric sunspot areas (no SSN), with the frozen runner's predictor_table. Composition
+(rev. 3): cycle x hemisphere intercepts, Joy slope per cycle, log Phi (no epoch intercepts; epochs = descriptive
+sensitivity). Models from the frozen runner (scripts/eq8_hmi_r1.py, imported unchanged) with the equivalent fast
+fitting of scripts/eq8_fast.py. Out-of-block verification with families separated (rev. 2): training cells (C2) or
+regions (R1) sharing a reconstructed family with the held-out block are removed.
+
+Generator: mean mu_K = C beta_K / D_K (D_K = truth denominator on the observed predictors, beta_K on the observed
+response); noise from the observed M1 residuals: cell part u_c * s * W_L(t) (Bartlett band L per hemisphere) and
+within-cell part with Rademacher signs shared by family. Noise grid (rev. 3): s in {0.75, 1, 1.33}, L in {3, 6, 12}.
+
+  selftest | timing | dry --out DIR [--limit L] | freeze --approval TEXT | power [--procs P] | summary
+"""
+
+START = pd.Timestamp("1976-03-01")
+CYCLES = (21, 22, 23, 24)
+CR_FIRST_AREAS = 1590
+BLOCK_ORIGIN = 1640
+TAU_GRID = (0, 25, 50, 75, 100, 150, 200, 300, 400, 600, 800, 1000, 1200, 1600, 2000, 2400, 3000, 3650, 4400, 5500)
+SEED = 37_900_000          # rev. 5: seed = SEED + 400 * slot_index + (0 | 200) + r, slot_index <= 148; bootstrap 37_999_000
+SEED_BOOT_STAB = 37_999_000
+
+    return out
+
+
+def tasks():
+    for slot, truth, variant, node, phase, n, levels in scenarios():
+        off = 0 if phase == "cal" else 200
+        for r in range(n):
+            lv = levels if (phase == "cal" and r < 99) or (phase == "ver" and r < 100) else ("C2",)
+            yield dict(slot=slot, truth=truth, variant=variant, node=node, phase=phase, levels=lv,
+                       seed=SEED + 400 * slot_index(slot) + off + r)
+
+
+def tau_true_of(truth, ref):
+    if truth["kind"] == "M2":
+        return E.tau_for(truth["delta"], a1_for(0.10, ref), ref)
+    if truth["kind"] == "M2tau":
+        return truth["tau_yr"] * 365.25
+
+exec
+/bin/bash -lc "sed -n '50,66p' docs/PROTOCOL_EQ8_AL.md" in /home/gianluca/BL_v8_3_stable
+exec
+/bin/bash -lc "rg -n 'varianza|σ|φ|covarianza' docs/PROTOCOL_EQ8_A.md | head -14" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+
+## 1. Dati, celle, risposta (identici al primario di C lungo)
+
+- **Celle:** il campione primario di C lungo, ricostruito importando senza modifiche `scripts/eq8_c_long.py` (funzioni
+  `eq8_c_long.setup`, `eq8_c_long.build_cells`, classe `eq8_c_long.Polar`; tagli del § 2 di C lungo): **127 celle (64 N, 63 S), 22
+  gruppi ciclo × emisfero, 73 dell'era delle facole e 54 dei magnetografi**. Chiavi (emisfero, anno, ciclo) e predittori (`Abar`,
+  `T`, `abs_rate`, `era`, `instrument`) confrontati con `results/EQ8_C_LONG/CELLS_C_LONG.csv` letto **senza** le colonne di resa
+  (`usecols` esplicito, senza `yp1`, `yp2`); una differenza ferma la corsa. Le chiavi si congelano in `KEYS_AL.csv` con impronta.
+- **Risposta:** YP_i(Δ) della prima forma dell'eq. (23), `eq8_c_long.attach_yields`; **Δ = 1 anno primario**, Δ = 2 anni controllo.
+  La resa osservata si legge solo nel comando `run` (in nessun selftest, `design`, `timing` o prova a secco): all'inizio della corsa
+  serve al fit di M1 che fissa i generatori (§ 5), come in C lungo; **i test, le evidenze, le posteriori e l'inversione
+  sull'osservato si calcolano solo dopo** che la calibrazione definitiva è scritta e la sua impronta stampata (§§ 8–9).
+- **Predittori per CR** (come la secondaria 3, `eq8_c_long.Forms`): per ogni cella il supporto comune di C lungo (CR con area e SG
+  validi), aree A_k, T_k, Ṫ_k; **Ṫ in unità di T per anno** (Ṫ per giorno × 365,25), τ in anni.
+- **Riferimenti (fissi, dai soli predittori del campione primario, pesi uguali sulle 127 celle, quantili `numpy` con interpolazione
+  lineare):** T_ref = mediana delle T di cella (colonna `T`, media pesata con l'area sul supporto; T ≥ 0, quindi uguale alla mediana
+  di |T|) = 2,53056; q₁, q₃ = quartili di |Ṫ| di cella in unità per anno (`abs_rate` × 365,25) = 1,30851 e 2,21341 (ricontrollati nel
+
+ succeeded in 0ms:
+rg: docs/PROTOCOL_EQ8_A.md: IO error for operation on docs/PROTOCOL_EQ8_A.md: No such file or directory (os error 2)
+
+exec
+/bin/bash -lc "rg --files --no-ignore results | rg -i '(summary.*(atv|p10b|b1|_al)|P10B.*json|SUMMARY_A_T_V)' | head -25" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+results/EQ8_P10B/FREEZE_P10B.json
+results/EQ8_P10B/REPLICATES_META.json
+results/EQ8_P10B/RUN_RECEIPT_P10B.json
+results/EQ8_P10B/CALIBRATION_P10B.json
+results/EQ8_P10B/REPLICATES_P10B.jsonl
+results/EQ8_ATV/SUMMARY_ATV.json
+results/EQ8_B1_MWO/SUMMARY_B1_C2_ENVELOPE_TEXT.json
+results/EQ8_B1_MWO/SUMMARY_B1_R1.json
+results/EQ8_B1_MWO/SUMMARY_B1_C2.json
+results/EQ8_AL/SUMMARY_AL.json
+
+exec
+/bin/bash -lc 'head -c 580 results/EQ8_P10B/REPLICATES_P10B.jsonl' in /home/gianluca/BL_v8_3_stable
+exec
+/bin/bash -lc "sed -n '73,79p' docs/PROTOCOL_EQ8_P10B.md" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+{"kind": "fixed", "t": 0, "k": 0, "r": 100, "seed": 47850100, "C2": {"lam21": 0.0, "lam10": 0.0, "branch": ["M0"], "edge": false}, "R1": {"lam21": 0.0, "lam10": 0.0, "branch": ["M0"], "edge": false}, "C2sp": {"lam21": 0.0, "lam10": 0.0, "branch": ["M0"], "edge": false}}
+{"kind": "fixed", "t": 0, "k": 0, "r": 101, "seed": 47850101, "C2": {"lam21": 0.5518797788145093, "lam10": 0.0, "branch": ["SD"], "edge": false}, "R1": {"lam21": 0.03809706733954954, "lam10": 0.0, "branch": ["SD"], "edge": false}, "C2sp": {"lam21": 3.722568508905624, "lam10": 0.0, "branch": ["M2x"], "edge": 
+ succeeded in 0ms:
+
+- **Repliche:** nullo 2000 di calibrazione e 2000 di verifica per verità (semi distinti); primarie 2000 di verifica; curva, sola derivata,
+  M3, M5 1000 di verifica. In tutto **76 000 risposte appaiate C2/R1**.
+- **Soglie:** c₂₁ = massimo sulle 9 nulle del quantile 97,5 % (`method="higher"`) di Λ₂₁ di calibrazione; c₁₀ = massimo del quantile
+  97,5 % di Λ₁₀ su M0, M0 con famiglia, M0 con persistenza. Rifiuto stretto (Λ > c). Per R1 e per la spline soglie proprie con la stessa
+  regola.
+- **Limiti simultanei (Clopper–Pearson unilaterali, Bonferroni per famiglia dichiarata), conteggi esatti con 2000 repliche:**
+
+exec
+/bin/bash -lc "rg -n 'sigma|0.18|var_|diag|covariance' scripts/eq8_a_bayes.py | head -22" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+85:# ----------------------------------------------------------------------------- data and covariance
+89:    R1: Sigma = diag(s0^2 (Phi/Phi_med)^(2q)) + v K_AR1(CR, per hemisphere) + w F(family). C2: Sigma = A Sigma_R1 A' with A
+111:        S[np.diag_indices(self.n)] += s0 ** 2 * self.rel ** (2 * q)
+169:    return np.array([g["sigma"]["s0"], g["sigma"]["q"], v, g["cell"]["phi"], v / 2 if stage == "hmi" else 0.0])
+188:    return -0.5 * (quad + 2 * np.sum(np.log(np.diag(ca[0]))) + 2 * np.sum(np.log(np.diag(L))) + (d.n - d.p) * LN2PI)
+226:        self.logdet = 2 * np.sum(np.log(np.diag(self.L)))
+234:            self.logdetA[k] = 2 * np.sum(np.log(np.diag(R)))
+248:    logdet = 2 * np.sum(np.log(np.diag(L)))
+255:        out[k] = -0.5 * (Ly @ Ly - proj @ proj + 2 * np.sum(np.log(np.diag(R))) + logdet + (d.n - d.p) * LN2PI)
+411:    """E-b generator on the R1 rows of the stage: mu0 / D + recentred sigma(Phi~) eps + cell AR(1) u (frozen values);
+423:    reg = EB.recentre(EB.sigma_of(R, gen) * eps, R.phi.to_numpy(), keys)
+510:    evaluated on its own cells with the aggregated covariance restricted to m)."""
+517:    out.cov = (lambda theta, M=full_cov: M)          # fixed noise: the restriction of the level's covariance
+567:    sigma = m.cycle.map({23: -1.0, 24: 1.0, 25: -1.0})
+568:    return E1.efficiency(sigma, m.Di, m.flux_pos + m.flux_neg.abs(), E1.R_ARISE).to_numpy(float)
+730:    direct = -0.5 * (np.sum((Wy - Wz @ beta) ** 2) + 2 * np.sum(np.log(np.diag(Lc))) + n * LN2PI)
+734:    # C2 aggregated covariance = A S A'
+
+exec
+/bin/bash -lc "rg -n 'DELTAS|ref =' scripts/eq8_b1_mwo.py | head" in /home/gianluca/BL_v8_3_stable
+exec
+/bin/bash -lc 'head -c 600 results/EQ8_P10B/CALIBRATION_P10B.json' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+{
+ "C2": {
+  "c21": 2.809512328162782,
+  "c10": 2.476802195883465,
+  "verification": {
+   "M0": {
+    "n": 2000,
+    "rej21": 32,
+    "rej10": 21,
+    "wilson21": [
+     0.011356235350080627,
+     0.02249946641817221
+    ],
+    "wilson10": [
+     0.006877887380873443,
+     0.015998901907473176
+    ],
+    "branch": {
+     "M1": 453,
+     "SD": 570,
+     "M0": 570,
+     "M2": 382,
+     "M2x": 25
+    },
+    "edge": 6
+   },
+   "M1_c0.05": {
+    "n": 2000,
+    "rej21": 35,
+    "rej10": 37,
+    "wilson21": [
+     0.012609752959581211,
+     0.024240197666827872
+    ],
+    "wilson10": [
+     0.0134513
+ succeeded in 0ms:
+59:DELTAS = (0.05, 0.10, 0.20, 0.30)
+330:    lv, P, ref = S_["lv"]["R1"], S_["P"]["R1"], S_["ref"]
+381:    dyn = [{"kind": "M2", "delta": d} for d in DELTAS]
+392:        for j, d in enumerate(DELTAS):
+518:    for m in DELTAS:
+538:                            for j, m in enumerate(DELTAS) if by.get((100 + 10 * k + 5 + j, "cal"))}
+539:        dyn = [x for j in range(len(DELTAS)) for x in by.get((100 + 10 * k + 5 + j, "cal"), [])]
+562:        for m in DELTAS:
+583:                  {str(d): table[5 + j]["O1"] for j, d in enumerate(DELTAS)}, corners={str(s): table[s]["O1"] for s in range(50, 58) if s in table})
+591:        for j, m in enumerate(DELTAS):
+
+exec
+/bin/bash -lc "rg -n 'δ|20 %' docs/PROTOCOL_EQ8_B1*.md | head -5" in /home/gianluca/BL_v8_3_stable
+exec
+/bin/bash -lc "rg -n 'tau20|tau_20|tau20_yr|0\\.50|0\\.5,' results/EQ8_ATV/SUMMARY_ATV.json | head -6 | cut -c1-140" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+docs/PROTOCOL_EQ8_B1_MWO_DRAFT.md:47:   (che usa M4) siano effettivamente in gioco: δ = 50%, τ = 5 e 2 anni con ampiezza al 20%, M4 di sola crescita al 30%.
+docs/PROTOCOL_EQ8_B1_MWO_DRAFT.md:100:   - **Verifiche indipendenti a bordi e angoli:** nei quattro nodi d'angolo (k = 0, 2, 6, 8) si verificano M1 e δ = 20%,
+docs/PROTOCOL_EQ8_B1_MWO_DRAFT.md:106:     - 0–8 verifica centrale (nulli e δ);
+docs/PROTOCOL_EQ8_B1_MWO_DRAFT.md:133:   - potenza riportata a δ = 5, 10, 20 e 30%; il criterio di O1 resta a δ = 20%.
+docs/PROTOCOL_EQ8_B1_MWO_DRAFT.md:162:   | 5–8 | δ = 5, 10, 20, 30% |
+
+ succeeded in 0ms:
+59:      0.5,
+339:      0.5,
+621:      0.5,
+901:      0.5,
+
+exec
+/bin/bash -lc "rg -n 'ref|q1|q3' scripts/eq8_b1_mwo.py | head -10" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+244:                eq19=E.eq19_score(oob), m1_over_m0=min(g("M1", "M0", o) for o in om))
+280:def procedure(y, lv, P, ref, masks, tau_true=None, y_reg=None):
+281:    r = E.procedure(y, lv, P, ref, with_cv=False, tau_true=tau_true)
+303:    S.update(regions=regions, raw=raw, lv=lv, P=P, ref=E.reference(lv["R1"], P["R1"]), dropped=int((~ok).sum()),
+308:def a1_for(q, ref):
+309:    return (1 / (1 - q) - 1) / (ref["T_med"] / E.T_SCALE) ** 2
+312:def truth_D(truth, P, ref):
+315:        return 1 + a1_for(truth.get("amp", 0.10), ref) * E.tau_u(t2[0], rate, truth["tau_yr"] * 365.25)
+316:    return E.truth_denominator(truth, P, ref)
+330:    lv, P, ref = S_["lv"]["R1"], S_["P"]["R1"], S_["ref"]
+
+exec
+/bin/bash -lc "rg -n '1907|2016|1976|2010' results/EQ8_C_LONG/CELLS_C_LONG.csv | cut -c1-32 | tail -10" in /home/gianluca/BL_v8_3_stable
+exec
+/bin/bash -lc "rg -n '0.5(_|\"|:)|delta0.5|delta_50|tau20|tau_20' results/EQ8_P10B/CALIBRATION_P10B.json | head -10" in /home/gianluca/BL_v8_3_stable
+exec
+/bin/bash -lc "rg -n 'τ₂₀|τ20|τ_20|τ.*anni' docs/PROTOCOL_EQ8_ATV.md | head -5" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+258:   "M2_c0.05_t0.5": {
+426:   "M2_c0.1_t0.5": {
+552:   "M2_c0.25_t0.5": {
+720:   "M2_c0.45_t0.5": {
+888:   "M2_d0.5": {
+1283:   "M2_c0.05_t0.5": {
+1451:   "M2_c0.1_t0.5": {
+1577:   "M2_c0.25_t0.5": {
+1745:   "M2_c0.45_t0.5": {
+1913:   "M2_d0.5": {
+
+exec
+/bin/bash -lc 'head -36 results/EQ8_ATV/SUMMARY_ATV.json' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+47:  (31 nodi regolari in log₁₀ τ su [0,05; 10] anni più gli estremi dei prior) più i nodi esatti di O3 del proxy; più i nodi esatti di
+48:  frontiera (c, τ(c, δ₀)) per ogni c > 0 della ricerca e ogni δ₀ ammissibile in [0,05; 10] anni. La stessa griglia estesa dà il massimo
+66:- **O3 per inversione:** nodi τ_j ∈ {0 (M1); 0,05; 0,25; 0,5; 1; 2; τ₂₀; 3; τ₃₀; 5; 10} anni (τ₂₀, τ₃₀ del proxy a c = 0,10); Λ_τ(τ_j) =
+84:  le definizioni ai τ del runner compresi in [0,05; 10] anni, con il nostro profilo interpolato in log τ, e il τ del massimo in ciascuna),
+102:- **Reticolo per proxy** (come A-L § 5): M0; M1 con c ∈ C_N; M2 nodi di O3 (c ∈ C_N × τ ∈ {0,05; 0,25; 0,5; 1; 2; τ₂₀; 3; τ₃₀; 5; 10});
+
+ succeeded in 0ms:
+2:N,1907,1907.67,14,395.50722425
+3:S,1907,1907.17,14,520.53928280
+44:N,1939,1939.67,17,690.1810279
+47:S,1940,1940.17,17,806.8965201
+63:N,1955,1955.67,19,575.7291412
+79:N,1969,1969.67,20,838.8526077
+121:N,2010,2010.67,24,207.679629
+
+exec
+/bin/bash -lc "rg --files --no-ignore results/EQ8_ATV results/EQ8_AL | rg 'jsonl|npz' | head" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+{
+ "stage": "A-T-V",
+ "dry_synthetic": false,
+ "calibration_sha256": "a60a14e2b34b32f41ccba4895814e81c489e3a0e567ca6353cd94773943f4e31",
+ "observed": {
+  "01b": {
+   "C2": {
+    "n": 254,
+    "p": 8,
+    "lambda21": 0.0,
+    "lambda10": 0.06055784004274756,
+    "lambda_up": [
+     1.2260433959695547,
+     3.045511764912135,
+     5.304108714165068,
+     11.244149319286407
+    ],
+    "lambda_tau": [
+     0.0,
+     0.0005375835194172396,
+     0.013568306560500787,
+     0.043508720496447495,
+     0.06055784004274756,
+     0.06055784004274756,
+     0.06055784004274756,
+     0.06055784004274756,
+     0.06055784004274756,
+     0.06055784004274756,
+     0.06055784004274756
+    ],
+    "ab_touches": true,
+    "readings": {
+     "lambda21": "Λ₂₁ (forma 2 contro forma 1): nessun rifiuto; non decidibile per potenza",
+     "lambda10": "Λ₁₀ (forma 1 contro M0): nessun rifiuto; non decidibile per potenza",
+     "O1": "O1 non valutato con calibrazione"
+    },
+
+ succeeded in 0ms:
+results/EQ8_AL/REPLICATES_AL.jsonl
+results/EQ8_AL/REPLICATES_AL_FINE.jsonl
+results/EQ8_ATV/REPLICATES_ATV.jsonl
+
+exec
+/bin/bash -lc 'tail -9 results/EQ8_C_LONG/CELLS_C_LONG.csv | cut -c1-17' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+S,2006,2006.17,23
+N,2010,2010.67,24
+N,2011,2011.67,24
+S,2011,2011.17,24
+N,2012,2012.67,24
+S,2012,2012.17,24
+N,2013,2013.67,24
+S,2013,2013.17,24
+S,2014,2014.17,24
+
+exec
+/bin/bash -lc "sed -n '888,902p' results/EQ8_P10B/CALIBRATION_P10B.json" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+   "M2_d0.5": {
+    "n": 1000,
+    "rej21": 477,
+    "rej10": 7,
+    "wilson21": [
+     0.44619023214492903,
+     0.5079857987454065
+    ],
+    "wilson10": [
+     0.0033948684009907646,
+     0.014378315465766588
+    ],
+    "branch": {
+     "M2": 452,
+     "SD": 445,
+
+exec
+/bin/bash -lc "rg -n 'M2_d0.2|M2_d0.3|M2_d0.5' results/EQ8_P10B/CALIBRATION_P10B.json | head" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+195:   "M2_d0.2": {
+216:   "M2_d0.3": {
+888:   "M2_d0.5": {
+1017:    "M2_d0.2": 0.15330041996044855,
+1018:    "M2_d0.3": 0.26040632286296433
+1220:   "M2_d0.2": {
+1241:   "M2_d0.3": {
+1913:   "M2_d0.5": {
+2042:    "M2_d0.2": 0.298600811185644,
+2043:    "M2_d0.3": 0.46038965122057296
+
+exec
+/bin/bash -lc "rg -n 'M2_d0.5|M2_d0.3|M2_d0.2|tau20' results/EQ8_ATV/SUMMARY_ATV.json | head -10" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+exec
+/bin/bash -lc "rg -n '1976|2012|HMI|2010' docs/PROTOCOL_EQ8_B1_MWO*.md | head -5" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+docs/PROTOCOL_EQ8_B1_MWO_DRAFT.md:1:# Equazione (8), passo B1 — studio di potenza e regole del fit sul catalogo magnetico Mount Wilson 1974–2012 (BOZZA)
+docs/PROTOCOL_EQ8_B1_MWO_DRAFT.md:121:2. **Famiglie separate nella verifica fuori blocco** (regola collaudata su HMI, § 17):
+docs/PROTOCOL_EQ8_B1_MWO_DRAFT.md:203:- **Campione primario.** Catalogo MWO tabella `ALL` (5942 regioni), dal 1976-03 (inizio del ciclo 21) al 2012-12. Le 162
+docs/PROTOCOL_EQ8_B1_MWO_DRAFT.md:204:  regioni del ciclo 20 (1974–1976) sono escluse dal primario: coprono una sola fase.
+docs/PROTOCOL_EQ8_B1_MWO_DRAFT.md:247:- **Blocchi:** 12 CR con origine alla CR 1640 (inizio 1976). La guardia è di 3 CR.
+
+exec
+/bin/bash -lc "rg -n 'tau|ref' results/EQ8_B1_MWO/SUMMARY_B1_C2.json | head -6 | cut -c1-100" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+18:   "tau": 0.007324514598548939
+34:   "tau": 0.008393687326797928
+50:   "tau": 0.008331323471341799
+66:   "tau": 0.008159630110594548
+82:   "tau": 0.008174883453684398
+98:   "tau": 0.00917236489512624
+
+codex
+Ho trovato due correzioni che cambiano la stima congiunta. P10b si è fermato prima del test osservato e il 45,5% di Mount Wilson riguarda la previsione fuori blocco. Verifico ora fino a quale δ arrivano le repliche già archiviate.
+exec
+/bin/bash -lc "sed -n '44,52p' docs/PROTOCOL_EQ8_ATV.md" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+  **massimo dei quantili 95 % (`method="higher"`) calcolati separatamente per ciascuna verità** dell'insieme indicato, sulle sue repliche
+  di calibrazione; ogni verifica usa le repliche di verifica (distinte) di ciascuna verità.
+- **Griglia dei massimi:** c sulla griglia del passo A (0; 0,02; …; 0,80) più i nodi di C_N; τ sulla griglia del passo A
+  (31 nodi regolari in log₁₀ τ su [0,05; 10] anni più gli estremi dei prior) più i nodi esatti di O3 del proxy; più i nodi esatti di
+  frontiera (c, τ(c, δ₀)) per ogni c > 0 della ricerca e ogni δ₀ ammissibile in [0,05; 10] anni. La stessa griglia estesa dà il massimo
+  libero ℓ̂(M2) e, filtrata, ogni massimo vincolato; δ ≥ δ₀ − 10⁻¹²; |Λ| ≤ 10⁻⁹ → 0, Λ < −10⁻⁹ ferma il calcolo.
+- **Λ₂₁ = 2[ℓ̂(M2) − ℓ̂(M1)], Λ₁₀ = 2[ℓ̂(M1) − ℓ̂(M0)]** (M2 include gli assi). Soglie: c₂₁ sulle verità **M0, M1 con c ∈ C_N, M0 con
+  famiglia e M1 (c = 0,10) con famiglia**; c₁₀ sotto M0 e M0 con famiglia. **Verifica** su repliche distinte: rifiuti erronei
+  ≤ 62/1000 in ciascuna nulla (Wilson riportato), altrimenti «non calibrato». **Potenza** adeguata se il limite inferiore di Wilson è
+
+exec
+/bin/bash -lc "rg -n '0\\.50|0\\.5\\b|50 %' docs/PROTOCOL_EQ8_ATV.md | head -8" in /home/gianluca/BL_v8_3_stable
+exec
+/bin/bash -lc "rg -n 'def reference|def tau_for' scripts/eq8_hmi_r1.py -A7" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+504:def tau_for(delta, a1, ref):
+505-    t2 = (ref["T_med"] / T_SCALE) ** 2
+506-    q1, q3 = ref["q1"] / T_SCALE, ref["q3"] / T_SCALE
+507-    return float(np.sqrt(-delta * (1 + a1 * t2) / (a1 * (q1 ** 2 - (1 - delta) * q3 ** 2))))
+508-
+509-
+510-def simulate(rng, regions, raw, Pstar_reg, truth, variant, ref):
+511-    """One synthetic region response and one observed predictor series (errors in variables)."""
+--
+557:def reference(lv_r1, P):
+558-    cells = pd.DataFrame({"cr": lv_r1.cr, "h": lv_r1.hemisphere, "T": P["T0"].to_numpy(),
+559-                          "r": np.abs(P[f"R{W}"].to_numpy())}).groupby(["cr", "h"]).mean()
+560-    return dict(T_med=float(cells["T"].median()), q1=float(cells.r.quantile(.25)), q3=float(cells.r.quantile(.75)))
+561-
+562-
+563-SETUP = {}
+564-
+
+exec
+/bin/bash -lc "rg -n 'M2_d0.5|M2_d0.2|M2_d0.3' results/EQ8_P10B/CALIBRATION_P10B.json -A2 | head -10" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+ succeeded in 0ms:
+195:   "M2_d0.2": {
+196-    "n": 2000,
+197-    "rej21": 339,
+--
+216:   "M2_d0.3": {
+217-    "n": 2000,
+218-    "rej21": 560,
+--
+888:   "M2_d0.5": {
+889-    "n": 1000,
+
+exec
+/bin/bash -lc "rg -n '0\\.5\"|0\\.50\"|d50|d0\\.500' results/EQ8_ATV/SUMMARY_ATV.json | head -8" in /home/gianluca/BL_v8_3_stable
+exec
+/bin/bash -lc "rg -n '1976|2012|HMI|2010' docs/PROTOCOL_EQ8_AL.md | head -5" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+36:  sull'efficienza HMI (passo A, A-T) i cicli sono uno o due. A-L è la versione bayesiana e di verosimiglianza calibrata della
+82:    della media d'epoca; HMI senza fattore). La colonna u_j di U è la variazione della resa di P0(κ) per un'unità del fattore j;
+
+ succeeded in 0ms:
+exec
+/bin/bash -lc "sed -n '101,106p' docs/PROTOCOL_EQ8_ATV.md" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+  controllo di realizzazione come in A-L (dichiarato). Il selftest verifica D per tutte le verità, l'aggregazione e le maschere.
+- **Reticolo per proxy** (come A-L § 5): M0; M1 con c ∈ C_N; M2 nodi di O3 (c ∈ C_N × τ ∈ {0,05; 0,25; 0,5; 1; 2; τ₂₀; 3; τ₃₀; 5; 10});
+  M2 frontiere di O2 (c ∈ C_N × δ₀, τ = τ(c, δ₀) se in [0,05; 10] anni e non coincidente con un nodo); **M0 con famiglia e M1 (c = 0,10) con
+  famiglia** (come A-T). Insiemi: scenari O3 = M2 a c = 0,10 con τ₂₀, τ₃₀, τ = 1 anno; alternativa di Λ₁₀ = M1 a c = 0,10. τ impliciti di A-T:
+  01b 2,7514 e 3,6366 anni, 09 1,4285 e 1,8829 anni (ricontrollati).
+- **Repliche:** per proxy e verità 1000 di calibrazione e 1000 di verifica; R1 e C2 dalla stessa replica; profilo (a, b) nelle repliche di
+
+exec
+/bin/bash -lc "rg -n '2010|2025' docs/PROTOCOL_EQ8_P10C.md | head -2" in /home/gianluca/BL_v8_3_stable
+exec
+/bin/bash -lc "rg -n '0\\.50|0\\.5:|delta|δ' results/EQ8_ATV/SUMMARY_ATV.json | head -10 | cut -c1-135" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+ succeeded in 0ms:
+50:     "delta_up": 0.2,
+52:     "reading": "δ < 0.2 (95 % calibrato sul reticolo verificato)"
+330:     "delta_up": 0.3,
+332:     "reading": "δ < 0.3 (95 % calibrato sul reticolo verificato)"
+612:     "delta_up": 0.2,
+614:     "reading": "δ < 0.2 (95 % calibrato sul reticolo verificato)"
+892:     "delta_up": 0.3,
+894:     "reading": "δ < 0.3 (95 % calibrato sul reticolo verificato)"
+1138:    "o2_delta0_calibrated": [
+1152:    "o2_delta0_calibrated": [
+
+exec
+/bin/bash -lc "rg -n '0\\.50|delta|δ' scripts/eq8_atv_lik.py | head -10" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+62:DELTA0 = (0.10, 0.20, 0.30, 0.50)
+113:def tau_days(c, delta, ref, t2_med):
+114:    """tau(c, delta) in days: exact inversion of the drop at T_med between |Tdot| quartiles (E.tau_for with a = a(c))."""
+119:    den = a * ((q3 ** 2 - q1 ** 2) - delta * q3 ** 2)
+122:    return float(np.sqrt(delta * (1 + a * t2_med) / den))
+125:def delta_of(c, tau_d, ref, t2_med):
+129:    return A.delta_ab(a, a * tau_d ** 2, ref)
+162:    dl = np.array([delta_of(ci, ti * YEAR, ref, t2) if k in ("M2", "M2x") else 0.0 for ci, ti, k in zip(c, tau, kind)])
+163:    return dict(nodes=nodes, kind=np.array(kind), c=c, tau=tau, delta=dl)
+186:        t["delta"] = float(delta_of(t["c"], t["tau"] * YEAR, ref, t2)) if t["kind"] == "M2" else 0.0
+
+codex
+1. **Verdetto sulla direzione — MODIFICO.** Accetto L3 subito e L2 come diagnosi. Per L1 propongo di combinare prima le efficienze regionali HMI e Mount Wilson, subordinando la corsa a una verifica di comparabilità. Terrei la resa polare come verifica distinta della previsione 5, eq. (23). Per l’eq. (8) punterei prima a un limite sul calo dinamico e poi alla regione di τ.
+
+   Due correzioni alla premessa di Claude cambiano la decisione. **Λ₂₁ osservato non è noto ovunque.** P10b su HMI 03 si è fermato prima del test osservato e B1 ha tenuto chiuso il fit. Lo zero è documentato per A-T-V e A-L. Inoltre A-T-V riporta, separatamente per 01b e 09, **δ < 0,20 in C2 e δ < 0,30 in R1** sul reticolo verificato. Il criterio di potenza di O2 resta insufficiente. [Sintesi P7](/home/gianluca/BL_v8_3_stable/reviews/AUTONOMA_20261224_AT/SINTESI_AT_AL.md:49) · [Addendum P10](/home/gianluca/BL_v8_3_stable/reviews/AUTONOMA_20261224_AT/ADDENDUM_P10_20261227.md:12)
+
+2. **Risposte alle quattro domande di Claude**
+
+   **2.1 — Legittimità e priorità.** Le tre leve sono legittime. L3 viene prima perché permette di verificare quanto manca all’80% e dove esistono già simulazioni confrontabili. Farei precedere L1 dalla diagnosi di L2, perché il rumore determina il peso relativo dei cataloghi. Un modello a spazio di stato viene dopo. P10a ha trovato, sotto il rumore di riferimento E2, un errore normalizzato di Ṫ fra 0,82 e 3,14. Quel rumore include evoluzione solare. Una ricostruzione latente richiederebbe di dimostrare sui sintetici che si riescono a distinguere errore del proxy e memoria della sorgente. [Addendum P10](/home/gianluca/BL_v8_3_stable/reviews/AUTONOMA_20261224_AT/ADDENDUM_P10_20261227.md:11)
+
+   **2.2 — Indipendenza, τ e δ.** Nessuna delle tre coppie ha oggi un’indipendenza dimostrata.
+
+   - **HMI e Mount Wilson** misurano entrambe l’efficienza dipolare per flusso. B1 usa \(d\cos\lambda\sin\gamma\,H\), pesata per flusso, da marzo 1976 a dicembre 2012. Nel 2010–2012 possono entrare le stesse regioni solari. Proporrei HMI completo e MWO fino al 2009, con verifica delle famiglie, delle finestre del filtro e della dipendenza residua fra cicli. Il taglio cambia il disegno e richiede una nuova calibrazione. [Codice B1](/home/gianluca/BL_v8_3_stable/scripts/eq8_b1_mwo.py:6) · [Campione B1](/home/gianluca/BL_v8_3_stable/docs/PROTOCOL_EQ8_B1_MWO_DRAFT.md:203)
+   - **A-L** copre anche gran parte di B1. Nel file delle 127 celle trovo otto celle dal 2010 al 2014, con incrementi polari che si estendono oltre l’epoca della cella. A-L usa anche magnetogrammi HMI. La resa integra sorgente, trasporto e differenze fra epoche polari. Il generatore fisico G2 non realizza i contrasti dinamici richiesti al 20–30%. Per includerla servirebbe simulare la sorgente condivisa e propagarla alle calotte, con covarianza fra risposte. [Celle effettive](/home/gianluca/BL_v8_3_stable/results/EQ8_C_LONG/CELLS_C_LONG.csv:121) · [Protocollo A-L](/home/gianluca/BL_v8_3_stable/docs/PROTOCOL_EQ8_AL.md:213)
+   - **HMI 03, 01b e 09** riutilizzano la risposta HMI. Anche R1 e C2 derivano dalle stesse regioni. ARISE completo comprende HMI. Nessuno di questi confronti dà repliche indipendenti.
+   - **τ comune** è un’ipotesi fisica da verificare. Una riscalatura moltiplicativa di T si assorbe in \(a_k\), mentre filtri, errori di Ṫ e risposte temporali diverse possono cambiare il τ apparente. Con \(b_k=a_k\tau^2\), il calo locale è
+     \[
+     \delta_k=\frac{a_k\tau^2(q_{3k}^2-q_{1k}^2)}
+     {1+a_kT_{\mathrm{ref},k}^2+a_k\tau^2q_{3k}^2}.
+     \]
+     A-T-V e P10b lo iniettano sulle regioni prima dell’aggregazione. B1 usa mediane e quartili delle celle costruite da R1. A-L usa riferimenti delle 127 celle annuali e una media sulle rotazioni pesata per area. A \(c=0,10\), δ del 20% equivale a **2,7514 anni per 01b, 1,4285 per 09 e 2,4089 per A-L**. Imporre anche δ uguale vincola gli \(a_k\) che la proposta lascia liberi. Riporterei i \(\delta_k\) separati e come bersaglio O2 il \(\delta_{\rm HMI}\) profilato sugli altri parametri. [A-T-V](/home/gianluca/BL_v8_3_stable/docs/PROTOCOL_EQ8_ATV.md:100) · [B1](/home/gianluca/BL_v8_3_stable/scripts/eq8_hmi_r1.py:557) · [A-L](/home/gianluca/BL_v8_3_stable/docs/PROTOCOL_EQ8_AL.md:64)
+
+   **2.3 — Rumore e circolarità.** Il modello HMI ha già varianza regionale \(s_0^2(\Phi/\Phi_{\rm med})^{2q}\), effetto di cella AR(1) per emisfero e termine di famiglia. C2 propaga la covarianza con i pesi di flusso. I parametri sono prefissati. P10c ha superato le quattro verifiche C2 sotto M0, con la correlazione Nord–Sud appena 0,0001 sopra il bordo inferiore. Restano da verificare la dispersione per flusso in R1, le famiglie e la persistenza oltre una rotazione. B1 usa invece residui M1, moltiplicatori Bartlett e segni per famiglia. [Covarianza A](/home/gianluca/BL_v8_3_stable/scripts/eq8_a_bayes.py:89) · [Diagnosi P10c](/home/gianluca/BL_v8_3_stable/docs/PROTOCOL_EQ8_P10C.md:82) · [Generatore B1](/home/gianluca/BL_v8_3_stable/scripts/eq8_b1_mwo.py:14)
+
+   Fisserei prima bande simultanee sui residui M0 standardizzati, classi di flusso, ritardi, famiglie e correlazione N–S. Stimerei i parametri su blocchi di addestramento separando le famiglie e verificherei sui blocchi esclusi. La scelta del rumore va ripetuta dentro ogni replica di calibrazione e verifica. Userei il modello nuovo solo se migliora la previsione fuori blocco e conserva il controllo dei falsi positivi sotto persistenza, famiglie e segnale M2.
+
+   **2.4 — Sequenza e MDE.** Sì a L3 subito, con un protocollo breve anche per il riconteggio. P10b ha già 339/2000, 560/2000 e **477/1000 a δ del 20, 30 e 50%** su C2, \(c=0,10\). Nessuno dei tre punti raggiunge l’80%. A-T-V conserva repliche di calibrazione e verifica, incluse frontiere fino al 50%. A-L conserva le repliche, con il vincolo di realizzazione G2. B1 arriva al 30% per O1. P10c misura copertura di Neyman. Per B1 e per il congiunto manca una curva equivalente di Λ₂₁. Va riportato il primo nodo che supera il criterio, oppure «soglia non raggiunta sulla griglia», senza estrapolare. [P10b](/home/gianluca/BL_v8_3_stable/results/EQ8_P10B/CALIBRATION_P10B.json:888) · [A-T-V](/home/gianluca/BL_v8_3_stable/results/EQ8_ATV/REPLICATES_ATV.jsonl) · [A-L](/home/gianluca/BL_v8_3_stable/results/EQ8_AL/REPLICATES_AL.jsonl) · [Scenari B1](/home/gianluca/BL_v8_3_stable/scripts/eq8_b1_mwo.py:59)
+
+3. **Guadagno a priori di L1.** Per pianificare la spesa userei un’approssimazione normale unilaterale al 5%, un’unica direzione dinamica nota, punteggi indipendenti, effetti concordi e pesi ottimali. Con \(z(p)=\Phi^{-1}(p)\), pongo \(\lambda_k\simeq[1,645+z(p_k)]^2\) e \(p_{\rm congiunta}\simeq\Phi(\sqrt{\sum_k\lambda_k}-1,645)\). A δ locale del 20% ottengo queste proiezioni illustrative.
+
+   | Scenario | Somma delle non centralità | Potenza stimata |
+   |---|---:|---:|
+   | HMI 01b C2 da sola, 23,7% | 0,86 | 23,7% |
+   | HMI 01b C2 + A-L G1, 17,3% | 1,35 | **31%** |
+   | Due cataloghi di efficienza informativi quanto 01b C2 ciascuno | 1,73 | **37%** |
+   | I due cataloghi ipotetici + A-L G1 | 2,22 | **44%** |
+
+   Il guadagno indicativo è **+8 punti** aggiungendo A-L G1 a 01b e **+13 punti** se MWO apportasse quanto HMI. Per l’80% servirebbe \(\lambda\simeq6,18\). Il 45,5% di B1 riguarda O1 fuori blocco e non permette di stimare la sua \(\lambda_{21}\). Per 03, usando la soglia effettiva P10b \(\sqrt{2,8095}=1,676\) e il 16,95% di potenza, due disegni indipendenti altrettanto informativi darebbero circa **26%** alla stessa soglia. [Calibrazione P10b](/home/gianluca/BL_v8_3_stable/results/EQ8_P10B/CALIBRATION_P10B.json:3) · [Tabella P7](/home/gianluca/BL_v8_3_stable/reviews/AUTONOMA_20261224_AT/SINTESI_AT_AL.md:53)
+
+   Sono scenari di pianificazione a contrasti locali, con livelli nominali diversi nei lavori originari. **La potenza del vero test a τ comune resta da calibrare.** Occorre iniettare gli stessi anni, consentire \(a_k\) diversi e includere i casi \(a_k=0\). Se i massimi separati di Λ₂₁ sono tutti zero sullo stesso dominio e M1 è incluso, anche il congiunto indipendente vale esattamente zero. Questa premessa manca per 03 e B1.
+
+4. **Leve che proporrei prima di un modello a spazio di stato.**
+
+   - Recuperare **la sola porzione MDI di ARISE** già locale, dopo deduplicazione rispetto a HMI. Valutarla come alternativa a MWO per estendere la sorgente magnetica. Anche MDI si sovrappone a MWO.
+   - Misurare sui soli predittori quanta variazione di \(\dot T^2\) resta dopo aver tenuto conto di \(T^2\) e composizione, con la covarianza prevista. Questo quantifica la capacità di distinguere le eq. (18) e (19) a pari ampiezza e permette di valutare il costo del taglio temporale.
+   - Per O2 confrontare la probabilità di escludere δ ≥ 0,20 sotto M1 con il riferimento **393/1000 di 01b C2**. Un limite congiunto più stretto va dimostrato. Se tutti gli \(a_k\) possono annullarsi, l’origine lascia τ indeterminato anche nel modello congiunto.
+
+5. **Sequenza e responsabilità proposte.**
+
+   1. **Claude scrive P11a–L3 e il lettore delle repliche. Codex verifica protocollo e codice** con un riconteggio indipendente dopo il congelamento. Fissare statistica, livello C2, \(c\), griglia δ e τ, semi di verifica, intervalli e molteplicità. Mantenere i criteri originari nelle tabelle storiche e dichiarare separatamente il criterio comune P11.
+   2. **Codex scrive P11b per disegno e diagnosi del rumore. Claude revisiona e implementa.** Congelare HMI 03 primario per continuità con P10, 01b come riferimento O2, tagli, controlli delle sovrapposizioni, unità, blocchi, bande e regola di scelta del rumore. Verificare anche la stabilità numerica che ha fermato P10b.
+   3. **Claude scrive P11c–L1 e il codice congiunto. Codex revisiona entrambi e scrive il controllo indipendente.** Prima fase solo sintetica HMI–MWO. Fissare τ comune in anni, \(a_k\) liberi, assi e origine, alternative a τ comune e discordante, nulli compositi, famiglie, persistenza, errore del proxy, ritardo e memoria concorrenti. Congelare semi distinti, griglia fine, costo massimo e arresti. Richiederei livello nominale 5% verificato per scenario, limite inferiore simultaneo di potenza ≥80% per dichiarare discriminazione e verifica separata della copertura O2/O3. Per O2 misurare anche il guadagno rispetto a HMI sola sulle stesse repliche.
+   4. **Claude esegue dopo ACCETTO di Codex e congelamento. Codex riconteggia, Claude aggiorna il passaggio e la tabella D.** Accesso osservato secondo regole fissate separatamente per Λ₂₁, O2 e regione di τ. Dichiarare l’analisi post hoc. Se la regione include l’origine, riportare τ non identificato. Se G2 continua a mancare il contrasto, A-L resta una verifica separata dell’eq. (23).
+
+Ho svolto la revisione sui soli file locali. Nessuna corsa avviata e nessun file modificato.
+tokens used
+39,095
+1. **Verdetto sulla direzione — MODIFICO.** Accetto L3 subito e L2 come diagnosi. Per L1 propongo di combinare prima le efficienze regionali HMI e Mount Wilson, subordinando la corsa a una verifica di comparabilità. Terrei la resa polare come verifica distinta della previsione 5, eq. (23). Per l’eq. (8) punterei prima a un limite sul calo dinamico e poi alla regione di τ.
+
+   Due correzioni alla premessa di Claude cambiano la decisione. **Λ₂₁ osservato non è noto ovunque.** P10b su HMI 03 si è fermato prima del test osservato e B1 ha tenuto chiuso il fit. Lo zero è documentato per A-T-V e A-L. Inoltre A-T-V riporta, separatamente per 01b e 09, **δ < 0,20 in C2 e δ < 0,30 in R1** sul reticolo verificato. Il criterio di potenza di O2 resta insufficiente. [Sintesi P7](/home/gianluca/BL_v8_3_stable/reviews/AUTONOMA_20261224_AT/SINTESI_AT_AL.md:49) · [Addendum P10](/home/gianluca/BL_v8_3_stable/reviews/AUTONOMA_20261224_AT/ADDENDUM_P10_20261227.md:12)
+
+2. **Risposte alle quattro domande di Claude**
+
+   **2.1 — Legittimità e priorità.** Le tre leve sono legittime. L3 viene prima perché permette di verificare quanto manca all’80% e dove esistono già simulazioni confrontabili. Farei precedere L1 dalla diagnosi di L2, perché il rumore determina il peso relativo dei cataloghi. Un modello a spazio di stato viene dopo. P10a ha trovato, sotto il rumore di riferimento E2, un errore normalizzato di Ṫ fra 0,82 e 3,14. Quel rumore include evoluzione solare. Una ricostruzione latente richiederebbe di dimostrare sui sintetici che si riescono a distinguere errore del proxy e memoria della sorgente. [Addendum P10](/home/gianluca/BL_v8_3_stable/reviews/AUTONOMA_20261224_AT/ADDENDUM_P10_20261227.md:11)
+
+   **2.2 — Indipendenza, τ e δ.** Nessuna delle tre coppie ha oggi un’indipendenza dimostrata.
+
+   - **HMI e Mount Wilson** misurano entrambe l’efficienza dipolare per flusso. B1 usa \(d\cos\lambda\sin\gamma\,H\), pesata per flusso, da marzo 1976 a dicembre 2012. Nel 2010–2012 possono entrare le stesse regioni solari. Proporrei HMI completo e MWO fino al 2009, con verifica delle famiglie, delle finestre del filtro e della dipendenza residua fra cicli. Il taglio cambia il disegno e richiede una nuova calibrazione. [Codice B1](/home/gianluca/BL_v8_3_stable/scripts/eq8_b1_mwo.py:6) · [Campione B1](/home/gianluca/BL_v8_3_stable/docs/PROTOCOL_EQ8_B1_MWO_DRAFT.md:203)
+   - **A-L** copre anche gran parte di B1. Nel file delle 127 celle trovo otto celle dal 2010 al 2014, con incrementi polari che si estendono oltre l’epoca della cella. A-L usa anche magnetogrammi HMI. La resa integra sorgente, trasporto e differenze fra epoche polari. Il generatore fisico G2 non realizza i contrasti dinamici richiesti al 20–30%. Per includerla servirebbe simulare la sorgente condivisa e propagarla alle calotte, con covarianza fra risposte. [Celle effettive](/home/gianluca/BL_v8_3_stable/results/EQ8_C_LONG/CELLS_C_LONG.csv:121) · [Protocollo A-L](/home/gianluca/BL_v8_3_stable/docs/PROTOCOL_EQ8_AL.md:213)
+   - **HMI 03, 01b e 09** riutilizzano la risposta HMI. Anche R1 e C2 derivano dalle stesse regioni. ARISE completo comprende HMI. Nessuno di questi confronti dà repliche indipendenti.
+   - **τ comune** è un’ipotesi fisica da verificare. Una riscalatura moltiplicativa di T si assorbe in \(a_k\), mentre filtri, errori di Ṫ e risposte temporali diverse possono cambiare il τ apparente. Con \(b_k=a_k\tau^2\), il calo locale è
+     \[
+     \delta_k=\frac{a_k\tau^2(q_{3k}^2-q_{1k}^2)}
+     {1+a_kT_{\mathrm{ref},k}^2+a_k\tau^2q_{3k}^2}.
+     \]
+     A-T-V e P10b lo iniettano sulle regioni prima dell’aggregazione. B1 usa mediane e quartili delle celle costruite da R1. A-L usa riferimenti delle 127 celle annuali e una media sulle rotazioni pesata per area. A \(c=0,10\), δ del 20% equivale a **2,7514 anni per 01b, 1,4285 per 09 e 2,4089 per A-L**. Imporre anche δ uguale vincola gli \(a_k\) che la proposta lascia liberi. Riporterei i \(\delta_k\) separati e come bersaglio O2 il \(\delta_{\rm HMI}\) profilato sugli altri parametri. [A-T-V](/home/gianluca/BL_v8_3_stable/docs/PROTOCOL_EQ8_ATV.md:100) · [B1](/home/gianluca/BL_v8_3_stable/scripts/eq8_hmi_r1.py:557) · [A-L](/home/gianluca/BL_v8_3_stable/docs/PROTOCOL_EQ8_AL.md:64)
+
+   **2.3 — Rumore e circolarità.** Il modello HMI ha già varianza regionale \(s_0^2(\Phi/\Phi_{\rm med})^{2q}\), effetto di cella AR(1) per emisfero e termine di famiglia. C2 propaga la covarianza con i pesi di flusso. I parametri sono prefissati. P10c ha superato le quattro verifiche C2 sotto M0, con la correlazione Nord–Sud appena 0,0001 sopra il bordo inferiore. Restano da verificare la dispersione per flusso in R1, le famiglie e la persistenza oltre una rotazione. B1 usa invece residui M1, moltiplicatori Bartlett e segni per famiglia. [Covarianza A](/home/gianluca/BL_v8_3_stable/scripts/eq8_a_bayes.py:89) · [Diagnosi P10c](/home/gianluca/BL_v8_3_stable/docs/PROTOCOL_EQ8_P10C.md:82) · [Generatore B1](/home/gianluca/BL_v8_3_stable/scripts/eq8_b1_mwo.py:14)
+
+   Fisserei prima bande simultanee sui residui M0 standardizzati, classi di flusso, ritardi, famiglie e correlazione N–S. Stimerei i parametri su blocchi di addestramento separando le famiglie e verificherei sui blocchi esclusi. La scelta del rumore va ripetuta dentro ogni replica di calibrazione e verifica. Userei il modello nuovo solo se migliora la previsione fuori blocco e conserva il controllo dei falsi positivi sotto persistenza, famiglie e segnale M2.
+
+   **2.4 — Sequenza e MDE.** Sì a L3 subito, con un protocollo breve anche per il riconteggio. P10b ha già 339/2000, 560/2000 e **477/1000 a δ del 20, 30 e 50%** su C2, \(c=0,10\). Nessuno dei tre punti raggiunge l’80%. A-T-V conserva repliche di calibrazione e verifica, incluse frontiere fino al 50%. A-L conserva le repliche, con il vincolo di realizzazione G2. B1 arriva al 30% per O1. P10c misura copertura di Neyman. Per B1 e per il congiunto manca una curva equivalente di Λ₂₁. Va riportato il primo nodo che supera il criterio, oppure «soglia non raggiunta sulla griglia», senza estrapolare. [P10b](/home/gianluca/BL_v8_3_stable/results/EQ8_P10B/CALIBRATION_P10B.json:888) · [A-T-V](/home/gianluca/BL_v8_3_stable/results/EQ8_ATV/REPLICATES_ATV.jsonl) · [A-L](/home/gianluca/BL_v8_3_stable/results/EQ8_AL/REPLICATES_AL.jsonl) · [Scenari B1](/home/gianluca/BL_v8_3_stable/scripts/eq8_b1_mwo.py:59)
+
+3. **Guadagno a priori di L1.** Per pianificare la spesa userei un’approssimazione normale unilaterale al 5%, un’unica direzione dinamica nota, punteggi indipendenti, effetti concordi e pesi ottimali. Con \(z(p)=\Phi^{-1}(p)\), pongo \(\lambda_k\simeq[1,645+z(p_k)]^2\) e \(p_{\rm congiunta}\simeq\Phi(\sqrt{\sum_k\lambda_k}-1,645)\). A δ locale del 20% ottengo queste proiezioni illustrative.
+
+   | Scenario | Somma delle non centralità | Potenza stimata |
+   |---|---:|---:|
+   | HMI 01b C2 da sola, 23,7% | 0,86 | 23,7% |
+   | HMI 01b C2 + A-L G1, 17,3% | 1,35 | **31%** |
+   | Due cataloghi di efficienza informativi quanto 01b C2 ciascuno | 1,73 | **37%** |
+   | I due cataloghi ipotetici + A-L G1 | 2,22 | **44%** |
+
+   Il guadagno indicativo è **+8 punti** aggiungendo A-L G1 a 01b e **+13 punti** se MWO apportasse quanto HMI. Per l’80% servirebbe \(\lambda\simeq6,18\). Il 45,5% di B1 riguarda O1 fuori blocco e non permette di stimare la sua \(\lambda_{21}\). Per 03, usando la soglia effettiva P10b \(\sqrt{2,8095}=1,676\) e il 16,95% di potenza, due disegni indipendenti altrettanto informativi darebbero circa **26%** alla stessa soglia. [Calibrazione P10b](/home/gianluca/BL_v8_3_stable/results/EQ8_P10B/CALIBRATION_P10B.json:3) · [Tabella P7](/home/gianluca/BL_v8_3_stable/reviews/AUTONOMA_20261224_AT/SINTESI_AT_AL.md:53)
+
+   Sono scenari di pianificazione a contrasti locali, con livelli nominali diversi nei lavori originari. **La potenza del vero test a τ comune resta da calibrare.** Occorre iniettare gli stessi anni, consentire \(a_k\) diversi e includere i casi \(a_k=0\). Se i massimi separati di Λ₂₁ sono tutti zero sullo stesso dominio e M1 è incluso, anche il congiunto indipendente vale esattamente zero. Questa premessa manca per 03 e B1.
+
+4. **Leve che proporrei prima di un modello a spazio di stato.**
+
+   - Recuperare **la sola porzione MDI di ARISE** già locale, dopo deduplicazione rispetto a HMI. Valutarla come alternativa a MWO per estendere la sorgente magnetica. Anche MDI si sovrappone a MWO.
+   - Misurare sui soli predittori quanta variazione di \(\dot T^2\) resta dopo aver tenuto conto di \(T^2\) e composizione, con la covarianza prevista. Questo quantifica la capacità di distinguere le eq. (18) e (19) a pari ampiezza e permette di valutare il costo del taglio temporale.
+   - Per O2 confrontare la probabilità di escludere δ ≥ 0,20 sotto M1 con il riferimento **393/1000 di 01b C2**. Un limite congiunto più stretto va dimostrato. Se tutti gli \(a_k\) possono annullarsi, l’origine lascia τ indeterminato anche nel modello congiunto.
+
+5. **Sequenza e responsabilità proposte.**
+
+   1. **Claude scrive P11a–L3 e il lettore delle repliche. Codex verifica protocollo e codice** con un riconteggio indipendente dopo il congelamento. Fissare statistica, livello C2, \(c\), griglia δ e τ, semi di verifica, intervalli e molteplicità. Mantenere i criteri originari nelle tabelle storiche e dichiarare separatamente il criterio comune P11.
+   2. **Codex scrive P11b per disegno e diagnosi del rumore. Claude revisiona e implementa.** Congelare HMI 03 primario per continuità con P10, 01b come riferimento O2, tagli, controlli delle sovrapposizioni, unità, blocchi, bande e regola di scelta del rumore. Verificare anche la stabilità numerica che ha fermato P10b.
+   3. **Claude scrive P11c–L1 e il codice congiunto. Codex revisiona entrambi e scrive il controllo indipendente.** Prima fase solo sintetica HMI–MWO. Fissare τ comune in anni, \(a_k\) liberi, assi e origine, alternative a τ comune e discordante, nulli compositi, famiglie, persistenza, errore del proxy, ritardo e memoria concorrenti. Congelare semi distinti, griglia fine, costo massimo e arresti. Richiederei livello nominale 5% verificato per scenario, limite inferiore simultaneo di potenza ≥80% per dichiarare discriminazione e verifica separata della copertura O2/O3. Per O2 misurare anche il guadagno rispetto a HMI sola sulle stesse repliche.
+   4. **Claude esegue dopo ACCETTO di Codex e congelamento. Codex riconteggia, Claude aggiorna il passaggio e la tabella D.** Accesso osservato secondo regole fissate separatamente per Λ₂₁, O2 e regione di τ. Dichiarare l’analisi post hoc. Se la regione include l’origine, riportare τ non identificato. Se G2 continua a mancare il contrasto, A-L resta una verifica separata dell’eq. (23).
+
+Ho svolto la revisione sui soli file locali. Nessuna corsa avviata e nessun file modificato.
