@@ -29,6 +29,15 @@ priorità fissata e mantenere le repliche», ma anche il solo nullo nominale sup
 programma completo con i sette nulli geometrici (≈ 24 h per nullo). L'opzione A significa quindi rinviare P11 di circa 11 giorni.
 Il numero esatto arriverà dal benchmark della pipeline completa.
 
+**Aggiornamento 28/12 20:15 — preventivo esatto dal benchmark** (pipeline completa a 8 processi con bootstrap B = 1000, iniezioni,
+I/O e ripresa; `reviews/QUENCHING_LOCALE_20261228/PREFREEZE/`): nulli statistici ≈ 6,4 h; ciascuno dei sei nulli geometrici
+non nominali ≈ 18–20 h; nominale alle due scale con iniezioni e griglia τ ≈ 38 h. **Totale ≈ 150–164 h, cioè 6,2–6,8 giorni**
+(prima delle ottimizzazioni ≈ 1 218 h). Disco ≈ 3 GB. La ripresa funziona (i compiti già fatti si saltano).
+**Raccomandazione: opzione A (raccomandata anche da Codex) con tetto di 190 h (≈ 8 giorni; valore proposto da Claude, sottoposto a Codex al giro FREEZE_R1)**, che lascia un margine del 15–25 %; P11 riprende alla
+fine (circa l'8 gennaio se la campagna parte il 29–30 dicembre). Se il tetto scade prima della fine, i nulli incompleti lasciano i
+contrasti «non calibrati» (nessuna conclusione forzata). **Come rispondere:** scrivi qui «D-L2-1: A, tetto 190 h» (o un altro
+numero di ore, oppure B o C). Senza risposta la campagna non parte.
+
 **Cosa faccio intanto (non dipende dalla scelta).** Percorso veloce dei pixel con prove di equivalenza, tarature (rumore, Joy,
 livello di iniezione), confronto descrittivo con L0-A1, benchmark sul disegno intero e preventivo esatto; poi revisione di Codex
 e congelamento di tutto tranne il tetto. Senza una tua risposta, dopo questi passi mi fermo (`FERMO_PER_DECISIONE`) senza

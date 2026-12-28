@@ -1,0 +1,10 @@
+Regola permanente: non eseguire comandi Git né usare strumenti Git, nemmeno in sola lettura. Lavori solo su file e risultati locali.
+
+Programma L, giro FREEZE_R7. Rispondi in italiano, breve: ACCETTO del congelamento o MODIFICO con difetti concreti.
+
+Mia revisione di FREEZE_R6: tre difetti reali, corretti (scripts/local_dq_l14_campaign.py, impronta 34e1215189835315…; altri sette file
+invariati): _num() usa math.isfinite(float(x)) con OverflowError → falso (interi JSON enormi diventano errori di validazione);
+tetto ammesso solo in (0, 8784] ore (un anno) con durata in secondi finita; campaign.perturbation ammesso solo assente o {}
+(campaign_run usa sempre {}: la configurazione del generatore è quella congelata nel codice), chiavi sconosciute di campaign
+= errore. Prove mirate: tetto 10^30, 1e308, true → rifiutato; 190 → accettato; ρ = 10^30 e perturbation null → errori di
+validazione, nessuna eccezione. Selftest 16/16, --dry-run-check ok.

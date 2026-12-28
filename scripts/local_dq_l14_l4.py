@@ -44,8 +44,8 @@ FAMILY_OF = {"primario": "P", "nord_sud": "NS", "rami": "BR"}
 # fingerprints that the receipts must carry (CODICE_L3_R1): protocols, code, configuration, seeds and the design opened here
 REQUIRED_FILES = ("docs/PROTOCOL_LOCAL_DQ_L1.md", "docs/PROTOCOL_LOCAL_DQ_L2.md", "scripts/local_dq_l14.py",
                   "scripts/local_dq_l14_kernels.py", "scripts/local_dq_l14_campaign.py", "scripts/local_dq_l0.py",
-                  "results/LOCAL_DQ_L1L4/design.pkl", "results/LOCAL_DQ_L1L4/CONFIG.json")
-REQUIRED_L4 = ("scripts/local_dq_l14_l4.py",)
+                  "results/LOCAL_DQ_L1L4/design.pkl")
+REQUIRED_L4 = ("scripts/local_dq_l14_l4.py", "results/LOCAL_DQ_L1L4/CONFIG.json", "results/LOCAL_DQ_L1L4/L2_RESULT.json")
 N_BOOT_L4 = 2000
 
 

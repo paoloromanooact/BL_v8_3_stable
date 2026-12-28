@@ -2,7 +2,7 @@
      revisione di Claude (B1–B6) e risposte di Codex al giro 2 (`codex/RISPOSTA_L1L2_R2.txt`), testi di Codex trascritti alla lettera. -->
 # Protocollo L2 — calibrazione del quenching dinamico locale
 
-**Bozza rev. 2 · Codex (rev. 1) con le modifiche concordate al giro 2 · 28/12/2026.** Pilastro quenching HMI. Risponde alle eq. (1)–(2), al confronto locale fra le due forme dell’eq. (8) e alla previsione 3 del § 11. \(\tau_{\rm loc}\) è la scala regionale del modello con \(B_{\max}\) e pendenze medie su circa 48 h. Prima dell’apertura della risposta, congelare L1+L2, configurazioni, codice e semi dopo revisione Claude–Codex. Per L2 sono ammessi i prodotti predittivi di L0, i metadati ammessi da L0 e le mappe sintetiche.
+**Bozza rev. 3 · Codex (rev. 1), giro 2, § 7 (giri PILOTA_R1–R3, L2_R3, CODICE_L3_R1–R2, FREEZE_R1) · 28/12/2026.** Pilastro quenching HMI. Risponde alle eq. (1)–(2), al confronto locale fra le due forme dell’eq. (8) e alla previsione 3 del § 11. \(\tau_{\rm loc}\) è la scala regionale del modello con \(B_{\max}\) e pendenze medie su circa 48 h. Prima dell’apertura della risposta, congelare L1+L2, configurazioni, codice e semi dopo revisione Claude–Codex. Per L2 sono ammessi i prodotti predittivi di L0, i metadati ammessi da L0 e le mappe sintetiche.
 
 ### 1. Disegno e riferimenti
 
@@ -103,13 +103,18 @@ Per \((a,b)\), costruire l’ellisse centrata su \((\hat a,\hat b)\) con la cova
 Con calibrazione e verifica superate, riportare un intervallo finito di \(\tau_{\rm loc}\) solo se l’intera ellisse è contenuta in \(a>0,\ b>0\). Usare il minimo e il massimo di \(\sqrt{b/a}\) sull’ellisse. Riportare la frequenza degli intervalli finiti per punto e scala separatamente dalla potenza direzionale.»
 
 **7.8 Semi e prodotti (proposta di Claude, ACCETTO di Codex al giro L2_R3 con l'aggiunta sotto).** Fascia 962 000 000–962 098 999 (962 099 000+ resta per pilota e benchmark): seme =
-`[962000000, codice scenario, fase (0 calibrazione, 1 verifica), geometria, versione, HARPNUM]`, codici di scenario fissi nel codice.
+`[962000000, codice scenario, fase (0 calibrazione, 1 verifica, 2 apertura L4), replica (indice di replica o di geometria),
+versione, flusso (1 livelli, 2 geometria o errori, 3 perturbazione, 4 bootstrap), HARPNUM (0 per le estrazioni a livello di
+replica)]`, chiave unica a sette campi; codici di scenario fissi nel codice e nell'addendum (FREEZE_R1).
 Prodotti in `results/LOCAL_DQ_L1L4/` per scenario, fase e geometria con file atomici e marcatori di completamento; riepilogo,
 soglie, calibrazione, verifiche, potenze e tabella τ in `L2_RESULT.json`. (Codex, L2_R3) «Prima dell’addendum registrare l’esito della ricerca di sovrapposizioni e la tabella delle chiavi. Aggiungere alla chiave un codice fisso per lo scopo del flusso casuale: livelli, geometria o errori, perturbazione e bootstrap. Usare HARPNUM pari a zero per le estrazioni a livello di replica. Registrare i riusi intenzionali delle stesse geometrie, perturbazioni e sequenze bootstrap nelle iniezioni.»
 
-**7.9 Tetto, cancello e ripresa (proposta di Claude, da rivedere).** Il tetto di parete deciso da Gianluca (D-L2-1) è registrato
-nella ricevuta di congelamento del codice; la scadenza vale dalla prima partenza della campagna (comprese le pause) e oltre la
-scadenza non si avviano nuovi compiti; i compiti completati restano validi e l'esito riporta gli scenari e le repliche mancanti
+**7.9 Tetto, cancello e ripresa (proposta di Claude, rivista da Codex al giro FREEZE_R1).** Il tetto di parete deciso da Gianluca (D-L2-1) è registrato,
+con la fonte della decisione, in `docs/LOCAL_DQ_L2_CAP_DECISION.json` (scritto solo dalla sua risposta); la scadenza vale dalla prima partenza della campagna, include le pause e oltre la
+scadenza non si avviano nuovi compiti; il file del tetto richiede la decisione esplicita di Gianluca (FREEZE_R1); i compiti completati restano validi e l'esito riporta gli scenari e le repliche mancanti
 (un nullo incompleto lascia la soglia non calcolabile e i contrasti «non calibrati»). La campagna parte solo se le ricevute di
-L1+L2 e del codice esistono e tutte le impronte coincidono; scrive soltanto in `results/LOCAL_DQ_L1L4/`; ogni compito è atomico
-(cartella temporanea rinominata, marcatore `DONE` per ultimo) e alla ripresa i compiti con `DONE` si saltano.
+L1+L2 e del codice esistono, tutte le impronte coincidono e il tetto è deciso; configurazione, disegno e processi si leggono
+solo dalla ricevuta del codice (CODICE_L3_R2); il ramo L4 ha una ricevuta propria, scritta prima di ogni accesso alla risposta; scrive soltanto in `results/LOCAL_DQ_L1L4/`; ogni compito è atomico
+(risultati e marcatore `DONE` scritti nella cartella temporanea, poi rinomina atomica) e alla ripresa i compiti con `DONE` si saltano.
+
+**7.10 Limite dichiarato del generatore (Codex, FREEZE_R1, testo per l'esito di L2).** «Il nullo nominale non riproduce il calo del flusso integrato in decadimento. Nei nulli geometrici, \(\dot T\) è ricalcolata sulle mappe sintetiche nelle finestre L0. Calibrazione e sensibilità a \(\tau_{\rm loc}\) valgono per le evoluzioni simulate.» Confronto descrittivo (P7) in `reviews/QUENCHING_LOCALE_20261228/PREFREEZE/REALISM_L0A1.json`; si mantengono i sette nulli geometrici previsti.

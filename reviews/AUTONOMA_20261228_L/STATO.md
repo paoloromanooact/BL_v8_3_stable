@@ -112,3 +112,28 @@
   prefreeze_checks.sh`, semi pilota): equivalenza a tre vie sui casi prefissati e sul disegno intero con la configurazione
   definitiva, P7, confronto B = 1000/2000, benchmark a 8 processi (2 compiti statistici × 2 fasi, tempi dimezzati 2 + 4, nominale
   1 + 8 con iniezioni) e prova di ripresa.
+- **28/12 19:32 — controlli pre-congelamento (configurazione definitiva), prodotti copiati in
+  `reviews/QUENCHING_LOCALE_20261228/PREFREEZE/`.** Equivalenza a tre vie sui casi prefissati: PASSED (numba esplicito,
+  selezione mappa per mappa identica). Equivalenza sul disegno intero (15 318 mappe, pulita + 1 perturbazione): interi e
+  mancanti identici, selezione finale identica (9 762 epoche in entrambe le versioni), fit M1/M2 uguali entro 1e-15, indicatori
+  uguali → PASSED. **P7 (descrittivo, non soglia):** copertura 538 HARP–ramo in crescita, 1 209 in decadimento (finestre
+  12 TAI ammissibili L0-A1 con entrambi gli estremi sintetici); pendenza relativa massima su 48 h, mediana osservata USFLUX
+  37,9 %/giorno (crescita) e 19,1 (decadimento); sintetico Σ|B_r| nominale 43,8 e −0,2, tempi dimezzati 15,0 e 5,4, doppi 36,0 e
+  2,6, costante 9,8 e 7,0. Lettura: in crescita il nominale è vicino all'osservato; in decadimento il flusso sintetico non cala
+  (il picco segue T osservato ma separazione e larghezze crescono), quindi il generatore non riproduce il calo di flusso del
+  decadimento; il confronto informa la scelta degli scenari senza essere una soglia (L2 § 2). **P6, B = 1000 contro 2000**
+  (24 repliche prefissate, stessi primi 1 000 ricampionamenti): 5 cambi di classificazione su 24 × 39 chiavi (primario a
+  α' = 0,01: 1; rami a α' = 0,05/0,03/0,02/0,01: 1 replica), nessun cambio di disponibilità né dell'intervallo finito di τ_loc.
+- **28/12 20:15 — benchmark a 8 processi concluso** (semi pilota, `/tmp/claude-1004/l2_bench/bench/run.log`): compito statistico
+  (10 repliche, B = 1000) ≈ 116 s; tempi dimezzati: calibrazione (1 geometria × 5 perturbazioni) ≈ 770 s, verifica ≈ 340–370 s;
+  nominale: calibrazione (10 versioni, due scale) ≈ 1 464 s, verifica con iniezioni e griglia τ ≈ 780–910 s. Ripresa: rilancio
+  identico → 10/10 compiti saltati in 2 s. Preventivo: **≈ 150–164 h (6,2–6,8 giorni)**; disco ≈ 3 GB. D-L2-1 aggiornata
+  (raccomandazione A, tetto proposto 190 h). Controllo sul nominale di prova: Δ̂ iniezione 20 % = 19,7/20,2; griglia τ a20: Δ
+  vero 0,2/2,4/8,9/26,9 % a τ = 1/4/8/16 giorni.
+- **28/12 ~21:00 — giri FREEZE_R1–R7 con Codex.** R1 MODIFICO (riepilogo a fine `--run`, N–S 20/20, chiave a sette campi,
+  impronte di `ACCESS.json` e dei file del ciclo, llvmlite, § 7.9; conferma 7 nulli, tetto proposto 190 h, testo § 7.10 sul
+  limite P7); R2 MODIFICO (P95 con criterio di valutabilità, soglia infinita = mancata copertura, versioni nel cancello); R3–R6
+  MODIFICO (validazione robusta della ricevuta: versioni complete, tipi JSON, radice oggetto, interi enormi, tetto finito
+  ≤ 8 784 h, `perturbation` solo {}); **R7 ACCETTO del congelamento** (11 prove indipendenti del cancello). Ogni difetto
+  riprodotto e corretto da Claude; selftest campagna 16/16 (nei prompt R3–R4 avevo scritto per errore 18/18, corretto in R5);
+  `--dry-run-check` ok.

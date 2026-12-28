@@ -430,38 +430,108 @@ def build_tasks(out, scen_names=None, phases=(0, 1), limits=None):
 FREEZE_RECEIPTS = (S.ROOT / "docs/PROTOCOL_LOCAL_DQ_L1L2_FREEZE.json", S.ROOT / "docs/LOCAL_DQ_L14_CODE_FREEZE.json")
 REQUIRED_L2_FILES = ("docs/PROTOCOL_LOCAL_DQ_L1.md", "docs/PROTOCOL_LOCAL_DQ_L2.md", "scripts/local_dq_l14.py",
                      "scripts/local_dq_l14_kernels.py", "scripts/local_dq_l14_campaign.py", "scripts/local_dq_l0.py",
-                     "python/sharpbl/measure.py", "python/sharpbl/geometry.py", "python/sharpbl/cycle.py")
+                     "python/sharpbl/measure.py", "python/sharpbl/geometry.py", "python/sharpbl/cycle.py",
+                     "python/sharpbl/cycle_boundary.py", "results/P1/CYCLE_BOUNDARY_FITS.csv", "results/LOCAL_DQ_L1L4/design.pkl",
+                     "results/LOCAL_DQ_L1L4/ACCESS.json")
+
+
+CAP_DECISION = S.ROOT / "docs/LOCAL_DQ_L2_CAP_DECISION.json"   # written only from Gianluca's answer to D-L2-1
+
+
+def _num(x, integer=False):
+    """Finite real (or integer) number representable as a float, booleans excluded (FREEZE_R6: huge JSON integers are an
+    error, not an exception)."""
+    import math
+    if isinstance(x, bool) or not isinstance(x, (int, float)) or (integer and not isinstance(x, int)):
+        return False
+    try:
+        return math.isfinite(float(x))
+    except OverflowError:
+        return False
+
+
+CAP_MAX_HOURS = 24.0 * 366              # a cap beyond one year is not a plausible decision: validation error
+
+
+def _load_obj(path, probs):
+    """JSON file whose root must be an object; otherwise a validation error and None."""
+    try:
+        rec = json.loads(path.read_text())
+    except (OSError, ValueError) as exc:
+        probs.append(f"{path.name}: unreadable JSON ({type(exc).__name__})")
+        return None
+    if not isinstance(rec, dict):
+        probs.append(f"{path.name}: root must be a JSON object, found {type(rec).__name__}")
+        return None
+    return rec
 
 
 def freeze_gate():
-    """Campaign gate: both receipts exist, every fingerprinted file matches, and the code receipt carries the wall cap (hours)
-    decided by Gianluca (D-L2-1). Returns (cap_hours, problems)."""
+    """Campaign gate (L2 section 7.9; CODICE_L3_R2, FREEZE_R1-R5). Every receipt is validated field by field (types included)
+    before use: both receipts exist with a JSON object as root; 'files' maps relative paths (str) to SHA-256 (str) and every file
+    matches; the mandatory fingerprints and the L2 seed addendum are present; 'campaign' holds the agreed values (n_boot 1000,
+    rho of the code, workers 8, design path); 'versions' holds exactly the six installed versions; the wall cap decided by
+    Gianluca (D-L2-1) is a finite number > 0 (booleans excluded) with its source. Returns (cap_hours, problems)."""
     probs, cap = [], None
+    recs = []
     for rp in FREEZE_RECEIPTS:
         if not rp.exists():
             probs.append(f"missing {rp.name}")
+            recs.append(None)
             continue
-        rec = json.loads(rp.read_text())
-        for rel, h in (rec.get("files") or {}).items():
-            if not (S.ROOT / rel).exists() or S.sha(S.ROOT / rel) != h:
+        rec = _load_obj(rp, probs)
+        recs.append(rec)
+        if rec is None:
+            continue
+        files = rec.get("files")
+        if not isinstance(files, dict) or not files or not all(isinstance(k, str) and isinstance(v, str) for k, v in files.items()):
+            probs.append(f"{rp.name}: files must be a non-empty JSON object of path -> SHA-256 strings")
+            rec["files"] = {}
+            continue
+        for rel, h in files.items():
+            if not (S.ROOT / rel).is_file() or S.sha(S.ROOT / rel) != h:
                 probs.append(f"changed or missing: {rel}")
-        if not rec.get("files"):
-            probs.append(f"{rp.name} without fingerprints")
-        cap = rec.get("wall_cap_hours", cap)
-    if not (isinstance(cap, (int, float)) and cap > 0):
-        probs.append("wall cap (D-L2-1) not recorded in the code receipt")
-    if FREEZE_RECEIPTS[1].exists():
-        rec = json.loads(FREEZE_RECEIPTS[1].read_text())
-        need = set(REQUIRED_L2_FILES) | {rec.get("campaign", {}).get("design", "?")}
-        absent = sorted(need - set(rec.get("files") or {}) - set(json.loads(FREEZE_RECEIPTS[0].read_text()).get("files") or {})
-                        if FREEZE_RECEIPTS[0].exists() else need)
+    code = recs[1] if len(recs) > 1 else None
+    if code is not None:
+        listed = set(code.get("files", {})) | set((recs[0] or {}).get("files", {}) if isinstance((recs[0] or {}).get("files"), dict) else {})
+        camp = code.get("campaign")
+        if not isinstance(camp, dict):
+            probs.append(f"campaign must be a JSON object, found {type(camp).__name__}")
+            camp = {}
+        agreed = dict(n_boot=N_BOOT, rho=S.JOY["rho"], workers=8, design="results/LOCAL_DQ_L1L4/design.pkl")
+        if "perturbation" in camp and camp["perturbation"] != {}:          # FREEZE_R6: only the frozen code constants
+            probs.append(f"campaign.perturbation = {camp['perturbation']!r}: only absent or {{}} is admitted")
+        unknown = sorted(set(camp) - set(agreed) - {"perturbation"})
+        if unknown:
+            probs.append(f"unknown campaign keys: {unknown}")
+        for k, v in agreed.items():
+            x = camp.get(k)
+            ok_type = isinstance(x, str) if k == "design" else _num(x, integer=k in ("n_boot", "workers"))
+            if not ok_type or x != v:
+                probs.append(f"campaign.{k} = {x!r}, agreed {v!r}")
+        absent = sorted((set(REQUIRED_L2_FILES) | {agreed["design"]}) - listed)
         if absent:
             probs.append(f"mandatory fingerprints absent: {absent}")
-        if not any("LOCAL_DQ_L2" in f and "SEED_REGISTRY_ADDENDUM" in f for f in rec.get("files") or {}):
+        if not any("LOCAL_DQ_L2" in f and "SEED_REGISTRY_ADDENDUM" in f for f in listed):
             probs.append("seed addendum of L2 not fingerprinted")
-        for k in ("n_boot", "rho", "design", "workers"):
-            if k not in rec.get("campaign", {}):
-                probs.append(f"campaign.{k} missing in the code receipt")
+        import numba
+        import scipy
+        now = dict(numpy=np.__version__, scipy=scipy.__version__, numba=numba.__version__,
+                   llvmlite=__import__("llvmlite").__version__, pandas=pd.__version__, python=sys.version.split()[0])
+        got = code.get("versions")
+        if not isinstance(got, dict):
+            probs.append(f"versions must be a JSON object, found {type(got).__name__}")
+            got = {}
+        probs += [f"version {k} missing in the code receipt" for k in now if k not in got]
+        probs += [f"unknown version key {k!r} in the code receipt" for k in got if k not in now]
+        probs += [f"version {k}: installed {now[k]}, receipt {got[k]!r}" for k in now if k in got and got[k] != now[k]]
+    if CAP_DECISION.exists():
+        dec = _load_obj(CAP_DECISION, probs)
+        if dec is not None and dec.get("decided_by") == "Gianluca" and isinstance(dec.get("source"), str) and dec["source"]:
+            c = dec.get("wall_cap_hours")
+            cap = float(c) if _num(c) and 0 < float(c) <= CAP_MAX_HOURS and np.isfinite(3600.0 * float(c)) else None
+    if cap is None:
+        probs.append("wall cap (D-L2-1) not decided by Gianluca as a number of hours in (0, 8784] (docs/LOCAL_DQ_L2_CAP_DECISION.json)")
     return cap, probs
 
 
@@ -511,7 +581,7 @@ def run_header(out, band, cfg, design_path):
                                                        here / "local_dq_l14_campaign.py", here / "local_dq_l0.py")},
                design_sha256=S.sha(design_path), inputs=json.loads(acc.read_text()) if acc.exists() else None,
                versions=dict(python=sys.version.split()[0], numpy=np.__version__, scipy=scipy.__version__, numba=numba.__version__,
-                             pandas=pd.__version__), refs=_W.get("D", {}).get("refs") if _W else None)
+                             llvmlite=__import__("llvmlite").__version__, pandas=pd.__version__), refs=_W.get("D", {}).get("refs") if _W else None)
     txt = json.dumps(hdr, indent=1, default=lambda o: o.tolist() if hasattr(o, "tolist") else str(o))
     p = Path(out) / "CONFIG.json"
     if p.exists():                       # resume: refuse a configuration, code or design different from the first start
@@ -599,9 +669,26 @@ def _avail(o):
     return bool(o and o.get("q") and o.get("conv") and not o.get("at_bound") and o.get("support", True))
 
 
+def _evaluable(p):
+    """Directional test evaluable: converged, not at the bound, support present (same criterion in S* and in _fav)."""
+    return bool(p and p.get("conv") and not p.get("at_bound") and p.get("support"))
+
+
+def _stat_eval(r):
+    """Directional statistic for the P95 of the nulls: zero when not evaluable (FREEZE_R2) or when b_hat <= 0 (already 0)."""
+    p = r.get("P")
+    return float(p["stat"]) if _evaluable(p) else 0.0
+
+
 def _fav(r, s_star):
     p = r.get("P")
-    return bool(p and p["conv"] and not p["at_bound"] and p["support"] and p["stat"] > s_star and p["b"] > 0)
+    return bool(_evaluable(p) and p["stat"] > s_star and p["b"] > 0)
+
+
+def _in_ellipse(P, d2_star):
+    """Region covers the true pair: finite distance and finite threshold (an unavailable region is a miss, FREEZE_R2)."""
+    d = _d2(P)
+    return bool(np.isfinite(d) and np.isfinite(d2_star) and d <= d2_star)
 
 
 def _covers(o, al, truth):
@@ -652,15 +739,15 @@ def summary(out, expect=EXPECTED):
                                             unexpected=len(got - want) if want else None)
     inj_missing = {n: (N_VER if expect == EXPECTED else expect) - len({r["rep"] for r in ver[n] if r.get("inj")})
                    for n in ("geom_nominal_sd10", "geom_nominal_sd10_alt")}
-    complete_cal = all(len(cal[n]) == expect for n in NULLS)
+    complete_cal = not any(k.endswith("|0") for k in missing)       # every expected calibration key present (FREEZE_R1)
     complete = complete_cal and not missing and not any(inj_missing.values())
     res = dict(counts=counts, missing=missing, injections_missing=inj_missing, complete=complete, expected_per_cell=expect)
     # S*: 950th ordered statistic of 1000 per null (missing/unevaluable = 0), maximum over the nulls
-    p95 = {n: _q95([r["P"]["stat"] if r.get("P") and r["P"]["conv"] else 0.0 for r in rr]) for n, rr in cal.items()}
+    p95 = {n: _q95([_stat_eval(r) for r in rr]) for n, rr in cal.items()}
     res["P95"] = p95
     res["P95_by_block_of_40_geometries"] = {
-        n: [_q95([r["P"]["stat"] if r.get("P") and r["P"]["conv"] else 0.0 for r in rr if r["rep"] // 40 == b]) for b in range(5)]
-        for n, rr in cal.items() if n.startswith("geom")}
+        n: [_q95([_stat_eval(r) for r in rr if r["rep"] // 40 == b]) for b in range(5)] for n, rr in cal.items() if n.startswith("geom")}
+    res["n_not_evaluable"] = {n: sum(_stat_eval(r) == 0.0 and not _evaluable(r.get("P")) for r in rr) for n, rr in cal.items()}
     s_star = float(max(p95.values())) if complete_cal else np.nan
     res["S_star"] = s_star
     # alpha' per family: largest grid value with non-coverage of 0 <= 50/1000 in every calibration null
@@ -686,7 +773,7 @@ def summary(out, expect=EXPECTED):
             al = alpha[fam]
             v[f"miss_{fam}"] = None if al is None else sum(not _covers(r.get(fam), al, 0.0) for r in rr)
             v[f"unavailable_{fam}"] = sum(not _avail(r.get(fam)) for r in rr)
-        v["miss_ellipse"] = sum(not (_d2(r.get("P")) <= d2_star) for r in rr)
+        v["miss_ellipse"] = sum(not _in_ellipse(r.get("P"), d2_star) for r in rr)
         V[n] = v
     res["verification"] = V
     # injections on the nominal verification, both scales (Wilson: two-sided 95 % lower bound)
@@ -706,7 +793,7 @@ def summary(out, expect=EXPECTED):
         ivs = [None if aNS is None else _interval(r["inj"]["NS_20_20"].get("NS"), aNS) for r in rr]
         I["NS_20_20_unavailable"] = sum(iv is None for iv in ivs)
         I["NS_20_20_excludes_zero"] = sum(iv is not None and (iv[0] > 0 or iv[1] < 0) for iv in ivs)
-        I["NS_20_20_false_contrast"] = I["NS_20_20_unavailable"] + I["NS_20_20_excludes_zero"]
+        I["NS_20_20_false_contrast"] = I["NS_20_20_excludes_zero"]        # section 7.6; unavailable reported apart (FREEZE_R1)
         for name in ("BR_10_0", "BR_0_10"):
             I[f"{name}_false_equivalence"] = sum(bool(aBR is not None and (iv := _interval(r["inj"][name].get("BR"), aBR))
                                                       and -10 < iv[0] and iv[1] < 10) for r in rr)
@@ -717,7 +804,7 @@ def summary(out, expect=EXPECTED):
         for t in TAU_GRID_D:
             ka = sum(_fav(r["inj"][f"TAU_a20_{t}"], s_star) for r in rr)
             k0 = sum(_fav(r["inj"][f"TAU_a0_{t}"], s_star) for r in rr)
-            cov_miss = sum(not (_d2(r["inj"][f"TAU_a20_{t}"].get("P")) <= d2_star) for r in rr)
+            cov_miss = sum(not _in_ellipse(r["inj"][f"TAU_a20_{t}"].get("P"), d2_star) for r in rr)
             fin = sum(finite_tau(r["inj"][f"TAU_a20_{t}"].get("P"), d2_star) is not None for r in rr)
             g0 = rr[0]["inj"] if N else {}
             tau.append(dict(tau_d=t, b=g0.get(f"TAU_a20_{t}", {}).get("b_true", np.nan),
@@ -854,6 +941,12 @@ def selftest():
     check("a failed or at-bound fit gives no finite interval even inside the quadrant",
           finite_tau(dict(P, conv=False), 1.0) is None and finite_tau(dict(P, at_bound=True), 1.0) is None
           and _d2(dict(P, support=False, d2_true=0.1)) == np.inf)
+    check("unavailable region with infinite threshold is a miss, not a cover", not _in_ellipse(dict(P, d2_true=np.inf), np.inf)
+          and not _in_ellipse(dict(P, d2_true=1.0), np.inf) and _in_ellipse(dict(P, d2_true=1.0), 2.0))
+    check("statistic of a fit at the bound or without support counts zero in the P95",
+          _stat_eval(dict(P=dict(stat=0.5, conv=True, at_bound=True, support=True))) == 0.0
+          and _stat_eval(dict(P=dict(stat=0.5, conv=True, at_bound=False, support=False))) == 0.0
+          and _stat_eval(dict(P=dict(stat=0.5, conv=True, at_bound=False, support=True))) == 0.5)
     check("Mahalanobis distance", abs(_mahal2((1.0, 4.0), np.array([[0.01, 0], [0, 0.04]]), (1.1, 4.2)) - 2.0) < 1e-12)
     # quantiles: unavailable below 95 % finite resamples
     v = np.r_[np.arange(94.0), np.full(6, np.nan)]
@@ -925,6 +1018,31 @@ def selftest():
     return ok_all
 
 
+def campaign_run(out, camp, cap, band, limits=None, scen=None):
+    """The --run path after the gate: configuration from the receipt, run with the wall cap, then the summary of 'out'."""
+    cfg = dict(n_boot=camp["n_boot"], rho=camp["rho"], perturbation={})
+    if cfg["rho"] != S.JOY["rho"]:
+        raise SystemExit("receipt configuration differs from the frozen code constants")
+    run(out, camp["workers"], band, cfg, scen, design=S.ROOT / camp["design"] if not Path(camp["design"]).is_absolute()
+        else Path(camp["design"]), cap_hours=cap, limits=limits)
+    return summary(out)
+
+
+def dry_run_check(tmp, design):
+    """FREEZE_R1: the --run path up to the summary on a tiny campaign under /tmp (bench seeds): (1) a short run completes some
+    tasks and the summary reports the campaign incomplete; (2) with the deadline already passed no new task starts."""
+    camp = dict(n_boot=10, rho=S.JOY["rho"], design=str(design), workers=2)
+    r1 = campaign_run(Path(tmp) / "a", camp, 1000.0, SEED_BENCH, limits=dict(stat=10, geom0=0, geom1=0), scen=["stat_a0_s4_iid"])
+    st = Path(tmp) / "b" / "FIRST_START.json"
+    st.parent.mkdir(parents=True, exist_ok=True)
+    st.write_text(json.dumps(dict(t=time.time() - 3 * 3600, cap_hours=1.0)))
+    r2 = campaign_run(Path(tmp) / "b", camp, 1.0, SEED_BENCH, limits=dict(stat=10, geom0=0, geom1=0), scen=["stat_a0_s4_iid"])
+    n_done_b = len(list((Path(tmp) / "b" / "tasks").glob("*/ph*/*/DONE"))) if (Path(tmp) / "b" / "tasks").exists() else 0
+    ok = (not r1["complete"] and r1["counts"]["stat_a0_s4_iid|0"] == 10 and r1["outcomes"]["primario"].startswith("non calibrato")
+          and n_done_b == 0 and not r2["complete"])
+    return dict(ok=ok, run1_counts=r1["counts"]["stat_a0_s4_iid|0"], run1_outcome=r1["outcomes"]["primario"], run2_done=n_done_b)
+
+
 # ------------------------------------------------------------------ main
 def default_cfg(n_boot=N_BOOT):
     return dict(n_boot=n_boot, rho=S.JOY["rho"], perturbation={})
@@ -938,6 +1056,7 @@ def main():
     g.add_argument("--summary", action="store_true")
     g.add_argument("--selftest", action="store_true")
     g.add_argument("--compare-b", action="store_true", help="P6: B = 1000 vs B = 2000 on prefixed synthetic replicates")
+    g.add_argument("--dry-run-check", action="store_true", help="FREEZE_R1: --run path to the summary, with the cap, under /tmp")
     ap.add_argument("--out", default=None)
     ap.add_argument("--workers", type=int, default=8)
     ap.add_argument("--design", default=None)
@@ -959,6 +1078,12 @@ def main():
     if cfg["rho"] is None:
         raise SystemExit("rho of the Joy copula not set (tune_joy, then freeze)")
     limits = {k: v for k, v in (("stat", a.limit_stat), ("geom0", a.limit_geom0), ("geom1", a.limit_geom1)) if v is not None}
+    if a.dry_run_check:
+        if not str(Path(a.out).resolve()).startswith("/tmp/"):
+            raise SystemExit("dry run outputs must stay under /tmp")
+        R = dry_run_check(a.out, a.design)
+        print(json.dumps(R, indent=1))
+        sys.exit(0 if R["ok"] else 1)
     if a.compare_b:
         R = compare_B(a.design or str(Path(a.out) / "design.pkl"), cfg["rho"])
         (Path(a.out) / "COMPARE_B.json").write_text(json.dumps(R, indent=1))
@@ -975,12 +1100,8 @@ def main():
     if any(v is not None for v in (a.design, a.rho, a.scen, a.limit_stat, a.limit_geom0, a.limit_geom1)) or a.n_boot != N_BOOT:
         raise SystemExit("--run takes configuration, design, workers and cap from the code receipt only (CODICE_L3_R2)")
     camp = json.loads(FREEZE_RECEIPTS[1].read_text())["campaign"]
-    out = S.ROOT / "results/LOCAL_DQ_L1L4"
-    cfg = dict(n_boot=camp["n_boot"], rho=camp["rho"], perturbation=camp.get("perturbation", {}))
-    if cfg["rho"] != S.JOY["rho"] or cfg["n_boot"] != N_BOOT:
-        raise SystemExit("receipt configuration differs from the frozen code constants")
-    run(out, camp["workers"], SEED_BAND, cfg, None, design=S.ROOT / camp["design"], cap_hours=cap)
-    print(json.dumps(summary(a.out)["outcomes"], indent=1, default=float))
+    res = campaign_run(S.ROOT / "results/LOCAL_DQ_L1L4", camp, cap, SEED_BAND)
+    print(json.dumps(res["outcomes"], indent=1, default=float))
 
 
 if __name__ == "__main__":

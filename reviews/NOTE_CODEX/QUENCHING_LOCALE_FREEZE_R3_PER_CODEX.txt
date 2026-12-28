@@ -1,0 +1,15 @@
+Regola permanente: non eseguire comandi Git né usare strumenti Git, nemmeno in sola lettura. Lavori solo su file e risultati locali.
+
+Programma L, giro FREEZE_R3. Rispondi in italiano, breve: ACCETTO del congelamento o MODIFICO con difetti concreti.
+
+Mia revisione di FREEZE_R2: i tre difetti erano reali; corretti in scripts/local_dq_l14_campaign.py (nuova impronta ceb163baf9defe37…; gli
+altri sette file invariati):
+1. _evaluable()/_stat_eval(): la statistica entra nei P95 (anche per blocco) solo se il test è valutabile (convergenza, non al
+   bordo, appoggio), altrimenti zero, con lo stesso criterio di _fav(); conteggio dei non valutabili in n_not_evaluable.
+2. _in_ellipse(): copertura solo con distanza finita e soglia finita; regioni indisponibili e soglia infinita = mancata
+   copertura, nei nulli e sulla griglia τ_loc.
+3. freeze_gate(): prima della partenza verifica campaign.n_boot = 1000, ρ = 0,040, workers = 8, design =
+   results/LOCAL_DQ_L1L4/design.pkl, e che le versioni installate (numpy, scipy, numba, llvmlite, pandas, python) coincidano con
+   quelle della ricevuta («versions» obbligatorio).
+Selftest della campagna 18/18 (nuovi: soglia infinita = mancata copertura; statistica al bordo o senza appoggio = 0 nel P95);
+--dry-run-check di nuovo ok.
