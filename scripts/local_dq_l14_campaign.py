@@ -92,6 +92,7 @@ def _init(design_path, band, cfg):
     _W["band"] = band
     _W["cfg"] = cfg
     S.CONFIG["perturbation"].update(cfg.get("perturbation", {}))
+    S.USE_FAST_FIT = True
     D = _W["D"]
     ep, M = D["ep"], D["maps"]
     _W["lon_ep"] = M.LON.to_numpy(float)[ep["i"]]
@@ -154,7 +155,7 @@ def _boot_fit(D, W, th0):
     """Refit M2 of model D on every resample (rows of W: integer HARP weights); returns theta per resample (NaN if failed)."""
     out = np.full((W.shape[0], len(th0)), np.nan)
     for r in range(W.shape[0]):
-        f = S.fit(D, np.ones(len(th0), bool), th0, W[r][D.harp])
+        f = S._fit(D, np.ones(len(th0), bool), th0, W[r][D.harp])
         if np.all(np.isfinite(f["theta"])):
             out[r] = f["theta"]
     return out
@@ -590,6 +591,72 @@ def outcomes(res):
     return out
 
 
+# ------------------------------------------------------------------ self-test (synthetic, no response access)
+def selftest():
+    ok_all = True
+
+    def check(name, cond, detail=""):
+        nonlocal ok_all
+        ok_all &= bool(cond)
+        print(f"[{'OK' if cond else 'FAIL'}] {name} {detail}")
+    # Wilson lower bound
+    check("Wilson lower bound (800/1000 -> 0.774; 0/10 -> 0)", abs(wilson_lo(800, 1000) - 0.7741) < 1e-3 and wilson_lo(0, 10) == 0.0,
+          f"{wilson_lo(800, 1000):.4f}")
+    # AR(1) errors: lag-1 correlation exp(-1/2) at daily spacing, independence across HARPs, marginal SD
+    rng = np.random.default_rng(1)
+    harp = np.repeat(np.arange(4000), 6)
+    t = np.tile(np.arange(6.0), 4000)
+    e = stat_errors(rng, harp, t, 4.0, "ar1").reshape(4000, 6)
+    r1 = np.corrcoef(e[:, :-1].ravel(), e[:, 1:].ravel())[0, 1]
+    rh = np.corrcoef(e[:-1, 0], e[1:, 0])[0, 1]
+    check("AR(1) errors: lag-1 corr exp(-0.5), SD 4, none across HARPs", abs(r1 - np.exp(-0.5)) < 0.02 and abs(e.std() - 4) < 0.05
+          and abs(rh) < 0.05, f"r1={r1:.3f} sd={e.std():.3f} r_across={rh:.3f}")
+    # support: 10 HARPs with a qualifying pair pass, 9 do not; a pair 40 deg apart does not count
+    refs = dict(T_ref=2500.0, v25=100.0, v75=300.0)
+    def mk(nh, dlon=10.0):
+        h = np.repeat(np.arange(nh), 2)
+        return dict(sel=np.ones(2 * nh, bool), T=np.full(2 * nh, 2500.0), Tdot=np.tile([50.0, 400.0], nh),
+                    x=np.tile([0.0, dlon], nh) / S.LON_SCALE, harp=h, branch=np.zeros(2 * nh, int))
+    check("support: >= 10 HARPs with a same-branch pair at the outer quartiles", support(mk(10), refs)["ok"]
+          and not support(mk(9), refs)["ok"] and not support(mk(12, dlon=40.0), refs)["ok"])
+    # ellipse: inside a>0, b>0 -> finite interval with the right ratio range; crossing a = 0 -> None
+    P = dict(a=1.0, b=4.0, cov_ab=[[0.01, 0.0], [0.0, 0.04]])
+    ft = finite_tau(P, 1.0)
+    check("finite tau_loc interval from the ellipse (sqrt(b/a) on its boundary)", ft is not None and ft[0] < 2.0 < ft[1]
+          and abs(ft[0] - np.sqrt(3.8 / 1.1)) < 0.05, f"{ft}")
+    check("ellipse crossing a = 0 gives no finite interval", finite_tau(dict(a=0.05, b=4.0, cov_ab=[[0.01, 0], [0, 0.04]]), 1.0)
+          is None)
+    check("Mahalanobis distance", abs(_mahal2((1.0, 4.0), np.array([[0.01, 0], [0, 0.04]]), (1.1, 4.2)) - 2.0) < 1e-12)
+    # quantiles: unavailable below 95 % finite resamples
+    v = np.r_[np.arange(94.0), np.full(6, np.nan)]
+    check("bootstrap interval unavailable with < 95 % finite resamples", _quantiles(v, 100) is None
+          and _quantiles(np.arange(100.0), 100)["0.05"][0] == np.quantile(np.arange(100.0), 0.025))
+    # summary logic on fabricated rows: S* = 950th ordered value, alpha' search, counts
+    rows = []
+    for n in NULLS:
+        for ph in (0, 1):
+            for k in range(1000):
+                st = (k % 1000) / 1000.0 * 0.01
+                q = {f"{al}": [-1.0, 1.0] if k >= 30 else [0.5, 1.0] for al in ALPHA_GRID}
+                rows.append(dict(scenario=n, phase=ph, rep=k, version=1, P=dict(stat=st, b=0.1, a=0.0, delta=0.0, conv=True,
+                                 at_bound=False, support=True, q=q, d2_true=float(k % 100) / 10, cov_ab=None),
+                                 NS=dict(q=q, conv=True, at_bound=False, support=True),
+                                 BR=dict(q=q, conv=True, at_bound=False, support=True)))
+    import tempfile
+    with tempfile.TemporaryDirectory() as td:
+        d = Path(td) / "tasks" / "x" / "ph0" / "g0000"
+        d.mkdir(parents=True)
+        (d / "rows.json").write_text(json.dumps(rows))
+        res = summary(td)
+    check("S* = 950th ordered statistic (0.00949), alpha' = 0.05 with 30/1000 misses, false favours = 50",
+          abs(res["S_star"] - 0.00949) < 1e-12 and res["alpha"]["P"] == 0.05
+          and res["verification"][NULLS[0]]["false_favour"] == 50 and res["verification"][NULLS[0]]["miss_P"] == 30,
+          f"S*={res['S_star']}, alpha={res['alpha']}, v={res['verification'][NULLS[0]]}")
+    check("no injections -> primary not powered", res["outcomes"]["primario"] in ("non decidibile per potenza", "non calibrato"))
+    print("SELFTEST", "PASSED" if ok_all else "FAILED")
+    return ok_all
+
+
 # ------------------------------------------------------------------ main
 def default_cfg(n_boot=N_BOOT):
     return dict(n_boot=n_boot, rho=S.JOY["rho"], perturbation={})
@@ -601,7 +668,8 @@ def main():
     g.add_argument("--bench", action="store_true")
     g.add_argument("--run", action="store_true")
     g.add_argument("--summary", action="store_true")
-    ap.add_argument("--out", required=True)
+    g.add_argument("--selftest", action="store_true")
+    ap.add_argument("--out", default=None)
     ap.add_argument("--workers", type=int, default=8)
     ap.add_argument("--design", default=None)
     ap.add_argument("--scen", nargs="*", default=None)
@@ -611,6 +679,8 @@ def main():
     ap.add_argument("--limit-geom0", type=int, default=None)
     ap.add_argument("--limit-geom1", type=int, default=None)
     a = ap.parse_args()
+    if a.selftest:
+        sys.exit(0 if selftest() else 1)
     if a.summary:
         print(json.dumps(summary(a.out)["outcomes"], indent=1, default=float))
         return

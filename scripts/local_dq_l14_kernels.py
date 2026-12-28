@@ -163,3 +163,117 @@ def perturb_mask_sums(br, gain, se, use_z, wco, coarse, zm, zs, oy, ox, cny, cnx
                         Vn[1] -= v * uy[j, i]
                         Vn[2] -= v * uz[j, i]
     return npix, npos, nneg, Sp, Sn, Vp, Vn
+
+
+# ------------------------------------------------------------------ L1 model fit (same algorithm as local_dq_l14.fit)
+@njit(cache=True)
+def _parts_nb(th, u, v, X, bcode, nb):
+    n = u.size
+    den = np.empty(n)
+    G = np.empty(n)
+    for i in range(n):
+        den[i] = 1.0 + th[0] * u[i] + th[1 + bcode[i]] * v[i]
+        G[i] = 1.0 + X[i, 0] * th[1 + nb] + X[i, 1] * th[2 + nb] + X[i, 2] * th[3 + nb]
+    return den, G
+
+
+@njit(cache=True)
+def _feasible_nb(th, u, v, X, bcode, nb, ref_u, ref_v, eps):
+    den, G = _parts_nb(th, u, v, X, bcode, nb)
+    m = min(den.min(), G.min())
+    for j in range(nb):
+        for k in range(ref_u.size):
+            m = min(m, 1.0 + th[0] * ref_u[k] + th[1 + j] * ref_v[k])
+    return m > eps, m
+
+
+@njit(cache=True)
+def _sse_nb(th, y, u, v, X, grp, ng, bcode, nb, w):
+    den, G = _parts_nb(th, u, v, X, bcode, nb)
+    n = y.size
+    f = G / den
+    Sff = np.zeros(ng)
+    Sfy = np.zeros(ng)
+    for i in range(n):
+        Sff[grp[i]] += w[i] * f[i] * f[i]
+        Sfy[grp[i]] += w[i] * f[i] * y[i]
+    e = np.zeros(ng)
+    for g in range(ng):
+        if Sff[g] > 0:
+            e[g] = Sfy[g] / Sff[g]
+    r = np.empty(n)
+    s = 0.0
+    for i in range(n):
+        r[i] = y[i] - e[grp[i]] * f[i]
+        s += w[i] * r[i] * r[i]
+    return s, r, e, f, den, G, Sff
+
+
+@njit(cache=True)
+def fit_nb(y, u, v, X, grp, ng, bcode, nb, w, ref_u, ref_v, free_idx, th0, eps_pos, max_iter, tol):
+    """Levenberg-Marquardt with variable projection (Kaufman Jacobian), positivity by step control: the algorithm of
+    local_dq_l14.fit, compiled. Returns theta, sse, iterations, converged, margin."""
+    th = th0.copy()
+    ok, _ = _feasible_nb(th, u, v, X, bcode, nb, ref_u, ref_v, eps_pos)
+    if not ok:
+        th[:] = 0.0
+    sse, r, e, f, den, G, Sff = _sse_nb(th, y, u, v, X, grp, ng, bcode, nb, w)
+    lam = 1e-3
+    conv = False
+    n = y.size
+    p = free_idx.size
+    it = 0
+    rel = 0.0
+    for it in range(max_iter):
+        J = np.empty((n, p))
+        for c in range(p):
+            j = free_idx[c]
+            vv = np.empty(n)
+            for i in range(n):
+                if j == 0:
+                    df = -G[i] * u[i] / (den[i] * den[i])
+                elif j <= nb:
+                    df = -G[i] * v[i] / (den[i] * den[i]) if bcode[i] == j - 1 else 0.0
+                else:
+                    df = X[i, j - 1 - nb] / den[i]
+                vv[i] = e[grp[i]] * df
+            proj = np.zeros(ng)
+            for i in range(n):
+                proj[grp[i]] += w[i] * f[i] * vv[i]
+            for g in range(ng):
+                proj[g] = proj[g] / (Sff[g] if Sff[g] > 0 else 1.0)
+            for i in range(n):
+                J[i, c] = -(vv[i] - f[i] * proj[grp[i]])
+        A = np.zeros((p, p))
+        gr = np.zeros(p)
+        for i in range(n):
+            for a_ in range(p):
+                wa = w[i] * J[i, a_]
+                gr[a_] += wa * r[i]
+                for b_ in range(p):
+                    A[a_, b_] += wa * J[i, b_]
+        improved = False
+        for _ in range(30):
+            M = A.copy()
+            for a_ in range(p):
+                M[a_, a_] += lam * (A[a_, a_] + 1e-12)
+            step = -np.linalg.solve(M, gr)
+            tn = th.copy()
+            for c in range(p):
+                tn[free_idx[c]] += step[c]
+            okn, _ = _feasible_nb(tn, u, v, X, bcode, nb, ref_u, ref_v, eps_pos)
+            if okn:
+                sn, rn, en, fn, denn, Gn, Sffn = _sse_nb(tn, y, u, v, X, grp, ng, bcode, nb, w)
+                if sn < sse:
+                    rel = (sse - sn) / max(sse, 1e-300)
+                    th = tn
+                    sse, r, e, f, den, G, Sff = sn, rn, en, fn, denn, Gn, Sffn
+                    lam = max(lam / 10, 1e-12)
+                    improved = True
+                    break
+            lam *= 10
+        if not improved or rel < tol:
+            conv = True
+            break
+    _, margin = _feasible_nb(th, u, v, X, bcode, nb, ref_u, ref_v, -np.inf)
+    return th, sse, e, it + 1, conv, margin

@@ -61,7 +61,7 @@
   (minimo |pendenza − 16,05°|, poi ρ minore), 20 geometrie distinte (seme 962 099 042) per la conferma con pendenza e
   frazione di clipping. Pendenza OLS di γ_∞ (dopo conversione e clipping a |sin| ≤ 0,95) su sin|λ|. Giro L2_R3 di Codex in
   corso sulle regole operative proposte (L2 § 7.3–7.8).
-- **28/12 19:20 — P3 taratura del rumore: FALLITA la conferma.** Scelta (k_ε 0,75; edge_sd 0,01) con SD(z) 0,955/1,038 in
+- **28/12 ~18:40 — P3 taratura del rumore: FALLITA la conferma.** Scelta (k_ε 0,75; edge_sd 0,01) con SD(z) 0,955/1,038 in
   taratura; conferma su 150 HARP distinti 1,066 (primaria) e **1,226** (alternativa) > 1,10. Diagnosi: code dalle sequenze a
   bordo tagliato (SD 1,9–2,5 lì, 0,93–0,99 altrove); ampiezza del bordo fissa, quindi pesa di più sulla scala alternativa.
   Riportata in revisione (giro PILOTA_R3): proposta (A) bordo proporzionale a σ_mappa/σ_primaria e campioni 500 + 500.
@@ -69,10 +69,18 @@
   0,000–0,200 passo 0,005. **Giro L2_R3 di Codex: MODIFICO**, testi trascritti alla lettera in L2 § 7.3, 7.5, 7.6, 7.7, 7.8
   (nulli statistici senza inversione Hale; P95 come 950º valore; recuperi separati per scala; regione congiunta come ellisse con
   soglia di Mahalanobis calibrata sui 16 nulli; significato delle iniezioni; chiavi dei semi con codice del flusso).
-- **28/12 ~19:50 — giro PILOTA_R3 di Codex: ACCETTO** dell'opzione A per P3 e della griglia fine per P4, con testi sostitutivi
+- **28/12 ~18:45 — giro PILOTA_R3 di Codex: ACCETTO** dell'opzione A per P3 e della griglia fine per P4, con testi sostitutivi
   trascritti in L2 § 7.2. Applicati nel codice: ampiezze del bordo × (scala usata / scala primaria della mappa)
   (`perturb_draw`, `sigma_used`; riquadro compatto allargato ×2 nello scenario LON×2); `TUNE` = 500 + 500 HARP, k_ε {0,50;
   0,625; 0,75; 0,875; 1,00} × edge_sd {0,0025; 0,005; 0,01; 0,02}; `JOY` ρ 0,000–0,200 passo 0,005. Selftest 12/12 OK. Bozza
   della pipeline di campagna in `scripts/local_dq_l14_campaign.py` (nuovo): prova di fumo (1 compito statistico, 1 geometria
   nominale di verifica con iniezioni, B = 10): Δ̂ dell'iniezione 20 % = 19,5–20,1 con il livello realizzato (P2). T_ref ora
   solo su coppie N/S (P5): 2 511,8 G; v25 = 110,0, v75 = 271,2 G/giorno. Avvio delle due tarature (rumore a 8 processi, Joy).
+- **28/12 ~19:05 — lavoro indipendente durante le tarature** (orari delle voci 18:20–18:55 approssimati). Fit L1 compilato
+  (`fit_nb` in `local_dq_l14_kernels.py`, `fit_fast`): stesse iterazioni e indicatori del fit numpy su 270 ricampionamenti di
+  prova, scarti ≤ 3e-11 relativi, ≈ 2× più rapido; la campagna lo usa (`USE_FAST_FIT`). Ramo L4 in bozza
+  (`scripts/local_dq_l14_l4.py`): cancello su ricevute di congelamento, esito L2 accettato ed elenco non vuoto dei contrasti
+  superati, lettore a colonne ammesse di `EPOCHS.csv` con `ACCESS.json`; `--check-gate` → chiuso (nessuna ricevuta), nessun
+  accesso alla risposta. Confronto P7 con L0-A1 implementato (`--realism`, da eseguire dopo le tarature). Selftest della
+  campagna 9/9. Ricerca della fascia di semi 962 000 000–962 098 999 in scripts/, python/, docs/ e registro: solo occorrenze
+  del programma L (bozze e pilota), nessun seme assegnato; P11 usa 874 M/875 M, L0 961 M.

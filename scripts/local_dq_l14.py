@@ -935,7 +935,7 @@ def run_sequence_nb(seq, scen, rng_geom, pert_rngs, mu_pool, boundary, grid, sig
     tm["geometry+wcs"] = tm.get("geometry+wcs", 0) + time.perf_counter() - t0
     n = len(seq["t_h"]); nv = 1 + len(pert_rngs)
     res = {k: np.full((nv, n), np.nan) for k in FIELDS}
-    res["scale_capped"] = np.zeros(n, bool); res["truth_e"] = np.full(n, np.nan)
+    res["scale_capped"] = np.zeros(n, bool); res["truth_e"] = np.full(n, np.nan); res["flux_mask"] = np.full(n, np.nan)
     T_design = seq["T"] if T_design is None else T_design
     pc = CONFIG["perturbation"]
     E1 = np.zeros((1, 1))
@@ -958,6 +958,7 @@ def run_sequence_nb(seq, scen, rng_geom, pert_rngs, mu_pool, boundary, grid, sig
             c = 0.9 * measure.MAX_ABS_BR_G / mx
             res["scale_capped"][k] = True
         br *= c
+        res["flux_mask"][k] = float(np.abs(br)[mask & (np.abs(br) <= measure.MAX_ABS_BR_G)].sum())   # P7, descriptive
         if measure_clean:
             r = K.perturb_mask_sums(br, 1.0, 0.0, False, E1, 4, 0.0, 1.0, 0, 0, 0, 0, xs, ys, bx["cx"], bx["cy"], bx["a"], bx["b"],
                                        _E, _E, _E, False, P["fin"], P["ux"], P["uy"], P["uz"], brp, mask)
@@ -1118,6 +1119,98 @@ def tune_noise(design_path, workers=8):
                 tune_harps=[int(seqs[j]["harp"]) for j in tune_idx], confirm_harps=[int(seqs[j]["harp"]) for j in conf_idx])
 
 
+# ------------------------------------------------------------------ realism vs L0-A1 (PILOTA_R1, P7; descriptive)
+REALISM = dict(seed=SEED_SCRATCH + 51, n_geom=3, laws=("nominal", "half", "double", "constant"), M=44)
+
+
+def _flux_one(args):
+    j, law, g, rho_lv = args
+    q = _TW["seqs"][j]
+    r = run_sequence_nb(q, dict(law=law, tilt_sd=10.0, force_mu=rho_lv), np.random.default_rng([REALISM["seed"], g, q["harp"]]),
+                        [], _TW["Dg"]["mu_pool"], _TW["B"], "compact", measure_clean=False)
+    return j, r["flux_mask"]
+
+
+def l0a1_windows(meta, harps, tmax, M):
+    """Per HARP and branch: start hours of the admissible 48-h windows starting at 12 TAI (L0-A1 sections 3-4 rules)."""
+    import local_dq_l0a1 as A1
+    out = {}
+    for h, g in meta[meta.HARPNUM.isin(harps)].groupby("HARPNUM"):
+        tm = tmax.get(h, np.nan)
+        if not np.isfinite(tm):
+            continue
+        t0, n, present, a = A1.hourly_grid(g)
+        lon = a["LON_FWT"]
+        off = present & np.isfinite(lon) & (np.abs(lon) > A1.LON_DISK)
+        ok = np.isin(a["QUALITY"], L0.QUAL_OK) & (a["USFLUX"] > 0) & np.isfinite(lon) & (np.abs(lon) <= A1.LON_DISK) & np.isfinite(a["USFLUX"])
+        st = np.arange(max(n - A1.WIN, 0))
+        cs_off, cs = np.concatenate([[0], np.cumsum(off)]), np.concatenate([[0], np.cumsum(ok)])
+        adm = ok[st] & ok[st + A1.WIN] & ((cs_off[st + A1.WIN + 1] - cs_off[st]) == 0) & ((cs[st + A1.WIN + 1] - cs[st]) >= M)
+        hours = np.arange(t0, t0 + n)
+        tmi = int(np.rint(tm)) - t0
+        for br, inb in (("growth", st + A1.WIN < tmi), ("decay", st > tmi)):
+            w = st[adm & inb & ((hours[st] % 24) == 12)]
+            out[(int(h), br)] = (hours[w], a["USFLUX"][w], a["USFLUX"][w + A1.WIN])
+    return out
+
+
+def realism_l0a1(design_path, rho, workers=8):
+    """P7: same 12-TAI 48-h windows, admissible on the observed side (L0-A1) and with both synthetic ends available; max
+    directional slope and its relative value (100 x 24 h x slope / X(s)) for USFLUX and for the clean synthetic sum of |Br|
+    over the mask; coverage and per HARP-branch differences by branch. Descriptive, not a threshold."""
+    import glob as _glob
+    import pickle
+    with open(design_path, "rb") as f:
+        Dg = pickle.load(f)
+    seqs = seq_list(Dg)
+    acc = L0.Access()
+    meta = pd.concat([acc.read_csv(f, "metadata", ("HARPNUM", "T_REC", "QUALITY", "LON_FWT", "USFLUX"))
+                      for f in sorted(_glob.glob(L0.META_GLOB))], ignore_index=True)
+    harps = [q["harp"] for q in seqs]
+    meta, _, _ = L0.dedup_metadata(meta[meta.HARPNUM.isin(harps)])
+    meta = meta.copy()
+    meta["t_h"] = L0.t_hours(meta.T_REC)
+    meta["AREA_ACR"] = np.nan
+    tmax, _ = L0.flux_max(meta)
+    W = l0a1_windows(meta, harps, tmax, REALISM["M"])
+    tmap = {q["harp"]: {int(round(t)): i for i, t in enumerate(q["t_h"])} for q in seqs}
+
+    def best(starts, x0, x1, sgn):
+        if len(starts) == 0:
+            return np.nan
+        sl = sgn * (x1 - x0) / 48.0
+        k = int(np.argmax(sl))
+        return 100.0 * 24.0 * sl[k] / x0[k] if x0[k] > 0 else np.nan
+    rows = []
+    with mp.get_context("fork").Pool(workers, initializer=_tune_init, initargs=(design_path,)) as pool:
+        for law in REALISM["laws"]:
+            for g in range(REALISM["n_geom"]):
+                lv = assign_levels(np.random.default_rng([REALISM["seed"], g, 0]), seqs, Dg["mu_pool"], rho)
+                F = dict(pool.map(_flux_one, [(j, law, g, lv[q["harp"]]) for j, q in enumerate(seqs)], chunksize=8))
+                for j, q in enumerate(seqs):
+                    for br, sgn in (("growth", 1.0), ("decay", -1.0)):
+                        st, u0, u1 = W.get((q["harp"], br), (np.zeros(0), np.zeros(0), np.zeros(0)))
+                        keep = [k for k, s0 in enumerate(st) if int(s0) in tmap[q["harp"]] and int(s0) + 48 in tmap[q["harp"]]]
+                        if not keep:
+                            continue
+                        i0 = np.array([tmap[q["harp"]][int(st[k])] for k in keep])
+                        i1 = np.array([tmap[q["harp"]][int(st[k]) + 48] for k in keep])
+                        rows.append(dict(law=law, g=g, harp=q["harp"], branch=br, n_windows=len(keep),
+                                         obs_rel=best(st[keep], u0[keep], u1[keep], sgn),
+                                         syn_rel=best(st[keep], F[j][i0], F[j][i1], sgn)))
+    R = pd.DataFrame(rows)
+    R["diff"] = R.syn_rel - R.obs_rel
+    summ = {}
+    for (law, br), q in R.groupby(["law", "branch"]):
+        summ[f"{law}/{br}"] = dict(n_harp_branch=int(q[q.g == 0].shape[0]), obs_median=float(q.obs_rel.median()),
+                                   syn_median=float(q.syn_rel.median()), diff_median=float(q["diff"].median()),
+                                   obs_q25_75=[float(q.obs_rel.quantile(.25)), float(q.obs_rel.quantile(.75))],
+                                   syn_q25_75=[float(q.syn_rel.quantile(.25)), float(q.syn_rel.quantile(.75))])
+    return dict(realism=REALISM, rho=rho, coverage_harp_branch={br: int(sum(1 for k in W if k[1] == br and len(W[k][0])))
+                                                                 for br in ("growth", "decay")},
+                summary=summ, access=acc.tables), R
+
+
 # ------------------------------------------------------------------ L1 model fit (variable projection, LM)
 class FitData:
     def __init__(self, y, T, Tdot, x, b0, grp, harp, bcode=None, nb=1, refs=None):
@@ -1214,6 +1307,23 @@ def fit(D, free, th0, w=None):
     return dict(theta=th, sse=sse, e=e, iters=it + 1, converged=conv, at_bound=bool(margin < 2 * cf["eps_pos"]))
 
 
+def fit_fast(D, free, th0, w=None):
+    """Compiled version of fit (local_dq_l14_kernels.fit_nb, same algorithm and stopping rules); same returned fields."""
+    cf = CONFIG["fit"]
+    w = np.ones(len(D.y)) if w is None else np.asarray(w, float)
+    if not hasattr(D, "_nb"):
+        D._nb = (np.ascontiguousarray(D.y), np.ascontiguousarray(D.u), np.ascontiguousarray(D.v), np.ascontiguousarray(D.X),
+                 D.grp.astype(np.int64), int(D.ng), D.bcode.astype(np.int64), int(D.nb),
+                 np.asarray(D.ref_u, float).reshape(-1), np.asarray(D.ref_v, float).reshape(-1))
+        if D.ref_u.size == 0:
+            D._nb = D._nb[:8] + (np.zeros(0), np.zeros(0))
+    y, u, v, X, grp, ng, bcode, nb, ru, rv = D._nb
+    th, sse, e, iters, conv, margin = K.fit_nb(y, u, v, X, grp, ng, bcode, nb, np.ascontiguousarray(w), ru, rv,
+                                               np.flatnonzero(free).astype(np.int64), np.asarray(th0, float), cf["eps_pos"],
+                                               cf["max_iter"], cf["tol"])
+    return dict(theta=th, sse=float(sse), e=e, iters=int(iters), converged=bool(conv), at_bound=bool(margin < 2 * cf["eps_pos"]))
+
+
 def q_of(a, b, T, Tdot):
     return 1.0 / (1 + a * (T / T_SCALE) ** 2 + b * (Tdot / TDOT_SCALE) ** 2)
 
@@ -1222,18 +1332,25 @@ def delta_ref(a, b, refs):
     return 100.0 * (1 - q_of(a, b, refs["T_ref"], refs["v75"]) / q_of(a, b, refs["T_ref"], refs["v25"]))
 
 
+USE_FAST_FIT = False      # the campaign switches to the compiled fit (fit_fast), checked equal to fit
+
+
+def _fit(D, free, th0, w=None):
+    return fit_fast(D, free, th0, w) if (USE_FAST_FIT and K is not None) else fit(D, free, th0, w)
+
+
 def fit_m1_m2(D, w=None):
     """M1 (b = 0) and M2 (a, b free; two starts); statistic (SSE1 - SSE2)/SSE1, zero if b_hat <= 0 (L1 section 4)."""
     nb = D.nb
     free1 = np.ones(1 + nb + 3, bool)
     free1[1:1 + nb] = False
-    r1 = fit(D, free1, np.zeros(1 + nb + 3), w)
+    r1 = _fit(D, free1, np.zeros(1 + nb + 3), w)
     best = None
     a1 = r1["theta"][0]
     for bstart in (0.0, max(a1, 0.05)):
         th0 = r1["theta"].copy()
         th0[1:1 + nb] = bstart
-        r2 = fit(D, np.ones(1 + nb + 3, bool), th0, w)
+        r2 = _fit(D, np.ones(1 + nb + 3, bool), th0, w)
         if best is None or r2["sse"] < best["sse"]:
             best = r2
     th = best["theta"]
@@ -1711,6 +1828,7 @@ def main():
     g.add_argument("--equiv", action="store_true", help="fast path vs reference path on prefixed cases (PILOTA_R1, P1)")
     g.add_argument("--tune-noise", action="store_true", help="noise amplitude tuning (PILOTA_R1, P3)")
     g.add_argument("--tune-joy", action="store_true", help="copula rho for Joy's law (PILOTA_R1, P4)")
+    g.add_argument("--realism", type=float, metavar="RHO", help="descriptive comparison with L0-A1 (PILOTA_R1, P7)")
     ap.add_argument("--out", default="/tmp/claude-1004/l2_pilot")
     ap.add_argument("--grid", choices=("compact", "full"), default="compact")
     ap.add_argument("--tasks", type=int, default=12)
@@ -1722,6 +1840,12 @@ def main():
     a = ap.parse_args()
     if a.selftest:
         sys.exit(0 if selftest() else 1)
+    if a.realism is not None:
+        R, T = realism_l0a1(str(Path(a.out) / "design.pkl"), a.realism)
+        (Path(a.out) / "REALISM_L0A1.json").write_text(json.dumps(R, indent=1, default=float))
+        T.to_csv(Path(a.out) / "REALISM_L0A1_ROWS.csv", index=False)
+        print(json.dumps(R["summary"], indent=1))
+        return
     if a.tune_joy:
         R = tune_joy(str(Path(a.out) / "design.pkl"))
         (Path(a.out) / "TUNE_JOY.json").write_text(json.dumps(R, indent=1, default=float))
