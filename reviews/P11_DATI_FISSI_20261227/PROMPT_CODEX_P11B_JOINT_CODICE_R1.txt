@@ -1,0 +1,50 @@
+Regola permanente: non eseguire comandi Git né usare strumenti Git, nemmeno in sola lettura. Lavori solo su file e risultati locali.
+
+Rispondi in italiano. Ambiente in sola lettura: se proponi correzioni, scrivi il testo esatto (righe di codice o testo sostitutivo) e
+Claude lo trascrive.
+
+Contesto. Sessione autonoma P11 (reviews/AUTONOMA_20261227_P11/COMPITO.md e STATO.md), nota di aprile §§ 3, 7.1, 9.7, 10.4–10.5, 12,
+eq. (8) nelle due forme (ε_BL = f(T) contro ε_BL = f(T, τṪ)), (17)–(19), (24). P11b-1 è congelato (docs/PROTOCOL_EQ8_P11B.md rev. 4,
+results/EQ8_P11B/FREEZE_P11B1.json, scelta MWO ≤ 2009). Prima di aprire le risposte osservate (P11b-2) il § 1 passo 2 richiede di
+congelare codice e regole della diagnosi e del pilota, **modulo condiviso compreso**.
+
+Ti chiedo il giro 1 di revisione del **modulo condiviso `scripts/eq8_p11_joint.py`** (≈2600 righe; usato da P11b-2, P11b-3 e P11c)
+contro il protocollo congelato P11b §§ 2, 4, 5, 6, 7 e i prodotti P11b-1. Il selftest passa interamente (`python3
+scripts/eq8_p11_joint.py selftest`, 29 s; puoi rilanciarlo se il tuo ambiente lo consente, scrive solo in memoria/tmp). In parallelo
+due agenti di Claude scrivono i driver `scripts/eq8_p11b2_diag.py` (diagnosi P11b-2) e `scripts/eq8_p11b3_pilot.py` (pilota P11b-3):
+li rivedrai al giro successivo; qui concentrati sul modulo.
+
+Punti da verificare (§ 7, «Codex rivede prima del congelamento»):
+1. Lettura: liste positive (MEMBER_COLS, R1_ALLOWED), nessuna colonna di risposta o di polarità; controllo delle impronte di
+   MEMBERS.csv contro FREEZE_P11B1.json; identità con DESIGN/FOLDS di P11b-1.
+2. Rumore G0/G1 (§ 4): diag_r1, kernel (G1: (1−p)φ^d + p·0,8^d, ρ fra emisferi), R1 Woodbury (R1Fact: famiglie singole nella
+   diagonale, componenti a varianza nulla senza inversioni singolari), C2 forma chiusa (C2Model: diag_g Σ A_gi² D_ii + v K_celle +
+   w (A Z_f)(A Z_f)ᵀ con tutte le famiglie, singole incluse), gradienti analitici, REML ristretta, profilo GLS.
+3. Addestramento (§ 4): griglia c 0–0,80 passo 0,05, composizione divisa per 1 + aT², a = c/[(1−c)T*²], OLS iniziale, due alternanze
+   REML–profilo M1, due avvii, vincoli in coordinate [0,1], parità 1e−8 al primo avvio, arresto se falliscono entrambi; regola a
+   del rango per addestramento (Catalogue._folds); w = 0 strutturale senza coppie familiari.
+4. Operatori fuori blocco (OOBOp, oob_ops, oob_apply): B, e, V, z come al § 4, nessun aggiornamento dal test; statistiche
+   (StatDesign): s1–s4, RMS, terzili, Pearson per d, N–S, contrasti familiari con sottrazione ponderata, cambi ciclo, riservate;
+   regole di indisponibilità e «diagnosi incompleta»; score predittivo e regola di adozione G1 (adopt_g1); controllo P10c.
+5. Statistica congiunta (§ 6): JointDesign (nodi P10b per catalogo, tensore c × τ comune, M2x esclusi dal tensore comune — scelta
+   dichiarata, chiusura di sola derivata con b_k liberi), joint_lambda (profili sommati a ogni τ comune prima del massimo,
+   Λ₁₀ e Λ₂₁, bordo), analyse_replicate (ristima C2 della famiglia adottata e covarianza dell'ultima REML per tutte le forme).
+6. Generatori (§ 6): 13 scenari × 7 medie (MEANS, mean_spec con τ da δ_H = 0,20 su HMI = 2,9494 anni), stress 7–12 (§ 5: carico
+   u_i, U per ciclo, L AR(0,8) attraverso il taglio, segno del secondo invertito, v = max(v, 0,1 s²), φ = 0,6, w = v), scenario 13
+   semiparametrico (residui centrati per cella, segni per famiglia, ricentratura esatta, Bartlett banda 6 come B1, celle singole),
+   numeratore artificiale prima dell'accesso (intercette 10 Mm, prime iniziali, residui 13 da figlio dedicato del seme di timing).
+7. Semi (§ 7): seed_of, domini F_R, figli fissi (_streams_from), rifiuto fuori fascia, liste fisse f = 0 (PROVA_KEYS, PREP_KEYS),
+   RESID13_TIMING_KEY = (1, 13, 0, 0); coerenza con reviews/AUTONOMA_20261227_P11/P11B_SEMI_ESPANSIONE.md e docs/SEED_REGISTRY.md
+   (riserva 874 M); verifica che i tre difetti che avevi segnalato in RISPOSTA_CODEX_P11B_SEMI_R1.txt (preparazione artificiale con
+   f = 1 invece di f = 0, streams senza controllo di fascia, SeedSequence da intero estratto) siano risolti.
+8. Bande (BandSetup, band_center_scale, band_max, band_summary; coordinate escluse BAND_EXCLUDED), controllo di stabilità a
+   parametri di blocco fissi (StabilitySetup), soglia 990°/999 (threshold_990), Clopper–Pearson 0,05/78 (≤ 28 su 1000), Wilson,
+   near_threshold.
+9. GeneratorParams (formato P11B_GENERATOR_PARAMS_V1, load con impronta attesa, controlli di forma e vincoli).
+10. Scelte dichiarate da valutare: PG_TOL = 1e−4 (convergenza accettata con gradiente proiettato piccolo anche se L-BFGS-B non
+    dichiara successo), TIE_C = 1e−10, tau_union senza M2x, parametri di blocco artificiali uguali ai generatori per il timing,
+    arresto degli stress se i supporti SG dei due cataloghi si sovrappongono (componente condivisa non implementata, i supporti sono
+    disgiunti: controllo `no_common_SG_supports_HMI_MWO`).
+
+Rispondi con ACCETTO oppure MODIFICO (elenco numerato di difetti, ciascuno con gravità bloccante/non bloccante, riga e testo
+esatto della correzione). Segnala anche ogni punto in cui il modulo non segue alla lettera il protocollo congelato.

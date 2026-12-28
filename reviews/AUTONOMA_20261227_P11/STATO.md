@@ -120,3 +120,14 @@
 - **Regola aggiunta (Claude interattivo):** non terminare mai il turno mentre ci sono sotto-agenti in esecuzione: attendi le loro
   notifiche; se l'attesa è lunga, lavora in primo piano o usa `IN_ATTESA_CORSA` con ripresa programmata. Verifica prima lo stato
   dei file lasciati a metà (`scripts/eq8_p11_joint.py`, `scripts/eq8_p11b3_pilot.py`, `scripts/eq8_p11b2_diag.py`).
+
+## Sessione autonoma 28/12/2026 10:15 («primo avvio» dopo la ripresa manuale)
+
+- **10:20** — `IN_ATTESA_CORSA` assente; ultimo commit bfb87da. Verifica dei file lasciati a metà: `scripts/eq8_p11_joint.py`
+  **selftest OK** (tutti i controlli, compresi `joint_strong_M2_recovered` e `real_designs_dense_vs_fast_le_1e-8`; 29 s;
+  `MEMBERS_DEFAULT` = `results/EQ8_P11B/MEMBERS.csv`). `scripts/eq8_p11b2_diag.py`: selftest **fallisce** (interfaccia
+  disallineata: scrive npz, il modulo congiunto legge JSON `P11B_GENERATOR_PARAMS_V1` con impronta attesa).
+  `scripts/eq8_p11b3_pilot.py`: **assente**. Due agenti: (1) allineamento e completamento del driver P11b-2 (selftest, dry con
+  risposte artificiali); (2) driver del pilota P11b-3 (selftest, prova breve di timing in /tmp, proiezione del costo). Nessuno
+  dei due legge risposte osservate né modifica il modulo congiunto. Io: revisione di Claude del modulo congiunto contro P11b §§ 4–7,
+  poi giro 1 di Codex sul modulo.

@@ -1,0 +1,17 @@
+**Riserva da sospendere.** Per il § 9.7 della nota di aprile, non ho trovato collisioni con le prenotazioni precedenti o con le configurazioni predefinite esaminate. Restano domini aperti e due violazioni del § 7 nel modulo P11b.
+
+**La formula è iniettiva.** Ho enumerato 378.811 chiavi ammissibili, tutte distinte, con minimo `874_000_000` e massimo **`874_990_999`**. Ho applicato a `f=2,3` il limite di 5 scenari e 2 medie. Il resto modulo 1.000 identifica `r`, poi si recuperano `f` e `j` perché `1000j + r ≤ 90.999`. Per gli ingressi interi, `seed_of` implementa correttamente formula e limiti. [Protocollo § 7](/home/gianluca/BL_v8_3_stable/docs/PROTOCOL_EQ8_P11B.md:250) · [Costanti](/home/gianluca/BL_v8_3_stable/scripts/eq8_p11_joint.py:52) · [seed_of](/home/gianluca/BL_v8_3_stable/scripts/eq8_p11_joint.py:94)
+
+**Nel modulo P11b ho trovato questi problemi.**
+
+- La preparazione artificiale usa `f=1` anziché `f=0`. Occupa `874_184_000`, già assegnato al timing dello scenario 13, media 0, replica 0. I figli sono distinti, ma la chiave radice è riutilizzata. [Riga 1857](/home/gianluca/BL_v8_3_stable/scripts/eq8_p11_joint.py:1857) · [Riga 1951](/home/gianluca/BL_v8_3_stable/scripts/eq8_p11_joint.py:1951) · [Timing](/home/gianluca/BL_v8_3_stable/scripts/eq8_p11_joint.py:1980)
+- `streams` crea i figli fissi PCG64 previsti, ma accetta anche semi fuori fascia. Le prove chiamano `streams(1)` e `streams(2)`. Inoltre la preparazione crea una nuova `SeedSequence` da un intero estratto in `[0, 2⁶²)`. Questo intervallo include l’intera fascia candidata. Il valore effettivo è deterministico, ma non è vincolato dalla formula. [streams](/home/gianluca/BL_v8_3_stable/scripts/eq8_p11_joint.py:109) · [Preparazione](/home/gianluca/BL_v8_3_stable/scripts/eq8_p11_joint.py:1380) · [Prove](/home/gianluca/BL_v8_3_stable/scripts/eq8_p11_joint.py:1784)
+
+**Due script precedenti accettano parametri senza limite superiore** che possono raggiungere la fascia. Non ho trovato una prenotazione corrispondente nel registro.
+
+- `bq_cv_psi_smc.py` accetta basi, passi e indice di risposta configurabili. Anche con la base predefinita, per il generatore di indice 0, `response_rep=837_595_000` produce `874_000_000`. [Parametri](/home/gianluca/BL_v8_3_stable/scripts/bq_cv_psi_smc.py:195) · [Risposta](/home/gianluca/BL_v8_3_stable/scripts/bq_cv_psi_smc.py:143) · [Catene](/home/gianluca/BL_v8_3_stable/scripts/bq_cv_psi_smc.py:276) · [SMC](/home/gianluca/BL_v8_3_stable/scripts/bq_cv_psi_smc.py:317)
+- `bq_full_posterior.py` accetta `--seed-base` libero e usa `base + 10·variant + c`. [Parametro](/home/gianluca/BL_v8_3_stable/scripts/bq_full_posterior.py:156) · [Generatore](/home/gianluca/BL_v8_3_stable/scripts/bq_full_posterior.py:175)
+
+Le `SeedSequence` a più componenti esaminate hanno la prima componente fuori fascia. In `bq_sid_study.py`, il codice ripristina lo stato salvato subito dopo `default_rng()`, prima della prima estrazione. [P10a](/home/gianluca/BL_v8_3_stable/scripts/eq8_p10a.py:326) · [Ripristino S-ID](/home/gianluca/BL_v8_3_stable/scripts/bq_sid_study.py:127)
+
+Nessuna simulazione avviata. Nessun file modificato.
