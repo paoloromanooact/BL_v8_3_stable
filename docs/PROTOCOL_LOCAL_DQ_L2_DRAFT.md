@@ -23,8 +23,11 @@ Conservare il disegno giornaliero di L0: HARP, epoche, finestre condivise, rami,
   raddoppiati. Nello scenario nominale, durante l'emersione la separazione est–ovest cresce da circa 20 a 45 Mm in due giorni e il
   tilt medio passa da quasi nullo a una relazione di Joy dipendente dalla latitudine. Congelare prima della campagna la legge
   numerica, l'origine dell'età e il proseguimento nel decadimento.» Fonti indicate da Codex: Schunker et al. 2019
-  (arXiv:1903.11839), Schunker et al. 2020, § 3 e Fig. 3 (valori medi del campione di riferimento; da verificare da Claude sul testo
-  prima del congelamento).
+  (arXiv:1903.11839), Schunker et al. 2020, § 3 e Fig. 3 (valori medi del campione di riferimento). **Verifica di Claude sul testo (28/12):** Schunker et al. 2020, A&A, «Average
+  motion of emerging solar active region polarities: II. Joy's law», § 5 e Fig. 3: separazione est–ovest 20,3 ± 0,6 Mm
+  all'emersione e 44,7 ± 1,4 Mm due giorni dopo; § 3 e Fig. 2: tilt all'emersione 1,8° ± 2,2°, legge di Joy evidente circa due
+  giorni dopo. Campione: 153 regioni emergenti, flusso massimo mediano 4,6·10²¹ Mx (regioni piccole: per regioni più grandi la
+  scala temporale può essere diversa, motivo in più per le sensibilità a tempi dimezzati e raddoppiati).
 
 ### 2b. Costo (giro 2, B1)
 «Prima del congelamento, cronometrare su sintetici l'intera pipeline alla concorrenza prevista, inclusi fit, bootstrap, I/O e ripresa.
