@@ -113,6 +113,10 @@ duplicare ciò che esiste.
 ampiezze delle perturbazioni, dimensioni, frazioni di scenario, livelli μ dalla distribuzione aggregata R1). Poi giro con Codex
 (PILOTA_R1…) fino ad ACCETTO della griglia definitiva, delle priorità di taglio e del preventivo entro le 48 h.
 
+**L0-A1 (Codex, giro 1 di L0-A1):** «Proseguire con il pilota previsto. L0-A1 è a carico della sessione interattiva. Prima del
+congelamento di L2, acquisirne il rapporto revisionato e documentare il confronto previsto al § 2 o la sua indisponibilità.»
+(Rapporto atteso: `reviews/QUENCHING_LOCALE_20261228/ESITO_L0A1.md`; se manca al momento del congelamento, attendilo con un'attesa.)
+
 **L-2. Congelamento L1+L2.** Copie `docs/PROTOCOL_LOCAL_DQ_L1.md` e `docs/PROTOCOL_LOCAL_DQ_L2.md`, ricevuta congiunta, addendum dei semi
 (fascia nuova verificata, p. es. 962 M, se libera), ACCETTO di Codex al congelamento.
 

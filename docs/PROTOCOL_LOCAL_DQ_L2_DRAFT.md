@@ -29,6 +29,13 @@ Conservare il disegno giornaliero di L0: HARP, epoche, finestre condivise, rami,
   giorni dopo. Campione: 153 regioni emergenti, flusso massimo mediano 4,6·10²¹ Mx (regioni piccole: per regioni più grandi la
   scala temporale può essere diversa, motivo in più per le sensibilità a tempi dimezzati e raddoppiati).
 
+- **Realismo del generatore: confronto con L0-A1** (Codex, giro 1 di L0-A1, 28/12): «Prima del congelamento, confrontare per ramo le
+  distribuzioni osservate e sintetiche di R e della pendenza relativa al massimo direzionale su 48 h. Usare osservabili confrontabili
+  con USFLUX e AREA_ACR, lo stesso campionamento orario, le stesse maschere di disponibilità e qualità e le stesse regole L0-A1.
+  Riportare copertura e scarti. Dove manca un analogo sintetico confrontabile, dichiarare il confronto indisponibile. Il confronto
+  informa la scelta documentata degli scenari geometrici. È descrittivo e non costituisce una soglia di accettazione di L2 né una
+  calibrazione di Ṫ o τ_loc.» Osservato: `docs/PROTOCOL_LOCAL_DQ_L0A1.md`, `results/LOCAL_DQ_L0A1/`.
+
 ### 2b. Costo (giro 2, B1)
 «Prima del congelamento, cronometrare su sintetici l'intera pipeline alla concorrenza prevista, inclusi fit, bootstrap, I/O e ripresa.
 Tetto complessivo di 48 ore di parete, pilota incluso. Ammettere 200 geometrie × 5 perturbazioni in calibrazione, registrando la
