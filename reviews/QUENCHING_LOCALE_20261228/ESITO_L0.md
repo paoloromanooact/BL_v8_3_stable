@@ -35,7 +35,8 @@ Frazione di copertura della variazione oraria su disco (|LON| ≤ 50° su ≤ 60
 AREA_ACR 0,71 e 0,85.
 R per USFLUX è disponibile in **3 HARP per ramo, 6 distinte** su 2 483 (9 920 righe «no_window»). Causa diagnosticata dopo
 la corsa: nei metadati le ore delle **06 e 18 TAI** hanno quasi sempre QUALITY `0x10000` o `0x10400`, escluse dal filtro {0, 0x80};
-nessuna finestra di 49 ore consecutive valide (2014, entro 50°: 188/223 HARP prima del filtro, zero dopo; confermato da Codex).
+alle 06 e 18 TAI passa il filtro meno dello 0,5 % delle righe a ciascuna ora; sull'intero campione 9 920 righe «no_window» su 9 932
+(2014, entro 50°: 188/223 HARP con 49 ore consecutive prima del filtro, zero dopo; verificato da Codex).
 
 ## 4. D-L1
 (testo di Codex, scelta (a)) Il criterio congelato restituisce «no». Tutte e quattro le celle superano la soglia di conteggio.
@@ -59,3 +60,13 @@ nelle prime ore di emersione, non campionate alla cadenza giornaliera. Da verifi
 ## 7. Passo successivo (ACCETTO di Codex)
 L1 → L2: Claude scrive L1; Codex scrive la prima bozza di L2 sui contrasti definiti da L1, con revisione incrociata. L2 parte dal
 nullo di sola geometria, poi perturba le stesse sequenze ricalcolando congiuntamente predittori e risposta, poi cali noti.
+
+## 8. Aggiunte di Codex dalla TUI (incollate da Gianluca, `codex/RISPOSTA_CODEX_TUI_ESITO_L0_via_Gianluca.txt`)
+- D-L1 (testo di Codex): «D-L1 ha esito formale «no». Tutte e quattro le celle superano la soglia operativa di 100 HARP. La componente
+  cadenza resta non valutata, perché R per USFLUX è disponibile per tre HARP per ramo. La frazione mediana degli incrementi orari
+  direzionali osservati entro ±60° che ricade entro ±50° è 63,2 % in crescita e 82,5 % in decadimento per USFLUX, 71,3 % e 85,4 % per
+  AREA_ACR.» L0-A1, se servirà: stessa regola di ammissibilità per numeratore e denominatore, gestione degli estremi e copertura
+  minima per ramo, fissate prima del calcolo.
+- Rumore: per Bmax il carattere di limite superiore di √γ(1 h) dipende dalle ipotesi del protocollo sugli errori e sull'evoluzione.
+- § 5, precisazione: dentro il ramo età e geometria possono ancora variare insieme a |Ṫ|; L2 deve verificare quanto contrasto resta
+  identificabile dopo i controlli di posizione sul disco, includendo l'incertezza del rumore oltre 20°.
