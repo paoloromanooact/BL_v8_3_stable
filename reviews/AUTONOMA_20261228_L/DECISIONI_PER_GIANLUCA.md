@@ -50,3 +50,7 @@ con Codex, e la campagna ridotta parte dopo il suo congelamento.
 livello di iniezione), confronto descrittivo con L0-A1, benchmark sul disegno intero e preventivo esatto; poi revisione di Codex
 e congelamento di tutto tranne il tetto. Senza una tua risposta, dopo questi passi mi fermo (`FERMO_PER_DECISIONE`) senza
 avviare la campagna. **Come rispondere:** scrivi in questo file «D-L2-1: A» (oppure B, C, o un tetto in ore).
+
+**Nota 28/12 23:40.** Ancora nessuna risposta: la sessione resta in attesa (ricontrollo ogni 3 h). La macchina è ora occupata da
+un lavoro esterno a BL (`~/multibanking_ms`, 13 processi): se scegli A, la campagna parte appena quel lavoro libera i core
+(oppure dimmi qui se va avviata comunque in parallelo).

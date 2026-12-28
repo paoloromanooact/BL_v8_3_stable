@@ -179,3 +179,12 @@
   `freeze_gate()` senza problemi, controllo risorse (`uptime`, `free -g`, unità attive), avviare
   `systemd-run --user --unit=bl-l2-corsa --collect -p MemoryMax=12G -p MemorySwapMax=0 … local_dq_l14_campaign.py --run`
   e armare l'attesa sulla fine (`inattiva bl-l2-corsa`); con C → riattivare P11 (L-6); con B → protocollo ridotto con Codex.
+- **28/12 23:39 — ripresa per recupero temporizzato** (attesa `bl-claude-l-attesa-20261228_203844`, 3 h scadute). Cancellati
+  `IN_ATTESA_CORSA` e `ATTESA_SCADENZA` (il vecchio sorvegliante dell'attesa esce da solo). **Nessuna riga `D-L2-1:`** in
+  `DECISIONI_PER_GIANLUCA.md` (52 righe, invariato): la campagna non parte, nessun passo indipendente rimasto. Download a 3 ore:
+  unità attiva, fermo al batch 275/2970 (12,76 GB) dalle 22:18 per errori DNS (`Name or service not known`, 4 tentativi con
+  attesa crescente); alle 23:39 il DNS risolve di nuovo `jsoc.stanford.edu`, il servizio ritenta da solo (non è «FERMO» né
+  fallito: nessun rilancio). **Macchina occupata da un lavoro esterno a BL** (`~/multibanking_ms`, `launch_multiseed.sh full 20 13`,
+  13 processi a nice 10 dalle ~22:28): carico 13,4, memoria disponibile 11 GB. Quando arriverà il tetto, prima di avviare
+  `bl-l2-corsa` (8 processi) verificherò carico e processi: con la macchina satura attendo la fine di quel lavoro (condizione
+  di risveglio sul carico) invece di sovrapporre le corse. Attesa riarmata (stessa condizione, recupero a 3 h).
