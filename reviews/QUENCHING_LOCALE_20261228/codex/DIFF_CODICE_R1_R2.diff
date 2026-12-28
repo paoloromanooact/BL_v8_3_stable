@@ -1,0 +1,739 @@
+141,145c141,153
+<     """Data of the last HDU and SHA-256 of the exact bytes parsed (no keys.json)."""
+<     raw = Path(path).read_bytes()
+<     with fits.open(io.BytesIO(raw)) as hl:
+<         data = np.asarray(hl[-1].data, dtype=float)
+<     return data, sha_bytes(raw)
+---
+>     """(data of the last HDU or None, SHA-256 of the bytes read or None, outcome); never raises; no keys.json."""
+>     try:
+>         raw = Path(path).read_bytes()
+>     except FileNotFoundError:
+>         return None, None, "missing"
+>     except Exception as exc:
+>         return None, None, f"read_error:{type(exc).__name__}"
+>     h = sha_bytes(raw)
+>     try:
+>         with fits.open(io.BytesIO(raw)) as hl:
+>             return np.asarray(hl[-1].data, dtype=float), h, "read"
+>     except Exception as exc:
+>         return None, h, f"parse_error:{type(exc).__name__}"
+159a168,169
+>     """Both segments are always read and logged (path, outcome, SHA-256 of the bytes read when available, manifest check);
+>     the map is measured only if both parse and, for daily maps, both match the archived manifest."""
+161,173c171,191
+<     out = dict(mid=mid, sha_br=None, sha_bm=None, npix=0, T=np.nan, Tp=np.nan)
+<     if not (Path(br_path).exists() and Path(bm_path).exists()):
+<         return {**out, "status": "missing"}
+<     try:
+<         br, sb = read_segment(br_path)
+<         bm, sm = read_segment(bm_path)
+<         out.update(sha_br=sb, sha_bm=sm)
+<         if (exp_br is not None and sb != exp_br) or (exp_bm is not None and sm != exp_bm):
+<             return {**out, "status": "sha_mismatch"}
+<         npix, T, Tp = field_proxies(br, bm)
+<         return {**out, "npix": npix, "T": T, "Tp": Tp, "status": "ok" if npix > 0 else "empty_mask"}
+<     except Exception as exc:                                   # recorded, never silent
+<         return {**out, "status": f"error:{type(exc).__name__}"}
+---
+>     segs, data = [], []
+>     for seg, path, exp in (("Br", br_path, exp_br), ("bitmap", bm_path, exp_bm)):
+>         arr, h, outcome = read_segment(path)
+>         chk = "not_read" if h is None else ("no_manifest" if exp is None else ("sha_ok" if h == exp else "sha_mismatch"))
+>         segs.append(dict(path=rel(path), segment=seg, outcome=outcome, sha256=h, manifest_check=chk))
+>         data.append(arr)
+>     out = dict(mid=mid, sha_br=segs[0]["sha256"], sha_bm=segs[1]["sha256"], npix=0, T=np.nan, Tp=np.nan, segments=segs)
+>     if any(s["outcome"] == "missing" for s in segs):
+>         status = "missing"
+>     elif any(s["outcome"] != "read" for s in segs):
+>         status = "error:" + ",".join(s["outcome"] for s in segs if s["outcome"] != "read")
+>     elif any(s["manifest_check"] == "sha_mismatch" for s in segs):
+>         status = "sha_mismatch"
+>     else:
+>         try:
+>             npix, T, Tp = field_proxies(*data)
+>             out.update(npix=npix, T=T, Tp=Tp)
+>             status = "ok" if npix > 0 else "empty_mask"
+>         except Exception as exc:                               # recorded, never silent
+>             status = f"error:measure:{type(exc).__name__}"
+>     return {**out, "status": status}
+183,184c201,204
+< def valid(M, p):
+<     return ((M.status == "ok") & np.isfinite(M[p]) & (M[p] > 0)).to_numpy()
+---
+> def valid(M):
+>     """Section 2: one common validity for every step: mask non-empty and BOTH T and T' finite and strictly positive."""
+>     T, Tp = M["T"].to_numpy(float), M["Tp"].to_numpy(float)
+>     return (M.status == "ok").to_numpy() & np.isfinite(T) & (T > 0) & np.isfinite(Tp) & (Tp > 0)
+200a221,224
+>     if len(dlog) == 0:
+>         z = np.zeros(len(LAGS), int)
+>         return dict(gamma=np.full(len(LAGS), np.nan), n=z, n_harps=z, intercept=np.nan, slope=np.nan, se_boot=np.nan, n_boot_finite=0,
+>                     gamma_1h=np.nan, unstable=True, sigma_ln=np.nan, sigma_ln_alt=np.nan, seed=seed)
+230c254,256
+<     """3 * NPIX tertile (<= q1, <= q2, > q2) + |LON| bin; NaN-free inputs expected."""
+---
+>     """3 * NPIX tertile (<= q1, <= q2, > q2) + |LON| bin; -1 when no tertile edges exist (no valid daily map)."""
+>     if not np.all(np.isfinite(edges)):
+>         return np.full(len(npix), -1)
+235,236c261,263
+<     """Global and per-cell semivariograms for proxy p; sigma_ln (primary, alternative) and its source for each daily map."""
+<     ok = valid(M, p)
+---
+>     """Global and per-cell semivariograms for proxy p on the common valid maps; sigma_ln (primary, alternative) and its
+>     source for each daily map. Without a global gamma(1 h) the noise is unavailable (section 3): every sigma is NaN."""
+>     ok = valid(M)
+238,242c265,271
+<     edges = np.quantile(M.npix.to_numpy()[daily], [1 / 3, 2 / 3]) if daily.any() else np.array([np.nan, np.nan])
+<     cell = cell_index(M.npix.to_numpy(), M.LON.to_numpy(), edges)
+<     val = M[p].to_numpy()
+<     q = P[ok[P.mid_d.to_numpy()] & ok[P.mid_h.to_numpy()]]
+<     md, mh = q.mid_d.to_numpy(), q.mid_h.to_numpy()
+---
+>     npix = M.npix.to_numpy(float)
+>     edges = np.quantile(npix[daily], [1 / 3, 2 / 3]) if daily.any() else np.array([np.nan, np.nan])
+>     cell = cell_index(npix, M.LON.to_numpy(float), edges)
+>     val = M[p].to_numpy(float)
+>     md_all, mh_all = P.mid_d.to_numpy(dtype=int), P.mid_h.to_numpy(dtype=int)
+>     q = P[ok[md_all] & ok[mh_all]]
+>     md, mh, lag, harp = q.mid_d.to_numpy(dtype=int), q.mid_h.to_numpy(dtype=int), q.lag.to_numpy(dtype=int), q.HARPNUM.to_numpy()
+244c273
+<     units = {"global": semivariogram(dlog, q.lag, q.HARPNUM, SEED_BOOT + k)}
+---
+>     units = {"global": semivariogram(dlog, lag, harp, SEED_BOOT + k)}
+248c277
+<         nl = [int((s & (q.lag.to_numpy() == h)).sum()) for h in LAGS]
+---
+>         nl = [int((s & (lag == h)).sum()) for h in LAGS]
+250c279
+<             units[f"cell{c}"] = semivariogram(dlog[s], q.lag.to_numpy()[s], q.HARPNUM.to_numpy()[s], SEED_BOOT_CELL + 10 * c + k)
+---
+>             units[f"cell{c}"] = semivariogram(dlog[s], lag[s], harp[s], SEED_BOOT_CELL + 10 * c + k)
+254,255c283
+<     src = np.where([units[f"cell{c}"]["qualified"] for c in range(9)], 1, 0)
+<     unit = np.array([f"cell{c}" if src[c] else "global" for c in cell.clip(0, 8)], dtype=object)
+---
+>     unit = np.array([f"cell{c}" if 0 <= c <= 8 and units[f"cell{c}"]["qualified"] else "global" for c in cell], dtype=object)
+257,258c285,291
+<     sig = np.array([units[u]["sigma_ln"] if u else np.nan for u in unit])
+<     sig_alt = np.array([units[u]["sigma_ln_alt"] if u else np.nan for u in unit])
+---
+>     g = units["global"]
+>     available = bool(np.isfinite(g["gamma_1h"]) and np.isfinite(g["sigma_ln"]))
+>     if available:
+>         sig = np.array([units[u]["sigma_ln"] if u else np.nan for u in unit])
+>         sig_alt = np.array([units[u]["sigma_ln_alt"] if u else np.nan for u in unit])
+>     else:
+>         sig = sig_alt = np.full(len(M), np.nan)
+260,261c293
+<     triggered = any(units[u]["unstable"] for u in used)
+<     available = bool(np.isfinite(units["global"]["sigma_ln"]))       # section 3: no global gamma(1 h) -> unavailable
+---
+>     triggered = available and any(units[u]["unstable"] for u in used)
+307,313c339,353
+< def derivative_table(M, p, noise, H):
+<     """TDOT_BY_EPOCH rows for proxy p (daily maps valid for p)."""
+<     ok = valid(M, p) & (M.role == "daily").to_numpy()
+<     d = M[ok].sort_values(["HARPNUM", "t_h"])
+<     im, ii, ip, tdot, dt_d = centred_derivatives(d.t_h, d[p], d.HARPNUM)
+<     mids = d.mid.to_numpy()
+<     e = d.iloc[ii][["HARPNUM", "T_REC", "t_h", "mid", "LON", "npix", "NPIX_meta"]].reset_index(drop=True)
+---
+> def nbool(x, s):
+>     """|x| > 2 s as a nullable boolean: NA where x or the noise scale is unavailable."""
+>     x, s = np.asarray(x, float), np.asarray(s, float)
+>     with np.errstate(invalid="ignore"):
+>         return pd.arrays.BooleanArray(np.abs(x) > 2 * s, ~(np.isfinite(x) & np.isfinite(s)))
+> 
+> 
+> def epoch_table(M, p, noise, H):
+>     """TDOT_BY_EPOCH rows for proxy p: one row per valid daily epoch (age, LON, NPIX for all), the centred derivative where
+>     both neighbours are at 24 +/- 1 h (section 4), and the one-sided differences to the next / from the previous epoch
+>     at 24 +/- 1 h (sensitivity only)."""
+>     d = M[valid(M) & (M.role == "daily").to_numpy()].sort_values(["HARPNUM", "t_h"]).reset_index(drop=True)
+>     n = len(d)
+>     t, hp, T, mids = d.t_h.to_numpy(float), d.HARPNUM.to_numpy(), d[p].to_numpy(float), d.mid.to_numpy(dtype=int)
+>     e = d[["HARPNUM", "T_REC", "t_h", "mid", "LON", "npix", "NPIX_meta"]].copy()
+315,327d354
+<     e["mid_minus"], e["mid_plus"] = mids[im], mids[ip]
+<     e["T_REC_minus"], e["T_REC_plus"] = d.T_REC.to_numpy()[im], d.T_REC.to_numpy()[ip]
+<     tm, tp = d.t_h.to_numpy()[im], d.t_h.to_numpy()[ip]
+<     e["gap_minus_h"], e["gap_plus_h"], e["dt_h"] = e.t_h - tm, tp - e.t_h, tp - tm
+<     e["dt_d"] = dt_d
+<     e[f"{p}_G"] = d[p].to_numpy()[ii]
+<     e["lnT"] = np.log(e[f"{p}_G"])
+<     e["Tdot_G_per_day"] = tdot
+<     for tag, s in (("", noise["sigma"]), ("_alt", noise["sigma_alt"])):
+<         var = (M[p].to_numpy() * s) ** 2                      # Sigma_T diagonal, field units
+<         e[f"sigma_Tdot{tag}"] = np.sqrt(var[e.mid_minus.to_numpy()] + var[e.mid_plus.to_numpy()]) / dt_d
+<         e[f"sig2{tag}"] = np.abs(tdot) > 2 * e[f"sigma_Tdot{tag}"]
+<     e["noise_units_ends"] = [f"{a}|{b}" for a, b in zip(noise["unit"][e.mid_minus.to_numpy()], noise["unit"][e.mid_plus.to_numpy()])]
+329,333c356,358
+<     tmax = H.tmax_h.reindex(e.HARPNUM).to_numpy()
+<     e["branch"] = branch_of(tm, tp, tmax)
+<     e["tmax_edge"] = H.tmax_edge.reindex(e.HARPNUM).fillna(False).astype(bool).to_numpy()
+<     e["primary"] = e.branch.isin(["growth", "decay"]) & ~e.tmax_edge
+<     e["age_d"] = (e.t_h - H.t_first_h.reindex(e.HARPNUM).to_numpy()) / 24.0
+---
+>     e["age_d"] = (t - H.t_first_h.reindex(e.HARPNUM).to_numpy(float)) / 24.0
+>     e["T_value_G"], e["lnT"] = T, np.log(T)
+>     tmax = H.tmax_h.reindex(e.HARPNUM).to_numpy(float)
+334a360,391
+>     e["tmax_edge"] = H.tmax_edge.reindex(e.HARPNUM).fillna(False).astype(bool).to_numpy()
+>     var = {tag: (M[p].to_numpy(float) * s) ** 2 for tag, s in (("", noise["sigma"]), ("_alt", noise["sigma_alt"]))}
+> 
+>     def col(vals, idx, obj=False):
+>         a = np.full(n, None if obj else np.nan, dtype=object if obj else float)
+>         a[idx] = vals
+>         return a
+> 
+>     im, ii, ip, tdot, dt_d = centred_derivatives(t, T, hp)
+>     e["has_centred"] = np.isin(np.arange(n), ii)
+>     e["mid_minus"], e["mid_plus"] = pd.array(col(mids[im], ii), dtype="Int64"), pd.array(col(mids[ip], ii), dtype="Int64")
+>     e["T_REC_minus"], e["T_REC_plus"] = col(d.T_REC.to_numpy()[im], ii, True), col(d.T_REC.to_numpy()[ip], ii, True)
+>     e["gap_minus_h"], e["gap_plus_h"], e["dt_h"] = col(t[ii] - t[im], ii), col(t[ip] - t[ii], ii), col(t[ip] - t[im], ii)
+>     e["dt_d"], e["Tdot_G_per_day"] = col(dt_d, ii), col(tdot, ii)
+>     for tag, v in var.items():
+>         e[f"sigma_Tdot{tag}"] = col(np.sqrt(v[mids[im]] + v[mids[ip]]) / dt_d, ii)
+>         e[f"sig2{tag}"] = nbool(e.Tdot_G_per_day, e[f"sigma_Tdot{tag}"])
+>     e["noise_units_ends"] = col([f"{a}|{b}" for a, b in zip(noise["unit"][mids[im]], noise["unit"][mids[ip]])], ii, True)
+>     e["branch"] = col(branch_of(t[im], t[ip], tmax[ii]), ii, True)
+>     e["primary"] = e.has_centred & e.branch.isin(["growth", "decay"]) & ~e.tmax_edge
+>     # one-sided differences (sensitivity): window [t_j, t_j+1] reported as forward at j and backward at j+1
+>     j = np.flatnonzero((hp[1:] == hp[:-1]) & (np.abs(t[1:] - t[:-1] - GAP_H) <= GAP_TOL))
+>     dtj = (t[j + 1] - t[j]) / 24.0
+>     one = (T[j + 1] - T[j]) / dtj
+>     obr = branch_of(t[j], t[j + 1], tmax[j])
+>     for side, idx in (("fwd", j), ("bwd", j + 1)):
+>         e[f"{side}_T_REC_other"] = col(d.T_REC.to_numpy()[j + 1 if side == "fwd" else j], idx, True)
+>         e[f"{side}_dt_h"], e[f"{side}_Tdot"] = col(t[j + 1] - t[j], idx), col(one, idx)
+>         e[f"{side}_branch"] = col(obr, idx, True)
+>         for tag, v in var.items():
+>             e[f"{side}_sigma{tag}"] = col(np.sqrt(v[mids[j]] + v[mids[j + 1]]) / dtj, idx)
+>             e[f"{side}_sig2{tag}"] = nbool(e[f"{side}_Tdot"], e[f"{side}_sigma{tag}"])
+368c425,430
+< def build_pairs(E, var_by_mid, seed, n_rep=N_REP, tdot_col="Tdot_G_per_day", sig_col="sigma_Tdot"):
+---
+> PAIR_COLS = ["proxy", "noise_scale", "HARPNUM", "hemisphere", "branch", "branch_a", "branch_b", "T_REC_a", "T_REC_b", "dlnT",
+>              "Tdot_a", "Tdot_b", "sigma_Tdot_a", "sigma_Tdot_b", "c", "sigma_c", "category", "larger_abs_Tdot", "LON_a", "LON_b",
+>              "dLON_abs", "dt_pair_h", "age_a_d", "age_b_d", "share_map", "cov_ab"]
+> 
+> 
+> def build_pairs(E, var_by_mid, seed, scale="primary", n_rep=N_REP, tdot_col="Tdot_G_per_day", sig_col="sigma_Tdot"):
+370c432,433
+<     oriented growth -> decay across branches; sigma_c = SD(|Tdot_a*| - |Tdot_b*|) over joint Gaussian replicas."""
+---
+>     oriented growth -> decay across branches; sigma_c = SD(|Tdot_a*| - |Tdot_b*|) over joint Gaussian replicas.
+>     Always returns the PAIR_COLS columns, also when there is no candidate pair."""
+377c440
+<         lnT = g.lnT.to_numpy()
+---
+>         lnT = g.lnT.to_numpy(float)
+386c449
+<         mm, mp_, dt = g.mid_minus.to_numpy(), g.mid_plus.to_numpy(), g.dt_d.to_numpy()
+---
+>         mm, mp_, dt = g.mid_minus.to_numpy(dtype=int), g.mid_plus.to_numpy(dtype=int), g.dt_d.to_numpy(float)
+388c451
+<         td = g[tdot_col].to_numpy()
+---
+>         td = g[tdot_col].to_numpy(float)
+391c454
+<         sg = g[sig_col].to_numpy()
+---
+>         sg = g[sig_col].to_numpy(float)
+396c459
+<                 proxy=ra.proxy, HARPNUM=hp, hemisphere=ra.hemisphere, branch=br[a] if br[a] == br[b] else "cross",
+---
+>                 proxy=ra.proxy, noise_scale=scale, HARPNUM=hp, hemisphere=ra.hemisphere, branch=br[a] if br[a] == br[b] else "cross",
+404c467
+<     return pd.DataFrame(out)
+---
+>     return pd.DataFrame(out, columns=PAIR_COLS)
+407a471,474
+> NOTE_ALL = "all centred windows, incl. windows touching tmax and HARPs with tmax at the edge (descriptive)"
+> NOTE_PER_HARP = "over HARPs with >= 1 pair of the category"
+> 
+> 
+409c476,486
+<     rows = []
+---
+>     """Long table: scope descriptive (all windows) / primary (growth or decay, tmax not at the edge) / excluded (by reason,
+>     partitioning the centred windows) / sensitivity_onesided; noise-dependent values NaN when the noise is unavailable."""
+>     rows, tag = [], "" if scale == "primary" else "_alt"
+> 
+>     def add(scope, hemi, branch, qty, val, cut="all", noise_dep=False, note=""):
+>         v = np.nan if (noise_dep and not noise_ok) or val is None else float(val)
+>         rows.append(dict(proxy=p, noise_scale=scale, scope=scope, hemisphere=hemi, branch=branch, quantity=qty, dlon_cut=cut,
+>                          value=v, noise_dependent=noise_dep, note=note))
+> 
+>     def nh(df):
+>         return int(df.HARPNUM.nunique()) if len(df) else 0
+411,414c488,489
+<     def add(hemi, branch, qty, val, cut="all", noise_dep=False):
+<         v = np.nan if (noise_dep and not noise_ok) else val
+<         rows.append(dict(proxy=p, noise_scale=scale, hemisphere=hemi, branch=branch, quantity=qty, dlon_cut=cut,
+<                          value=float(v) if v is not None else np.nan, noise_dependent=noise_dep))
+---
+>     def sig(df, c):
+>         return df[df[c].fillna(False).to_numpy(dtype=bool)] if len(df) else df
+416c491
+<     dm = M[valid(M, p) & (M.role == "daily").to_numpy()]
+---
+>     dm = M[valid(M) & (M.role == "daily").to_numpy()]
+420,421d494
+<         add(hemi, "all", "harps_selected", len(hs))
+<         add(hemi, "all", "harps_with_repeated_maps", int((cnt >= 2).sum()))
+423,425c496,519
+<         add(hemi, "all", "harps_with_ge3_consecutive_epochs", e.HARPNUM.nunique())
+<         add(hemi, "all", "derivatives", len(e))
+<         add(hemi, "all", "harps_with_sig_Tdot", e[e[f"sig2{'' if scale == 'primary' else '_alt'}"]].HARPNUM.nunique(), noise_dep=True)
+---
+>         w = e[e.has_centred]
+>         add("descriptive", hemi, "all", "harps_selected", len(hs))
+>         add("descriptive", hemi, "all", "harps_with_repeated_maps", int((cnt >= 2).sum()))
+>         add("descriptive", hemi, "all", "harps_with_ge3_consecutive_epochs", nh(w), note="HARPs with >= 1 centred derivative")
+>         add("descriptive", hemi, "all", "centred_windows", len(w), note=NOTE_ALL)
+>         add("descriptive", hemi, "all", "harps_with_sig_Tdot", nh(sig(w, f"sig2{tag}")), noise_dep=True, note=NOTE_ALL)
+>         prim = w[w.primary.to_numpy(dtype=bool)]
+>         for br in ("all", "growth", "decay"):
+>             s = prim if br == "all" else prim[prim.branch == br]
+>             add("primary", hemi, br, "centred_windows", len(s))
+>             add("primary", hemi, br, "harps_with_windows", nh(s))
+>             add("primary", hemi, br, "harps_with_sig_Tdot", nh(sig(s, f"sig2{tag}")), noise_dep=True)
+>         edge = w.tmax_edge.to_numpy(dtype=bool)
+>         excl = (("tmax_edge_harp", w[edge]), ("no_tmax", w[~edge & (w.branch == "no_tmax").to_numpy()]),
+>                 ("straddle", w[~edge & (w.branch == "straddle").to_numpy()]))
+>         for name, s in excl:
+>             add("excluded", hemi, name, "centred_windows", len(s))
+>             add("excluded", hemi, name, "harps_with_windows", nh(s))
+>         add("excluded", hemi, "tmax_edge_harp", "harps", int(H.tmax_edge.reindex(list(hs)).fillna(False).astype(bool).sum()))
+>         add("excluded", hemi, "all", "partition_check_ok", float(len(prim) + sum(len(s) for _, s in excl) == len(w)),
+>             note="primary + excluded windows = all centred windows")
+>         o = e[e.fwd_Tdot.notna()]
+>         add("sensitivity_onesided", hemi, "all", "onesided_windows", len(o), note="adjacent epochs at 24 +/- 1 h, each window once")
+>         add("sensitivity_onesided", hemi, "all", "harps_with_sig_onesided", nh(sig(o, f"fwd_sig2{tag}")), noise_dep=True)
+427,438c521,524
+<             s = e[e.primary & (e.branch == br)]
+<             add(hemi, br, "derivatives_primary", len(s))
+<             add(hemi, br, "harps_with_primary_derivatives", s.HARPNUM.nunique())
+<         for br in ("straddle", "no_tmax"):
+<             s = e[e.branch == br]
+<             add(hemi, br, "windows", len(s))
+<             add(hemi, br, "harps", s.HARPNUM.nunique())
+<         s = e[e.tmax_edge]
+<         add(hemi, "tmax_edge", "windows", len(s))
+<         add(hemi, "tmax_edge", "harps_with_windows", s.HARPNUM.nunique())
+<         add(hemi, "tmax_edge", "harps", int(H.loc[list(hs), "tmax_edge"].fillna(False).astype(bool).sum()) if hs else 0)
+<         ph = PR[PR.hemisphere == hemi] if len(PR) else PR
+---
+>             s = o[(o.fwd_branch == br).to_numpy() & ~o.tmax_edge.to_numpy(dtype=bool)]
+>             add("sensitivity_onesided", hemi, br, "onesided_windows", len(s), note="tmax not at the edge")
+>             add("sensitivity_onesided", hemi, br, "harps_with_sig_onesided", nh(sig(s, f"fwd_sig2{tag}")), noise_dep=True)
+>         ph = PR[PR.hemisphere == hemi]
+441c527
+<                 s = ph[(ph.category == cat) & (ph.branch == br)] if len(ph) else ph
+---
+>                 s = ph[(ph.category == cat) & (ph.branch == br)]
+443,447c529,533
+<                     ss = s[s.dLON_abs <= lim] if len(s) else s
+<                     add(hemi, br, f"{cat}_pairs", len(ss), cut, True)
+<                     add(hemi, br, f"{cat}_harps", ss.HARPNUM.nunique() if len(ss) else 0, cut, True)
+<                 per = s.groupby("HARPNUM").size() if len(s) else pd.Series(dtype=float)
+<                 add(hemi, br, f"{cat}_pairs_per_harp_max", per.max() if len(per) else 0, noise_dep=True)
+---
+>                     ss = s[s.dLON_abs.astype(float) <= lim]
+>                     add("primary", hemi, br, f"{cat}_pairs", len(ss), cut, True)
+>                     add("primary", hemi, br, f"{cat}_harps", nh(ss), cut, True)
+>                 per = s.groupby("HARPNUM").size()
+>                 add("primary", hemi, br, f"{cat}_pairs_per_harp_max", per.max() if len(per) else 0, noise_dep=True, note=NOTE_PER_HARP)
+449,450c535,537
+<                     add(hemi, br, f"{cat}_pairs_per_harp_q{int(qq * 100)}", per.quantile(qq) if len(per) else np.nan, noise_dep=True)
+<                 ages = np.concatenate([s.age_a_d, s.age_b_d]) if len(s) else np.array([])
+---
+>                     add("primary", hemi, br, f"{cat}_pairs_per_harp_q{int(qq * 100)}", per.quantile(qq) if len(per) else None,
+>                         noise_dep=True, note=NOTE_PER_HARP)
+>                 ages = np.concatenate([s.age_a_d.astype(float), s.age_b_d.astype(float)])
+452,453c539,542
+<                     add(hemi, br, f"{cat}_dLON_abs_q{int(qq * 100)}", s.dLON_abs.quantile(qq) if len(s) else np.nan, noise_dep=True)
+<                     add(hemi, br, f"{cat}_age_d_q{int(qq * 100)}", np.quantile(ages, qq) if len(ages) else np.nan, noise_dep=True)
+---
+>                     add("primary", hemi, br, f"{cat}_dLON_abs_q{int(qq * 100)}", s.dLON_abs.astype(float).quantile(qq) if len(s) else None,
+>                         noise_dep=True)
+>                     add("primary", hemi, br, f"{cat}_age_d_q{int(qq * 100)}", np.quantile(ages, qq) if len(ages) else None,
+>                         noise_dep=True, note="ages of both epochs pooled")
+469c558,559
+<             rows += [dict(base, branch=b, variable=v, R=np.nan, R_status="no_tmax", cov_frac=np.nan, cov_status="no_tmax")
+---
+>             why = "no_metadata" if g is None else "no_tmax"
+>             rows += [dict(base, branch=b, variable=v, R=np.nan, R_status=why, cov_frac=np.nan, cov_status=why)
+563,569c653,656
+< def json_default(o):
+<     if isinstance(o, (np.integer,)):
+<         return int(o)
+<     if isinstance(o, (np.floating,)):
+<         return None if not np.isfinite(o) else float(o)
+<     if isinstance(o, (np.bool_,)):
+<         return bool(o)
+---
+> def clean(o):
+>     """JSON-safe copy: numpy scalars to Python, NaN / NA to null."""
+>     if isinstance(o, dict):
+>         return {str(k): clean(v) for k, v in o.items()}
+571,572c658,767
+<         return [json_default(x) if isinstance(x, np.generic) else x for x in o.tolist()]
+<     raise TypeError(type(o))
+---
+>         return [clean(x) for x in o.tolist()]
+>     if isinstance(o, (list, tuple)):
+>         return [clean(x) for x in o]
+>     if isinstance(o, (bool, np.bool_)):
+>         return bool(o)
+>     if isinstance(o, (int, np.integer)):
+>         return int(o)
+>     if isinstance(o, (float, np.floating)):
+>         return float(o) if np.isfinite(o) else None
+>     if o is None or o is pd.NA:
+>         return None
+>     return o
+> 
+> 
+> def write_json(path, obj):
+>     Path(path).write_text(json.dumps(clean(obj), indent=1, allow_nan=False) + "\n")
+> 
+> 
+> def dedup_metadata(meta):
+>     """Drops identical duplicate rows; returns the keys (HARPNUM, T_REC) that still have non-identical duplicates."""
+>     m = meta.drop_duplicates()
+>     conflicts = m[m.duplicated(["HARPNUM", "T_REC"], keep=False)].sort_values(["HARPNUM", "T_REC"])
+>     return m, len(meta) - len(m), conflicts
+> 
+> 
+> def dl1_decision(r_medians, cells):
+>     """Section 9, three-valued OR: 'yes' as soon as one condition is true, 'no' only when the two R medians (growth, decay)
+>     and the four N/S x branch intensity cells are all evaluable and false, 'unavailable' otherwise."""
+>     conds = {}
+>     for br in ("growth", "decay"):
+>         r = r_medians.get(br)
+>         conds[f"R_USFLUX_median_{br}_below_0.5"] = None if r is None or not np.isfinite(r) else bool(r < 0.5)
+>     for c in ("N/growth", "N/decay", "S/growth", "S/decay"):
+>         v = cells.get(c)
+>         conds[f"intensity_harps_T_{c}_below_100"] = None if v is None or not np.isfinite(v) else bool(v < 100)
+>     vals = list(conds.values())
+>     dec = "yes" if any(v is True for v in vals) else ("no" if all(v is False for v in vals) else "unavailable")
+>     return dict(examine_D_L1=dec, conditions=conds, R_USFLUX_median=r_medians, intensity_harps_T_primary=cells)
+> 
+> 
+> def analyse(M, P, H, meta, harps):
+>     """Sections 3-9 on the measured maps M, the noise pairs P, the HARP table H and the hourly metadata (no file access)."""
+>     M = M.copy()
+>     M["valid_map"] = valid(M)
+>     daily = (M.role == "daily").to_numpy()
+>     M["age_d"] = np.where(daily, (M.t_h.to_numpy(float) - H.t_first_h.reindex(M.HARPNUM).to_numpy(float)) / 24.0, np.nan)
+>     sv_rows, feas, E_all, PR_all, noise_summary = [], [], [], [], {}
+>     for p, k in PROXIES:
+>         nz = noise_scales(M, P, p, k)
+>         M[f"sigma_ln_{p}"], M[f"sigma_ln_alt_{p}"], M[f"noise_unit_{p}"], M[f"cell_{p}"] = nz["sigma"], nz["sigma_alt"], nz["unit"], nz["cell"]
+>         for u, s in nz["units"].items():
+>             for j, h in enumerate(LAGS):
+>                 sv_rows.append(dict(proxy=p, unit=u, qualified=s["qualified"], lag_h=h,
+>                                     n_pairs_cell_rule=None if s["n_lag_cell"] is None else s["n_lag_cell"][j],
+>                                     **({} if not s["qualified"] else dict(
+>                                         gamma=s["gamma"][j], n_pairs=s["n"][j], n_harps=s["n_harps"][j], intercept=s["intercept"],
+>                                         slope=s["slope"], se_boot=s["se_boot"], n_boot_finite=s["n_boot_finite"],
+>                                         unstable=s["unstable"], sigma_ln=s["sigma_ln"], sigma_ln_alt=s["sigma_ln_alt"], seed=s["seed"])),
+>                                     used_by_maps=u in nz["used"], noise_available=nz["available"]))
+>         noise_summary[p] = dict(npix_tertile_edges=nz["edges"], n_noise_pairs_valid=nz["n_pairs"], available=nz["available"],
+>                                 rule_triggered=nz["triggered"], units_used=nz["used"],
+>                                 maps_on_global_fallback=int((daily & M.valid_map.to_numpy() & (nz["unit"] == "global")).sum()),
+>                                 global_unit={kk: nz["units"]["global"][kk] for kk in ("intercept", "se_boot", "unstable", "gamma_1h",
+>                                                                                      "sigma_ln", "sigma_ln_alt")})
+>         E = epoch_table(M, p, nz, H)
+>         E_all.append(E)
+>         scales = [("primary", "", nz["sigma"], 0)] + ([("alternative", "_alt", nz["sigma_alt"], 2)] if nz["triggered"] else [])
+>         for scale, tag, sg, koff in scales:
+>             if nz["available"]:
+>                 PR = build_pairs(E, (M[p].to_numpy(float) * sg) ** 2, SEED_REP + k + koff, scale, sig_col=f"sigma_Tdot{tag}")
+>             else:
+>                 PR = pd.DataFrame(columns=PAIR_COLS)
+>             PR_all.append(PR)
+>             feas += feasibility(M, E, PR, H, p, scale, nz["available"])
+>     E = pd.concat(E_all, ignore_index=True)
+>     PRn = [x for x in PR_all if len(x)]
+>     PR = pd.concat(PRn, ignore_index=True) if PRn else pd.DataFrame(columns=PAIR_COLS)
+>     F = pd.DataFrame(feas)
+>     sv = pd.DataFrame(sv_rows)
+>     for c in ("n_pairs_cell_rule", "n_pairs", "n_harps", "n_boot_finite", "seed"):
+>         if c in sv:
+>             sv[c] = sv[c].astype("Int64")
+>     C = coverage(meta, H, harps)
+>     cs = coverage_summary(C)
+>     dl1 = {}
+>     for scale in ("primary", "alternative"):
+>         f0 = F[(F.proxy == "T") & (F.noise_scale == scale) & (F.scope == "primary") & (F.quantity == "intensity_harps") & (F.dlon_cut == "all")]
+>         if scale == "alternative" and not len(f0):
+>             continue
+>         cells = {f"{r.hemisphere}/{r.branch}": r.value for r in f0.itertuples() if r.hemisphere in ("N", "S")}
+>         r_med = {br: cs.get(f"all_harps/{br}/USFLUX", {}).get("R_median") for br in ("growth", "decay")}
+>         dl1[scale] = dl1_decision(r_med, cells)
+>     return dict(M=M, sv=sv, E=E, PR=PR, F=F, C=C, coverage=cs, D_L1=dl1, noise=noise_summary)
+> 
+> 
+> def write_products(out, R, access, result):
+>     out = Path(out)
+>     out.mkdir(parents=True, exist_ok=True)
+>     M = R["M"].rename(columns={"T": "T_G", "Tp": "Tp_G"})
+>     tcols = ["role", "HARPNUM", "T_REC", "status", "in_manifest", "valid_map", "npix", "T_G", "Tp_G", "age_d", "LON", "LAT", "QUALITY",
+>              "USFLUX", "NPIX_meta", "sha_br", "sha_bm", "path_br"] + [
+>         c for p, _ in PROXIES for c in (f"cell_{p}", f"noise_unit_{p}", f"sigma_ln_{p}", f"sigma_ln_alt_{p}")]
+>     M.reindex(columns=tcols).to_csv(out / "T_BY_MAP.csv", index=False)
+>     R["sv"].to_csv(out / "NOISE_SEMIVARIOGRAM.csv", index=False)
+>     R["E"].to_csv(out / "TDOT_BY_EPOCH.csv", index=False)
+>     R["PR"].reindex(columns=PAIR_COLS).to_csv(out / "PAIRS.csv", index=False)
+>     R["F"].to_csv(out / "FEASIBILITY_TABLE.csv", index=False)
+>     R["C"].to_csv(out / "COVERAGE.csv", index=False)
+>     write_json(out / "ACCESS.json", access)
+>     write_json(out / "RESULT.json", {**result, "noise": R["noise"], "coverage": R["coverage"], "D_L1": R["D_L1"]})
+576a772
+>     code_sha_start = sha(__file__)
+585a782,787
+>     def access_doc(segments):
+>         return dict(rule="protocol section 1.4: column whitelist, forbidden EPOCHS.csv and tilt/polarity columns; FITS segments read "
+>                          "from the last HDU, no keys.json", whitelist=WHITELIST, forbidden_tokens=FORBIDDEN_TOKENS,
+>                     forbidden_files=FORBIDDEN_FILES, tables=acc.tables, listings=acc.listings, keys_json_read=False,
+>                     fits_segments=segments)
+> 
+595,600c797,803
+<     meta = meta[meta.HARPNUM.isin(harps)]
+<     n_raw = len(meta)
+<     meta = meta.drop_duplicates()
+<     n_exact_dup = n_raw - len(meta)
+<     n_key_dup = int(meta.duplicated(["HARPNUM", "T_REC"]).sum())
+<     meta = meta.drop_duplicates(["HARPNUM", "T_REC"], keep="first").copy()
+---
+>     meta, n_exact_dup, conflicts = dedup_metadata(meta[meta.HARPNUM.isin(harps)])
+>     if len(conflicts):                                         # stop before any computation (choice 3 of the review)
+>         conflicts.to_csv(out / "METADATA_CONFLICTS.csv", index=False)
+>         write_json(out / "ACCESS.json", access_doc([]))
+>         raise SystemExit(f"{conflicts[['HARPNUM', 'T_REC']].drop_duplicates().shape[0]} (HARPNUM, T_REC) keys with non-identical "
+>                          f"metadata rows among the selected HARPs: see {out / 'METADATA_CONFLICTS.csv'}; stopped")
+>     meta = meta.copy()
+631c834
+<     P = pd.DataFrame(cand, columns=["HARPNUM", "T_REC_d", "T_REC_h", "lag"])
+---
+>     P = pd.DataFrame(cand, columns=["HARPNUM", "T_REC_d", "T_REC_h", "lag"]).astype({"HARPNUM": int, "lag": int})
+638c841,842
+<     P = P[meta_ok(list(zip(P.HARPNUM, P.T_REC_d))) & meta_ok(list(zip(P.HARPNUM, P.T_REC_h)))].reset_index(drop=True)
+---
+>     if len(P):
+>         P = P[meta_ok(list(zip(P.HARPNUM, P.T_REC_d))) & meta_ok(list(zip(P.HARPNUM, P.T_REC_h)))].reset_index(drop=True)
+654c858,860
+<     res = pd.DataFrame(measure_all(jobs, workers)).set_index("mid")
+---
+>     meas = measure_all(jobs, workers)
+>     segments = [s for x in meas for s in x.pop("segments")]
+>     res = pd.DataFrame(meas, columns=["mid", "sha_br", "sha_bm", "npix", "T", "Tp", "status"]).set_index("mid")
+661,662c867,868
+<     P["mid_d"] = [key[(hp, t)] for hp, t in zip(P.HARPNUM, P.T_REC_d)]
+<     P["mid_h"] = [keyh[(hp, t)] for hp, t in zip(P.HARPNUM, P.T_REC_h)]
+---
+>     P["mid_d"] = np.array([key[(hp, t)] for hp, t in zip(P.HARPNUM, P.T_REC_d)], dtype=int)
+>     P["mid_h"] = np.array([keyh[(hp, t)] for hp, t in zip(P.HARPNUM, P.T_REC_h)], dtype=int)
+664c870
+<     # per proxy: noise, derivatives, pairs, feasibility (sections 3, 4, 7, 8)
+---
+>     # sections 3-9
+666,730c872,873
+<     sv_rows, feas, E_all, PR_all, noise_summary = [], [], [], [], {}
+<     for p, k in PROXIES:
+<         nz = noise_scales(M, P, p, k)
+<         M[f"sigma_ln_{p}"], M[f"sigma_ln_alt_{p}"], M[f"noise_unit_{p}"], M[f"cell_{p}"] = nz["sigma"], nz["sigma_alt"], nz["unit"], nz["cell"]
+<         for u, s in nz["units"].items():
+<             for j, h in enumerate(LAGS):
+<                 sv_rows.append(dict(proxy=p, unit=u, qualified=s["qualified"], lag_h=h,
+<                                     n_pairs_cell_rule=None if s["n_lag_cell"] is None else s["n_lag_cell"][j],
+<                                     **({} if not s["qualified"] else dict(
+<                                         gamma=s["gamma"][j], n_pairs=s["n"][j], n_harps=s["n_harps"][j], intercept=s["intercept"],
+<                                         slope=s["slope"], se_boot=s["se_boot"], n_boot_finite=s["n_boot_finite"],
+<                                         unstable=s["unstable"], sigma_ln=s["sigma_ln"], sigma_ln_alt=s["sigma_ln_alt"], seed=s["seed"])),
+<                                     used_by_maps=u in nz["used"]))
+<         noise_summary[p] = dict(npix_tertile_edges=nz["edges"], n_noise_pairs_valid=nz["n_pairs"], rule_triggered=nz["triggered"],
+<                                 available=nz["available"], units_used=nz["used"],
+<                                 maps_on_global_fallback=int(((M.role == "daily").to_numpy() & (nz["unit"] == "global")).sum()),
+<                                 global_unit={kk: nz["units"]["global"][kk] for kk in ("intercept", "se_boot", "unstable", "gamma_1h",
+<                                                                               "sigma_ln", "sigma_ln_alt")})
+<         E = derivative_table(M, p, nz, H)
+<         E_all.append(E)
+<         scales = [("primary", "", nz["sigma"], 0)] + ([("alternative", "_alt", nz["sigma_alt"], 2)] if nz["triggered"] else [])
+<         for scale, tag, sig, koff in scales:
+<             var = (M[p].to_numpy() * sig) ** 2
+<             PR = build_pairs(E, var, SEED_REP + k + koff, sig_col=f"sigma_Tdot{tag}") if nz["available"] else pd.DataFrame()
+<             if len(PR):
+<                 PR.insert(1, "noise_scale", scale)
+<             PR_all.append(PR)
+<             feas += feasibility(M, E, PR, H, p, scale, nz["available"])
+<     timing["noise_pairs_s"] = time.time() - t2
+<     E, PR, F = pd.concat(E_all, ignore_index=True), pd.concat(PR_all, ignore_index=True), pd.DataFrame(feas)
+< 
+<     # coverage and D-L1 examination (section 9)
+<     t3 = time.time()
+<     C = coverage(meta, H, harps)
+<     cs = coverage_summary(C)
+<     timing["coverage_s"] = time.time() - t3
+<     r_low = {br: (cs.get(f"all_harps/{br}/USFLUX", {}).get("R_median") is not None and cs[f"all_harps/{br}/USFLUX"]["R_median"] < 0.5)
+<              for br in ("growth", "decay")}
+<     f0 = F[(F.proxy == "T") & (F.noise_scale == "primary") & (F.quantity == "intensity_harps") & (F.dlon_cut == "all")]
+<     cells = {f"{r.hemisphere}/{r.branch}": r.value for r in f0.itertuples() if r.hemisphere in ("N", "S")}
+<     pairs_low = {kk: (None if not np.isfinite(v) else bool(v < 100)) for kk, v in cells.items()}
+<     dl1 = dict(R_USFLUX_median_below_0_5=r_low, intensity_harps_T_primary=cells, intensity_harps_below_100=pairs_low,
+<                examine_D_L1=bool(any(r_low.values()) or any(v is True for v in pairs_low.values())),
+<                noise_counts_unavailable=any(v is None for v in pairs_low.values()))
+< 
+<     # outputs (section 10)
+<     tcols = ["role", "HARPNUM", "T_REC", "status", "in_manifest", "npix", "T", "Tp", "LON", "LAT", "QUALITY", "USFLUX", "NPIX_meta",
+<              "sha_br", "sha_bm", "path_br"] + [c for p, _ in PROXIES for c in (f"cell_{p}", f"noise_unit_{p}", f"sigma_ln_{p}", f"sigma_ln_alt_{p}")]
+<     M.rename(columns={"T": "T_G", "Tp": "Tp_G"}).reindex(columns=[{"T": "T_G", "Tp": "Tp_G"}.get(c, c) for c in tcols]).to_csv(out / "T_BY_MAP.csv", index=False)
+<     sv = pd.DataFrame(sv_rows)
+<     for c in ("n_pairs_cell_rule", "n_pairs", "n_harps", "n_boot_finite", "seed"):
+<         if c in sv:
+<             sv[c] = sv[c].astype("Int64")
+<     sv.to_csv(out / "NOISE_SEMIVARIOGRAM.csv", index=False)
+<     E.drop(columns=["T_G", "Tp_G"], errors="ignore").assign(T_value_G=np.exp(E.lnT)).to_csv(out / "TDOT_BY_EPOCH.csv", index=False)
+<     PR.to_csv(out / "PAIRS.csv", index=False)
+<     F.to_csv(out / "FEASIBILITY_TABLE.csv", index=False)
+<     C.to_csv(out / "COVERAGE.csv", index=False)
+<     fl = sorted(f"{rel(pth)}:{s}" for pth, s in zip(list(M.path_br) + list(M.path_bm), list(M.sha_br) + list(M.sha_bm)) if isinstance(s, str))
+<     access = dict(
+<         rule="protocol section 1.4: column whitelist, forbidden EPOCHS.csv and tilt/polarity columns; FITS read from the last HDU, no keys.json",
+<         whitelist=WHITELIST, forbidden_tokens=FORBIDDEN_TOKENS, forbidden_files=FORBIDDEN_FILES, tables=acc.tables, listings=acc.listings,
+<         fits=dict(n_files=len(fl), segments=["Br", "bitmap"], hdu="last", per_file_sha256_in="T_BY_MAP.csv (sha_br, sha_bm)",
+<                   digest_sha256=sha_bytes("\n".join(fl).encode()), keys_json_read=False))
+<     (out / "ACCESS.json").write_text(json.dumps(access, indent=1, default=json_default) + "\n")
+---
+>     R = analyse(M, P, H, meta, harps)
+>     timing["analysis_s"] = time.time() - t2
+731a875
+>     code_sha_end = sha(__file__)
+738,740c882,885
+<         code=dict(path=rel(__file__), sha256=sha(__file__), measure_py_sha256=sha(ROOT / "python/sharpbl/measure.py")),
+<         seeds=dict(bootstrap_global=f"{SEED_BOOT}+k", bootstrap_cell=f"{SEED_BOOT_CELL}+10*cell+k", replicas=f"{SEED_REP}+k (0 T, 1 Tp, 2 T alt, 3 Tp alt)",
+<                    cell_index="3*NPIX_tertile + |LON|_bin"),
+---
+>         code=dict(path=rel(__file__), sha256_at_start=code_sha_start, sha256_at_end=code_sha_end,
+>                   unchanged_during_run=code_sha_start == code_sha_end, measure_py_sha256=sha(ROOT / "python/sharpbl/measure.py")),
+>         seeds=dict(bootstrap_global=f"{SEED_BOOT}+k", bootstrap_cell=f"{SEED_BOOT_CELL}+10*cell+k",
+>                    replicas=f"{SEED_REP}+k (0 T, 1 Tp, 2 T alt, 3 Tp alt)", cell_index="3*NPIX_tertile + |LON|_bin"),
+743c888
+<                     metadata_rows_exact_duplicates_dropped=int(n_exact_dup), metadata_key_duplicates_kept_first=n_key_dup),
+---
+>                     metadata_rows_exact_duplicates_dropped=int(n_exact_dup), metadata_conflicting_keys=0),
+744a890
+>         valid_maps=dict(daily=int((R["M"].valid_map & (R["M"].role == "daily")).sum()), noise=int((R["M"].valid_map & (R["M"].role == "noise")).sum())),
+747,748c893,894
+<         noise=noise_summary, harps_tmax_edge=int(H.tmax_edge.sum()), harps_no_tmax=int(H.tmax_h.isna().sum()),
+<         hemispheres=H.hemisphere.value_counts().to_dict(), coverage=cs, D_L1=dl1,
+---
+>         harps_tmax_edge=int(H.tmax_edge.sum()), harps_no_tmax=int(H.tmax_h.isna().sum()),
+>         hemispheres=H.hemisphere.value_counts().to_dict(),
+752c898
+<     (out / "RESULT.json").write_text(json.dumps(result, indent=1, default=json_default) + "\n")
+---
+>     write_products(out, R, access_doc(segments), result)
+754c900
+<           f"total {time.time() - t_start:.1f} s")
+---
+>           f"total {time.time() - t_start:.1f} s; code {code_sha_end[:12]}")
+872a1019
+>         Mt["Tp"] = 0.8 * Mt["T"]
+928a1076,1161
+>     # 11. common map validity (review point 1): T > 0 but T' = 0 -> invalid for every step
+>     Mv = pd.DataFrame(dict(status=["ok", "ok", "ok", "empty_mask"], T=[137.29, 137.29, np.nan, 50.0], Tp=[0.0, 90.0, 80.0, 40.0]))
+>     check("valid map needs BOTH T and T' finite and > 0", list(valid(Mv)) == [False, True, False, False])
+> 
+>     # 12. per-segment access record (review point 5)
+>     pbad = tmp / "bad.bitmap.fits"
+>     pbad.write_bytes(b"not a FITS file")
+>     j1 = measure_job((0, str(pb), str(tmp / "none.bitmap.fits"), None, None))
+>     j2 = measure_job((0, str(pb), str(pbad), sha(pb), None))
+>     check("Br logged with its SHA-256 when the bitmap is missing",
+>           j1["status"] == "missing" and j1["segments"][0]["outcome"] == "read" and j1["segments"][0]["sha256"] == sha(pb)
+>           and j1["segments"][1]["outcome"] == "missing" and j1["segments"][1]["sha256"] is None)
+>     check("unparsable bitmap logged with the SHA-256 of the bytes read", j2["status"].startswith("error:parse_error")
+>           and j2["segments"][1]["sha256"] == sha(pbad) and j2["segments"][0]["manifest_check"] == "sha_ok")
+> 
+>     # 13. D-L1 three-valued OR (review point 3)
+>     cells_no = {"N/growth": 150.0, "N/decay": 120.0, "S/growth": 130.0, "S/decay": 101.0}
+>     check("D-L1 yes as soon as one condition is true (others unavailable)",
+>           dl1_decision({"growth": 0.4, "decay": None}, {})["examine_D_L1"] == "yes")
+>     check("D-L1 no only when all six conditions are evaluable and false",
+>           dl1_decision({"growth": 0.6, "decay": 0.7}, cells_no)["examine_D_L1"] == "no")
+>     check("D-L1 unavailable when one R median is missing and the rest is false",
+>           dl1_decision({"growth": 0.6, "decay": None}, cells_no)["examine_D_L1"] == "unavailable")
+>     check("D-L1 unavailable when an intensity cell is missing",
+>           dl1_decision({"growth": 0.6, "decay": 0.7}, {**cells_no, "S/decay": np.nan})["examine_D_L1"] == "unavailable")
+> 
+>     # 14. metadata duplicates (choice 3): identical rows dropped, conflicting keys reported
+>     md = pd.DataFrame(dict(HARPNUM=[1, 1, 2, 2], T_REC=["a", "a", "b", "b"], USFLUX=[1.0, 1.0, 2.0, 3.0]))
+>     m2, ndup, conf = dedup_metadata(md)
+>     check("identical duplicates dropped, non-identical keys reported", ndup == 1 and len(m2) == 3 and set(conf.HARPNUM) == {2})
+> 
+>     # 15. coverage: the hourly increment that reaches tmax counts in growth (choice 13)
+>     mt4 = pd.DataFrame(dict(HARPNUM=5, t_h=t0 + np.arange(0, 11.0), USFLUX=[1.0] * 10 + [3.0], AREA_ACR=1.0, LON_FWT=0.0, QUALITY=0))
+>     mt4 = pd.concat([mt4, mt4.iloc[[-1]].assign(t_h=t0 + 11.0, USFLUX=2.0)], ignore_index=True)
+>     tm4, ed4 = flux_max(mt4)
+>     C4 = coverage(mt4, pd.DataFrame(dict(hemisphere="N", tmax_h=tm4, tmax_edge=ed4)), [5]).set_index(["branch", "variable"])
+>     check("increment into tmax included in the growth coverage", C4.loc[("growth", "USFLUX"), "cov_den"] == 2.0
+>           and C4.loc[("decay", "USFLUX"), "cov_den"] == 1.0)
+> 
+>     # 16. end-to-end on synthetic tables: noise unavailable (no 1 h lag) and zero candidate pairs (review points 2, 4)
+>     def synth(lags_noise):
+>         tb = float(pd.Timestamp("2014-01-01 12:00").value // 3_600_000_000_000)
+>         rows = [dict(role="daily", HARPNUM=hp_, t_h=tb + 24 * dd, T=1000 * 1.12 ** dd) for hp_, nd_ in ((1, 5), (2, 4)) for dd in range(nd_)]
+>         nd = len(rows)
+>         rows += [dict(role="noise", HARPNUM=r_["HARPNUM"], t_h=r_["t_h"] + lags_noise[j_ % len(lags_noise)],
+>                       T=r_["T"] * np.exp(0.01 * (-1) ** j_)) for j_, r_ in enumerate(rows[:nd])]
+>         Ms = pd.DataFrame(rows)
+>         Ms["mid"], Ms["Tp"], Ms["status"], Ms["npix"], Ms["LON"], Ms["LAT"] = np.arange(len(Ms)), 0.8 * Ms["T"], "ok", 1000, 0.0, 20.0
+>         Ms["T_REC"], Ms["in_manifest"], Ms["NPIX_meta"] = [f"t{x:.0f}" for x in Ms.t_h], True, 1000.0
+>         Ps = pd.DataFrame(dict(HARPNUM=Ms.HARPNUM[nd:].to_numpy(), lag=[lags_noise[j_ % len(lags_noise)] for j_ in range(nd)],
+>                                mid_d=np.arange(nd), mid_h=np.arange(nd, 2 * nd)))
+>         Hs = pd.DataFrame(dict(hemisphere=["N", "N"], tmax_h=[tb + 30, tb], tmax_rec=["a", "b"], tmax_edge=[False, True],
+>                                t_first_h=[tb - 24, tb - 24]), index=pd.Index([1, 2], name="HARPNUM"))
+>         ms = pd.DataFrame(dict(HARPNUM=1, t_h=tb + np.arange(0, 120.0), QUALITY=0, LON_FWT=0.0, USFLUX=1e21, AREA_ACR=100.0))
+>         return analyse(Ms, Ps, Hs, ms, [1, 2])
+>     RA = synth((2, 3, 4, 5))
+>     write_products(tmp / "A", RA, {"tables": []}, {"step": "selftest"})
+>     resA = json.loads((tmp / "A/RESULT.json").read_text())
+>     fA = RA["F"]
+>     check("no global gamma(1 h) -> noise unavailable, sigma null in JSON",
+>           resA["noise"]["T"]["available"] is False and resA["noise"]["T"]["global_unit"]["gamma_1h"] is None
+>           and all(np.isnan(RA["M"].sigma_ln_T)))
+>     check("noise unavailable -> every noise-dependent count NaN, others kept",
+>           fA[fA.noise_dependent].value.isna().all() and fA[~fA.noise_dependent].value.notna().all())
+>     check("noise unavailable -> PAIRS.csv written with header only", list(pd.read_csv(tmp / "A/PAIRS.csv").columns) == PAIR_COLS
+>           and len(pd.read_csv(tmp / "A/PAIRS.csv")) == 0)
+>     check("noise unavailable -> D-L1 unavailable", resA["D_L1"]["primary"]["examine_D_L1"] == "unavailable")
+>     RB = synth((1, 2, 3, 4, 5))
+>     write_products(tmp / "B", RB, {"tables": []}, {"step": "selftest"})
+>     fB = RB["F"].set_index(["proxy", "noise_scale", "scope", "hemisphere", "branch", "quantity", "dlon_cut"]).value
+>     check("zero candidate pairs: no crash, intensity counts 0, D-L1 yes (cells < 100)", RB["noise"]["T"]["available"]
+>           and len(RB["PR"]) == 0 and fB[("T", "primary", "primary", "N", "growth", "intensity_harps", "all")] == 0
+>           and RB["D_L1"]["primary"]["examine_D_L1"] == "yes")
+>     check("windows partitioned: 5 descriptive = 1 primary + 2 straddle + 2 edge-HARP",
+>           fB[("T", "primary", "descriptive", "N", "all", "centred_windows", "all")] == 5
+>           and fB[("T", "primary", "primary", "N", "all", "centred_windows", "all")] == 1
+>           and fB[("T", "primary", "excluded", "N", "straddle", "centred_windows", "all")] == 2
+>           and fB[("T", "primary", "excluded", "N", "tmax_edge_harp", "centred_windows", "all")] == 2
+>           and fB[("T", "primary", "excluded", "N", "all", "partition_check_ok", "all")] == 1)
+>     eB = RB["E"][RB["E"].proxy == "T"].set_index(["HARPNUM", "t_h"]).sort_index()
+>     first = eB.iloc[0]
+>     check("age and one-sided differences for an epoch without centred derivative",
+>           not first.has_centred and first.age_d == 1.0 and abs(first.fwd_Tdot - 120.0) < 1e-9 and np.isnan(first.bwd_Tdot)
+>           and fB[("T", "primary", "sensitivity_onesided", "N", "all", "onesided_windows", "all")] == 7)
+>     check("age of every daily map in T_BY_MAP", RB["M"][RB["M"].role == "daily"].age_d.notna().all())
+>     check("empty semivariogram -> unavailable, no error", not np.isfinite(semivariogram([], [], [], 1)["sigma_ln"]))
+950,951c1183,1184
+<     if a.dry and (not a.limit_harps or not str(Path(a.out).resolve()).startswith("/tmp/")):
+<         raise SystemExit("--dry needs --limit-harps K and an --out directory under /tmp")
+---
+>     if a.dry and (a.limit_harps is None or a.limit_harps <= 0 or not str(Path(a.out).resolve()).startswith("/tmp/")):
+>         raise SystemExit("--dry needs --limit-harps K with K > 0 and an --out directory under /tmp")

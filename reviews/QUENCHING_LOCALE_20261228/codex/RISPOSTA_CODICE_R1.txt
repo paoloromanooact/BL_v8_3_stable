@@ -1,0 +1,37 @@
+**MODIFICO il codice L0, giro 1, prima della corsa sul campione.** Il protocollo e l’addendum dei semi corrispondono alla ricevuta. Ho confermato i cinque conteggi delle coppie sui nomi e riprodotto 34/34 controlli sintetici in memoria. Il selftest integrale richiede scrittura in `/tmp`. La prova su 20 HARP registra il codice `67ff6923…`, mentre la versione in revisione è `b5ed2465…`. La revisione riguarda la fattibilità locale delle eq. (1)–(2) e della previsione 3 del § 11.
+
+### Punti bloccanti
+
+1. **Validità delle mappe (§§ 2–3).** Il filtro controlla un proxy alla volta. Su una mappa sintetica ho ottenuto `T = 137,29 G` e `T′ = 0`: il codice la ammette per T. Il § 2 richiede entrambi finiti e positivi. Usare una maschera comune per terzili, rumore, derivate e coppie. [Filtro](/home/gianluca/BL_v8_3_stable/scripts/local_dq_l0.py:183)
+2. **Rumore indisponibile (§§ 3, 8, 10).** Con soli ritardi 2–5 h ho riprodotto `available=True` benché mancasse γ(1 h). Con zero coppie candidate ho riprodotto un `IndexError`. Gestire entrambi i casi fino alla scrittura dei prodotti, con conteggi dipendenti dal rumore indisponibili, `null` nel JSON e intestazione in `PAIRS.csv` anche quando è vuoto. [Stima del rumore](/home/gianluca/BL_v8_3_stable/scripts/local_dq_l0.py:234)
+3. **Decisione D-L1 (§ 9).** Una mediana R mancante diventa `false`. L’OR deve dare **sì** appena una condizione è vera, **no** quando tutte sono valutabili e false, **indisponibile** negli altri casi. Vale anche per le quattro celle di intensità. [Decisione](/home/gianluca/BL_v8_3_stable/scripts/local_dq_l0.py:702)
+4. **Prodotti dei §§ 4–5 e 8.** Aggiungere le differenze unilaterali come sensibilità e l’età per ogni epoca giornaliera, comprese quelle senza derivata centrata. `harps_with_sig_Tdot` include oggi finestre a cavallo e massimi al bordo: distinguere il totale descrittivo dal conteggio primario e riportare le esclusioni. [Derivate](/home/gianluca/BL_v8_3_stable/scripts/local_dq_l0.py:307) · [Tabella](/home/gianluca/BL_v8_3_stable/scripts/local_dq_l0.py:425)
+5. **Traccia delle letture (§ 1.4).** `ACCESS.json` conserva un digest aggregato dei FITS. Se Br viene letto e la bitmap fallisce, si perde anche la traccia del Br. Registrare per segmento percorso, esito e impronta dei byte letti quando disponibile. [Lettura](/home/gianluca/BL_v8_3_stable/scripts/local_dq_l0.py:165) · [Registro](/home/gianluca/BL_v8_3_stable/scripts/local_dq_l0.py:724)
+
+### Le 15 scelte
+
+| N. | Esito | Indicazione |
+|---|---|---|
+| 1 | Conforme | Giornaliera con oraria a ±h, stessa HARP. Confermati i conteggi a tutti i ritardi. |
+| 2 | Conforme | SHA delle orarie registrato come impronta alla lettura. Completare il registro come al punto 5. |
+| 3 | Da cambiare | Eliminare i duplicati identici. Segnalare le chiavi discordanti e fermarsi prima dei calcoli, evitando una scelta per ordine di file. Ho verificato zero conflitti nelle HARP selezionate. |
+| 4 | Da cambiare | Terzili sul campione valido comune del punto 1. Bordi degli intervalli, indice di cella e semi conformi. |
+| 5 | Conforme | Regola locale e alternativa nelle sole unità interessate. Correggere il caso globale del punto 2. |
+| 6 | Conforme | SE campionaria sulle repliche stimabili, numero di repliche finite registrato. |
+| 7 | Conforme | Centro valido, intervallo effettivo e G/giorno. Integrare la sensibilità del punto 4. |
+| 8 | Conforme | Repliche congiunte per HARP con \(D\Sigma_TD^\top\), inclusa la covarianza delle mappe condivise. |
+| 9 | Conforme | Orientamento, soglie, segni e conservazione delle candidate `none` corretti. |
+| 10 | Conforme | Primo massimo valido e definizione del bordo corretti. Applicare la distinzione anche ai riepiloghi. |
+| 11 | Da cambiare | Separare i conteggi come al punto 4. I quantili vanno bene, indicando che quelli delle coppie per HARP riguardano le HARP con almeno una coppia della categoria. |
+| 12 | Conforme | Per le coppie usare N/S, T e scala primaria. Per R usare un voto per HARP disponibile e riportare la variante senza bordo. Correggere l’OR del punto 3. |
+| 13 | Conforme | 49 record validi, sottoinsieme alle 12 TAI, numeratore anche negativo. Includere l’incremento orario che arriva al massimo. |
+| 14 | Conforme | Zero neutro per il cambio di segno e percentile lineare. |
+| 15 | Da cambiare | Richiedere `K > 0`. Oggi `--limit-harps -1` seleziona tutte le HARP salvo l’ultima. |
+
+### Oscillazione orbitale
+
+**Basta una nota di esecuzione e di limite nell’esito L0.** Le 17.976 epoche selezionate sono tutte alle 12:00 TAI. Questo attenua la componente ripetibile a 12/24 h nella differenza su 48 h. La cancellazione esatta richiede fase e ampiezza stabili.
+
+Nelle coppie a 1–5 h la modulazione può alterare γ(h). **Il bias dell’intercetta può avere entrambi i segni**, quindi eviterei di definire prudenziali i conteggi. Inoltre, un aumento di σ_c rende più severa la soglia d’intensità ma allarga la banda di compatibilità della simmetria. Per √γ(1 h) valgono le condizioni d’indipendenza del § 3.
+
+Non richiedo una diagnostica per fase né un emendamento L0: un estremo è sempre alle 12 TAI e il ritardo determina le ore accessibili all’altro. Per D-L1 fisserei prima dell’analisi una correzione basata sulla velocità orbitale oppure differenze a 24 h esatte, se compatibili con la scala temporale da misurare.
