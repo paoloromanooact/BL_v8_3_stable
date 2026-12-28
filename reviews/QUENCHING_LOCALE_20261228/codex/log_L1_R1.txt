@@ -1792,3 +1792,124 @@ def measure_legacy(br, bitmap, header, threshold=THRESHOLD_G, max_abs_br=MAX_ABS
 
 codex
 Ho verificato la convenzione di segno nella pipeline v8.4. Nella bozza L2 distinguerò la soglia per rilevare il termine dinamico dalla capacità di stimare il rapporto \(b/a\), da cui dipende \(\tau_{\mathrm{loc}}\).
+codex
+## L1, giro 1 — ACCETTO con modifiche
+
+Verifica locale delle eq. (1)–(2) e delle due forme dell’eq. (8), con riferimento alla previsione 3 del § 11 della nota. L1–L4 usano HMI giornaliero. L’acquisizione a 3 ore già decisa da Gianluca resta separata.
+
+**§ 1 — MODIFICO i punti 2–3.** «Dopo il congelamento L1+L2 e il superamento dei criteri sintetici, applicare alla sola epoca di risposta `status == ok`, `valid_bl == 1`, `npos ≥ 20`, `nneg ≥ 20`, `d_cm > 0` finito, latitudine e `sintilt` finiti e `hale_sign ∈ {−1,+1}`. Conservare tilt nulli o negativi e regioni anti-Hale. La derivata resta quella di L0, anche se una mappa agli estremi della finestra non supera i filtri della risposta. Richiedere almeno due epoche valide per coppia HARP–ramo. Riportare le perdite per ramo, emisfero, longitudine, \(T\) e \(|\dot T|\).» I filtri di W sono appropriati per la misura. L2 deve riprodurli perché la selezione può dipendere dalla morfologia.
+
+**§ 2 — MODIFICO il confronto dai pixel.** «Usare gli stessi pixel `strong` di `measure_v84`, lo stesso \(R_\odot\) e le stesse aree. Posti \(s=\operatorname{sign}(\lambda_{\rm mean})\) e \(L_{\rm Hale}\) il segno *atteso* della polarità leading secondo P1c, definire
+\[
+e_{\rm pix}=-s\,L_{\rm Hale}\,2R_\odot
+\frac{\sum_k B_{r,k}A_k\sin\lambda_k}{\sum_k |B_{r,k}|A_k}.
+\]
+Esprimere il risultato in Mm. Nel bipolo puntiforme bilanciato l’accordo con \(e\) vale al primo ordine nella separazione. Nel selftest verificare segno e fattore due in entrambi gli emisferi, nei cicli pari e dispari, per Hale e anti-Hale. Riportare anche la variante bilanciata, sostituendo il rapporto con metà della differenza delle medie di \(\sin\lambda\) pesate per flusso nelle due polarità.» La variante bilanciata diagnostica il contributo dello sbilanciamento di flusso.
+
+**§ 3 — MODIFICO l’ultimo punto.** «Profilare un livello \(e_{ir}\) per HARP e ramo, con \(a,b\) comuni nel test primario. Raggruppare l’incertezza per HARP, conservando insieme entrambi i rami. Usare \(x={\rm LON}/50^\circ\), \(x^2\) e \(B_0/7{,}25^\circ\).» Così un salto di livello fra rami non identifica \(b\).
+
+**§ 4 — MODIFICO.** «Mantenere come primario \(y_{it}=e_{ir}\,q(T,\dot T)\,G(x,B_0)+\varepsilon_{it}\), con \(G\) e il denominatore di \(q\) positivi sul supporto del fit e ai riferimenti. Confrontare M2 e M1 con \(({\rm SSE}_{M1}-{\rm SSE}_{M2})/{\rm SSE}_{M1}\), calibrato in L2. Un favore per il quenching richiede anche \(\hat b>0\). Affiancare un controllo additivo con intercette HARP–ramo, gli stessi controlli geometrici additivi e termini \(\tilde T^2,\widetilde{\dot T}^{\,2}\), con contrasto in Mm.»
+
+Preferisco il moltiplicativo per le eq. (1)–(2). I livelli vicini a zero danno poca leva e i livelli negativi si attenuano verso zero. L’additivo proposto imporrebbe lo stesso spostamento firmato a tutte le HARP, anche a quelle con livello nullo. Il controllo additivo misura quella diversa associazione senza attribuirle un \(\tau_{\rm loc}\).
+
+«Fissare \(T_{\rm ref}\) alla mediana di \(T\) sugli estremi distinti delle coppie primarie di intensità di L0. Entro \(|\ln(T/T_{\rm ref})|\le0{,}10\), usare l’intersezione degli intervalli P10–P90 di \(|\dot T|\) dei rami confrontati e calcolare P25/P75 sulle epoche distinte nel supporto risultante. Per N–S richiedere il supporto di entrambi gli emisferi agli stessi riferimenti. Verificare che gli estremi abbiano appoggio entro HARP–ramo in fasce di longitudine comuni e ricontrollare dopo i filtri, senza spostare i riferimenti. Senza appoggio, il contrasto è non decidibile. Riportare \(\Delta\) in percentuale e la mediana dei contrasti firmati \(e_{ir}(q_{\rm alto}-q_{\rm basso})\) a \(G=1\), dando lo stesso peso totale a ogni HARP. Riportare \(\tau_{\rm loc}\) solo con una regione congiunta calibrata per \((a,b)\) compatibile con \(a,b>0\) e con un intervallo finito del rapporto.»
+
+**§ 5 — ACCETTO**, con questo chiarimento da inserire. «La differenza fra rami confronta due contrasti entro ramo sullo stesso supporto. La rarità delle coppie dirette \(+\dot T/-\dot T\) limita la verifica a parità di modulo e segno opposto. Applicare separatamente i criteri L2 al contrasto fra rami e a N–S.»
+
+**§ 6 — MODIFICO.** «Adottare i criteri della bozza L2. Distinguere il nullo statistico dal nullo fisico con geometria in evoluzione. A \(a=0\) misurare la potenza in funzione di \(b\) o \(\Delta\), poiché il rapporto \(b/a\) è indefinito. Distinguere la rilevabilità di \(b\) dalla precisione su \(\tau_{\rm loc}\).»
+
+**§ 7 — ACCETTO.** Aggiungere ai selftest il flusso sbilanciato, due rami con livelli diversi e \(b=0\), e la propagazione di una perturbazione di mappa a tutte le finestre che la condividono.
+
+## `docs/PROTOCOL_LOCAL_DQ_L2_DRAFT.md`
+
+# Protocollo L2 — calibrazione del quenching dinamico locale
+
+**Bozza rev. 1 · Codex · 28/12/2026.** Pilastro quenching HMI. Risponde alle eq. (1)–(2), al confronto locale fra le due forme dell’eq. (8) e alla previsione 3 del § 11. \(\tau_{\rm loc}\) è la scala regionale del modello con \(B_{\max}\) e pendenze medie su circa 48 h. Prima dell’apertura della risposta, congelare L1+L2, configurazioni, codice e semi dopo revisione Claude–Codex. Per L2 sono ammessi i prodotti predittivi di L0, i metadati ammessi da L0 e le mappe sintetiche.
+
+### 1. Disegno e riferimenti
+
+Conservare il disegno giornaliero di L0: HARP, epoche, finestre condivise, rami, emisferi, geometria di osservazione e scale di rumore. Fissare i riferimenti esclusivamente da L0 secondo L1. Per verificare l’appoggio, usare fasce di LON di \(20^\circ\) a partire da \(-50^\circ\). Nella fascia di \(T_{\rm ref}\), richiedere per ciascun gruppo confrontato almeno 10 HARP con una coppia dello stesso ramo che raggiunga i due quartili esterni (\(\le v_{25}\) e \(\ge v_{75}\)) nelle fasce di LON rappresentate da entrambi i gruppi, con \(|\Delta{\rm LON}|\le30^\circ\). Verificare di nuovo dopo i filtri sintetici e, se si apre L4, dopo quelli osservati. Riportare conteggi e perdite. I riferimenti restano fissi anche nel bootstrap.
+
+### 2. Sequenze sintetiche e iniezioni
+
+- **Nullo statistico.** Generare sotto M1 con \(b=0\), sia con \(a=0\) sia con il calo statico del 20%. Variare la dispersione entro HARP, includere correlazione temporale e scenari con livelli regionali prossimi a zero o negativi. Usare questi scenari per verificare il fit e misurare quanta informazione si perde con livelli deboli.
+- **Nullo di sola geometria.** Per ogni sequenza L0 costruire su griglia CEA un bipolo di due concentrazioni gaussiane di flusso opposto e due concentrazioni diffuse più deboli. Usare le date, la latitudine e la longitudine della sequenza. Normalizzare il picco centrale liscio al \(T\) di progetto. Far evolvere separazione, tilt e larghezze con l’età nel ramo, e spostare il bordo della bitmap rispetto alle concentrazioni diffuse. Includere flussi bilanciati e sbilanciati, geometria speculare e bordo est/ovest asimmetrico. Le ali devono attraversare 100 G e una parte delle sequenze deve poter perdere il requisito dei 20 pixel. Includere scenari in cui campo e geometria coevolvono per effetto della stessa età di ramo. La legge di tilt e separazione dipende dall’età e dalla geometria assegnata, senza moltiplicatore dinamico. Registrare prima del congelamento ampiezze, distribuzioni, frazioni di scenario e controlli di realismo sui soli predittori L0. Salvare per ogni sequenza sia il dipolo sintetico prima delle soglie sia quello misurato dopo le soglie.
+- **Perturbazioni congiunte.** Per ciascuna sequenza sintetica conservare la versione pulita e produrre versioni perturbate delle stesse mappe. Combinare errore di guadagno per mappa ed errore spazialmente correlato sulle concentrazioni e ai bordi della bitmap. Fissare le ampiezze prima del congelamento, verificando a valle le due scale L0 di \({\rm SD}(\delta\ln T)\). Per \(|{\rm LON}|\ge20^\circ\) includere anche uno scenario con scala globale raddoppiata come prova di sensibilità. Perturbare ogni mappa una sola volta per replica. Ricalcolare congiuntamente \(T,T',\dot T,d,\sin\gamma,e,e_{\rm pix}\) e la validità con le routine L0/P1. Tenere fissi i rami da USFLUX di L0. Una mappa che perde la validità BL può ancora concorrere alla derivata, come in L1.
+- **Cali noti.** Applicare \(q\) al livello firmato sintetico prima di aggiungere la discrepanza geometrica e l’errore congiunto. Operativamente, alla risposta rimisurata della sequenza nulla aggiungere \(\mu_{ir}G[q_{\rm inj}(T_{\rm pulito},\dot T_{\rm pulito})-q_{\rm nullo}(T_{\rm pulito})]\), dove \(\mu_{ir}\) è il livello assegnato alla sequenza. Conservare predittori e selezione delle mappe perturbate. È un’iniezione sulla risposta, mentre il nullo geometrico passa integralmente dai pixel. Includere \(\Delta=20\%\), N–S a \(20/0\) e \(0/20\) punti, uguaglianza N–S a calo 0 e 20%, e differenza fra rami di 0 e \(\pm10\) punti. Per i nulli geometrici conservare anche le differenze apparenti prodotte dalla sola procedura di misura.
+
+### 3. Calibrazione e apertura
+
+Usare per ogni scenario 1000 repliche di calibrazione e 1000 repliche indipendenti di verifica. Fissare la soglia primaria al maggiore dei P95 della statistica direzionale fra i nulli di calibrazione, assegnando statistica zero se \(\hat b\le0\). Costruire gli intervalli con bootstrap per HARP, mantenendo intere le sequenze e assegnando un’identità distinta a ogni copia ricampionata. Calibrare gli intervalli al 95% sulle repliche di calibrazione, includendo il controllo della copertura vicino ad \(a=0\). Usare 2000 ricampionamenti per gli intervalli L4. Registrare separatamente errori di fit, stime al bordo e assenza di supporto. Nei calcoli di potenza, tutti questi casi contano come mancati recuperi.
+
+In verifica, richiedere **al massimo 62/1000** falsi favori per ogni nullo, falsi contrasti N–S a parità di calo e false equivalenze alle frontiere \(\pm10\). Applicare la stessa tolleranza alle mancate coperture degli intervalli nominali. Per un recupero richiedere **limite inferiore di Wilson bilaterale al 95% ≥ 80%**. I recuperi sono il favore nella direzione prevista a \(\Delta=20\%\), un intervallo N–S interamente dalla parte corretta a \(\pm20\) punti e un intervallo fra rami interamente dentro \((-10,+10)\) a differenza zero. Verificare separatamente ciascun esito. Se fallisce la calibrazione, esito «non calibrato». Se passa la calibrazione ma manca il recupero, esito «non decidibile per potenza». In entrambi i casi quel verdetto resta chiuso. Un esito favorevole resta condizionato alle geometrie simulate.
+
+### 4. Minimo \(\tau_{\rm loc}\) rilevabile alle giornaliere
+
+Fissare \(a>0\) per un calo statico del 20% tra P25 e P75 di \(T\), usando le epoche di riferimento L0. Con \(x_p=T_p/2000\,{\rm G}\), usare \(a=0{,}20/(0{,}80 x_{75}^2-x_{25}^2)\). Se il denominatore è non positivo, dichiarare quello scenario non realizzabile al contrasto prescritto. Iniettare \(b=a(\tau_{\rm loc}/{\rm giorno})^2\) per \(\tau_{\rm loc}\in\{0{,}25;0{,}5;1;2;4;8;16\}\) giorni. Riportare per ogni punto il calo indotto, la potenza e l’intervallo di Wilson con entrambe le scale L0. Il minimo è il primo punto della griglia con limite inferiore ≥ 80% e calibrazione valida. Se nessuno passa, riportare «soglia non raggiunta fino a 16 giorni negli scenari simulati». A \(a=0\), ripetere agli stessi valori numerici di \(b\) e riportare \(b,\Delta\) e potenza.
+
+Separatamente, misurare con quale frequenza la regione congiunta per \((a,b)\) consente un intervallo finito e calibrato di \(\tau_{\rm loc}\). I risultati quantificano la sensibilità sul disegno giornaliero e sulle pendenze a 48 h. La sensibilità alle variazioni all’interno di quella finestra richiede un protocollo dedicato.
+
+### 5. Prodotti
+
+Salvare in `results/LOCAL_DQ_L1L4/` configurazione, impronte degli ingressi, tabella dei semi, esiti per replica, conteggi di supporto, calibrazione, curve di potenza e decisione per ciascun contrasto. Usare una fascia di semi dedicata, verificata e registrata prima del congelamento. Eseguire le campagne lunghe nella finestra notturna concordata, con ripresa per scenario e replica.
+tokens used
+45,243
+## L1, giro 1 — ACCETTO con modifiche
+
+Verifica locale delle eq. (1)–(2) e delle due forme dell’eq. (8), con riferimento alla previsione 3 del § 11 della nota. L1–L4 usano HMI giornaliero. L’acquisizione a 3 ore già decisa da Gianluca resta separata.
+
+**§ 1 — MODIFICO i punti 2–3.** «Dopo il congelamento L1+L2 e il superamento dei criteri sintetici, applicare alla sola epoca di risposta `status == ok`, `valid_bl == 1`, `npos ≥ 20`, `nneg ≥ 20`, `d_cm > 0` finito, latitudine e `sintilt` finiti e `hale_sign ∈ {−1,+1}`. Conservare tilt nulli o negativi e regioni anti-Hale. La derivata resta quella di L0, anche se una mappa agli estremi della finestra non supera i filtri della risposta. Richiedere almeno due epoche valide per coppia HARP–ramo. Riportare le perdite per ramo, emisfero, longitudine, \(T\) e \(|\dot T|\).» I filtri di W sono appropriati per la misura. L2 deve riprodurli perché la selezione può dipendere dalla morfologia.
+
+**§ 2 — MODIFICO il confronto dai pixel.** «Usare gli stessi pixel `strong` di `measure_v84`, lo stesso \(R_\odot\) e le stesse aree. Posti \(s=\operatorname{sign}(\lambda_{\rm mean})\) e \(L_{\rm Hale}\) il segno *atteso* della polarità leading secondo P1c, definire
+\[
+e_{\rm pix}=-s\,L_{\rm Hale}\,2R_\odot
+\frac{\sum_k B_{r,k}A_k\sin\lambda_k}{\sum_k |B_{r,k}|A_k}.
+\]
+Esprimere il risultato in Mm. Nel bipolo puntiforme bilanciato l’accordo con \(e\) vale al primo ordine nella separazione. Nel selftest verificare segno e fattore due in entrambi gli emisferi, nei cicli pari e dispari, per Hale e anti-Hale. Riportare anche la variante bilanciata, sostituendo il rapporto con metà della differenza delle medie di \(\sin\lambda\) pesate per flusso nelle due polarità.» La variante bilanciata diagnostica il contributo dello sbilanciamento di flusso.
+
+**§ 3 — MODIFICO l’ultimo punto.** «Profilare un livello \(e_{ir}\) per HARP e ramo, con \(a,b\) comuni nel test primario. Raggruppare l’incertezza per HARP, conservando insieme entrambi i rami. Usare \(x={\rm LON}/50^\circ\), \(x^2\) e \(B_0/7{,}25^\circ\).» Così un salto di livello fra rami non identifica \(b\).
+
+**§ 4 — MODIFICO.** «Mantenere come primario \(y_{it}=e_{ir}\,q(T,\dot T)\,G(x,B_0)+\varepsilon_{it}\), con \(G\) e il denominatore di \(q\) positivi sul supporto del fit e ai riferimenti. Confrontare M2 e M1 con \(({\rm SSE}_{M1}-{\rm SSE}_{M2})/{\rm SSE}_{M1}\), calibrato in L2. Un favore per il quenching richiede anche \(\hat b>0\). Affiancare un controllo additivo con intercette HARP–ramo, gli stessi controlli geometrici additivi e termini \(\tilde T^2,\widetilde{\dot T}^{\,2}\), con contrasto in Mm.»
+
+Preferisco il moltiplicativo per le eq. (1)–(2). I livelli vicini a zero danno poca leva e i livelli negativi si attenuano verso zero. L’additivo proposto imporrebbe lo stesso spostamento firmato a tutte le HARP, anche a quelle con livello nullo. Il controllo additivo misura quella diversa associazione senza attribuirle un \(\tau_{\rm loc}\).
+
+«Fissare \(T_{\rm ref}\) alla mediana di \(T\) sugli estremi distinti delle coppie primarie di intensità di L0. Entro \(|\ln(T/T_{\rm ref})|\le0{,}10\), usare l’intersezione degli intervalli P10–P90 di \(|\dot T|\) dei rami confrontati e calcolare P25/P75 sulle epoche distinte nel supporto risultante. Per N–S richiedere il supporto di entrambi gli emisferi agli stessi riferimenti. Verificare che gli estremi abbiano appoggio entro HARP–ramo in fasce di longitudine comuni e ricontrollare dopo i filtri, senza spostare i riferimenti. Senza appoggio, il contrasto è non decidibile. Riportare \(\Delta\) in percentuale e la mediana dei contrasti firmati \(e_{ir}(q_{\rm alto}-q_{\rm basso})\) a \(G=1\), dando lo stesso peso totale a ogni HARP. Riportare \(\tau_{\rm loc}\) solo con una regione congiunta calibrata per \((a,b)\) compatibile con \(a,b>0\) e con un intervallo finito del rapporto.»
+
+**§ 5 — ACCETTO**, con questo chiarimento da inserire. «La differenza fra rami confronta due contrasti entro ramo sullo stesso supporto. La rarità delle coppie dirette \(+\dot T/-\dot T\) limita la verifica a parità di modulo e segno opposto. Applicare separatamente i criteri L2 al contrasto fra rami e a N–S.»
+
+**§ 6 — MODIFICO.** «Adottare i criteri della bozza L2. Distinguere il nullo statistico dal nullo fisico con geometria in evoluzione. A \(a=0\) misurare la potenza in funzione di \(b\) o \(\Delta\), poiché il rapporto \(b/a\) è indefinito. Distinguere la rilevabilità di \(b\) dalla precisione su \(\tau_{\rm loc}\).»
+
+**§ 7 — ACCETTO.** Aggiungere ai selftest il flusso sbilanciato, due rami con livelli diversi e \(b=0\), e la propagazione di una perturbazione di mappa a tutte le finestre che la condividono.
+
+## `docs/PROTOCOL_LOCAL_DQ_L2_DRAFT.md`
+
+# Protocollo L2 — calibrazione del quenching dinamico locale
+
+**Bozza rev. 1 · Codex · 28/12/2026.** Pilastro quenching HMI. Risponde alle eq. (1)–(2), al confronto locale fra le due forme dell’eq. (8) e alla previsione 3 del § 11. \(\tau_{\rm loc}\) è la scala regionale del modello con \(B_{\max}\) e pendenze medie su circa 48 h. Prima dell’apertura della risposta, congelare L1+L2, configurazioni, codice e semi dopo revisione Claude–Codex. Per L2 sono ammessi i prodotti predittivi di L0, i metadati ammessi da L0 e le mappe sintetiche.
+
+### 1. Disegno e riferimenti
+
+Conservare il disegno giornaliero di L0: HARP, epoche, finestre condivise, rami, emisferi, geometria di osservazione e scale di rumore. Fissare i riferimenti esclusivamente da L0 secondo L1. Per verificare l’appoggio, usare fasce di LON di \(20^\circ\) a partire da \(-50^\circ\). Nella fascia di \(T_{\rm ref}\), richiedere per ciascun gruppo confrontato almeno 10 HARP con una coppia dello stesso ramo che raggiunga i due quartili esterni (\(\le v_{25}\) e \(\ge v_{75}\)) nelle fasce di LON rappresentate da entrambi i gruppi, con \(|\Delta{\rm LON}|\le30^\circ\). Verificare di nuovo dopo i filtri sintetici e, se si apre L4, dopo quelli osservati. Riportare conteggi e perdite. I riferimenti restano fissi anche nel bootstrap.
+
+### 2. Sequenze sintetiche e iniezioni
+
+- **Nullo statistico.** Generare sotto M1 con \(b=0\), sia con \(a=0\) sia con il calo statico del 20%. Variare la dispersione entro HARP, includere correlazione temporale e scenari con livelli regionali prossimi a zero o negativi. Usare questi scenari per verificare il fit e misurare quanta informazione si perde con livelli deboli.
+- **Nullo di sola geometria.** Per ogni sequenza L0 costruire su griglia CEA un bipolo di due concentrazioni gaussiane di flusso opposto e due concentrazioni diffuse più deboli. Usare le date, la latitudine e la longitudine della sequenza. Normalizzare il picco centrale liscio al \(T\) di progetto. Far evolvere separazione, tilt e larghezze con l’età nel ramo, e spostare il bordo della bitmap rispetto alle concentrazioni diffuse. Includere flussi bilanciati e sbilanciati, geometria speculare e bordo est/ovest asimmetrico. Le ali devono attraversare 100 G e una parte delle sequenze deve poter perdere il requisito dei 20 pixel. Includere scenari in cui campo e geometria coevolvono per effetto della stessa età di ramo. La legge di tilt e separazione dipende dall’età e dalla geometria assegnata, senza moltiplicatore dinamico. Registrare prima del congelamento ampiezze, distribuzioni, frazioni di scenario e controlli di realismo sui soli predittori L0. Salvare per ogni sequenza sia il dipolo sintetico prima delle soglie sia quello misurato dopo le soglie.
+- **Perturbazioni congiunte.** Per ciascuna sequenza sintetica conservare la versione pulita e produrre versioni perturbate delle stesse mappe. Combinare errore di guadagno per mappa ed errore spazialmente correlato sulle concentrazioni e ai bordi della bitmap. Fissare le ampiezze prima del congelamento, verificando a valle le due scale L0 di \({\rm SD}(\delta\ln T)\). Per \(|{\rm LON}|\ge20^\circ\) includere anche uno scenario con scala globale raddoppiata come prova di sensibilità. Perturbare ogni mappa una sola volta per replica. Ricalcolare congiuntamente \(T,T',\dot T,d,\sin\gamma,e,e_{\rm pix}\) e la validità con le routine L0/P1. Tenere fissi i rami da USFLUX di L0. Una mappa che perde la validità BL può ancora concorrere alla derivata, come in L1.
+- **Cali noti.** Applicare \(q\) al livello firmato sintetico prima di aggiungere la discrepanza geometrica e l’errore congiunto. Operativamente, alla risposta rimisurata della sequenza nulla aggiungere \(\mu_{ir}G[q_{\rm inj}(T_{\rm pulito},\dot T_{\rm pulito})-q_{\rm nullo}(T_{\rm pulito})]\), dove \(\mu_{ir}\) è il livello assegnato alla sequenza. Conservare predittori e selezione delle mappe perturbate. È un’iniezione sulla risposta, mentre il nullo geometrico passa integralmente dai pixel. Includere \(\Delta=20\%\), N–S a \(20/0\) e \(0/20\) punti, uguaglianza N–S a calo 0 e 20%, e differenza fra rami di 0 e \(\pm10\) punti. Per i nulli geometrici conservare anche le differenze apparenti prodotte dalla sola procedura di misura.
+
+### 3. Calibrazione e apertura
+
+Usare per ogni scenario 1000 repliche di calibrazione e 1000 repliche indipendenti di verifica. Fissare la soglia primaria al maggiore dei P95 della statistica direzionale fra i nulli di calibrazione, assegnando statistica zero se \(\hat b\le0\). Costruire gli intervalli con bootstrap per HARP, mantenendo intere le sequenze e assegnando un’identità distinta a ogni copia ricampionata. Calibrare gli intervalli al 95% sulle repliche di calibrazione, includendo il controllo della copertura vicino ad \(a=0\). Usare 2000 ricampionamenti per gli intervalli L4. Registrare separatamente errori di fit, stime al bordo e assenza di supporto. Nei calcoli di potenza, tutti questi casi contano come mancati recuperi.
+
+In verifica, richiedere **al massimo 62/1000** falsi favori per ogni nullo, falsi contrasti N–S a parità di calo e false equivalenze alle frontiere \(\pm10\). Applicare la stessa tolleranza alle mancate coperture degli intervalli nominali. Per un recupero richiedere **limite inferiore di Wilson bilaterale al 95% ≥ 80%**. I recuperi sono il favore nella direzione prevista a \(\Delta=20\%\), un intervallo N–S interamente dalla parte corretta a \(\pm20\) punti e un intervallo fra rami interamente dentro \((-10,+10)\) a differenza zero. Verificare separatamente ciascun esito. Se fallisce la calibrazione, esito «non calibrato». Se passa la calibrazione ma manca il recupero, esito «non decidibile per potenza». In entrambi i casi quel verdetto resta chiuso. Un esito favorevole resta condizionato alle geometrie simulate.
+
+### 4. Minimo \(\tau_{\rm loc}\) rilevabile alle giornaliere
+
+Fissare \(a>0\) per un calo statico del 20% tra P25 e P75 di \(T\), usando le epoche di riferimento L0. Con \(x_p=T_p/2000\,{\rm G}\), usare \(a=0{,}20/(0{,}80 x_{75}^2-x_{25}^2)\). Se il denominatore è non positivo, dichiarare quello scenario non realizzabile al contrasto prescritto. Iniettare \(b=a(\tau_{\rm loc}/{\rm giorno})^2\) per \(\tau_{\rm loc}\in\{0{,}25;0{,}5;1;2;4;8;16\}\) giorni. Riportare per ogni punto il calo indotto, la potenza e l’intervallo di Wilson con entrambe le scale L0. Il minimo è il primo punto della griglia con limite inferiore ≥ 80% e calibrazione valida. Se nessuno passa, riportare «soglia non raggiunta fino a 16 giorni negli scenari simulati». A \(a=0\), ripetere agli stessi valori numerici di \(b\) e riportare \(b,\Delta\) e potenza.
+
+Separatamente, misurare con quale frequenza la regione congiunta per \((a,b)\) consente un intervallo finito e calibrato di \(\tau_{\rm loc}\). I risultati quantificano la sensibilità sul disegno giornaliero e sulle pendenze a 48 h. La sensibilità alle variazioni all’interno di quella finestra richiede un protocollo dedicato.
+
+### 5. Prodotti
+
+Salvare in `results/LOCAL_DQ_L1L4/` configurazione, impronte degli ingressi, tabella dei semi, esiti per replica, conteggi di supporto, calibrazione, curve di potenza e decisione per ciascun contrasto. Usare una fascia di semi dedicata, verificata e registrata prima del congelamento. Eseguire le campagne lunghe nella finestra notturna concordata, con ripresa per scenario e replica.
