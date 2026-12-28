@@ -131,3 +131,31 @@
   risposte artificiali); (2) driver del pilota P11b-3 (selftest, prova breve di timing in /tmp, proiezione del costo). Nessuno
   dei due legge risposte osservate né modifica il modulo congiunto. Io: revisione di Claude del modulo congiunto contro P11b §§ 4–7,
   poi giro 1 di Codex sul modulo.
+- **10:24 — Codex sul modulo congiunto, giro 1: MODIFICO** (`RISPOSTA_CODEX_P11B_JOINT_CODICE_R1.txt`, 6 bloccanti + 3). Punto 1
+  (perimetro): il file privato dei generatori avrebbe esportato beta_num, c_m1 (stima osservata di c!) e residui individuali,
+  vietati dal § 1 passo 2. Soluzione di Claude dentro il protocollo: file `P11B_NOISE_PARAMS_V2` con soli parametri del rumore,
+  adozione, aggregati e `mean_sha256`; la parte di media si ricalcola nel processo isolato (`attach_mean` → `observed_mean_part`,
+  ultimo passo di `train_m1` a rumore fissato) con verifica d'impronta; il pilota genera le repliche nel processo isolato. Punti 2–9
+  applicati (τ comuni con M2x: 381 τ, ~16 600 nodi per catalogo, profilo ~3,3 s a replica; parità e bordi in joint_lambda; coppie al
+  taglio; bande; MEMBERS senza cache e riscontro diretto con DESIGN/FOLDS; semi interi; adozione a conteggio intero). Selftest OK
+  (61 controlli). Agenti informati della nuova interfaccia. Giro 2 di Codex lanciato (diff in `DIFF_P11B_JOINT_R1_R2.diff`).
+- **10:36–10:45 — modulo congiunto ACCETTO di Codex al giro 3.** Giro 2: MODIFICO (1 punto: rifiuto ricorsivo della parte di media
+  annidata e caricamento dagli stessi byte verificati; accettata la separazione rumore/media senza revisione del perimetro, con
+  rilettura registrata in ACCESS.json e ricostruzione nel processo isolato). Testo trascritto; selftest OK (62 controlli, 186 s);
+  **giro 3 ACCETTO** (`RISPOSTA_CODEX_P11B_JOINT_CODICE_R3.txt`). sha256 del modulo accettato: cd6f4d9d9490fae7…
+  (si congela con FREEZE_P11B2 insieme ai driver). In attesa dei due agenti (driver P11b-2 e P11b-3).
+- **11:00–11:35 — driver completi.** P11b-2 (`scripts/eq8_p11b2_diag.py`): selftest 51/51; dry con risposte artificiali sui
+  disegni reali 22,5 min (8 processi), 106 fit convergenti, 77 coordinate di banda; stress del § 5 richiesti per ragioni strutturali.
+  P11b-3 (`scripts/eq8_p11b3_pilot.py`, nuovo): selftest 33/33; prova di timing in /tmp (8 processi, macchina carica) ~30 s per
+  replica → 60,4 h proiettate per sette scenari (pessimistica: a macchina scarica la ristima C2 MWO costa 2,1/4,6 s G0/G1; a un
+  processo ~9 s per replica → ~23–30 h a 12 processi). Decide il timing ufficiale. Modifica al modulo dopo l'ACCETTO: profilo a
+  blocchi anche con XN memorizzato (identico bit per bit; da far vedere a Codex con i driver). Revisione di Claude dei due driver:
+  nessuna obiezione bloccante. Ritocchi in corso (agenti): TIMING ufficiale improntato in ACCESS.json prima di aprire y; uso diretto
+  di jd.profile nel pilota. Prossimo: giro 1 di Codex sui due driver (`PROMPT_CODEX_P11B23_DRIVER_R1.txt`).
+- **11:45–12:00 — Codex sui driver, giro 1** (`RISPOSTA_CODEX_P11B23_DRIVER_R1.txt`): profilo a blocchi del modulo **ACCETTO**;
+  diag **MODIFICO** (bloccante: messaggio d'errore con c_m1 nel log del figlio; timing più severo; nota dei prodotti al taglio;
+  concorda con il ciclo 24 «possibile»); pilota **MODIFICO** (bloccanti: proceed deve richiedere bande e dipendenza; provenienza del
+  timing e arresto senza sostituzione; freeze3 contro la ricevuta conclusa di P11b-2; poi controllo numerico sulla griglia più fine,
+  scadenza cumulativa, contenuti di STATUS/NUMERIC). Correzioni affidate agli agenti autori con i testi esatti.
+
+- **28/12 15:03 — PAUSA (Gianluca):** prima lo studio del quenching dinamico locale (sessione interattiva), poi P11. Timer `bl-sorveglia-p11` fermato; nessun passo P11 interrotto a metà (sessione ferma per limite d'uso dalle 14:35). Riprendere con `systemctl --user start bl-sorveglia-p11.timer`.
