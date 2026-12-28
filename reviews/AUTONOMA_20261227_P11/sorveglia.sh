@@ -74,6 +74,15 @@ else:
     ok = False
 sys.exit(0 if ok else 1)
 PY
-if [ $? -ne 0 ]; then stop "sessione terminata senza FINITO e senza un limite d'uso riconoscibile"; fi
+if [ $? -ne 0 ]; then
+    # ordinary end of the session without FINITO/FERMO and without a usage limit (e.g. a turn closed while sub-agents were
+    # running, 27/12): relaunch after 2 minutes instead of stopping (Gianluca 28/12: «abbiamo perso una notte»), at most 6
+    # ordinary relaunches per day; beyond that, stop for a human check
+    if [ "$age" -lt 120 ]; then say "sessione terminata senza limite, ultima scrittura ${age}s fa: attendo"; exit 0; fi
+    today=$(date +%F); n=$(grep -c "^$today" "$D/RILANCI_ORDINARI" 2>/dev/null); n=${n:-0}
+    [ "$n" -ge 6 ] && stop "sessione terminata senza FINITO e senza limite per la settima volta oggi"
+    echo "$today $(date +%T)" >> "$D/RILANCI_ORDINARI"
+    relaunch rilancio "sessione terminata senza FINITO né limite d'uso (rilancio ordinario $((n + 1))/6 di oggi)"
+fi
 if [ "$age" -lt 1800 ]; then say "limite d'uso, ultima scrittura ${age}s fa: attendo 30 minuti"; exit 0; fi
 relaunch rilancio "limite d'uso superato da ${age}s"

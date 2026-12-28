@@ -33,3 +33,8 @@ Ogni voce: data, passo, domanda, opzioni, raccomandazione, stato. La sessione pr
     (Codex lo respinge come calibrazione primaria).
 - **Raccomandazione di Claude:** A (eventualmente A + B se il tempo macchina lo consente). La sessione prepara P11c in forma A con la
   variante B come opzione e attende la risposta prima del congelamento.
+
+### D2 — DECISIONE DI GIANLUCA (28/12/2026 10:15): **opzione A**
+Ristima REML del rumore in ogni replica di P11c con la famiglia (G0 o G1) scelta sul dato in P11b-2, controllo descrittivo di
+stabilità della scelta a parametri di blocco fissi, sensibilità con l'altra famiglia sulle uscite principali; calibrazione
+dichiarata condizionata alla famiglia scelta (non misura il livello dell'intera procedura adattiva). Opzioni B e C non adottate.

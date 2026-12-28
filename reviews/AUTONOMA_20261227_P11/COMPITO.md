@@ -106,3 +106,5 @@ sessione in modo «recupero»; dopo un limite d'uso di Claude la rilancia dopo 3
 ripresa sappia esattamente da dove ripartire.
 
 **Fine.** Scrivere `FINITO` esclusivamente dopo P11d, con ricevute e riconteggi concordi, ACCETTO di Codex sui testi finali, uscite obbligatorie verificate secondo P11b § 8 e decisioni del 27/12, addendum Markdown, HTML e PDF e copia Desktop verificati, § 36, tabella D e `docs/HANDOFF.md` aggiornati, commit e push di Claude completati. Prima di `FINITO` scrivere in `STATO.md` la sintesi per Gianluca sulle due forme dell’eq. (8) e su τ, con numeri ed etichette. Se tutti i passi residui dipendono da una decisione, scrivere esclusivamente `FERMO_PER_DECISIONE` con motivo e rinvio alle opzioni in `DECISIONI_PER_GIANLUCA.md`. I due marcatori sono mutuamente esclusivi.
+
+- **Non terminare il turno con sotto-agenti attivi** (aggiunta del 28/12, dopo lo stop del 27/12 alle 21:20): attendi le loro notifiche prima di chiudere; per attese lunghe usa `IN_ATTESA_CORSA` con ripresa programmata. **D2 decisa da Gianluca il 28/12: opzione A** (`DECISIONI_PER_GIANLUCA.md`).

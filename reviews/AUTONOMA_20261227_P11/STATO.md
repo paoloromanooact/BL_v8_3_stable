@@ -103,3 +103,20 @@
   trascritti integralmente; 201 verità di base, 21 nulle Λ₂₁ / 6 M0 Λ₁₀, soglia 990°/999, semi 875 M a intervalli contigui, costo
   da rimisurare sul manifest. **Congelamento sospeso** fino a: D2 di Gianluca, doppio riscontro e revisione di P11b, costo sul
   manifest espanso, ACCETTO sul codice P11c, controllo indipendente di Codex. Riscontro dei semi 874 M di Codex in corso.
+- **21:45 — semi P11b.** Riscontro indipendente di Codex (`RISPOSTA_CODEX_P11B_SEMI_R1.txt`): formula iniettiva (378 811 chiavi,
+  massimo 874_990_999), nessuna collisione con prenotazioni; tre difetti nel modulo congiunto (preparazione artificiale con f = 1 invece
+  di f = 0, `streams` senza controllo di fascia, SeedSequence da intero estratto in [0, 2⁶²)) → inoltrati all'agente del modulo;
+  due script BQ con basi libere (`bq_cv_psi_smc.py`, `bq_full_posterior.py`) → risolti con riserva esplicita e divieto nel registro
+  (nota 7). Riserva 874 M e prenotazione 875 M scritte in `docs/SEED_REGISTRY.md` (prima del primo lancio). Da far confermare a
+  Codex insieme alla revisione del codice P11b-2/3.
+
+## Ripresa 28/12/2026 ~10:15 (rilancio manuale di Claude interattivo, su richiesta di Gianluca)
+
+- La sessione del 27/12 21:05 ha chiuso il turno alle ~21:20 mentre due sotto-agenti lavoravano (modulo congiunto + pilota
+  P11b-3; driver diagnosi P11b-2): sono stati interrotti alla chiusura del processo. Il sorvegliante ha scritto FERMO (21:35)
+  non vedendo un limite d'uso; archiviato come `FERMO_PER_DECISIONE_20261228_101522`.
+- **D2 decisa da Gianluca: opzione A** (vedi `DECISIONI_PER_GIANLUCA.md`). Il congelamento di P11c resta subordinato agli altri
+  prerequisiti già elencati (doppio riscontro e revisione di P11b, costo sul manifest, ACCETTO sul codice, controllo di Codex).
+- **Regola aggiunta (Claude interattivo):** non terminare mai il turno mentre ci sono sotto-agenti in esecuzione: attendi le loro
+  notifiche; se l'attesa è lunga, lavora in primo piano o usa `IN_ATTESA_CORSA` con ripresa programmata. Verifica prima lo stato
+  dei file lasciati a metà (`scripts/eq8_p11_joint.py`, `scripts/eq8_p11b3_pilot.py`, `scripts/eq8_p11b2_diag.py`).
