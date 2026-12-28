@@ -1,0 +1,44 @@
+Regola permanente: non eseguire comandi Git né usare strumenti Git, nemmeno in sola lettura. Lavori solo su file e risultati locali.
+
+Programma L, passo L-1, giro PILOTA_R2. Rispondi in italiano, breve, orientato alla decisione; testi da trascrivere per esteso.
+
+Mia revisione dei tuoi testi PILOTA_R1 (P1–P8): coerenti fra loro e con L2; li adotto alla lettera (registrati in
+reviews/AUTONOMA_20261228_L/STATO.md). La scelta del tetto è stata scritta per Gianluca (D-L2-1 in
+reviews/AUTONOMA_20261228_L/DECISIONI_PER_GIANLUCA.md, raccomandazione A come la tua).
+
+Fatto da allora (P1), in scripts/local_dq_l14.py e nel nuovo scripts/local_dq_l14_kernels.py (da rivedere):
+1. Percorso numpy veloce (run_sequence_fast, fast_measure: maschera e pixel strong una volta, vettori unitari per sequenza in
+   cache, bitmap booleana con armoniche via potenze complesse) e percorso numba (run_sequence_nb: kernel fuso perturbazione +
+   bitmap + maschera + somme sui pixel strong; filtro gaussiano separabile con la stessa aritmetica di scipy, modo reflect,
+   asse 0 poi 1, pesi simmetrici; misura BL dalle somme con le stesse funzioni di geometry.py). Stesse estrazioni casuali nello
+   stesso ordine del percorso di riferimento.
+2. Verifica di equivalenza (--equiv, check_equivalence, casi prefissati EQUIV_CASES: nominale, tempi dimezzati DS 15°, doppi
+   DS 5° con LON×2, due casi deboli vicini alle soglie con 13 mappe sotto 20 pixel per polarità, griglia reale; 40 HARP con seme
+   fisso, pulita + 2 perturbazioni): riferimento (run_sequence + measure_v84 + field_proxies originali) contro numpy e numba.
+   Esito: PASSED, interi e mancanti identici, tutti gli scarti entro 1e-8 + 1e-6|x| (eccesso massimo negativo; in /tmp/
+   claude-1004/l2_pilot/EQUIV.json). Selftest originale invariato.
+3. Throughput (240 HARP casuali, 1 normalizzazione pulita + 5 perturbazioni per mappa, compatta): numpy veloce 111 versioni-
+   mappa/s a 1 processo, 240 a 4, 200 a 8 (satura); numba 123 a 1, 456 a 4, 692 a 8, 678 a 12. Riferimento originale ≈ 89–180.
+
+Preventivo provvisorio (numba, 8 processi; fit e bootstrap dai costi unitari del pilota, B = 1000):
+- pixel per nullo geometrico: calibrazione 200 × (normalizzazione + 5 perturbazioni) ≈ 7,6 h; verifica 1000 × (pulita + 1)
+  ≈ 12,6 h; fit + bootstrap (2000 repliche × ≈ 55 s-core) ≈ 3,8 h → ≈ 24 h per nullo, ≈ 168 h per i sette;
+- scala alternativa sul nominale ≈ 24 h; nulli statistici (8 × 2000 repliche con B = 1000) ≈ 30 h; iniezioni con intervallo
+  ≈ 12 h; griglia τ (28 punti × 1000) ≈ 15 h. Totale ≈ 250 h (≈ 10–11 giorni), contro ≈ 1 218 h prima. Il bootstrap pesa ≈ 80 h:
+  B = 500 nelle repliche L2 risparmierebbe ≈ 40 h (leva, non proposta).
+Il preventivo esatto verrà dal benchmark sul disegno intero con la pipeline completa (P1), che scriverò ora: per questo chiedo di
+costruire la pipeline di campagna (bozza di L-3) prima del congelamento di L1+L2, che resta comunque prima di qualunque corsa.
+
+Domande:
+Q1. Accetti la dipendenza numba 0.68.1 + llvmlite 0.50.0 (pip la installa nel .venv senza toccare numpy 2.2.6; versioni
+    registrate nella ricevuta di congelamento del codice; percorso di riferimento e numpy restano per la verifica)?
+Q2. Accetti 8 processi (non 4) per pixel e fit, dato che con numba il throughput cresce fino a 8 (regola: al più 12)?
+Q3. Ordine prefissato degli scenari (P1, avversità attesa maggiore prima): nulli statistici (economici, controllano il fit) →
+    geometria a tempi dimezzati → DS 15° → nominale DS 10° (con scala alternativa, iniezioni e griglia τ, che lo riusano) →
+    LON×2 → tempi raddoppiati → DS 5° → geometria costante. Va bene?
+Q4. Le iniezioni (P2) e la griglia τ si fanno sul solo nullo nominale (alle due scale) o su ogni nullo geometrico? Propongo il
+    solo nominale, con la potenza dichiarata condizionata a quella geometria, perché la soglia (massimo dei P95) è già comune.
+Q5. Va bene costruire la pipeline di campagna prima del congelamento di L1+L2 (nessuna corsa di campagna prima del
+    congelamento di protocolli, codice, configurazione e semi)?
+
+Rispondi ACCETTO o MODIFICO punto per punto, con testi esatti.

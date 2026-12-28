@@ -35,3 +35,23 @@
   con L2; li adotto. Codex raccomanda di mantenere i 7 nulli e un nuovo tetto deciso da Gianluca → **D-L2-1** scritta in
   `DECISIONI_PER_GIANLUCA.md` (raccomandazione A). Prova di Claude del percorso veloce: misura 2,3× più rapida (11,1 → 4,9
   ms/mappa), interi identici, scarti relativi ≤ 6e-11; float32 scartato (T′ 9e-5). Si procede con il lavoro indipendente.
+- **28/12 18:20 — P1, percorso veloce dei pixel.** In `scripts/local_dq_l14.py`: percorso numpy veloce (`run_sequence_fast`) e
+  percorso numba (`run_sequence_nb`, kernel nel nuovo `scripts/local_dq_l14_kernels.py`; numba 0.68.1 per ora solo in
+  `/tmp/claude-1004/numba_pkgs`, nessuna modifica al `.venv`). Verifica di equivalenza a tre vie (`--equiv`, 6 casi prefissati,
+  40 HARP, pulita + 2 perturbazioni, inclusi 2 casi vicini alle soglie e la griglia reale): **PASSED**, interi e mancanti
+  identici, scarti entro 1e-8 + 1e-6|x|. Throughput (versioni-mappa/s): numpy 111/240/200 a 1/4/8 processi (satura); numba
+  123/456/692/678 a 1/4/8/12. Preventivo provvisorio con numba a 8 processi e B = 1000: ≈ 24 h per nullo geometrico, ≈ 250 h
+  totali (prima ≈ 1 218 h). Giro PILOTA_R2 con Codex in corso (dipendenza numba, 8 processi, ordine degli scenari, iniezioni
+  sul solo nominale, pipeline di campagna prima del congelamento).
+- **28/12 18:25 — P3, taratura del rumore: impostazione fissata prima dell'esecuzione** (`TUNE` in `scripts/local_dq_l14.py`):
+  150 HARP di taratura e 150 di conferma = primi 150 e successivi 150 di una permutazione con seme 962 099 031; semi delle
+  sequenze `[962099031, versione, HARP]` (conferma `[962099032, …]`); 3 perturbazioni per mappa; scenario nominale DS 10°;
+  griglia k_ε ∈ {0,25; 0,50; 0,75; 1,00} × edge_sd ∈ {0,01; 0,02; 0,03}; scelta = minimo di max|SD(z) − 1| sulle due scale, poi
+  edge_sd minore, poi k_ε minore; conferma SD ∈ [0,90; 1,10] per entrambe; si riportano media, MAD riscalata e quota |z| > 4.
+- **28/12 18:40 — giro PILOTA_R2 di Codex: ACCETTO** su Q1–Q5 (`codex/RISPOSTA_CODEX_PILOTA_R2.txt`): numba 0.68.1 + llvmlite
+  0.50.0 nel `.venv` (installati, numpy resta 2.2.6); 8 processi per pixel e fit; ordine di generazione nulli statistici →
+  tempi dimezzati → DS 15° → nominale DS 10° alle due scale → LON×2 → tempi raddoppiati → DS 5° → costante; iniezioni e griglia
+  τ_loc sul solo nominale alle due scale (potenza condizionata a quella geometria); bozza L-3 e benchmark anticipati con semi
+  pilota, campagna solo dopo la decisione di Gianluca sul tetto, revisione e congelamento congiunto. Osservazioni applicate:
+  `--equiv` ora esige numba e confronta esplicitamente la selezione L1 § 1 mappa per mappa; prima del congelamento si ripete
+  l'equivalenza con la configurazione definitiva, inclusa la selezione finale delle epoche.

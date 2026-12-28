@@ -24,6 +24,11 @@ priorità fissata e mantenere le repliche», ma anche il solo nullo nominale sup
   entro le 48 h, quindi oggi **non** è ammissibile senza una tua deroga esplicita.
 - (C) Fermare L dopo L0 e riprendere P11 subito: L resta con l'esito di L0 (fattibilità) senza calibrazione né apertura.
 
+**Aggiornamento 28/12 18:20.** Con un percorso di calcolo compilato (numba), verificato identico al percorso di riferimento
+(stessi interi, scarti ≤ 10⁻⁶ relativi), il preventivo provvisorio scende a **≈ 250 h (≈ 10–11 giorni di macchina)** per il
+programma completo con i sette nulli geometrici (≈ 24 h per nullo). L'opzione A significa quindi rinviare P11 di circa 11 giorni.
+Il numero esatto arriverà dal benchmark della pipeline completa.
+
 **Cosa faccio intanto (non dipende dalla scelta).** Percorso veloce dei pixel con prove di equivalenza, tarature (rumore, Joy,
 livello di iniezione), confronto descrittivo con L0-A1, benchmark sul disegno intero e preventivo esatto; poi revisione di Codex
 e congelamento di tutto tranne il tetto. Senza una tua risposta, dopo questi passi mi fermo (`FERMO_PER_DECISIONE`) senza

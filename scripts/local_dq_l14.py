@@ -581,6 +581,463 @@ def run_sequence(seq, scen, rng_geom, pert_rngs, mu_pool, boundary, grid, sigma_
     return res
 
 
+# ------------------------------------------------------------------ fast pixel path (PILOTA_R1, P1)
+# Same generator and the same measurement definitions as run_sequence / measure_map (field_proxies of L0, measure_v84 of P1),
+# rewritten so that every map is measured once per version: the mask, the strong pixels and the per-pixel unit vectors are
+# computed once and the sums are dot products on the strong pixels. Accepted only if it matches the reference path within
+# |x_fast - x_ref| <= 1e-8 + 1e-6 |x_ref| (integers and missing values identical): check_equivalence() and the self-test.
+def inside_on(X, Y, cx, cy, a, b, harm=None):
+    """Boolean form of bitmap_on (inside <=> bitmap >= 33). The edge harmonics use cos(k theta + phi) = Re(z^k e^{i phi})
+    with z = (xn + i yn)/r instead of arctan2 and cos (same value up to rounding; checked by check_equivalence)."""
+    xn, yn = (X - cx) / a, (Y - cy) / b
+    r2 = xn * xn + yn * yn
+    if harm is None:
+        return r2 <= 1.0
+    amax = sum(abs(c) for _, c, _ in harm)
+    lo2, hi2 = (1 - amax) ** 2, (1 + amax) ** 2
+    inside = r2 <= lo2
+    band = np.nonzero((r2 > lo2) & (r2 <= hi2))
+    rb = r2[band]
+    z = (np.broadcast_to(xn, r2.shape)[band] + 1j * np.broadcast_to(yn, r2.shape)[band]) / np.sqrt(rb)
+    rho = np.ones(rb.size)
+    zk = z
+    for k in range(1, max(k for k, _, _ in harm) + 1):
+        if k > 1:
+            zk = zk * z
+        for kk, c, ph in harm:
+            if kk == k:
+                rho += c * (zk * complex(np.cos(ph), np.sin(ph))).real
+    inside[band] = rb <= rho * rho
+    return inside
+
+
+def union_cache(U, r_cm, area):
+    """Per-pixel unit vectors on the union box of a sequence, computed once and exactly as geometry.unit_vectors and
+    measure_v84 do (sin(lat) is the z component); pixels without lon/lat are flagged."""
+    la, lo = np.radians(U["lat"]), np.radians(U["lon"])
+    c = np.cos(la)
+    U.update(ux=c * np.cos(lo), uy=c * np.sin(lo), uz=np.sin(la), fin=np.isfinite(U["lon"]) & np.isfinite(U["lat"]),
+             r_cm=r_cm, area=area)
+    return U
+
+
+def cache_for(U, bx):
+    """Views (or NaN/False-padded copies outside the union) of the per-pixel cache for the box of one map."""
+    nx, ny = bx["x_hi"] - bx["x_lo"] + 1, bx["y_hi"] - bx["y_lo"] + 1
+    ox, oy = bx["x_lo"] - U["x_lo"], bx["y_lo"] - U["y_lo"]
+    uy_, ux_ = U["lon"].shape
+    P = dict(r_cm=U["r_cm"], area=U["area"])
+    inside = ox >= 0 and oy >= 0 and ox + nx <= ux_ and oy + ny <= uy_
+    for key in ("ux", "uy", "uz", "fin"):
+        if inside:
+            P[key] = U[key][oy:oy + ny, ox:ox + nx]
+            continue
+        a = np.zeros((ny, nx), bool) if key == "fin" else np.full((ny, nx), np.nan)
+        sx0, sy0 = max(0, -ox), max(0, -oy)
+        sx1, sy1 = min(nx, ux_ - ox), min(ny, uy_ - oy)
+        a[sy0:sy1, sx0:sx1] = U[key][oy + sy0:oy + sy1, ox + sx0:ox + sx1]
+        P[key] = a
+    return P
+
+
+def fast_proxies(br, mask):
+    """field_proxies of L0 with the mask given (mask = bitmap >= 33 and |Br| <= MAX_ABS_BR_G; Br finite by construction)."""
+    npix = int(np.count_nonzero(mask))
+    if npix == 0:
+        return 0, np.nan, np.nan
+    v = np.abs(gaussian_filter(br, L0.SIGMA_PX))[mask]
+    return npix, L0.T_FACTOR * float(v.max()), L0.T_FACTOR * float(np.percentile(v, L0.PCTL))
+
+
+def _centroid(ux, uy, uz, w):
+    if w.size == 0 or not np.isfinite(w).all() or w.sum() <= 0:
+        return np.nan, np.nan
+    v = np.array([ux @ w, uy @ w, uz @ w])
+    if np.linalg.norm(v) == 0:
+        return np.nan, np.nan
+    return geo.to_lonlat(v)
+
+
+def fast_measure(br, mask, P, t_rec, boundary, proxies=None, bl=True):
+    """measure_map(br, bitmap, hdr) for a synthetic map: same outputs (FIELDS), same validity rules (measure.finish)."""
+    npix, T, Tp = fast_proxies(br, mask) if proxies is None else proxies
+    out = dict(npix=npix, T=T, Tp=Tp, valid_bl=0, npos=0, nneg=0, d_Mm=np.nan, sintilt=np.nan, lat=np.nan, hale=0,
+               phi=0.0, cycle=np.nan, e=np.nan, e_pix=np.nan, e_pix_bal=np.nan)
+    if not bl:
+        return out
+    st = mask & (np.abs(br) >= measure.THRESHOLD_G) & P["fin"]
+    b = br[st]
+    ux, uy, uz = P["ux"][st], P["uy"][st], P["uz"][st]
+    pos = b >= measure.THRESHOLD_G
+    neg = ~pos
+    bp, bn = b[pos], b[neg]
+    npos, nneg = int(bp.size), int(bn.size)
+    phi_pos, phi_neg = float(bp.sum() * P["area"]), float(-bn.sum() * P["area"])
+    phi = phi_pos + phi_neg
+    out.update(npos=npos, nneg=nneg, phi=phi)
+    if b.size == 0 or npix == 0:
+        return out
+    lat_m = _centroid(ux, uy, uz, np.abs(b))[1]
+    c, _, _ = cyc.assign_cycle(measure.parse_trec(t_rec), lat_m, boundary)
+    out.update(lat=lat_m, cycle=c)
+    if npos == 0 or nneg == 0 or not np.isfinite(phi):
+        return out
+    lp = _centroid(ux[pos], uy[pos], uz[pos], bp)
+    ln = _centroid(ux[neg], uy[neg], uz[neg], -bn)
+    d_cm = float(np.radians(geo.great_circle_deg(*lp, *ln)) * P["r_cm"])
+    leading = 1 if abs(geo.tilt_deg(ln, lp)) < 90.0 else -1
+    lead, follow = (lp, ln) if leading == 1 else (ln, lp)
+    sintilt = float(np.sin(np.radians(geo.tilt_deg(lead, follow))))
+    exp_lead = cyc.expected_leading_sign(int(c), lat_m)
+    hale = 1 if leading == exp_lead else -1
+    coslat = float(np.cos(np.radians(lat_m)))
+    s_bl = hale * phi * d_cm * coslat * sintilt
+    out.update(d_Mm=d_cm / 1e8, sintilt=sintilt, hale=hale)
+    if all(np.isfinite(x) for x in (d_cm, lat_m, coslat, sintilt, s_bl)):
+        out["valid_bl"] = 1
+        s = np.sign(lat_m) if lat_m != 0 else 1.0
+        out["e"] = float(s * s_bl / phi / 1e8)
+        sl = uz
+        rmm = P["r_cm"] / 1e8
+        out["e_pix"] = float(-s * exp_lead * 2 * rmm * (b @ sl) / np.abs(b).sum())
+        msp = (bp @ sl[pos]) / bp.sum()
+        msn = (bn @ sl[neg]) / bn.sum()
+        out["e_pix_bal"] = float(-s * exp_lead * 2 * rmm * 0.5 * (msp - msn))
+    return out
+
+
+def run_sequence_fast(seq, scen, rng_geom, pert_rngs, mu_pool, boundary, grid, sigma_col="sig", T_design=None, timers=None,
+                      measure_clean=True):
+    """Fast equivalent of run_sequence (same random draws in the same order). With measure_clean=False the clean map is
+    generated and normalised (field proxies) but its BL measurement is skipped (geometric calibration, PILOTA_R1 P1)."""
+    tm = timers if timers is not None else {}
+    t0 = time.perf_counter()
+    g = draw_sequence(rng_geom, seq, scen, mu_pool, boundary)
+    boxes, n_enl = map_boxes(seq, g, grid)
+    wcs, h_seq = seq_wcs(seq["lon_c"], g["lat"])
+    U = union_cache(lonlat_union(wcs, boxes, grid), RSUN_REF_M * 100.0, (RSUN_REF_M * 100.0) ** 2 * np.radians(PIX_DEG) ** 2)
+    tm["geometry+wcs"] = tm.get("geometry+wcs", 0) + time.perf_counter() - t0
+    n = len(seq["t_h"])
+    nv = 1 + len(pert_rngs)
+    res = {k: np.full((nv, n), np.nan) for k in FIELDS}
+    res["scale_capped"] = np.zeros(n, bool)
+    res["truth_e"] = np.full(n, np.nan)
+    T_design = seq["T"] if T_design is None else T_design
+    for k in range(n):
+        t1 = time.perf_counter()
+        bx = boxes[k]
+        xs = np.arange(bx["x_lo"], bx["x_hi"] + 1, dtype=float)
+        ys = np.arange(bx["y_lo"], bx["y_hi"] + 1, dtype=float)
+        br = field_on(xs, ys, comps := components(g, k, T_design[k]))
+        ins = inside_on(xs[None, :], ys[:, None], bx["cx"], bx["cy"], bx["a"], bx["b"])
+        P = cache_for(U, bx)
+        tm["generate"] = tm.get("generate", 0) + time.perf_counter() - t1
+        t1 = time.perf_counter()
+        npx0, T0, Tp0 = fast_proxies(br, ins & (np.abs(br) <= measure.MAX_ABS_BR_G))
+        c = T_design[k] / T0 if np.isfinite(T0) and T0 > 0 else 1.0
+        if np.abs(br).max() * c > 0.9 * measure.MAX_ABS_BR_G:
+            c = 0.9 * measure.MAX_ABS_BR_G / np.abs(br).max()
+            res["scale_capped"][k] = True
+        br *= c
+        mc = fast_measure(br, ins & (np.abs(br) <= measure.MAX_ABS_BR_G), P, seq["trec"][k], boundary,
+                          proxies=(npx0, T0 * c, Tp0 * c), bl=measure_clean)
+        for f in FIELDS:
+            res[f][0, k] = mc[f]
+        # synthetic dipole before thresholds (L2 section 2): H d cos(lat) sin(gamma) of the input geometry, in Mm
+        res["truth_e"][k] = g["H"] * g["d"][k] * np.cos(np.radians(g["lat"])) * np.sin(np.radians(g["gamma"][k]))
+        tm["measure_clean"] = tm.get("measure_clean", 0) + time.perf_counter() - t1
+        for p, prng in enumerate(pert_rngs):
+            t1 = time.perf_counter()
+            pd_ = perturb_draw(prng, seq[sigma_col][k] * (2.0 if (scen.get("lon_double") and
+                                                                    abs(seq["lon"][k]) >= CONFIG["perturbation"]["lon_double_deg"]) else 1.0))
+            brp = br * pd_["gain"] * (1 + pd_["sig_eps"] * corr_field_on(bx, pd_["seed"]))
+            insp = inside_on(xs[None, :], ys[:, None], bx["cx"] + pd_["shift"][0] * bx["a"], bx["cy"] + pd_["shift"][1] * bx["b"],
+                             bx["a"], bx["b"], pd_["harm"])
+            tm["perturb"] = tm.get("perturb", 0) + time.perf_counter() - t1
+            t1 = time.perf_counter()
+            mp_ = fast_measure(brp, insp & (np.abs(brp) <= measure.MAX_ABS_BR_G), P, seq["trec"][k], boundary)
+            for f in FIELDS:
+                res[f][1 + p, k] = mp_[f]
+            tm["measure_pert"] = tm.get("measure_pert", 0) + time.perf_counter() - t1
+        tm["n_maps"] = tm.get("n_maps", 0) + 1
+        tm["pixels"] = tm.get("pixels", 0) + br.size
+    res["geom"] = dict(mu=g["mu"], H=g["H"], gamma_inf=g["gamma_inf"], kappa=g["kappa"], f=g["f"], edge_cut=g["edge_cut"],
+                       lat=g["lat"], cycle_true=g["cycle_true"], n_enlarged=n_enl)
+    return res
+
+
+EQUIV_CASES = (                                 # prefixed cases of the equivalence check (PILOTA_R1, P1)
+    dict(name="nominal_sd10_compact", scen=dict(law="nominal", tilt_sd=10.0), grid="compact", t_scale=1.0),
+    dict(name="half_sd15_compact", scen=dict(law="half", tilt_sd=15.0), grid="compact", t_scale=1.0),
+    dict(name="double_sd5_londouble", scen=dict(law="double", tilt_sd=5.0, lon_double=True), grid="compact", t_scale=1.0),
+    dict(name="weak_T_x0.06_near_thresholds", scen=dict(law="nominal", tilt_sd=10.0), grid="compact", t_scale=0.06),
+    dict(name="weak_T_x0.12_near_thresholds", scen=dict(law="constant", tilt_sd=10.0), grid="compact", t_scale=0.12),
+    dict(name="nominal_sd10_full", scen=dict(law="nominal", tilt_sd=10.0), grid="full", t_scale=1.0),
+)
+
+
+def check_equivalence(design_path, n_seq=40, n_pert=2, seed=SEED_SCRATCH + 17):
+    """Reference path (run_sequence + measure_map with measure_v84 and field_proxies) against the numpy fast path and the
+    numba path, on prefixed sequences and cases (PILOTA_R1 P1): same draws, Codex tolerance."""
+    import pickle
+    with open(design_path, "rb") as f:
+        Dg = pickle.load(f)
+    seqs, B = seq_list(Dg), fast_boundary()
+    pick = np.random.default_rng(seed).choice(len(seqs), n_seq, replace=False)
+    if K is None:
+        raise SystemExit("check_equivalence requires numba (PILOTA_R2, Q1): the numba path must be compared explicitly")
+    paths = {"np": run_sequence_fast, "nb": run_sequence_nb}
+    report, ok_all = [], True
+    for case in EQUIV_CASES:
+        tt = {k: 0.0 for k in ["ref", *paths]}
+        acc = {k: {f: [] for f in FIELDS} for k in tt}
+        n_cap = n_maps = 0
+        for j in pick:
+            s = seqs[j]
+            Td = s["T"] * case["t_scale"]
+
+            def args(v):
+                return (np.random.default_rng([seed, v, s["harp"]]),
+                        [np.random.default_rng([seed, v + 1 + p, s["harp"]]) for p in range(n_pert)])
+            for name, fn in [("ref", run_sequence), *paths.items()]:
+                t0 = time.perf_counter()
+                r = fn(s, case["scen"], *args(0), Dg["mu_pool"], B, case["grid"], T_design=Td)
+                tt[name] += time.perf_counter() - t0
+                for f in FIELDS:
+                    acc[name][f].append(r[f].ravel())
+                if name == "ref":
+                    n_cap += int(r["scale_capped"].sum())
+            n_maps += len(s["t_h"])
+        acc = {k: {f: np.concatenate(v) for f, v in d.items()} for k, d in acc.items()}
+        ref = acc["ref"]
+        npol = np.minimum(ref["npos"], ref["nneg"])
+        row = dict(case=case["name"], maps=n_maps, versions=1 + n_pert, valid_frac=float(np.mean(ref["valid_bl"] == 1)),
+                   n_npol_10_40=int(np.sum((npol >= 10) & (npol < 40))), n_npol_lt20=int(np.sum((npol > 0) & (npol < MIN_POL_PX))),
+                   capped=n_cap, ms_per_map_version={k: 1e3 * v / n_maps / (1 + n_pert) for k, v in tt.items()})
+        for name in paths:
+            bad, worst = compare_fields(ref, acc[name])
+            if not np.array_equal(response_ok(ref), response_ok(acc[name])):   # L1 section 1 selection, map by map
+                bad.append("selection")
+            row[f"n_selected_{name}"] = int(response_ok(acc[name]).sum())
+            row[f"mismatches_{name}"], row[f"worst_excess_{name}"] = bad, worst
+            ok_all &= not bad
+        report.append(row)
+        print(json.dumps(row, default=float))
+    return ok_all, report
+
+
+def response_ok(m):
+    """Per-map L1 section 1 response filter and derivative admissibility (T finite and > 0), as in epochs_from."""
+    T = np.asarray(m["T"], float)
+    return ((np.asarray(m["valid_bl"]) == 1) & (np.asarray(m["npos"]) >= MIN_POL_PX) & (np.asarray(m["nneg"]) >= MIN_POL_PX)
+            & np.isfinite(m["d_Mm"]) & (np.nan_to_num(m["d_Mm"]) > 0) & np.isfinite(m["lat"]) & np.isfinite(m["sintilt"])
+            & np.isin(m["hale"], (-1, 1)) & np.isfinite(T) & (np.nan_to_num(T) > 0))
+
+
+def compare_fields(ref, fast, tol_abs=1e-8, tol_rel=1e-6):
+    """Codex tolerance (PILOTA_R1, P1): integers and missing values identical; floats within tol_abs + tol_rel |ref|."""
+    bad = []
+    for f in ("npix", "npos", "nneg", "valid_bl", "hale", "cycle"):
+        a, b = np.asarray(ref[f], float), np.asarray(fast[f], float)
+        if not np.array_equal(np.isnan(a), np.isnan(b)) or not np.array_equal(a[~np.isnan(a)], b[~np.isnan(b)]):
+            bad.append(f)
+    worst = {}
+    for f in ("T", "Tp", "e", "e_pix", "e_pix_bal", "d_Mm", "sintilt", "lat"):
+        a, b = np.asarray(ref[f], float), np.asarray(fast[f], float)
+        if not np.array_equal(np.isnan(a), np.isnan(b)):
+            bad.append(f + ":nan")
+            continue
+        m = ~np.isnan(a)
+        exc = np.abs(a[m] - b[m]) - (tol_abs + tol_rel * np.abs(a[m]))
+        worst[f] = float(exc.max()) if exc.size else -np.inf
+        if exc.size and exc.max() > 0:
+            bad.append(f)
+    return bad, worst
+
+
+# ------------------------------------------------------------------ numba pixel path (PILOTA_R2): same draws, fused kernels
+try:
+    import local_dq_l14_kernels as K  # noqa: E402
+    assert K.THR == measure.THRESHOLD_G and K.MAXB == measure.MAX_ABS_BR_G
+except ImportError:                      # the reference and numpy paths stay usable without numba
+    K = None
+from scipy.ndimage._filters import _gaussian_kernel1d  # noqa: E402
+
+_RAD = int(4.0 * L0.SIGMA_PX + 0.5)
+W_GAUSS = _gaussian_kernel1d(L0.SIGMA_PX, 0, _RAD)[::-1].copy()
+_E = np.zeros(0)
+
+def proxies_nb(brp, mask, npix):
+    if npix == 0:
+        return 0, np.nan, np.nan
+    if min(brp.shape) <= 2 * _RAD:      # single reflection in the kernel: tiny boxes go through scipy (never in the design)
+        return fast_proxies(brp, mask)
+    v = K.smooth_abs_on_mask(brp, W_GAUSS, mask)
+    return npix, L0.T_FACTOR * float(v.max()), L0.T_FACTOR * float(np.percentile(v, L0.PCTL))
+
+def _c(V):
+    if np.linalg.norm(V) == 0:
+        return np.nan, np.nan
+    return geo.to_lonlat(V)
+
+def from_sums(npix, T, Tp, npos, nneg, Sp, Sn, Vp, Vn, P, t_rec, boundary):
+    out = dict(npix=npix, T=T, Tp=Tp, valid_bl=0, npos=npos, nneg=nneg, d_Mm=np.nan, sintilt=np.nan, lat=np.nan, hale=0,
+               phi=0.0, cycle=np.nan, e=np.nan, e_pix=np.nan, e_pix_bal=np.nan)
+    phi_pos, phi_neg = float(Sp * P["area"]), float(-Sn * P["area"])
+    phi = phi_pos + phi_neg
+    out["phi"] = phi
+    if npos + nneg == 0 or npix == 0:
+        return out
+    lat_m = _c(Vp + Vn)[1]
+    c, _, _ = cyc.assign_cycle(measure.parse_trec(t_rec), lat_m, boundary)
+    out.update(lat=lat_m, cycle=c)
+    if npos == 0 or nneg == 0 or not np.isfinite(phi):
+        return out
+    lp, ln = _c(Vp), _c(Vn)
+    d_cm = float(np.radians(geo.great_circle_deg(*lp, *ln)) * P["r_cm"])
+    leading = 1 if abs(geo.tilt_deg(ln, lp)) < 90.0 else -1
+    lead, follow = (lp, ln) if leading == 1 else (ln, lp)
+    sintilt = float(np.sin(np.radians(geo.tilt_deg(lead, follow))))
+    exp_lead = cyc.expected_leading_sign(int(c), lat_m)
+    hale = 1 if leading == exp_lead else -1
+    coslat = float(np.cos(np.radians(lat_m)))
+    s_bl = hale * phi * d_cm * coslat * sintilt
+    out.update(d_Mm=d_cm / 1e8, sintilt=sintilt, hale=hale)
+    if all(np.isfinite(x) for x in (d_cm, lat_m, coslat, sintilt, s_bl)):
+        out["valid_bl"] = 1
+        s = np.sign(lat_m) if lat_m != 0 else 1.0
+        out["e"] = float(s * s_bl / phi / 1e8)
+        rmm = P["r_cm"] / 1e8
+        out["e_pix"] = float(-s * exp_lead * 2 * rmm * (Vp[2] - Vn[2]) / (Sp - Sn))
+        out["e_pix_bal"] = float(-s * exp_lead * 2 * rmm * 0.5 * (Vp[2] / Sp - Vn[2] / (-Sn)))
+    return out
+
+def run_sequence_nb(seq, scen, rng_geom, pert_rngs, mu_pool, boundary, grid, sigma_col="sig", T_design=None, timers=None,
+                    measure_clean=True):
+    tm = timers if timers is not None else {}
+    t0 = time.perf_counter()
+    g = draw_sequence(rng_geom, seq, scen, mu_pool, boundary)
+    boxes, n_enl = map_boxes(seq, g, grid)
+    wcs, h_seq = seq_wcs(seq["lon_c"], g["lat"])
+    U = union_cache(lonlat_union(wcs, boxes, grid), RSUN_REF_M * 100.0, (RSUN_REF_M * 100.0) ** 2 * np.radians(PIX_DEG) ** 2)
+    tm["geometry+wcs"] = tm.get("geometry+wcs", 0) + time.perf_counter() - t0
+    n = len(seq["t_h"]); nv = 1 + len(pert_rngs)
+    res = {k: np.full((nv, n), np.nan) for k in FIELDS}
+    res["scale_capped"] = np.zeros(n, bool); res["truth_e"] = np.full(n, np.nan)
+    T_design = seq["T"] if T_design is None else T_design
+    pc = CONFIG["perturbation"]
+    E1 = np.zeros((1, 1))
+    for k in range(n):
+        t1 = time.perf_counter()
+        bx = boxes[k]
+        xs = np.arange(bx["x_lo"], bx["x_hi"] + 1, dtype=float)
+        ys = np.arange(bx["y_lo"], bx["y_hi"] + 1, dtype=float)
+        br = field_on(xs, ys, components(g, k, T_design[k]))
+        P = cache_for(U, bx)
+        brp = np.empty_like(br); mask = np.empty(br.shape, bool)
+        tm["generate"] = tm.get("generate", 0) + time.perf_counter() - t1
+        t1 = time.perf_counter()
+        npx0 = K.perturb_mask_sums(br, 1.0, 0.0, False, E1, 4, 0.0, 1.0, 0, 0, 0, 0, xs, ys, bx["cx"], bx["cy"], bx["a"], bx["b"],
+                                      _E, _E, _E, False, P["fin"], P["ux"], P["uy"], P["uz"], brp, mask)[0]
+        _, T0, Tp0 = proxies_nb(br, mask, npx0)
+        c = T_design[k] / T0 if np.isfinite(T0) and T0 > 0 else 1.0
+        mx = np.abs(br).max()
+        if mx * c > 0.9 * measure.MAX_ABS_BR_G:
+            c = 0.9 * measure.MAX_ABS_BR_G / mx
+            res["scale_capped"][k] = True
+        br *= c
+        if measure_clean:
+            r = K.perturb_mask_sums(br, 1.0, 0.0, False, E1, 4, 0.0, 1.0, 0, 0, 0, 0, xs, ys, bx["cx"], bx["cy"], bx["a"], bx["b"],
+                                       _E, _E, _E, False, P["fin"], P["ux"], P["uy"], P["uz"], brp, mask)
+            mc = from_sums(npx0, T0 * c, Tp0 * c, *r[1:], P, seq["trec"][k], boundary)
+        else:
+            mc = dict(npix=npx0, T=T0 * c, Tp=Tp0 * c)
+        for f in FIELDS:
+            res[f][0, k] = mc.get(f, np.nan)
+        res["truth_e"][k] = g["H"] * g["d"][k] * np.cos(np.radians(g["lat"])) * np.sin(np.radians(g["gamma"][k]))
+        tm["measure_clean"] = tm.get("measure_clean", 0) + time.perf_counter() - t1
+        cx0, cx1, cy0, cy1 = bx["compact"]
+        cny, cnx = cy1 - cy0 + 1, cx1 - cx0 + 1
+        oy, ox = cy0 - bx["y_lo"], cx0 - bx["x_lo"]
+        for p, prng in enumerate(pert_rngs):
+            t1 = time.perf_counter()
+            pd_ = perturb_draw(prng, seq[sigma_col][k] * (2.0 if (scen.get("lon_double") and abs(seq["lon"][k]) >= pc["lon_double_deg"]) else 1.0))
+            rng = np.random.default_rng(pd_["seed"])
+            cc = pc["coarse"]
+            wco = gaussian_filter(rng.normal(size=(cny // cc + 3, cnx // cc + 3)), pc["corr_length_Mm"] / MM_PX / cc, mode="wrap")
+            zm, zs = K.zfield_stats(wco, cc, cny, cnx)
+            hk = np.array([h[0] for h in pd_["harm"]], float); hcf = np.array([h[1] for h in pd_["harm"]]); hph = np.array([h[2] for h in pd_["harm"]])
+            r = K.perturb_mask_sums(br, pd_["gain"], pd_["sig_eps"], True, wco, cc, zm, zs, oy, ox, cny, cnx, xs, ys,
+                                       bx["cx"] + pd_["shift"][0] * bx["a"], bx["cy"] + pd_["shift"][1] * bx["b"], bx["a"], bx["b"],
+                                       hk, hcf, hph, True, P["fin"], P["ux"], P["uy"], P["uz"], brp, mask)
+            tm["perturb"] = tm.get("perturb", 0) + time.perf_counter() - t1
+            t1 = time.perf_counter()
+            npx, T, Tp = proxies_nb(brp, mask, r[0])
+            mp_ = from_sums(npx, T, Tp, *r[1:], P, seq["trec"][k], boundary)
+            for f in FIELDS:
+                res[f][1 + p, k] = mp_[f]
+            tm["measure_pert"] = tm.get("measure_pert", 0) + time.perf_counter() - t1
+        tm["n_maps"] = tm.get("n_maps", 0) + 1
+        tm["pixels"] = tm.get("pixels", 0) + br.size
+    res["geom"] = dict(mu=g["mu"], H=g["H"], gamma_inf=g["gamma_inf"], kappa=g["kappa"], f=g["f"], edge_cut=g["edge_cut"],
+                       lat=g["lat"], cycle_true=g["cycle_true"], n_enlarged=n_enl)
+    return res
+
+
+# ------------------------------------------------------------------ noise tuning (PILOTA_R1, P3)
+TUNE = dict(seed=SEED_SCRATCH + 31, n_tune=150, n_confirm=150, n_pert=3, k_eps=(0.25, 0.50, 0.75, 1.00),
+            edge_sd=(0.01, 0.02, 0.03), band=(0.90, 1.10),
+            tie_break="min max|SD(z)-1| over the two scales, then smaller edge_sd, then smaller k_eps")
+
+
+def _z_stats(Dg, seqs, which, scen, seed, sigma_col):
+    """z = (ln T_pert - ln T_clean) / sigma_ln(map) on the given sequences (numba path)."""
+    B = fast_boundary()
+    zs = []
+    for j in which:
+        s = seqs[j]
+        r = run_sequence_nb(s, scen, np.random.default_rng([seed, 0, s["harp"]]),
+                            [np.random.default_rng([seed, 1 + p, s["harp"]]) for p in range(TUNE["n_pert"])], Dg["mu_pool"], B,
+                            "compact", sigma_col=sigma_col, measure_clean=False)
+        dl = np.log(r["T"][1:]) - np.log(r["T"][0])
+        zs.append((dl / s[sigma_col][None, :]).ravel())
+    z = np.concatenate(zs)
+    z = z[np.isfinite(z)]
+    return dict(n=int(z.size), sd=float(z.std()), mean=float(z.mean()), mad_sd=float(1.4826 * np.median(np.abs(z - np.median(z)))),
+                frac_abs_gt4=float(np.mean(np.abs(z) > 4)))
+
+
+def tune_noise(design_path):
+    """Grid over (k_eps, edge_sd) on 150 prefixed HARPs, common pair for the two L0 noise scales, confirmation on 150 distinct
+    HARPs with distinct seeds (SD in [0.90, 1.10] for both scales). The tails are kept and reported."""
+    import pickle
+    with open(design_path, "rb") as f:
+        Dg = pickle.load(f)
+    seqs = seq_list(Dg)
+    perm = np.random.default_rng(TUNE["seed"]).permutation(len(seqs))
+    tune_idx, conf_idx = perm[:TUNE["n_tune"]], perm[TUNE["n_tune"]:TUNE["n_tune"] + TUNE["n_confirm"]]
+    scen = dict(law="nominal", tilt_sd=10.0)
+    pc = CONFIG["perturbation"]
+    saved = (pc["k_eps"], pc["edge_sd"])
+    rows = []
+    try:
+        for ke in TUNE["k_eps"]:
+            for es in TUNE["edge_sd"]:
+                pc["k_eps"], pc["edge_sd"] = ke, es
+                st = {sc: _z_stats(Dg, seqs, tune_idx, scen, TUNE["seed"], sc) for sc in ("sig", "sig_alt")}
+                obj = max(abs(st["sig"]["sd"] - 1), abs(st["sig_alt"]["sd"] - 1))
+                rows.append(dict(k_eps=ke, edge_sd=es, objective=obj, **{f"{sc}_{k}": v for sc in st for k, v in st[sc].items()}))
+                print(json.dumps(rows[-1]), flush=True)
+        best = sorted(rows, key=lambda r: (round(r["objective"], 12), r["edge_sd"], r["k_eps"]))[0]
+        pc["k_eps"], pc["edge_sd"] = best["k_eps"], best["edge_sd"]
+        conf = {sc: _z_stats(Dg, seqs, conf_idx, scen, TUNE["seed"] + 1, sc) for sc in ("sig", "sig_alt")}
+    finally:
+        pc["k_eps"], pc["edge_sd"] = saved
+    ok = all(TUNE["band"][0] <= conf[sc]["sd"] <= TUNE["band"][1] for sc in conf)
+    return dict(tune=TUNE, grid=rows, chosen=dict(k_eps=best["k_eps"], edge_sd=best["edge_sd"]), confirmation=conf, passed=ok,
+                tune_harps=[int(seqs[j]["harp"]) for j in tune_idx], confirm_harps=[int(seqs[j]["harp"]) for j in conf_idx])
+
+
 # ------------------------------------------------------------------ L1 model fit (variable projection, LM)
 class FitData:
     def __init__(self, y, T, Tdot, x, b0, grp, harp, bcode=None, nb=1, refs=None):
@@ -1171,6 +1628,8 @@ def main():
     g.add_argument("--pilot-cost", action="store_true")
     g.add_argument("--prepare-design", action="store_true")
     g.add_argument("--project", nargs="+", metavar="PILOT_JSON")
+    g.add_argument("--equiv", action="store_true", help="fast path vs reference path on prefixed cases (PILOTA_R1, P1)")
+    g.add_argument("--tune-noise", action="store_true", help="noise amplitude tuning (PILOTA_R1, P3)")
     ap.add_argument("--out", default="/tmp/claude-1004/l2_pilot")
     ap.add_argument("--grid", choices=("compact", "full"), default="compact")
     ap.add_argument("--tasks", type=int, default=12)
@@ -1182,6 +1641,16 @@ def main():
     a = ap.parse_args()
     if a.selftest:
         sys.exit(0 if selftest() else 1)
+    if a.tune_noise:
+        R = tune_noise(str(Path(a.out) / "design.pkl"))
+        (Path(a.out) / "TUNE_NOISE.json").write_text(json.dumps(R, indent=1, default=float))
+        print(json.dumps(dict(chosen=R["chosen"], confirmation=R["confirmation"], passed=R["passed"]), indent=1))
+        return
+    if a.equiv:
+        ok, rep = check_equivalence(str(Path(a.out) / "design.pkl"))
+        (Path(a.out) / "EQUIV.json").write_text(json.dumps(dict(ok=ok, cases=rep), indent=1, default=float))
+        print("EQUIVALENCE", "PASSED" if ok else "FAILED")
+        sys.exit(0 if ok else 1)
     if a.project:
         U = unit_costs(a.project)
         pd.set_option("display.width", 250)
