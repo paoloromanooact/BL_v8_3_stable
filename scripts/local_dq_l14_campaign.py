@@ -1,0 +1,632 @@
+"""Programme L, L2 campaign (DRAFT of step L-3, pre-freeze): synthetic calibration of the local dynamic quenching test.
+
+Implements docs/PROTOCOL_LOCAL_DQ_L2_DRAFT.md section 7 (rev. 3) on top of the synthetic machinery of scripts/local_dq_l14.py
+(numba pixel path, L1 model fit). Pillar: quenching HMI. Answers the note's eq. (1)-(2), the two forms of eq. (8) at the scale
+of a single region and prediction 3 of section 11; tau_loc is the regional scale, distinct from the hemispheric tau.
+
+Blindness: reads only the L2-admitted inputs through local_dq_l14.Access (L0 predictor products, hourly metadata keywords, the
+aggregate R1 level column). No observed response of the L sample is read here (L4 is a separate, closed branch).
+
+Stages:
+  tasks    one task = (scenario, phase, replicate block); every task writes its outputs atomically and a DONE marker last,
+           so a run can be stopped and resumed at any point (scenario and replicate granularity);
+  summary  threshold S*, interval levels alpha', ellipse threshold, verification counts, recoveries (Wilson), tau_loc table
+           and the outcome of each contrast (L2 sections 3, 4, 7).
+Seeds: key [band, scenario code, phase, replicate, version, stream, HARPNUM] with stream codes LEVELS/GEOM_ERR/PERT/BOOT and
+HARPNUM = 0 for replicate-level draws (L2 section 7.8). Campaign band 962 000 000-962 098 999; benchmark/pilot 962 099 000+.
+
+    .venv/bin/python scripts/local_dq_l14_campaign.py --bench --out /tmp/claude-1004/l2_bench --workers 8
+    .venv/bin/python scripts/local_dq_l14_campaign.py --run --out results/LOCAL_DQ_L1L4 --workers 8      (after the freeze)
+    .venv/bin/python scripts/local_dq_l14_campaign.py --summary --out results/LOCAL_DQ_L1L4
+"""
+from __future__ import annotations
+
+import os
+
+for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMBA_NUM_THREADS"):
+    os.environ[_v] = "1"
+
+import argparse  # noqa: E402
+import json  # noqa: E402
+import multiprocessing as mp  # noqa: E402
+import pickle  # noqa: E402
+import shutil  # noqa: E402
+import sys  # noqa: E402
+import time  # noqa: E402
+from pathlib import Path  # noqa: E402
+
+import numpy as np  # noqa: E402
+import pandas as pd  # noqa: E402
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import local_dq_l14 as S  # noqa: E402
+
+SEED_BAND = 962_000_000
+SEED_BENCH = 962_099_000
+STREAM = dict(LEVELS=1, GEOM_ERR=2, PERT=3, BOOT=4)
+N_BOOT = 1000
+ALPHA_GRID = (0.05, 0.04, 0.03, 0.02, 0.01, 0.005)
+TAU_GRID_D = (0.25, 0.5, 1.0, 2.0, 4.0, 8.0, 16.0)
+N_CAL_GEOM, N_CAL_PERT, N_VER = 200, 5, 1000
+N_STAT = 1000
+STAT_BLOCK = 10                       # statistical-null replicates per task
+SUPPORT_MIN_HARPS, LON_BAND_DEG, LON_BAND_START, DLON_MAX = 10, 20.0, -50.0, 30.0
+
+# ------------------------------------------------------------------ scenarios (L2 section 7.1, Q3 order)
+STAT_SCEN = []
+_c = 1
+for a_kind in ("a0", "a20"):
+    for sig in (4.0, 10.0):
+        for corr in ("iid", "ar1"):
+            STAT_SCEN.append(dict(name=f"stat_{a_kind}_s{int(sig)}_{corr}", code=_c, kind="stat", a_kind=a_kind, sigma_mm=sig,
+                                  corr=corr))
+            _c += 1
+GEOM_SCEN = [
+    dict(name="geom_half_sd10", code=11, kind="geom", scen=dict(law="half", tilt_sd=10.0)),
+    dict(name="geom_nominal_sd15", code=12, kind="geom", scen=dict(law="nominal", tilt_sd=15.0)),
+    dict(name="geom_nominal_sd10", code=13, kind="geom", scen=dict(law="nominal", tilt_sd=10.0), both_scales=True,
+         alt_code=14, injections=True),
+    dict(name="geom_nominal_sd10_londouble", code=15, kind="geom", scen=dict(law="nominal", tilt_sd=10.0, lon_double=True)),
+    dict(name="geom_double_sd10", code=16, kind="geom", scen=dict(law="double", tilt_sd=10.0)),
+    dict(name="geom_nominal_sd5", code=17, kind="geom", scen=dict(law="nominal", tilt_sd=5.0)),
+    dict(name="geom_constant_sd10", code=18, kind="geom", scen=dict(law="constant", tilt_sd=10.0)),
+]
+ORDER = STAT_SCEN + GEOM_SCEN
+# null scenarios entering S*, alpha' and the ellipse threshold: 8 statistical + 7 geometric + nominal at the alternative scale
+NULLS = [s["name"] for s in STAT_SCEN] + [g["name"] for g in GEOM_SCEN] + ["geom_nominal_sd10_alt"]
+
+
+def key(band, code, phase, rep, version, stream, harp=0):
+    return [int(band), int(code), int(phase), int(rep), int(version), int(stream), int(harp)]
+
+
+# ------------------------------------------------------------------ worker state
+_W = {}
+
+
+def _init(design_path, band, cfg):
+    with open(design_path, "rb") as f:
+        _W["D"] = pickle.load(f)
+    _W["seqs"] = S.seq_list(_W["D"])
+    _W["B"] = S.fast_boundary()
+    _W["band"] = band
+    _W["cfg"] = cfg
+    S.CONFIG["perturbation"].update(cfg.get("perturbation", {}))
+    D = _W["D"]
+    ep, M = D["ep"], D["maps"]
+    _W["lon_ep"] = M.LON.to_numpy(float)[ep["i"]]
+    _W["t_ep"] = M.t_h.to_numpy(float)[ep["i"]] / 24.0
+    _W["lat_seq"] = {q["harp"]: float(np.median(q["lat"])) for q in _W["seqs"]}
+
+
+# ------------------------------------------------------------------ support (L2 section 1)
+def support(X, refs, group=None):
+    """Within the T_ref band (|ln T/T_ref| <= 0.10), per compared group: HARPs with a same-branch pair reaching <= v25 and
+    >= v75 of |Tdot|, both epochs in LON bands (20 deg from -50) represented by every group, |dLON| <= 30 deg. Returns the
+    per-group counts and ok (every group >= 10)."""
+    s = X["sel"]
+    T, td, lon = X["T"], np.abs(X["Tdot"]), X["x"] * S.LON_SCALE
+    inb = s & np.isfinite(T) & (T > 0) & (np.abs(np.log(np.where(T > 0, T, 1.0) / refs["T_ref"])) <= 0.10) & np.isfinite(td)
+    band = np.floor((lon - LON_BAND_START) / LON_BAND_DEG).astype(int)
+    grp = np.zeros(len(s), int) if group is None else np.asarray(group, int)
+    gids = np.unique(grp)
+    common = None
+    for gg in gids:
+        bset = set(band[inb & (grp == gg)].tolist())
+        common = bset if common is None else common & bset
+    common = common or set()
+    okb = inb & np.isin(band, sorted(common))
+    counts = {}
+    df = pd.DataFrame(dict(h=X["harp"], br=X["branch"], g=grp, lo=okb & (td <= refs["v25"]), hi=okb & (td >= refs["v75"]),
+                           lon=lon))
+    for gg in gids:
+        n = 0
+        for (_, _), q in df[(df.g == gg) & (df.lo | df.hi)].groupby(["h", "br"]):
+            lo_l, hi_l = q.lon[q.lo].to_numpy(), q.lon[q.hi].to_numpy()
+            if lo_l.size and hi_l.size and np.min(np.abs(lo_l[:, None] - hi_l[None, :])) <= DLON_MAX:
+                n += 1
+        counts[int(gg)] = n
+    return dict(counts=counts, ok=bool(all(v >= SUPPORT_MIN_HARPS for v in counts.values()) and len(counts) > 0))
+
+
+# ------------------------------------------------------------------ analysis of one replicate-version (L2 section 7.4)
+def _fitdata(X, y, bcode=None, nb=1, refs=None):
+    s = X["sel"]
+    return S.FitData(y[s], X["T"][s], X["Tdot"][s], X["x"][s], X["b0"][s], X["key"][s], X["harp"][s],
+                     bcode=None if bcode is None else np.asarray(bcode)[s], nb=nb, refs=refs)
+
+
+def _quantiles(v, nboot):
+    """Equal-tailed bootstrap quantiles (linear interpolation) at every alpha' of the grid; unavailable (None) when fewer than
+    95 % of the resamples are finite."""
+    v = np.asarray(v, float)
+    f = v[np.isfinite(v)]
+    if f.size < 0.95 * nboot:
+        return None
+    return {f"{al}": [float(np.quantile(f, al / 2)), float(np.quantile(f, 1 - al / 2))] for al in ALPHA_GRID}
+
+
+def _boot_weights(rng, nh, nboot):
+    return np.stack([np.bincount(rng.integers(0, nh, nh), minlength=nh).astype(float) for _ in range(nboot)])
+
+
+def _boot_fit(D, W, th0):
+    """Refit M2 of model D on every resample (rows of W: integer HARP weights); returns theta per resample (NaN if failed)."""
+    out = np.full((W.shape[0], len(th0)), np.nan)
+    for r in range(W.shape[0]):
+        f = S.fit(D, np.ones(len(th0), bool), th0, W[r][D.harp])
+        if np.all(np.isfinite(f["theta"])):
+            out[r] = f["theta"]
+    return out
+
+
+def _mahal2(center, cov, truth):
+    if center is None or cov is None or not np.all(np.isfinite(cov)) or np.linalg.det(cov) <= 0:
+        return np.inf
+    d = np.asarray(truth, float) - np.asarray(center, float)
+    return float(d @ np.linalg.solve(cov, d))
+
+
+def supports(X, refs):
+    """Support of the three contrasts for one selection (computed once per replicate-version, reused by the injections)."""
+    return dict(P=support(X, refs)["ok"], NS=support(X, refs, group=X["hemi"])["ok"],
+                BR=support(X, refs, group=X["branch"])["ok"])
+
+
+def analyse(X, y, refs, W, families=("P", "NS", "BR"), truth_ab=(0.0, 0.0), boot=True, sup=None):
+    """Fits (M1/M2 primary; N-S and branch two-group M2), HARP bootstrap with the shared weights W, quantiles per family,
+    bootstrap covariance of (a, b) and squared Mahalanobis distance of the true (a, b). Fit errors, estimates at the bound
+    and missing support are recorded."""
+    out = dict(n=int(X["sel"].sum()))
+    sup = supports(X, refs) if sup is None else sup
+    if "P" in families:
+        D = _fitdata(X, y, refs=refs)
+        if D.nh < 2:
+            return dict(out, error="too_few_harps")
+        r = S.fit_m1_m2(D)
+        out["P"] = dict(stat=r["stat"], a=r["a"], b=r["b"][0], delta=r["delta"][0], conv=r["conv"], at_bound=r["at_bound"],
+                        support=sup["P"])
+        if boot:
+            th0 = np.r_[r["a"], r["b"], r["c"]]
+            TB = _boot_fit(D, W[:, :D.nh], th0)
+            dB = S.delta_ref(TB[:, 0], TB[:, 1], refs)
+            out["P"]["q"] = _quantiles(dB, W.shape[0])
+            ok = np.all(np.isfinite(TB[:, :2]), axis=1)
+            if ok.sum() >= 0.95 * W.shape[0]:
+                cov = np.cov(TB[ok, :2].T)
+                out["P"]["cov_ab"] = cov.tolist()
+                out["P"]["d2_true"] = _mahal2((r["a"], r["b"][0]), cov, truth_ab)
+            else:
+                out["P"]["cov_ab"], out["P"]["d2_true"] = None, np.inf
+    for fam, code in (("NS", X["hemi"]), ("BR", X["branch"])):
+        if fam not in families:
+            continue
+        D = _fitdata(X, y, bcode=code, nb=2, refs=refs)
+        r = S.fit_m1_m2(D)
+        o = dict(delta=r["delta"], diff=r["delta"][0] - r["delta"][1], conv=r["conv"], at_bound=r["at_bound"],
+                 support=sup[fam])
+        if boot:
+            th0 = np.r_[r["a"], r["b"], r["c"]]
+            TB = _boot_fit(D, W[:, :D.nh], th0)
+            o["q"] = _quantiles(S.delta_ref(TB[:, 0], TB[:, 1], refs) - S.delta_ref(TB[:, 0], TB[:, 2], refs), W.shape[0])
+        out[fam] = o
+    return out
+
+
+# ------------------------------------------------------------------ statistical nulls (L2 section 7.3)
+def stat_epochs(D):
+    """L0 primary epochs with L0 predictors; selection = at least two epochs per HARP-branch (no response filter)."""
+    ep, M = D["ep"], D["maps"]
+    T = M.T_value_G.to_numpy(float)[ep["i"]]
+    key_ = ep["harp"] * 2 + ep["branch"]
+    sel = np.isfinite(T) & (T > 0) & np.isfinite(ep["tdot_l0"])
+    cnt = pd.Series(sel.astype(int)).groupby(key_).transform("sum").to_numpy()
+    sel &= cnt >= 2
+    b0 = M.CRLT_OBS.to_numpy(float)[ep["i"]] if "CRLT_OBS" in M else np.zeros(len(T))
+    return dict(sel=sel, T=T, Tdot=ep["tdot_l0"].astype(float), x=_W["lon_ep"] / S.LON_SCALE, b0=b0, key=key_, harp=ep["harp"],
+                branch=ep["branch"], hemi=ep["hemi"])
+
+
+def stat_errors(rng, harp, t_d, sigma, corr):
+    """Gaussian errors, independent across HARPs; AR(1) stationary within a HARP at the actual times (corr exp(-|dt|/2 d))."""
+    eps = np.empty(len(harp))
+    if corr == "iid":
+        return rng.normal(0, sigma, len(harp))
+    order = np.lexsort((t_d, harp))
+    h_s, t_s = harp[order], t_d[order]
+    z = rng.normal(0, sigma, len(harp))
+    e = np.empty(len(harp))
+    for k in range(len(order)):
+        if k == 0 or h_s[k] != h_s[k - 1]:
+            e[k] = z[k]
+        else:
+            r = np.exp(-abs(t_s[k] - t_s[k - 1]) / 2.0)
+            e[k] = r * e[k - 1] + np.sqrt(1 - r * r) * z[k]
+    eps[order] = e
+    return eps
+
+
+def task_stat(task):
+    sc, phase, r0, r1 = task["scen"], task["phase"], task["r0"], task["r1"]
+    D, band, cfg = _W["D"], _W["band"], _W["cfg"]
+    X = stat_epochs(D)
+    refs = D["refs"]
+    a = 0.0 if sc["a_kind"] == "a0" else S.a_static20(refs)
+    rows = []
+    for rep in range(r0, r1):
+        lv = S.assign_levels(np.random.default_rng(key(band, sc["code"], phase, rep, 0, STREAM["LEVELS"])), _W["seqs"],
+                             D["mu_pool"], cfg["rho"])
+        mu = np.array([lv[int(h)] for h in X["harp"]])
+        eps = stat_errors(np.random.default_rng(key(band, sc["code"], phase, rep, 0, STREAM["GEOM_ERR"])), X["harp"], _W["t_ep"],
+                          sc["sigma_mm"], sc["corr"])
+        y = mu / (1 + a * (X["T"] / S.T_SCALE) ** 2) + eps
+        nh = len(np.unique(X["harp"][X["sel"]]))
+        W = _boot_weights(np.random.default_rng(key(band, sc["code"], phase, rep, 0, STREAM["BOOT"])), nh, cfg["n_boot"])
+        res = analyse(X, y, refs, W, truth_ab=(a, 0.0))
+        mus = np.array([lv[h] for h in np.unique(X["harp"][X["sel"]])])
+        n_h = pd.Series(X["sel"].astype(int)).groupby(X["harp"]).sum()
+        info = n_h.reindex(np.unique(X["harp"][X["sel"]])).to_numpy() * mus ** 2
+        terc = np.quantile(np.abs(mus), [1 / 3, 2 / 3])
+        tb = np.digitize(np.abs(mus), terc)
+        res["info_share_by_abs_mu_tertile"] = [float(info[tb == k].sum() / info.sum()) for k in range(3)]
+        rows.append(dict(scenario=sc["name"], phase=phase, rep=rep, version=0, **res))
+    return rows
+
+
+# ------------------------------------------------------------------ geometric nulls (L2 sections 2, 7.1-7.2)
+def measure_geometry(sc, phase, g, n_pert, scales, measure_clean):
+    """All sequences of geometry g: clean normalisation (and clean BL measurement if requested), n_pert perturbations per scale.
+    Returns meas[field][version, map] with version 0 = clean and 1.. = perturbed (scale-major), plus per-HARP level and truth."""
+    D, band, cfg, seqs = _W["D"], _W["band"], _W["cfg"], _W["seqs"]
+    nm = len(D["maps"])
+    cols = [c for c in scales for _ in range(n_pert)]
+    nv = 1 + len(cols)
+    meas = {k: np.full((nv, nm), np.nan) for k in S.FIELDS}
+    truth = np.full(nm, np.nan)
+    lv = S.assign_levels(np.random.default_rng(key(band, sc["code"], phase, g, 0, STREAM["LEVELS"])), seqs, D["mu_pool"], cfg["rho"])
+    tm = {}
+    for q in seqs:
+        h = q["harp"]
+        rg = np.random.default_rng(key(band, sc["code"], phase, g, 0, STREAM["GEOM_ERR"], h))
+        prs = [np.random.default_rng(key(band, sc["code"] if si == 0 else sc["alt_code"], phase, g, 1 + p, STREAM["PERT"], h))
+               for si, _ in enumerate(scales) for p in range(n_pert)]
+        r = S.run_sequence_nb(q, {**sc["scen"], "force_mu": lv[h]}, rg, prs, D["mu_pool"], _W["B"], "compact",
+                              measure_clean=measure_clean, sigma_cols=cols, timers=tm)
+        for k in S.FIELDS:
+            meas[k][:, q["idx"]] = r[k]
+        truth[q["idx"]] = r["truth_e"]
+    return meas, truth, lv, cols, tm
+
+
+def realised_levels(meas, X0):
+    """PILOTA_R1 P2: signed mean of the clean re-measured e over the clean valid primary epochs of each HARP-branch."""
+    ok = S.response_ok({k: meas[k][0][_W["D"]["ep"]["i"]] for k in S.FIELDS})
+    e0 = meas["e"][0][_W["D"]["ep"]["i"]]
+    df = pd.DataFrame(dict(k=X0["key"], e=np.where(ok, e0, np.nan)))
+    return df.groupby("k").e.mean()      # NaN where no clean valid epoch: no increment (frequency reported)
+
+
+def injections(X, Xc, mu_real, refs, W, a20, sup):
+    """L2 sections 7.2, 7.6, 7.7 on one verification replicate-version of the nominal geometry (G = 1, q_null = 1 for the
+    geometric base). Perturbed predictors and selection are reused; the increment uses the clean T and Tdot."""
+    mu = mu_real.reindex(X["key"]).to_numpy()
+    has = np.isfinite(mu)
+    mu0 = np.where(has, mu, 0.0)
+    Tc, Tdc = Xc["T"], Xc["Tdot"]
+    out = dict(no_level_frac=float(np.mean(~has[X["sel"]])))
+
+    def y_of(a, b_by):
+        return X["e"] + mu0 * (S.q_of(a, b_by, Tc, Tdc) - 1.0)
+
+    def b_group(a, d1, d2, code):
+        b1, b2 = S.b_for_delta(a, refs, d1 / 100.0), S.b_for_delta(a, refs, d2 / 100.0)
+        return np.where(np.asarray(code) == 0, b1, b2)
+    for name, a in (("P20_a0", 0.0), ("P20_a20", a20)):
+        out[name] = analyse(X, y_of(a, S.b_for_delta(a, refs, 0.20)), refs, W, families=("P",), boot=False, sup=sup)
+    for name, d1, d2 in (("NS_20_0", 20, 0), ("NS_0_20", 0, 20), ("NS_20_20", 20, 20)):
+        out[name] = analyse(X, y_of(0.0, b_group(0.0, d1, d2, X["hemi"])), refs, W, families=("NS",), sup=sup)
+    for name, d1, d2 in (("BR_10_0", 10, 0), ("BR_0_10", 0, 10), ("BR_10_10", 10, 10)):
+        out[name] = analyse(X, y_of(0.0, b_group(0.0, d1, d2, X["branch"])), refs, W, families=("BR",), sup=sup)
+    for tau in TAU_GRID_D:
+        b = a20 * tau ** 2
+        out[f"TAU_a20_{tau}"] = analyse(X, y_of(a20, b), refs, W, families=("P",), truth_ab=(a20, b), sup=sup)
+        out[f"TAU_a20_{tau}"]["b_true"] = b
+        out[f"TAU_a0_{tau}"] = analyse(X, y_of(0.0, b), refs, W, families=("P",), boot=False, sup=sup)
+        out[f"TAU_a0_{tau}"]["b_true"], out[f"TAU_a0_{tau}"]["delta_true"] = b, float(S.delta_ref(0.0, b, refs))
+    return out
+
+
+def task_geom(task):
+    sc, phase, g = task["scen"], task["phase"], task["g"]
+    D, band, cfg = _W["D"], _W["band"], _W["cfg"]
+    t0 = time.perf_counter()
+    n_pert = N_CAL_PERT if phase == 0 else 1
+    scales = ["sig", "sig_alt"] if sc.get("both_scales") else ["sig"]
+    inj = bool(sc.get("injections")) and phase == 1
+    meas, truth, lv, cols, tm = measure_geometry(sc, phase, g, n_pert, scales, measure_clean=inj or task.get("clean_diag", False))
+    t_pix = time.perf_counter() - t0
+    refs = D["refs"]
+    X0 = S.epochs_from(meas, D, 0)
+    mu_real = realised_levels(meas, X0) if inj else None
+    rows = []
+    for v in range(1, 1 + len(cols)):
+        X = S.epochs_from(meas, D, v)
+        nh = len(np.unique(X["harp"][X["sel"]]))
+        W = _boot_weights(np.random.default_rng(key(band, sc["code"], phase, g, v, STREAM["BOOT"])), max(nh, 1), cfg["n_boot"])
+        name = sc["name"] + ("_alt" if cols[v - 1] == "sig_alt" else "")
+        sup = supports(X, refs)
+        res = analyse(X, X["e"], refs, W, truth_ab=(0.0, 0.0), sup=sup)
+        res["support_counts"] = {f: support(X, refs, group=gc)["counts"] for f, gc in (("P", None), ("NS", X["hemi"]),
+                                                                                      ("BR", X["branch"]))}
+        dl = np.log(meas["T"][v]) - np.log(meas["T"][0])
+        sig = D["maps"]["sigma_ln_T" if cols[v - 1] == "sig" else "sigma_ln_alt_T"].to_numpy(float)
+        res["sd_z"] = float(np.nanstd(dl / sig))
+        if inj:
+            res["inj"] = injections(X, X0, mu_real, refs, W, S.a_static20(refs), sup)
+        rows.append(dict(scenario=name, phase=phase, rep=g, version=v, **res))
+    rows[0]["timing"] = dict(pixels_s=t_pix, total_s=time.perf_counter() - t0, n_versions=len(cols))
+    return rows
+
+
+# ------------------------------------------------------------------ task driver with atomic outputs and resume
+def task_dir(out, t):
+    if t["scen"]["kind"] == "stat":
+        return Path(out) / "tasks" / t["scen"]["name"] / f"ph{t['phase']}" / f"r{t['r0']:04d}"
+    return Path(out) / "tasks" / t["scen"]["name"] / f"ph{t['phase']}" / f"g{t['g']:04d}"
+
+
+def run_task(t):
+    d = task_dir(t["out"], t)
+    if (d / "DONE").exists():
+        return dict(dir=str(d), skipped=True)
+    t0 = time.perf_counter()
+    rows = task_stat(t) if t["scen"]["kind"] == "stat" else task_geom(t)
+    tmp = d.parent / (d.name + f".tmp{os.getpid()}")
+    if tmp.exists():
+        shutil.rmtree(tmp)
+    tmp.mkdir(parents=True)
+    (tmp / "rows.json").write_text(json.dumps(rows, default=float))
+    (tmp / "DONE").write_text(json.dumps(dict(wall_s=time.perf_counter() - t0, pid=os.getpid(), host=os.uname()[1])))
+    if d.exists():
+        shutil.rmtree(d)
+    os.replace(tmp, d)
+    return dict(dir=str(d), skipped=False, wall_s=time.perf_counter() - t0)
+
+
+def build_tasks(out, scen_names=None, phases=(0, 1), limits=None):
+    tasks = []
+    for sc in ORDER:
+        if scen_names and sc["name"] not in scen_names:
+            continue
+        for ph in phases:
+            if sc["kind"] == "stat":
+                n = (limits or {}).get("stat", N_STAT)
+                for r0 in range(0, n, STAT_BLOCK):
+                    tasks.append(dict(out=str(out), scen=sc, phase=ph, r0=r0, r1=min(r0 + STAT_BLOCK, n)))
+            else:
+                n = (limits or {}).get(f"geom{ph}", N_CAL_GEOM if ph == 0 else N_VER)
+                tasks.extend(dict(out=str(out), scen=sc, phase=ph, g=g) for g in range(n))
+    return tasks
+
+
+def run(out, workers, band, cfg, scen_names=None, phases=(0, 1), limits=None, design=None):
+    out = Path(out)
+    out.mkdir(parents=True, exist_ok=True)
+    dp = Path(design) if design else out / "design.pkl"
+    tasks = build_tasks(out, scen_names, phases, limits)
+    log = out / "run.log"
+    t0 = time.perf_counter()
+    done = 0
+    with mp.get_context("fork").Pool(workers, initializer=_init, initargs=(str(dp), band, cfg), maxtasksperchild=50) as pool:
+        for r in pool.imap(run_task, tasks):          # ordered: the scenario order of Q3 is kept
+            done += 1
+            with open(log, "a") as f:
+                f.write(json.dumps(dict(t=time.strftime("%Y-%m-%dT%H:%M:%S"), done=done, of=len(tasks),
+                                        elapsed_s=round(time.perf_counter() - t0, 1), **r)) + "\n")
+    return done
+
+
+# ------------------------------------------------------------------ summary (L2 sections 3, 4, 7.5-7.7)
+def wilson_lo(k, n, z=1.959963984540054):
+    if n == 0:
+        return 0.0
+    p = k / n
+    den = 1 + z * z / n
+    return float((p + z * z / (2 * n) - z * np.sqrt(p * (1 - p) / n + z * z / (4 * n * n))) / den)
+
+
+def load_rows(out):
+    rows = []
+    for f in sorted(Path(out, "tasks").glob("*/ph*/*/rows.json")):
+        rows.extend(json.loads(f.read_text()))
+    return rows
+
+
+def _fav(r, s_star):
+    p = r.get("P")
+    return bool(p and p["conv"] and not p["at_bound"] and p["support"] and p["stat"] > s_star and p["b"] > 0)
+
+
+def _covers(o, al, truth):
+    if not o or not o.get("q") or not o.get("support", True):
+        return False
+    lo, hi = o["q"][f"{al}"]
+    return lo <= truth <= hi
+
+
+def _interval(o, al):
+    if not o or not o.get("q") or not o["conv"] or o["at_bound"] or not o.get("support", True):
+        return None
+    return o["q"][f"{al}"]
+
+
+def summary(out, expect=None):
+    rows = load_rows(out)
+    R = {}
+    for r in rows:
+        R.setdefault((r["scenario"], r["phase"]), []).append(r)
+    cal = {n: R.get((n, 0), []) for n in NULLS}
+    ver = {n: R.get((n, 1), []) for n in NULLS}
+    res = dict(counts={f"{n}|{ph}": len(R.get((n, ph), [])) for n in NULLS for ph in (0, 1)})
+    # S*: 950th ordered statistic of 1000 per null (missing/unevaluable = 0), maximum over the nulls
+    p95 = {}
+    for n, rr in cal.items():
+        st = np.sort([r["P"]["stat"] if r.get("P") and r["P"]["conv"] else 0.0 for r in rr])
+        p95[n] = float(st[int(np.ceil(0.95 * len(st))) - 1]) if len(st) else np.nan
+    s_star = float(np.nanmax(list(p95.values()))) if p95 else np.nan
+    res["P95"], res["S_star"] = p95, s_star
+    # alpha' per family: largest grid value with non-coverage of 0 <= 50/1000 in every calibration null
+    alpha = {}
+    for fam in ("P", "NS", "BR"):
+        alpha[fam] = None
+        for al in ALPHA_GRID:
+            ok = all(sum(not _covers(r.get(fam), al, 0.0) for r in rr) <= 0.05 * max(len(rr), 1) for rr in cal.values() if rr)
+            if ok:
+                alpha[fam] = al
+                break
+    res["alpha"] = alpha
+    # ellipse threshold: max over nulls of the 950th ordered squared distance of the true pair
+    d2q = {}
+    for n, rr in cal.items():
+        d = np.sort([r["P"].get("d2_true", np.inf) if r.get("P") else np.inf for r in rr])
+        d2q[n] = float(d[int(np.ceil(0.95 * len(d))) - 1]) if len(d) else np.inf
+    d2_star = max(d2q.values()) if d2q else np.inf
+    res["d2_q95"], res["d2_star"] = d2q, d2_star
+    # verification of every null
+    V = {}
+    for n, rr in ver.items():
+        v = dict(n=len(rr), false_favour=sum(_fav(r, s_star) for r in rr))
+        for fam in ("P", "NS", "BR"):
+            al = alpha[fam]
+            v[f"miss_{fam}"] = None if al is None else sum(not _covers(r.get(fam), al, 0.0) for r in rr)
+        v["miss_ellipse"] = sum(not (r.get("P") and r["P"].get("d2_true", np.inf) <= d2_star) for r in rr)
+        V[n] = v
+    res["verification"] = V
+    # injections on the nominal verification, both scales
+    INJ = {}
+    for n in ("geom_nominal_sd10", "geom_nominal_sd10_alt"):
+        rr = [r for r in ver[n] if r.get("inj")]
+        N = len(rr)
+        I = dict(n=N, no_level_frac_mean=float(np.mean([r["inj"]["no_level_frac"] for r in rr])) if N else None)
+        for name in ("P20_a0", "P20_a20"):
+            k = sum(_fav(r["inj"][name], s_star) for r in rr)
+            I[name] = dict(k=k, wilson_lo=wilson_lo(k, N))
+        aNS, aBR = alpha["NS"], alpha["BR"]
+        for name, test in (("NS_20_0", lambda iv: iv[0] > 0), ("NS_0_20", lambda iv: iv[1] < 0)):
+            k = sum(bool(aNS is not None and (iv := _interval(r["inj"][name].get("NS"), aNS)) and test(iv)) for r in rr)
+            I[name] = dict(k=k, wilson_lo=wilson_lo(k, N))
+        k = sum(bool(aNS is None or not (iv := _interval(r["inj"]["NS_20_20"].get("NS"), aNS)) or iv[0] > 0 or iv[1] < 0) for r in rr)
+        I["NS_20_20_false_contrast"] = k
+        for name in ("BR_10_0", "BR_0_10"):
+            I[f"{name}_false_equivalence"] = sum(bool(aBR is not None and (iv := _interval(r["inj"][name].get("BR"), aBR))
+                                                      and -10 < iv[0] and iv[1] < 10) for r in rr)
+        k = sum(bool(aBR is not None and (iv := _interval(r["inj"]["BR_10_10"].get("BR"), aBR)) and -10 < iv[0] and iv[1] < 10)
+                for r in rr)
+        I["BR_10_10"] = dict(k=k, wilson_lo=wilson_lo(k, N))
+        # tau_loc grid
+        tau = []
+        for t in TAU_GRID_D:
+            ka = sum(_fav(r["inj"][f"TAU_a20_{t}"], s_star) for r in rr)
+            k0 = sum(_fav(r["inj"][f"TAU_a0_{t}"], s_star) for r in rr)
+            cov_miss = sum(not (r["inj"][f"TAU_a20_{t}"].get("P", {}).get("d2_true", np.inf) <= d2_star) for r in rr)
+            fin = sum(finite_tau(r["inj"][f"TAU_a20_{t}"].get("P"), d2_star) is not None for r in rr)
+            b = rr[0]["inj"][f"TAU_a20_{t}"]["b_true"] if N else np.nan
+            tau.append(dict(tau_d=t, b=b, power_a20=ka / max(N, 1), wilson_lo_a20=wilson_lo(ka, N), power_a0=k0 / max(N, 1),
+                            wilson_lo_a0=wilson_lo(k0, N), delta_a0=rr[0]["inj"][f"TAU_a0_{t}"]["delta_true"] if N else np.nan,
+                            ellipse_miss=cov_miss, finite_tau_frac=fin / max(N, 1)))
+        I["tau"] = tau
+        INJ[n] = I
+    res["injections"] = INJ
+    res["outcomes"] = outcomes(res)
+    (Path(out) / "L2_RESULT.json").write_text(json.dumps(res, indent=1, default=float))
+    return res
+
+
+def finite_tau(P, d2_star):
+    """Finite tau_loc interval only if the whole ellipse (centre (a_hat, b_hat), bootstrap covariance, squared radius d2_star)
+    lies in a > 0, b > 0: min and max of sqrt(b/a) on the ellipse (numerically on its boundary)."""
+    if not P or P.get("cov_ab") is None or not np.isfinite(d2_star):
+        return None
+    c = np.array([P["a"], P["b"]])
+    try:
+        L = np.linalg.cholesky(np.array(P["cov_ab"]))
+    except np.linalg.LinAlgError:
+        return None
+    th = np.linspace(0, 2 * np.pi, 3601)
+    pts = c[:, None] + np.sqrt(d2_star) * (L @ np.vstack([np.cos(th), np.sin(th)]))
+    if np.any(pts[0] <= 0) or np.any(pts[1] <= 0):
+        return None
+    r = np.sqrt(pts[1] / pts[0])
+    return float(r.min()), float(r.max())
+
+
+def outcomes(res):
+    """L2 section 7.6: per contrast 'calibrato e con potenza' / 'non calibrato' / 'non decidibile per potenza'."""
+    lim = 62
+    V, I, al = res["verification"], res["injections"], res["alpha"]
+    out = {}
+    calP = al["P"] is not None and all(v["false_favour"] <= lim and (v["miss_P"] or 0) <= lim for v in V.values() if v["n"])
+    powP = all(I[s][k]["wilson_lo"] >= 0.80 for s in I for k in ("P20_a0", "P20_a20")) if I else False
+    out["primario"] = "non calibrato" if not calP else ("calibrato e con potenza" if powP else "non decidibile per potenza")
+    calNS = al["NS"] is not None and all((v["miss_NS"] or 0) <= lim for v in V.values() if v["n"]) and \
+        all(I[s]["NS_20_20_false_contrast"] <= lim for s in I)
+    powNS = all(I[s][k]["wilson_lo"] >= 0.80 for s in I for k in ("NS_20_0", "NS_0_20")) if I else False
+    out["nord_sud"] = "non calibrato" if not calNS else ("calibrato e con potenza" if powNS else "non decidibile per potenza")
+    calBR = al["BR"] is not None and all((v["miss_BR"] or 0) <= lim for v in V.values() if v["n"]) and \
+        all(I[s][f"{k}_false_equivalence"] <= lim for s in I for k in ("BR_10_0", "BR_0_10"))
+    powBR = all(I[s]["BR_10_10"]["wilson_lo"] >= 0.80 for s in I) if I else False
+    out["rami"] = "non calibrato" if not calBR else ("calibrato e con potenza" if powBR else "non decidibile per potenza")
+    # tau_loc: first grid point per scale (and simultaneously) with Wilson >= 0.80, primary calibrated
+    tmin = {}
+    for s in I:
+        tmin[s] = next((t["tau_d"] for t in I[s]["tau"] if calP and t["wilson_lo_a20"] >= 0.80), None)
+    both = next((t1["tau_d"] for t1, t2 in zip(*(I[s]["tau"] for s in I)) if calP and t1["wilson_lo_a20"] >= 0.80
+                 and t2["wilson_lo_a20"] >= 0.80), None) if len(I) == 2 else None
+    out["tau_loc_min_per_scale"] = {s: (v if v is not None else "soglia non raggiunta fino a 16 giorni negli scenari simulati")
+                                    for s, v in tmin.items()}
+    out["tau_loc_min_both_scales"] = both if both is not None else "soglia non raggiunta fino a 16 giorni negli scenari simulati"
+    out["ellipse_calibrated"] = bool(np.isfinite(res["d2_star"]) and all(v["miss_ellipse"] <= lim for v in V.values() if v["n"])
+                                     and all(t["ellipse_miss"] <= lim for s in I for t in I[s]["tau"]))
+    return out
+
+
+# ------------------------------------------------------------------ main
+def default_cfg(n_boot=N_BOOT):
+    return dict(n_boot=n_boot, rho=S.JOY["rho"], perturbation={})
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    g = ap.add_mutually_exclusive_group(required=True)
+    g.add_argument("--bench", action="store_true")
+    g.add_argument("--run", action="store_true")
+    g.add_argument("--summary", action="store_true")
+    ap.add_argument("--out", required=True)
+    ap.add_argument("--workers", type=int, default=8)
+    ap.add_argument("--design", default=None)
+    ap.add_argument("--scen", nargs="*", default=None)
+    ap.add_argument("--n-boot", type=int, default=N_BOOT)
+    ap.add_argument("--rho", type=float, default=None)
+    ap.add_argument("--limit-stat", type=int, default=None)
+    ap.add_argument("--limit-geom0", type=int, default=None)
+    ap.add_argument("--limit-geom1", type=int, default=None)
+    a = ap.parse_args()
+    if a.summary:
+        print(json.dumps(summary(a.out)["outcomes"], indent=1, default=float))
+        return
+    cfg = default_cfg(a.n_boot)
+    if a.rho is not None:
+        cfg["rho"] = a.rho
+    if cfg["rho"] is None:
+        raise SystemExit("rho of the Joy copula not set (tune_joy, then freeze)")
+    limits = {k: v for k, v in (("stat", a.limit_stat), ("geom0", a.limit_geom0), ("geom1", a.limit_geom1)) if v is not None}
+    if a.bench:
+        if not str(Path(a.out).resolve()).startswith("/tmp/"):
+            raise SystemExit("benchmark outputs must stay under /tmp")
+        run(a.out, a.workers, SEED_BENCH, cfg, a.scen, limits=limits, design=a.design)
+        return
+    raise SystemExit("--run is enabled only after the freeze of L1+L2, code, configuration and seeds")
+
+
+if __name__ == "__main__":
+    main()

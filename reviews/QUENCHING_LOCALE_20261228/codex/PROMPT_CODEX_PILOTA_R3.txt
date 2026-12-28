@@ -1,0 +1,29 @@
+Regola permanente: non eseguire comandi Git né usare strumenti Git, nemmeno in sola lettura. Lavori solo su file e risultati locali.
+
+Programma L, giro PILOTA_R3 (taratura del rumore fallita: tua regola P3 «se il controllo fallisce, riportare la taratura in
+revisione prima del congelamento»). Rispondi in italiano, breve; testi per esteso.
+
+Trascrizione L2_R3: i tuoi testi sono in docs/PROTOCOL_LOCAL_DQ_L2_DRAFT.md § 7.3, 7.5, 7.6, 7.7, 7.8 (alla lettera; controlla).
+
+Esito della taratura (impostazione fissata prima, in reviews/AUTONOMA_20261228_L/STATO.md; risultati in
+/tmp/claude-1004/l2_pilot/TUNE_NOISE.json): griglia k_ε {0,25..1,00} × edge_sd {0,01; 0,02; 0,03}, 150 HARP, 3 perturbazioni.
+Scelta (0,75; 0,01) con SD(z) 0,955 (primaria) e 1,038 (alternativa) sui 150 HARP di taratura; conferma su 150 HARP distinti:
+SD 1,066 e **1,226** → fallisce (banda 0,90–1,10). MAD riscalata 0,87; |z|>4 0,45 % e 0,57 %; max |z| 21 e 29.
+Diagnosi (stessi HARP di conferma): le code vengono quasi tutte dalle sequenze a bordo tagliato (9,5 % delle mappe, bitmap con
+centro spostato di ±0,6 a): SD(z) 1,91 (primaria) e 2,54 (alternativa) lì, contro 0,93 e 0,99 nelle altre; senza lo 0,5 % più
+estremo SD 0,89–0,90. La perturbazione del bordo ha ampiezza fissa, indipendente da σ, quindi pesa di più sulla scala
+alternativa (σ/√2). La SD con code pesanti è anche instabile fra campioni di 150 HARP (0,955 → 1,066 a parità di parametri).
+
+Proposta (scegli): (A) ampiezze del bordo (edge_sd e spostamento del centro) proporzionali a σ_mappa/σ_primaria,
+così che la scala alternativa riduca tutte le componenti nello stesso rapporto; taratura e conferma su 500 + 500 HARP (seme e
+permutazione invariati); griglia k_ε {0,50; 0,625; 0,75; 0,875; 1,00} × edge_sd {0,0025; 0,005; 0,01; 0,02}; stessa regola
+di scelta e banda. (B) come (A) ma con SD calcolata escludendo le sequenze a bordo tagliato (le loro code restano come
+proprietà della geometria e si riportano a parte). Raccomando (A): il bersaglio σ_ln di L0 è non robusto (semivariogramma,
+media dei quadrati) e include le code reali.
+
+Copula di Joy (P4): una prova di fumo (2 geometrie con il seme di taratura, prima della taratura) mostra che la pendenza cresce
+di circa 2,4° per 0,01 di ρ (ρ = 0 → 3,3°; 0,5 → 123°; 1 → 232°), quindi il bersaglio 16,05° cade vicino a ρ ≈ 0,055 e il
+passo 0,02 registrato è troppo grossolano (salti di ~5°). Propongo griglia ρ = 0,000…0,200 passo 0,005, stessa regola e semi
+(dichiaro che la prova di fumo ha usato il seme di taratura su 2 geometrie). Clipping |sin| = 0,95 nell'11–15 % delle sequenze.
+
+Rispondi ACCETTO o MODIFICO con testi esatti.

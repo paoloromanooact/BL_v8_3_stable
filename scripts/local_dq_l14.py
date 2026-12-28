@@ -174,8 +174,10 @@ def load_design(access, need_meta=True):
     PR = access.read(L0_DIR / "PAIRS.csv", ALLOWED["PAIRS.csv"], "PAIRS.csv")
     PR = PR[(PR.proxy == "T") & (PR.noise_scale == "primary") & (PR.category == "intensity")]
     ends = set(zip(PR.HARPNUM, PR.T_REC_a)) | set(zip(PR.HARPNUM, PR.T_REC_b))
-    Tall = E.set_index(["HARPNUM", "T_REC"]).T_value_G
-    t_ends = Tall.reindex(pd.MultiIndex.from_tuples(sorted(ends))).to_numpy(float)
+    EI = E.drop_duplicates(["HARPNUM", "T_REC"]).set_index(["HARPNUM", "T_REC"])
+    ends_ix = pd.MultiIndex.from_tuples(sorted(ends))
+    ns = EI.hemisphere.reindex(ends_ix).isin(["N", "S"]).to_numpy()          # PILOTA_R1 P5: ends in N or S only
+    t_ends = EI.T_value_G.reindex(ends_ix).to_numpy(float)[ns]
     R1 = access.read(R1_ROWS, ALLOWED["ROWS_R1_sqrt_masked.csv"], "ROWS_R1_sqrt_masked.csv")
     mu_pool = np.sort(R1.response_e_mm.to_numpy(float))
     mu_pool = mu_pool[np.isfinite(mu_pool)]
@@ -339,7 +341,7 @@ def draw_sequence(rng, seq, scen, mu_pool, boundary):
         gamma = np.full(n, scen["force_gamma"])
     gamma = np.clip(gamma, -80, 80)
     d = d * (1 + sep_j) if "force_sep_Mm" not in scen else d
-    return dict(lat=lat, s_h=s_h, H=H, mu=mu, f=f, gamma_inf=gamma_inf, kappa=kappa, B_D=B_D, mirror=mirror, ew=ew,
+    return dict(lon_double=bool(scen.get("lon_double")), lat=lat, s_h=s_h, H=H, mu=mu, f=f, gamma_inf=gamma_inf, kappa=kappa, B_D=B_D, mirror=mirror, ew=ew,
                 edge_cut=edge_cut, cycle_true=int(cycle_true), lead_sign=lead_sign, d=d, gamma=gamma, sc=sc, sd=sd, cj=cj,
                 tau=tau, axis_ratio=bm["axis_ratio"])
 
@@ -399,14 +401,15 @@ def map_boxes(seq, g, grid):
     """Per map: frame x/y ranges of the grid (compact = smallest box holding the bitmap at its largest perturbed extent plus
     the smoothing pad; full = metadata size, centred on the region, enlarged if the compact box does not fit)."""
     pc = CONFIG["perturbation"]
-    rmax = 1.0 + len(pc["edge_harmonics"]) * pc["edge_clip_sd"] * pc["edge_sd"]
+    fe = 2.0 if g.get("lon_double") else 1.0          # largest edge ratio of the scenario (PILOTA_R3); alternative scale <= 1
+    rmax = 1.0 + len(pc["edge_harmonics"]) * pc["edge_clip_sd"] * pc["edge_sd"] * fe
     pad = CONFIG["grid"]["pad_px"]
     out, n_enlarged = [], 0
     for k in range(len(seq["t_h"])):
         a, b = ellipse_axes(seq["npix"][k], g["axis_ratio"])
         cx = (g["ew"] + g["cj"][k, 0]) * a
         cy = g["cj"][k, 1] * b
-        sx, sy = pc["edge_shift_sd"] * pc["edge_clip_sd"] * a, pc["edge_shift_sd"] * pc["edge_clip_sd"] * b
+        sx, sy = fe * pc["edge_shift_sd"] * pc["edge_clip_sd"] * a, fe * pc["edge_shift_sd"] * pc["edge_clip_sd"] * b
         x_lo, x_hi = int(np.floor(cx - rmax * a - sx)) - pad, int(np.ceil(cx + rmax * a + sx)) + pad
         y_lo, y_hi = int(np.floor(cy - rmax * b - sy)) - pad, int(np.ceil(cy + rmax * b + sy)) + pad
         compact = (x_lo, x_hi, y_lo, y_hi)
@@ -444,16 +447,25 @@ def lonlat_for(U, bx):
     return lon, lat
 
 
-def perturb_draw(rng, sigma_t):
-    """Joint perturbation of one map: gain, correlated multiplicative field on the concentrations, bitmap-edge harmonics."""
+def perturb_draw(rng, sigma_t, edge_ratio=1.0):
+    """Joint perturbation of one map: gain, correlated multiplicative field on the concentrations, bitmap-edge harmonics.
+    PILOTA_R3 (P3, option A): edge_sd and edge_shift_sd are multiplied by edge_ratio = noise scale used / primary scale of the
+    same map (1 on the primary scale, <= 1 on the alternative scale, 2 at |LON| >= 20 deg in the LONx2 scenario)."""
     pc = CONFIG["perturbation"]
     sg = np.sqrt(pc["gain_var_share"]) * sigma_t
     se = pc["k_eps"] * np.sqrt(1 - pc["gain_var_share"]) * sigma_t
     clip = pc["edge_clip_sd"]
-    harm = [(k, float(np.clip(rng.normal(0, pc["edge_sd"]), -clip * pc["edge_sd"], clip * pc["edge_sd"])),
-             float(rng.uniform(0, 2 * np.pi))) for k in pc["edge_harmonics"]]
-    shift = np.clip(rng.normal(0, pc["edge_shift_sd"], 2), -clip * pc["edge_shift_sd"], clip * pc["edge_shift_sd"])
+    esd, ssd = pc["edge_sd"] * edge_ratio, pc["edge_shift_sd"] * edge_ratio
+    harm = [(k, float(np.clip(rng.normal(0, esd), -clip * esd, clip * esd)), float(rng.uniform(0, 2 * np.pi)))
+            for k in pc["edge_harmonics"]]
+    shift = np.clip(rng.normal(0, ssd, 2), -clip * ssd, clip * ssd)
     return dict(gain=float(np.exp(rng.normal(0, sg))), sig_eps=se, harm=harm, shift=shift, seed=int(rng.integers(2 ** 62)))
+
+
+def sigma_used(seq, k, col, scen):
+    """Noise scale used for map k and its ratio to the primary scale of the same map (edge amplitudes, PILOTA_R3)."""
+    s = seq[col][k] * (2.0 if (scen.get("lon_double") and abs(seq["lon"][k]) >= CONFIG["perturbation"]["lon_double_deg"]) else 1.0)
+    return s, s / seq["sig"][k]
 
 
 def corr_field_on(bx, seed):
@@ -561,8 +573,7 @@ def run_sequence(seq, scen, rng_geom, pert_rngs, mu_pool, boundary, grid, sigma_
             kept.append((br.copy(), bm.copy(), hdr))
         for p, prng in enumerate(pert_rngs):
             t1 = time.perf_counter()
-            pd_ = perturb_draw(prng, seq[sigma_col][k] * (2.0 if (scen.get("lon_double") and
-                                                                    abs(seq["lon"][k]) >= CONFIG["perturbation"]["lon_double_deg"]) else 1.0))
+            pd_ = perturb_draw(prng, *sigma_used(seq, k, sigma_col, scen))
             brp = br * pd_["gain"] * (1 + pd_["sig_eps"] * corr_field_on(bx, pd_["seed"]))
             bmp = bitmap_on(xs[None, :], ys[:, None], bx["cx"] + pd_["shift"][0] * bx["a"], bx["cy"] + pd_["shift"][1] * bx["b"],
                             bx["a"], bx["b"], pd_["harm"])
@@ -748,8 +759,7 @@ def run_sequence_fast(seq, scen, rng_geom, pert_rngs, mu_pool, boundary, grid, s
         tm["measure_clean"] = tm.get("measure_clean", 0) + time.perf_counter() - t1
         for p, prng in enumerate(pert_rngs):
             t1 = time.perf_counter()
-            pd_ = perturb_draw(prng, seq[sigma_col][k] * (2.0 if (scen.get("lon_double") and
-                                                                    abs(seq["lon"][k]) >= CONFIG["perturbation"]["lon_double_deg"]) else 1.0))
+            pd_ = perturb_draw(prng, *sigma_used(seq, k, sigma_col, scen))
             brp = br * pd_["gain"] * (1 + pd_["sig_eps"] * corr_field_on(bx, pd_["seed"]))
             insp = inside_on(xs[None, :], ys[:, None], bx["cx"] + pd_["shift"][0] * bx["a"], bx["cy"] + pd_["shift"][1] * bx["b"],
                              bx["a"], bx["b"], pd_["harm"])
@@ -913,7 +923,9 @@ def from_sums(npix, T, Tp, npos, nneg, Sp, Sn, Vp, Vn, P, t_rec, boundary):
     return out
 
 def run_sequence_nb(seq, scen, rng_geom, pert_rngs, mu_pool, boundary, grid, sigma_col="sig", T_design=None, timers=None,
-                    measure_clean=True):
+                    measure_clean=True, sigma_cols=None):
+    """Numba path; sigma_cols (optional) gives the noise-scale column of each perturbation (both L0 scales on the same
+    clean maps, PILOTA_R2)."""
     tm = timers if timers is not None else {}
     t0 = time.perf_counter()
     g = draw_sequence(rng_geom, seq, scen, mu_pool, boundary)
@@ -961,7 +973,8 @@ def run_sequence_nb(seq, scen, rng_geom, pert_rngs, mu_pool, boundary, grid, sig
         oy, ox = cy0 - bx["y_lo"], cx0 - bx["x_lo"]
         for p, prng in enumerate(pert_rngs):
             t1 = time.perf_counter()
-            pd_ = perturb_draw(prng, seq[sigma_col][k] * (2.0 if (scen.get("lon_double") and abs(seq["lon"][k]) >= pc["lon_double_deg"]) else 1.0))
+            scol = sigma_col if sigma_cols is None else sigma_cols[p]
+            pd_ = perturb_draw(prng, *sigma_used(seq, k, scol, scen))
             rng = np.random.default_rng(pd_["seed"])
             cc = pc["coarse"]
             wco = gaussian_filter(rng.normal(size=(cny // cc + 3, cnx // cc + 3)), pc["corr_length_Mm"] / MM_PX / cc, mode="wrap")
@@ -984,55 +997,122 @@ def run_sequence_nb(seq, scen, rng_geom, pert_rngs, mu_pool, boundary, grid, sig
     return res
 
 
+# ------------------------------------------------------------------ levels with Joy's law (PILOTA_R1, P4)
+JOY = dict(target_slope_deg=16.05, rho_grid=tuple(np.round(np.arange(0.0, 0.2001, 0.005), 3)), seed=SEED_SCRATCH + 41,
+           n_geom_tune=20, n_geom_confirm=20, rho=None)
+
+
+def assign_levels(rng, seqs, mu_pool, rho):
+    """Gaussian-copula rank coupling of the R1 levels with sin|lat| of the sequences: the multiset of the drawn levels is kept
+    (sorted levels assigned in the order of rho * Phi^-1(rank of sin|lat|) + sqrt(1 - rho^2) * N(0, 1)). Returns {HARP: mu}."""
+    from scipy.special import ndtri
+    n = len(seqs)
+    mu = np.sort(rng.choice(mu_pool, n))
+    s = np.array([np.sin(np.radians(abs(np.median(q["lat"])))) for q in seqs])
+    zl = ndtri((np.argsort(np.argsort(s, kind="stable"), kind="stable") + 0.5) / n)
+    t = rho * zl + np.sqrt(max(1 - rho * rho, 0.0)) * rng.normal(size=n)
+    out = np.empty(n)
+    out[np.argsort(t, kind="stable")] = mu
+    return {int(q["harp"]): float(m) for q, m in zip(seqs, out)}
+
+
+def joy_stats(Dg, seqs, rho, seed, n_geom, scen=None):
+    """OLS slope (deg) of the final signed tilt gamma_inf (after conversion and clipping) on sin|lat|, and clipping fraction,
+    pooled over n_geom geometries (no pixels: draw_sequence only)."""
+    scen = dict(law="nominal", tilt_sd=10.0) if scen is None else scen
+    B = fast_boundary()
+    xs, gs, clip = [], [], []
+    for g in range(n_geom):
+        lv = assign_levels(np.random.default_rng([seed, g, 0]), seqs, Dg["mu_pool"], rho)
+        for q in seqs:
+            G = draw_sequence(np.random.default_rng([seed, g, 1, q["harp"]]), q, {**scen, "force_mu": lv[q["harp"]]}, Dg["mu_pool"], B)
+            xs.append(np.sin(np.radians(abs(G["lat"]))))
+            gs.append(G["gamma_inf"])
+            clip.append(abs(np.sin(np.radians(G["gamma_inf"]))) >= CONFIG["levels"]["max_abs_sin"] - 1e-12)
+    x, y = np.array(xs), np.array(gs)
+    slope = float(np.polyfit(x, y, 1)[0])
+    return dict(rho=rho, slope_deg=slope, clip_frac=float(np.mean(clip)), mean_gamma=float(y.mean()), n=int(x.size))
+
+
+def tune_joy(design_path):
+    import pickle
+    with open(design_path, "rb") as f:
+        Dg = pickle.load(f)
+    seqs = seq_list(Dg)
+    rows = [joy_stats(Dg, seqs, r, JOY["seed"], JOY["n_geom_tune"]) for r in JOY["rho_grid"]]
+    for r in rows:
+        print(json.dumps(r), flush=True)
+    best = min(rows, key=lambda r: (abs(r["slope_deg"] - JOY["target_slope_deg"]), r["rho"]))
+    conf = joy_stats(Dg, seqs, best["rho"], JOY["seed"] + 1, JOY["n_geom_confirm"])
+    return dict(joy=JOY, grid=rows, chosen_rho=best["rho"], confirmation=conf)
+
+
 # ------------------------------------------------------------------ noise tuning (PILOTA_R1, P3)
-TUNE = dict(seed=SEED_SCRATCH + 31, n_tune=150, n_confirm=150, n_pert=3, k_eps=(0.25, 0.50, 0.75, 1.00),
-            edge_sd=(0.01, 0.02, 0.03), band=(0.90, 1.10),
+TUNE = dict(seed=SEED_SCRATCH + 31, n_tune=500, n_confirm=500, n_pert=3, k_eps=(0.50, 0.625, 0.75, 0.875, 1.00),
+            edge_sd=(0.0025, 0.005, 0.01, 0.02), band=(0.90, 1.10),
             tie_break="min max|SD(z)-1| over the two scales, then smaller edge_sd, then smaller k_eps")
 
 
-def _z_stats(Dg, seqs, which, scen, seed, sigma_col):
-    """z = (ln T_pert - ln T_clean) / sigma_ln(map) on the given sequences (numba path)."""
-    B = fast_boundary()
-    zs = []
-    for j in which:
-        s = seqs[j]
-        r = run_sequence_nb(s, scen, np.random.default_rng([seed, 0, s["harp"]]),
-                            [np.random.default_rng([seed, 1 + p, s["harp"]]) for p in range(TUNE["n_pert"])], Dg["mu_pool"], B,
-                            "compact", sigma_col=sigma_col, measure_clean=False)
-        dl = np.log(r["T"][1:]) - np.log(r["T"][0])
-        zs.append((dl / s[sigma_col][None, :]).ravel())
-    z = np.concatenate(zs)
+_TW = {}
+
+
+def _tune_init(design_path):
+    import pickle
+    with open(design_path, "rb") as f:
+        _TW["Dg"] = pickle.load(f)
+    _TW["seqs"] = seq_list(_TW["Dg"])
+    _TW["B"] = fast_boundary()
+
+
+def _tune_one(args):
+    """z of one sequence for one (k_eps, edge_sd) and one noise scale (numba path); edge-cut flag for the breakdown."""
+    j, seed, sigma_col, ke, es = args
+    pc = CONFIG["perturbation"]
+    pc["k_eps"], pc["edge_sd"] = ke, es
+    s = _TW["seqs"][j]
+    r = run_sequence_nb(s, dict(law="nominal", tilt_sd=10.0), np.random.default_rng([seed, 0, s["harp"]]),
+                        [np.random.default_rng([seed, 1 + p, s["harp"]]) for p in range(TUNE["n_pert"])], _TW["Dg"]["mu_pool"],
+                        _TW["B"], "compact", sigma_col=sigma_col, measure_clean=False)
+    z = ((np.log(r["T"][1:]) - np.log(r["T"][0])) / s[sigma_col][None, :]).ravel()
+    return z, bool(r["geom"]["edge_cut"])
+
+
+def _zsum(z):
     z = z[np.isfinite(z)]
-    return dict(n=int(z.size), sd=float(z.std()), mean=float(z.mean()), mad_sd=float(1.4826 * np.median(np.abs(z - np.median(z)))),
-                frac_abs_gt4=float(np.mean(np.abs(z) > 4)))
+    if z.size == 0:
+        return dict(n=0)
+    return dict(n=int(z.size), mean=float(z.mean()), sd=float(z.std()), mad_sd=float(1.4826 * np.median(np.abs(z - np.median(z)))),
+                frac_abs_gt4=float(np.mean(np.abs(z) > 4)), max_abs=float(np.abs(z).max()))
 
 
-def tune_noise(design_path):
-    """Grid over (k_eps, edge_sd) on 150 prefixed HARPs, common pair for the two L0 noise scales, confirmation on 150 distinct
-    HARPs with distinct seeds (SD in [0.90, 1.10] for both scales). The tails are kept and reported."""
+def _z_stats(pool, which, seed, sigma_col, ke, es):
+    out = pool.map(_tune_one, [(j, seed, sigma_col, ke, es) for j in which], chunksize=4)
+    z = np.concatenate([o[0] for o in out])
+    ze = np.concatenate([o[0] for o in out if o[1]] or [np.zeros(0)])
+    zo = np.concatenate([o[0] for o in out if not o[1]] or [np.zeros(0)])
+    return dict(**_zsum(z), edge_cut=_zsum(ze), other=_zsum(zo))
+
+
+def tune_noise(design_path, workers=8):
+    """PILOTA_R3 (P3, option A): grid over (k_eps, edge_sd) on 500 prefixed HARPs, common pair for the two L0 noise scales, edge
+    amplitudes proportional to scale used / primary scale; confirmation on the next 500 HARPs with distinct seeds (SD in
+    [0.90, 1.10] for both scales, tails and edge-cut sequences kept; breakdown edge-cut / other reported)."""
     import pickle
     with open(design_path, "rb") as f:
         Dg = pickle.load(f)
     seqs = seq_list(Dg)
     perm = np.random.default_rng(TUNE["seed"]).permutation(len(seqs))
     tune_idx, conf_idx = perm[:TUNE["n_tune"]], perm[TUNE["n_tune"]:TUNE["n_tune"] + TUNE["n_confirm"]]
-    scen = dict(law="nominal", tilt_sd=10.0)
-    pc = CONFIG["perturbation"]
-    saved = (pc["k_eps"], pc["edge_sd"])
     rows = []
-    try:
+    with mp.get_context("fork").Pool(workers, initializer=_tune_init, initargs=(design_path,)) as pool:
         for ke in TUNE["k_eps"]:
             for es in TUNE["edge_sd"]:
-                pc["k_eps"], pc["edge_sd"] = ke, es
-                st = {sc: _z_stats(Dg, seqs, tune_idx, scen, TUNE["seed"], sc) for sc in ("sig", "sig_alt")}
+                st = {sc: _z_stats(pool, tune_idx, TUNE["seed"], sc, ke, es) for sc in ("sig", "sig_alt")}
                 obj = max(abs(st["sig"]["sd"] - 1), abs(st["sig_alt"]["sd"] - 1))
-                rows.append(dict(k_eps=ke, edge_sd=es, objective=obj, **{f"{sc}_{k}": v for sc in st for k, v in st[sc].items()}))
-                print(json.dumps(rows[-1]), flush=True)
+                rows.append(dict(k_eps=ke, edge_sd=es, objective=obj, stats=st))
+                print(json.dumps(dict(k_eps=ke, edge_sd=es, objective=obj, sd=st["sig"]["sd"], sd_alt=st["sig_alt"]["sd"])), flush=True)
         best = sorted(rows, key=lambda r: (round(r["objective"], 12), r["edge_sd"], r["k_eps"]))[0]
-        pc["k_eps"], pc["edge_sd"] = best["k_eps"], best["edge_sd"]
-        conf = {sc: _z_stats(Dg, seqs, conf_idx, scen, TUNE["seed"] + 1, sc) for sc in ("sig", "sig_alt")}
-    finally:
-        pc["k_eps"], pc["edge_sd"] = saved
+        conf = {sc: _z_stats(pool, conf_idx, TUNE["seed"] + 1, sc, best["k_eps"], best["edge_sd"]) for sc in ("sig", "sig_alt")}
     ok = all(TUNE["band"][0] <= conf[sc]["sd"] <= TUNE["band"][1] for sc in conf)
     return dict(tune=TUNE, grid=rows, chosen=dict(k_eps=best["k_eps"], edge_sd=best["edge_sd"]), confirmation=conf, passed=ok,
                 tune_harps=[int(seqs[j]["harp"]) for j in tune_idx], confirm_harps=[int(seqs[j]["harp"]) for j in conf_idx])
@@ -1630,6 +1710,7 @@ def main():
     g.add_argument("--project", nargs="+", metavar="PILOT_JSON")
     g.add_argument("--equiv", action="store_true", help="fast path vs reference path on prefixed cases (PILOTA_R1, P1)")
     g.add_argument("--tune-noise", action="store_true", help="noise amplitude tuning (PILOTA_R1, P3)")
+    g.add_argument("--tune-joy", action="store_true", help="copula rho for Joy's law (PILOTA_R1, P4)")
     ap.add_argument("--out", default="/tmp/claude-1004/l2_pilot")
     ap.add_argument("--grid", choices=("compact", "full"), default="compact")
     ap.add_argument("--tasks", type=int, default=12)
@@ -1641,6 +1722,11 @@ def main():
     a = ap.parse_args()
     if a.selftest:
         sys.exit(0 if selftest() else 1)
+    if a.tune_joy:
+        R = tune_joy(str(Path(a.out) / "design.pkl"))
+        (Path(a.out) / "TUNE_JOY.json").write_text(json.dumps(R, indent=1, default=float))
+        print(json.dumps(dict(chosen_rho=R["chosen_rho"], confirmation=R["confirmation"]), indent=1))
+        return
     if a.tune_noise:
         R = tune_noise(str(Path(a.out) / "design.pkl"))
         (Path(a.out) / "TUNE_NOISE.json").write_text(json.dumps(R, indent=1, default=float))

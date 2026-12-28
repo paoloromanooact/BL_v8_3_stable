@@ -55,3 +55,24 @@
   pilota, campagna solo dopo la decisione di Gianluca sul tetto, revisione e congelamento congiunto. Osservazioni applicate:
   `--equiv` ora esige numba e confronta esplicitamente la selezione L1 § 1 mappa per mappa; prima del congelamento si ripete
   l'equivalenza con la configurazione definitiva, inclusa la selezione finale delle epoche.
+- **28/12 18:55 — P4, copula di Joy: impostazione fissata prima dell'esecuzione** (`JOY`, `assign_levels`, `tune_joy`): per
+  geometria, livelli estratti con reinserimento dal multinsieme R1 e assegnati per rango a ρ·Φ⁻¹(rango di sin|λ|) + √(1−ρ²)·N(0,1);
+  Hale indipendente (8 % anti-Hale); griglia ρ = 0,00…1,00 passo 0,02; 20 geometrie pilota (seme 962 099 041) per la scelta
+  (minimo |pendenza − 16,05°|, poi ρ minore), 20 geometrie distinte (seme 962 099 042) per la conferma con pendenza e
+  frazione di clipping. Pendenza OLS di γ_∞ (dopo conversione e clipping a |sin| ≤ 0,95) su sin|λ|. Giro L2_R3 di Codex in
+  corso sulle regole operative proposte (L2 § 7.3–7.8).
+- **28/12 19:20 — P3 taratura del rumore: FALLITA la conferma.** Scelta (k_ε 0,75; edge_sd 0,01) con SD(z) 0,955/1,038 in
+  taratura; conferma su 150 HARP distinti 1,066 (primaria) e **1,226** (alternativa) > 1,10. Diagnosi: code dalle sequenze a
+  bordo tagliato (SD 1,9–2,5 lì, 0,93–0,99 altrove); ampiezza del bordo fissa, quindi pesa di più sulla scala alternativa.
+  Riportata in revisione (giro PILOTA_R3): proposta (A) bordo proporzionale a σ_mappa/σ_primaria e campioni 500 + 500.
+  Copula di Joy: prova di fumo (2 geometrie, seme di taratura, dichiarata) → pendenza ≈ 2,4°/0,01 di ρ; proposta griglia
+  0,000–0,200 passo 0,005. **Giro L2_R3 di Codex: MODIFICO**, testi trascritti alla lettera in L2 § 7.3, 7.5, 7.6, 7.7, 7.8
+  (nulli statistici senza inversione Hale; P95 come 950º valore; recuperi separati per scala; regione congiunta come ellisse con
+  soglia di Mahalanobis calibrata sui 16 nulli; significato delle iniezioni; chiavi dei semi con codice del flusso).
+- **28/12 ~19:50 — giro PILOTA_R3 di Codex: ACCETTO** dell'opzione A per P3 e della griglia fine per P4, con testi sostitutivi
+  trascritti in L2 § 7.2. Applicati nel codice: ampiezze del bordo × (scala usata / scala primaria della mappa)
+  (`perturb_draw`, `sigma_used`; riquadro compatto allargato ×2 nello scenario LON×2); `TUNE` = 500 + 500 HARP, k_ε {0,50;
+  0,625; 0,75; 0,875; 1,00} × edge_sd {0,0025; 0,005; 0,01; 0,02}; `JOY` ρ 0,000–0,200 passo 0,005. Selftest 12/12 OK. Bozza
+  della pipeline di campagna in `scripts/local_dq_l14_campaign.py` (nuovo): prova di fumo (1 compito statistico, 1 geometria
+  nominale di verifica con iniezioni, B = 10): Δ̂ dell'iniezione 20 % = 19,5–20,1 con il livello realizzato (P2). T_ref ora
+  solo su coppie N/S (P5): 2 511,8 G; v25 = 110,0, v75 = 271,2 G/giorno. Avvio delle due tarature (rumore a 8 processi, Joy).
