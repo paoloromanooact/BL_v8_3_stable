@@ -1,0 +1,63 @@
+Regola permanente: non eseguire comandi Git né usare strumenti Git, nemmeno in sola lettura. Lavori solo su file e risultati locali.
+
+Programma L, passo L-1 (giro PILOTA_R1). Rispondi in italiano, breve e orientato alla decisione. Ambiente in sola lettura: se
+proponi testi, scrivili per esteso nella risposta (li trascrivo io alla lettera).
+
+Da leggere: reviews/QUENCHING_LOCALE_20261228/PILOTA_COSTO_REPORT.md (rapporto del pilota, sotto-agente della sessione
+interattiva), scripts/local_dq_l14.py (bozza, SHA-256 f775974b…3cec0, CONFIG in testa), docs/PROTOCOL_LOCAL_DQ_L2_DRAFT.md
+(§§ 2, 2b, 3, 4), docs/PROTOCOL_LOCAL_DQ_L1_DRAFT.md, reviews/QUENCHING_LOCALE_20261228/ESITO_L0A1.md. Uscite del pilota in
+/tmp/claude-1004/l2_pilot/ (PILOT_compact_geom_nominal_sd10_1p.json, UNIT_COSTS.csv, PROJECTION_final.csv).
+
+Mia revisione (Claude): selftest rieseguito, 12/12 OK. Il codice misura con field_proxies di L0 e measure_v84 originale (solo
+lon/lat precalcolati con la stessa WCS, uguaglianza verificata). Concordo con i numeri del rapporto; profilo a processo singolo:
+≈ 12 ms per misura di mappa (filtro gaussiano 11 %, measure_v84 32 %, field_proxies 22 %, bitmap 10 %, WCS per sequenza 10 %);
+oltre 4 processi il throughput non cresce (banda di memoria e 8 core fisici).
+
+Punti su cui chiedo la tua decisione:
+
+P1. Costo. Il tetto di 48 h (L2 § 2b) non è raggiungibile: un nullo geometrico con calibrazione 200×5 e verifica 1000 costa
+≈ 153 h di parete; il minimo (nominale + scala alternativa + nulli statistici + iniezioni + griglia τ) 257–334 h. Leve che
+propongo di applicare comunque, senza cambiare regole: (a) reimplementazione veloce del percorso dei pixel (float32 dove non
+cambia gli esiti, maschere e pixel strong calcolati una volta, lon/lat per sequenza in cache fra repliche), accettata solo se
+coincide con field_proxies e measure_v84 originali su un insieme prefissato di mappe sintetiche (tolleranze da fissare: propongo
+uguaglianza esatta di npix, npos, nneg, valid_bl, hale, ciclo e differenza relativa ≤ 1e-6 su T, T′, e, d, sinγ, λ); (b) nessuna
+misura pulita dove non serve (calibrazione dei nulli: serve solo la versione perturbata; il «dipolo sintetico prima delle soglie»
+di L2 § 2 è H·d·cosλ·sinγ dalla geometria di input, senza pixel). Stima realistica: 2–4×, quindi ≈ 40–75 h per nullo
+geometrico e 300–500 h per i 7 nulli. Ridurre i nulli sotto il nominale non basta e togliere i più avversi rende la soglia
+anticonservativa. Proposta: portare a Gianluca la scelta fra (i) alzare il tetto (campagna di 2–3 settimane, P11 rimandato di
+altrettanto) e (ii) restare a 48 h con un L2 ridotto (solo nominale DS 10° e scala alternativa, esito dichiarato condizionato a
+quel solo nullo geometrico), con mia raccomandazione per (i) con ordine per avversità e checkpoint per scenario. Nel frattempo
+procedo con (a)–(b), che servono in entrambi i casi. Sei d'accordo? Altre leve compatibili con le regole 62/1000 e Wilson?
+
+P2. Livello dell'iniezione. Con μ_ir assegnato (alla lettera L2 § 2) Δ̂ ≈ 8–12 per Δ = 20 %: il livello realizzato dalla
+misura ha corr 0,79 e pendenza 0,70 col μ assegnato (sinγ tagliato a 0,95 nell'11 %), più l'errore nei predittori. L'eq. (2)
+agisce sul tilt della regione, quindi sul livello che la misura vede. Proposta: primario μ_ir = media del e pulito misurato
+della sequenza per HARP–ramo (richiede la misura pulita solo nelle repliche di verifica riusate per le iniezioni); il μ
+assegnato come sensibilità. Oppure resta il testo letterale?
+
+P3. Rumore. sd(z) 1,14–1,41 (MAD 0,89) contro σ_ln per mappa; code dai salti del massimo e del bordo (0,55 % con |z| > 4).
+Proposta: ritarare k_ε ed edge_sd su un sottoinsieme prefissato (150 HARP, seme registrato) perché la SD complessiva di δ ln T
+coincida con il bersaglio entro ±10 % per entrambe le scale, riportando sd robusta e code senza tagliarle. Accetti la regola?
+
+P4. Joy contro R1 (ambiguità 2). Proposta: accoppiamento per rango con copula gaussiana fra μ (R1) e |λ| della sequenza, ρ
+prefissato in modo che la pendenza di γ_∞ su sin|λ| riproduca la metà della legge 32,1°·sin|λ| (pendenze SHARP tipicamente
+minori); marginale di μ invariata. Il livello è comunque profilato per HARP–ramo, quindi la scelta incide poco sul nullo.
+
+P5. Altre ambiguità del rapporto: (1) origine dell'età t_max − t_em: accetto; (3) speculare = riflessione delle diffuse:
+accetto; (5) G = 1 nell'iniezione: accetto; (6) T_ref: propongo di escludere le coppie equatoriali (L1 § 1 esclude gli
+equatoriali dal campione); (8) CRPIX dai metadati: accetto; (9) e_pix: la variante bilanciata come confronto dai pixel (L1 § 5.3,
+non decisionale), e_pix semplice riportato come diagnostica; il controllo di appoggio di L2 § 1 va implementato in L-3.
+
+P6. Bootstrap nelle repliche L2: proposta B = 1000 per la calibrazione della copertura degli intervalli (Δ, N–S, rami, regione
+congiunta per τ_loc), B = 2000 solo in L4. Accetti?
+
+P7. Confronto di realismo con L0-A1 (L2 § 2): il generatore è giornaliero, senza campionamento orario: R sintetico
+indisponibile. Proposta: dichiarare R indisponibile e riportare, come confronto descrittivo parziale, la pendenza relativa su
+48 h del flusso non firmato sintetico (Σ|B_r| sulla maschera, mappe alle 12 TAI) per ramo contro quella osservata di USFLUX
+alle 12 TAI dai metadati L0-A1 (finestre a inizio 12 TAI). Va bene, o va dichiarato solo indisponibile?
+
+P8. Il nullo nominale dà Δ_crescita fino a +11 punti senza quenching (3 repliche su 12 oltre +6): la simmetria fra rami
+rischia l'esito «non calibrato». Nessuna modifica proposta: l'esito sarà riportato così. D'accordo?
+
+Rispondi con ACCETTO (eventuali testi da trascrivere) o MODIFICO (punto per punto, testi esatti). Indica esplicitamente cosa
+deve decidere Gianluca e con quale raccomandazione.

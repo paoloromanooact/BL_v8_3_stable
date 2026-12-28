@@ -1,3 +1,30 @@
 # Decisioni per Gianluca (sessione autonoma L)
 
-(nessuna aperta all'avvio)
+## D-L2-1 (28/12, 18:05) — tetto di costo della campagna L2: il tetto di 48 ore non è raggiungibile
+
+**Fatto.** Il pilota di costo (`reviews/QUENCHING_LOCALE_20261228/PILOTA_COSTO_REPORT.md`) mostra che L2 con le regole concordate
+(per ogni nullo geometrico 200 geometrie × 5 perturbazioni in calibrazione e 1 000 geometrie fresche in verifica, soglie 62/1000
+e Wilson) costa, prima delle ottimizzazioni, circa **291 h** di parete nel minimo (solo nullo nominale, entrambe le scale di
+rumore, nulli statistici, iniezioni, griglia τ) e circa **1 218 h** nel completo (7 nulli geometrici), contro il tetto di **48 h**
+di L2 § 2b. Il costo è quasi tutto nella generazione e misura delle mappe sintetiche (15 318 mappe per replica). Una prova di
+Claude mostra che la misura si può accelerare di circa 2,3× con risultati identici entro 10⁻¹⁰; l'intero percorso dovrebbe
+guadagnare 2–3×: completo atteso ≈ **400–600 h (17–25 giorni di macchina)**, minimo ≈ 100–150 h. Il preventivo esatto arriverà
+dal benchmark sul disegno intero (lo aggiorno qui).
+
+**Perché non si può semplicemente ridurre.** Il protocollo dice «se il preventivo supera il tetto, ridurre gli scenari secondo una
+priorità fissata e mantenere le repliche», ma anche il solo nullo nominale supera le 48 h; togliere i nulli geometrici più avversi
+(evoluzione rapida, dispersione del tilt alta) renderebbe la soglia anticonservativa.
+
+**Opzioni.**
+- **(A) — raccomandata da Claude e da Codex** (`codex/RISPOSTA_CODEX_PILOTA_R1.txt`): mantenere i sette nulli geometrici, fissare
+  un nuovo tetto pari al preventivo del benchmark (atteso 2,5–3,5 settimane di macchina, una corsa alla volta, giorno e notte con
+  ripresa per scenario e replica, scenari più avversi per primi), e accettare il rinvio di P11 di altrettanto.
+- (B) L2 ridotto: solo il nullo nominale (DS 10°) alle due scale, conclusioni dichiarate condizionate a quella sola geometria.
+  Costa comunque ≈ 4–6 giorni (oltre le 48 h), quindi richiede anch'esso un tetto più alto; Codex lo ritiene ammissibile solo
+  entro le 48 h, quindi oggi **non** è ammissibile senza una tua deroga esplicita.
+- (C) Fermare L dopo L0 e riprendere P11 subito: L resta con l'esito di L0 (fattibilità) senza calibrazione né apertura.
+
+**Cosa faccio intanto (non dipende dalla scelta).** Percorso veloce dei pixel con prove di equivalenza, tarature (rumore, Joy,
+livello di iniezione), confronto descrittivo con L0-A1, benchmark sul disegno intero e preventivo esatto; poi revisione di Codex
+e congelamento di tutto tranne il tetto. Senza una tua risposta, dopo questi passi mi fermo (`FERMO_PER_DECISIONE`) senza
+avviare la campagna. **Come rispondere:** scrivi in questo file «D-L2-1: A» (oppure B, C, o un tetto in ore).

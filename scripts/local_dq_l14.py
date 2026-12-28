@@ -1,0 +1,1203 @@
+"""Programme L, steps L1-L4: SYNTHETIC PART ONLY (pre-freeze draft, cost pilot of L2 section 2b).
+
+Status: DRAFT. Implements the synthetic machinery of docs/PROTOCOL_LOCAL_DQ_L1_DRAFT.md (rev. 2) and
+docs/PROTOCOL_LOCAL_DQ_L2_DRAFT.md (rev. 2): synthetic bipole sequences on a CEA grid that follow the real L0 daily design,
+measurement with the SAME routines used on observed maps (T, T' from scripts/local_dq_l0.py::field_proxies; d, sin(gamma),
+lat, Hale sign, validity from python/sharpbl/measure.py::measure_v84), joint map perturbations, the multiplicative L1 model
+y = e_ir q(T, Tdot) G(x, B0) with e_ir profiled per HARP-branch (variable projection), the response injection of L2 section 2,
+a self-test and a cost pilot. Every numeric choice in CONFIG is PROVISIONAL (for Codex review) and NOT frozen.
+
+Blindness: no observed response of the daily L sample is read. Allowed inputs (column-whitelist reader, logged with SHA-256):
+L0 predictor products (results/LOCAL_DQ_L0: T, T', Tdot, branches, LON, LAT_FWT, ages, NPIX, noise scales), hourly metadata
+keywords CRLT_OBS (B0), CRPIX1/2 and CDELT1/2 (grid size, pixel), and, for the level distribution mu, only the column
+response_e_mm of the 1,938 regional R1 efficiencies (aggregate signed distribution; no HARP matching).
+Seeds: SCRATCH band 962 099 000+ (pilot only; the final band is to be registered before the freeze).
+
+    .venv/bin/python scripts/local_dq_l14.py --selftest
+    .venv/bin/python scripts/local_dq_l14.py --pilot-cost --grid compact --tasks 12 --workers 12 --out /tmp/claude-1004/l2_pilot
+"""
+from __future__ import annotations
+
+import os
+
+for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):   # one thread per worker process
+    os.environ[_v] = "1"
+
+import argparse  # noqa: E402
+import copy  # noqa: E402
+import glob  # noqa: E402
+import hashlib  # noqa: E402
+import json  # noqa: E402
+import multiprocessing as mp  # noqa: E402
+import sys  # noqa: E402
+import time  # noqa: E402
+import warnings  # noqa: E402
+from pathlib import Path  # noqa: E402
+
+import numpy as np  # noqa: E402
+import pandas as pd  # noqa: E402
+from astropy.io import fits  # noqa: E402
+from astropy.wcs import WCS, FITSFixedWarning  # noqa: E402
+from scipy.ndimage import gaussian_filter, zoom  # noqa: E402
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "python"))
+sys.path.insert(0, str(ROOT / "scripts"))
+import local_dq_l0 as L0  # noqa: E402  (field_proxies, centred_derivatives, branch_of, SIGMA_PX; no file read at import)
+from sharpbl import cycle as cyc  # noqa: E402
+from sharpbl import cycle_boundary  # noqa: E402
+from sharpbl import geometry as geo  # noqa: E402
+from sharpbl import measure  # noqa: E402
+
+L0_DIR = ROOT / "results/LOCAL_DQ_L0"
+R1_ROWS = ROOT / "results/EQ8_HMI/R1/OBSERVED/ROWS_R1_sqrt_masked.csv"
+META_GLOB = str(ROOT / "data/sharp/metadata/sharp_meta_*.csv")
+SEED_SCRATCH = 962_099_000                     # scratch band, pilot and self-test only (final band: addendum before freeze)
+RSUN_REF_M = 6.96e8                            # RSUN_REF of the SHARP maps (geo.RSUN_CM_DEFAULT)
+PIX_DEG = 0.03                                 # CDELT1 = CDELT2 of hmi.sharp_cea_720s (checked in the metadata)
+MM_PX = RSUN_REF_M / 1e6 * np.radians(PIX_DEG)  # 0.3644 Mm per pixel
+T_SCALE, TDOT_SCALE, LON_SCALE, B0_SCALE = 2000.0, 2000.0, 50.0, 7.25
+MIN_POL_PX = 20
+
+# ------------------------------------------------------------------ PROVISIONAL configuration (for Codex review)
+CONFIG = {
+    "status": "PROVISIONAL, pilot only, not frozen",
+    # evolution law: branch age tau = t - t_max(USFLUX, L0); emergence onset at t_max - t_em; values at f_size = 1
+    "evolution": {
+        "nominal": dict(t_em_d=2.0, d0_Mm=20.0, d1_Mm=45.0, v_decay_Mm_d=1.5, d_cap_Mm=80.0,
+                        sc0_Mm=2.0, sc1_Mm=3.5, sc_rate_Mm_d=0.25, sc_cap_Mm=6.0,
+                        sd0_Mm=6.0, sd1_Mm=10.0, sd_rate_Mm_d=1.0, sd_cap_Mm=20.0),
+        "half_time": "t_em x 0.5, decay rates x 2",
+        "double_time": "t_em x 2, decay rates x 0.5",
+        "constant": "geometry frozen at its value at t_max (tau = 0); within-HARP jitter kept",
+        "tilt_ramp": "gamma(tau) = gamma_inf * clip((tau + t_em)/t_em, 0, 1): ~0 at onset, gamma_inf from t_max on; no drift in decay",
+    },
+    # levels: mu drawn from the aggregate R1 distribution; gamma_inf = asin(mu / (H d(t_max) cos lat)), |sin| <= 0.95
+    "levels": dict(source="R1 response_e_mm (1,938 regions), resampled with replacement", max_abs_sin=0.95,
+                   p_antihale=0.08, joy_check="gamma_Joy = 32.1 deg sin|lat| reported as realism check only"),
+    "size": dict(npix_ref=80000.0, f_lo=0.5, f_hi=1.6, note="f_size = clip(sqrt(median NPIX_mask(L0)/npix_ref))"),
+    "cores": dict(sigma_follow_over_lead=1.3, p_unbalanced=0.5, kappa_lo=0.6, kappa_hi=1.4),
+    "diffuse": dict(B_lo_G=50.0, B_hi_G=200.0, sigma_follow_over_lead=1.2, along_axis_frac=0.35, perp_frac=0.15,
+                    p_mirror=0.5),
+    "bitmap": dict(axis_ratio=1.6, ew_offset_lo=-0.25, ew_offset_hi=0.25, p_edge_cut=0.10, edge_cut_offset=0.6,
+                   daily_centre_jitter=0.05, inside_value=33, outside_value=1),
+    "within_harp": dict(tilt_sd_deg=(5.0, 10.0, 15.0), tau_corr_d=2.0, sep_sd_frac=0.05),
+    "perturbation": dict(gain_var_share=0.5, corr_length_Mm=2.0, coarse=4, k_eps=0.75,
+                         edge_harmonics=(2, 3, 4), edge_sd=0.03, edge_clip_sd=2.0, edge_shift_sd=0.02,
+                         lon_double_deg=20.0),
+    "grid": dict(pad_px=8, full_from="nx = 2 round(CRPIX1) - 1, ny = 2 round(CRPIX2) - 1 (metadata), enlarged if needed"),
+    "fit": dict(eps_pos=0.01, max_iter=200, tol=1e-12),
+}
+LAWS = {
+    "constant": None,
+    "nominal": dict(CONFIG["evolution"]["nominal"]),
+    "half": {**CONFIG["evolution"]["nominal"], "t_em_d": 1.0, "v_decay_Mm_d": 3.0, "sc_rate_Mm_d": 0.5, "sd_rate_Mm_d": 2.0},
+    "double": {**CONFIG["evolution"]["nominal"], "t_em_d": 4.0, "v_decay_Mm_d": 0.75, "sc_rate_Mm_d": 0.125,
+               "sd_rate_Mm_d": 0.5},
+}
+
+# ------------------------------------------------------------------ blindness: column-whitelist reader
+FORBIDDEN_TOKENS = ("tilt", "d_cm", "s_bl", "phi_mx", "npos", "nneg", "hale", "lat_mean", "valid_bl", "fwtpos", "fwtneg",
+                    "efficien")
+ALLOWED = {
+    "TDOT_BY_EPOCH.csv": ("proxy", "HARPNUM", "T_REC", "t_h", "LON", "npix", "hemisphere", "age_d", "T_value_G",
+                          "T_REC_tmax", "tmax_edge", "has_centred", "T_REC_minus", "T_REC_plus", "dt_d", "Tdot_G_per_day",
+                          "branch", "primary"),
+    "T_BY_MAP.csv": ("role", "HARPNUM", "T_REC", "valid_map", "T_G", "Tp_G", "LAT", "sigma_ln_T", "sigma_ln_alt_T"),
+    "PAIRS.csv": ("proxy", "noise_scale", "category", "HARPNUM", "T_REC_a", "T_REC_b", "branch"),
+    "sharp_meta": ("HARPNUM", "T_REC", "CRLT_OBS", "CRPIX1", "CRPIX2", "CDELT1", "CDELT2"),
+    "ROWS_R1_sqrt_masked.csv": ("response_e_mm",),            # aggregate distribution only (L2 giro 2, B2)
+}
+
+
+def sha(p):
+    h = hashlib.sha256()
+    with open(p, "rb") as f:
+        for b in iter(lambda: f.read(1 << 20), b""):
+            h.update(b)
+    return h.hexdigest()
+
+
+class Access:
+    def __init__(self):
+        self.log = []
+
+    def read(self, path, cols, key):
+        path = Path(path)
+        if "EPOCHS" in path.name:
+            raise RuntimeError(f"blindness: {path.name} is forbidden")
+        allowed = ALLOWED[key]
+        for c in cols:
+            if c not in allowed:
+                raise RuntimeError(f"blindness: column {c} not whitelisted for {key}")
+            if key != "ROWS_R1_sqrt_masked.csv" and any(t in c.lower() for t in FORBIDDEN_TOKENS):
+                raise RuntimeError(f"blindness: forbidden column {c}")
+        df = pd.read_csv(path, usecols=list(cols))
+        self.log.append(dict(path=str(path.relative_to(ROOT)) if path.is_relative_to(ROOT) else str(path),
+                             columns=list(cols), sha256=sha(path), rows=len(df)))
+        return df
+
+
+# ------------------------------------------------------------------ design from L0
+def load_design(access, need_meta=True):
+    """Daily maps of the HARPs with >= 1 primary L0 epoch in N or S (predictor side only), the primary epochs with their
+    derivative windows, B0 and grid size from the hourly metadata, the L0 references and the R1 level pool."""
+    E = access.read(L0_DIR / "TDOT_BY_EPOCH.csv", ALLOWED["TDOT_BY_EPOCH.csv"], "TDOT_BY_EPOCH.csv")
+    E = E[E.proxy == "T"].copy()
+    prim = E.primary.astype(bool) & E.hemisphere.isin(["N", "S"])
+    harps = np.sort(E.loc[prim, "HARPNUM"].unique())
+    M = E[E.HARPNUM.isin(harps)].sort_values(["HARPNUM", "t_h"]).reset_index(drop=True)
+    TM = access.read(L0_DIR / "T_BY_MAP.csv", ALLOWED["T_BY_MAP.csv"], "T_BY_MAP.csv")
+    TM = TM[TM.role == "daily"].set_index(["HARPNUM", "T_REC"])
+    key = pd.MultiIndex.from_arrays([M.HARPNUM, M.T_REC])
+    for c in ("T_G", "Tp_G", "LAT", "sigma_ln_T", "sigma_ln_alt_T"):
+        M[c] = TM[c].reindex(key).to_numpy()
+    assert np.allclose(M.T_G, M.T_value_G)
+    M["tmax_h"] = L0.t_hours(M.T_REC_tmax.fillna("1970.01.01_00:00:00_TAI")) if len(M) else []
+    M.loc[M.T_REC_tmax.isna(), "tmax_h"] = np.nan
+    if need_meta:
+        want = set(zip(M.HARPNUM, M.T_REC))
+        parts = []
+        for f in sorted(glob.glob(META_GLOB)):
+            m = access.read(f, ALLOWED["sharp_meta"], "sharp_meta")
+            m = m[[k in want for k in zip(m.HARPNUM, m.T_REC)]]
+            parts.append(m)
+        meta = pd.concat(parts).drop_duplicates(["HARPNUM", "T_REC"]).set_index(["HARPNUM", "T_REC"])
+        for c in ("CRLT_OBS", "CRPIX1", "CRPIX2", "CDELT1", "CDELT2"):
+            M[c] = meta[c].reindex(key).to_numpy()
+    idx = {k: i for i, k in enumerate(zip(M.HARPNUM, M.T_REC))}
+    P = M[M.primary.astype(bool) & M.hemisphere.isin(["N", "S"])]
+    ep = dict(i=P.index.to_numpy(), im=np.array([idx[(h, t)] for h, t in zip(P.HARPNUM, P.T_REC_minus)]),
+              ip=np.array([idx[(h, t)] for h, t in zip(P.HARPNUM, P.T_REC_plus)]), dt_d=P.dt_d.to_numpy(float),
+              tdot_l0=P.Tdot_G_per_day.to_numpy(float), branch=(P.branch == "decay").to_numpy(int),
+              hemi=(P.hemisphere == "S").to_numpy(int), harp=P.HARPNUM.to_numpy())
+    PR = access.read(L0_DIR / "PAIRS.csv", ALLOWED["PAIRS.csv"], "PAIRS.csv")
+    PR = PR[(PR.proxy == "T") & (PR.noise_scale == "primary") & (PR.category == "intensity")]
+    ends = set(zip(PR.HARPNUM, PR.T_REC_a)) | set(zip(PR.HARPNUM, PR.T_REC_b))
+    Tall = E.set_index(["HARPNUM", "T_REC"]).T_value_G
+    t_ends = Tall.reindex(pd.MultiIndex.from_tuples(sorted(ends))).to_numpy(float)
+    R1 = access.read(R1_ROWS, ALLOWED["ROWS_R1_sqrt_masked.csv"], "ROWS_R1_sqrt_masked.csv")
+    mu_pool = np.sort(R1.response_e_mm.to_numpy(float))
+    mu_pool = mu_pool[np.isfinite(mu_pool)]
+    D = dict(maps=M, ep=ep, t_pair_ends=t_ends, mu_pool=mu_pool)
+    D["refs"] = references(D)
+    return D
+
+
+def references(D):
+    """L1 section 4 references, from L0 only: T_ref = median T over distinct ends of the primary intensity pairs; within
+    |ln(T/T_ref)| <= 0.10 the intersection of the per-branch P10-P90 ranges of |Tdot|, then P25/P75 of |Tdot| over the
+    distinct epochs in that support. Also P25/P75 of T over the primary epochs (L2 section 4, a for a 20 % static drop)."""
+    M, ep = D["maps"], D["ep"]
+    T = M.T_value_G.to_numpy(float)[ep["i"]]
+    v = np.abs(ep["tdot_l0"])
+    t_ref = float(np.nanmedian(D["t_pair_ends"]))
+    band = np.abs(np.log(T / t_ref)) <= 0.10
+    lo = max(np.percentile(v[band & (ep["branch"] == b)], 10) for b in (0, 1))
+    hi = min(np.percentile(v[band & (ep["branch"] == b)], 90) for b in (0, 1))
+    sup = band & (v >= lo) & (v <= hi)
+    v25, v75 = np.percentile(v[sup], [25, 75])
+    t25, t75 = np.percentile(T, [25, 75])
+    return dict(T_ref=t_ref, v_lo=float(lo), v_hi=float(hi), v25=float(v25), v75=float(v75), n_support=int(sup.sum()),
+                T25=float(t25), T75=float(t75))
+
+
+def a_static20(refs):
+    x25, x75 = refs["T25"] / T_SCALE, refs["T75"] / T_SCALE
+    den = 0.80 * x75 ** 2 - x25 ** 2
+    return np.nan if den <= 0 else 0.20 / den
+
+
+def b_for_delta(a, refs, delta=0.20):
+    """b giving Delta = 100(1 - q(T_ref, v75)/q(T_ref, v25)) = 100 delta at the references."""
+    A = a * (refs["T_ref"] / T_SCALE) ** 2
+    u25, u75 = (refs["v25"] / TDOT_SCALE) ** 2, (refs["v75"] / TDOT_SCALE) ** 2
+    return delta * (1 + A) / ((1 - delta) * u75 - u25)
+
+
+# ------------------------------------------------------------------ cycle rule (P1c) with a memoised table lookup
+def fast_boundary():
+    """Same function as cycle_boundary.load_boundary(), with the table row memoised per date (exactly equal values)."""
+    tab = pd.read_csv(cycle_boundary.OUT)
+    tab["s"], tab["e"] = pd.to_datetime(tab["start"]), pd.to_datetime(tab["end"])
+    memo = {}
+
+    def boundary(t, lat_abs):
+        if t not in memo:
+            tt = pd.Timestamp(t)
+            m = tab[(tab.s <= tt) & (tt < tab.e)]
+            memo[t] = None if (m.empty or m.iloc[0]["state"] != "LATITUDE") else m.iloc[0].to_dict()
+        row = memo[t]
+        return np.nan if row is None else cycle_boundary.p_new(lat_abs, row)
+    return boundary
+
+
+# ------------------------------------------------------------------ geometry / WCS
+class SynthHeader(dict):
+    """Header for measure_v84 on a synthetic map; lon/lat of the pixels are supplied (computed with the same WCS)."""
+    lonlat = None
+
+
+_ORIG_LONLAT = geo.lonlat_maps
+
+
+def _lonlat_patched(header, shape):
+    if isinstance(header, SynthHeader) and header.lonlat is not None:
+        lon, lat = header.lonlat
+        assert lon.shape == tuple(shape)
+        return lon, lat
+    return _ORIG_LONLAT(header, shape)
+
+
+geo.lonlat_maps = _lonlat_patched
+
+
+def seq_wcs(lon_c, lat_c):
+    """CEA WCS (CRLN-CEA / CRLT-CEA, CDELT 0.03 deg) whose 0-based pixel (0, 0) is the region centre (frame origin)."""
+    h = fits.Header()
+    for k, v in dict(NAXIS=2, NAXIS1=1, NAXIS2=1, CTYPE1="CRLN-CEA", CTYPE2="CRLT-CEA", CUNIT1="deg", CUNIT2="deg",
+                     CRVAL1=float(lon_c), CRVAL2=float(lat_c), CDELT1=PIX_DEG, CDELT2=PIX_DEG, CRPIX1=1.0, CRPIX2=1.0).items():
+        h[k] = v
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", FITSFixedWarning)
+        return WCS(h), h
+
+
+def map_header(h_seq, x0, y0, nx, ny, t_rec):
+    """Full FITS-like header of a map whose 0-based pixel (i, j) has frame coordinates (x0 + i, y0 + j)."""
+    h = fits.Header()
+    for k in h_seq:
+        h[k] = h_seq[k]
+    h["NAXIS1"], h["NAXIS2"] = nx, ny
+    h["CRPIX1"], h["CRPIX2"] = 1.0 - x0, 1.0 - y0
+    h["RSUN_REF"], h["T_REC"] = RSUN_REF_M, t_rec
+    return h
+
+
+# ------------------------------------------------------------------ synthetic sequences
+def ar1(rng, t_d, sd, tau):
+    out = np.empty(len(t_d))
+    out[0] = rng.normal(0, sd)
+    for k in range(1, len(t_d)):
+        r = np.exp(-(t_d[k] - t_d[k - 1]) / tau)
+        out[k] = r * out[k - 1] + np.sqrt(1 - r * r) * rng.normal(0, sd)
+    return out
+
+
+def law_at(tau, law, f):
+    L = LAWS["nominal"] if law is None else law
+    if law is None:
+        tau = np.zeros_like(tau)
+    te = L["t_em_d"]
+    u = np.clip((tau + te) / te, 0, 1)
+    post = np.maximum(tau, 0)
+    d = np.minimum(L["d0_Mm"] + (L["d1_Mm"] - L["d0_Mm"]) * u + L["v_decay_Mm_d"] * post, L["d_cap_Mm"])
+    sc = np.minimum(L["sc0_Mm"] + (L["sc1_Mm"] - L["sc0_Mm"]) * u + L["sc_rate_Mm_d"] * post, L["sc_cap_Mm"])
+    sd = np.minimum(L["sd0_Mm"] + (L["sd1_Mm"] - L["sd0_Mm"]) * u + L["sd_rate_Mm_d"] * post, L["sd_cap_Mm"])
+    return f * d, u, f * sc, f * sd
+
+
+def draw_sequence(rng, seq, scen, mu_pool, boundary):
+    """Per-sequence parameters and per-map geometry (Mm, deg) for the clean synthetic sequence."""
+    C = CONFIG
+    n = len(seq["t_h"])
+    lat = float(np.median(seq["lat"]))
+    s_h = 1.0 if lat >= 0 else -1.0
+    H = -1 if rng.random() < C["levels"]["p_antihale"] else 1
+    if "force_hale" in scen:
+        H = scen["force_hale"]
+    mu = float(rng.choice(mu_pool)) if "force_mu" not in scen else scen["force_mu"]
+    f = float(np.clip(np.sqrt(np.median(seq["npix"]) / C["size"]["npix_ref"]), C["size"]["f_lo"], C["size"]["f_hi"]))
+    law = LAWS[scen.get("law", "nominal")]
+    d_ref = law_at(np.array([0.0]), law, f)[0][0]
+    sg = np.clip(mu / (H * d_ref * np.cos(np.radians(lat))), -C["levels"]["max_abs_sin"], C["levels"]["max_abs_sin"])
+    gamma_inf = float(np.degrees(np.arcsin(sg)))
+    kappa = 1.0 if rng.random() >= C["cores"]["p_unbalanced"] else float(rng.uniform(C["cores"]["kappa_lo"], C["cores"]["kappa_hi"]))
+    if "force_kappa" in scen:
+        kappa = scen["force_kappa"]
+    B_D = float(rng.uniform(C["diffuse"]["B_lo_G"], C["diffuse"]["B_hi_G"]))
+    mirror = -1.0 if rng.random() < C["diffuse"]["p_mirror"] else 1.0
+    bm = C["bitmap"]
+    edge_cut = rng.random() < bm["p_edge_cut"]
+    ew = (rng.choice([-1, 1]) * bm["edge_cut_offset"]) if edge_cut else float(rng.uniform(bm["ew_offset_lo"], bm["ew_offset_hi"]))
+    t_d = seq["t_h"] / 24.0
+    wh = C["within_harp"]
+    tilt_j = ar1(rng, t_d, scen.get("tilt_sd", 10.0), wh["tau_corr_d"])
+    sep_j = ar1(rng, t_d, wh["sep_sd_frac"], wh["tau_corr_d"])
+    cj = rng.normal(0, bm["daily_centre_jitter"], size=(n, 2))
+    tmid = measure.parse_trec(seq["trec"][n // 2])
+    cycle_true = cyc.assign_cycle(tmid, lat, boundary)[0]
+    if "force_cycle" in scen:
+        cycle_true = scen["force_cycle"]
+    lead_sign = H * cyc.expected_leading_sign(int(cycle_true), lat)
+    tau = (seq["t_h"] - seq["tmax_h"]) / 24.0
+    d, u, sc, sd = law_at(tau, law, f)
+    if "force_sep_Mm" in scen:
+        d = np.full(n, scen["force_sep_Mm"])
+    gamma = gamma_inf * u + tilt_j
+    if "force_gamma" in scen:
+        gamma = np.full(n, scen["force_gamma"])
+    gamma = np.clip(gamma, -80, 80)
+    d = d * (1 + sep_j) if "force_sep_Mm" not in scen else d
+    return dict(lat=lat, s_h=s_h, H=H, mu=mu, f=f, gamma_inf=gamma_inf, kappa=kappa, B_D=B_D, mirror=mirror, ew=ew,
+                edge_cut=edge_cut, cycle_true=int(cycle_true), lead_sign=lead_sign, d=d, gamma=gamma, sc=sc, sd=sd, cj=cj,
+                tau=tau, axis_ratio=bm["axis_ratio"])
+
+
+def components(g, k, T_target):
+    """(x_px, y_px, sigma_px, amplitude_G) of the four Gaussian concentrations of map k (frame coords, west/north)."""
+    d, gam = g["d"][k] / MM_PX, np.radians(g["gamma"][k])
+    uh = np.array([-np.cos(gam), g["s_h"] * np.sin(gam)])          # lead -> follow, (west, north)
+    nh = np.array([-uh[1], uh[0]])
+    lead, foll = -0.5 * d * uh, 0.5 * d * uh
+    sL = g["sc"][k] / MM_PX
+    sF = CONFIG["cores"]["sigma_follow_over_lead"] * sL
+    sD = g["sd"][k] / MM_PX
+    df = CONFIG["diffuse"]
+    pL = g["lead_sign"]
+    sp2 = L0.SIGMA_PX ** 2
+    A = T_target / L0.T_FACTOR * (sL ** 2 + sp2) / sL ** 2
+    dl = lead - df["along_axis_frac"] * d * uh + g["mirror"] * df["perp_frac"] * d * nh
+    dF = foll + df["along_axis_frac"] * d * uh + g["mirror"] * df["perp_frac"] * d * nh
+    return [(lead[0], lead[1], sL, pL * A),
+            (foll[0], foll[1], sF, -pL * g["kappa"] * A * (sL / sF) ** 2),
+            (dl[0], dl[1], sD, pL * g["B_D"]),
+            (dF[0], dF[1], df["sigma_follow_over_lead"] * sD, -pL * g["B_D"])]
+
+
+def ellipse_axes(npix, ratio):
+    b = np.sqrt(npix / (np.pi * ratio))
+    return ratio * b, b
+
+
+def bitmap_on(X, Y, cx, cy, a, b, harm=None):
+    """Elliptical HARP bitmap (inside_value inside, outside_value outside); with 'harm' the radius is modulated by low-order
+    harmonics r(theta) = 1 + sum c_k cos(k theta + phi_k) (trigonometry evaluated only in the band the edge can reach)."""
+    xn, yn = (X - cx) / a, (Y - cy) / b
+    r2 = xn * xn + yn * yn
+    if harm is None:
+        inside = r2 <= 1.0
+    else:
+        amax = sum(abs(c) for _, c, _ in harm)
+        inside = r2 <= (1 - amax) ** 2
+        band = np.nonzero((r2 > (1 - amax) ** 2) & (r2 <= (1 + amax) ** 2))
+        th = np.arctan2(np.broadcast_to(yn, r2.shape)[band], np.broadcast_to(xn, r2.shape)[band])
+        rho = 1.0 + sum(c * np.cos(k * th + ph) for k, c, ph in harm)
+        inside[band] = r2[band] <= rho * rho
+    pv = CONFIG["bitmap"]
+    return np.where(inside, float(pv["inside_value"]), float(pv["outside_value"]))
+
+
+def field_on(xs, ys, comps):
+    br = np.zeros((len(ys), len(xs)))
+    for x0, y0, s, A in comps:
+        br += A * np.outer(np.exp(-0.5 * ((ys - y0) / s) ** 2), np.exp(-0.5 * ((xs - x0) / s) ** 2))
+    return br
+
+
+def map_boxes(seq, g, grid):
+    """Per map: frame x/y ranges of the grid (compact = smallest box holding the bitmap at its largest perturbed extent plus
+    the smoothing pad; full = metadata size, centred on the region, enlarged if the compact box does not fit)."""
+    pc = CONFIG["perturbation"]
+    rmax = 1.0 + len(pc["edge_harmonics"]) * pc["edge_clip_sd"] * pc["edge_sd"]
+    pad = CONFIG["grid"]["pad_px"]
+    out, n_enlarged = [], 0
+    for k in range(len(seq["t_h"])):
+        a, b = ellipse_axes(seq["npix"][k], g["axis_ratio"])
+        cx = (g["ew"] + g["cj"][k, 0]) * a
+        cy = g["cj"][k, 1] * b
+        sx, sy = pc["edge_shift_sd"] * pc["edge_clip_sd"] * a, pc["edge_shift_sd"] * pc["edge_clip_sd"] * b
+        x_lo, x_hi = int(np.floor(cx - rmax * a - sx)) - pad, int(np.ceil(cx + rmax * a + sx)) + pad
+        y_lo, y_hi = int(np.floor(cy - rmax * b - sy)) - pad, int(np.ceil(cy + rmax * b + sy)) + pad
+        compact = (x_lo, x_hi, y_lo, y_hi)
+        if grid == "full":
+            hx, hy = int(round(seq["crpix1"][k])) - 1, int(round(seq["crpix2"][k])) - 1
+            fx_lo, fx_hi, fy_lo, fy_hi = -hx, hx, -hy, hy
+            if fx_lo > x_lo or fx_hi < x_hi or fy_lo > y_lo or fy_hi < y_hi:
+                n_enlarged += 1
+            x_lo, x_hi, y_lo, y_hi = min(fx_lo, x_lo), max(fx_hi, x_hi), min(fy_lo, y_lo), max(fy_hi, y_hi)
+        out.append(dict(a=a, b=b, cx=cx, cy=cy, x_lo=x_lo, x_hi=x_hi, y_lo=y_lo, y_hi=y_hi, compact=compact))
+    return out, n_enlarged
+
+
+def lonlat_union(wcs, boxes, grid):
+    """lon/lat of the union of the compact (mask-holding) boxes; with the full grid, pixels outside are NaN (they are
+    never strong pixels: the mask lies inside the compact box)."""
+    xl, xh = min(b["compact"][0] for b in boxes), max(b["compact"][1] for b in boxes)
+    yl, yh = min(b["compact"][2] for b in boxes), max(b["compact"][3] for b in boxes)
+    yy, xx = np.mgrid[yl:yh + 1, xl:xh + 1]
+    lon, lat = wcs.wcs_pix2world(xx, yy, 0)
+    return dict(x_lo=xl, y_lo=yl, lon=np.asarray(lon, float), lat=np.asarray(lat, float))
+
+
+def lonlat_for(U, bx):
+    nx, ny = bx["x_hi"] - bx["x_lo"] + 1, bx["y_hi"] - bx["y_lo"] + 1
+    ox, oy = bx["x_lo"] - U["x_lo"], bx["y_lo"] - U["y_lo"]
+    uy, ux = U["lon"].shape
+    if ox >= 0 and oy >= 0 and ox + nx <= ux and oy + ny <= uy:
+        return U["lon"][oy:oy + ny, ox:ox + nx], U["lat"][oy:oy + ny, ox:ox + nx]
+    lon, lat = np.full((ny, nx), np.nan), np.full((ny, nx), np.nan)
+    sx0, sy0 = max(0, -ox), max(0, -oy)
+    sx1, sy1 = min(nx, ux - ox), min(ny, uy - oy)
+    lon[sy0:sy1, sx0:sx1] = U["lon"][oy + sy0:oy + sy1, ox + sx0:ox + sx1]
+    lat[sy0:sy1, sx0:sx1] = U["lat"][oy + sy0:oy + sy1, ox + sx0:ox + sx1]
+    return lon, lat
+
+
+def perturb_draw(rng, sigma_t):
+    """Joint perturbation of one map: gain, correlated multiplicative field on the concentrations, bitmap-edge harmonics."""
+    pc = CONFIG["perturbation"]
+    sg = np.sqrt(pc["gain_var_share"]) * sigma_t
+    se = pc["k_eps"] * np.sqrt(1 - pc["gain_var_share"]) * sigma_t
+    clip = pc["edge_clip_sd"]
+    harm = [(k, float(np.clip(rng.normal(0, pc["edge_sd"]), -clip * pc["edge_sd"], clip * pc["edge_sd"])),
+             float(rng.uniform(0, 2 * np.pi))) for k in pc["edge_harmonics"]]
+    shift = np.clip(rng.normal(0, pc["edge_shift_sd"], 2), -clip * pc["edge_shift_sd"], clip * pc["edge_shift_sd"])
+    return dict(gain=float(np.exp(rng.normal(0, sg))), sig_eps=se, harm=harm, shift=shift, seed=int(rng.integers(2 ** 62)))
+
+
+def corr_field_on(bx, seed):
+    """The correlated field is drawn on the compact box (frame-anchored) and is zero outside it, so compact and full grids
+    see the same perturbation on every pixel that can influence the mask (pad >= smoothing radius)."""
+    cx0, cx1, cy0, cy1 = bx["compact"]
+    z = corr_field((cy1 - cy0 + 1, cx1 - cx0 + 1), seed)
+    if (bx["x_lo"], bx["x_hi"], bx["y_lo"], bx["y_hi"]) == bx["compact"]:
+        return z
+    out = np.zeros((bx["y_hi"] - bx["y_lo"] + 1, bx["x_hi"] - bx["x_lo"] + 1))
+    out[cy0 - bx["y_lo"]:cy1 - bx["y_lo"] + 1, cx0 - bx["x_lo"]:cx1 - bx["x_lo"] + 1] = z
+    return out
+
+
+def corr_field(shape, seed):
+    """Unit-variance Gaussian random field with correlation length corr_length_Mm: white noise on a grid coarser by
+    'coarse', Gaussian-smoothed there, separable bilinear interpolation to the map grid, standardised on the map."""
+    pc = CONFIG["perturbation"]
+    c = pc["coarse"]
+    ny, nx = shape
+    rng = np.random.default_rng(seed)
+    w = gaussian_filter(rng.normal(size=(ny // c + 3, nx // c + 3)), pc["corr_length_Mm"] / MM_PX / c, mode="wrap")
+    yi = np.arange(ny) / c
+    i0 = yi.astype(int)
+    fy = (yi - i0)[:, None]
+    z1 = w[i0] * (1 - fy) + w[i0 + 1] * fy
+    xi = np.arange(nx) / c
+    j0 = xi.astype(int)
+    fx = xi - j0
+    z = z1[:, j0] * (1 - fx) + z1[:, j0 + 1] * fx
+    return (z - z.mean()) / z.std()
+
+
+def measure_map(br, bm, hdr, proxies=None):
+    """T, T' (L0 routine) and the v84 measurement (P1 routine) + e, e_pix, e_pix_bal (L1 section 2), in Mm. 'proxies' lets
+    the clean map reuse field_proxies of the unscaled map times the exact normalisation factor (linear in Br)."""
+    npix, T, Tp = L0.field_proxies(br, bm) if proxies is None else proxies
+    v = measure.measure_v84(br, bm, hdr, boundary=hdr["_boundary"])
+    lat = v["lat_mean_deg"]
+    out = dict(npix=npix, T=T, Tp=Tp, valid_bl=v["valid_bl"], npos=v["npos"], nneg=v["nneg"], d_Mm=v["d_cm"] / 1e8,
+               sintilt=v["sintilt"], lat=lat, hale=v["hale_sign"], phi=v["phi_mx"], cycle=v["cycle"],
+               e=np.nan, e_pix=np.nan, e_pix_bal=np.nan, d_axial=v["d_axial_g"])
+    if v["valid_bl"] == 1 and np.isfinite(lat) and v["phi_mx"] > 0:
+        s = np.sign(lat) if lat != 0 else 1.0
+        out["e"] = float(s * v["s_bl"] / v["phi_mx"] / 1e8)
+        r_mm = geo.rsun_cm(hdr) / 1e8
+        L = v["expected_leading_sign"]
+        lon_, lat_ = hdr.lonlat
+        m = measure.base_mask(br, bm, 33, measure.MAX_ABS_BR_G)
+        st = m & (np.abs(br) >= measure.THRESHOLD_G) & np.isfinite(lon_) & np.isfinite(lat_)
+        sl = np.sin(np.radians(lat_[st]))
+        b = br[st]
+        out["e_pix"] = float(-s * L * 2 * r_mm * (b * sl).sum() / np.abs(b).sum())
+        pos, neg = b >= measure.THRESHOLD_G, b <= -measure.THRESHOLD_G
+        msp = (b[pos] * sl[pos]).sum() / b[pos].sum()
+        msn = (b[neg] * sl[neg]).sum() / b[neg].sum()
+        out["e_pix_bal"] = float(-s * L * 2 * r_mm * 0.5 * (msp - msn))
+    return out
+
+
+FIELDS = ("npix", "T", "Tp", "valid_bl", "npos", "nneg", "d_Mm", "sintilt", "lat", "hale", "cycle", "phi", "e", "e_pix", "e_pix_bal")
+
+
+def run_sequence(seq, scen, rng_geom, pert_rngs, mu_pool, boundary, grid, sigma_col="sig", T_design=None, timers=None,
+                 keep_maps=False):
+    """Clean + perturbed measurements of one synthetic sequence. Returns arrays (n_versions, n_maps) per field."""
+    tm = timers if timers is not None else {}
+    t0 = time.perf_counter()
+    g = draw_sequence(rng_geom, seq, scen, mu_pool, boundary)
+    boxes, n_enl = map_boxes(seq, g, grid)
+    wcs, h_seq = seq_wcs(seq["lon_c"], g["lat"])
+    U = lonlat_union(wcs, boxes, grid)
+    tm["geometry+wcs"] = tm.get("geometry+wcs", 0) + time.perf_counter() - t0
+    n = len(seq["t_h"])
+    nv = 1 + len(pert_rngs)
+    res = {k: np.full((nv, n), np.nan) for k in FIELDS}
+    res["scale_capped"] = np.zeros(n, bool)
+    kept = []
+    T_design = seq["T"] if T_design is None else T_design
+    for k in range(n):
+        t1 = time.perf_counter()
+        bx = boxes[k]
+        xs = np.arange(bx["x_lo"], bx["x_hi"] + 1, dtype=float)
+        ys = np.arange(bx["y_lo"], bx["y_hi"] + 1, dtype=float)
+        comps = components(g, k, T_design[k])
+        br = field_on(xs, ys, comps)
+        bm = bitmap_on(xs[None, :], ys[:, None], bx["cx"], bx["cy"], bx["a"], bx["b"])
+        hdr = SynthHeader(T_REC=seq["trec"][k], RSUN_REF=RSUN_REF_M, CDELT1=PIX_DEG, CDELT2=PIX_DEG)
+        hdr["_boundary"] = boundary
+        hdr["_x0"], hdr["_y0"] = bx["x_lo"], bx["y_lo"]
+        hdr.lonlat = lonlat_for(U, bx)
+        tm["generate"] = tm.get("generate", 0) + time.perf_counter() - t1
+        t1 = time.perf_counter()
+        npx0, T0, Tp0 = L0.field_proxies(br, bm)                     # exact normalisation of the clean T to the design T
+        c = T_design[k] / T0 if np.isfinite(T0) and T0 > 0 else 1.0
+        if np.abs(br).max() * c > 0.9 * measure.MAX_ABS_BR_G:
+            c = 0.9 * measure.MAX_ABS_BR_G / np.abs(br).max()
+            res["scale_capped"][k] = True
+        br *= c
+        mc = measure_map(br, bm, hdr, proxies=(npx0, T0 * c, Tp0 * c))
+        for f in FIELDS:
+            res[f][0, k] = mc[f]
+        tm["measure_clean"] = tm.get("measure_clean", 0) + time.perf_counter() - t1
+        if keep_maps:
+            kept.append((br.copy(), bm.copy(), hdr))
+        for p, prng in enumerate(pert_rngs):
+            t1 = time.perf_counter()
+            pd_ = perturb_draw(prng, seq[sigma_col][k] * (2.0 if (scen.get("lon_double") and
+                                                                    abs(seq["lon"][k]) >= CONFIG["perturbation"]["lon_double_deg"]) else 1.0))
+            brp = br * pd_["gain"] * (1 + pd_["sig_eps"] * corr_field_on(bx, pd_["seed"]))
+            bmp = bitmap_on(xs[None, :], ys[:, None], bx["cx"] + pd_["shift"][0] * bx["a"], bx["cy"] + pd_["shift"][1] * bx["b"],
+                            bx["a"], bx["b"], pd_["harm"])
+            tm["perturb"] = tm.get("perturb", 0) + time.perf_counter() - t1
+            t1 = time.perf_counter()
+            mp_ = measure_map(brp, bmp, hdr)
+            for f in FIELDS:
+                res[f][1 + p, k] = mp_[f]
+            tm["measure_pert"] = tm.get("measure_pert", 0) + time.perf_counter() - t1
+        tm["n_maps"] = tm.get("n_maps", 0) + 1
+        tm["pixels"] = tm.get("pixels", 0) + br.size
+    res["geom"] = dict(mu=g["mu"], H=g["H"], gamma_inf=g["gamma_inf"], kappa=g["kappa"], f=g["f"], edge_cut=g["edge_cut"],
+                       lat=g["lat"], cycle_true=g["cycle_true"], n_enlarged=n_enl)
+    if keep_maps:
+        res["maps"] = kept
+    return res
+
+
+# ------------------------------------------------------------------ L1 model fit (variable projection, LM)
+class FitData:
+    def __init__(self, y, T, Tdot, x, b0, grp, harp, bcode=None, nb=1, refs=None):
+        self.y = np.asarray(y, float)
+        self.u = (np.asarray(T, float) / T_SCALE) ** 2
+        self.v = (np.asarray(Tdot, float) / TDOT_SCALE) ** 2
+        x = np.asarray(x, float)
+        self.X = np.column_stack([x, x * x, np.asarray(b0, float) / B0_SCALE])
+        _, self.grp = np.unique(grp, return_inverse=True)
+        self.ng = int(self.grp.max()) + 1
+        _, self.harp = np.unique(harp, return_inverse=True)
+        self.nh = int(self.harp.max()) + 1
+        self.bcode = np.zeros(len(self.y), int) if bcode is None else np.asarray(bcode, int)
+        self.nb = nb
+        self.refs = refs
+        ref_u = [] if refs is None else [(refs["T_ref"] / T_SCALE) ** 2] * 2
+        ref_v = [] if refs is None else [(refs["v25"] / TDOT_SCALE) ** 2, (refs["v75"] / TDOT_SCALE) ** 2]
+        self.ref_u, self.ref_v = np.array(ref_u), np.array(ref_v)
+
+
+def _parts(th, D):
+    a, b, c = th[0], th[1:1 + D.nb], th[1 + D.nb:]
+    den = 1 + a * D.u + b[D.bcode] * D.v
+    G = 1 + D.X @ c
+    return den, G
+
+
+def _feasible(th, D, eps):
+    den, G = _parts(th, D)
+    m = min(den.min(), G.min())
+    if len(D.ref_u):
+        for j in range(D.nb):
+            m = min(m, (1 + th[0] * D.ref_u + th[1 + j] * D.ref_v).min())
+    return m > eps, m
+
+
+def _sse(th, D, w):
+    den, G = _parts(th, D)
+    f = G / den
+    Sff = np.bincount(D.grp, w * f * f, D.ng)
+    Sfy = np.bincount(D.grp, w * f * D.y, D.ng)
+    e = np.where(Sff > 0, Sfy / np.where(Sff > 0, Sff, 1), 0.0)
+    r = D.y - e[D.grp] * f
+    return float((w * r * r).sum()), r, e, f, den, G, Sff
+
+
+def fit(D, free, th0, w=None):
+    """LM with variable projection (Kaufman Jacobian); theta = [a, b_1..b_nb, c1, c2, c3]; 'free' boolean mask.
+    Positivity of q's denominator and of G on the data and at the references (margin eps_pos) is kept by step control."""
+    cf = CONFIG["fit"]
+    w = np.ones(len(D.y)) if w is None else np.asarray(w, float)
+    th = np.array(th0, float)
+    ok, _ = _feasible(th, D, cf["eps_pos"])
+    if not ok:
+        th[:] = 0.0
+    sse, r, e, f, den, G, Sff = _sse(th, D, w)
+    lam, it, conv = 1e-3, 0, False
+    idx = np.flatnonzero(free)
+    for it in range(cf["max_iter"]):
+        E = e[D.grp]
+        cols = []
+        for j in idx:
+            if j == 0:
+                df = -G * D.u / den ** 2
+            elif j <= D.nb:
+                df = -G * D.v * (D.bcode == j - 1) / den ** 2
+            else:
+                df = D.X[:, j - 1 - D.nb] / den
+            v = E * df
+            proj = np.bincount(D.grp, w * f * v, D.ng) / np.where(Sff > 0, Sff, 1)
+            cols.append(-(v - f * proj[D.grp]))
+        J = np.column_stack(cols)
+        JW = J * w[:, None]
+        A = J.T @ JW
+        g = JW.T @ r
+        improved = False
+        for _ in range(30):
+            step = -np.linalg.solve(A + lam * np.diag(np.diag(A) + 1e-12), g)
+            tn = th.copy()
+            tn[idx] += step
+            if _feasible(tn, D, cf["eps_pos"])[0]:
+                sn = _sse(tn, D, w)
+                if sn[0] < sse:
+                    rel = (sse - sn[0]) / max(sse, 1e-300)
+                    th, (sse, r, e, f, den, G, Sff) = tn, sn
+                    lam = max(lam / 10, 1e-12)
+                    improved = True
+                    break
+            lam *= 10
+        if not improved or rel < cf["tol"]:
+            conv = True
+            break
+    margin = _feasible(th, D, -np.inf)[1]
+    return dict(theta=th, sse=sse, e=e, iters=it + 1, converged=conv, at_bound=bool(margin < 2 * cf["eps_pos"]))
+
+
+def q_of(a, b, T, Tdot):
+    return 1.0 / (1 + a * (T / T_SCALE) ** 2 + b * (Tdot / TDOT_SCALE) ** 2)
+
+
+def delta_ref(a, b, refs):
+    return 100.0 * (1 - q_of(a, b, refs["T_ref"], refs["v75"]) / q_of(a, b, refs["T_ref"], refs["v25"]))
+
+
+def fit_m1_m2(D, w=None):
+    """M1 (b = 0) and M2 (a, b free; two starts); statistic (SSE1 - SSE2)/SSE1, zero if b_hat <= 0 (L1 section 4)."""
+    nb = D.nb
+    free1 = np.ones(1 + nb + 3, bool)
+    free1[1:1 + nb] = False
+    r1 = fit(D, free1, np.zeros(1 + nb + 3), w)
+    best = None
+    a1 = r1["theta"][0]
+    for bstart in (0.0, max(a1, 0.05)):
+        th0 = r1["theta"].copy()
+        th0[1:1 + nb] = bstart
+        r2 = fit(D, np.ones(1 + nb + 3, bool), th0, w)
+        if best is None or r2["sse"] < best["sse"]:
+            best = r2
+    th = best["theta"]
+    stat = (r1["sse"] - best["sse"]) / r1["sse"] if nb == 1 and th[1] > 0 else 0.0
+    out = dict(a=float(th[0]), b=[float(x) for x in th[1:1 + nb]], c=[float(x) for x in th[1 + nb:]], stat=float(stat),
+               sse1=r1["sse"], sse2=best["sse"], a_m1=float(a1), conv=bool(r1["converged"] and best["converged"]),
+               at_bound=bool(best["at_bound"]), iters=int(r1["iters"] + best["iters"]))
+    if D.refs is not None:
+        out["delta"] = [float(delta_ref(th[0], bj, D.refs)) for bj in th[1:1 + nb]]
+    return out
+
+
+def harp_bootstrap(D, n_boot, seed, theta0=None):
+    """HARP-block bootstrap (whole sequences; a copy drawn k times = integer weight k, its profiled level is common)."""
+    rng = np.random.default_rng(seed)
+    out = []
+    for _ in range(n_boot):
+        wh = np.bincount(rng.integers(0, D.nh, D.nh), minlength=D.nh).astype(float)
+        r = fit(D, np.ones(1 + D.nb + 3, bool), theta0 if theta0 is not None else np.zeros(1 + D.nb + 3), wh[D.harp])
+        th = r["theta"]
+        out.append([delta_ref(th[0], th[1 + j], D.refs) for j in range(D.nb)] + list(th))
+    return np.array(out)
+
+
+# ------------------------------------------------------------------ replica assembly
+def seq_list(Dg):
+    M = Dg["maps"]
+    out = []
+    lon_c_all = 0.0
+    for h, g in M.groupby("HARPNUM", sort=True):
+        ii = g.index.to_numpy()
+        out.append(dict(harp=int(h), idx=ii, t_h=g.t_h.to_numpy(float), trec=g.T_REC.tolist(), lat=g.LAT.to_numpy(float),
+                        lon=g.LON.to_numpy(float), npix=g.npix.to_numpy(float), T=g.T_value_G.to_numpy(float),
+                        sig=g.sigma_ln_T.to_numpy(float), sig_alt=g.sigma_ln_alt_T.to_numpy(float),
+                        tmax_h=float(g.tmax_h.iloc[0]), crpix1=g.CRPIX1.to_numpy(float) if "CRPIX1" in g else None,
+                        crpix2=g.CRPIX2.to_numpy(float) if "CRPIX2" in g else None,
+                        lon_c=(180.0 + lon_c_all + 37.0 * int(h)) % 360.0))
+    return out
+
+
+def epochs_from(meas, Dg, version):
+    """Primary epochs: T, centred Tdot from the (re)measured maps over the L0 windows, response and L1 section 1 filters."""
+    ep, M = Dg["ep"], Dg["maps"]
+    T = meas["T"][version]
+    tdot = (T[ep["ip"]] - T[ep["im"]]) / ep["dt_d"]
+    i = ep["i"]
+    ok = np.isfinite(T[ep["im"]]) & (T[ep["im"]] > 0) & np.isfinite(T[ep["ip"]]) & (T[ep["ip"]] > 0) & np.isfinite(T[i]) & (T[i] > 0)
+    resp = ((meas["valid_bl"][version][i] == 1) & (meas["npos"][version][i] >= MIN_POL_PX) & (meas["nneg"][version][i] >= MIN_POL_PX)
+            & np.isfinite(meas["d_Mm"][version][i]) & (meas["d_Mm"][version][i] > 0) & np.isfinite(meas["lat"][version][i])
+            & np.isfinite(meas["sintilt"][version][i]) & np.isin(meas["hale"][version][i], (-1, 1)))
+    sel = ok & resp
+    key = ep["harp"] * 2 + ep["branch"]
+    cnt = pd.Series(sel.astype(int)).groupby(key).transform("sum").to_numpy()
+    sel &= cnt >= 2
+    lon = M.LON.to_numpy(float)[i]
+    b0 = M.CRLT_OBS.to_numpy(float)[i] if "CRLT_OBS" in M else np.zeros(len(i))
+    return dict(sel=sel, T=T[i], Tdot=tdot, e=meas["e"][version][i], e_pix=meas["e_pix"][version][i], x=lon / LON_SCALE, b0=b0,
+                key=key, harp=ep["harp"], branch=ep["branch"], hemi=ep["hemi"], n_ok=int(ok.sum()), n_resp=int((ok & resp).sum()))
+
+
+def analyse(X, refs, n_boot, seed, y=None, contrasts=True):
+    s = X["sel"]
+    yy = (X["e"] if y is None else y)[s]
+    D = FitData(yy, X["T"][s], X["Tdot"][s], X["x"][s], X["b0"][s], X["key"][s], X["harp"][s], refs=refs)
+    out = dict(n=int(s.sum()), n_harp=int(D.nh), n_groups=int(D.ng))
+    t0 = time.perf_counter()
+    out["primary"] = fit_m1_m2(D)
+    out["t_fit_primary"] = time.perf_counter() - t0
+    if contrasts:
+        for name, code in (("NS", X["hemi"][s]), ("branch", X["branch"][s])):
+            t0 = time.perf_counter()
+            Dc = FitData(yy, X["T"][s], X["Tdot"][s], X["x"][s], X["b0"][s], X["key"][s], X["harp"][s], bcode=code, nb=2, refs=refs)
+            out[name] = fit_m1_m2(Dc)
+            out[f"t_fit_{name}"] = time.perf_counter() - t0
+    if n_boot:
+        t0 = time.perf_counter()
+        th0 = np.r_[out["primary"]["a"], out["primary"]["b"], out["primary"]["c"]]
+        B = harp_bootstrap(D, n_boot, seed, th0)
+        out["boot_delta_q"] = [float(x) for x in np.nanpercentile(B[:, 0], [2.5, 97.5])]
+        out["t_boot_primary"] = time.perf_counter() - t0
+        out["t_boot_primary_per_resample"] = out["t_boot_primary"] / n_boot
+        if contrasts:
+            t0 = time.perf_counter()
+            Dc = FitData(yy, X["T"][s], X["Tdot"][s], X["x"][s], X["b0"][s], X["key"][s], X["harp"][s], bcode=X["hemi"][s], nb=2,
+                         refs=refs)
+            th0 = np.r_[out["NS"]["a"], out["NS"]["b"], out["NS"]["c"]]
+            B2 = harp_bootstrap(Dc, n_boot, seed + 1, th0)
+            out["boot_dNS_q"] = [float(x) for x in np.nanpercentile(B2[:, 0] - B2[:, 1], [2.5, 97.5])]
+            out["t_boot_NS_per_resample"] = (time.perf_counter() - t0) / n_boot
+    return out
+
+
+def inject(X, mu_by_harp, a_inj, b_inj, a_null, T_clean, Tdot_clean, b_by_group=None, group=None):
+    """L2 section 2: y_inj = y_null + mu_ir G [q_inj(T_clean, Tdot_clean) - q_null(T_clean)], G = 1 (no geometric control
+    in the synthetic truth). Predictors and selection stay those of the perturbed maps."""
+    mu = mu_by_harp[X["harp"]] if isinstance(mu_by_harp, np.ndarray) else np.array([mu_by_harp.get(h, np.nan) for h in X["harp"]])
+    b = np.full(len(mu), b_inj) if b_by_group is None else np.asarray(b_by_group)[group]
+    return X["e"] + mu * (q_of(a_inj, b, T_clean, Tdot_clean) - q_of(a_null, 0.0, T_clean, 0.0))
+
+
+# ------------------------------------------------------------------ pilot worker
+_W = {}
+
+
+def _init_worker(design_path):
+    import pickle
+    with open(design_path, "rb") as f:
+        _W["Dg"] = pickle.load(f)
+    _W["seqs"] = seq_list(_W["Dg"])
+    _W["boundary"] = fast_boundary()
+
+
+def scen_code(name):
+    return int(hashlib.sha256(name.encode()).hexdigest()[:6], 16)
+
+
+def pilot_task(task):
+    """One geometry: clean + n_pert perturbed versions of all sequences, derivatives, selection, fits (M1, M2, N-S, branch),
+    small bootstrap, one injection (Delta = 20 %), I/O and resume marker. Every stage is timed in this process."""
+    out_dir = Path(task["out"])
+    done = out_dir / "DONE.json"
+    if done.exists():
+        return json.loads(done.read_text())
+    out_dir.mkdir(parents=True, exist_ok=True)
+    Dg, seqs, boundary = _W["Dg"], _W["seqs"], _W["boundary"]
+    if task.get("limit"):
+        seqs = seqs[:task["limit"]]
+    scen = task["scen"]
+    sc = scen_code(scen["name"])
+    tm = {}
+    t_all = time.perf_counter()
+    nm = len(Dg["maps"])
+    nv = 1 + task["n_pert"]
+    meas = {k: np.full((nv, nm), np.nan) for k in FIELDS}
+    geoms = []
+    for js, s in enumerate(seqs):
+        if js % 100 == 0:
+            (out_dir / "PROGRESS").write_text(f"{js}/{len(seqs)} sequences, {time.perf_counter() - t_all:.0f} s, "
+                                              f"{tm.get('pixels', 0) / 1e6:.0f} Mpx\n")
+        rg = np.random.default_rng([SEED_SCRATCH, sc, task["g"], 0, s["harp"]])
+        prs = [np.random.default_rng([SEED_SCRATCH, sc, task["g"], 1 + p, s["harp"]]) for p in range(task["n_pert"])]
+        r = run_sequence(s, scen, rg, prs, Dg["mu_pool"], boundary, task["grid"], sigma_col=task.get("sigma_col", "sig"), timers=tm)
+        for k in FIELDS:
+            meas[k][:, s["idx"]] = r[k]
+        geoms.append(dict(harp=s["harp"], **r["geom"]))
+    t_gen_meas = time.perf_counter() - t_all
+    # I/O + resume bookkeeping
+    t0 = time.perf_counter()
+    np.savez_compressed(out_dir / "measurements.npz", **{k: v.astype(np.float32) for k, v in meas.items()})
+    pd.DataFrame(geoms).to_csv(out_dir / "geometries.csv", index=False)
+    tm["io_write"] = time.perf_counter() - t0
+    # analysis per perturbed version
+    refs = Dg["refs"]
+    mu_by_harp = {g_["harp"]: g_["mu"] for g_ in geoms}
+    per = []
+    a20 = a_static20(refs)
+    b20 = b_for_delta(0.0, refs)
+    Xc = epochs_from(meas, Dg, 0)
+    for p in range(1, nv):
+        t0 = time.perf_counter()
+        X = epochs_from(meas, Dg, p)
+        tm["derivatives+selection"] = tm.get("derivatives+selection", 0) + time.perf_counter() - t0
+        t0 = time.perf_counter()
+        res = analyse(X, refs, task["n_boot"], SEED_SCRATCH + 500 + p)
+        tm["fits+bootstrap"] = tm.get("fits+bootstrap", 0) + time.perf_counter() - t0
+        t0 = time.perf_counter()
+        yi = inject(X, mu_by_harp, 0.0, b20, 0.0, Xc["T"], Xc["Tdot"])
+        rin = analyse(X, refs, 0, 0, y=yi, contrasts=False)
+        tm["injection_fit"] = tm.get("injection_fit", 0) + time.perf_counter() - t0
+        dl = np.log(meas["T"][p]) - np.log(meas["T"][0])
+        sig = Dg["maps"]["sigma_ln_T" if task.get("sigma_col", "sig") == "sig" else "sigma_ln_alt_T"].to_numpy(float)
+        per.append(dict(version=p, n_sel=int(X["sel"].sum()), n_ok=X["n_ok"], n_resp=X["n_resp"],
+                        sd_dlnT=float(np.nanstd(dl)), sd_z=float(np.nanstd(dl / sig)),
+                        sd_dlnTp=float(np.nanstd(np.log(meas["Tp"][p]) - np.log(meas["Tp"][0]))), null=res, inj_delta20=rin["primary"]))
+    t0 = time.perf_counter()
+    summ = dict(task={k: v for k, v in task.items() if k != "scen"}, scen=scen, timers=tm, n_maps=nm,
+                wall_total_s=time.perf_counter() - t_all, wall_gen_meas_s=t_gen_meas, per_version=per,
+                clean_check=dict(max_rel_T_vs_design=float(np.nanmax(np.abs(meas["T"][0] / Dg["maps"].T_value_G.to_numpy() - 1))),
+                                 frac_valid_clean=float(np.mean(meas["valid_bl"][0][np.isfinite(meas["T"][0])] == 1)),
+                                 frac_valid_pert=float(np.mean(meas["valid_bl"][1:][np.isfinite(meas["T"][1:])] == 1)) if nv > 1 else None),
+                seeds=f"scratch band: default_rng([{SEED_SCRATCH}, scen_code, g, version, HARPNUM])")
+    (out_dir / "result.json").write_text(json.dumps(summ, indent=1, default=float))
+    tm["io_write"] += time.perf_counter() - t0
+    summ["wall_total_s"] = time.perf_counter() - t_all
+    done.write_text(json.dumps(summ, default=float))
+    return summ
+
+
+def prepare_design(out):
+    import pickle
+    acc = Access()
+    t0 = time.perf_counter()
+    Dg = load_design(acc)
+    p = Path(out) / "design.pkl"
+    p.parent.mkdir(parents=True, exist_ok=True)
+    with open(p, "wb") as f:
+        pickle.dump(Dg, f)
+    (Path(out) / "ACCESS.json").write_text(json.dumps(acc.log, indent=1))
+    print(f"design: {len(Dg['maps'])} maps, {Dg['maps'].HARPNUM.nunique()} HARPs, {len(Dg['ep']['i'])} primary N/S epochs, "
+          f"refs {Dg['refs']}, mu pool n={len(Dg['mu_pool'])} median {np.median(Dg['mu_pool']):.2f}; {time.perf_counter() - t0:.1f}s")
+    return p
+
+
+def pilot(out, grid, n_tasks, workers, n_pert, n_boot, scen_names, limit=None, sigma_col="sig"):
+    out = Path(out)
+    dp = out / "design.pkl"
+    if not dp.exists():
+        prepare_design(out)
+    tasks = []
+    for sn in scen_names:
+        scen = dict(SCENARIOS[sn], name=sn)
+        for g in range(n_tasks):
+            tasks.append(dict(out=str(out / grid / sn / f"g{g:04d}"), g=g, grid=grid, n_pert=n_pert, n_boot=n_boot, scen=scen,
+                              limit=limit, sigma_col=sigma_col))
+    t0 = time.perf_counter()
+    with mp.get_context("fork").Pool(workers, initializer=_init_worker, initargs=(str(dp),)) as pool:
+        res = list(pool.imap_unordered(pilot_task, tasks))
+    wall = time.perf_counter() - t0
+    summary = dict(grid=grid, n_tasks=len(tasks), workers=workers, n_pert=n_pert, n_boot=n_boot, wall_s=wall,
+                   per_task_wall_s=[r["wall_total_s"] for r in res], nproc=os.cpu_count(),
+                   loadavg_end=os.getloadavg())
+    (out / f"PILOT_{grid}_{'_'.join(scen_names)}_{n_pert}p.json").write_text(json.dumps(dict(summary=summary, tasks=res), indent=1,
+                                                                                     default=float))
+    print(json.dumps(summary, indent=1, default=float))
+    return summary, res
+
+
+def unit_costs(files):
+    """Per-unit costs (core-seconds measured inside the workers at the pilot concurrency) from pilot JSON files."""
+    rows = []
+    for f in files:
+        J = json.loads(Path(f).read_text())
+        S_ = J["summary"]
+        for t in J["tasks"]:
+            tm, npert = t["timers"], t["task"]["n_pert"]
+            pv = t["per_version"]
+            nb = t["task"]["n_boot"]
+            rows.append(dict(file=Path(f).name, grid=S_["grid"], n_pert=npert, n_maps_meas=tm["n_maps"], pixels=tm["pixels"],
+                             clean=tm["geometry+wcs"] + tm["generate"] + tm["measure_clean"],
+                             pert=(tm.get("perturb", 0) + tm.get("measure_pert", 0)) / max(npert, 1),
+                             sel=tm["derivatives+selection"] / npert,
+                             fit3=np.mean([v["null"]["t_fit_primary"] + v["null"]["t_fit_NS"] + v["null"]["t_fit_branch"] for v in pv]),
+                             boot1=np.mean([v["null"]["t_boot_primary_per_resample"] for v in pv]) if nb else np.nan,
+                             bootNS=np.mean([v["null"]["t_boot_NS_per_resample"] for v in pv]) if nb else np.nan,
+                             inj=tm["injection_fit"] / npert, io=tm["io_write"], wall_task=t["wall_total_s"],
+                             pool_wall=S_["wall_s"], n_tasks=S_["n_tasks"], workers=S_["workers"]))
+    return pd.DataFrame(rows)
+
+
+def projection(U, workers=12, B_list=(200, 2000), n_cal_geom=200, n_cal_pert=5, n_ver=1000, n_geom_scen=7, n_stat_scen=8,
+               n_inj_interval=6, n_inj_favour=2, n_tau=28):
+    """Projected wall hours (core-seconds / workers) per scenario family; B = bootstrap resamples per replica where an
+    interval is needed (Delta, N-S, branch: one primary + two two-group models)."""
+    out = []
+    for grid, u in U.groupby("grid"):
+        c = u[["clean", "pert", "sel", "fit3", "boot1", "bootNS", "inj", "io"]].mean()
+        io_v = c["io"] / 2
+        for B in B_list:
+            boot = B * (c["boot1"] + 2 * c["bootNS"])
+            geo_cal = n_cal_geom * (c["clean"] + c["io"]) + n_cal_geom * n_cal_pert * (c["pert"] + c["sel"] + c["fit3"] + boot)
+            geo_ver = n_ver * (c["clean"] + c["io"] + c["pert"] + c["sel"] + c["fit3"] + boot)
+            alt_scale = n_cal_geom * n_cal_pert * (c["pert"] + c["sel"] + c["fit3"] + boot) + n_ver * (c["pert"] + c["sel"] + c["fit3"] + boot)
+            stat = n_stat_scen * 2 * n_ver * (c["fit3"] + boot)
+            inj = n_inj_interval * n_ver * (c["fit3"] + boot) + n_inj_favour * n_ver * c["inj"]
+            tau = n_tau * n_ver * (c["inj"] + B * c["boot1"])
+            fam = {"geometric null, calibration (200 geom x 5 pert), per scenario": geo_cal,
+                   "geometric null, verification (1000 fresh geom), per scenario": geo_ver,
+                   f"geometric nulls, all {n_geom_scen} scenarios (cal + ver)": n_geom_scen * (geo_cal + geo_ver),
+                   "alternative noise scale, nominal geometry (cal + ver, clean reused)": alt_scale,
+                   f"statistical nulls ({n_stat_scen} scenarios, cal + ver, model space)": stat,
+                   f"injections ({n_inj_interval} with intervals + {n_inj_favour} favour-only, reuse ver.)": inj,
+                   f"tau_loc grid ({n_tau} points x 1000, favour + joint (a,b) region)": tau}
+            tot = n_geom_scen * (geo_cal + geo_ver) + alt_scale + stat + inj + tau
+            for k, v in fam.items():
+                out.append(dict(grid=grid, B=B, family=k, core_h=v / 3600, wall_h=v / 3600 / workers))
+            out.append(dict(grid=grid, B=B, family="TOTAL", core_h=tot / 3600, wall_h=tot / 3600 / workers))
+    return pd.DataFrame(out)
+
+
+SCENARIOS = {
+    "geom_nominal_sd10": dict(law="nominal", tilt_sd=10.0),
+    "geom_constant_sd10": dict(law="constant", tilt_sd=10.0),
+    "geom_half_sd10": dict(law="half", tilt_sd=10.0),
+    "geom_double_sd10": dict(law="double", tilt_sd=10.0),
+    "geom_nominal_sd5": dict(law="nominal", tilt_sd=5.0),
+    "geom_nominal_sd15": dict(law="nominal", tilt_sd=15.0),
+    "geom_nominal_sd10_londouble": dict(law="nominal", tilt_sd=10.0, lon_double=True),
+}
+
+
+# ------------------------------------------------------------------ self-test
+def _synthetic_seq(n=7, lat=20.0, date="2014.03.10", tmax_offset_d=1.0, npix=90000.0, T=2500.0):
+    t_h = np.arange(n) * 24.0 + 1000.0
+    trec = [f"{date}_12:00:00_TAI"] * n
+    return dict(harp=1, idx=np.arange(n), t_h=t_h, trec=trec, lat=np.full(n, lat), lon=np.linspace(-30, 30, n),
+                npix=np.full(n, npix), T=np.full(n, T), sig=np.full(n, 0.025), sig_alt=np.full(n, 0.018),
+                tmax_h=t_h[0] + 24 * tmax_offset_d, crpix1=np.full(n, 400.5), crpix2=np.full(n, 250.5), lon_c=150.0)
+
+
+def selftest():
+    ok_all = True
+    rep = []
+
+    def check(name, cond, detail=""):
+        nonlocal ok_all
+        ok_all &= bool(cond)
+        rep.append(f"[{'OK' if cond else 'FAIL'}] {name} {detail}")
+        print(rep[-1], flush=True)
+
+    boundary = fast_boundary()
+    slow = cycle_boundary.load_boundary()
+    from datetime import datetime
+    pts = [(datetime(2010, 6, 1), 12.0), (datetime(2011, 3, 1), 25.0), (datetime(2018, 5, 1), 8.0), (datetime(2020, 6, 1), 22.0),
+           (datetime(2014, 1, 1), 15.0)]
+    same = all((np.isnan(boundary(t, l)) and np.isnan(slow(t, l))) or boundary(t, l) == slow(t, l) for t, l in pts)
+    check("fast_boundary == load_boundary (P1c rule)", same)
+
+    # 1. e vs e_pix: sign and factor two; both hemispheres, even/odd cycles, Hale/anti-Hale, both tilt signs
+    worst = 0.0
+    sign_ok = True
+    worst_e = 0.0
+    for lat in (20.0, -20.0):
+        for date, cyc_ in (("2014.03.10", 24), ("2023.03.10", 25)):
+            for H in (1, -1):
+                for gam in (10.0, -10.0):
+                    scen = dict(law="constant", tilt_sd=0.0, force_hale=H, force_mu=1.0, force_kappa=1.0, force_cycle=cyc_,
+                                force_gamma=gam, force_sep_Mm=12.0)
+                    seq = _synthetic_seq(n=3, lat=lat, date=date)
+                    CONFIG_bak = copy.deepcopy(CONFIG)
+                    CONFIG["diffuse"]["B_lo_G"] = CONFIG["diffuse"]["B_hi_G"] = 0.0
+                    CONFIG["within_harp"]["sep_sd_frac"] = 0.0
+                    CONFIG["bitmap"]["daily_centre_jitter"] = 0.0
+                    CONFIG["bitmap"]["p_edge_cut"] = 0.0
+                    CONFIG["bitmap"]["ew_offset_lo"] = CONFIG["bitmap"]["ew_offset_hi"] = 0.0
+                    CONFIG["cores"]["sigma_follow_over_lead"] = 1.0      # symmetric cores: balanced also after the 100 G cut
+                    LAWS["nominal"]["sc0_Mm"] = LAWS["nominal"]["sc1_Mm"] = 1.0
+                    r = run_sequence(seq, scen, np.random.default_rng(1), [], np.array([1.0]), boundary, "compact")
+                    CONFIG.clear()
+                    CONFIG.update(CONFIG_bak)
+                    LAWS["nominal"].update(CONFIG["evolution"]["nominal"])
+                    e, ep_ = r["e"][0, 1], r["e_pix"][0, 1]
+                    truth = H * 12.0 * np.cos(np.radians(lat)) * np.sin(np.radians(gam))
+                    sign_ok &= np.sign(e) == np.sign(ep_) == np.sign(truth) and r["hale"][0, 1] == H and r["cycle"][0, 1] == cyc_
+                    worst = max(worst, abs(ep_ / e - 1))
+                    worst_e = max(worst_e, abs(e / truth - 1))
+    check("e and e_pix: same sign as the input H d cos(lat) sin(gamma), Hale sign and cycle recovered (N/S x cycle 24/25 x Hale/anti x +/- tilt)",
+          sign_ok)
+    check("e_pix / e - 1 (factor two, point-like balanced bipole, d = 12 Mm)", worst < 0.03, f"max |.| = {worst:.4f}")
+    check("e vs input geometry", worst_e < 0.05, f"max |e/truth - 1| = {worst_e:.4f}")
+
+    # 2. unbalanced flux: e_pix biased, balanced variant close to e
+    CONFIG_bak = copy.deepcopy(CONFIG)
+    CONFIG["diffuse"]["B_lo_G"] = CONFIG["diffuse"]["B_hi_G"] = 0.0
+    CONFIG["within_harp"]["sep_sd_frac"] = 0.0
+    CONFIG["bitmap"]["daily_centre_jitter"] = 0.0
+    CONFIG["bitmap"]["p_edge_cut"] = 0.0
+    LAWS["nominal"]["sc0_Mm"] = LAWS["nominal"]["sc1_Mm"] = 1.0
+    seq = _synthetic_seq(n=3, lat=25.0)
+    r = run_sequence(seq, dict(law="constant", tilt_sd=0.0, force_hale=1, force_mu=1.0, force_kappa=1.4, force_gamma=10.0,
+                               force_sep_Mm=12.0), np.random.default_rng(2), [], np.array([1.0]), boundary, "compact")
+    CONFIG.clear()
+    CONFIG.update(CONFIG_bak)
+    LAWS["nominal"].update(CONFIG["evolution"]["nominal"])
+    e, epx, epb = r["e"][0, 1], r["e_pix"][0, 1], r["e_pix_bal"][0, 1]
+    check("unbalanced flux (kappa = 1.4): balanced variant within 3 % of e, plain e_pix differs",
+          abs(epb / e - 1) < 0.03 and abs(epx / e - 1) > 0.05, f"e={e:.3f} e_pix={epx:.3f} e_pix_bal={epb:.3f}")
+
+    # 3. compact vs full grid; fast lon/lat vs astropy on the full grid via the original measure_v84 path
+    seq = _synthetic_seq(n=5, lat=-18.0, npix=60000.0)
+    scen = dict(law="nominal", tilt_sd=10.0)
+    outs = {}
+    for grid in ("compact", "full"):
+        prs = [np.random.default_rng([SEED_SCRATCH, 7, 1, seq["harp"]])]
+        outs[grid] = run_sequence(seq, scen, np.random.default_rng([SEED_SCRATCH, 7, 0]), prs, np.array([3.0, -1.0, 5.0]),
+                                  boundary, grid, keep_maps=(grid == "full"))
+    dmax = 0.0
+    for f_ in ("T", "Tp", "e", "e_pix", "e_pix_bal", "d_Mm", "sintilt"):
+        a_, b_ = outs["compact"][f_], outs["full"][f_]
+        both = np.isfinite(a_) & np.isfinite(b_)
+        same_nan = np.array_equal(np.isfinite(a_), np.isfinite(b_))
+        dmax = max(dmax, float(np.max(np.abs(a_[both] - b_[both]) / np.maximum(np.abs(b_[both]), 1e-9))) if both.any() else 0.0)
+        if not same_nan:
+            dmax = np.inf
+    vsame = np.array_equal(outs["compact"]["valid_bl"], outs["full"]["valid_bl"]) and np.array_equal(outs["compact"]["npos"],
+                                                                                                    outs["full"]["npos"])
+    check("compact vs full grid: T, T', e, e_pix(+bal), d, sin(gamma) and validity agree (clean + perturbed)",
+          dmax < 1e-8 and vsame, f"max rel diff {dmax:.2e}")
+    # full-grid map measured with the ORIGINAL geometry.lonlat_maps (astropy on every pixel) and measure_v84
+    br, bm, hdr = outs["full"]["maps"][2]
+    hfull = map_header(seq_wcs(seq["lon_c"], outs["full"]["geom"]["lat"])[1], *_frame_origin(hdr, br.shape), br.shape[1],
+                       br.shape[0], hdr["T_REC"])
+    v_ref = measure.measure_v84(br, bm, hfull, boundary=cycle_boundary.load_boundary())
+    v_new = measure.measure_v84(br, bm, hdr, boundary=boundary)
+    keys = ("d_cm", "sintilt", "lat_mean_deg", "s_bl", "phi_mx", "hale_sign", "valid_bl", "npos", "nneg", "cycle")
+    dif = max(abs(float(v_ref[k]) - float(v_new[k])) / max(abs(float(v_ref[k])), 1e-12) for k in keys)
+    check("measure_v84 with cached lon/lat == measure_v84 with astropy WCS on the full grid", dif < 1e-9, f"max rel {dif:.1e}")
+
+    # 4. propagation: perturbing one map changes Tdot of every window that uses it and nothing else
+    T = np.array([1000., 1100., 1300., 1250., 1200., 1150., 1100.])
+    t_h = np.arange(7) * 24.0
+    im, ii, ip, td, dt = L0.centred_derivatives(t_h, T, np.zeros(7))
+    T2 = T.copy()
+    T2[3] *= 1.05
+    td2 = L0.centred_derivatives(t_h, T2, np.zeros(7))[3]
+    changed = np.flatnonzero(np.abs(td2 - td) > 0)
+    uses = np.flatnonzero((im == 3) | (ip == 3))
+    check("perturbation of map 3 propagates to all windows sharing it, and only those", np.array_equal(changed, uses),
+          f"changed windows at epochs {ii[changed].tolist()}")
+
+    # 5. recovery of a, b, tau; profiling of e_ir; two branches with different levels and b = 0
+    rng = np.random.default_rng(SEED_SCRATCH + 11)
+    nh, ne = 600, 6
+    harp = np.repeat(np.arange(nh), ne)
+    branch = np.tile(np.r_[np.zeros(ne // 2, int), np.ones(ne // 2, int)], nh)
+    Tv = rng.uniform(1000, 4500, nh * ne)
+    Td = np.where(branch == 0, rng.gamma(2, 150, nh * ne), -rng.gamma(2, 60, nh * ne))
+    x = rng.uniform(-1, 1, nh * ne)
+    b0 = rng.uniform(-7.25, 7.25, nh * ne)
+    lev = rng.normal(5, 3, (nh, 2))
+    refs = dict(T_ref=2500.0, v25=50.0, v75=200.0)
+    a_t, tau_t = 0.15, 2.0
+    b_t = a_t * tau_t ** 2
+    G = 1 + 0.05 * x - 0.04 * x * x + 0.03 * b0 / 7.25
+    y = lev[harp, branch] * q_of(a_t, b_t, Tv, Td) * G + rng.normal(0, 0.3, nh * ne)
+    D = FitData(y, Tv, Td, x, b0, harp * 2 + branch, harp, refs=refs)
+    t0 = time.perf_counter()
+    r = fit_m1_m2(D)
+    tfit = time.perf_counter() - t0
+    tau_hat = np.sqrt(r["b"][0] / r["a"]) if r["a"] > 0 and r["b"][0] > 0 else np.nan
+    check("recovery of a, b, tau (a=0.15, tau=2 d, noise 0.3 Mm)",
+          abs(r["a"] - a_t) < 0.03 and abs(r["b"][0] - b_t) < 0.15 and abs(tau_hat - tau_t) < 0.3,
+          f"a={r['a']:.3f} b={r['b'][0]:.3f} tau={tau_hat:.2f} d, stat={r['stat']:.4f}, c={np.round(r['c'], 3).tolist()}, "
+          f"fit {tfit * 1e3:.0f} ms, iters {r['iters']}")
+    f_ = q_of(r["a"], r["b"][0], Tv, Td) * (1 + np.column_stack([x, x * x, b0 / 7.25]) @ np.array(r["c"]))
+    e_hat = np.bincount(D.grp, f_ * y) / np.bincount(D.grp, f_ * f_)
+    check("profiled e_ir recovers the per HARP-branch levels", np.corrcoef(e_hat, lev.ravel())[0, 1] > 0.99,
+          f"corr {np.corrcoef(e_hat, lev.ravel())[0, 1]:.4f}")
+    # two branches, very different levels, b = 0, growth with larger |Tdot|: no false b with per HARP-branch levels
+    nfalse, nfalse_h = 0, 0
+    for k in range(20):
+        rng = np.random.default_rng(SEED_SCRATCH + 100 + k)
+        lev2 = np.column_stack([rng.normal(2, 2, nh), rng.normal(8, 2, nh)])          # growth level << decay level
+        y0 = lev2[harp, branch] * q_of(0.1, 0.0, Tv, Td) + rng.normal(0, 0.5, nh * ne)
+        rr = fit_m1_m2(FitData(y0, Tv, Td, np.zeros_like(x), np.zeros_like(x), harp * 2 + branch, harp, refs=refs))
+        rh = fit_m1_m2(FitData(y0, Tv, Td, np.zeros_like(x), np.zeros_like(x), harp, harp, refs=refs))
+        nfalse += rr["b"][0] > 0 and rr["stat"] > 0.002
+        nfalse_h += rh["b"][0] > 0 and rh["stat"] > 0.002
+    check("two branches with different levels and b = 0: no false b with HARP-branch levels (stat > 0.002 counted)",
+          nfalse <= 3, f"{nfalse}/20 (with one level per HARP instead: {nfalse_h}/20)")
+
+    # 6. injection: on a zero-noise null the injected Delta is recovered
+    mu = lev[:, 0]
+    X = dict(e=lev[harp, branch] * 0 + mu[harp] * 1.0, harp=harp)
+    a_i = 0.1
+    b_i = b_for_delta(a_i, refs, 0.20)
+    yi = inject(X, mu, a_i, b_i, 0.0, Tv, Td)
+    ri = fit_m1_m2(FitData(yi, Tv, Td, x, b0, harp * 2 + branch, harp, refs=refs))
+    check("injection mu [q_inj - q_null] recovers Delta = 20 %", abs(ri["delta"][0] - 20.0) < 0.5,
+          f"Delta_hat={ri['delta'][0]:.2f} (a={ri['a']:.3f} vs {a_i}, b={ri['b'][0]:.3f} vs {b_i:.3f})")
+    print("SELFTEST", "PASSED" if ok_all else "FAILED")
+    return ok_all
+
+
+def _frame_origin(hdr, shape):
+    return hdr["_x0"], hdr["_y0"]
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    g = ap.add_mutually_exclusive_group(required=True)
+    g.add_argument("--selftest", action="store_true")
+    g.add_argument("--pilot-cost", action="store_true")
+    g.add_argument("--prepare-design", action="store_true")
+    g.add_argument("--project", nargs="+", metavar="PILOT_JSON")
+    ap.add_argument("--out", default="/tmp/claude-1004/l2_pilot")
+    ap.add_argument("--grid", choices=("compact", "full"), default="compact")
+    ap.add_argument("--tasks", type=int, default=12)
+    ap.add_argument("--workers", type=int, default=12)
+    ap.add_argument("--n-pert", type=int, default=1)
+    ap.add_argument("--n-boot", type=int, default=20)
+    ap.add_argument("--scen", nargs="+", default=["geom_nominal_sd10"])
+    ap.add_argument("--limit-harps", type=int, default=None)
+    a = ap.parse_args()
+    if a.selftest:
+        sys.exit(0 if selftest() else 1)
+    if a.project:
+        U = unit_costs(a.project)
+        pd.set_option("display.width", 250)
+        print(U.groupby(["file", "grid", "n_pert"]).mean(numeric_only=True).T.to_string(float_format=lambda v: f"{v:.4g}"))
+        P = projection(U, workers=a.workers)
+        print(P.to_string(index=False, float_format=lambda v: f"{v:.1f}"))
+        P.to_csv(Path(a.out) / "PROJECTION.csv", index=False)
+        U.to_csv(Path(a.out) / "UNIT_COSTS.csv", index=False)
+        return
+    if not str(Path(a.out).resolve()).startswith("/tmp/"):
+        raise SystemExit("pilot outputs must stay under /tmp (pre-freeze)")
+    if a.prepare_design:
+        prepare_design(a.out)
+        return
+    pilot(a.out, a.grid, a.tasks, a.workers, a.n_pert, a.n_boot, a.scen, a.limit_harps)
+
+
+if __name__ == "__main__":
+    main()
