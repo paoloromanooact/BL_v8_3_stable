@@ -84,3 +84,15 @@
   accesso alla risposta. Confronto P7 con L0-A1 implementato (`--realism`, da eseguire dopo le tarature). Selftest della
   campagna 9/9. Ricerca della fascia di semi 962 000 000–962 098 999 in scripts/, python/, docs/ e registro: solo occorrenze
   del programma L (bozze e pilota), nessun seme assegnato; P11 usa 874 M/875 M, L0 961 M.
+- **28/12 ~19:30 — giro CODICE_L3_R1 di Codex: MODIFICO** (`codex/RISPOSTA_CODEX_CODICE_L3_R1.txt`). Confermati (a) iniezione
+  con base a20 come μ_real(q(a20, b) − 1), (b) verità dell'ellisse, (c) intervalli NS/BR, (f) segno di e in L4. Difetti
+  corretti da Claude: riepilogo solo su compiti con `DONE`, identità uniche, 1 000 righe attese per cella, campagna incompleta
+  → tutti i contrasti «non calibrato»; ripresa rifiutata se configurazione, codice o disegno differiscono da `CONFIG.json`;
+  appoggio contato su HARP distinti con perdite e fasce comuni; nulli statistici con la selezione L0 alla lettera (136 epoche
+  di coppie HARP–ramo a epoca singola conservate); fit bootstrap non convergenti esclusi; positività vincolata solo dalle righe
+  con peso > 0 (numpy e numba), verificata uguale al ricampionamento materializzato (|Δθ| 9e-16); stessa regola di
+  disponibilità degli intervalli ovunque; N–S 20/20 con indisponibili ed esclusioni dello zero separati; bersagli
+  irrealizzabili → esito chiuso; ellisse con test esatto e estremi di b/a dalle tangenti; P95 per 5 blocchi di 40 geometrie;
+  tabella τ con Δ anche per a20 (`L2_TAU_TABLE.csv`); dipoli per mappa salvati (`maps.npz`); L4: impronte obbligatorie
+  (incluso il disegno aperto), solo famiglie ammesse, τ_loc subordinato a ellisse calibrata e appoggio. Selftest campagna
+  14/14. **Joy (P4) concluso:** ρ = 0,040 (pendenza 15,80° in taratura; conferma 16,97°, scarto +0,92°; clipping 11,1 %).

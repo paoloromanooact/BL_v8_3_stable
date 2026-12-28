@@ -1,0 +1,27 @@
+Regola permanente: non eseguire comandi Git né usare strumenti Git, nemmeno in sola lettura. Lavori solo su file e risultati locali.
+
+Programma L, passo L-3 (bozza del codice, prima del congelamento), giro CODICE_L3_R1. Rispondi in italiano, breve, con difetti
+concreti (file:riga, scenario che fallisce, correzione) e un giudizio ACCETTO/MODIFICO. Nessuna corsa di campagna è partita.
+
+File da rivedere:
+- scripts/local_dq_l14_campaign.py (nuovo): scenari e ordine (Q3), chiavi dei semi con codice di flusso (L2 § 7.8), compiti
+  atomici con DONE e ripresa, nulli statistici (§ 7.3), analisi per replica con pesi bootstrap condivisi fra i tre modelli
+  (§ 7.4), livello realizzato e iniezioni (§§ 7.2, 7.6), griglia τ ed ellisse (§ 7.7), riepilogo: S*, α', soglia d², verifiche,
+  Wilson, esiti (§§ 7.5–7.7), selftest.
+- scripts/local_dq_l14_kernels.py: kernel numba dei pixel e fit_nb (stesso algoritmo di local_dq_l14.fit).
+- scripts/local_dq_l14.py: percorsi veloci, perturb_draw/sigma_used (bordo ∝ scala, PILOTA_R3), assign_levels (copula),
+  tune_noise, tune_joy, realism_l0a1 (P7), fit_fast/_fit, load_design (T_ref solo N/S).
+- scripts/local_dq_l14_l4.py: ramo L4 (cancello, lettore a colonne ammesse, analisi osservata). Non eseguito.
+Protocollo di riferimento: docs/PROTOCOL_LOCAL_DQ_L2_DRAFT.md § 7 (rev. 3) e docs/PROTOCOL_LOCAL_DQ_L1_DRAFT.md.
+
+Prove già fatte da Claude: selftest di local_dq_l14 12/12; selftest della campagna 9/9; equivalenza a tre vie dei pixel PASSED
+(/tmp/claude-1004/l2_pilot/EQUIV.json, da ripetere con la configurazione definitiva); fit_nb = fit su 270 ricampionamenti (stesse
+iterazioni, scarti ≤ 3e-11); prova di fumo della campagna (1 compito statistico, 1 geometria nominale di verifica con
+iniezioni, B = 10): Δ̂ dell'iniezione 20 % = 19,5–20,1. Tarature P3 e P4 in corso (8 processi).
+
+Punti su cui chiedo attenzione: (a) iniezioni con base a20 sul nullo geometrico: y = e + μ_real (q(a20, b) − 1) (q_nullo = 1 perché
+il nullo geometrico non ha calo statico): è la lettura giusta del tuo P2 «q_nullo coerente con la risposta di base»? (b) Nei nulli
+statistici la verità (a, b) per l'ellisse è (a, 0); nei geometrici (0, 0). (c) Gli intervalli NS/BR usano Δ_1 − Δ_2 dal modello a due
+b con a comune. (d) L'appoggio di L2 § 1 per replica: favore e recuperi contano come falliti senza appoggio. (e) Esiti in
+`outcomes()`: è fedele al § 7.6? (f) Nel ramo L4 la risposta e = H·d·cosλ·sign(λ)·sintilt e il cancello. (g) Cosa manca per il
+congelamento del codice (prodotti di L2 § 5, ricevute, benchmark).

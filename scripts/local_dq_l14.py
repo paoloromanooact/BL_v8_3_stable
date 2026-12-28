@@ -1000,7 +1000,7 @@ def run_sequence_nb(seq, scen, rng_geom, pert_rngs, mu_pool, boundary, grid, sig
 
 # ------------------------------------------------------------------ levels with Joy's law (PILOTA_R1, P4)
 JOY = dict(target_slope_deg=16.05, rho_grid=tuple(np.round(np.arange(0.0, 0.2001, 0.005), 3)), seed=SEED_SCRATCH + 41,
-           n_geom_tune=20, n_geom_confirm=20, rho=None)
+           n_geom_tune=20, n_geom_confirm=20, rho=0.040)   # tuned 28/12 (TUNE_JOY.json): slope 15.80 deg, confirmation 16.97 deg
 
 
 def assign_levels(rng, seqs, mu_pool, rho):
@@ -1117,6 +1117,49 @@ def tune_noise(design_path, workers=8):
     ok = all(TUNE["band"][0] <= conf[sc]["sd"] <= TUNE["band"][1] for sc in conf)
     return dict(tune=TUNE, grid=rows, chosen=dict(k_eps=best["k_eps"], edge_sd=best["edge_sd"]), confirmation=conf, passed=ok,
                 tune_harps=[int(seqs[j]["harp"]) for j in tune_idx], confirm_harps=[int(seqs[j]["harp"]) for j in conf_idx])
+
+
+# ------------------------------------------------------------------ full-design equivalence (PILOTA_R2 Q1, before the freeze)
+def _equiv_one(args):
+    j, seed, mu = args
+    q = _TW["seqs"][j]
+    scen = dict(law="nominal", tilt_sd=10.0, force_mu=mu)
+    rg = lambda: (np.random.default_rng([seed, 0, q["harp"]]), [np.random.default_rng([seed, 1, q["harp"]])])  # noqa: E731
+    r_ref = run_sequence(q, scen, *rg(), _TW["Dg"]["mu_pool"], _TW["B"], "compact")
+    r_nb = run_sequence_nb(q, scen, *rg(), _TW["Dg"]["mu_pool"], _TW["B"], "compact", measure_clean=True)
+    return j, {f: r_ref[f] for f in FIELDS}, {f: r_nb[f] for f in FIELDS}
+
+
+def equiv_full(design_path, rho, seed=SEED_SCRATCH + 61, workers=8):
+    """Reference path against the numba path on the WHOLE design (one nominal geometry, clean + one perturbation): every map
+    field within the Codex tolerance, identical L1 selection of the epochs and the same fits (statistic, a, b, Delta)."""
+    import pickle
+    with open(design_path, "rb") as f:
+        Dg = pickle.load(f)
+    seqs = seq_list(Dg)
+    lv = assign_levels(np.random.default_rng([seed, 9]), seqs, Dg["mu_pool"], rho)
+    nm = len(Dg["maps"])
+    A = {f: np.full((2, nm), np.nan) for f in FIELDS}
+    Bm = {f: np.full((2, nm), np.nan) for f in FIELDS}
+    with mp.get_context("fork").Pool(workers, initializer=_tune_init, initargs=(design_path,)) as pool:
+        for j, ra, rb in pool.imap_unordered(_equiv_one, [(j, seed, lv[q["harp"]]) for j, q in enumerate(seqs)], chunksize=8):
+            for f in FIELDS:
+                A[f][:, seqs[j]["idx"]] = ra[f]
+                Bm[f][:, seqs[j]["idx"]] = rb[f]
+    bad, worst = compare_fields({f: A[f].ravel() for f in FIELDS}, {f: Bm[f].ravel() for f in FIELDS})
+    out = dict(maps=nm, mismatches=bad, worst_excess=worst)
+    for v in (0, 1):
+        Xa, Xb = epochs_from(A, Dg, v), epochs_from(Bm, Dg, v)
+        out[f"v{v}_selection_identical"] = bool(np.array_equal(Xa["sel"], Xb["sel"]))
+        out[f"v{v}_n_selected"] = int(Xa["sel"].sum())
+        fa = fit_m1_m2(FitData(Xa["e"][Xa["sel"]], Xa["T"][Xa["sel"]], Xa["Tdot"][Xa["sel"]], Xa["x"][Xa["sel"]], Xa["b0"][Xa["sel"]],
+                               Xa["key"][Xa["sel"]], Xa["harp"][Xa["sel"]], refs=Dg["refs"]))
+        fb = fit_m1_m2(FitData(Xb["e"][Xb["sel"]], Xb["T"][Xb["sel"]], Xb["Tdot"][Xb["sel"]], Xb["x"][Xb["sel"]], Xb["b0"][Xb["sel"]],
+                               Xb["key"][Xb["sel"]], Xb["harp"][Xb["sel"]], refs=Dg["refs"]))
+        out[f"v{v}_fit"] = {k: [fa[k] if not isinstance(fa[k], list) else fa[k][0], fb[k] if not isinstance(fb[k], list) else fb[k][0]]
+                            for k in ("stat", "a", "b", "delta")}
+    out["passed"] = (not bad) and out["v0_selection_identical"] and out["v1_selection_identical"]
+    return out
 
 
 # ------------------------------------------------------------------ realism vs L0-A1 (PILOTA_R1, P7; descriptive)
@@ -1238,8 +1281,13 @@ def _parts(th, D):
     return den, G
 
 
-def _feasible(th, D, eps):
+def _feasible(th, D, eps, w=None):
+    """Positivity of q's denominator and of G on the rows with positive weight (a HARP not drawn by the bootstrap does not
+    constrain, as with materialised resampling; CODICE_L3_R1) and at the references."""
     den, G = _parts(th, D)
+    if w is not None:
+        pos = w > 0
+        den, G = den[pos], G[pos]
     m = min(den.min(), G.min())
     if len(D.ref_u):
         for j in range(D.nb):
@@ -1263,7 +1311,7 @@ def fit(D, free, th0, w=None):
     cf = CONFIG["fit"]
     w = np.ones(len(D.y)) if w is None else np.asarray(w, float)
     th = np.array(th0, float)
-    ok, _ = _feasible(th, D, cf["eps_pos"])
+    ok, _ = _feasible(th, D, cf["eps_pos"], w)
     if not ok:
         th[:] = 0.0
     sse, r, e, f, den, G, Sff = _sse(th, D, w)
@@ -1291,7 +1339,7 @@ def fit(D, free, th0, w=None):
             step = -np.linalg.solve(A + lam * np.diag(np.diag(A) + 1e-12), g)
             tn = th.copy()
             tn[idx] += step
-            if _feasible(tn, D, cf["eps_pos"])[0]:
+            if _feasible(tn, D, cf["eps_pos"], w)[0]:
                 sn = _sse(tn, D, w)
                 if sn[0] < sse:
                     rel = (sse - sn[0]) / max(sse, 1e-300)
@@ -1303,7 +1351,7 @@ def fit(D, free, th0, w=None):
         if not improved or rel < cf["tol"]:
             conv = True
             break
-    margin = _feasible(th, D, -np.inf)[1]
+    margin = _feasible(th, D, -np.inf, w)[1]
     return dict(theta=th, sse=sse, e=e, iters=it + 1, converged=conv, at_bound=bool(margin < 2 * cf["eps_pos"]))
 
 
@@ -1829,6 +1877,7 @@ def main():
     g.add_argument("--tune-noise", action="store_true", help="noise amplitude tuning (PILOTA_R1, P3)")
     g.add_argument("--tune-joy", action="store_true", help="copula rho for Joy's law (PILOTA_R1, P4)")
     g.add_argument("--realism", type=float, metavar="RHO", help="descriptive comparison with L0-A1 (PILOTA_R1, P7)")
+    g.add_argument("--equiv-full", type=float, metavar="RHO", help="reference vs numba on the whole design (before the freeze)")
     ap.add_argument("--out", default="/tmp/claude-1004/l2_pilot")
     ap.add_argument("--grid", choices=("compact", "full"), default="compact")
     ap.add_argument("--tasks", type=int, default=12)
@@ -1840,6 +1889,11 @@ def main():
     a = ap.parse_args()
     if a.selftest:
         sys.exit(0 if selftest() else 1)
+    if a.equiv_full is not None:
+        R = equiv_full(str(Path(a.out) / "design.pkl"), a.equiv_full)
+        (Path(a.out) / "EQUIV_FULL.json").write_text(json.dumps(R, indent=1, default=float))
+        print(json.dumps(R, indent=1, default=float))
+        sys.exit(0 if R["passed"] else 1)
     if a.realism is not None:
         R, T = realism_l0a1(str(Path(a.out) / "design.pkl"), a.realism)
         (Path(a.out) / "REALISM_L0A1.json").write_text(json.dumps(R, indent=1, default=float))

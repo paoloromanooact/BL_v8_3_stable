@@ -106,3 +106,10 @@ Con calibrazione e verifica superate, riportare un intervallo finito di \(\tau_{
 `[962000000, codice scenario, fase (0 calibrazione, 1 verifica), geometria, versione, HARPNUM]`, codici di scenario fissi nel codice.
 Prodotti in `results/LOCAL_DQ_L1L4/` per scenario, fase e geometria con file atomici e marcatori di completamento; riepilogo,
 soglie, calibrazione, verifiche, potenze e tabella τ in `L2_RESULT.json`. (Codex, L2_R3) «Prima dell’addendum registrare l’esito della ricerca di sovrapposizioni e la tabella delle chiavi. Aggiungere alla chiave un codice fisso per lo scopo del flusso casuale: livelli, geometria o errori, perturbazione e bootstrap. Usare HARPNUM pari a zero per le estrazioni a livello di replica. Registrare i riusi intenzionali delle stesse geometrie, perturbazioni e sequenze bootstrap nelle iniezioni.»
+
+**7.9 Tetto, cancello e ripresa (proposta di Claude, da rivedere).** Il tetto di parete deciso da Gianluca (D-L2-1) è registrato
+nella ricevuta di congelamento del codice; la scadenza vale dalla prima partenza della campagna (comprese le pause) e oltre la
+scadenza non si avviano nuovi compiti; i compiti completati restano validi e l'esito riporta gli scenari e le repliche mancanti
+(un nullo incompleto lascia la soglia non calcolabile e i contrasti «non calibrati»). La campagna parte solo se le ricevute di
+L1+L2 e del codice esistono e tutte le impronte coincidono; scrive soltanto in `results/LOCAL_DQ_L1L4/`; ogni compito è atomico
+(cartella temporanea rinominata, marcatore `DONE` per ultimo) e alla ripresa i compiti con `DONE` si saltano.

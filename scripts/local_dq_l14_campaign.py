@@ -121,13 +121,15 @@ def support(X, refs, group=None):
     df = pd.DataFrame(dict(h=X["harp"], br=X["branch"], g=grp, lo=okb & (td <= refs["v25"]), hi=okb & (td >= refs["v75"]),
                            lon=lon))
     for gg in gids:
-        n = 0
-        for (_, _), q in df[(df.g == gg) & (df.lo | df.hi)].groupby(["h", "br"]):
+        good = set()                                   # distinct HARPs (a HARP qualifying in both branches counts once)
+        for (h, _), q in df[(df.g == gg) & (df.lo | df.hi)].groupby(["h", "br"]):
             lo_l, hi_l = q.lon[q.lo].to_numpy(), q.lon[q.hi].to_numpy()
             if lo_l.size and hi_l.size and np.min(np.abs(lo_l[:, None] - hi_l[None, :])) <= DLON_MAX:
-                n += 1
-        counts[int(gg)] = n
-    return dict(counts=counts, ok=bool(all(v >= SUPPORT_MIN_HARPS for v in counts.values()) and len(counts) > 0))
+                good.add(int(h))
+        counts[int(gg)] = len(good)
+    losses = {int(gg): int(len(np.unique(X["harp"][s & (grp == gg)])) - counts[int(gg)]) for gg in gids}
+    return dict(counts=counts, harps_without_pair=losses, common_lon_bands=sorted(int(b) for b in common),
+                ok=bool(all(v >= SUPPORT_MIN_HARPS for v in counts.values()) and len(counts) > 0))
 
 
 # ------------------------------------------------------------------ analysis of one replicate-version (L2 section 7.4)
@@ -156,7 +158,7 @@ def _boot_fit(D, W, th0):
     out = np.full((W.shape[0], len(th0)), np.nan)
     for r in range(W.shape[0]):
         f = S._fit(D, np.ones(len(th0), bool), th0, W[r][D.harp])
-        if np.all(np.isfinite(f["theta"])):
+        if f["converged"] and np.all(np.isfinite(f["theta"])):        # failed fits excluded (CODICE_L3_R1)
             out[r] = f["theta"]
     return out
 
@@ -216,13 +218,12 @@ def analyse(X, y, refs, W, families=("P", "NS", "BR"), truth_ab=(0.0, 0.0), boot
 
 # ------------------------------------------------------------------ statistical nulls (L2 section 7.3)
 def stat_epochs(D):
-    """L0 primary epochs with L0 predictors; selection = at least two epochs per HARP-branch (no response filter)."""
+    """L0 primary epochs with L0 predictors and the L0 selection as it is (L2 section 7.3, CODICE_L3_R1): no response filter and
+    no two-epoch rule (the 136 epochs of single-epoch HARP-branches stay; their profiled level absorbs them exactly)."""
     ep, M = D["ep"], D["maps"]
     T = M.T_value_G.to_numpy(float)[ep["i"]]
     key_ = ep["harp"] * 2 + ep["branch"]
     sel = np.isfinite(T) & (T > 0) & np.isfinite(ep["tdot_l0"])
-    cnt = pd.Series(sel.astype(int)).groupby(key_).transform("sum").to_numpy()
-    sel &= cnt >= 2
     b0 = M.CRLT_OBS.to_numpy(float)[ep["i"]] if "CRLT_OBS" in M else np.zeros(len(T))
     return dict(sel=sel, T=T, Tdot=ep["tdot_l0"].astype(float), x=_W["lon_ep"] / S.LON_SCALE, b0=b0, key=key_, harp=ep["harp"],
                 branch=ep["branch"], hemi=ep["hemi"])
@@ -322,16 +323,24 @@ def injections(X, Xc, mu_real, refs, W, a20, sup):
     def b_group(a, d1, d2, code):
         b1, b2 = S.b_for_delta(a, refs, d1 / 100.0), S.b_for_delta(a, refs, d2 / 100.0)
         return np.where(np.asarray(code) == 0, b1, b2)
+
+    def feasible(*bs):                                  # an unreachable target leaves its outcome closed (L2 section 7.6)
+        return all(np.isfinite(b) and b >= 0 for b in bs)
     for name, a in (("P20_a0", 0.0), ("P20_a20", a20)):
-        out[name] = analyse(X, y_of(a, S.b_for_delta(a, refs, 0.20)), refs, W, families=("P",), boot=False, sup=sup)
+        b = S.b_for_delta(a, refs, 0.20)
+        out[name] = analyse(X, y_of(a, b), refs, W, families=("P",), boot=False, sup=sup) if feasible(b) else dict(infeasible=True)
     for name, d1, d2 in (("NS_20_0", 20, 0), ("NS_0_20", 0, 20), ("NS_20_20", 20, 20)):
-        out[name] = analyse(X, y_of(0.0, b_group(0.0, d1, d2, X["hemi"])), refs, W, families=("NS",), sup=sup)
+        ok = feasible(S.b_for_delta(0.0, refs, d1 / 100), S.b_for_delta(0.0, refs, d2 / 100))
+        out[name] = analyse(X, y_of(0.0, b_group(0.0, d1, d2, X["hemi"])), refs, W, families=("NS",), sup=sup) if ok \
+            else dict(infeasible=True)
     for name, d1, d2 in (("BR_10_0", 10, 0), ("BR_0_10", 0, 10), ("BR_10_10", 10, 10)):
-        out[name] = analyse(X, y_of(0.0, b_group(0.0, d1, d2, X["branch"])), refs, W, families=("BR",), sup=sup)
+        ok = feasible(S.b_for_delta(0.0, refs, d1 / 100), S.b_for_delta(0.0, refs, d2 / 100))
+        out[name] = analyse(X, y_of(0.0, b_group(0.0, d1, d2, X["branch"])), refs, W, families=("BR",), sup=sup) if ok \
+            else dict(infeasible=True)
     for tau in TAU_GRID_D:
         b = a20 * tau ** 2
         out[f"TAU_a20_{tau}"] = analyse(X, y_of(a20, b), refs, W, families=("P",), truth_ab=(a20, b), sup=sup)
-        out[f"TAU_a20_{tau}"]["b_true"] = b
+        out[f"TAU_a20_{tau}"]["b_true"], out[f"TAU_a20_{tau}"]["delta_true"] = b, float(S.delta_ref(a20, b, refs))
         out[f"TAU_a0_{tau}"] = analyse(X, y_of(0.0, b), refs, W, families=("P",), boot=False, sup=sup)
         out[f"TAU_a0_{tau}"]["b_true"], out[f"TAU_a0_{tau}"]["delta_true"] = b, float(S.delta_ref(0.0, b, refs))
     return out
@@ -366,7 +375,11 @@ def task_geom(task):
             res["inj"] = injections(X, X0, mu_real, refs, W, S.a_static20(refs), sup)
         rows.append(dict(scenario=name, phase=phase, rep=g, version=v, **res))
     rows[0]["timing"] = dict(pixels_s=t_pix, total_s=time.perf_counter() - t0, n_versions=len(cols))
-    return rows
+    # per map (L2 section 2 / 7.1): synthetic dipole before the thresholds and the re-measured value of every version
+    arrays = dict(truth_e=truth.astype(np.float32), e=meas["e"].astype(np.float32), T=meas["T"].astype(np.float32),
+                  response_ok=np.stack([S.response_ok({k: meas[k][v] for k in S.FIELDS}) for v in range(meas["e"].shape[0])]),
+                  version_scale=np.array(["clean"] + cols), level_by_harp=np.array([[h, m] for h, m in lv.items()], float))
+    return rows, arrays
 
 
 # ------------------------------------------------------------------ task driver with atomic outputs and resume
@@ -380,13 +393,17 @@ def run_task(t):
     d = task_dir(t["out"], t)
     if (d / "DONE").exists():
         return dict(dir=str(d), skipped=True)
+    if t.get("deadline") and time.time() > t["deadline"]:
+        return dict(dir=str(d), skipped="wall_cap_reached")        # cap decided by Gianluca (D-L2-1): no new task
     t0 = time.perf_counter()
-    rows = task_stat(t) if t["scen"]["kind"] == "stat" else task_geom(t)
+    rows, arrays = (task_stat(t), None) if t["scen"]["kind"] == "stat" else task_geom(t)
     tmp = d.parent / (d.name + f".tmp{os.getpid()}")
     if tmp.exists():
         shutil.rmtree(tmp)
     tmp.mkdir(parents=True)
     (tmp / "rows.json").write_text(json.dumps(rows, default=float))
+    if arrays is not None:
+        np.savez_compressed(tmp / "maps.npz", **arrays)
     (tmp / "DONE").write_text(json.dumps(dict(wall_s=time.perf_counter() - t0, pid=os.getpid(), host=os.uname()[1])))
     if d.exists():
         shutil.rmtree(d)
@@ -410,12 +427,44 @@ def build_tasks(out, scen_names=None, phases=(0, 1), limits=None):
     return tasks
 
 
-def run(out, workers, band, cfg, scen_names=None, phases=(0, 1), limits=None, design=None):
+FREEZE_RECEIPTS = (S.ROOT / "docs/PROTOCOL_LOCAL_DQ_L1L2_FREEZE.json", S.ROOT / "docs/LOCAL_DQ_L14_CODE_FREEZE.json")
+
+
+def freeze_gate():
+    """Campaign gate: both receipts exist, every fingerprinted file matches, and the code receipt carries the wall cap (hours)
+    decided by Gianluca (D-L2-1). Returns (cap_hours, problems)."""
+    probs, cap = [], None
+    for rp in FREEZE_RECEIPTS:
+        if not rp.exists():
+            probs.append(f"missing {rp.name}")
+            continue
+        rec = json.loads(rp.read_text())
+        for rel, h in (rec.get("files") or {}).items():
+            if not (S.ROOT / rel).exists() or S.sha(S.ROOT / rel) != h:
+                probs.append(f"changed or missing: {rel}")
+        if not rec.get("files"):
+            probs.append(f"{rp.name} without fingerprints")
+        cap = rec.get("wall_cap_hours", cap)
+    if not (isinstance(cap, (int, float)) and cap > 0):
+        probs.append("wall cap (D-L2-1) not recorded in the code receipt")
+    return cap, probs
+
+
+def run(out, workers, band, cfg, scen_names=None, phases=(0, 1), limits=None, design=None, cap_hours=None):
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
     dp = Path(design) if design else out / "design.pkl"
     tasks = build_tasks(out, scen_names, phases, limits)
+    if cap_hours:
+        st = out / "FIRST_START.json"
+        if not st.exists():
+            st.write_text(json.dumps(dict(t=time.time(), iso=time.strftime("%Y-%m-%dT%H:%M:%S"), cap_hours=cap_hours)))
+        deadline = json.loads(st.read_text())["t"] + 3600.0 * cap_hours
+        for t in tasks:
+            t["deadline"] = deadline
     log = out / "run.log"
+    _init(str(dp), band, cfg)
+    run_header(out, band, cfg, dp)
     t0 = time.perf_counter()
     done = 0
     with mp.get_context("fork").Pool(workers, initializer=_init, initargs=(str(dp), band, cfg), maxtasksperchild=50) as pool:
@@ -425,6 +474,82 @@ def run(out, workers, band, cfg, scen_names=None, phases=(0, 1), limits=None, de
                 f.write(json.dumps(dict(t=time.strftime("%Y-%m-%dT%H:%M:%S"), done=done, of=len(tasks),
                                         elapsed_s=round(time.perf_counter() - t0, 1), **r)) + "\n")
     return done
+
+
+# ------------------------------------------------------------------ run header (L2 section 5 products)
+def run_header(out, band, cfg, design_path):
+    """CONFIG.json: configuration, SHA-256 of code, design and inputs (from the design ACCESS log), seed table, versions."""
+    import numba
+    import scipy
+    here = Path(__file__).resolve().parent
+    acc = Path(design_path).with_name("ACCESS.json")
+    hdr = dict(band=band, cfg=cfg, generator_config=S.CONFIG, laws=S.LAWS, joy=S.JOY, tune=S.TUNE,
+               n=dict(boot=cfg["n_boot"], cal_geom=N_CAL_GEOM, cal_pert=N_CAL_PERT, ver=N_VER, stat=N_STAT, stat_block=STAT_BLOCK),
+               alpha_grid=ALPHA_GRID, tau_grid_d=TAU_GRID_D, order=[sc["name"] for sc in ORDER], nulls=NULLS,
+               seed_key="[band, scenario code, phase, replicate, version, stream, HARPNUM]", streams=STREAM,
+               scenario_codes={sc["name"]: sc["code"] for sc in ORDER} | {"geom_nominal_sd10_alt": 14},
+               intentional_reuse=["the nominal geometry and clean maps are shared by the two noise scales (pert. keys differ by code)",
+                                  "injections and the tau_loc grid reuse the verification geometries, perturbations and bootstrap "
+                                  "weights of the nominal null (same W for every injection of a replicate-version)",
+                                  "the bootstrap weights of a replicate-version are shared by the P, NS and BR models"],
+               code_sha256={f.name: S.sha(f) for f in (here / "local_dq_l14.py", here / "local_dq_l14_kernels.py",
+                                                       here / "local_dq_l14_campaign.py", here / "local_dq_l0.py")},
+               design_sha256=S.sha(design_path), inputs=json.loads(acc.read_text()) if acc.exists() else None,
+               versions=dict(python=sys.version.split()[0], numpy=np.__version__, scipy=scipy.__version__, numba=numba.__version__,
+                             pandas=pd.__version__), refs=_W.get("D", {}).get("refs") if _W else None)
+    txt = json.dumps(hdr, indent=1, default=lambda o: o.tolist() if hasattr(o, "tolist") else str(o))
+    p = Path(out) / "CONFIG.json"
+    if p.exists():                       # resume: refuse a configuration, code or design different from the first start
+        old_ = json.loads(p.read_text())
+        new_ = json.loads(txt)
+        diff = [k for k in ("band", "cfg", "generator_config", "laws", "joy", "n", "alpha_grid", "tau_grid_d", "order", "nulls",
+                            "streams", "scenario_codes", "code_sha256", "design_sha256", "versions") if old_.get(k) != new_.get(k)]
+        if diff:
+            raise SystemExit(f"resume refused: {diff} differ from {p}")
+        return
+    p.write_text(txt)
+
+
+# ------------------------------------------------------------------ P6: B = 1000 against B = 2000 on prefixed replicates
+def compare_B(design_path, rho, n_rep=24, workers=8):
+    """Same first 1000 resamples: intervals and classifications at every alpha' of the grid (cover 0 / exclude 0 / inside
+    (-10, 10)) and finite tau_loc at chi-square-type thresholds, with B = 1000 and B = 2000, on prefixed synthetic replicates
+    (statistical null a20 s4 AR(1) and the same with a dynamic injection Delta = 20 % on the N side)."""
+    with mp.get_context("fork").Pool(workers, initializer=_init, initargs=(design_path, SEED_BENCH, dict(n_boot=2000, rho=rho))) as pool:
+        out = pool.map(_compare_one, range(n_rep))
+    changes = {}
+    for o in out:
+        for k, v in o.items():
+            changes[k] = changes.get(k, 0) + int(v)
+    return dict(n_rep=n_rep, changes=changes)
+
+
+def _compare_one(rep):
+    D, refs = _W["D"], _W["D"]["refs"]
+    X = stat_epochs(D)
+    a = S.a_static20(refs)
+    lv = S.assign_levels(np.random.default_rng(key(SEED_BENCH, 77, 0, rep, 0, STREAM["LEVELS"])), _W["seqs"], D["mu_pool"], _W["cfg"]["rho"])
+    mu = np.array([lv[int(h)] for h in X["harp"]])
+    eps = stat_errors(np.random.default_rng(key(SEED_BENCH, 77, 0, rep, 0, STREAM["GEOM_ERR"])), X["harp"], _W["t_ep"], 4.0, "ar1")
+    bN = np.where(X["hemi"] == 0, S.b_for_delta(a, refs, 0.20), 0.0) if rep % 2 else 0.0
+    y = mu * S.q_of(a, bN, X["T"], X["Tdot"]) + eps
+    nh = len(np.unique(X["harp"][X["sel"]]))
+    W = _boot_weights(np.random.default_rng(key(SEED_BENCH, 77, 0, rep, 0, STREAM["BOOT"])), nh, 2000)
+    r2 = analyse(X, y, refs, W, truth_ab=(a, 0.0))
+    r1 = analyse(X, y, refs, W[:1000], truth_ab=(a, 0.0))
+    ch = {}
+    for fam in ("P", "NS", "BR"):
+        for al in ALPHA_GRID:
+            q1, q2 = r1[fam].get("q"), r2[fam].get("q")
+            if q1 is None or q2 is None:
+                ch[f"{fam}|{al}|availability"] = (q1 is None) != (q2 is None)
+                continue
+            i1, i2 = q1[f"{al}"], q2[f"{al}"]
+            ch[f"{fam}|{al}|covers0"] = (i1[0] <= 0 <= i1[1]) != (i2[0] <= 0 <= i2[1])
+            ch[f"{fam}|{al}|inside10"] = (-10 < i1[0] and i1[1] < 10) != (-10 < i2[0] and i2[1] < 10)
+    for d2 in (5.991, 9.210, 13.816):
+        ch[f"tau_finite|{d2}"] = (finite_tau(r1["P"], d2) is None) != (finite_tau(r2["P"], d2) is None)
+    return ch
 
 
 # ------------------------------------------------------------------ summary (L2 sections 3, 4, 7.5-7.7)
@@ -437,10 +562,26 @@ def wilson_lo(k, n, z=1.959963984540054):
 
 
 def load_rows(out):
-    rows = []
+    """Rows of the completed tasks only (rows.json with its DONE marker); identities must be unique."""
+    rows, seen, dup = [], set(), []
     for f in sorted(Path(out, "tasks").glob("*/ph*/*/rows.json")):
-        rows.extend(json.loads(f.read_text()))
+        if not (f.parent / "DONE").exists():
+            continue
+        for r in json.loads(f.read_text()):
+            ident = (r["scenario"], r["phase"], r["rep"], r["version"])
+            if ident in seen:
+                dup.append(ident)
+            seen.add(ident)
+            rows.append(r)
+    if dup:
+        raise SystemExit(f"duplicate replicate identities: {dup[:5]}")
     return rows
+
+
+def _avail(o):
+    """Same availability rule in calibration, verification and injections: interval present, point fit converged and not at
+    the bound, support present (CODICE_L3_R1)."""
+    return bool(o and o.get("q") and o.get("conv") and not o.get("at_bound") and o.get("support", True))
 
 
 def _fav(r, s_star):
@@ -449,49 +590,59 @@ def _fav(r, s_star):
 
 
 def _covers(o, al, truth):
-    if not o or not o.get("q") or not o.get("support", True):
+    if not _avail(o):
         return False
     lo, hi = o["q"][f"{al}"]
     return lo <= truth <= hi
 
 
 def _interval(o, al):
-    if not o or not o.get("q") or not o["conv"] or o["at_bound"] or not o.get("support", True):
-        return None
-    return o["q"][f"{al}"]
+    return o["q"][f"{al}"] if _avail(o) else None
 
 
-def summary(out, expect=None):
+def _q95(vals):
+    v = np.sort(np.asarray(vals, float))
+    return float(v[int(np.ceil(0.95 * len(v))) - 1]) if len(v) else np.nan
+
+
+EXPECTED = 1000                        # rows per null and phase (stat: 1000 reps; geom cal: 200 x 5; geom ver: 1000 x 1)
+
+
+def summary(out, expect=EXPECTED):
     rows = load_rows(out)
     R = {}
     for r in rows:
         R.setdefault((r["scenario"], r["phase"]), []).append(r)
     cal = {n: R.get((n, 0), []) for n in NULLS}
     ver = {n: R.get((n, 1), []) for n in NULLS}
-    res = dict(counts={f"{n}|{ph}": len(R.get((n, ph), [])) for n in NULLS for ph in (0, 1)})
+    counts = {f"{n}|{ph}": len(R.get((n, ph), [])) for n in NULLS for ph in (0, 1)}
+    missing = {k: expect - v for k, v in counts.items() if v != expect}
+    inj_missing = {n: expect - sum(1 for r in ver[n] if r.get("inj")) for n in ("geom_nominal_sd10", "geom_nominal_sd10_alt")}
+    complete_cal = all(len(cal[n]) == expect for n in NULLS)
+    complete = complete_cal and not missing and not any(inj_missing.values())
+    res = dict(counts=counts, missing=missing, injections_missing=inj_missing, complete=complete, expected_per_cell=expect)
     # S*: 950th ordered statistic of 1000 per null (missing/unevaluable = 0), maximum over the nulls
-    p95 = {}
-    for n, rr in cal.items():
-        st = np.sort([r["P"]["stat"] if r.get("P") and r["P"]["conv"] else 0.0 for r in rr])
-        p95[n] = float(st[int(np.ceil(0.95 * len(st))) - 1]) if len(st) else np.nan
-    s_star = float(np.nanmax(list(p95.values()))) if p95 else np.nan
-    res["P95"], res["S_star"] = p95, s_star
+    p95 = {n: _q95([r["P"]["stat"] if r.get("P") and r["P"]["conv"] else 0.0 for r in rr]) for n, rr in cal.items()}
+    res["P95"] = p95
+    res["P95_by_block_of_40_geometries"] = {
+        n: [_q95([r["P"]["stat"] if r.get("P") and r["P"]["conv"] else 0.0 for r in rr if r["rep"] // 40 == b]) for b in range(5)]
+        for n, rr in cal.items() if n.startswith("geom")}
+    s_star = float(max(p95.values())) if complete_cal else np.nan
+    res["S_star"] = s_star
     # alpha' per family: largest grid value with non-coverage of 0 <= 50/1000 in every calibration null
     alpha = {}
     for fam in ("P", "NS", "BR"):
         alpha[fam] = None
+        if not complete_cal:
+            continue
         for al in ALPHA_GRID:
-            ok = all(sum(not _covers(r.get(fam), al, 0.0) for r in rr) <= 0.05 * max(len(rr), 1) for rr in cal.values() if rr)
-            if ok:
+            if all(sum(not _covers(r.get(fam), al, 0.0) for r in rr) <= 50 for rr in cal.values()):
                 alpha[fam] = al
                 break
     res["alpha"] = alpha
-    # ellipse threshold: max over nulls of the 950th ordered squared distance of the true pair
-    d2q = {}
-    for n, rr in cal.items():
-        d = np.sort([r["P"].get("d2_true", np.inf) if r.get("P") else np.inf for r in rr])
-        d2q[n] = float(d[int(np.ceil(0.95 * len(d))) - 1]) if len(d) else np.inf
-    d2_star = max(d2q.values()) if d2q else np.inf
+    # ellipse threshold: max over nulls of the 950th ordered squared distance of the true pair (unavailable = inf)
+    d2q = {n: _q95([r["P"].get("d2_true", np.inf) if r.get("P") else np.inf for r in rr]) for n, rr in cal.items()}
+    d2_star = max(d2q.values()) if complete_cal else np.inf
     res["d2_q95"], res["d2_star"] = d2q, d2_star
     # verification of every null
     V = {}
@@ -500,15 +651,17 @@ def summary(out, expect=None):
         for fam in ("P", "NS", "BR"):
             al = alpha[fam]
             v[f"miss_{fam}"] = None if al is None else sum(not _covers(r.get(fam), al, 0.0) for r in rr)
+            v[f"unavailable_{fam}"] = sum(not _avail(r.get(fam)) for r in rr)
         v["miss_ellipse"] = sum(not (r.get("P") and r["P"].get("d2_true", np.inf) <= d2_star) for r in rr)
         V[n] = v
     res["verification"] = V
-    # injections on the nominal verification, both scales
+    # injections on the nominal verification, both scales (Wilson: two-sided 95 % lower bound)
     INJ = {}
     for n in ("geom_nominal_sd10", "geom_nominal_sd10_alt"):
         rr = [r for r in ver[n] if r.get("inj")]
         N = len(rr)
-        I = dict(n=N, no_level_frac_mean=float(np.mean([r["inj"]["no_level_frac"] for r in rr])) if N else None)
+        I = dict(n=N, no_level_frac_mean=float(np.mean([r["inj"]["no_level_frac"] for r in rr])) if N else None,
+                 infeasible=sorted({k for r in rr for k, v in r["inj"].items() if isinstance(v, dict) and v.get("infeasible")}))
         for name in ("P20_a0", "P20_a20"):
             k = sum(_fav(r["inj"][name], s_star) for r in rr)
             I[name] = dict(k=k, wilson_lo=wilson_lo(k, N))
@@ -516,49 +669,68 @@ def summary(out, expect=None):
         for name, test in (("NS_20_0", lambda iv: iv[0] > 0), ("NS_0_20", lambda iv: iv[1] < 0)):
             k = sum(bool(aNS is not None and (iv := _interval(r["inj"][name].get("NS"), aNS)) and test(iv)) for r in rr)
             I[name] = dict(k=k, wilson_lo=wilson_lo(k, N))
-        k = sum(bool(aNS is None or not (iv := _interval(r["inj"]["NS_20_20"].get("NS"), aNS)) or iv[0] > 0 or iv[1] < 0) for r in rr)
-        I["NS_20_20_false_contrast"] = k
+        ivs = [None if aNS is None else _interval(r["inj"]["NS_20_20"].get("NS"), aNS) for r in rr]
+        I["NS_20_20_unavailable"] = sum(iv is None for iv in ivs)
+        I["NS_20_20_excludes_zero"] = sum(iv is not None and (iv[0] > 0 or iv[1] < 0) for iv in ivs)
+        I["NS_20_20_false_contrast"] = I["NS_20_20_unavailable"] + I["NS_20_20_excludes_zero"]
         for name in ("BR_10_0", "BR_0_10"):
             I[f"{name}_false_equivalence"] = sum(bool(aBR is not None and (iv := _interval(r["inj"][name].get("BR"), aBR))
                                                       and -10 < iv[0] and iv[1] < 10) for r in rr)
         k = sum(bool(aBR is not None and (iv := _interval(r["inj"]["BR_10_10"].get("BR"), aBR)) and -10 < iv[0] and iv[1] < 10)
                 for r in rr)
         I["BR_10_10"] = dict(k=k, wilson_lo=wilson_lo(k, N))
-        # tau_loc grid
         tau = []
         for t in TAU_GRID_D:
             ka = sum(_fav(r["inj"][f"TAU_a20_{t}"], s_star) for r in rr)
             k0 = sum(_fav(r["inj"][f"TAU_a0_{t}"], s_star) for r in rr)
             cov_miss = sum(not (r["inj"][f"TAU_a20_{t}"].get("P", {}).get("d2_true", np.inf) <= d2_star) for r in rr)
             fin = sum(finite_tau(r["inj"][f"TAU_a20_{t}"].get("P"), d2_star) is not None for r in rr)
-            b = rr[0]["inj"][f"TAU_a20_{t}"]["b_true"] if N else np.nan
-            tau.append(dict(tau_d=t, b=b, power_a20=ka / max(N, 1), wilson_lo_a20=wilson_lo(ka, N), power_a0=k0 / max(N, 1),
-                            wilson_lo_a0=wilson_lo(k0, N), delta_a0=rr[0]["inj"][f"TAU_a0_{t}"]["delta_true"] if N else np.nan,
-                            ellipse_miss=cov_miss, finite_tau_frac=fin / max(N, 1)))
+            g0 = rr[0]["inj"] if N else {}
+            tau.append(dict(tau_d=t, b=g0.get(f"TAU_a20_{t}", {}).get("b_true", np.nan),
+                            delta_a20=g0.get(f"TAU_a20_{t}", {}).get("delta_true", np.nan),
+                            delta_a0=g0.get(f"TAU_a0_{t}", {}).get("delta_true", np.nan),
+                            power_a20=ka / max(N, 1), wilson_lo_a20=wilson_lo(ka, N), power_a0=k0 / max(N, 1),
+                            wilson_lo_a0=wilson_lo(k0, N), ellipse_miss=cov_miss, finite_tau_frac=fin / max(N, 1)))
         I["tau"] = tau
         INJ[n] = I
     res["injections"] = INJ
     res["outcomes"] = outcomes(res)
     (Path(out) / "L2_RESULT.json").write_text(json.dumps(res, indent=1, default=float))
+    pd.DataFrame([dict(scale=n, **t) for n, I in INJ.items() for t in I["tau"]]).to_csv(Path(out) / "L2_TAU_TABLE.csv", index=False)
     return res
 
 
-def finite_tau(P, d2_star):
-    """Finite tau_loc interval only if the whole ellipse (centre (a_hat, b_hat), bootstrap covariance, squared radius d2_star)
-    lies in a > 0, b > 0: min and max of sqrt(b/a) on the ellipse (numerically on its boundary)."""
+def ellipse_in_quadrant(P, d2_star):
+    """Exact test that the ellipse {x: (x - c)' Sigma^-1 (x - c) <= d2} lies in a > 0, b > 0: its coordinate minima are
+    c_a - sqrt(d2 Sigma_aa) and c_b - sqrt(d2 Sigma_bb)."""
     if not P or P.get("cov_ab") is None or not np.isfinite(d2_star):
+        return False
+    c, V = np.array([P["a"], P["b"]], float), np.array(P["cov_ab"], float)
+    if not np.all(np.isfinite(V)) or np.linalg.det(V) <= 0 or V[0, 0] <= 0 or V[1, 1] <= 0:
+        return False
+    return bool(c[0] - np.sqrt(d2_star * V[0, 0]) > 0 and c[1] - np.sqrt(d2_star * V[1, 1]) > 0)
+
+
+def finite_tau(P, d2_star):
+    """Finite tau_loc interval only if the whole ellipse lies in a > 0, b > 0 (exact test); the extremes of b/a over the
+    ellipse are the slopes r of the two lines b = r a through the origin tangent to it: with P = Sigma^-1, k = c'Pc - d2 > 0,
+    u = (1, r): (u'Pc)^2 = k u'Pu, a quadratic in r. Interval = [sqrt(r_min), sqrt(r_max)] in days."""
+    if not ellipse_in_quadrant(P, d2_star):
         return None
-    c = np.array([P["a"], P["b"]])
-    try:
-        L = np.linalg.cholesky(np.array(P["cov_ab"]))
-    except np.linalg.LinAlgError:
+    c, V = np.array([P["a"], P["b"]], float), np.array(P["cov_ab"], float)
+    Pm = np.linalg.inv(V)
+    k = float(c @ Pm @ c) - d2_star
+    if k <= 0:
         return None
-    th = np.linspace(0, 2 * np.pi, 3601)
-    pts = c[:, None] + np.sqrt(d2_star) * (L @ np.vstack([np.cos(th), np.sin(th)]))
-    if np.any(pts[0] <= 0) or np.any(pts[1] <= 0):
+    al, be = Pm[0, 0] * c[0] + Pm[0, 1] * c[1], Pm[0, 1] * c[0] + Pm[1, 1] * c[1]
+    A2, A1, A0 = be * be - k * Pm[1, 1], 2 * (al * be - k * Pm[0, 1]), al * al - k * Pm[0, 0]
+    disc = A1 * A1 - 4 * A2 * A0
+    if A2 == 0 or disc < 0:
         return None
-    r = np.sqrt(pts[1] / pts[0])
-    return float(r.min()), float(r.max())
+    r = np.sort([(-A1 - np.sqrt(disc)) / (2 * A2), (-A1 + np.sqrt(disc)) / (2 * A2)])
+    if r[0] <= 0:
+        return None
+    return float(np.sqrt(r[0])), float(np.sqrt(r[1]))
 
 
 def outcomes(res):
@@ -566,17 +738,28 @@ def outcomes(res):
     lim = 62
     V, I, al = res["verification"], res["injections"], res["alpha"]
     out = {}
+    if not res.get("complete", True):
+        txt = "non calibrato (campagna incompleta: celle mancanti in L2_RESULT.json)"
+        return dict(primario=txt, nord_sud=txt, rami=txt, tau_loc_min_per_scale=None, tau_loc_min_both_scales=None,
+                    ellipse_calibrated=False)
+    closed = {k for s_ in I for k in I[s_]["infeasible"]}
     calP = al["P"] is not None and all(v["false_favour"] <= lim and (v["miss_P"] or 0) <= lim for v in V.values() if v["n"])
     powP = all(I[s][k]["wilson_lo"] >= 0.80 for s in I for k in ("P20_a0", "P20_a20")) if I else False
     out["primario"] = "non calibrato" if not calP else ("calibrato e con potenza" if powP else "non decidibile per potenza")
+    if closed & {"P20_a0", "P20_a20"}:
+        out["primario"] = "esito chiuso: bersaglio irrealizzabile ai riferimenti fissati"
     calNS = al["NS"] is not None and all((v["miss_NS"] or 0) <= lim for v in V.values() if v["n"]) and \
         all(I[s]["NS_20_20_false_contrast"] <= lim for s in I)
     powNS = all(I[s][k]["wilson_lo"] >= 0.80 for s in I for k in ("NS_20_0", "NS_0_20")) if I else False
     out["nord_sud"] = "non calibrato" if not calNS else ("calibrato e con potenza" if powNS else "non decidibile per potenza")
+    if closed & {"NS_20_0", "NS_0_20", "NS_20_20"}:
+        out["nord_sud"] = "esito chiuso: bersaglio irrealizzabile ai riferimenti fissati"
     calBR = al["BR"] is not None and all((v["miss_BR"] or 0) <= lim for v in V.values() if v["n"]) and \
         all(I[s][f"{k}_false_equivalence"] <= lim for s in I for k in ("BR_10_0", "BR_0_10"))
     powBR = all(I[s]["BR_10_10"]["wilson_lo"] >= 0.80 for s in I) if I else False
     out["rami"] = "non calibrato" if not calBR else ("calibrato e con potenza" if powBR else "non decidibile per potenza")
+    if closed & {"BR_10_0", "BR_0_10", "BR_10_10"}:
+        out["rami"] = "esito chiuso: bersaglio irrealizzabile ai riferimenti fissati"
     # tau_loc: first grid point per scale (and simultaneously) with Wilson >= 0.80, primary calibrated
     tmin = {}
     for s in I:
@@ -647,12 +830,44 @@ def selftest():
         d = Path(td) / "tasks" / "x" / "ph0" / "g0000"
         d.mkdir(parents=True)
         (d / "rows.json").write_text(json.dumps(rows))
+        (d / "DONE").write_text("{}")
         res = summary(td)
     check("S* = 950th ordered statistic (0.00949), alpha' = 0.05 with 30/1000 misses, false favours = 50",
           abs(res["S_star"] - 0.00949) < 1e-12 and res["alpha"]["P"] == 0.05
           and res["verification"][NULLS[0]]["false_favour"] == 50 and res["verification"][NULLS[0]]["miss_P"] == 30,
           f"S*={res['S_star']}, alpha={res['alpha']}, v={res['verification'][NULLS[0]]}")
-    check("no injections -> primary not powered", res["outcomes"]["primario"] in ("non decidibile per potenza", "non calibrato"))
+    check("missing injections -> campaign incomplete -> every contrast 'non calibrato'", not res["complete"]
+          and all(res["outcomes"][k].startswith("non calibrato") for k in ("primario", "nord_sud", "rami")))
+    # support counts distinct HARPs: 5 HARPs qualifying in both branches are 5, not 10
+    h = np.repeat(np.arange(5), 4)
+    X5 = dict(sel=np.ones(20, bool), T=np.full(20, 2500.0), Tdot=np.tile([50.0, 400.0], 10), x=np.zeros(20), harp=h,
+              branch=np.tile([0, 0, 1, 1], 5))
+    sp = support(X5, refs)
+    check("support counts distinct HARPs (5 HARPs in both branches -> 5, not enough)", sp["counts"][0] == 5 and not sp["ok"])
+    # ellipse crossing b = 0 between angular samples is caught by the exact test
+    check("ellipse crossing b = 0 (thin, tilted) -> no finite interval", finite_tau(dict(a=1.0, b=0.05, cov_ab=[[0.04, 0.0038],
+          [0.0038, 0.0004]]), 9.0) is None and ellipse_in_quadrant(dict(a=1.0, b=0.05, cov_ab=[[0.04, 0.0038], [0.0038, 0.0004]]),
+                                                                    1.0))
+    # weighted bootstrap fit = fit on the materialised resample (copies with distinct identities)
+    rng = np.random.default_rng(5)
+    nh, per = 60, 6
+    hh = np.repeat(np.arange(nh), per)
+    T = rng.uniform(1000, 4000, nh * per)
+    Td = rng.normal(0, 200, nh * per)
+    mu = rng.normal(8, 15, nh)[hh]
+    y = mu * S.q_of(0.1, 2.0, T, Td) + rng.normal(0, 3, nh * per)
+    Xb = dict(sel=np.ones(nh * per, bool), T=T, Tdot=Td, x=rng.uniform(-1, 1, nh * per), b0=rng.uniform(-7, 7, nh * per),
+              key=hh * 2, harp=hh, branch=np.zeros(nh * per, int), hemi=np.zeros(nh * per, int))
+    D = _fitdata(Xb, y, refs=dict(T_ref=2500.0, v25=100.0, v75=300.0))
+    w = np.bincount(rng.integers(0, nh, nh), minlength=nh).astype(float)
+    fw = S._fit(D, np.ones(5, bool), np.zeros(5), w[D.harp])
+    idx = np.concatenate([np.flatnonzero(hh == k) for k in range(nh) for _ in range(int(w[k]))])
+    cid = np.concatenate([np.full(per, c) for c, k in enumerate(k for k in range(nh) for _ in range(int(w[k])))])
+    Xm = {k: (v[idx] if isinstance(v, np.ndarray) else v) for k, v in Xb.items()}
+    Xm.update(key=cid * 2, harp=cid, sel=np.ones(len(idx), bool))
+    fm = S._fit(_fitdata(Xm, y[idx], refs=dict(T_ref=2500.0, v25=100.0, v75=300.0)), np.ones(5, bool), np.zeros(5))
+    check("weighted resample fit = materialised resample fit (distinct copies)", np.max(np.abs(fw["theta"] - fm["theta"])) < 1e-6,
+          f"max |dtheta| = {np.max(np.abs(fw['theta'] - fm['theta'])):.1e}")
     print("SELFTEST", "PASSED" if ok_all else "FAILED")
     return ok_all
 
@@ -669,6 +884,7 @@ def main():
     g.add_argument("--run", action="store_true")
     g.add_argument("--summary", action="store_true")
     g.add_argument("--selftest", action="store_true")
+    g.add_argument("--compare-b", action="store_true", help="P6: B = 1000 vs B = 2000 on prefixed synthetic replicates")
     ap.add_argument("--out", default=None)
     ap.add_argument("--workers", type=int, default=8)
     ap.add_argument("--design", default=None)
@@ -690,12 +906,23 @@ def main():
     if cfg["rho"] is None:
         raise SystemExit("rho of the Joy copula not set (tune_joy, then freeze)")
     limits = {k: v for k, v in (("stat", a.limit_stat), ("geom0", a.limit_geom0), ("geom1", a.limit_geom1)) if v is not None}
+    if a.compare_b:
+        R = compare_B(a.design or str(Path(a.out) / "design.pkl"), cfg["rho"])
+        (Path(a.out) / "COMPARE_B.json").write_text(json.dumps(R, indent=1))
+        print(json.dumps(R, indent=1))
+        return
     if a.bench:
         if not str(Path(a.out).resolve()).startswith("/tmp/"):
             raise SystemExit("benchmark outputs must stay under /tmp")
         run(a.out, a.workers, SEED_BENCH, cfg, a.scen, limits=limits, design=a.design)
         return
-    raise SystemExit("--run is enabled only after the freeze of L1+L2, code, configuration and seeds")
+    cap, probs = freeze_gate()
+    if probs:
+        raise SystemExit("--run is enabled only after the freeze of L1+L2, code, configuration and seeds: " + "; ".join(probs))
+    if Path(a.out).resolve() != (S.ROOT / "results/LOCAL_DQ_L1L4").resolve():
+        raise SystemExit("the campaign writes only to results/LOCAL_DQ_L1L4")
+    run(a.out, a.workers, SEED_BAND, cfg, a.scen, design=a.design, cap_hours=cap)
+    print(json.dumps(summary(a.out)["outcomes"], indent=1, default=float))
 
 
 if __name__ == "__main__":

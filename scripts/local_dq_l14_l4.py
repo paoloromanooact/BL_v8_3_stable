@@ -40,6 +40,10 @@ L2_ACCEPT = ROOT / "reviews/QUENCHING_LOCALE_20261228/ESITO_L2_ACCETTATO.json"  
 # response columns admitted per contrast family (L1 sections 1-2); nothing else of EPOCHS.csv is ever read
 RESPONSE_COLS = ("HARPNUM", "T_REC", "status", "valid_bl", "npos", "nneg", "d_cm", "lat_mean_deg", "sintilt", "hale_sign")
 FAMILY_OF = {"primario": "P", "nord_sud": "NS", "rami": "BR"}
+# fingerprints that the receipts must carry (CODICE_L3_R1): protocols, code, configuration, seeds and the design opened here
+REQUIRED_FILES = ("docs/PROTOCOL_LOCAL_DQ_L1.md", "docs/PROTOCOL_LOCAL_DQ_L2.md", "scripts/local_dq_l14.py",
+                  "scripts/local_dq_l14_kernels.py", "scripts/local_dq_l14_campaign.py", "scripts/local_dq_l14_l4.py",
+                  "scripts/local_dq_l0.py", "results/LOCAL_DQ_L1L4/design.pkl", "results/LOCAL_DQ_L1L4/CONFIG.json")
 N_BOOT_L4 = 2000
 
 
@@ -59,6 +63,12 @@ def gate():
             p = ROOT / rel
             if not p.exists() or S.sha(p) != h:
                 raise GateError(f"frozen file changed or missing: {rel}")
+    listed = set()
+    for rp in FREEZE_RECEIPTS:
+        listed |= set(json.loads(rp.read_text())["files"])
+    absent = [f for f in REQUIRED_FILES if f not in listed]
+    if absent or not any(f.startswith("docs/SEED_REGISTRY_ADDENDUM_") for f in listed):
+        raise GateError(f"receipts without the mandatory fingerprints: {absent or 'seed addendum'}")
     res_p = L2_OUT / "L2_RESULT.json"
     if not res_p.exists() or not L2_ACCEPT.exists():
         raise GateError("L2 outcome not available or not accepted")
@@ -137,32 +147,35 @@ def open_response(workers=1):
     X, comp, counts = observed_epochs(Dg, E)
     S.USE_FAST_FIT = True
     al = res["alpha"]
-    out = dict(counts=counts, passed=passed, alpha=al, S_star=res["S_star"], d2_star=res["d2_star"])
+    sup = C.supports(X, refs)
+    out = dict(counts=counts, passed=passed, alpha=al, S_star=res["S_star"], d2_star=res["d2_star"], support=sup,
+               support_counts={f: C.support(X, refs, group=g)["counts"] for f, g in (("P", None), ("NS", X["hemi"]),
+                                                                                     ("BR", X["branch"]))})
     nh = len(np.unique(X["harp"][X["sel"]]))
     W = C._boot_weights(np.random.default_rng(C.key(C.SEED_BAND, 99, 2, 0, 0, C.STREAM["BOOT"])), nh, N_BOOT_L4)
-    fams = tuple(FAMILY_OF[p] for p in passed)
-    r = C.analyse(X, X["e"], refs, W, families=tuple(sorted(set(fams) | {"P"})))
-    # M0 (a = b = 0) for completeness
-    D = C._fitdata(X, X["e"], refs=refs)
-    free0 = np.ones(5, bool)
-    free0[:2] = False
-    m0 = S._fit(D, free0, np.zeros(5))
-    m = S.fit_m1_m2(D)
-    out["models"] = dict(M0_sse=m0["sse"], M1_sse=m["sse1"], M2_sse=m["sse2"], stat=m["stat"], a=m["a"], b=m["b"][0],
-                         favour=bool(m["conv"] and not m["at_bound"] and r["P"]["support"] and m["stat"] > res["S_star"]
-                                     and m["b"][0] > 0))
+    fams = tuple(FAMILY_OF[p] for p in passed)          # only the admitted families are fitted (CODICE_L3_R1)
+    r = C.analyse(X, X["e"], refs, W, families=fams, sup=sup)
     if "P" in fams:
-        out["primary"] = dict(delta=r["P"]["delta"], interval=r["P"]["q"][f"{al['P']}"] if r["P"].get("q") else None,
+        D = C._fitdata(X, X["e"], refs=refs)
+        free0 = np.ones(5, bool)
+        free0[:2] = False
+        m0 = S._fit(D, free0, np.zeros(5))
+        m = S.fit_m1_m2(D)
+        P = r["P"]
+        out["models"] = dict(M0_sse=m0["sse"], M1_sse=m["sse1"], M2_sse=m["sse2"], stat=m["stat"], a=m["a"], b=m["b"][0],
+                             favour=C._fav(r, res["S_star"]))
+        tau_ok = bool(res["outcomes"].get("ellipse_calibrated")) and sup["P"]
+        out["primary"] = dict(delta=P["delta"], interval=C._interval(P, al["P"]),
                               signed_contrast_mm=signed_contrast_mm(X, X["e"], refs, np.r_[m["a"], m["b"]],
                                                                     S._fit(D, np.ones(5, bool), np.r_[m["a"], m["b"], m["c"]])["e"]),
-                              tau_loc_interval=C.finite_tau(r["P"], res["d2_star"]))
+                              tau_loc_interval=C.finite_tau(P, res["d2_star"]) if tau_ok else None,
+                              tau_loc_note=None if tau_ok else "regione congiunta non calibrata o appoggio assente: τ_loc non riportato")
         # descriptive decomposition (L1 section 2): the same model on d and on sin(gamma) H, cos(lat) as a control
         out["decomposition"] = {k: S.fit_m1_m2(C._fitdata(X, v, refs=refs))["delta"][0] for k, v in comp.items()}
     if "NS" in fams:
-        out["nord_sud"] = dict(delta=r["NS"]["delta"], diff=r["NS"]["diff"],
-                               interval=r["NS"]["q"][f"{al['NS']}"] if r["NS"].get("q") else None)
+        out["nord_sud"] = dict(delta=r["NS"]["delta"], diff=r["NS"]["diff"], interval=C._interval(r["NS"], al["NS"]))
     if "BR" in fams:
-        iv = r["BR"]["q"][f"{al['BR']}"] if r["BR"].get("q") else None
+        iv = C._interval(r["BR"], al["BR"])
         cls = "non decidibile" if iv is None else ("equivalenza" if -10 < iv[0] and iv[1] < 10 else
                                                    ("asimmetria" if iv[0] > 10 or iv[1] < -10 else "non decidibile"))
         out["rami"] = dict(delta=r["BR"]["delta"], diff=r["BR"]["diff"], interval=iv, classe=cls)

@@ -178,9 +178,13 @@ def _parts_nb(th, u, v, X, bcode, nb):
 
 
 @njit(cache=True)
-def _feasible_nb(th, u, v, X, bcode, nb, ref_u, ref_v, eps):
+def _feasible_nb(th, u, v, X, bcode, nb, ref_u, ref_v, eps, w):
+    """Positivity on the rows with positive weight and at the references (as local_dq_l14._feasible)."""
     den, G = _parts_nb(th, u, v, X, bcode, nb)
-    m = min(den.min(), G.min())
+    m = np.inf
+    for i in range(den.size):
+        if w[i] > 0:
+            m = min(m, den[i], G[i])
     for j in range(nb):
         for k in range(ref_u.size):
             m = min(m, 1.0 + th[0] * ref_u[k] + th[1 + j] * ref_v[k])
@@ -214,7 +218,7 @@ def fit_nb(y, u, v, X, grp, ng, bcode, nb, w, ref_u, ref_v, free_idx, th0, eps_p
     """Levenberg-Marquardt with variable projection (Kaufman Jacobian), positivity by step control: the algorithm of
     local_dq_l14.fit, compiled. Returns theta, sse, iterations, converged, margin."""
     th = th0.copy()
-    ok, _ = _feasible_nb(th, u, v, X, bcode, nb, ref_u, ref_v, eps_pos)
+    ok, _ = _feasible_nb(th, u, v, X, bcode, nb, ref_u, ref_v, eps_pos, w)
     if not ok:
         th[:] = 0.0
     sse, r, e, f, den, G, Sff = _sse_nb(th, y, u, v, X, grp, ng, bcode, nb, w)
@@ -261,7 +265,7 @@ def fit_nb(y, u, v, X, grp, ng, bcode, nb, w, ref_u, ref_v, free_idx, th0, eps_p
             tn = th.copy()
             for c in range(p):
                 tn[free_idx[c]] += step[c]
-            okn, _ = _feasible_nb(tn, u, v, X, bcode, nb, ref_u, ref_v, eps_pos)
+            okn, _ = _feasible_nb(tn, u, v, X, bcode, nb, ref_u, ref_v, eps_pos, w)
             if okn:
                 sn, rn, en, fn, denn, Gn, Sffn = _sse_nb(tn, y, u, v, X, grp, ng, bcode, nb, w)
                 if sn < sse:
@@ -275,5 +279,5 @@ def fit_nb(y, u, v, X, grp, ng, bcode, nb, w, ref_u, ref_v, free_idx, th0, eps_p
         if not improved or rel < tol:
             conv = True
             break
-    _, margin = _feasible_nb(th, u, v, X, bcode, nb, ref_u, ref_v, -np.inf)
+    _, margin = _feasible_nb(th, u, v, X, bcode, nb, ref_u, ref_v, -np.inf, w)
     return th, sse, e, it + 1, conv, margin
