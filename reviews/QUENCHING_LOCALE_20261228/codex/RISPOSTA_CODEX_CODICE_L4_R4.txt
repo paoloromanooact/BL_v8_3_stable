@@ -1,0 +1,9 @@
+**CODICE_L4_R4 — MODIFICO codice e bozza.** L’appoggio a due gruppi è corretto. Restano tre difetti prima del congelamento.
+
+- **Cancello (§ 1).** `read_epochs()` verifica e analizza gli stessi byte. Ho però riprodotto che `open_response()` può passargli un’impronta sostituita dopo il cancello, perché rilegge la ricevuta L4. Riutilizzare le impronte già validate da `gate()`. [Codice](/home/gianluca/BL_v8_3_stable/scripts/local_dq_l14_l4.py:170)
+- **Esito primario (§ 3).** Con un fit simulato, soglia direzionale superata e bootstrap indisponibile, ottengo insieme «non decidibile» e `favour=true`. Subordinare il favore decisionale a `_avail` e riportare per τ_loc il motivo effettivo dell’indisponibilità. [Codice](/home/gianluca/BL_v8_3_stable/scripts/local_dq_l14_l4.py:223)
+- **Controllo FITS (§ 4.5).** `read_sharp()` incorpora le keyword del `keys.json` senza verificarne l’impronta, già presente nel manifesto. Verificare e registrare anche quel file e analizzare le stesse copie verificate di manifesto e FITS. [L4](/home/gianluca/BL_v8_3_stable/scripts/local_dq_l14_l4.py:330) · [Lettore](/home/gianluca/BL_v8_3_stable/python/sharpbl/geometry.py:22)
+
+**L2, punto 1 — ACCETTO il riconteggio con una precisazione.** `support_counts` può contenere entrambe le chiavi anche con un gruppo assente. Ho verificato l’appoggio sul disegno fisso dei nulli statistici. Per ogni versione geometrica, `n > 6.865` garantisce la presenza di tutti i gruppi, perché 6.865 è la numerosità del gruppo più grande nel disegno. Sotto o a quella soglia, verificare la selezione salvata. Riportare l’esito del controllo e, separatamente, la soglia di **almeno 10 HARP** per gruppo. Il codice congelato può restare com’è. [Campagna L2](/home/gianluca/BL_v8_3_stable/scripts/local_dq_l14_campaign.py:360)
+
+Impronte confermate e prove mirate completate senza aprire risposte osservate. Il selftest completo si è fermato sulla cache Numba nel sandbox.

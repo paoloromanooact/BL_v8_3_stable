@@ -152,3 +152,22 @@
   prodotti). Selftest L4 10/10 su dati sintetici (nessun dato osservato letto; e_pix provato su FITS sintetici scritti in una
   cartella temporanea). La ricevuta L4 si scriverà solo a campagna finita (deve fotografare CONFIG.json, L2_RESULT.json e
   l'accettazione dell'esito).
+- **28/12 ~21:05 — giri CODICE_L4_R2 (MODIFICO: appoggio prima dei fit, positività nel fit N–S separato, riferimenti di T′,
+  provenienza di EPOCHS.csv) e CODICE_L4_R3 (MODIFICO).** Corretti nel ramo L4: `analyse_observed()` separata e provata,
+  SLSQP con vincoli, T′ non calcolabile → non decidibile, ricevuta L4 con `epochs_sha256` = impronta di `EPOCHS_META.json`,
+  stessi byte verificati e analizzati, esito esplicito per fit non valutabile. **Difetto del codice congelato della campagna
+  segnalato da Codex (R3):** `support()` conta i gruppi presenti invece di esigere entrambi quelli previsti. Non modifico il
+  codice congelato: in L4 uso `support_l4()` che esige entrambi i gruppi. In L2 il caso non può presentarsi (ogni replica
+  geometrica parte dal disegno intero, con migliaia di epoche N/S e di crescita/decadimento; i nulli statistici usano il disegno
+  L0 intero); il riconteggio dell'esito L2 lo verificherà sui `support_counts` salvati per replica. Selftest L4 14/14.
+- **28/12 ~21:15 — giro CODICE_L4_R4 di Codex: MODIFICO** (impronte validate dal cancello da riusare; favore subordinato a fit
+  valutabile; `keys.json` dei FITS da verificare, stessi byte analizzati): corretti, selftest L4 14/14. Codex **accetta** la
+  verifica proposta per L2 sull'appoggio a due gruppi, con la precisazione (da applicare nel riconteggio dell'esito L2): per
+  ogni versione geometrica con n > 6 865 epoche selezionate tutti i gruppi sono presenti (6 865 = gruppo più grande del
+  disegno); a n ≤ 6 865 verificare la selezione salvata (`maps.npz`, `response_ok`); riportare l'esito del controllo e,
+  separatamente, la soglia di almeno 10 HARP per gruppo; il codice congelato resta com'è.
+- **28/12 ~21:30 — ramo L4: ACCETTO di Codex al giro CODICE_L4_R7** (codice `scripts/local_dq_l14_l4.py` ae01aad7…, bozza
+  `docs/PROTOCOL_LOCAL_DQ_L4_DRAFT.md` rev. 5; giri R5–R6 MODIFICO su letture verificate dagli stessi byte e motivi di τ_loc).
+  Selftest L4 15/15, nessun dato osservato letto. La copia congelata `docs/PROTOCOL_LOCAL_DQ_L4.md` e la ricevuta
+  `docs/LOCAL_DQ_L4_CODE_FREEZE.json` si scrivono dopo la campagna e l'esito L2 accettato (devono fotografare CONFIG.json,
+  L2_RESULT.json, l'accettazione ed EPOCHS_META.json), prima di ogni accesso alla risposta.

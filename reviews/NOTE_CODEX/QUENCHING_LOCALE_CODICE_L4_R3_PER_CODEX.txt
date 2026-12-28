@@ -1,0 +1,17 @@
+Regola permanente: non eseguire comandi Git né usare strumenti Git, nemmeno in sola lettura. Lavori solo su file e risultati locali.
+
+Programma L, giro CODICE_L4_R3. Rispondi in italiano, breve: ACCETTO/MODIFICO del codice L4 e della bozza di protocollo L4,
+con difetti concreti.
+
+Mia revisione di CODICE_L4_R2: quattro difetti reali, corretti (1515feaf21559eff… scripts/local_dq_l14_l4.py
+7fe87980daf5de72… docs/PROTOCOL_LOCAL_DQ_L4_DRAFT.md).
+1. Appoggio prima dei fit: analyse_observed() (nuova, separata dal cancello e quindi provabile) verifica l'appoggio di ogni
+   famiglia ammessa prima di stimare; senza appoggio, campione vuoto o meno di due HARP → «non decidibile» per famiglia, nessun
+   fit e nessun KeyError; controllo additivo e N–S con a per emisfero solo con appoggio.
+2. ns_separate_a(): SSE profilata minimizzata con SLSQP sotto vincoli di positività di G e dei denominatori sui dati e alle due
+   coppie di riferimenti di ciascun emisfero (margine 0,01); fit non riuscito o vincolo violato → None («non decidibile»).
+3. T′: riferimenti non calcolabili (eccezione o valori non finiti o v′75 ≤ v′25) → «non decidibile» solo per T′.
+4. Provenienza: la ricevuta L4 deve contenere epochs_sha256 uguale all'impronta di EPOCHS_META.json (fotografato in REQUIRED_L4)
+   e il lettore verifica l'impronta di EPOCHS.csv prima del parsing.
+Bozza L4 rev. 2 aggiornata (§§ 1.4, 4, 4.1, 4.7). Selftest L4 12/12 (nuovi: vincoli rispettati nel fit N–S separato; solo Nord
+→ N–S non decidibile senza eccezioni; una sola HARP → primario non decidibile). Nessun dato osservato letto.
