@@ -137,3 +137,10 @@
   ≤ 8 784 h, `perturbation` solo {}); **R7 ACCETTO del congelamento** (11 prove indipendenti del cancello). Ogni difetto
   riprodotto e corretto da Claude; selftest campagna 16/16 (nei prompt R3–R4 avevo scritto per errore 18/18, corretto in R5);
   `--dry-run-check` ok.
+- **28/12 ~21:05 — CONGELAMENTO L1+L2, codice della campagna, configurazione e semi** (commit 06a1c4a). Ricevute
+  `docs/PROTOCOL_LOCAL_DQ_L1L2_FREEZE.json` (protocolli congelati, bozze, addendum, risposte di Codex) e
+  `docs/LOCAL_DQ_L14_CODE_FREEZE.json` (14 impronte obbligatorie: protocolli, codice L2, moduli P1 e ciclo, disegno e
+  `ACCESS.json` in `results/LOCAL_DQ_L1L4/`, addendum; campaign n_boot 1000, ρ 0,040, workers 8; versioni numpy 2.2.6, scipy
+  1.15.3, numba 0.68.1, llvmlite 0.50.0, pandas e python installati). Il ramo L4 è escluso (ricevuta propria prima di aprire).
+  Verifica del cancello: tutte le impronte coincidono; unico impedimento il tetto (D-L2-1, decisione di Gianluca). Via
+  permanente di Gianluca dopo l'ACCETTO di Codex (15/12) citata nelle ricevute. **La campagna non parte senza il tetto.**
