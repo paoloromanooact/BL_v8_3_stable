@@ -158,4 +158,4 @@
   timing e arresto senza sostituzione; freeze3 contro la ricevuta conclusa di P11b-2; poi controllo numerico sulla griglia più fine,
   scadenza cumulativa, contenuti di STATUS/NUMERIC). Correzioni affidate agli agenti autori con i testi esatti.
 
-- **28/12 15:03 — PAUSA (Gianluca):** prima lo studio del quenching dinamico locale (sessione interattiva), poi P11. Timer `bl-sorveglia-p11` fermato; nessun passo P11 interrotto a metà (sessione ferma per limite d'uso dalle 14:35). Riprendere con `systemctl --user start bl-sorveglia-p11.timer`.
+- **28/12 15:03 — PAUSA (Gianluca):** prima lo studio del quenching dinamico locale (sessione interattiva), poi P11. Timer `bl-sorveglia-p11` fermato; nessun passo P11 interrotto a metà (sessione ferma per limite d'uso dalle 14:35). Riprendere ricreando il timer transitorio (rimosso all'arresto): `systemd-run --user --unit=bl-sorveglia-p11 --on-calendar='*:05,35' /bin/bash /home/gianluca/BL_v8_3_stable/reviews/AUTONOMA_20261227_P11/sorveglia.sh`.

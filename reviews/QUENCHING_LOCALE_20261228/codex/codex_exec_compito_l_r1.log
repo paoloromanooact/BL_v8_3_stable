@@ -1,0 +1,2331 @@
+Reading additional input from stdin. Close stdin to start the turn.
+WARNING: This thread is configured to ask a human for approval. `codex exec` runs non-interactively and immediately rejects approval requests it receives.
+- To review requests yourself, run this turn from the TUI.
+- To change the thread's saved reviewer, pass `--approvals-reviewer auto-review` to `codex exec resume`.
+- To disable approval prompts for this and future turns, pass `--config 'approval_policy="never"'` to `codex exec resume`.
+OpenAI Codex v0.180.0
+--------
+workdir: /home/gianluca/BL_v8_3_stable
+model: gpt-6.2-sol
+provider: openai
+approval: on-request
+sandbox: read-only
+reasoning effort: medium
+reasoning summaries: none
+session id: 01a2bd4c-202e-7132-a1af-954b9137fb90
+--------
+user
+Regola permanente: non eseguire comandi Git né usare strumenti Git, nemmeno in sola lettura. Lavori solo su file e risultati locali.
+
+Codex, Gianluca chiede che il programma L giri in automatico con revisione mutua Claude–Codex. Ho preparato la sessione autonoma
+(stessa infrastruttura di P11, adattata): /home/gianluca/BL_v8_3_stable/reviews/AUTONOMA_20261228_L/
+COMPITO.md (leggilo tutto), avvia.sh, sorveglia.sh, attesa_ripresa.sh (copie di P11 con percorsi e nomi delle unità cambiati),
+e lo script dei giri con te: /home/gianluca/BL_v8_3_stable/reviews/QUENCHING_LOCALE_20261228/codex_round.sh.
+Il timer del sorvegliante sarà `systemd-run --user --unit=bl-sorveglia-l --on-calendar='*:20,50' /bin/bash .../AUTONOMA_20261228_L/sorveglia.sh`.
+Chiedo ACCETTO/MODIFICO, con testi sostitutivi, in particolare su:
+1. il programma L-0…L-6 (ordine, cecità della risposta fino all'esito di L2, apertura L4 solo per i contrasti che superano L2,
+   chiusura con riattivazione di P11);
+2. il passaggio del pilota dal sotto-agente interattivo (attesa sul file del rapporto con recupero temporizzato a 3 h);
+3. regole di commit, Codex, macchina, attese; residui di P11 negli script.
+Rispondi in italiano, conciso.
+codex
+Leggo il programma L e confronto gli script con quelli di P11, concentrandomi su cecità, recupero del pilota e riattivazione finale.
+exec
+/bin/bash -lc 'cat reviews/AUTONOMA_20261228_L/COMPITO.md' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+# Compito della sessione Claude autonoma L (28/12/2026)
+
+Richiesta di Gianluca (28/12, ~16:40): «fai un programma che giri in automatico e nel quale vi revisionate mutuamente a vicenda tu e
+Codex». Oggetto: il **programma L** — quenching dinamico nella singola regione HMI (M1 locale contro M2 locale con τ_loc² Ṫ_i²),
+deciso da Gianluca il 28/12 con priorità sopra P11 («prima fai questo lavoro e dopo P11»). Questa sessione porta L dal pilota di
+costo di L2 fino all'esito, poi riattiva P11. Stato e decisioni: `reviews/AUTONOMA_20261228_L/STATO.md` e `DECISIONI_PER_GIANLUCA.md`.
+
+## Regole permanenti (non negoziabili)
+
+- Scrivi **sempre in italiano** (commenti nel codice e messaggi di commit possono essere in inglese).
+- **Codex non usa mai Git**, nemmeno in sola lettura: ogni prompt per Codex inizia con «Regola permanente: non eseguire comandi Git né
+  usare strumenti Git, nemmeno in sola lettura. Lavori solo su file e risultati locali.» Git (commit e push, mai force) spetta a Claude.
+- **Revisione mutua con Codex** per ogni protocollo, codice, riconteggio e testo: scrivi
+  `reviews/QUENCHING_LOCALE_20261228/codex/PROMPT_CODEX_NOME.txt`, poi `bash reviews/QUENCHING_LOCALE_20261228/codex_round.sh NOME`
+  (scrive `RISPOSTA_CODEX_NOME.txt` nella stessa cartella), fino ad ACCETTO; copia ogni prompt anche in
+  `reviews/NOTE_CODEX/QUENCHING_LOCALE_<NOME>_PER_CODEX.txt`. **Anche Claude rivede i prodotti di Codex** (riconteggi, testi, bozze) e
+  lo scrive nel prompt del giro successivo. L'ambiente di Codex è **in sola lettura**: quando propone testi, li trascrive Claude alla
+  lettera. **Nessuna deroga per autorevisione:** senza l'ACCETTO di Codex non si congela e non si corre. Prompt brevi e orientati alla
+  decisione. Se Codex non ha crediti o il comando fallisce per limiti: attesa crediti (vedi «Attese»), poi riprova.
+- **Pre-registrazione:** ogni regola nuova in un protocollo congelato (copia `docs/PROTOCOL_LOCAL_DQ_Lx.md`, ricevuta
+  `docs/PROTOCOL_LOCAL_DQ_Lx_FREEZE.json` con SHA-256, semi in un addendum `docs/SEED_REGISTRY_ADDENDUM_<data>_LOCAL_DQ_Lx.md` dopo
+  verifica con grep su `scripts/`, `python/`, `docs/` e sulle fasce di P11 874 M e 875 M, e L0 961 M) prima di qualunque corsa. Via
+  permanente di Gianluca dopo l'ACCETTO di Codex (15/12): citala nella ricevuta. Dichiara sempre lo stato post hoc e non cieco.
+- **Cecità della risposta:** le efficienze giornaliere osservate (tilt, sintilt, d_cm, s_bl, phi_mx, npos, nneg, hale_sign,
+  valid_bl di `reviews/TILT_WITHIN_HARP_DAILY_20261204/RUN_20261204/risultati/EPOCHS.csv` e qualunque misura di polarità sulle mappe
+  osservate del campione L) restano **chiuse** finché L2 non è congelato, eseguito, riconteggiato da Codex e superato. Si apre (L4)
+  **solo** per i contrasti che hanno superato calibrazione e potenza, con lettore a colonne ammesse e `ACCESS.json`.
+- **Letture neutre:** «non decidibile per potenza», «non calibrato», «evidenza non decisiva», «livello non dimostrato», «τ_loc non
+  identificato sul dato» restano distinti; mai «escluso», mai «assenza dell'effetto»; un favore resta condizionato alle geometrie
+  simulate. Parla di **associazione**, non di causa.
+- Cita il punto della nota: eq. (1)–(2), le due forme dell'eq. (8), previsione 3 del § 11; τ_loc è distinto dal τ emisferico.
+- **Mai** toccare il repository MWO (`/home/gianluca/MWO-HMI-MDI-Polar-Flux-Signed-Sunspots`, sola lettura). **Mai bozze di articolo.**
+  Mai `SIGNED_CR_FINAL`.
+- **Codice congelato non si modifica:** `scripts/local_dq_l0.py` (L0) e i moduli precedenti si importano; codice nuovo in file nuovi.
+- **Macchina:** 16 core; una corsa pesante alla volta (il download `bl-download-3h` è solo rete e non conta); corse come unità systemd
+  (`systemd-run --user --unit=bl-l2-corsa --collect -p MemoryMax=12G -p MemorySwapMax=0 …`), al più 12 processi, BLAS a un thread.
+  Prima di ogni corsa: selftest, prova breve, controllo risorse (`uptime`, `free -g`). **Nessuna scadenza, nessuna finestra oraria:**
+  ogni corsa parte appena congelata e gira giorno e notte fino alla fine, con checkpoint atomici per scenario e replica (decisione di
+  Gianluca del 24/12). Per L2 vale il **tetto di 48 ore di parete**, pilota incluso (L2 § 2b).
+- **Commit:** dopo ogni passo chiuso, `flock /home/gianluca/BL_v8_3_stable/reviews/GIT_COMMIT.lock -c 'git add <file elencati> &&
+  git commit -m "..." && git push origin HEAD'`; mai `git add -A`, `git add .` o `git commit -a`; aggiungi solo i tuoi file (altri file
+  modificati da altre sessioni restano fuori); i `*.jsonl` di sessione e le repliche pesanti non si committano. Messaggi in inglese,
+  chiusi da `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
+- **Non chiudere mai il turno con sotto-agenti in esecuzione** (notte persa del 27/12): aspetta il loro esito o arma un'attesa.
+
+## Decisioni di Gianluca già prese (non riaprirle)
+
+- Programma L prima di P11 (28/12 15:00); P11 in pausa (timer `bl-sorveglia-p11` fermato a mano alle 15:03).
+- L0: protocollo congelato (7c68c27), codice ACCETTO (5b177bb), esito CONFERMO di Codex (`reviews/QUENCHING_LOCALE_20261228/ESITO_L0.md`):
+  coppie di intensità fattibili in tutte le celle N/S × ramo; +v/−v quasi assenti (simmetria solo con i cali per ramo); R non
+  valutabile (scelta (a)); D-L1 «no».
+- L2 deve misurare il **τ_loc minimo rilevabile alle mappe giornaliere** (28/12).
+- **Mappe a 3 ore**: Gianluca ha deciso di scaricarle (servizio `bl-download-3h`, `reviews/DOWNLOAD_3H_20261228/DECISIONE_GIANLUCA.md`);
+  **non** entrano in L1–L4. Qualunque uso richiede un protocollo nuovo (correzione dell'oscillazione orbitale di SDO a 12/24 h o
+  differenze a 24 h esatte, fissata prima) e una decisione di Gianluca.
+- Permanenti: via dopo ACCETTO di Codex; nessuna scadenza; una corsa pesante alla volta; mai articoli; P11 riprende dopo L.
+
+## Contesto (leggi prima)
+
+- `reviews/QUENCHING_LOCALE_20261228/` (piano R1–R2, risposte di Codex in `codex/`, `ESITO_L0.md`, `L0_CODICE_SCELTE.md`).
+- Protocolli: `docs/PROTOCOL_LOCAL_DQ_L0.md` (congelato), `docs/PROTOCOL_LOCAL_DQ_L1_DRAFT.md` rev. 2 (**ACCETTO di Codex al giro 2**),
+  `docs/PROTOCOL_LOCAL_DQ_L2_DRAFT.md` rev. 2 (bozza di Codex + giro 2 concordato; fonte Schunker et al. 2020 verificata da Claude).
+- Prodotti L0: `results/LOCAL_DQ_L0/`. Codice L0: `scripts/local_dq_l0.py`.
+- Pilota di costo: un sotto-agente della sessione interattiva sta scrivendo `scripts/local_dq_l14.py` (generatore sintetico, misura,
+  fit, `--selftest`, `--pilot-cost`) con uscite in `/tmp/claude-1004/l2_pilot/`; scriverà il rapporto finale in
+  `reviews/QUENCHING_LOCALE_20261228/PILOTA_COSTO_REPORT.md` come ultima azione.
+
+## Programma (in ordine)
+
+**L-0. Avvio.** Verifica che il timer `bl-sorveglia-l` sia attivo. Se `PILOTA_COSTO_REPORT.md` non esiste: se `scripts/local_dq_l14.py`
+o `/tmp/claude-1004/l2_pilot/` sono stati modificati negli ultimi 30 minuti, il sotto-agente interattivo è ancora al lavoro → arma
+un'attesa sul file del rapporto (con recupero temporizzato a 3 ore, vedi «Attese»); altrimenti prendi in carico tu il lavoro del
+pilota (stesse specifiche: L1 §§ 2–4, 7; L2 §§ 2, 2b, 4), senza duplicare ciò che esiste.
+
+**L-1. Pilota di costo e griglia definitiva.** Rivedi tu il rapporto e il codice (selftest, scelte PROVVISORIE: legge di evoluzione,
+ampiezze delle perturbazioni, dimensioni, frazioni di scenario, livelli μ dalla distribuzione aggregata R1). Poi giro con Codex
+(PILOTA_R1…) fino ad ACCETTO della griglia definitiva, delle priorità di taglio e del preventivo entro le 48 h.
+
+**L-2. Congelamento L1+L2.** Copie `docs/PROTOCOL_LOCAL_DQ_L1.md` e `docs/PROTOCOL_LOCAL_DQ_L2.md`, ricevuta congiunta, addendum dei semi
+(fascia nuova verificata, p. es. 962 M, se libera), ACCETTO di Codex al congelamento.
+
+**L-3. Codice definitivo.** Completa `scripts/local_dq_l14.py` (campagna L2 con ripresa per scenario e replica, verifica indipendente,
+τ_loc minimo, prodotti di L2 § 5; e il ramo L4 di apertura con lettore a colonne ammesse, che **non** si esegue prima dell'esito di
+L2). Selftest, prova breve, revisione di Codex fino ad ACCETTO; congelamento di codice, configurazione e semi (ricevuta).
+
+**L-4. Campagna L2.** Unità systemd `bl-l2-corsa`, checkpoint atomici, attesa armata sulla fine. Alla fine: tuo controllo, poi
+**riconteggio indipendente di Codex** (con tua revisione: distinguere il primo τ_loc rilevabile dalla possibilità di stimarlo con un
+intervallo calibrato e finito), esito `reviews/QUENCHING_LOCALE_20261228/ESITO_L2.md` (testo ACCETTO di Codex): per ogni contrasto
+(primario Δ, simmetria, N−S) «calibrato e con potenza» / «non calibrato» / «non decidibile per potenza»; tabella del τ_loc minimo.
+
+**L-5. Apertura L4 (solo per i contrasti che superano L2).** Lettura della risposta osservata secondo L1, stime, intervalli, M0/M1/M2,
+Δ, contrasto firmato in Mm, scomposizione d / sin γ, controlli di robustezza; riconteggio di Codex; esito `ESITO_L4.md` ACCETTO.
+Se nessun contrasto supera L2: niente apertura; l'esito lo dice con le diciture concordate.
+
+**L-6. Chiusura.** Sintesi per Gianluca in italiano (`reviews/QUENCHING_LOCALE_20261228/SINTESI_L.md`: domanda, cosa si può dire, τ_loc
+minimo rilevabile, raccomandazione motivata sull'uso delle mappe a 3 ore — la decisione resta di Gianluca, in DECISIONI), testo
+ACCETTO di Codex; nota per Codex; commit e push; poi **riattiva P11** (il timer era transitorio ed è stato rimosso all'arresto: va ricreato): `systemd-run --user --unit=bl-sorveglia-p11 --on-calendar='*:05,35' /bin/bash /home/gianluca/BL_v8_3_stable/reviews/AUTONOMA_20261227_P11/sorveglia.sh`, poi verifica con `systemctl --user list-timers | grep bl-sorveglia-p11`, annota in
+`reviews/AUTONOMA_20261227_P11/STATO.md` la ripresa; infine scrivi `reviews/AUTONOMA_20261228_L/FINITO`.
+
+**In parallelo, a ogni ripresa:** controlla `bl-download-3h` (`systemctl --user is-active`, coda di `reviews/DOWNLOAD_3H_20261228/
+download.log`). Se è fermo con «FERMO» o fallito, rilancialo con la stessa riga di `DECISIONE_GIANLUCA.md`; se ha scritto «FINITO»,
+registra in STATO.md numero di record e GB. Non analizzare le mappe a 3 ore.
+
+**Decisioni per Gianluca:** scrivile in `DECISIONI_PER_GIANLUCA.md` con raccomandazione, e **continua** con ciò che non ne dipende.
+`FERMO_PER_DECISIONE` solo se non esiste alcun passo indipendente (il sorvegliante non rilancia in quel caso).
+
+## Attese
+
+Quando l'unico passo possibile è attendere (una corsa, il rapporto del pilota, i crediti di Codex):
+1. scrivi `reviews/AUTONOMA_20261228_L/ATTESA_CONDIZIONI` (una condizione per riga; vale la prima che si verifica):
+   `file <percorso>` · `inattiva <unità>` · `riga <file> <n0> <inode> <regex>` con n0 = `wc -l < file` e inode = `stat -c %d:%i file`
+   (oppure `-` se il file non esiste); includi sempre le condizioni d'errore della corsa (per esempio `inattiva bl-l2-corsa`);
+2. `u=bl-claude-l-attesa-$(date +%Y%m%d_%H%M%S); echo "$u" > reviews/AUTONOMA_20261228_L/ATTESA_ID; touch reviews/AUTONOMA_20261228_L/IN_ATTESA_CORSA`;
+3. `systemd-run --user --unit="$u" --collect -p MemoryMax=12G -p MemorySwapMax=0 -E PATH="$HOME/.local/bin:/usr/bin:/bin" -E HOME="$HOME" /home/gianluca/BL_v8_3_stable/reviews/AUTONOMA_20261228_L/attesa_ripresa.sh "$u"`,
+   verifica con `systemctl --user is-active "$u"` (altrimenti cancella `IN_ATTESA_CORSA` e registra l'errore); per un'attesa senza
+   condizione d'errore naturale (rapporto del pilota) arma anche un recupero temporizzato con lo stesso ID:
+   `systemd-run --user --unit="$u-tempo" --on-active=3h --collect -E PATH="$HOME/.local/bin:/usr/bin:/bin" -E HOME="$HOME" /home/gianluca/BL_v8_3_stable/reviews/AUTONOMA_20261228_L/avvia.sh recupero "$u" "tempo massimo dell'attesa"`;
+   registra l'attesa in STATO.md e termina.
+Alla ripresa (`avvia.sh` scrive il motivo in `MOTIVO_RIPRESA`): cancella `IN_ATTESA_CORSA`, leggi `MOTIVO_RIPRESA` e STATO.md, riprendi
+dal passo interrotto; verifica sempre esito, ricevute, impronte e completezza delle chiavi prima di avanzare. Se Codex non ha crediti:
+`u=bl-claude-l-crediti-$(date +%Y%m%d_%H%M%S)`, scrivi `ATTESA_ID` = `$u` e `IN_ATTESA_CORSA`, poi `systemd-run --user --unit="$u"
+--on-active=30min --collect -E PATH="$HOME/.local/bin:/usr/bin:/bin" -E HOME="$HOME" /home/gianluca/BL_v8_3_stable/reviews/AUTONOMA_20261228_L/avvia.sh recupero "$u" "crediti Codex"`
+e verifica che `"$u.timer"` sia attivo. Il sorvegliante (`bl-sorveglia-l`, ogni 30 minuti) rilancia la sessione dopo un limite d'uso di
+Claude (30 minuti), dopo una fine ordinaria senza FINITO (2 minuti, al più 6 volte al giorno) e recupera le attese rimaste senza processo.
+
+exec
+/bin/bash -lc "wc -l docs/BL_WORK_PLAN.md docs/HANDOFF.md README.md docs/PROJECT_STATUS.md docs/PROGRAMMA_EQ8_NOTA_20261215.md reviews/AUTONOMA_20261228_L/* reviews/QUENCHING_LOCALE_20261228/codex_round.sh
+rg --files reviews | rg 'AUTONOMA|QUENCHING_LOCALE'" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+   586 docs/BL_WORK_PLAN.md
+  2236 docs/HANDOFF.md
+   496 README.md
+   131 docs/PROJECT_STATUS.md
+  1435 docs/PROGRAMMA_EQ8_NOTA_20261215.md
+   124 reviews/AUTONOMA_20261228_L/COMPITO.md
+     3 reviews/AUTONOMA_20261228_L/DECISIONI_PER_GIANLUCA.md
+     7 reviews/AUTONOMA_20261228_L/STATO.md
+    64 reviews/AUTONOMA_20261228_L/attesa_ripresa.sh
+    41 reviews/AUTONOMA_20261228_L/avvia.sh
+    88 reviews/AUTONOMA_20261228_L/sorveglia.sh
+    16 reviews/QUENCHING_LOCALE_20261228/codex_round.sh
+  5227 total
+reviews/AUTONOMA_20261222_SERA/sorveglia.lock
+reviews/AUTONOMA_20261222_SERA/FERMO_PER_DECISIONE
+reviews/AUTONOMA_20261222_SERA/RISPOSTA_CODEX_D3_PROT_R3.txt
+reviews/AUTONOMA_20261222_SERA/sessione_20261223_183331_1761042.err
+reviews/AUTONOMA_20261222_SERA/D3_D0/D0_recovery_M1_0.json
+reviews/AUTONOMA_20261222_SERA/D3_D0/D0_recovery_M2_0.json
+reviews/AUTONOMA_20261222_SERA/D3_D0/D0_profiles.json
+reviews/AUTONOMA_20261222_SERA/D3_D0/eq8_d3_d0.log
+reviews/AUTONOMA_20261222_SERA/D3_D0/D0_cycles.json
+reviews/AUTONOMA_20261222_SERA/D3_D0/D0_noise.json
+reviews/AUTONOMA_20261222_SERA/D3_D0/D0_recovery_M2_1.json
+reviews/AUTONOMA_20261222_SERA/D3_D0/D0_recovery_M1_1.json
+reviews/AUTONOMA_20261222_SERA/RISPOSTA_CODEX_D3_D0.txt
+reviews/AUTONOMA_20261222_SERA/STATO.md
+reviews/AUTONOMA_20261222_SERA/sessione.err
+reviews/AUTONOMA_20261222_SERA/PROMPT_CODEX_S4_RICONTEGGIO.txt
+reviews/AUTONOMA_20261222_SERA/codex_exec_inventario_r1.log
+reviews/AUTONOMA_20261222_SERA/RISPOSTA_CODEX_P2_TESTO_R2.txt
+reviews/AUTONOMA_20261222_SERA/RISPOSTA_CODEX_D3_COSTI.txt
+reviews/AUTONOMA_20261222_SERA/sessione_20261223_022027_1611571.err
+reviews/AUTONOMA_20261224/codex_exec_d3r2_prot_r4.log
+reviews/AUTONOMA_20261222_SERA/sorveglia.sh
+reviews/AUTONOMA_20261224/d3r2_notte.sh
+reviews/AUTONOMA_20261222_SERA/PROMPT_CODEX_S4_PROT_R3.txt
+reviews/AUTONOMA_20261222_SERA/RISPOSTA_CODEX_P2_TESTO_R3.txt
+reviews/AUTONOMA_20261224/RISPOSTA_CODEX_S5_TESTI_R2.txt
+reviews/AUTONOMA_20261222_SERA/codex_exec_d3_costi.log
+reviews/AUTONOMA_20261222_SERA/PROMPT_CODEX_S4_PROT_R2.txt
+reviews/AUTONOMA_20261222_SERA/PROMPT_CODEX_S4_PROT_R1.txt
+reviews/AUTONOMA_20261222_SERA/RISPOSTA_CODEX_S4_RICONTEGGIO.txt
+reviews/AUTONOMA_20261222_SERA/codex_exec_commit_d1.log
+reviews/AUTONOMA_20261222_SERA/PROMPT_CODEX_D_CHIUSURA.txt
+reviews/AUTONOMA_20261222_SERA/PROMPT_CODEX_D3_COSTI.txt
+reviews/AUTONOMA_20261222_SERA/d3_d0_parallelo.py
+reviews/AUTONOMA_20261224/RISPOSTA_CODEX_D3R2_PROT_R3.txt
+reviews/AUTONOMA_20261224/RISPOSTA_CODEX_D3R2_PROT_R2.txt
+reviews/AUTONOMA_20261222_SERA/codex_exec_d_chiusura.log
+reviews/AUTONOMA_20261224/s5_ora.sh
+reviews/AUTONOMA_20261222_SERA/PROMPT_CODEX_D3_PROT_R3.txt
+reviews/AUTONOMA_20261224/codex_exec_s5_testi.log
+reviews/AUTONOMA_20261222_SERA/RISPOSTA_CODEX_P2_TESTO.txt
+reviews/AUTONOMA_20261222_SERA/sessione.lock
+reviews/AUTONOMA_20261222_SERA/PROMPT_CODEX_INVENTARIO_R1.txt
+reviews/AUTONOMA_20261222_SERA/RISPOSTA_CODEX_S4_PROT_R2.txt
+reviews/AUTONOMA_20261224/codex_exec_s5_riconteggio.log
+reviews/AUTONOMA_20261224/attesa_ripresa.sh
+reviews/AUTONOMA_20261222_SERA/RISPOSTA_CODEX_INVENTARIO_R1.txt
+reviews/AUTONOMA_20261224/RISPOSTA_CODEX_D3R2_PROT_R4.txt
+reviews/AUTONOMA_20261222_SERA/codex_exec_p2_testo.log
+reviews/AUTONOMA_20261222_SERA/PROMPT_CODEX_D3_SCELTA_R2.txt
+reviews/AUTONOMA_20261224/PROMPT_CODEX_CHIUSURA_D3.txt
+reviews/AUTONOMA_20261222_SERA/codex_exec_d3_d1_riconteggio.log
+reviews/AUTONOMA_20261222_SERA/PROMPT_CODEX_COMMIT_P1.txt
+reviews/AUTONOMA_20261222_SERA/sorveglia.log
+reviews/AUTONOMA_20261222_SERA/PROMPT_CODEX_COMMIT_D1.txt
+reviews/AUTONOMA_20261222_SERA/sessione.jsonl
+reviews/AUTONOMA_20261224/RISPOSTA_CODEX_S5_TESTI.txt
+reviews/AUTONOMA_20261224/codex_exec_chiusura_d3_r2.log
+reviews/AUTONOMA_20261224/sessione_20261225_063501_1835047.err
+reviews/AUTONOMA_20261224/claude_riconteggio_s5.py
+reviews/AUTONOMA_20261224/claude_riconteggio_s5.out
+reviews/AUTONOMA_20261224/COMPITO.md
+reviews/AUTONOMA_20261224/MOTIVO_RIPRESA
+reviews/AUTONOMA_20261224/PROMPT_CODEX_CHIUSURA_D3_R2.txt
+reviews/AUTONOMA_20261224/RISPOSTA_CODEX_DIAGNOSI_R1.txt
+reviews/AUTONOMA_20261224/s5_continuo.sh
+reviews/AUTONOMA_20261224/codex_exec_d3r2_prot_r1.log
+reviews/AUTONOMA_20261224/sessione.jsonl
+reviews/AUTONOMA_20261224/avvia.sh
+reviews/AUTONOMA_20261224/codex_round.sh
+reviews/AUTONOMA_20261224/sorveglia.log
+reviews/AUTONOMA_20261224/PROMPT_CODEX_D3R2_PROT_R4.txt
+reviews/AUTONOMA_20261224/RISPOSTA_CODEX_CHIUSURA_D3_R2.txt
+reviews/AUTONOMA_20261224/PROMPT_CODEX_D3R2_PROT_R2.txt
+reviews/AUTONOMA_20261222_SERA/PROMPT_CODEX_D3_SCELTA_R1.txt
+reviews/AUTONOMA_20261222_SERA/codex_exec_commit_p1.log
+reviews/AUTONOMA_20261222_SERA/claude_riconteggio_s4.py
+reviews/AUTONOMA_20261222_SERA/COMPITO.md
+reviews/AUTONOMA_20261222_SERA/RISPOSTA_CODEX_D_CHIUSURA.txt
+reviews/AUTONOMA_20261222_SERA/INVENTARIO_NOTA.md
+reviews/AUTONOMA_20261222_SERA/RISPOSTA_CODEX_D3_SCELTA_R1.txt
+reviews/AUTONOMA_20261222_SERA/PROMPT_CODEX_P2_TESTO_R3.txt
+reviews/AUTONOMA_20261222_SERA/codex_exec_d3_prot_r3.log
+reviews/AUTONOMA_20261222_SERA/codex_exec_d3_d1_riconteggio_tentativo_20261223_195542_1769190.log
+reviews/AUTONOMA_20261222_SERA/PROMPT_CODEX_COMMIT_S4.txt
+reviews/AUTONOMA_20261222_SERA/d3_stab_secco.py
+reviews/AUTONOMA_20261222_SERA/codex_exec_d3_d0.log
+reviews/AUTONOMA_20261222_SERA/RISPOSTA_CODEX_S4_PROT_R1.txt
+reviews/AUTONOMA_20261222_SERA/codex_exec_s4_prot_r1.log
+reviews/AUTONOMA_20261222_SERA/codex_exec_s4_prot_r3.log
+reviews/AUTONOMA_20261222_SERA/codex_exec_d3_scelta_r2.log
+reviews/AUTONOMA_20261222_SERA/claude_riconteggio_s4.out
+reviews/AUTONOMA_20261222_SERA/RISPOSTA_CODEX_COMMIT_D1.txt
+reviews/AUTONOMA_20261222_SERA/codex_round_d_chiusura.stdout
+reviews/AUTONOMA_20261222_SERA/PROMPT_CODEX_D3_CONGELAMENTO.txt
+reviews/AUTONOMA_20261222_SERA/D3_DRY1/D1_ADEQUACY.json
+reviews/AUTONOMA_20261222_SERA/D3_DRY1/dry.log
+reviews/AUTONOMA_20261222_SERA/D3_DRY1/D1B_SUMMARY.json
+reviews/AUTONOMA_20261222_SERA/D3_DRY1/D1B_FAMILIES.json
+reviews/AUTONOMA_20261222_SERA/D3_DRY1/D1_OBS_FIT.json
+reviews/AUTONOMA_20261222_SERA/D3_DRY1/eq8_d3_dry1_stab.json
+reviews/AUTONOMA_20261222_SERA/RISPOSTA_CODEX_COMMIT_S4.txt
+reviews/AUTONOMA_20261222_SERA/codex_round.sh
+reviews/AUTONOMA_20261222_SERA/codex_exec_p2_testo_r2.log
+reviews/AUTONOMA_20261222_SERA/PROMPT_CODEX_P2_TESTO_R2.txt
+reviews/AUTONOMA_20261222_SERA/d3_notte.sh
+reviews/AUTONOMA_20261222_SERA/RISPOSTA_CODEX_D3_D1_RICONTEGGIO.txt
+reviews/AUTONOMA_20261222_SERA/codex_exec_p2_testo_r3.log
+reviews/AUTONOMA_20261222_SERA/avvia.sh
+reviews/AUTONOMA_20261222_SERA/VERIFICA_CLAUDE_RIGHE_BOZZA.md
+reviews/AUTONOMA_20261222_SERA/PROMPT_CODEX_D3_D1_RICONTEGGIO.txt
+reviews/AUTONOMA_20261222_SERA/RISPOSTA_CODEX_S4_PROT_R3.txt
+reviews/AUTONOMA_20261222_SERA/codex_exec_d3_scelta_r1.log
+reviews/AUTONOMA_20261222_SERA/claude_riconteggio_d1.py
+reviews/AUTONOMA_20261222_SERA/RISPOSTA_CODEX_D3_CONGELAMENTO.txt
+reviews/AUTONOMA_20261222_SERA/PROMPT_CODEX_D3_D0.txt
+reviews/AUTONOMA_20261222_SERA/sessione_20261223_022027_1611571.jsonl
+reviews/AUTONOMA_20261222_SERA/RISPOSTA_CODEX_D3_SCELTA_R2.txt
+reviews/AUTONOMA_20261222_SERA/codex_exec_d3_congelamento.log
+reviews/AUTONOMA_20261222_SERA/RISPOSTA_CODEX_COMMIT_P1.txt
+reviews/AUTONOMA_20261222_SERA/sessione_20261223_183331_1761042.jsonl
+reviews/AUTONOMA_20261222_SERA/codex_exec_s4_prot_r2.log
+reviews/AUTONOMA_20261222_SERA/codex_exec_commit_s4.log
+reviews/AUTONOMA_20261222_SERA/d3_ora.sh
+reviews/AUTONOMA_20261222_SERA/PROMPT_CODEX_P2_TESTO.txt
+reviews/AUTONOMA_20261222_SERA/RISPOSTA_CODEX_D3_D1_RICONTEGGIO_tentativo_20261223_195542_1769190.txt
+reviews/AUTONOMA_20261222_SERA/claude_riconteggio_d1.out
+reviews/AUTONOMA_20261222_SERA/codex_exec_s4_riconteggio.log
+reviews/AUTONOMA_20261224/codex_exec_s4_esito.log
+reviews/AUTONOMA_20261224/sorveglia.lock
+reviews/AUTONOMA_20261224/FERMO_PER_DECISIONE
+reviews/AUTONOMA_20261224/catena.sh
+reviews/AUTONOMA_20261224/codex_exec_d3r2_prot_r3.log
+reviews/AUTONOMA_20261224/AVVIATA
+reviews/AUTONOMA_20261224/codex_exec_d3r2_prot_r2.log
+reviews/AUTONOMA_20261224/RISPOSTA_CODEX_D3R2_PROT_R1.txt
+reviews/AUTONOMA_20261224/PROMPT_CODEX_S5_TESTI.txt
+reviews/AUTONOMA_20261224/PROMPT_CODEX_D3R2_PROT_R3.txt
+reviews/AUTONOMA_20261224/PROMPT_CODEX_S5_RICONTEGGIO.txt
+reviews/AUTONOMA_20261224/codex_exec_diagnosi_r1.log
+reviews/AUTONOMA_20261224/STATO.md
+reviews/AUTONOMA_20261224/sessione.err
+reviews/AUTONOMA_20261224/PROMPT_CODEX_DIAGNOSI_R1.txt
+reviews/AUTONOMA_20261224/sessione_20261225_063501_1835047.jsonl
+reviews/AUTONOMA_20261224/RISPOSTA_CODEX_S5_RICONTEGGIO.txt
+reviews/AUTONOMA_20261224/sorveglia.sh
+reviews/AUTONOMA_20261224/PROMPT_CODEX_S4_ESITO.txt
+reviews/AUTONOMA_20261224/PROMPT_CODEX_S5_TESTI_R2.txt
+reviews/AUTONOMA_20261224/codex_exec_chiusura_d3.log
+reviews/AUTONOMA_20261224/codex_exec_s5_testi_r2.log
+reviews/AUTONOMA_20261224/PROMPT_CODEX_D3R2_PROT_R1.txt
+reviews/AUTONOMA_20261224/RISPOSTA_CODEX_CHIUSURA_D3.txt
+reviews/AUTONOMA_20261224/RISPOSTA_CODEX_S4_ESITO.txt
+reviews/AUTONOMA_20261224/sessione.lock
+reviews/AUTONOMA_20261221_SERA/sorveglia.lock
+reviews/AUTONOMA_20261221_SERA/claude_riconteggio_s2.out
+reviews/AUTONOMA_20261221_SERA/STATO.md
+reviews/AUTONOMA_20261221_SERA/sessione.err
+reviews/AUTONOMA_20261221_SERA/claude_riconteggio_dl_d1.out
+reviews/AUTONOMA_20261221_SERA/claude_riconteggio_s2.py
+reviews/AUTONOMA_20261221_SERA/sorveglia.sh
+reviews/AUTONOMA_20261221_SERA/FINITO
+reviews/AUTONOMA_20261221_SERA/claude_riconteggio_dl_d1.py
+reviews/AUTONOMA_20261221_SERA/sessione.lock
+reviews/AUTONOMA_20261221_SERA/sorveglia.log
+reviews/AUTONOMA_20261221_SERA/sessione.jsonl
+reviews/AUTONOMA_20261221_SERA/avvia.sh
+reviews/AUTONOMA_20261221_SERA/diag_starts_rev6.py
+reviews/AUTONOMA_20261221_SERA/diag_starts_rev6.out
+reviews/AUTONOMA_20261221_SERA/COMPITO.md
+reviews/AUTONOMA_20261221_SERA/stab_test_rev6.py
+reviews/AUTONOMA_20261221_SERA/dl_notte.sh
+reviews/AUTONOMA_20261221/codex_exec_d3_ora.log
+reviews/AUTONOMA_20261221/PROMPT_CODEX_D_L_CODICE_R3.txt
+reviews/AUTONOMA_20261221/codex_exec_sintesi_r4.log
+reviews/AUTONOMA_20261221/codex_exec_d_l_codice_r4.log
+reviews/AUTONOMA_20261221/codex_exec_sorveglia.log
+reviews/AUTONOMA_20261221/codex_exec_programma_34_r3.log
+reviews/AUTONOMA_20261221/sessione_avvio1.jsonl
+reviews/AUTONOMA_20261221/codex_exec_sintesi_r2.log
+reviews/AUTONOMA_20261221/codex_exec_resoconto_r10_tentativo_20261223_161657_1723578.log
+reviews/AUTONOMA_20261221/eq8_a_all_T_recount.py
+reviews/AUTONOMA_20261221/codex_exec_pdf_tutti_t.log
+reviews/AUTONOMA_20261221/PROMPT_CODEX_FIGURE_NOTA_R8.txt
+reviews/AUTONOMA_20261221/RISPOSTA_CODEX_COMPITO_R2.txt
+reviews/AUTONOMA_20261221/PROMPT_CODEX_K_R3.txt
+reviews/AUTONOMA_20261221/PROMPT_CODEX_RECENSIONE_ESTERNA_R2.txt
+reviews/AUTONOMA_20261221/RISPOSTA_CODEX_K_TESTO_R2.txt
+reviews/AUTONOMA_20261221/PER_CLAUDE_PROGRAMMA_34_REVISIONE_20261223.md
+reviews/AUTONOMA_20261221/RISPOSTA_CODEX_S2_TESTO_R2.txt
+reviews/AUTONOMA_20261221/PROMPT_CODEX_D_L_TESTO.txt
+reviews/AUTONOMA_20261221/RISPOSTA_CODEX_D_L_R3.txt
+reviews/AUTONOMA_20261221/PROPOSTA_S5_REVISIONE_CODEX_20261223.md
+reviews/AUTONOMA_20261221/PROMPT_CODEX_FIGURE_NOTA_R16.txt
+reviews/AUTONOMA_20261221/REVISIONE_CODEX_EQ8_A_ALL_T_R1.md
+reviews/AUTONOMA_20261221/codex_exec_s1_r1.log
+reviews/AUTONOMA_20261221/codex_exec_resoconto_r9.log
+reviews/AUTONOMA_20261221/codex_exec_s1_r1_fallito_login.log
+reviews/AUTONOMA_20261221/SEZIONE_6_6_INTEGRAZIONE_CODEX.html
+reviews/AUTONOMA_20261221/codex_exec_k_r1.log
+reviews/AUTONOMA_20261221/RISPOSTA_CODEX_RECENSIONE_ESTERNA_tentativo_20261223_195307_1768396.txt
+reviews/AUTONOMA_20261221/RISPOSTA_CODEX_FIGURE_NOTA_R19.txt
+reviews/AUTONOMA_20261221/codex_exec_s5_r1.log
+reviews/AUTONOMA_20261221/PROMPT_CODEX_S3_R2.txt
+reviews/AUTONOMA_20261221/codex_exec_resoconto_r10.log
+reviews/AUTONOMA_20261221/codex_exec_figure_nota_r13.log
+reviews/AUTONOMA_20261221/codex_exec_d_l_d1_riconteggio.log
+reviews/AUTONOMA_20261221/PROMPT_CODEX_FIGURE_NOTA_R22.txt
+reviews/AUTONOMA_20261221/RISPOSTA_CODEX_RESOCONTO_R5.txt
+reviews/AUTONOMA_20261221/codex_exec_d_l_codice_r2.log
+reviews/AUTONOMA_20261221/PROMPT_CODEX_BIC_R2.txt
+reviews/AUTONOMA_20261221/PROMPT_CODEX_RESOCONTO_R9.txt
+reviews/AUTONOMA_20261221/RISPOSTA_CODEX_S1_R1.txt
+reviews/AUTONOMA_20261221/RISPOSTA_CODEX_RESOCONTO_R10_tentativo_20261223_161657_1723578.txt
+reviews/AUTONOMA_20261221/codex_exec_pdf_tutti_t_r3.log
+reviews/AUTONOMA_20261221/NOTA_CODEX_FIGURE_R16_COMPLEMENTARE_20261223.md
+reviews/AUTONOMA_20261221/PER_CLAUDE_REVISIONE_LETTERATURA.md
+reviews/AUTONOMA_20261221/RISPOSTA_CODEX_S3_R1.txt
+reviews/AUTONOMA_20261221/PROMPT_CODEX_S2_RICONTEGGIO.txt
+reviews/AUTONOMA_20261221/PROMPT_CODEX_FIGURE_NOTA.txt
+reviews/AUTONOMA_20261221/codex_exec_sintesi_r5.log
+reviews/AUTONOMA_20261221/RISPOSTA_CODEX_RESOCONTO_R1.txt
+reviews/AUTONOMA_20261221/PROMPT_CODEX_PROGRAMMA_34.txt
+reviews/AUTONOMA_20261221/PROMPT_CODEX_FIGURE_NOTA_R21.txt
+reviews/AUTONOMA_20261221/PROMPT_CODEX_SORVEGLIA_R7.txt
+reviews/AUTONOMA_20261221/codex_exec_s2_r3.log
+reviews/AUTONOMA_20261221/RISCONTRO_CODEX_LETTERATURA_R1.md
+reviews/AUTONOMA_20261221/PROMPT_CODEX_BIC_R1.txt
+reviews/AUTONOMA_20261221/PROMPT_CODEX_D_R1.txt
+reviews/AUTONOMA_20261221/RISPOSTA_CLAUDE_LETTERATURA_R2.md
+reviews/AUTONOMA_20261221/codex_exec_programma_34.log
+reviews/AUTONOMA_20261221/codex_exec_figure_nota_r19_tentativo_20261223_122745_1672509.log
+reviews/AUTONOMA_20261221/RISPOSTA_CODEX_K_TESTO.txt
+reviews/AUTONOMA_20261221/PER_CLAUDE_R11_BIBLIOGRAFIA_20261223.md
+reviews/AUTONOMA_20261221/RISPOSTA_CODEX_S2_R2.txt
+reviews/AUTONOMA_20261221/PROMPT_CODEX_S2_R3.txt
+reviews/AUTONOMA_20261221/PROMPT_CODEX_FIGURE_NOTA_R12.txt
+reviews/AUTONOMA_20261221/RISPOSTA_CODEX_S5_R2.txt
+reviews/AUTONOMA_20261221/PROMPT_CODEX_S2_TESTO.txt
+reviews/AUTONOMA_20261221/RISPOSTA_CODEX_RESOCONTO_R6.txt
+reviews/AUTONOMA_20261221/codex_exec_bic_r1.log
+reviews/AUTONOMA_20261216/sessione_avvio1_interrotto.jsonl
+reviews/AUTONOMA_20261216/STATO.md
+reviews/AUTONOMA_20261216/sessione.err
+reviews/AUTONOMA_20261216/sessione.jsonl
+reviews/AUTONOMA_20261216/avvia.sh
+reviews/AUTONOMA_20261216/COMPITO.md
+reviews/AUTONOMA_20261221/COMPITO.md
+reviews/AUTONOMA_20261221/codex_exec_s2_r1.log
+reviews/AUTONOMA_20261221/codex_exec_sorveglia_r6.log
+reviews/AUTONOMA_20261221/PROMPT_CODEX_D_L_R2.txt
+reviews/AUTONOMA_20261221/codex_exec_sintesi_r3.log
+reviews/AUTONOMA_20261221/RISPOSTA_CODEX_D_L_CODICE_R2.txt
+reviews/AUTONOMA_20261221/RISPOSTA_CODEX_S1_R3.txt
+reviews/AUTONOMA_20261221/RISPOSTA_CODEX_FIGURE_NOTA_R9.txt
+reviews/AUTONOMA_20261221/PROMPT_CODEX_SORVEGLIA_R2.txt
+reviews/AUTONOMA_20261221/RISPOSTA_CODEX_S5_R1.txt
+reviews/AUTONOMA_20261221/PROMPT_CODEX_RECENSIONE_ESTERNA.txt
+reviews/AUTONOMA_20261221/codex_exec_recensione_esterna.log
+reviews/AUTONOMA_20261221/codex_exec_sorveglia_r2.log
+reviews/AUTONOMA_20261221/PROMPT_CODEX_FIGURE_NOTA_R17.txt
+reviews/AUTONOMA_20261221/codex_exec_figure_nota_r7.log
+reviews/AUTONOMA_20261221/RISCONTRO_CODEX_ESPANSIONE_GRANDEZZE_20261223.md
+reviews/AUTONOMA_20261221/RISPOSTA_CODEX_D_L_CODICE_R4.txt
+reviews/AUTONOMA_20261221/codex_exec_recensione_esterna_r3.log
+reviews/AUTONOMA_20261221/codex_exec_pdf_tutti_t_r2.log
+reviews/AUTONOMA_20261221/PROMPT_CODEX_FIGURE_NOTA_R19.txt
+reviews/AUTONOMA_20261221/codex_exec_resoconto_r3.log
+reviews/AUTONOMA_20261221/SEZIONE_RECENSIONE_ESTERNA_BOZZA.html
+reviews/AUTONOMA_20261221/PROMPT_CODEX_FIGURE_NOTA_R3.txt
+reviews/AUTONOMA_20261221/PROMPT_CODEX_K_R1.txt
+reviews/AUTONOMA_20261221/PROMPT_CODEX_BIC_R3.txt
+reviews/AUTONOMA_20261221/PROMPT_CODEX_COMPITO_R2.txt
+reviews/AUTONOMA_20261221/PROMPT_CODEX_SINTESI_R3.txt
+reviews/AUTONOMA_20261221/codex_exec_k_r2.log
+reviews/AUTONOMA_20261221/codex_exec_d_r2.log
+reviews/AUTONOMA_20261221/RISPOSTA_CODEX_DECISIONE_27.txt
+reviews/AUTONOMA_20261221/RISPOSTA_CODEX_PDF_TUTTI_T.txt
+reviews/AUTONOMA_20261221/codex_exec_d_r3.log
+reviews/AUTONOMA_20261221/CONFRONTO_LETTERATURA_BL.md
+reviews/AUTONOMA_20261221/RISPOSTA_CODEX_SORVEGLIA_R5.txt
+reviews/AUTONOMA_20261221/RISPOSTA_CODEX_SORVEGLIA.txt
+reviews/AUTONOMA_20261221/codex_exec_k_testo_r2.log
+reviews/AUTONOMA_20261221/RISPOSTA_CODEX_S3_R2.txt
+reviews/AUTONOMA_20261221/codex_exec_d_l_r2.log
+reviews/AUTONOMA_20261221/RISPOSTA_CLAUDE_LETTERATURA_R1.md
+reviews/AUTONOMA_20261221/codex_exec_d_l_codice_r3.log
+reviews/AUTONOMA_20261221/RISPOSTA_CODEX_D_L_CODICE_R3.txt
+reviews/AUTONOMA_20261221/RISPOSTA_CODEX_S5_R5.txt
+reviews/AUTONOMA_20261221/RISPOSTA_CLAUDE_PROGRAMMA_34_REVISIONE_20261223_R1.md
+reviews/AUTONOMA_20261221/RISPOSTA_CODEX_FIGURE_NOTA_R15.txt
+reviews/AUTONOMA_20261221/PROMPT_CODEX_RESOCONTO_R4.txt
+reviews/AUTONOMA_20261221/PROMPT_CODEX_FIGURE_NOTA_R4.txt
+reviews/AUTONOMA_20261221/RISPOSTA_CODEX_K_R2.txt
+reviews/AUTONOMA_20261221/RISPOSTA_CODEX_D_R3.txt
+reviews/AUTONOMA_20261221/PROMPT_CODEX_S5_R1.txt
+reviews/AUTONOMA_20261221/PROMPT_CODEX_SINTESI_R6.txt
+reviews/AUTONOMA_20261221/codex_exec_figure_nota_r10.log
+reviews/AUTONOMA_20261221/RISPOSTA_CODEX_D_R4.txt
+reviews/AUTONOMA_20261221/codex_exec_decisione_27_r2.log
+reviews/AUTONOMA_20261221/RISPOSTA_CODEX_S2_RICONTEGGIO.txt
+reviews/AUTONOMA_20261221/PROMPT_CODEX_FIGURE_NOTA_R10.txt
+reviews/AUTONOMA_20261221/RISPOSTA_CODEX_S3_RICONTEGGIO.txt
+reviews/AUTONOMA_20261221/PROMPT_CODEX_S5_R5.txt
+reviews/AUTONOMA_20261221/ESITO_APPENDICI_CODEX_PER_CLAUDE_20261223.md
+reviews/AUTONOMA_20261221/RISPOSTA_CODEX_D_L_D1_RICONTEGGIO.txt
+reviews/AUTONOMA_20261221/codex_exec_s2_testo.log
+reviews/AUTONOMA_20261221/PROMPT_CODEX_S5_R4.txt
+reviews/AUTONOMA_20261221/codex_exec_s5_notte_r2.log
+reviews/AUTONOMA_20261221/RISPOSTA_CODEX_FIGURE_NOTA_R18.txt
+reviews/AUTONOMA_20261221/codex_exec_sintesi_r6.log
+reviews/AUTONOMA_20261221/codex_exec_resoconto_r7.log
+reviews/AUTONOMA_20261221/PROMPT_CODEX_K_TESTO_R2.txt
+reviews/AUTONOMA_20261221/PROMPT_CODEX_SORVEGLIA_R6.txt
+reviews/AUTONOMA_20261221/K_PREPARAZIONE/SELFTEST_K.json
+reviews/AUTONOMA_20261221/K_PREPARAZIONE/PROTOCOL_EQ8_K_KODAIKANAL_DRAFT.md
+reviews/AUTONOMA_20261221/K_PREPARAZIONE/eq8_k_kodaikanal.py
+reviews/AUTONOMA_20261221/K_PREPARAZIONE/DRY_K.json
+reviews/AUTONOMA_20261221/K_PREPARAZIONE/AUDIT_K.json
+reviews/AUTONOMA_20261221/RISPOSTA_CODEX_FIGURE_NOTA_R8.txt
+reviews/AUTONOMA_20261221/PROMPT_CODEX_FIGURE_NOTA_R6.txt
+reviews/AUTONOMA_20261221/PROMPT_CODEX_RESOCONTO_R7.txt
+reviews/AUTONOMA_20261221/codex_exec_resoconto_r8.log
+reviews/AUTONOMA_20261221/RISPOSTA_CODEX_SORVEGLIA_R4.txt
+reviews/AUTONOMA_20261221/PROMPT_CODEX_SINTESI_R2.txt
+reviews/AUTONOMA_20261221/PROMPT_CODEX_PDF_TUTTI_T_R3.txt
+reviews/AUTONOMA_20261221/RICONTEGGIO_CLAUDE_S1_S3.md
+reviews/AUTONOMA_20261221/RISPOSTA_CODEX_FIGURE_NOTA_R14.txt
+reviews/AUTONOMA_20261221/PROMPT_CODEX_PROGRAMMA_34_R3.txt
+reviews/AUTONOMA_20261221/codex_exec_compito_r2.log
+reviews/AUTONOMA_20261221/RISPOSTA_CODEX_D_L_R1.txt
+reviews/AUTONOMA_20261221/RISPOSTA_CODEX_SINTESI_R3.txt
+reviews/AUTONOMA_20261221/codex_exec_s1_r2.log
+reviews/AUTONOMA_20261221/PER_CLAUDE_REVISIONE_MUTUA_R10_S5_20261223.md
+reviews/AUTONOMA_20261221/RISPOSTA_CODEX_RESOCONTO_R8.txt
+reviews/AUTONOMA_20261221/PROMPT_CODEX_RESOCONTO_R2.txt
+reviews/AUTONOMA_20261221/codex_exec_compito.log
+reviews/AUTONOMA_20261221/RISPOSTA_CLAUDE_PROGRAMMA_34_REVISIONE_20261223.md
+reviews/AUTONOMA_20261221/RISPOSTA_CODEX_K_R3.txt
+reviews/AUTONOMA_20261221/PROMPT_CODEX_S2_R1.txt
+reviews/AUTONOMA_20261221/codex_exec_sorveglia_r3.log
+reviews/AUTONOMA_20261221/RISPOSTA_CODEX_RESOCONTO_R9.txt
+reviews/AUTONOMA_20261221/PROMPT_CODEX_SINTESI_R4.txt
+reviews/AUTONOMA_20261221/RISPOSTA_CODEX_RECENSIONE_ESTERNA_R2.txt
+reviews/AUTONOMA_20261221/PROMPT_CODEX_SORVEGLIA_R3.txt
+reviews/AUTONOMA_20261221/PROMPT_CODEX_K_R2.txt
+reviews/AUTONOMA_20261221/RISPOSTA_CODEX_S5_NOTTE_R3_SESSIONE_MANUALE.txt
+reviews/AUTONOMA_20261221/codex_exec_d_r1.log
+reviews/AUTONOMA_20261221/codex_exec_decisione_27.log
+reviews/AUTONOMA_20261221/PROMPT_CODEX_D_R3.txt
+reviews/AUTONOMA_20261221/codex_exec_k_testo.log
+reviews/AUTONOMA_20261221/make_appendix_pdf.py
+reviews/AUTONOMA_20261221/RICONTEGGIO_CLAUDE_K.md
+reviews/AUTONOMA_20261221/RISPOSTA_CODEX_S1_RICONTEGGIO.txt
+reviews/AUTONOMA_20261221/PER_CLAUDE_CHIUSURA_RESOCONTO_BL.md
+reviews/AUTONOMA_20261221/codex_exec_s5_r3.log
+reviews/AUTONOMA_20261221/codex_exec_s5_r2_tentativo_20261223_145645_1706050.log
+reviews/AUTONOMA_20261221/RISPOSTA_CODEX_FIGURE_NOTA_R7.txt
+reviews/AUTONOMA_20261221/codex_exec_sintesi_r1.log
+reviews/AUTONOMA_20261221/RISPOSTA_CODEX_S5_NOTTE_R2.txt
+reviews/AUTONOMA_20261221/PROMPT_CODEX_SORVEGLIA_R5.txt
+reviews/AUTONOMA_20261221/RISPOSTA_CODEX_FIGURE_NOTA_R5.txt
+reviews/AUTONOMA_20261221/avvia.sh
+reviews/AUTONOMA_20261221/PROMPT_CODEX_D_L_R3.txt
+reviews/AUTONOMA_20261221/PROMPT_CODEX_S1_R3.txt
+reviews/AUTONOMA_20261221/PROMPT_CODEX_FIGURE_NOTA_R11.txt
+reviews/AUTONOMA_20261221/codex_exec_figure_nota_r5.log
+reviews/AUTONOMA_20261221/RISPOSTA_CLAUDE_APPENDICE_BIC_20261223.txt
+reviews/QUENCHING_LOCALE_20261228/codex/DIFF_CODICE_R1_R2.diff
+reviews/QUENCHING_LOCALE_20261228/codex/RISPOSTA_R1.txt
+reviews/QUENCHING_LOCALE_20261228/codex/RISPOSTA_ESITO_R1.txt
+reviews/QUENCHING_LOCALE_20261228/codex/RISPOSTA_CODEX_TUI_R1_via_Gianluca.txt
+reviews/QUENCHING_LOCALE_20261228/codex/RISPOSTA_R5.txt
+reviews/QUENCHING_LOCALE_20261228/codex/RISPOSTA_R3.txt
+reviews/QUENCHING_LOCALE_20261228/codex/ESITO_L0_BOZZA_CLAUDE.md
+reviews/QUENCHING_LOCALE_20261228/codex/log_R5.txt
+reviews/QUENCHING_LOCALE_20261228/codex/RISPOSTA_CODICE_R2.txt
+reviews/QUENCHING_LOCALE_20261228/codex/log_R4.txt
+reviews/QUENCHING_LOCALE_20261228/codex/PROMPT_R2.txt
+reviews/QUENCHING_LOCALE_20261228/codex/RISPOSTA_L1_R1.txt
+reviews/QUENCHING_LOCALE_20261228/codex/RISPOSTA_CODICE_R1.txt
+reviews/QUENCHING_LOCALE_20261228/PIANO_L_BOZZA_R2.md
+reviews/QUENCHING_LOCALE_20261228/L0_CODICE_SCELTE.md
+reviews/QUENCHING_LOCALE_20261228/L0_RUN.log
+reviews/QUENCHING_LOCALE_20261228/codex_round.sh
+reviews/QUENCHING_LOCALE_20261228/ESITO_L0.md
+reviews/QUENCHING_LOCALE_20261228/PIANO_L_BOZZA_R1.md
+reviews/AUTONOMA_20261221/codex_exec_recensione_esterna_r4.log
+reviews/AUTONOMA_20261221/PROMPT_CODEX_FIGURE_NOTA_R20.txt
+reviews/AUTONOMA_20261221/RISPOSTA_CODEX_RESOCONTO_R3.txt
+reviews/AUTONOMA_20261221/codex_exec_d_l_codice_r1.log
+reviews/QUENCHING_LOCALE_20261228/codex/RISPOSTA_CODICE_R3.txt
+reviews/QUENCHING_LOCALE_20261228/codex/RISPOSTA_R4.txt
+reviews/QUENCHING_LOCALE_20261228/codex/log_R3.txt
+reviews/QUENCHING_LOCALE_20261228/codex/log_CODICE_R3.txt
+reviews/QUENCHING_LOCALE_20261228/codex/PROMPT_CODICE_R2.txt
+reviews/QUENCHING_LOCALE_20261228/codex/PROMPT_L1L2_R2.txt
+reviews/QUENCHING_LOCALE_20261228/codex/PROMPT_CODEX_COMPITO_L_R1.txt
+reviews/QUENCHING_LOCALE_20261228/codex/PROMPT_R4.txt
+reviews/QUENCHING_LOCALE_20261228/codex/PROMPT_ESITO_R1.txt
+reviews/QUENCHING_LOCALE_20261228/codex/log_CODICE_R2.txt
+reviews/QUENCHING_LOCALE_20261228/codex/log_ESITO_R1.txt
+reviews/QUENCHING_LOCALE_20261228/codex/log_R1.txt
+reviews/AUTONOMA_20261221/codex_exec_recensione_esterna_tentativo_20261223_195307_1768396.log
+reviews/AUTONOMA_20261221/RISPOSTA_CODEX_PDF_TUTTI_T_R2.txt
+reviews/AUTONOMA_20261221/PROMPT_CODEX_D_R4.txt
+reviews/QUENCHING_LOCALE_20261228/codex/RISPOSTA_R2.txt
+reviews/QUENCHING_LOCALE_20261228/codex/log_R2b.txt
+reviews/QUENCHING_LOCALE_20261228/codex/RISPOSTA_L1L2_R2.txt
+reviews/QUENCHING_LOCALE_20261228/codex/codex_exec_compito_l_r1.log
+reviews/QUENCHING_LOCALE_20261228/codex/RISPOSTA_CODEX_TUI_ESITO_L0_via_Gianluca.txt
+reviews/QUENCHING_LOCALE_20261228/codex/log_R2.txt
+reviews/QUENCHING_LOCALE_20261228/codex/PROMPT_R3.txt
+reviews/QUENCHING_LOCALE_20261228/codex/log_L1_R1.txt
+reviews/QUENCHING_LOCALE_20261228/codex/PROMPT_R5.txt
+reviews/AUTONOMA_20261221/RISPOSTA_CODEX_FIGURE_NOTA_R21.txt
+reviews/QUENCHING_LOCALE_20261228/codex/PROMPT_R1.txt
+reviews/QUENCHING_LOCALE_20261228/codex/PROMPT_CODICE_R1.txt
+reviews/QUENCHING_LOCALE_20261228/codex/PROMPT_CODICE_R3.txt
+reviews/QUENCHING_LOCALE_20261228/codex/log_L1L2_R2.txt
+reviews/AUTONOMA_20261221/codex_exec_d_l_r4.log
+reviews/QUENCHING_LOCALE_20261228/codex/PROMPT_L1_R1.txt
+reviews/QUENCHING_LOCALE_20261228/codex/log_CODICE_R1.txt
+reviews/QUENCHING_LOCALE_20261228/codex/RISPOSTA_CODEX_COMPITO_L_R1.txt
+reviews/AUTONOMA_20261221/RISPOSTA_CODEX_D_R2.txt
+reviews/AUTONOMA_20261221/codex_exec_s3_r2.log
+reviews/AUTONOMA_20261221/codex_exec_figure_nota.log
+reviews/AUTONOMA_20261221/RISPOSTA_CODEX_RESOCONTO_R7.txt
+reviews/AUTONOMA_20261221/RISPOSTA_CODEX_S5_R2_tentativo_20261223_145645_1706050.txt
+reviews/AUTONOMA_20261221/RISPOSTA_CODEX_BIBLIO_LETTURE.txt
+reviews/AUTONOMA_20261221/RISPOSTA_CODEX_PROGRAMMA_34_R2.txt
+reviews/AUTONOMA_20261221/RISPOSTA_CODEX_FIGURE_NOTA_R19_tentativo_20261223_122745_1672509.txt
+reviews/AUTONOMA_20261221/PROMPT_CODEX_RECENSIONE_ESTERNA_R4.txt
+reviews/AUTONOMA_20261221/RISPOSTA_CODEX_FIGURE_NOTA_R20.txt
+reviews/AUTONOMA_20261221/RISPOSTA_CLAUDE_REVISIONE_COMPLETA_BL_20261223.md
+reviews/AUTONOMA_20261221/codex_round.sh
+reviews/AUTONOMA_20261221/PROMPT_CODEX_RESOCONTO_R1.txt
+reviews/AUTONOMA_20261221/RISPOSTA_CODEX_BIC_R2.txt
+reviews/AUTONOMA_20261221/codex_exec_figure_nota_r17.log
+reviews/AUTONOMA_20261221/PROMPT_CODEX_PDF_TUTTI_T.txt
+reviews/AUTONOMA_20261221/sessione.jsonl
+reviews/AUTONOMA_20261221/PROMPT_CODEX_S1_R2.txt
+reviews/AUTONOMA_20261221/VERIFICA_RECIPROCA_PACCHETTO_BL_20261223.md
+reviews/AUTONOMA_20261221/PROMPT_CODEX_PDF_TUTTI_T_R2.txt
+reviews/AUTONOMA_20261221/RISPOSTA_CODEX_FIGURE_NOTA_R22.txt
+reviews/AUTONOMA_20261221/REVISIONE_CODEX_EQ8_A_ALL_T_R2.md
+reviews/AUTONOMA_20261221/RISPOSTA_CODEX_S5_NOTTE_R3.txt
+reviews/AUTONOMA_20261221/codex_exec_biblio_letture.log
+reviews/AUTONOMA_20261221/RISPOSTA_CODEX_RESOCONTO_R10_SESSIONE_MANUALE.txt
+reviews/AUTONOMA_20261221/codex_exec_resoconto_r5.log
+reviews/AUTONOMA_20261221/codex_exec_k_riconteggio.log
+reviews/AUTONOMA_20261221/codex_exec_figure_nota_r20.log
+reviews/AUTONOMA_20261221/codex_exec_figure_nota_r14.log
+reviews/AUTONOMA_20261221/RISPOSTA_CODEX_RECENSIONE_ESTERNA.txt
+reviews/AUTONOMA_20261221/RISPOSTA_CODEX_S2_TESTO.txt
+reviews/AUTONOMA_20261221/codex_exec_s2_riconteggio.log
+reviews/AUTONOMA_20261221/codex_exec_d_l_testo.log
+reviews/AUTONOMA_20261221/RISPOSTA_CODEX_K_RICONTEGGIO.txt
+reviews/AUTONOMA_20261221/codex_exec_figure_nota_r2.log
+reviews/AUTONOMA_20261224_AT/RISPOSTA_CODEX_PROGRAMMA_R8.txt
+reviews/AUTONOMA_20261224_AT/RISPOSTA_CODEX_P10B_PROTOCOLLO_R1.txt
+reviews/AUTONOMA_20261224_AT/PROMPT_CODEX_NOTA_D3_BPHI_R1.txt
+reviews/AUTONOMA_20261224_AT/PROMPT_CODEX_P10C_RICONTEGGIO_R1.txt
+reviews/AUTONOMA_20261224_AT/codex_exec_at_codice_r2.log
+reviews/AUTONOMA_20261224_AT/PROMPT_CODEX_AT_CODICE_R1.txt
+reviews/AUTONOMA_20261224_AT/codex_exec_atv_protocollo_r2.log
+reviews/AUTONOMA_20261224_AT/PROMPT_CODEX_P10C_PROTOCOLLO_R2.txt
+reviews/AUTONOMA_20261224_AT/codex_exec_p10c_protocollo_r1.log
+reviews/AUTONOMA_20261224_AT/p10a_corsa.sh
+reviews/AUTONOMA_20261224_AT/RISPOSTA_CODEX_AT_RICONTEGGIO_R1.txt
+reviews/AUTONOMA_20261224_AT/sessione_20261225_233529_2176356.err
+reviews/AUTONOMA_20261224_AT/RISPOSTA_CODEX_PROGRAMMA_R1.txt
+reviews/AUTONOMA_20261224_AT/RISPOSTA_CODEX_AT_PROTOCOLLO_R1.txt
+reviews/AUTONOMA_20261224_AT/riconteggio_atv_claude.py
+reviews/AUTONOMA_20261224_AT/sessione_20261226_123529_2245264.jsonl
+reviews/AUTONOMA_20261224_AT/PROMPT_CODEX_ATV_CODICE_R2.txt
+reviews/AUTONOMA_20261224_AT/RISPOSTA_CODEX_AL_CODICE_R2.txt
+reviews/AUTONOMA_20261224_AT/PROMPT_CODEX_AL_CODICE_R1.txt
+reviews/AUTONOMA_20261224_AT/RISPOSTA_CODEX_AL_CODICE_R3.txt
+reviews/AUTONOMA_20261224_AT/sessione_20261225_153529_2133379.err
+reviews/AUTONOMA_20261224_AT/sessione_20261227_043529_2337474.err
+reviews/AUTONOMA_20261224_AT/codex_exec_bphi_riconteggio_r1.log
+reviews/AUTONOMA_20261224_AT/sessione_20261226_233529_2311286.jsonl
+reviews/AUTONOMA_20261224_AT/PROMPT_CODEX_PROGRAMMA_R7.txt
+reviews/AUTONOMA_20261224_AT/ATTESA_CONDIZIONI
+reviews/AUTONOMA_20261224_AT/codex_exec_p10b_protocollo_r3_tentativo_20261227_102732_2379150.log
+reviews/AUTONOMA_20261224_AT/RICONTEGGIO_AL_CLAUDE.json
+reviews/AUTONOMA_20261224_AT/codex_exec_p10a_codice_r3.log
+reviews/AUTONOMA_20261224_AT/sessione_20261227_063529_2347824.jsonl
+reviews/AUTONOMA_20261224_AT/RISPOSTA_CODEX_AT_CODICE_R1.txt
+reviews/AUTONOMA_20261224_AT/RISPOSTA_CODEX_PROGRAMMA_R7.txt
+reviews/AUTONOMA_20261224_AT/RISPOSTA_CODEX_P10C_RICONTEGGIO_R1.txt
+reviews/AUTONOMA_20261224_AT/RISPOSTA_CODEX_AT_PROTOCOLLO_R3.txt
+reviews/AUTONOMA_20261224_AT/RISPOSTA_CODEX_P10A_CODICE_R2.txt
+reviews/AUTONOMA_20261224_AT/codex_exec_addendum_r2.log
+reviews/AUTONOMA_20261224_AT/codex_exec_sintesi_r2.log
+reviews/AUTONOMA_20261224_AT/PROMPT_CODEX_AL_RILANCIO_R1.txt
+reviews/AUTONOMA_20261224_AT/sessione_20261225_093529_2097919.jsonl
+reviews/AUTONOMA_20261224_AT/codex_exec_bphi_codice_r3.log
+reviews/AUTONOMA_20261224_AT/at_corsa.log
+reviews/AUTONOMA_20261224_AT/sessione_20261226_023529_2192091.err
+reviews/AUTONOMA_20261224_AT/codex_exec_al_protocollo_r2.log
+reviews/AUTONOMA_20261224_AT/RISPOSTA_CODEX_AT_CODICE_R2.txt
+reviews/AUTONOMA_20261224_AT/RISPOSTA_CODEX_P10B_CODICE_R1.txt
+reviews/AUTONOMA_20261224_AT/RISPOSTA_CODEX_P10A_PROTOCOLLO_R1.txt
+reviews/AUTONOMA_20261224_AT/codex_exec_addendum_r1.log
+reviews/AUTONOMA_20261224_AT/codex_exec_al_protocollo_r1.log
+reviews/AUTONOMA_20261224_AT/RISPOSTA_CODEX_P10A_CODICE_R3.txt
+reviews/AUTONOMA_20261224_AT/codex_exec_bphi_testo_r1.log
+reviews/AUTONOMA_20261224_AT/RISPOSTA_CODEX_BIBLIO_R2.txt
+reviews/AUTONOMA_20261224_AT/sessione_20261227_073529_2352977.err
+reviews/AUTONOMA_20261224_AT/sessione_20261225_113529_2109279.err
+reviews/AUTONOMA_20261224_AT/PROMPT_CODEX_P10C_PROTOCOLLO_R3.txt
+reviews/AUTONOMA_20261224_AT/sessione_20261226_083529_2224448.jsonl
+reviews/AUTONOMA_20261224_AT/sessione_20261227_013529_2321838.jsonl
+reviews/AUTONOMA_20261224_AT/sessione_20261225_123529_2115170.jsonl
+reviews/AUTONOMA_20261224_AT/RISPOSTA_CODEX_AL_ATV_TESTO_R1.txt
+reviews/AUTONOMA_20261224_AT/RISPOSTA_CODEX_BIBLIO_R1.txt
+reviews/AUTONOMA_20261224_AT/PROMPT_CODEX_ATV_CODICE_R1.txt
+reviews/AUTONOMA_20261221/PROMPT_CODEX_RESOCONTO_R6.txt
+reviews/AUTONOMA_20261221/RISPOSTA_CODEX_FIGURE_NOTA_R2.txt
+reviews/AUTONOMA_20261221/codex_exec_d_r4.log
+reviews/AUTONOMA_20261221/codex_exec_s5_r5.log
+reviews/AUTONOMA_20261221/RISPOSTA_CODEX_D_L_R4.txt
+reviews/AUTONOMA_20261221/RISPOSTA_CODEX_S5_R6.txt
+reviews/AUTONOMA_20261221/PROMPT_CODEX_D_R2.txt
+reviews/AUTONOMA_20261221/codex_exec_sorveglia_r7.log
+reviews/AUTONOMA_20261221/PROMPT_CODEX_D_L_D1_RICONTEGGIO.txt
+reviews/AUTONOMA_20261221/RISPOSTA_CODEX_SINTESI_R5.txt
+reviews/AUTONOMA_20261221/PROMPT_CODEX_S2_TESTO_R2.txt
+reviews/AUTONOMA_20261221/PROMPT_CODEX_DECISIONE_27_R2.txt
+reviews/AUTONOMA_20261221/RISPOSTA_CODEX_COMPITO.txt
+reviews/AUTONOMA_20261221/RISPOSTA_CLAUDE_LETTERATURA_R3.md
+reviews/AUTONOMA_20261221/PROMPT_CODEX_FIGURE_NOTA_R7.txt
+reviews/AUTONOMA_20261221/DA_CLAUDE_PER_CODEX_R11_BIBLIO_S5_20261223.md
+reviews/AUTONOMA_20261221/PROMPT_CODEX_FIGURE_NOTA_R14.txt
+reviews/AUTONOMA_20261221/RISPOSTA_CODEX_FIGURE_NOTA.txt
+reviews/AUTONOMA_20261221/RISPOSTA_CODEX_FIGURE_NOTA_R3.txt
+reviews/AUTONOMA_20261221/PROMPT_CODEX_S5_NOTTE_R3.txt
+reviews/AUTONOMA_20261221/PROMPT_CODEX_FIGURE_NOTA_R15.txt
+reviews/AUTONOMA_20261221/codex_exec_figure_nota_r6.log
+reviews/AUTONOMA_20261221/codex_exec_s2_testo_r2.log
+reviews/AUTONOMA_20261221/codex_exec_d_l_r3.log
+reviews/AUTONOMA_20261221/PROMPT_CODEX_PROGRAMMA_34_R2.txt
+reviews/AUTONOMA_20261224_AT/RISPOSTA_CODEX_AT_AL_PIANO_R1.txt
+reviews/AUTONOMA_20261224_AT/PROMPT_CODEX_AT_TESTO_R1.txt
+reviews/AUTONOMA_20261224_AT/PROMPT_CODEX_COMPITO_PROGRAMMA_R1.txt
+reviews/AUTONOMA_20261224_AT/codex_exec_bphi_codice_r1.log
+reviews/AUTONOMA_20261224_AT/RISPOSTA_CODEX_P10A_RICONTEGGIO_R1.txt
+reviews/AUTONOMA_20261224_AT/RISPOSTA_CODEX_P10B_CODICE_R3.txt
+reviews/AUTONOMA_20261224_AT/codex_exec_atv_protocollo_r1.log
+reviews/AUTONOMA_20261224_AT/sessione_20261226_033529_2197361.jsonl
+reviews/AUTONOMA_20261224_AT/PROMPT_CODEX_SINTESI_R3.txt
+reviews/AUTONOMA_20261224_AT/RISPOSTA_CODEX_ATV_PROTOCOLLO_R1.txt
+reviews/AUTONOMA_20261224_AT/sessione_20261225_093529_2097919.err
+reviews/AUTONOMA_20261224_AT/codex_exec_compito_programma_r4.log
+reviews/AUTONOMA_20261224_AT/RISPOSTA_CODEX_AL_PROTOCOLLO_R2.txt
+reviews/AUTONOMA_20261224_AT/RISPOSTA_CODEX_PROGRAMMA_R4.txt
+reviews/AUTONOMA_20261224_AT/PROMPT_CODEX_AL_CODICE_R2.txt
+reviews/AUTONOMA_20261224_AT/RISPOSTA_CODEX_P10C_PROTOCOLLO_R2.txt
+reviews/AUTONOMA_20261224_AT/PROMPT_CODEX_P10A_PROTOCOLLO_R2.txt
+reviews/AUTONOMA_20261224_AT/RISPOSTA_CODEX_ATV_RICONTEGGIO_R1.txt
+reviews/AUTONOMA_20261224_AT/RISPOSTA_CODEX_PROGRAMMA_R5.txt
+reviews/AUTONOMA_20261221/codex_exec_figure_nota_r21.log
+reviews/AUTONOMA_20261221/RISPOSTA_CODEX_FIGURE_NOTA_R17.txt
+reviews/AUTONOMA_20261221/PROMPT_CODEX_DECISIONE_27.txt
+reviews/AUTONOMA_20261221/codex_exec_sorveglia_r4.log
+reviews/AUTONOMA_20261221/RISPOSTA_CODEX_RECENSIONE_ESTERNA_R3.txt
+reviews/AUTONOMA_20261221/PROMPT_CODEX_D_L_CODICE_R4.txt
+reviews/AUTONOMA_20261221/PROMPT_CODEX_SORVEGLIA_R4.txt
+reviews/AUTONOMA_20261221/codex_exec_figure_nota_r22.log
+reviews/AUTONOMA_20261221/RISPOSTA_CODEX_S5_NOTTE.txt
+reviews/AUTONOMA_20261221/RISPOSTA_CODEX_SINTESI_R4.txt
+reviews/AUTONOMA_20261221/PROMPT_CODEX_SINTESI_R5.txt
+reviews/AUTONOMA_20261221/PROMPT_CODEX_K_RICONTEGGIO.txt
+reviews/AUTONOMA_20261221/PROMPT_CODEX_K_TESTO.txt
+reviews/AUTONOMA_20261221/RISPOSTA_CODEX_FIGURE_NOTA_R6.txt
+reviews/AUTONOMA_20261221/PROMPT_CODEX_SORVEGLIA.txt
+reviews/AUTONOMA_20261221/AUTOREVISIONE_CLAUDE_BIBLIO_LETTURE_20261223.md
+reviews/AUTONOMA_20261224_AT/RISPOSTA_CODEX_AL_ATV_TESTO_R2.txt
+reviews/AUTONOMA_20261224_AT/sessione_20261225_073529_2085902.jsonl
+reviews/AUTONOMA_20261224_AT/codex_exec_at_codice_r1.log
+reviews/AUTONOMA_20261224_AT/RISPOSTA_CODEX_AL_PROTOCOLLO_R4.txt
+reviews/AUTONOMA_20261224_AT/sessione_20261227_053529_2342557.jsonl
+reviews/AUTONOMA_20261224_AT/RISPOSTA_CODEX_BPHI_CODICE_R2.txt
+reviews/AUTONOMA_20261224_AT/sessione_20261227_003529_2316650.err
+reviews/AUTONOMA_20261224_AT/sessione_20261226_193529_2290450.err
+reviews/AUTONOMA_20261224_AT/codex_exec_compito_programma_r2.log
+reviews/AUTONOMA_20261224_AT/sessione_20261226_143529_2255745.jsonl
+reviews/AUTONOMA_20261224_AT/codex_exec_sintesi_r3.log
+reviews/AUTONOMA_20261224_AT/codex_exec_programma_r4.log
+reviews/AUTONOMA_20261224_AT/RISPOSTA_CODEX_BPHI_TESTO_R1.txt
+reviews/AUTONOMA_20261221/D_PREPARAZIONE/AUDIT_D.json
+reviews/AUTONOMA_20261221/D_PREPARAZIONE/SELFTEST_D.json
+reviews/AUTONOMA_20261224_AT/RISPOSTA_CODEX_AT_AL_PIANO_R2.txt
+reviews/AUTONOMA_20261224_AT/sessione_20261227_023529_2327058.err
+reviews/AUTONOMA_20261221/D_PREPARAZIONE/PROPOSTA_D_PER_CLAUDE.md
+reviews/AUTONOMA_20261224_AT/sessione_20261227_013529_2321838.err
+reviews/AUTONOMA_20261224_AT/COMPITO.md
+reviews/AUTONOMA_20261224_AT/PROMPT_CODEX_PROGRAMMA_R6.txt
+reviews/AUTONOMA_20261224_AT/sessione_20261225_073529_2085902.err
+reviews/AUTONOMA_20261221/D_PREPARAZIONE/audit_d.py
+reviews/AUTONOMA_20261221/D_PREPARAZIONE/d_synthetic.py
+reviews/AUTONOMA_20261224_AT/sessione_20261226_003529_2181611.jsonl
+reviews/AUTONOMA_20261224_AT/PROMPT_CODEX_BPHI_TESTO_R1.txt
+reviews/AUTONOMA_20261224_AT/RISPOSTA_CODEX_AT_PROTOCOLLO_R2.txt
+reviews/AUTONOMA_20261224_AT/RISPOSTA_CODEX_SINTESI_R3.txt
+reviews/AUTONOMA_20261224_AT/RISPOSTA_CODEX_P8_R2.txt
+reviews/AUTONOMA_20261224_AT/RISPOSTA_CODEX_P10A_PROPOSTA_R1.txt
+reviews/AUTONOMA_20261221/PROMPT_CODEX_D_L_R1.txt
+reviews/AUTONOMA_20261221/codex_exec_resoconto_r1.log
+reviews/AUTONOMA_20261221/RISPOSTA_CODEX_SORVEGLIA_R3.txt
+reviews/AUTONOMA_20261221/PROMPT_CODEX_S5_R6.txt
+reviews/AUTONOMA_20261221/RISPOSTA_CODEX_BIC_R3.txt
+reviews/AUTONOMA_20261221/RISPOSTA_CODEX_FIGURE_NOTA_R4.txt
+reviews/AUTONOMA_20261221/PROMPT_CODEX_BIBLIO_LETTURE.txt
+reviews/AUTONOMA_20261221/codex_exec_d_r5.log
+reviews/AUTONOMA_20261221/PROMPT_CODEX_RESOCONTO_R3.txt
+reviews/AUTONOMA_20261221/codex_exec_figure_nota_r8.log
+reviews/AUTONOMA_20261221/RISPOSTA_CODEX_SINTESI_R6.txt
+reviews/AUTONOMA_20261221/codex_exec_resoconto_r2.log
+reviews/AUTONOMA_20261221/RISPOSTA_CODEX_RESOCONTO_R2.txt
+reviews/AUTONOMA_20261221/codex_exec_s5_notte_r3.log
+reviews/AUTONOMA_20261221/codex_exec_resoconto_r4.log
+reviews/AUTONOMA_20261221/codex_exec_figure_nota_r9.log
+reviews/AUTONOMA_20261221/RISPOSTA_CODEX_D_R5.txt
+reviews/AUTONOMA_20261221/RISPOSTA_CODEX_S5_R4.txt
+reviews/AUTONOMA_20261221/PROMPT_CODEX_RESOCONTO_R10.txt
+reviews/AUTONOMA_20261221/RISCONTRO_FINALE_CODEX_BIC_RESOCONTO_20261223.md
+reviews/AUTONOMA_20261221/RISPOSTA_CODEX_SINTESI_R2.txt
+reviews/AUTONOMA_20261221/PROMPT_CODEX_FIGURE_NOTA_R13.txt
+reviews/AUTONOMA_20261221/RISPOSTA_CODEX_FIGURE_NOTA_R10.txt
+reviews/AUTONOMA_20261221/RISPOSTA_CODEX_DECISIONE_27_R2.txt
+reviews/AUTONOMA_20261224_AT/PROMPT_CODEX_AL_ATV_TESTO_R2.txt
+reviews/AUTONOMA_20261224_AT/PROMPT_CODEX_AL_PROTOCOLLO_R3.txt
+reviews/AUTONOMA_20261224_AT/sessione_20261226_213529_2300856.err
+reviews/AUTONOMA_20261224_AT/PROMPT_CODEX_P10C_PROTOCOLLO_R1.txt
+reviews/AUTONOMA_20261224_AT/PROMPT_CODEX_AT_AL_PIANO_R1.txt
+reviews/AUTONOMA_20261224_AT/PROMPT_CODEX_SINTESI_R2.txt
+reviews/AUTONOMA_20261224_AT/sessione_20261226_003529_2181611.err
+reviews/AUTONOMA_20261224_AT/SINTESI_AT_AL.md
+reviews/AUTONOMA_20261224_AT/sessione_20261225_103529_2103752.jsonl
+reviews/AUTONOMA_20261221/codex_exec_figure_nota_r4.log
+reviews/AUTONOMA_20261221/RISPOSTA_CODEX_SORVEGLIA_R6.txt
+reviews/AUTONOMA_20261221/RISPOSTA_CODEX_FIGURE_NOTA_R11.txt
+reviews/AUTONOMA_20261221/PROMPT_CODEX_FIGURE_NOTA_R18.txt
+reviews/AUTONOMA_20261221/RISPOSTA_CODEX_FIGURE_NOTA_R12.txt
+reviews/AUTONOMA_20261221/RISPOSTA_CODEX_S2_R3.txt
+reviews/AUTONOMA_20261221/RISPOSTA_CODEX_PROGRAMMA_34.txt
+reviews/AUTONOMA_20261224_AT/codex_exec_compito_programma_r1.log
+reviews/AUTONOMA_20261224_AT/sessione_20261226_013529_2186876.err
+reviews/AUTONOMA_20261221/PROMPT_CODEX_S5_NOTTE_R2.txt
+reviews/AUTONOMA_20261224_AT/sessione_20261226_023529_2192091.jsonl
+reviews/AUTONOMA_20261221/RISPOSTA_CODEX_K_R1.txt
+reviews/AUTONOMA_20261221/RISPOSTA_CODEX_D_L_CODICE_R1.txt
+reviews/AUTONOMA_20261221/RISPOSTA_CLAUDE_PROBABILITA_MODELLI_20261223.md
+reviews/AUTONOMA_20261221/RISPOSTA_CODEX_RECENSIONE_ESTERNA_R4.txt
+reviews/AUTONOMA_20261224_AT/PROMPT_CODEX_BIBLIO_R1.txt
+reviews/AUTONOMA_20261221/RISPOSTA_CODEX_S2_R1.txt
+reviews/AUTONOMA_20261224_AT/sessione_20261227_033529_2332248.jsonl
+reviews/AUTONOMA_20261221/PROMPT_CODEX_RESOCONTO_R8.txt
+reviews/AUTONOMA_20261221/PROMPT_CODEX_D_L_CODICE_R1.txt
+reviews/AUTONOMA_20261221/CORREZIONE_CODEX_DEFINIZIONE_TAU_NOTA.txt
+reviews/AUTONOMA_20261221/codex_exec_k_r3.log
+reviews/AUTONOMA_20261224_AT/sessione_20261225_153529_2133379.jsonl
+reviews/AUTONOMA_20261224_AT/sessione_20261227_073529_2352977.jsonl
+reviews/AUTONOMA_20261221/codex_exec_figure_nota_r19.log
+reviews/AUTONOMA_20261224_AT/sessione_20261226_033529_2197361.err
+reviews/AUTONOMA_20261221/PROMPT_CODEX_FIGURE_NOTA_R9.txt
+reviews/AUTONOMA_20261224_AT/RISPOSTA_CODEX_BPHI_TESTO_R2.txt
+reviews/AUTONOMA_20261224_AT/codex_exec_at_protocollo_r2.log
+reviews/AUTONOMA_20261224_AT/codex_exec_p10b_codice_r3.log
+reviews/AUTONOMA_20261224_AT/codex_exec_p10b_codice_r2.log
+reviews/AUTONOMA_20261224_AT/PROMPT_CODEX_P10A_CODICE_R3.txt
+reviews/AUTONOMA_20261224_AT/sessione_20261225_183529_2150360.err
+reviews/AUTONOMA_20261224_AT/PROMPT_CODEX_ADDENDUM_R1.txt
+reviews/AUTONOMA_20261224_AT/PROMPT_CODEX_P10B_PROTOCOLLO_R3.txt
+reviews/AUTONOMA_20261224_AT/sessione_20261227_093529_2363352.jsonl
+reviews/AUTONOMA_20261224_AT/RISPOSTA_CODEX_NOTA_D3_BPHI_R1.txt
+reviews/AUTONOMA_20261224_AT/RICONTEGGIO_P10C_CLAUDE.json
+reviews/AUTONOMA_20261224_AT/codex_exec_p10c_protocollo_r2.log
+reviews/AUTONOMA_20261224_AT/RISPOSTA_CODEX_PROGRAMMA_R9.txt
+reviews/AUTONOMA_20261224_AT/codex_exec_p10b_protocollo_r1.log
+reviews/AUTONOMA_20261224_AT/ATTESA_ID
+reviews/AUTONOMA_20261224_AT/sessione_20261225_193529_2155598.jsonl
+reviews/AUTONOMA_20261224_AT/sessione_20261226_073529_2219128.err
+reviews/AUTONOMA_20261224_AT/sessione_20261227_083529_2358144.jsonl
+reviews/AUTONOMA_20261224_AT/PROMPT_CODEX_AT_PROTOCOLLO_R3.txt
+reviews/AUTONOMA_20261224_AT/codex_exec_programma_r2.log
+reviews/AUTONOMA_20261224_AT/al_corsa.log
+reviews/AUTONOMA_20261224_AT/RISPOSTA_CODEX_PROGRAMMA_R2.txt
+reviews/AUTONOMA_20261224_AT/sessione_20261226_093529_2229692.jsonl
+reviews/AUTONOMA_20261224_AT/PROMPT_CODEX_P10A_RICONTEGGIO_R1.txt
+reviews/AUTONOMA_20261224_AT/ADDENDUM_P10_20261227.md
+reviews/AUTONOMA_20261224_AT/RISPOSTA_CODEX_COMPITO_PROGRAMMA_R3.txt
+reviews/AUTONOMA_20261224_AT/sessione_20261225_173529_2145078.err
+reviews/AUTONOMA_20261224_AT/PROMPT_CODEX_COMPITO_PROGRAMMA_R3.txt
+reviews/AUTONOMA_20261224_AT/riconteggio_p10c_claude.py
+reviews/AUTONOMA_20261224_AT/sessione_20261226_173529_2277805.jsonl
+reviews/AUTONOMA_20261224_AT/riconteggio_al_claude.py
+reviews/AUTONOMA_20261224_AT/attesa_ripresa.sh
+reviews/AUTONOMA_20261224_AT/codex_exec_al_codice_r2.log
+reviews/AUTONOMA_20261224_AT/codex_exec_programma_r8.log
+reviews/AUTONOMA_20261224_AT/codex_exec_p10b_codice_r1.log
+reviews/AUTONOMA_20261224_AT/RISPOSTA_CODEX_P10A_CODICE_R1.txt
+reviews/AUTONOMA_20261224_AT/PROMPT_CODEX_AT_CODICE_R2.txt
+reviews/AUTONOMA_20261224_AT/RISPOSTA_CODEX_ADDENDUM_R2.txt
+reviews/AUTONOMA_20261224_AT/codex_exec_p10c_riconteggio_r1.log
+reviews/AUTONOMA_20261221/RISPOSTA_CODEX_S1_R2.txt
+reviews/AUTONOMA_20261221/VALUTAZIONE_RECENSIONE_ESTERNA_20261223.md
+reviews/AUTONOMA_20261221/PROMPT_CODEX_COMPITO.txt
+reviews/AUTONOMA_20261221/RISPOSTA_CODEX_RESOCONTO_R4.txt
+reviews/AUTONOMA_20261221/RISPOSTA_CODEX_PROGRAMMA_34_R3.txt
+reviews/AUTONOMA_20261221/codex_exec_s5_r4.log
+reviews/AUTONOMA_20261221/codex_exec_s3_r1.log
+reviews/AUTONOMA_20261221/codex_exec_programma_34_r2.log
+reviews/AUTONOMA_20261221/RISPOSTA_CODEX_S5_R3.txt
+reviews/AUTONOMA_20261221/PROMPT_CODEX_D_R5.txt
+reviews/AUTONOMA_20261221/codex_exec_figure_nota_r12.log
+reviews/AUTONOMA_20261221/codex_exec_figure_nota_r15.log
+reviews/AUTONOMA_20261224_AT/codex_exec_al_atv_testo_r1.log
+reviews/AUTONOMA_20261224_AT/sessione_20261226_083529_2224448.err
+reviews/AUTONOMA_20261221/RISPOSTA_CODEX_BIC_R1.txt
+reviews/AUTONOMA_20261221/riconteggio_codex_S1.py
+reviews/AUTONOMA_20261221/sessione.err
+reviews/AUTONOMA_20261221/riconteggio_codex_S3.py
+reviews/AUTONOMA_20261221/codex_exec_s5_r2.log
+reviews/AUTONOMA_20261221/RISPOSTA_CODEX_D_L_R2.txt
+reviews/AUTONOMA_20261221/codex_exec_recensione_esterna_r2.log
+reviews/AUTONOMA_20261221/render_letteratura.py
+reviews/AUTONOMA_20261221/codex_exec_bic_r3.log
+reviews/AUTONOMA_20261221/codex_exec_figure_nota_r11.log
+reviews/AUTONOMA_20261221/RISPOSTA_CODEX_D_R1.txt
+reviews/AUTONOMA_20261224_AT/sessione_20261225_223529_2171278.jsonl
+reviews/AUTONOMA_20261224_AT/PROMPT_CODEX_P10B_RICONTEGGIO_R1.txt
+reviews/AUTONOMA_20261221/PROMPT_CODEX_D_L_R4.txt
+reviews/AUTONOMA_20261221/PROMPT_CODEX_RECENSIONE_ESTERNA_R3.txt
+reviews/AUTONOMA_20261221/RISPOSTA_CODEX_D3_ORA.txt
+reviews/AUTONOMA_20261221/STATO.md
+reviews/AUTONOMA_20261221/PROMPT_CODEX_SINTESI_R1.txt
+reviews/AUTONOMA_20261221/codex_exec_s5_r6.log
+reviews/AUTONOMA_20261221/PROMPT_CODEX_S3_R1.txt
+reviews/AUTONOMA_20261221/RISPOSTA_CODEX_FIGURE_NOTA_R13.txt
+reviews/AUTONOMA_20261224_AT/codex_exec_al_rilancio_r1.log
+reviews/AUTONOMA_20261224_AT/codex_exec_p10a_codice_r2.log
+reviews/AUTONOMA_20261221/codex_exec_s5_notte.log
+reviews/AUTONOMA_20261224_AT/RISPOSTA_CODEX_AL_PROTOCOLLO_R1.txt
+reviews/AUTONOMA_20261224_AT/codex_exec_atv_riconteggio_r1.log
+reviews/AUTONOMA_20261221/PROMPT_CODEX_S1_R1.txt
+reviews/AUTONOMA_20261224_AT/PROMPT_CODEX_PROGRAMMA_R8.txt
+reviews/AUTONOMA_20261221/PROMPT_CODEX_D_L_CODICE_R2.txt
+reviews/AUTONOMA_20261228_L/STATO.md
+reviews/AUTONOMA_20261228_L/sorveglia.sh
+reviews/AUTONOMA_20261228_L/DECISIONI_PER_GIANLUCA.md
+reviews/AUTONOMA_20261228_L/avvia.sh
+reviews/AUTONOMA_20261228_L/attesa_ripresa.sh
+reviews/AUTONOMA_20261224_AT/sessione_20261227_003529_2316650.jsonl
+reviews/AUTONOMA_20261228_L/COMPITO.md
+reviews/AUTONOMA_20261224_AT/PROMPT_CODEX_P10C_CODICE_R2.txt
+reviews/AUTONOMA_20261224_AT/codex_exec_p10b_riconteggio_r1.log
+reviews/AUTONOMA_20261224_AT/codex_exec_al_codice_r1.log
+reviews/AUTONOMA_20261224_AT/sessione_20261225_213529_2165957.err
+reviews/AUTONOMA_20261224_AT/PROMPT_CODEX_PROGRAMMA_R5.txt
+reviews/AUTONOMA_20261224_AT/atv_attende_al.sh
+reviews/AUTONOMA_20261224_AT/PROMPT_CODEX_COMPITO_PROGRAMMA_R4.txt
+reviews/AUTONOMA_20261224_AT/sessione_20261226_063529_2213948.jsonl
+reviews/AUTONOMA_20261224_AT/PROMPT_CODEX_AT_RICONTEGGIO_R1.txt
+reviews/AUTONOMA_20261221/RISPOSTA_CODEX_SINTESI_R1.txt
+reviews/AUTONOMA_20261221/codex_exec_figure_nota_r16.log
+reviews/AUTONOMA_20261221/C_LUNGO_CHIUSO
+reviews/AUTONOMA_20261221/codex_exec_figure_nota_r3.log
+reviews/AUTONOMA_20261221/codex_exec_d_l_r1.log
+reviews/AUTONOMA_20261221/ALL_T_RICONTEGGIO_CODEX.txt
+reviews/AUTONOMA_20261224_AT/PROMPT_CODEX_P10B_PROTOCOLLO_R1.txt
+reviews/AUTONOMA_20261224_AT/sessione_20261227_033529_2332248.err
+reviews/AUTONOMA_20261221/PROMPT_CODEX_FIGURE_NOTA_R5.txt
+reviews/AUTONOMA_20261221/codex_exec_resoconto_r6.log
+reviews/AUTONOMA_20261221/codex_exec_s1_r3.log
+reviews/AUTONOMA_20261221/codex_exec_bic_r2.log
+reviews/AUTONOMA_20261224_AT/sessione_20261225_123529_2115170.err
+reviews/AUTONOMA_20261224_AT/sessione_20261225_113529_2109279.jsonl
+reviews/AUTONOMA_20261224_AT/p10b_corsa.sh
+reviews/AUTONOMA_20261224_AT/codex_exec_at_protocollo_r1.log
+reviews/AUTONOMA_20261224_AT/codex_exec_at_testo_r2.log
+reviews/AUTONOMA_20261224_AT/codex_exec_sintesi_r1.log
+reviews/AUTONOMA_20261224_AT/codex_exec_p10a_protocollo_r1.log
+reviews/AUTONOMA_20261224_AT/al_attende_at.sh
+reviews/AUTONOMA_20261224_AT/sessione_20261226_133529_2250502.err
+reviews/AUTONOMA_20261224_AT/avvia.sh
+reviews/AUTONOMA_20261224_AT/sessione_20261226_203529_2295616.err
+reviews/AUTONOMA_20261224_AT/sessione_20261225_143529_2127624.jsonl
+reviews/AUTONOMA_20261221/RISPOSTA_CODEX_SORVEGLIA_R2.txt
+reviews/AUTONOMA_20261221/PROMPT_CODEX_S5_R3.txt
+reviews/AUTONOMA_20261221/RISPOSTA_CODEX_FIGURE_NOTA_R16.txt
+reviews/AUTONOMA_20261221/PROMPT_CODEX_FIGURE_NOTA_R2.txt
+reviews/AUTONOMA_20261221/RISPOSTA_CODEX_D_L_TESTO.txt
+reviews/AUTONOMA_20261221/DA_CODEX_PER_CLAUDE_BIC_TAU_20261223.md
+reviews/AUTONOMA_20261221/PROMPT_CODEX_D3_ORA.txt
+reviews/AUTONOMA_20261221/PROMPT_CODEX_S5_R2.txt
+reviews/AUTONOMA_20261224_AT/DECISIONI_PER_GIANLUCA.md
+reviews/AUTONOMA_20261221/codex_exec_sorveglia_r5.log
+reviews/AUTONOMA_20261221/RISPOSTA_CODEX_RESOCONTO_R10.txt
+reviews/AUTONOMA_20261221/s5_notte.sh
+reviews/AUTONOMA_20261221/codex_exec_figure_nota_r18.log
+reviews/AUTONOMA_20261224_AT/sessione_20261226_163529_2266226.err
+reviews/AUTONOMA_20261221/PROMPT_CODEX_S5_NOTTE.txt
+reviews/AUTONOMA_20261221/RISPOSTA_CODEX_SORVEGLIA_R7.txt
+reviews/AUTONOMA_20261221/PROMPT_CODEX_RESOCONTO_R5.txt
+reviews/AUTONOMA_20261221/RISPOSTA_CODEX_PDF_TUTTI_T_R3.txt
+reviews/AUTONOMA_20261224_AT/RICONTEGGIO_AT_CLAUDE.json
+reviews/AUTONOMA_20261224_AT/sessione_20261225_203529_2160734.jsonl
+reviews/AUTONOMA_20261224_AT/sessione_20261225_133529_2121031.err
+reviews/AUTONOMA_20261224_AT/sessione_20261225_083529_2091930.err
+reviews/AUTONOMA_20261224_AT/codex_exec_p8_r1.log
+reviews/AUTONOMA_20261224_AT/codex_exec_atv_codice_r1.log
+reviews/AUTONOMA_20261224_AT/sessione_20261226_183529_2285275.jsonl
+reviews/AUTONOMA_20261224_AT/MOTIVO_RIPRESA
+reviews/AUTONOMA_20261224_AT/PROMPT_CODEX_PROGRAMMA_R4.txt
+reviews/AUTONOMA_20261224_AT/codex_round.sh
+reviews/AUTONOMA_20261224_AT/p10b_corsa.log
+reviews/AUTONOMA_20261224_AT/sessione_20261226_063529_2213948.err
+reviews/AUTONOMA_20261224_AT/codex_exec_programma_r1.log
+reviews/AUTONOMA_20261224_AT/RISPOSTA_CODEX_PROGRAMMA_R6.txt
+reviews/AUTONOMA_20261224_AT/codex_exec_p10c_codice_r2.log
+reviews/AUTONOMA_20261224_AT/codex_exec_at_testo_r1.log
+reviews/AUTONOMA_20261224_AT/sessione_20261226_053529_2207777.jsonl
+reviews/AUTONOMA_20261224_AT/sessione.jsonl
+reviews/AUTONOMA_20261224_AT/al_rilancio.sh
+reviews/AUTONOMA_20261224_AT/RISPOSTA_CODEX_ATV_CODICE_R1.txt
+reviews/AUTONOMA_20261224_AT/RISPOSTA_CODEX_P10A_PROTOCOLLO_R2.txt
+reviews/AUTONOMA_20261224_AT/PROMPT_CODEX_P10B_CODICE_R1.txt
+reviews/AUTONOMA_20261224_AT/codex_exec_bphi_codice_r2.log
+reviews/AUTONOMA_20261224_AT/PROMPT_CODEX_P8_R2.txt
+reviews/AUTONOMA_20261224_AT/p10a_corsa.log
+reviews/AUTONOMA_20261224_AT/PROMPT_CODEX_PROGRAMMA_R9.txt
+reviews/AUTONOMA_20261224_AT/sessione_20261227_053529_2342557.err
+reviews/AUTONOMA_20261224_AT/PROMPT_CODEX_P10B_CODICE_R3.txt
+reviews/AUTONOMA_20261224_AT/sorveglia.log
+reviews/AUTONOMA_20261224_AT/PROMPT_CODEX_ATV_PROTOCOLLO_R1.txt
+reviews/AUTONOMA_20261224_AT/RISPOSTA_CODEX_ATV_PROTOCOLLO_R2.txt
+reviews/AUTONOMA_20261224_AT/sessione_20261226_173529_2277805.err
+reviews/AUTONOMA_20261224_AT/sessione_20261225_163529_2139394.jsonl
+reviews/AUTONOMA_20261224_AT/RISPOSTA_CODEX_P10C_PROTOCOLLO_R1.txt
+reviews/AUTONOMA_20261224_AT/sessione_20261226_213529_2300856.jsonl
+reviews/AUTONOMA_20261224_AT/PROMPT_CODEX_BPHI_CODICE_R3.txt
+reviews/AUTONOMA_20261216_SERA/STATO.md
+reviews/AUTONOMA_20261216_SERA/sessione.err
+reviews/AUTONOMA_20261216_SERA/sessione.jsonl
+reviews/AUTONOMA_20261216_SERA/avvia.sh
+reviews/AUTONOMA_20261216_SERA/COMPITO.md
+reviews/AUTONOMA_20261224_AT/codex_exec_al_riconteggio_r1.log
+reviews/AUTONOMA_20261224_AT/RISPOSTA_CODEX_P10B_PROTOCOLLO_R3.txt
+reviews/AUTONOMA_20261224_AT/RISPOSTA_CODEX_P8_R1.txt
+reviews/AUTONOMA_20261224_AT/codex_exec_bphi_testo_r2.log
+reviews/AUTONOMA_20261224_AT/PROMPT_CODEX_BPHI_CODICE_R2.txt
+reviews/AUTONOMA_20261224_AT/codex_exec_programma_r9.log
+reviews/AUTONOMA_20261224_AT/sessione_20261226_053529_2207777.err
+reviews/AUTONOMA_20261224_AT/PROMPT_CODEX_AL_RICONTEGGIO_R1.txt
+reviews/AUTONOMA_20261224_AT/sessione_20261225_203529_2160734.err
+reviews/AUTONOMA_20261224_AT/PROMPT_CODEX_ATV_PROTOCOLLO_R2.txt
+reviews/AUTONOMA_20261224_AT/sessione.lock
+reviews/AUTONOMA_20261224_AT/TESTO_AL_ATV_35_E_D.md
+reviews/AUTONOMA_20261224_AT/codex_exec_al_codice_r3.log
+reviews/AUTONOMA_20261224_AT/codex_exec_biblio_r2.log
+reviews/AUTONOMA_20261224_AT/codex_exec_al_protocollo_r4.log
+reviews/AUTONOMA_20261224_AT/PROMPT_CODEX_P10A_PROPOSTA_R1.txt
+reviews/AUTONOMA_20261224_AT/RISPOSTA_CODEX_P10B_PROTOCOLLO_R3_tentativo_20261227_102732_2379150.txt
+reviews/AUTONOMA_20261224_AT/sessione_20261225_083529_2091930.jsonl
+reviews/AUTONOMA_20261224_AT/PROMPT_CODEX_AL_CODICE_R3.txt
+reviews/AUTONOMA_20261224_AT/PROMPT_CODEX_AT_PROTOCOLLO_R2.txt
+reviews/AUTONOMA_20261224_AT/codex_exec_at_al_piano_r1.log
+reviews/AUTONOMA_20261224_AT/RISPOSTA_CODEX_ATV_CODICE_R2.txt
+reviews/AUTONOMA_20261224_AT/PROVA_SECCO_AT/SUMMARY_AT.json
+reviews/AUTONOMA_20261224_AT/PROVA_SECCO_AT/CALIBRATION_AT_09.json
+reviews/AUTONOMA_20261224_AT/PROVA_SECCO_AT/CALIBRATION_AT_01b.json
+reviews/AUTONOMA_20261224_AT/PROMPT_CODEX_P10C_CODICE_R3.txt
+reviews/AUTONOMA_20261224_AT/sessione_20261225_103529_2103752.err
+reviews/AUTONOMA_20261224_AT/PROMPT_CODEX_BPHI_RICONTEGGIO_R1.txt
+reviews/AUTONOMA_20261224_AT/sessione_20261225_213529_2165957.jsonl
+reviews/AUTONOMA_20261224_AT/sessione_20261226_043529_2202591.err
+reviews/AUTONOMA_20261224_AT/PROMPT_CODEX_BPHI_TESTO_R2.txt
+reviews/AUTONOMA_20261224_AT/PROMPT_CODEX_BPHI_CODICE_R1.txt
+reviews/AUTONOMA_20261224_AT/codex_exec_at_al_piano_r2.log
+reviews/AUTONOMA_20261224_AT/sessione_20261226_043529_2202591.jsonl
+reviews/AUTONOMA_20261224_AT/RISPOSTA_CODEX_P10B_CODICE_R2.txt
+reviews/AUTONOMA_20261224_AT/PROMPT_CODEX_COMPITO_PROGRAMMA_R2.txt
+reviews/AUTONOMA_20261224_AT/PROMPT_CODEX_ATV_RICONTEGGIO_R1.txt
+reviews/AUTONOMA_20261224_AT/RISPOSTA_CODEX_AL_CODICE_R1.txt
+reviews/AUTONOMA_20261224_AT/sessione_20261225_163529_2139394.err
+reviews/AUTONOMA_20261224_AT/PROMPT_CODEX_AT_TESTO_R2.txt
+reviews/AUTONOMA_20261224_AT/RISPOSTA_CODEX_SINTESI_R2.txt
+reviews/AUTONOMA_20261224_AT/sessione_20261226_163529_2266226.jsonl
+reviews/AUTONOMA_20261224_AT/codex_exec_compito_programma_r3.log
+reviews/AUTONOMA_20261224_AT/codex_exec_p10a_codice_r1.log
+reviews/AUTONOMA_20261224_AT/sessione_20261227_063529_2347824.err
+reviews/AUTONOMA_20261224_AT/PROMPT_CODEX_AL_PROTOCOLLO_R2.txt
+reviews/AUTONOMA_20261224_AT/codex_exec_programma_r6.log
+reviews/AUTONOMA_20261224_AT/sessione_20261226_013529_2186876.jsonl
+reviews/AUTONOMA_20261224_AT/codex_exec_p10a_riconteggio_r1.log
+reviews/AUTONOMA_20261224_AT/sessione_20261226_103529_2234905.jsonl
+reviews/AUTONOMA_20261224_AT/RISPOSTA_CODEX_P10C_PROTOCOLLO_R3.txt
+reviews/AUTONOMA_20261224_AT/PROMPT_CODEX_AT_PROTOCOLLO_R1.txt
+reviews/AUTONOMA_20261224_AT/codex_exec_p10a_protocollo_r2.log
+reviews/AUTONOMA_20261224_AT/sessione_20261226_113529_2240070.err
+reviews/AUTONOMA_20261224_AT/sessione_20261226_193529_2290450.jsonl
+reviews/AUTONOMA_20261224_AT/PROMPT_CODEX_PROGRAMMA_R2.txt
+reviews/AUTONOMA_20261224_AT/RISPOSTA_CODEX_AL_RILANCIO_R1.txt
+reviews/AUTONOMA_20261224_AT/sessione_20261226_093529_2229692.err
+reviews/AUTONOMA_20261224_AT/sessione_20261226_113529_2240070.jsonl
+reviews/AUTONOMA_20261224_AT/codex_exec_al_atv_testo_r2.log
+reviews/AUTONOMA_20261224_AT/RISPOSTA_CODEX_AL_PROTOCOLLO_R3.txt
+reviews/AUTONOMA_20261224_AT/PROMPT_CODEX_P10A_CODICE_R2.txt
+reviews/AUTONOMA_20261224_AT/codex_exec_programma_r5.log
+reviews/AUTONOMA_20261224_AT/PROMPT_CODEX_ADDENDUM_R2.txt
+reviews/AUTONOMA_20261224_AT/RICONTEGGIO_P10B_CLAUDE.json
+reviews/AUTONOMA_20261224_AT/sessione_20261226_203529_2295616.jsonl
+reviews/AUTONOMA_20261224_AT/PROMPT_CODEX_BIBLIO_R2.txt
+reviews/AUTONOMA_20261224_AT/atv_corsa.log
+reviews/AUTONOMA_20261224_AT/sessione_20261226_153529_2260997.jsonl
+reviews/AUTONOMA_20261224_AT/sorveglia.lock
+reviews/AUTONOMA_20261224_AT/sessione_20261226_153529_2260997.err
+reviews/AUTONOMA_20261224_AT/sessione_20261227_083529_2358144.err
+reviews/AUTONOMA_20261224_AT/RISPOSTA_CODEX_AT_TESTO_R1.txt
+reviews/AUTONOMA_20261224_AT/sessione_20261226_143529_2255745.err
+reviews/AUTONOMA_20261224_AT/sessione_20261226_223529_2306110.err
+reviews/AUTONOMA_20261224_AT/sessione_20261225_063416_1967405.jsonl
+reviews/AUTONOMA_20261224_AT/AVVIATA
+reviews/AUTONOMA_20261224_AT/at_attende_s5.sh
+reviews/AUTONOMA_20261224_AT/RISPOSTA_CODEX_P10B_PROTOCOLLO_R2.txt
+reviews/AUTONOMA_20261224_AT/codex_exec_programma_r3.log
+reviews/AUTONOMA_20261224_AT/RISPOSTA_CODEX_COMPITO_PROGRAMMA_R2.txt
+reviews/AUTONOMA_20261224_AT/codex_exec_p10c_codice_r3.log
+reviews/AUTONOMA_20261224_AT/RISPOSTA_CODEX_P10C_CODICE_R2.txt
+reviews/AUTONOMA_20261224_AT/sessione_20261226_223529_2306110.jsonl
+reviews/AUTONOMA_20261224_AT/RISPOSTA_CODEX_SINTESI_R1.txt
+reviews/AUTONOMA_20261224_AT/codex_exec_nota_d3_bphi_r1.log
+reviews/AUTONOMA_20261224_AT/riconteggio_p10b_claude.py
+reviews/AUTONOMA_20261224_AT/codex_exec_programma_r7.log
+reviews/AUTONOMA_20261224_AT/sessione_20261226_133529_2250502.jsonl
+reviews/AUTONOMA_20261224_AT/codex_exec_al_protocollo_r3.log
+reviews/AUTONOMA_20261224_AT/RISPOSTA_CODEX_PROGRAMMA_R3.txt
+reviews/AUTONOMA_20261224_AT/RISPOSTA_CODEX_AT_TESTO_R2.txt
+reviews/AUTONOMA_20261224_AT/PROMPT_CODEX_SINTESI_R1.txt
+reviews/AUTONOMA_20261224_AT/sessione_20261225_223529_2171278.err
+reviews/AUTONOMA_20261224_AT/codex_exec_p10c_protocollo_r3.log
+reviews/AUTONOMA_20261224_AT/RISPOSTA_CODEX_P10C_CODICE_R3.txt
+reviews/AUTONOMA_20261224_AT/sessione_20261225_183529_2150360.jsonl
+reviews/AUTONOMA_20261224_AT/STATO.md
+reviews/AUTONOMA_20261224_AT/codex_exec_p10a_protocollo_r2_tentativo_20261227_100501_2373710.log
+reviews/AUTONOMA_20261224_AT/RISPOSTA_CODEX_ADDENDUM_R1.txt
+reviews/AUTONOMA_20261224_AT/PROMPT_CODEX_P8_R1.txt
+reviews/AUTONOMA_20261224_AT/p10c_corsa.sh
+reviews/AUTONOMA_20261224_AT/sessione.err
+reviews/AUTONOMA_20261224_AT/sessione_20261225_143529_2127624.err
+reviews/AUTONOMA_20261224_AT/codex_exec_biblio_r1.log
+reviews/AUTONOMA_20261224_AT/codex_exec_p10a_proposta_r1.log
+reviews/AUTONOMA_20261224_AT/RISPOSTA_CODEX_BPHI_CODICE_R1.txt
+reviews/AUTONOMA_20261224_AT/sessione_20261226_103529_2234905.err
+reviews/AUTONOMA_20261224_AT/sessione_20261226_233529_2311286.err
+reviews/AUTONOMA_20261224_AT/RICONTEGGIO_P10A_CLAUDE.json
+reviews/AUTONOMA_20261224_AT/codex_exec_p10b_protocollo_r2.log
+reviews/AUTONOMA_20261224_AT/PROMPT_CODEX_AL_PROTOCOLLO_R4.txt
+reviews/AUTONOMA_20261224_AT/sessione_20261226_123529_2245264.err
+reviews/AUTONOMA_20261224_AT/RISPOSTA_CODEX_AL_RICONTEGGIO_R1.txt
+reviews/AUTONOMA_20261224_AT/RISPOSTA_CODEX_P10A_PROTOCOLLO_R2_tentativo_20261227_100501_2373710.txt
+reviews/AUTONOMA_20261224_AT/sessione_20261227_023529_2327058.jsonl
+reviews/AUTONOMA_20261224_AT/codex_exec_p10b_protocollo_r3.log
+reviews/AUTONOMA_20261224_AT/codex_exec_at_riconteggio_r1.log
+reviews/AUTONOMA_20261224_AT/p10c_corsa.log
+reviews/AUTONOMA_20261224_AT/PROMPT_CODEX_AL_ATV_TESTO_R1.txt
+reviews/AUTONOMA_20261224_AT/sessione_20261226_073529_2219128.jsonl
+reviews/AUTONOMA_20261224_AT/RISPOSTA_CODEX_BPHI_CODICE_R3.txt
+reviews/AUTONOMA_20261224_AT/sessione_20261225_193529_2155598.err
+reviews/AUTONOMA_20261224_AT/codex_exec_p8_r2.log
+reviews/AUTONOMA_20261224_AT/RISPOSTA_CODEX_P10B_RICONTEGGIO_R1.txt
+reviews/AUTONOMA_20261224_AT/RISPOSTA_CODEX_COMPITO_PROGRAMMA_R1.txt
+reviews/AUTONOMA_20261224_AT/PROMPT_CODEX_PROGRAMMA_R3.txt
+reviews/AUTONOMA_20261224_AT/sorveglia.sh
+reviews/AUTONOMA_20261224_AT/PROMPT_CODEX_AT_AL_PIANO_R2.txt
+reviews/AUTONOMA_20261224_AT/PROMPT_CODEX_PROGRAMMA_R1.txt
+reviews/AUTONOMA_20261224_AT/PROMPT_CODEX_AL_PROTOCOLLO_R1.txt
+reviews/AUTONOMA_20261224_AT/sessione_20261227_043529_2337474.jsonl
+reviews/AUTONOMA_20261224_AT/PROMPT_CODEX_P10B_PROTOCOLLO_R2.txt
+reviews/AUTONOMA_20261224_AT/sessione_20261226_183529_2285275.err
+reviews/AUTONOMA_20261224_AT/RISPOSTA_CODEX_COMPITO_PROGRAMMA_R4.txt
+reviews/AUTONOMA_20261224_AT/sessione_20261227_093529_2363352.err
+reviews/AUTONOMA_20261224_AT/sessione_20261225_063416_1967405.err
+reviews/AUTONOMA_20261224_AT/codex_exec_at_protocollo_r3.log
+reviews/AUTONOMA_20261224_AT/TESTO_AT_35_1_E_D.md
+reviews/AUTONOMA_20261224_AT/PROMPT_CODEX_P10A_CODICE_R1.txt
+reviews/AUTONOMA_20261224_AT/PROMPT_CODEX_P10A_PROTOCOLLO_R1.txt
+reviews/AUTONOMA_20261224_AT/RISPOSTA_CODEX_BPHI_RICONTEGGIO_R1.txt
+reviews/AUTONOMA_20261224_AT/codex_exec_atv_codice_r2.log
+reviews/AUTONOMA_20261224_AT/riconteggio_at_claude.py
+reviews/AUTONOMA_20261224_AT/sessione_20261225_133529_2121031.jsonl
+reviews/AUTONOMA_20261224_AT/FINITO
+reviews/AUTONOMA_20261224_AT/sessione_20261225_233529_2176356.jsonl
+reviews/AUTONOMA_20261224_AT/sessione_20261225_173529_2145078.jsonl
+reviews/AUTONOMA_20261224_AT/riconteggio_p10a_claude.py
+reviews/AUTONOMA_20261224_AT/PROMPT_CODEX_P10B_CODICE_R2.txt
+reviews/AUTONOMA_20261224_AT/RICONTEGGIO_ATV_CLAUDE.json
+reviews/REVISIONE_MUTUA_EQ8_20261216/PROMPT_CODEX_COMPITO_AUTONOMA_SERA.txt
+reviews/REVISIONE_MUTUA_EQ8_20261216/RISPOSTA_CODEX_COMPITO_AUTONOMA_SERA.txt
+reviews/REVISIONE_MUTUA_EQ8_20261216/RISPOSTA_CODEX_COMPITO_AUTONOMA_SERA_R2.txt
+reviews/REVISIONE_MUTUA_EQ8_20261216/PROMPT_CODEX_COMPITO_AUTONOMA_SERA_R2.txt
+reviews/REVISIONE_MUTUA_EQ8_20261216/PROMPT_CODEX_COMPITO_AUTONOMA_SERA_R3.txt
+reviews/REVISIONE_MUTUA_EQ8_20261216/RISPOSTA_CODEX_COMPITO_AUTONOMA_SERA_R3.txt
+reviews/AUTONOMA_20261227_P11/sorveglia.lock
+reviews/AUTONOMA_20261227_P11/AVVIATA
+reviews/AUTONOMA_20261227_P11/STATO.md
+reviews/AUTONOMA_20261227_P11/sessione.err
+reviews/AUTONOMA_20261227_P11/sessione_20261228_133529_2573202.err
+reviews/AUTONOMA_20261227_P11/sorveglia.sh
+reviews/AUTONOMA_20261227_P11/sessione_20261227_210529_2457241.err
+reviews/AUTONOMA_20261227_P11/sessione_20261227_180529_2441514.jsonl
+reviews/AUTONOMA_20261227_P11/sessione_20261227_190529_2446761.jsonl
+reviews/AUTONOMA_20261227_P11/sessione_20261228_101522.err
+reviews/AUTONOMA_20261227_P11/sessione_20261227_180529_2441514.err
+reviews/AUTONOMA_20261227_P11/sessione_20261228_101522.jsonl
+reviews/AUTONOMA_20261227_P11/P11B_COSTI.md
+reviews/AUTONOMA_20261227_P11/FERMO_PER_DECISIONE_20261228_101522
+reviews/AUTONOMA_20261227_P11/sessione.lock
+reviews/AUTONOMA_20261227_P11/sessione_20261227_200529_2451999.err
+reviews/AUTONOMA_20261227_P11/sorveglia.log
+reviews/AUTONOMA_20261227_P11/sessione_20261228_133529_2573202.jsonl
+reviews/AUTONOMA_20261227_P11/sessione.jsonl
+reviews/AUTONOMA_20261227_P11/MOTIVO_RIPRESA
+reviews/AUTONOMA_20261227_P11/sessione_20261227_210529_2457241.jsonl
+reviews/AUTONOMA_20261227_P11/DECISIONI_PER_GIANLUCA.md
+reviews/AUTONOMA_20261227_P11/avvia.sh
+reviews/AUTONOMA_20261227_P11/sessione_20261227_200529_2451999.jsonl
+reviews/AUTONOMA_20261227_P11/sessione_20261228_143529_2583342.err
+reviews/AUTONOMA_20261227_P11/P11B_SEMI_ESPANSIONE.md
+reviews/AUTONOMA_20261227_P11/sessione_20261228_123529_2566185.err
+reviews/AUTONOMA_20261227_P11/attesa_ripresa.sh
+reviews/AUTONOMA_20261227_P11/ESITO_P11A.md
+reviews/AUTONOMA_20261227_P11/P11B1_EQUIVALENZA_E1_H6.md
+reviews/AUTONOMA_20261227_P11/sessione_20261227_190529_2446761.err
+reviews/AUTONOMA_20261227_P11/sessione_20261228_143529_2583342.jsonl
+reviews/AUTONOMA_20261227_P11/COMPITO.md
+reviews/AUTONOMA_20261227_P11/sessione_20261228_123529_2566185.jsonl
+reviews/P11_DATI_FISSI_20261227/PROMPT_CODEX_COMPITO_AUTONOMA_R1.txt
+reviews/NOTE_CODEX/QUENCHING_LOCALE_L1_R1_PER_CODEX.txt
+reviews/NOTE_CODEX/QUENCHING_LOCALE_L0_CODICE_R2_PER_CODEX.txt
+reviews/NOTE_CODEX/QUENCHING_LOCALE_L0_CODICE_R3_PER_CODEX.txt
+reviews/NOTE_CODEX/QUENCHING_LOCALE_COMPITO_L_R1_PER_CODEX.txt
+reviews/NOTE_CODEX/QUENCHING_LOCALE_L0_R5_PER_CODEX.txt
+reviews/NOTE_CODEX/QUENCHING_LOCALE_L0_CODICE_R1_PER_CODEX.txt
+reviews/NOTE_CODEX/AUTONOMA_22_DIC_SERA_PER_CODEX.txt
+reviews/NOTE_CODEX/QUENCHING_LOCALE_L0_R4_PER_CODEX.txt
+reviews/NOTE_CODEX/QUENCHING_LOCALE_PIANO_R2_PER_CODEX.txt
+reviews/NOTE_CODEX/QUENCHING_LOCALE_PIANO_R1_PER_CODEX.txt
+reviews/NOTE_CODEX/QUENCHING_LOCALE_L0_ESITO_R1_PER_CODEX.txt
+reviews/NOTE_CODEX/QUENCHING_LOCALE_L1L2_R2_PER_CODEX.txt
+reviews/P11_DATI_FISSI_20261227/RISPOSTA_CODEX_COMPITO_AUTONOMA_R1.txt
+reviews/P11_DATI_FISSI_20261227/RISPOSTA_CODEX_COMPITO_AUTONOMA_R2.txt
+reviews/AUTONOMA_20261222/RISPOSTA_CODEX_DL_D2_RICONTEGGIO.txt
+reviews/AUTONOMA_20261222/pilota_scala_errori.out
+reviews/AUTONOMA_20261222/PROMPT_CODEX_COMMIT_P5.txt
+reviews/AUTONOMA_20261222/codex_round_maq_prot_r2.stdout
+reviews/AUTONOMA_20261222/PROMPT_CODEX_DL_D2_TESTO_R2.txt
+reviews/AUTONOMA_20261222/codex_exec_maq_d1_riconteggio.log
+reviews/AUTONOMA_20261222/curtosi_per_blocco.out
+reviews/AUTONOMA_20261222/RISPOSTA_CODEX_MAQ_CODICE_R4.txt
+reviews/AUTONOMA_20261222/PROMPT_CODEX_MAQ_CODICE_R4.txt
+reviews/AUTONOMA_20261222/RISPOSTA_CODEX_MAQ_ESPL_R2.txt
+reviews/AUTONOMA_20261222/RISPOSTA_CODEX_MAQ_TESTO.txt
+reviews/AUTONOMA_20261222/codex_round_commit_finale.stdout
+reviews/AUTONOMA_20261222/codex_round_commit_p1.stdout
+reviews/AUTONOMA_20261222/PROMPT_CODEX_MAQ_TESTO.txt
+reviews/AUTONOMA_20261222/codex_exec_dl_d2_testo_r2.log
+reviews/AUTONOMA_20261222/RISPOSTA_CODEX_DL_D2_TESTO.txt
+reviews/AUTONOMA_20261222/PROMPT_CODEX_DL_D2_RICONTEGGIO.txt
+reviews/AUTONOMA_20261222/codex_round_commit_p5.stdout
+reviews/NOTE_CODEX/QUENCHING_LOCALE_L0_R3_PER_CODEX.txt
+reviews/AUTONOMA_20261222/codex_round_dl_d2_testo_r2.stdout
+reviews/AUTONOMA_20261222/COMPITO.md
+reviews/AUTONOMA_20261222/RISPOSTA_CODEX_COMMIT_P5.txt
+reviews/AUTONOMA_20261222/codex_exec_commit_p1.log
+reviews/AUTONOMA_20261222/codex_exec_maq_espl_r1.log
+reviews/AUTONOMA_20261222/codex_round_dl_d2_testo.stdout
+reviews/AUTONOMA_20261222/claude_riconteggio_maq_d1.py
+reviews/AUTONOMA_20261222/codex_round_maq_codice_r1.stdout
+reviews/AUTONOMA_20261222/PROMPT_CODEX_MAQ_ESPL_R2.txt
+reviews/AUTONOMA_20261222/curtosi_per_blocco.py
+reviews/AUTONOMA_20261222/codex_round_maq_prot_r1.stdout
+reviews/AUTONOMA_20261222/claude_riconteggio_maq_espl.out
+reviews/P11_DATI_FISSI_20261227/PROMPT_CODEX_COMPITO_AUTONOMA_R2.txt
+reviews/AUTONOMA_20261222/codex_round_maq_codice_r3.stdout
+reviews/AUTONOMA_20261222/RISPOSTA_CODEX_COMMIT_P1.txt
+reviews/AUTONOMA_20261222/codex_exec_maq_testo.log
+reviews/AUTONOMA_20261222/codex_exec_maq_prot_r1.log
+reviews/AUTONOMA_20261222/claude_riconteggio_dl_d2.py
+reviews/AUTONOMA_20261222/codex_exec_maq_codice_r1.log
+reviews/AUTONOMA_20261222/PROMPT_CODEX_MAQ_CODICE_R2.txt
+reviews/AUTONOMA_20261222/codex_exec_commit_p5.log
+reviews/AUTONOMA_20261222/PROMPT_CODEX_COMMIT_FINALE.txt
+reviews/AUTONOMA_20261222/codex_round_maq_testo.stdout
+reviews/AUTONOMA_20261222/codex_exec_maq_espl_r2.log
+reviews/AUTONOMA_20261222/avvia.sh
+reviews/AUTONOMA_20261222/codex_exec_maq_codice_r2.log
+reviews/AUTONOMA_20261222/PROMPT_CODEX_MAQ_PROT_R1.txt
+reviews/AUTONOMA_20261222/codex_round.sh
+reviews/AUTONOMA_20261222/codex_round_dl_d2_riconteggio.stdout
+reviews/AUTONOMA_20261222/MAQ_DRY1/D1_OBS_FIT.json
+reviews/AUTONOMA_20261222/sessione.jsonl
+reviews/AUTONOMA_20261222/RISPOSTA_CODEX_MAQ_CODICE_R3.txt
+reviews/AUTONOMA_20261222/codex_exec_maq_espl_riconteggio.log
+reviews/AUTONOMA_20261222/pilota_scala_errori.py
+reviews/AUTONOMA_20261222/MAQ_DRY1/D1B_REPLICATES.jsonl
+reviews/AUTONOMA_20261222/MAQ_DRY1/D1_REPLICATES.jsonl
+reviews/AUTONOMA_20261222/MAQ_DRY1/eq8_maq_dry1_final.log
+reviews/AUTONOMA_20261222/sorveglia.log
+reviews/AUTONOMA_20261222/codex_exec_dl_d2_testo.log
+reviews/AUTONOMA_20261222/PROMPT_CODEX_MAQ_CODICE_R1.txt
+reviews/AUTONOMA_20261222/RISPOSTA_CODEX_MAQ_CODICE_R2.txt
+reviews/AUTONOMA_20261222/PROMPT_CODEX_COMMIT_P1.txt
+reviews/AUTONOMA_20261222/MAQ_DRY1/D1B_FAMILIES.json
+reviews/AUTONOMA_20261222/codex_exec_maq_codice_r4.log
+reviews/AUTONOMA_20261222/claude_riconteggio_maq_d1.out
+reviews/AUTONOMA_20261222/codex_exec_commit_finale.log
+reviews/AUTONOMA_20261222/MAQ_DRY1/D1B_SUMMARY.json
+reviews/AUTONOMA_20261222/MAQ_DRY1/eq8_maq_dry1.log
+reviews/AUTONOMA_20261222/claude_riconteggio_maq_d1_dry.out
+reviews/AUTONOMA_20261222/MAQ_DRY1/D1B_STABILITY.jsonl
+reviews/AUTONOMA_20261222/MAQ_DRY1/D1_ADEQUACY.json
+reviews/AUTONOMA_20261222/maq_notte.sh
+reviews/AUTONOMA_20261222/sessione.lock
+reviews/AUTONOMA_20261222/PROMPT_CODEX_MAQ_CODICE_R3.txt
+reviews/AUTONOMA_20261222/PROMPT_CODEX_MAQ_D1_RICONTEGGIO.txt
+reviews/AUTONOMA_20261222/MAQ_D0/d0_pf.log
+reviews/AUTONOMA_20261222/MAQ_D0/D0_profiles.json
+reviews/AUTONOMA_20261222/MAQ_D0/d0_profiles_r2.log
+reviews/AUTONOMA_20261222/MAQ_D0/D0_recovery.json
+reviews/AUTONOMA_20261222/MAQ_D0/D0_cycles.json
+reviews/AUTONOMA_20261222/MAQ_D0/d0_cycles.log
+reviews/AUTONOMA_20261222/MAQ_D0/D0_pf.json
+reviews/AUTONOMA_20261222/MAQ_D0/D0_noise.json
+reviews/AUTONOMA_20261222/MAQ_D0/d0_recovery.log
+reviews/AUTONOMA_20261222/RISPOSTA_CODEX_MAQ_CODICE_R1.txt
+reviews/AUTONOMA_20261222/maq_d2_esplorativo.log
+reviews/AUTONOMA_20261222/codex_exec_maq_codice_r3.log
+reviews/AUTONOMA_20261222/RISPOSTA_CODEX_DL_D2_TESTO_R2.txt
+reviews/AUTONOMA_20261222/codex_exec_dl_d2_riconteggio.log
+reviews/AUTONOMA_20261222/PROMPT_CODEX_DL_D2_TESTO.txt
+reviews/AUTONOMA_20261222/RISPOSTA_CODEX_COMMIT_FINALE.txt
+reviews/AUTONOMA_20261222/FINITO
+reviews/AUTONOMA_20261222/codex_round_maq_d1_riconteggio.stdout
+reviews/AUTONOMA_20261222/RISPOSTA_CODEX_MAQ_PROT_R1.txt
+reviews/AUTONOMA_20261222/codex_exec_maq_prot_r2.log
+reviews/AUTONOMA_20261222/RISPOSTA_CODEX_MAQ_D1_RICONTEGGIO.txt
+reviews/AUTONOMA_20261222/PROMPT_CODEX_MAQ_ESPL_R1.txt
+reviews/AUTONOMA_20261222/codex_round_maq_codice_r4.stdout
+reviews/AUTONOMA_20261222/codex_round_maq_espl_r1.stdout
+reviews/AUTONOMA_20261222/RISPOSTA_CODEX_MAQ_PROT_R2.txt
+reviews/AUTONOMA_20261222/sorveglia.sh
+reviews/AUTONOMA_20261222/claude_riconteggio_maq_espl.py
+reviews/AUTONOMA_20261222/PROMPT_CODEX_MAQ_PROT_R2.txt
+reviews/AUTONOMA_20261222/RISPOSTA_CODEX_MAQ_ESPL_RICONTEGGIO.txt
+reviews/AUTONOMA_20261222/STATO.md
+reviews/AUTONOMA_20261222/sessione.err
+reviews/AUTONOMA_20261222/codex_round_maq_espl_riconteggio.stdout
+reviews/AUTONOMA_20261222/codex_round_maq_codice_r2.stdout
+reviews/AUTONOMA_20261222/PROMPT_CODEX_MAQ_ESPL_RICONTEGGIO.txt
+reviews/AUTONOMA_20261222/claude_riconteggio_dl_d2.out
+reviews/AUTONOMA_20261222/codex_round_maq_espl_r2.stdout
+reviews/AUTONOMA_20261222/sorveglia.lock
+reviews/AUTONOMA_20261222/RISPOSTA_CODEX_MAQ_ESPL_R1.txt
+
+exec
+/bin/bash -lc 'for f in docs/BL_WORK_PLAN.md docs/HANDOFF.md README.md docs/PROJECT_STATUS.md; do head -65 "$f"; done
+for f in reviews/AUTONOMA_20261228_L/*.sh reviews/QUENCHING_LOCALE_20261228/codex_round.sh; do nl -ba "$f"; done' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+# Piano comune Codex–Claude — sorgente BL e quenching
+
+## Punti fissi del lavoro — decisione corrente dell'utente
+
+**Due pilastri, fase attuale solo HMI.** Questo riquadro prevale sugli ordini storici conservati sotto.
+
+1. **Sorgente BL regione per regione:** P1 e il prodotto osservativo gia costruito. La sua verifica e ancora
+   un obiettivo: mappa–bipolo dentro lo stesso SFT; confronto con osservazioni successive e ripetibilita C;
+   quindi BT, confronto bayesiano dei trasporti con un modello d'errore esplicito. Non presentare i piloti
+   pianificati o i test sintetici come validazione gia ottenuta contro il Sole. Il rapporto con i precedenti
+   bibliografici va dichiarato come replica/estensione, con le differenze di metodo documentate.
+2. **Quenching del tilt:** BQ-HMI confronta la dipendenza dall'attivita; BQ-D studia termini e forme predefiniti
+   (lineare, saturante o altre motivate prima dei nuovi fit), senza trasformare un'associazione in una causa.
+
+**BQ-M e rinviato:** HMI+MWO/eventuale MDI e ponte DPD appartengono alla fase multi-strumento futura, non
+alla fase solo HMI. Gli esiti HMI/MWO/MDI precedenti restano conservati e non vengono riabilitati dal piano.
+L'eventuale sintesi futura sorgente→campo polare (voce P gia pianificata sotto) appartiene al pilastro BL;
+non e un terzo obiettivo operativo ne una ricostruzione del campo polare gia validata.
+
+**Assegnazioni:** Claude implementa e completa i test in corso; Codex rivede metodi/codice e prepara controlli
+indipendenti, senza duplicare il lavoro. BQ-HMI prioritario; C e chiusura SFT procedono in parallelo come
+prerequisiti di BT. BQ-D richiede una specifica propria, non parte con una ricerca libera di modelli.
+Nests sospesi finche l'utente non li riattiva; SINDy e S42 completamente separati.
+Ogni nuovo compito dichiara il pilastro servito, il contributo aggiunto e lo stato (proposta, sintetici,
+misura osservata, verifica). Questo piano non congela protocolli o autorizza nuove corse/acquisizioni.
+
+### Risultati sui dati e confronto con la letteratura — 2 dicembre
+
+- Dare priorità a risultati quantitativi sui dati HMI che rispondano alle domande del piano. Usare le regole già
+  congelate e fare i controlli che servono al risultato. Nei resoconti separare misure osservate, esiti sintetici
+  e lavoro preparatorio. Indicare per ogni misura il campione, l'effetto con l'incertezza e il prossimo esito atteso.
+- Per i confronti fra modelli, quando applicabile, riportare log-verosimiglianza massimizzata, numero di parametri
+  e differenza di BIC sugli stessi dati, con la penalità e le ipotesi dichiarate. Quando le condizioni del BIC
+  formale mancano, dichiarare la sensibilità euristica della penalizzazione. Per verificare la tenuta del
+  risultato affiancare diagnostica e, secondo la domanda, controlli sintetici mirati e previsione fuori campione.
+- Usare gli articoli primari già letti e verificare le definizioni negli articoli completi quando serve. Per ogni
+  confronto chiarire che cosa coincide con il lavoro precedente, quali dati e metodi differiscono e quale
+  miglioramento o nuovo risultato l'analisi può effettivamente fornire.
+
+### Priorità operativa BQ-HMI del 30 novembre
+
+1. Allineare la bozza BQ-HMI e congelare le regole prima di leggere i tilt osservati.
+2. Dopo la ricevuta, eseguire prima il confronto L1 M0/MQ sullo stesso campione, con verifiche
+   dell'ottimo e penalità prefissate, poi il fit bayesiano L2 sull'intero campione con diagnostica e
+   controllo predittivo P2. La prima stima di β è condizionata al modello senza Joy variabile.
+3. P1, identificabilità e validazione incrociata sono verifiche successive. Il confronto a 500
+   particelle serve alla validazione predittiva. Usare le finestre notturne per le campagne lunghe,
+   coordinandole con la corsa SFT sulle coppie di sviluppo.
+4. **Esito (30 novembre, sera):** quenching con l'attività emisferica non rilevato su HMI (L1 favorisce M0; L2
+   β = −2,44 [−5,88; +1,06]; P2 «modello non adeguato»). Nota: `docs/BQ_HMI_FIRST_RESULT_20261130.md`.
+5. **Aggiunte di Claude, concordate:** studio di potenza L1 sul disegno HMI (`docs/BQ_POWER_L1_SPEC_20261130.md`,
+   notte del 30 novembre dopo la coda BQ); in BQ-D il candidato D6, pavimento della dispersione del tilt in funzione
+   del flusso, nato dalla diagnosi dei residui HMI; BQ-D in due fasi (rilevazione, poi forma solo se rilevata).
+   Prossimo risultato sul quenching: BQ-D fase 1 su HMI, al via dell'utente.
+6. **Stato del vecchio S-ID (2 dicembre, ore 10:54):** i 13 processi del pilota del 27 novembre,
+   precedentemente sospesi, non risultano più presenti. Non è accertato come né quando siano terminati.
+   Le tre catene già salvate sono presenti e leggibili in `reviews/BQ_SIZING_PILOT_20261127/CHAINS/`.
+
+### Finestra di calcolo condivisa da Codex e Claude
+
+**Decisione dell'utente del 30 novembre 2026.** Eseguire le campagne di controllo e le simulazioni lunghe BL–HMI nella finestra **18:00–09:00, ora locale Europe/Rome**. La verifica BQ a 500 particelle rientra in questa regola. Tra le 09:00 e le 18:00 dare priorità ad analisi, preparazione e prove brevi utili già previste nella tabella di marcia.
+
+**Precisazione del 2 dicembre.** La finestra 18:00–09:00 resta la regola generale. Si può anticipare una corsa
+quando la macchina è libera, i lavori diurni prioritari sono coperti e l'anticipo non rallenta un'altra corsa
+o il lancio già assegnato alla sera. Salvare ogni unità completata e usare la stessa configurazione e cartella
+# Cold restart — SHARP BL
+
+## Ripresa — 25 dicembre 2026, sessione autonoma del 24/12 (P4: esiti di S5)
+
+- **S5** (lisciatura lunga di T come nella ricostruzione SINDy; protocollo congelato rev. 4) finito il 25/12 alle 06:34; riconteggi
+  indipendenti di Claude e Codex concordi (CONFERMO/ACCETTO). **Non decidibile per potenza** con SSN al Nord e al Sud e con B<sub>r</sub>
+  al Nord (O1 a δ = 20%: 8,5%, 6,5%, 12,5%); nessun margine, O3 non superato in nessuno dei 16 scenari, **fit non ammesso** (nessun fit osservato eseguito), τ non stimato; B<sub>r</sub> Sud senza
+  supporto. Programma della nota § 34.4, tabella D (riga S5; τ; §§ 9.5–9.7; § 10.5).
+- La catena S5 → A-T → A-L → A-T-V prosegue da sola (sessione `reviews/AUTONOMA_20261224_AT/`).
+
+## Ripresa — 24 dicembre 2026, sessione autonoma (D3-R2: diagnosi, tentativo di calibrazione, chiusura di D3)
+
+- **D3-R** (terza famiglia di dinamo, programma § 33): D1 «non calibrato» (28/200 fit falliti) e M1 non adeguato; D1b non
+  eseguito. **D3-R2** (decisione di Gianluca del 23/12: calibrare cambiando solo il metodo di fit): la diagnosi su record
+  sintetici (`docs/EQ8_D3R2_DIAGNOSI.md`) mostra che i fit falliti arrivano in punti non ammissibili; la ricerca penalizzata sul
+  dominio ammissibile (S4, S4b) li recupera ma non li rende stabili secondo il criterio concordato con Codex. **D3-R2 non
+  congelato, nessun fit esplorativo osservato, D3 chiuso.** Una quarta famiglia o un nuovo metodo richiedono una decisione di
+  Gianluca.
+- **S5** parte dalla sera del 24/12 (condizione di `reviews/AUTONOMA_20261221/s5_notte.sh` riallineata a D3-R2, marcatore
+  `results/EQ8_D3R2/D3R2_CHIUSO`); poi riconteggi di Claude e Codex.
+- Bibliografia: corrigendum Dasi-Espuig e Gao 2023 letti (`docs/LITERATURE_VERIFICA_20261223.md`).
+- Compito e stato dettagliato: `reviews/AUTONOMA_20261224/COMPITO.md` e `STATO.md`; programma §§ 33 e 34.2.
+
+## Ripresa — 22 dicembre 2026 sera, sessione autonoma (chiusura di D, punti restanti della nota, terza famiglia)
+
+- **Fit di dinamo D chiuso** (decisione di Gianluca, 22/12, 19:50; programma § 31): D-L e M-AQ entrambi «modello
+  inadeguato» in D1, D1b non eseguito, nessun confronto protocollare fra le due forme, τ non stimato; i fit esplorativi non
+  mostrano un miglioramento di M2 su M1. Righe della tabella D sui punti della nota invariate; voce del fit di dinamo
+  «chiusa». La terza famiglia di modelli (passo 3 del compito) sarà un'estensione nuova e separata, che non riapre D-L e M-AQ.
+- **Punti della nota che restavano** (programma § 32): inventario con Codex; le 42 righe «bozza» verificate (numeri
+  coincidenti, tre correzioni di testo) e portate a «concordato»; **S4** (test 2, 3, 4 e previsioni 2, 3, 4 con T = ±√SSN
+  mensile) congelato ed eseguito: non decidibile per potenza o non calibrato, test 3 calibrato e indeciso (potenza non
+  stimata); test 2 al Sud opposto alla previsione (descrittivo). Riconteggi di Codex (CONFERMO) e di Claude concordi. Ogni riga della tabella D ha un esito o il motivo di non
+  decidibilità.
+- **Terza famiglia D3-R** (passo 3): in preparazione con Codex (scelta e bozza del protocollo).
+- Compito e stato dettagliato: `reviews/AUTONOMA_20261222_SERA/COMPITO.md` e `STATO.md`.
+
+## Ripresa — 22 dicembre 2026, sessione autonoma (fit esplorativo D-L, poi M-AQ con legge delle osservazioni estesa: chiuso)
+
+- **D-L, fit osservato M1/M2 esplorativo** (deviazione dichiarata prima della corsa, chiesta da Gianluca; programma § 29.1):
+  Λ_raw = 3,7·10⁻⁸, stabile con il secondo seme; l'ottimo di M2 coincide con M1 entro la precisione numerica, con q = r = 0
+  (nessun quenching); τ indefinito. Esiti di D1 invariati («modello inadeguato», «non calibrato»); l'adeguatezza di M2 resta
+  non verificata; Λ non è un test. Riconteggi di Codex (CONFERMO) e
+  di Claude concordi. Righe della tabella D invariate.
+- **M-AQ** (chiusura secondaria, diversa dalla nota) con la legge delle osservazioni estesa scelta da Gianluca (κ per
+  blocco degli sd bianchi, discrepanze OU lunghe e brevi): **congelato il 22/12** (`docs/PROTOCOL_EQ8_D_MAQ.md` rev. 3, ricevuta
+  `results/EQ8_D_MAQ/FREEZE_MAQ.json`, semi 44_700_000–44_799_999) dopo ACCETTO di Codex (protocollo giro 2, codice giro 4),
+  D0 e prova a secco senza errori; codice nuovo `scripts/eq8_maq_filter.c` e `scripts/eq8_maq_dynamo.py` (D-L e la bozza M-AQ
+  originaria non toccati). Non cieco e post hoc (dichiarato). **Corsa notturna** con il timer `bl-maq-notte` (18:00–08:55,
+  ripresa per chiave, `reviews/AUTONOMA_20261222/maq_notte.sh`). **D1 (22/12 sera): modello inadeguato** (Z = 7,14 contro
+  3,22; tappa calibrata, nessun fit fallito o instabile; restano le curtosi delle innovazioni di a e di b e
+  l'autocorrelazione a 1 CR di a); D1b non eseguito. **Fit esplorativo** (deviazione dichiarata prima della corsa):
+  Λ_raw = 5,2·10⁻⁸, stabile; ottimo di M2 uguale a M1 entro la precisione numerica, con r = 0 e q = 0,0031; Λ non è un test,
+  τ non pubblicabile. Riconteggi di Codex e di Claude concordi. Programma § 30; tabella D, voce aperta aggiornata. Timer
+  `bl-maq-notte` fermato. Decisione per Gianluca: chiudere il fit di dinamo o aprire una famiglia diversa (nuovo
+  protocollo). Stato dettagliato: `reviews/AUTONOMA_20261222/STATO.md`.
+
+## Ripresa — 21–22 dicembre 2026, sessione autonoma serale (S2 chiuso, D-L eseguito fino a D1)
+
+- **S2** (§§ 10.4–10.5 e 12 della nota, forma letterale con T = ±√SSN mensile, Nord e Sud): corsa lunga verificata,
+  riconteggi di Codex e di Claude concordi; non decidibile per potenza in entrambi gli emisferi (O1 al 20,5% e al 16,5% a
+  δ = 20%), nessun margine, O3 non superato, fit non ammesso, τ non stimato. Programma § 28, righe D aggiornate (Codex
+  ACCETTO). Tutti i punti della nota hanno una riga nella tabella D.
+- **D-L** (estensione dichiarata, programma § 27.1): protocollo rev. 6 congelato dopo quattro giri con Codex (segno dei dati
+  corretto, regole di fit), corsa D1 nella notte: **modello inadeguato** (Z = 23,44 contro 3,39) e non calibrato; D1b non
+# SHARP BL — sorgente Babcock–Leighton e quenching del tilt con HMI
+
+**Ultimo aggiornamento:** 11 dicembre 2026. Branch `v8.4-python-gianluca` (porting Python di Gianluca Santagati della
+pipeline SHARP BL v8.3 di Paolo Romano). Questo README spiega **che cosa abbiamo fatto, che cosa abbiamo ottenuto, come
+si confronta con la letteratura e che cosa si può migliorare**. La parte tecnica (installazione, avvio della pipeline,
+parametri) è in [docs/README_TECNICO.md](docs/README_TECNICO.md). Considerazioni e decisioni recenti dell'utente:
+[docs/RISULTATI_E_CONSIDERAZIONI.md](docs/RISULTATI_E_CONSIDERAZIONI.md). Piano operativo:
+[docs/BL_HMI_WORK_PLAN.md](docs/BL_HMI_WORK_PLAN.md); piano generale: [docs/BL_WORK_PLAN.md](docs/BL_WORK_PLAN.md);
+storia dettagliata: [docs/HANDOFF.md](docs/HANDOFF.md).
+
+**Come leggere i numeri.** Ogni risultato ha un'etichetta: *validato* (supera una validazione pre-registrata su
+simulazioni), *descrittivo* (stima con intervallo nominale, senza verdetto), *non rilevato*, *superato* (sostituito da
+un'analisi successiva). Un intervallo che contiene lo zero non è un limite all'effetto. Le fonti sono indicate con il
+file e il commit; i numeri sono quelli delle fonti (virgola decimale come nei documenti).
+
+---
+
+## 1. Domanda scientifica e organizzazione
+
+**Priorità dal 14 dicembre 2026: solo l'equazione (8) della [nota di aprile](docs/sharp_bl_diagnostics.pdf) (5 pagine).** Gli altri filoni (D3–D1, campo polare a più origini, seguiti di B1) sono in pausa. Si lavora con solo HMI, **senza SSN** (nemmeno come verifica). **Variante A, fedele alla nota:** T = √(proxy magnetico HMI), proporzionale a B_φ come T = √SSN nella nota; τ ha il significato della nota. **Variante B:** proxy HMI diretto (∝ B_φ²). **Tutti i test dell'equazione (8) fatti fino al 13/12 (primo test a celle, forme fisiche, potenza) usano la variante B**; la variante A si prepara con il protocollo R1/C2 rev. 3 ([bozza](docs/PROTOCOL_EQ8_HMI_R1_C2.md), [confronto con la nota](reviews/EQ8_NOTA_APRILE_CONFRONTO_20261214.md)), prima A e poi B, con revisione reciproca Claude–Codex.
+
+**Domanda centrale sul quenching (equazione 8).** A parità di ampiezza dell'attività, l'efficienza della sorgente
+Babcock–Leighton diminuisce quando l'attività cambia rapidamente? Il confronto è tra un modello dipendente dalla
+sola ampiezza, ε_BL = f(T), e un modello che usa anche il tasso di variazione, ε_BL = f(T, τ·dT/dt).
+L'efficienza ε_BL = S_BL / ΣΦ si calcola con le equazioni (9) e (13) della nota. La misuriamo dalle regioni SHARP
+separatamente per emisfero, su rotazioni di Carrington per allinearci alle sinottiche HMI. Per il confronto del progetto l'ampiezza di T e la sua
+derivata si stimano dalle immagini magnetiche HMI. Il primo proxy è il campo radiale non segnato nella fascia
+di attività, misurato dalle mappe sinottiche per emisfero. Il termine quadratico in τ·dT/dt dell'equazione 2
+predice una soppressione con la grandezza del tasso, sia in crescita sia in declino a pari ampiezza.
+[Nota scientifica di aprile 2026](docs/sharp_bl_diagnostics.pdf) · [Disegno e serie magnetica HMI](docs/EQ8_HMI_DESIGN.md)
+
+**Primo test osservativo dell'equazione (8), esito indeciso.** Su 312 celle di 172 rotazioni HMI, il contrasto tra
+tasso di variazione alto e basso è −0,380 Mm [−1,294; +0,533] a parità di ampiezza. Aggiungere il tasso riduce
+l'errore quadratico medio sui blocchi riservati dello 0,10% nel confronto principale. La verifica sintetica è
+superata. [Protocollo congelato](docs/PROTOCOL_EQ8_HMI.md) · [Risultati e riproduzione](docs/EQ8_HMI_RESULTS.md) · [Verifiche di robustezza](docs/EQ8_HMI_ROBUSTNESS.md) · [Pilota a settori complementari](docs/EQ8_HMI_SPLIT_RESULTS.md) · [Pilota con impronte SHARP mascherate](docs/EQ8_HMI_MASK_RESULTS.md) · [Efficienze e altre diagnostiche della nota](docs/EQ8_HMI_SOURCES_RESULTS.md) · [Letteratura e verifica proposta](docs/EQ8_BL_LITERATURE_AND_NEXT_TEST.md) · [Fit delle formule (1) e (2) e verifica JSOC](docs/EQ8_HMI_PHYSICAL_LAG_RESULTS.md) · [Pilota vettoriale Bφ](docs/EQ8_HMI_VECTOR_RESULTS.md)
+
+**Domanda generale** (obiettivi approvati il 25 novembre 2026 da utente, Paolo Romano e Alessandro Bonanno): quanta
+parte del campo polare osservato si spiega con la sorgente Babcock–Leighton (BL) misurata nelle regioni attive, con il
+suo eventuale quenching, e con quale errore?
+
+Nel piano i pilastri sono due (sorgente BL; quenching); qui il filone 3 (B1, B2, sintesi P) è separato per chiarezza ma
+appartiene al pilastro della sorgente BL. Tre filoni:
+
+| Filone | Domanda | Stato all’11 dicembre (in pausa dal 14/12, tranne l'equazione 8) |
+|---|---|---|
+| **1. Tilt e quenching** | L'attività riduce il tilt delle regioni bipolari? Da che cosa dipende il tilt? | Quenching con l'attività non rilevato (anche in MQ); tilt–flusso entro meno fra regioni +3,81° [+1,30; +6,33] (calibrato); Joy 25 − 24 +1,78° [−1,27; +4,61], concordanza L2 +0,32° e +0,50°; 3e −5,32° [−11,91; +1,27] (indeciso); 3f, con tutte le epoche e la posizione sul disco separata: nessun salto brusco al massimo di flusso (δ = −0,03° [−2,05; +1,77]). Campo locale (proxy ispirata a Jha, fit unico dell'8/12): quenching non rilevato, stima di segno opposto (+3,48° ± 1,39° a 16° fra 2 e 3,5 kG, descrittiva); calo del contrasto a ±50°: nessuna distorsione flusso × longitudine provata riproduce insieme contrasto e calo (3a-a), pendenza entro regione decrescente verso il bordo (3a-b, descrittivo); 3g (evoluzione graduale): non separabile con questo disegno, nessun fit osservato; confronto predittivo: B4 a 30 blocchi chiuso a 29/30, con il blocco 24 ancora fuori dai limiti; nessun confronto osservato D3–D1. |
+| **2. Sorgente BL e trasporto** (priorità dal 7/12) | Il bipolo rappresenta la mappa? Il trasporto superficiale (SFT) riproduce l'evoluzione osservata? | Mappa–bipolo chiuso (dipolo a 3 anni: mediana −0,7 %, per tipo di regione); verifica SFT completata su 48/48 coppie. Per i baricentri e il dipolo locale, BT favorisce persistenza e sola rotazione rispetto al trasporto di riferimento, su orizzonti di 1–4,5 giorni. |
+| **3. Dalla sorgente al campo polare (P)** | Le regioni misurate costruiscono il campo polare osservato? | B2: confronto con Wang su un punto per emisfero. B1: contributo di −0,105 G al riferimento, con segno sensibile al trasporto. Disegno a più origini congelato, verifica da eseguire. |
+
+Il [confronto con la letteratura](docs/LETTURA_LETTERATURA_QUADRO_20261210.md)
+riassume i tre filoni. La [nota dell’11 dicembre](reviews/NOTE_CODEX/ESITI_E_RIPRESA_PER_CLAUDE_20261211.md)
+riporta le prove sintetiche B4 e i prossimi passaggi della verifica polare.
+
+**Figure di sintesi (9/12):** `figures/RESULTS_20261209/` — verdetti BT, riepilogo SFT per grandezza, intervalli del tilt (dati in `data/*.csv`).
+
+**Fase attuale: HMI, con il ponte fra strumenti riaperto.** Il 7/12 sono state misurate 13 terne MWO–MDI–HMI del 2010 (MDI − HMI entro circa 1°); BQ-M completo (MWO 1974–2012 + MDI + HMI) dopo la verifica SFT.
+
+**Metodo di lavoro.** Le analisi con protocollo o ricevuta sono pre-registrate: protocollo scritto e congelato (SHA-256 e
+commit) prima di guardare i dati (le analisi successive non cieche sono dichiarate come tali), prove sintetiche prima delle stime, riconteggio indipendente degli output, revisione incrociata fra
+Codex e Claude, via esplicito dell'utente. Le analisi non cieche sono dichiarate.
+
+---
+
+## In una pagina: tutto quello che abbiamo fatto nel progetto
+
+# Stato del progetto
+
+## Punti fissi correnti — fase solo HMI
+
+- **Sorgente BL:** P1 gia prodotto; mappa–bipolo, C ed evoluzione osservata in preparazione/verifica;
+  BT successivo con modello d'errore. Nessuna nuova validazione contro il Sole gia ottenuta dai sintetici.
+- **Quenching:** BQ-HMI in preparazione e prove sintetiche; BQ-D successivo con specifica propria.
+- **Fuori dalla fase attuale:** BQ-M rinviato, nests sospesi; SINDy e S42 separati.
+- Claude completa implementazione/test; Codex revisioni e controlli indipendenti. Nessun nuovo carico pesante
+  mentre le prove in corso saturano la macchina. [Piano autorevole](BL_WORK_PLAN.md).
+
+Le priorita storiche sotto non prevalgono su questo riquadro.
+
+
+## Priorita correnti — 25 novembre 2026
+
+[Piano comune Codex–Claude](BL_WORK_PLAN.md), da leggere a ogni ripresa:
+
+1. **BQ-HMI:** confronto bayesiano del quenching, [bozza rev.1](PROTOCOL_BQ_HMI_DRAFT.md) pronta per revisione.
+2. **BQ-M:** estensione multi-strumento successiva a BQ-HMI, con identificabilita e confrontabilita da verificare.
+3. **C e SFT in parallelo:** [specifica C rev.2](SFT_HMI_REPEATABILITY_PLAN_DRAFT.md) per la ripetibilita e chiusura
+   del pilota mappa-bipolo; poi BT contro osservazioni successive. Nessuna sigma o posteriori reali gia stimati.
+4. **Nests:** conservati nel piano, ma lavoro sospeso su esplicita istruzione dell'utente.
+
+Inventario completato: [consegna SFT/HMI](BL_SFT_HMI_INVENTORY.md).
+Punto 1: protocollo congelato, emendamento numerico e correzioni del runner e
+del riconteggio richiesti in [revisione serale](SFT_Q4_EVENING_REVIEW_20261125.md).
+Punto 2: geometria rev.4 confermata; ripetibilita §7 attiva per decisione
+aggiornata dell'utente. Audit Codex T_OBS/header concluso: riserva conservativa
+di 86 coppie in 84 HARP; [rapporto](SFT_HMI_REPEATABILITY_METADATA_20261125.md).
+Specificare e congelare la misura prima dei pixel; nessun errore ancora
+stimato e nessuna corsa del pilota osservato.
+Il primo controlla l'approssimazione dentro il modello; il secondo il
+confronto con il Sole. Nessuno dei due piloti e ancora eseguito.
+
+**Aggiunte al piano dall'utente:** ranking bayesiano **BQ del quenching HMI**
+e **BT del trasporto superficiale HMI**. Specifiche e controlli propri da
+fissare; nessun calcolo bayesiano avviato. BT richiede criteri congelati prima
+della lettura della verifica osservativa. Le due priorita SFT restano attive.
+
+**Aggiunta successiva dell'utente:** active-region nests HMI, prima
+identificazione e contributo osservativo alla sorgente BL, poi analisi
+bayesiana delle dipendenze e del quenching. Voce N nel piano comune;
+nessun catalogo di nests gia costruito e nessuna nuova misura eseguita.
+Le candidate ricomparse P1e non sono una classificazione di nests.
+Inventario mirato concluso: 197 CSV, 8296 HARP; [consegna](HMI_NESTS_FEASIBILITY.md).
+[Note Finley e AIA/Solar Orbiter](HMI_NESTS_FINLEY_METHOD_NOTES.md), bozza metodologica
+N/bayesiana disponibile; nessun nest identificato o modello bayesiano adattato.
+
+La parte descrittiva del pilota MDI e conclusa. Q4 e eseguita, ricontata e
+letta; rapporto [MDI_PILOT_Q4_RESULTS.md](MDI_PILOT_Q4_RESULTS.md), formulazione
+rivista in aaf3d6f. Non rilanciarla. Catalogo MDI completo e nuovo T3 restano
+decisioni separate. Stato operativo e assegnazioni in [HANDOFF](HANDOFF.md).
+
+La tabella seguente conserva il quadro storico del 15 novembre; per lo stato
+operativo aggiornato usare il piano comune e [HANDOFF](HANDOFF.md).
+
+
+## Quadro storico del branch `v8.4-python-gianluca` (2026-11-15)
+
+Obiettivi: misurare un proxy osservativo della sorgente Babcock–Leighton dalle
+HARP HMI e studiarne il quenching rispetto all'attività solare. La priorità
+concordata è HMI; MDI/SMARP e l'esperimento di degradazione sono rinviati.
+
+| Livello | Stato attuale |
+     1	#!/bin/bash
+     2	# Generic resume watcher of the programme session (COMPITO, «Attese»). Usage: attesa_ripresa.sh <attesa-id> (= its unit name,
+     3	# also written by the session in ATTESA_ID). Reads ATTESA_CONDIZIONI, one condition per line (paths relative to the BL repository
+     4	# or absolute):
+     5	#   file <path>                    the file exists
+     6	#   inattiva <unit>                the systemd --user unit is inactive or failed (also when already collected: LoadState not-found);
+     7	#                                  a manager that cannot be queried or an activating/reloading/deactivating unit is NOT a match
+     8	#   riga <path> <n0> <inode> <regex>  a line matching the extended regex appears after the first <n0> lines of <path> (<n0> =
+     9	#                                  `wc -l`, <inode> = `stat -c %d:%i` when the wait was registered, or - if the file did not
+    10	#                                  exist). If the device:inode changes, the file has fewer than n0 lines, or its first n0
+    11	#                                  lines change (fingerprint taken at start), the file was rotated or truncated: it is then
+    12	#                                  scanned from the first line
+    13	# Malformed conditions (unknown kind, missing fields, invalid regex, non-numeric n0) -> immediate recovery relaunch with the
+    14	# reason; so does a file with no valid condition. On the first true condition: avvia.sh ripresa (which takes the session lock before touching the logs). No deadline.
+    15	D=/home/gianluca/BL_v8_3_stable/reviews/AUTONOMA_20261228_L
+    16	cd /home/gianluca/BL_v8_3_stable || exit 1
+    17	id="${1:?attesa-id mancante}"
+    18	C="$D/ATTESA_CONDIZIONI"
+    19	log() { echo "$(date -Is) attesa $id: $*" >> "$D/sorveglia.log"; }
+    20	bad() { log "condizioni non valide: $*"; exec "$D/avvia.sh" recupero "$id" "attesa $id con condizioni non valide: $*"; }
+    21	[ -e "$C" ] || bad "ATTESA_CONDIZIONI assente"
+    22	fp() { head -n "$2" "$1" 2>/dev/null | sha256sum | cut -c1-64; }
+    23	declare -A base h0 ino0
+    24	nvalid=0
+    25	while read -r kind a b c d || [ -n "$kind" ]; do
+    26	    [ -z "$kind" ] && continue
+    27	    case "$kind" in
+    28	        file|inattiva) [ -n "$a" ] && [ -z "$b" ] || bad "riga «$kind $a $b $c $d»" ;;
+    29	        riga) [ -n "$a" ] && [[ "$b" =~ ^[0-9]+$ ]] && [ -n "$c" ] && [ -n "$d" ] || bad "riga «$kind $a $b $c $d»"
+    30	              grep -qE -- "$d" /dev/null 2>/dev/null; [ $? -eq 2 ] && bad "regex non valida «$d»"
+    31	              ino=$(stat -c %d:%i "$a" 2>/dev/null || echo -); n=$(wc -l < "$a" 2>/dev/null || echo 0)
+    32	              if [ "$ino" = "$c" ] && [ "$n" -ge "$b" ]; then base[$a]=$b; else base[$a]=0; fi
+    33	              ino0[$a]=$ino                                    # the dev:inode that chose base (no second stat)
+    34	              h0[$a]=$(fp "$a" "${base[$a]}") ;;
+    35	        *) bad "tipo sconosciuto «$kind»" ;;
+    36	    esac
+    37	    nvalid=$((nvalid + 1))
+    38	done < "$C"
+    39	[ "$nvalid" -gt 0 ] || bad "nessuna condizione valida"
+    40	log "in attesa ($(tr '\n' ';' < "$C"))"
+    41	reason=""
+    42	while [ -z "$reason" ]; do
+    43	    while read -r kind a b c d || [ -n "$kind" ]; do
+    44	        [ -z "$kind" ] && continue
+    45	        case "$kind" in
+    46	            file) [ -e "$a" ] && { reason="file presente: $a"; break; } ;;
+    47	            inattiva)
+    48	                st=$(systemctl --user show -p ActiveState -p LoadState -p Result "$a" 2>/dev/null) || continue
+    49	                as=$(sed -n 's/^ActiveState=//p' <<< "$st"); ls_=$(sed -n 's/^LoadState=//p' <<< "$st"); rs=$(sed -n 's/^Result=//p' <<< "$st")
+    50	                case "$as" in inactive|failed) reason="unità $a non più attiva (ActiveState=$as, LoadState=$ls_, Result=$rs)"; break ;; esac ;;
+    51	            riga)
+    52	                [ -e "$a" ] || continue
+    53	                ino=$(stat -c %d:%i "$a" 2>/dev/null || echo -); n=$(wc -l < "$a")
+    54	                if [ "$ino" != "${ino0[$a]}" ] || [ "$n" -lt "${base[$a]}" ] || [ "$(fp "$a" "${base[$a]}")" != "${h0[$a]}" ]; then
+    55	                    log "$a ruotato o troncato: riletto dalla prima riga"; base[$a]=0; h0[$a]=$(fp "$a" 0); ino0[$a]=$ino
+    56	                fi
+    57	                m=$(tail -n +"$(( ${base[$a]} + 1 ))" "$a" | grep -nE -- "$d" | tail -1)   # -n: empty matching lines count too
+    58	                [ -n "$m" ] && { reason="riga in $a: $m"; break; } ;;
+    59	        esac
+    60	    done < "$C"
+    61	    [ -n "$reason" ] || sleep 60
+    62	done
+    63	log "condizione verificata: $reason"
+    64	exec "$D/avvia.sh" ripresa "$id" "$reason"
+     1	#!/bin/bash
+     2	# Single launch path of the programme session (first start, resume after a wait, watchdog relaunch, recovery).
+     3	# Usage: avvia.sh [avvio | ripresa <attesa-id> <reason> | rilancio <reason> | recupero <attesa-id> <reason>]
+     4	# ripresa and recupero act only if IN_ATTESA_CORSA exists and ATTESA_ID equals <attesa-id>, both checked under the lock.
+     5	# Order: session lock first (kept by the claude process through fd 9 for its whole life) -> marker re-check under the lock ->
+     6	# log rotation with verified mv -> new logs -> claude. Nothing is truncated before the lock is held.
+     7	D=/home/gianluca/BL_v8_3_stable/reviews/AUTONOMA_20261228_L
+     8	cd /home/gianluca/BL_v8_3_stable || exit 1
+     9	say() { echo "$(date -Is) avvia(${mode}): $*" >> "$D/sorveglia.log"; }
+    10	mode="${1:-avvio}"
+    11	exec 9> "$D/sessione.lock"
+    12	flock -n 9 || { say "un'altra sessione tiene il lock: uscita"; exit 0; }
+    13	{ [ -e "$D/FINITO" ] || [ -e "$D/FERMO_PER_DECISIONE" ]; } && { say "FINITO o FERMO_PER_DECISIONE presente: uscita"; exit 0; }
+    14	case "$mode" in
+    15	    avvio) reason="primo avvio" ;;
+    16	    ripresa) [ -e "$D/IN_ATTESA_CORSA" ] && [ "$(cat "$D/ATTESA_ID" 2>/dev/null)" = "$2" ] \
+    17	                 || { say "attesa $2 superata (IN_ATTESA_CORSA assente o ATTESA_ID diverso): uscita"; exit 0; }
+    18	             reason="ripresa dall'attesa $2: $3" ;;
+    19	    rilancio) [ -e "$D/IN_ATTESA_CORSA" ] && { say "in attesa: nessun rilancio"; exit 0; }; reason="rilancio del sorvegliante: $2" ;;
+    20	    recupero) [ -e "$D/IN_ATTESA_CORSA" ] && [ "$(cat "$D/ATTESA_ID" 2>/dev/null)" = "$2" ] \
+    21	                 || { say "recupero dell'attesa $2 superato (IN_ATTESA_CORSA assente o ATTESA_ID diverso): uscita"; exit 0; }
+    22	              reason="recupero dell'attesa $2: $3" ;;
+    23	    *) say "modo sconosciuto"; exit 1 ;;
+    24	esac
+    25	ts=$(date +%Y%m%d_%H%M%S)_$$
+    26	for f in sessione.jsonl sessione.err; do
+    27	    if [ -e "$D/$f" ]; then
+    28	        mv -n "$D/$f" "$D/${f%.*}_$ts.${f##*.}" && [ ! -e "$D/$f" ] || {
+    29	            echo "archiviazione di $f non riuscita ($(date -Is))" > "$D/FERMO_PER_DECISIONE"; say "FERMO: archiviazione di $f"; exit 1; }
+    30	    fi
+    31	done
+    32	echo "$(date -Is) $reason" > "$D/MOTIVO_RIPRESA"; say "$reason"
+    33	touch "$D/AVVIATA"
+    34	exec > "$D/sessione.jsonl" 2> "$D/sessione.err"
+    35	export PATH="$HOME/.local/bin:/usr/bin:/bin"
+    36	exec claude -p "Esegui il compito descritto in reviews/AUTONOMA_20261228_L/COMPITO.md (leggilo tutto prima di iniziare): il programma L (quenching dinamico nella singola regione HMI: L2 pilota e calibrazione, congelamento L1+L2, codice, campagna L2, eventuale apertura L4, esito), SEMPRE in revisione mutua con Codex. Sei una sessione autonoma: nessuno risponde a domande; documenta tutto in reviews/AUTONOMA_20261228_L/STATO.md e raccogli le decisioni per Gianluca in DECISIONI_PER_GIANLUCA.md. Se STATO.md mostra lavoro già fatto (sessione rilanciata dopo un limite o dopo un'attesa), cancella IN_ATTESA_CORSA se esiste e riprendi dal passo interrotto." \
+    37	  --model claude-opus-5-5 \
+    38	  --allowedTools "Bash" "Edit" "Write" "Read" "Glob" "Grep" \
+    39	  --disallowedTools "Bash(git push --force*)" "Bash(git push -f*)" "Bash(git reset --hard*)" "Bash(rm -rf /*)" "Bash(git clean*)" "Bash(git add -A*)" \
+    40	  --add-dir /storage/shared/gianluca /tmp /home/gianluca/MWO-HMI-MDI-Polar-Flux-Signed-Sunspots \
+    41	  --output-format stream-json --verbose
+     1	#!/bin/bash
+     2	# Watchdog (Gianluca 21/12: «se finiscono i crediti a te o codex, aspettate che tornino per ripartire»), every 30 min.
+     3	# Relaunch the evening session only if: after 20:00; FINITO / FERMO_PER_DECISIONE absent; session lock free; the last
+     4	# session stopped on a usage/credit limit (terminal event only: last result, else last assistant text) at least 30 minutes ago (latest write of JSONL and
+     5	# stderr). Any other stop, a missing log or a failed launch -> FERMO_PER_DECISIONE (no relaunch).
+     6	D=/home/gianluca/BL_v8_3_stable/reviews/AUTONOMA_20261228_L
+     7	LOG=$D/sorveglia.log
+     8	say() { echo "$(date -Is) $*" >> "$LOG"; }
+     9	stop() { echo "$* ($(date -Is)); il sorvegliante non rilancia. Vedere sessione*.jsonl/err e STATO.md." > "$D/FERMO_PER_DECISIONE"; say "FERMO: $*"; exit 0; }
+    10	exec 7> "$D/sorveglia.lock"; flock -n 7 || exit 0                    # one watchdog at a time (whole run under this lock)
+    11	{ [ -e "$D/FINITO" ] || [ -e "$D/FERMO_PER_DECISIONE" ]; } && exit 0
+    12	[ -e "$D/AVVIATA" ] || exit 0                                       # the chain launcher has not started the session yet
+    13	relaunch() {  # single launch path: avvia.sh takes the session lock before rotating the logs
+    14	    systemd-run --user --unit="bl-claude-l-rilancio-$(date +%Y%m%d_%H%M%S)_$$" --collect -p MemoryMax=12G -p MemorySwapMax=0 \
+    15	      -E PATH="$HOME/.local/bin:/usr/bin:/bin" -E HOME="$HOME" "$D/avvia.sh" "$@" || stop "rilancio systemd non riuscito"
+    16	    say "sessione rilanciata: $*"; exit 0; }
+    17	if [ -e "$D/IN_ATTESA_CORSA" ]; then
+    18	    # recovery of a wait left without a live watcher (failed start, or the session died before clearing IN_ATTESA_CORSA)
+    19	    u=$(cat "$D/ATTESA_ID" 2>/dev/null); [ -n "$u" ] || stop "IN_ATTESA_CORSA senza ATTESA_ID"
+    20	    units=("$u.service")
+    21	    case "$u" in
+    22	        bl-claude-l-crediti-*) units+=("$u.timer") ;;
+    23	    esac
+    24	    for unit in "${units[@]}"; do
+    25	        info=$(systemctl --user show -p LoadState -p ActiveState "$unit" 2>/dev/null)
+    26	        load=$(sed -n 's/^LoadState=//p' <<< "$info")
+    27	        st=$(sed -n 's/^ActiveState=//p' <<< "$info")
+    28	        [ "$load" = not-found ] && continue
+    29	        case "$st" in
+    30	            inactive|failed) ;;
+    31	            "") say "stato non disponibile per $unit"; exit 0 ;;
+    32	            *) exit 0 ;;
+    33	        esac
+    34	    done
+    35	    st="inactive/failed"
+    36	    exec 8> "$D/sessione.lock"; flock -n 8 || exit 0; flock -u 8; exec 8>&-
+    37	    relaunch recupero "$u" "attesa $u senza processo (ActiveState=$st) con IN_ATTESA_CORSA presente"
+    38	fi
+    39	true                                       # the chain launcher has not started the session yet
+    40	exec 8> "$D/sessione.lock"
+    41	flock -n 8 || { say "sessione attiva (lock occupato)"; exit 0; }
+    42	flock -u 8; exec 8>&-
+    43	{ [ -e "$D/FINITO" ] || [ -e "$D/FERMO_PER_DECISIONE" ] || [ -e "$D/IN_ATTESA_CORSA" ]; } && exit 0  # re-checked after the lock test
+    44	[ -s "$D/sessione.jsonl" ] || stop "registro della sessione assente dopo l avvio (lancio iniziale fallito?)"
+    45	last=$(stat -c %Y "$D/sessione.jsonl"); [ -e "$D/sessione.err" ] && e=$(stat -c %Y "$D/sessione.err") && [ "$e" -gt "$last" ] && last=$e
+    46	age=$(( $(date +%s) - last ))
+    47	python3 - "$D/sessione.jsonl" <<'PY'
+    48	# terminal event only, and only an API error: the last «result» must have is_error = true with a limit text; if the process
+    49	# died without a result, the last assistant event must be an API error message (is_api_error_message, error = rate_limit or
+    50	# a limit text)
+    51	import json, re, sys
+    52	pat = re.compile(r"^\s*(You've hit your (session|usage|weekly|daily) limit\b|Claude AI usage limit reached\b|API Error: (Overloaded|Rate limit|429|529)\b|(Error: )?(Your (workspace|account) is )?out of credits\b)", re.I)
+    53	# explicit limit / transient-overload messages only, anchored at the start of the terminal message; «API Error: Overloaded»
+    54	# is a transient API condition and is treated like a limit (retry after 30 minutes), not as a decision for Gianluca
+    55	last_result, last_assistant = None, None
+    56	for l in open(sys.argv[1], errors="replace"):
+    57	    try:
+    58	        d = json.loads(l)
+    59	    except Exception:
+    60	        continue
+    61	    if d.get("type") == "result":
+    62	        last_result = d
+    63	    elif d.get("type") == "assistant":
+    64	        last_assistant = d
+    65	def text(d):
+    66	    m = d.get("message") if isinstance(d.get("message"), dict) else {}
+    67	    return " ".join(c.get("text", "") for c in (m.get("content") or []) if isinstance(c, dict) and c.get("type") == "text")
+    68	if last_result is not None:
+    69	    ok = last_result.get("is_error") is True and bool(pat.search(str(last_result.get("result", ""))))
+    70	elif last_assistant is not None:
+    71	    ok = last_assistant.get("is_api_error_message") is True and (
+    72	        last_assistant.get("error") == "rate_limit" or bool(pat.search(text(last_assistant))))
+    73	else:
+    74	    ok = False
+    75	sys.exit(0 if ok else 1)
+    76	PY
+    77	if [ $? -ne 0 ]; then
+    78	    # ordinary end of the session without FINITO/FERMO and without a usage limit (e.g. a turn closed while sub-agents were
+    79	    # running, 27/12): relaunch after 2 minutes instead of stopping (Gianluca 28/12: «abbiamo perso una notte»), at most 6
+    80	    # ordinary relaunches per day; beyond that, stop for a human check
+    81	    if [ "$age" -lt 120 ]; then say "sessione terminata senza limite, ultima scrittura ${age}s fa: attendo"; exit 0; fi
+    82	    today=$(date +%F); n=$(grep -c "^$today" "$D/RILANCI_ORDINARI" 2>/dev/null); n=${n:-0}
+    83	    [ "$n" -ge 6 ] && stop "sessione terminata senza FINITO e senza limite per la settima volta oggi"
+    84	    echo "$today $(date +%T)" >> "$D/RILANCI_ORDINARI"
+    85	    relaunch rilancio "sessione terminata senza FINITO né limite d'uso (rilancio ordinario $((n + 1))/6 di oggi)"
+    86	fi
+    87	if [ "$age" -lt 1800 ]; then say "limite d'uso, ultima scrittura ${age}s fa: attendo 30 minuti"; exit 0; fi
+    88	relaunch rilancio "limite d'uso superato da ${age}s"
+     1	#!/bin/bash
+     2	# Uso: bash codex_round.sh NOME  (legge PROMPT_CODEX_NOME.txt, scrive RISPOSTA_CODEX_NOME.txt e codex_exec_nome.log)
+     3	# Ogni tentativo precedente viene archiviato con data e ora; esce con il codice di codex exec e con 3 se la risposta non è
+     4	# stata scritta in questo tentativo. Stampa «exit N».
+     5	set -u
+     6	D=/home/gianluca/BL_v8_3_stable/reviews/QUENCHING_LOCALE_20261228/codex
+     7	N="$1"; low=$(echo "$N" | tr 'A-Z' 'a-z'); ts=$(date +%Y%m%d_%H%M%S)_$$
+     8	R="$D/RISPOSTA_CODEX_${N}.txt"; L="$D/codex_exec_${low}.log"
+     9	if [ -e "$R" ]; then mv -n "$R" "$D/RISPOSTA_CODEX_${N}_tentativo_$ts.txt" && [ ! -e "$R" ] || { echo "exit 4 (archiviazione della risposta non riuscita)"; exit 4; }; fi
+    10	if [ -e "$L" ]; then mv -n "$L" "$D/codex_exec_${low}_tentativo_$ts.log" && [ ! -e "$L" ] || { echo "exit 4 (archiviazione del log non riuscita)"; exit 4; }; fi
+    11	start=$(date +%s)
+    12	/home/gianluca/.local/bin/codex exec -C /home/gianluca/BL_v8_3_stable -s read-only --skip-git-repo-check -o "$R" "$(cat "$D/PROMPT_CODEX_${N}.txt")" > "$L" 2>&1 < /dev/null
+    13	rc=$?
+    14	if [ $rc -eq 0 ] && { [ ! -s "$R" ] || [ "$(stat -c %Y "$R")" -lt "$start" ]; }; then rc=3; fi
+    15	echo "exit $rc"; [ -e "$R" ] && cat "$R"; grep -iE "out of credits|usage limit|rate.?limit" "$L" | tail -1
+    16	exit $rc
+
+exec
+/bin/bash -lc "cat reviews/AUTONOMA_20261228_L/STATO.md reviews/AUTONOMA_20261227_P11/STATO.md
+ls -l reviews/AUTONOMA_20261228_L reviews/AUTONOMA_20261227_P11
+ls -ld scripts/local_dq_l14.py /tmp/claude-1004/l2_pilot reviews/QUENCHING_LOCALE_20261228/PILOTA_COSTO_REPORT.md
+rg -n '48|L4|τ_loc|margine|colonne|unic|chiav|allow|calibr' docs/PROTOCOL_LOCAL_DQ_L{1,2}_DRAFT.md" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+# Stato della sessione autonoma L (programma L, quenching dinamico locale)
+
+- **28/12 ~16:50 — preparazione (Claude interattivo).** Cartella creata su richiesta di Gianluca («fai un programma che giri in
+  automatico e nel quale vi revisionate mutuamente»). Stato del programma al passaggio: L0 chiuso (ESITO_L0.md, CONFERMO di Codex);
+  L1 rev. 2 ACCETTO di Codex; L2 rev. 2 concordata (giro 2), manca il pilota di costo; un sotto-agente della sessione interattiva sta
+  scrivendo `scripts/local_dq_l14.py` e il pilota, rapporto atteso in `reviews/QUENCHING_LOCALE_20261228/PILOTA_COSTO_REPORT.md`.
+  Download a 3 ore in corso (`bl-download-3h`). P11 in pausa. COMPITO.md rivisto da Codex prima dell'avvio (vedi sotto).
+# STATO della sessione autonoma P11
+
+- **27/12/2026 sera — preparazione (sessione interattiva di Claude).** Piano P11 ACCETTO (Codex giro 2); P11a protocollo rev. 3
+  ACCETTO (giro 3); P11b protocollo rev. 3 ACCETTO (giro 3); decisioni di Gianluca: modifica § 16 per P11c–d, accesso diagnostico in
+  P11b; commit ffcca03 (pushato). Gianluca: «fate un programma che giri in automatico con Codex» → questa sessione autonoma.
+- **Lettore di P11a:** `scripts/eq8_p11a.py` scritto da un agente della sessione interattiva (vedi la voce successiva per l'esito
+  delle sue prove). Non è ancora stato rivisto da Claude né da Codex, non è congelato, non ha girato su results/.
+- **27/12 ~17:00 — esito dell'agente sul lettore P11a** (`scripts/eq8_p11a.py`, file nuovo unico; nessun file esistente toccato;
+  `results/EQ8_P11A/` non esiste). Selftest OK. Prova a secco completa (`dry --out /tmp/claude-1004/p11a_scratch/dryfull --limit 0`,
+  30 s, 0,4 GB): riconteggi uguali ai valori salvati in tutti i disegni (P10b, A-T-V, A-L FINE, B1; soglia B1 nodo 4 C2 = 5,103261).
+  `freeze`/`run` provati solo in sandbox /tmp (uscite identiche alla prova a secco; rifiuti corretti). Nessuna parte in
+  NotImplementedError. **Dichiarare a Codex e nella ricevuta:** la prova a secco completa (sole repliche sintetiche, nessuna risposta
+  osservata) è stata eseguita prima del congelamento; i numeri sono in /tmp e non sono esiti ufficiali.
+  Scelte dichiarate dall'agente dove il protocollo non è esplicito (anche in `MDE_SUMMARY_P11A.json → declared_choices`): (1) α
+  simultaneo della famiglia anche per Λ₁₀; (2) nodi G2 non realizzati di A-L = buchi, contano in m₂; (3) stabilità «incompleta» se
+  dopo il nodo stabile non c'è nodo verificabile; (4) arresto storico P10b su C2, R1 e C2sp; (5) «verifiche insufficienti» per varianti
+  B1, nodi periferici e curve B1 a c = 0,05/0,20; (6) Λ₁₀ in B1 solo dove esiste ver M0; (7) taglio ≤ 2009 variante (i) con la regola di
+  fine di H6 impostando temporaneamente `H.END_DATE` (ripristinato), variante (ii) celle con centro ≤ 31/12/2009; (8)
+  `A.S["theta"] = fixed_theta("hmi")`; (9) impronte anche di `python/sharpbl/{__init__,cycle,cycle_boundary,provenance}.py`.
+  Diagnostica in processo figlio «spawn» (audit hook di eq8_al_bayes e modifiche di eq8_b1_mwo al runner). Chi importa lo script
+  deve usare `PYTHONDONTWRITEBYTECODE=1`. **Queste scelte vanno sottoposte a Codex nella revisione del codice.**
+- **Prossimo passo della sessione autonoma:** revisione del codice P11a (Claude, poi Codex fino ad ACCETTO) → copia congelata →
+  freeze → run → riconteggi; in parallelo P11b-1.
+
+## Sessione autonoma (avvio 27/12/2026 16:42, «primo avvio»)
+
+- **16:45** — letti COMPITO.md, piano P11, requisito, decisioni, protocolli P11a rev. 3 e P11b rev. 3. Timer `bl-sorveglia-p11`
+  attivo e punta a `reviews/AUTONOMA_20261227_P11/sorveglia.sh` (verificato). Macchina libera (carico 0,2; 15 GB disponibili).
+  Modifica non registrata in `docs/PROTOCOL_EQ8_P11B_DRAFT.md`: solo l'intestazione (rev. 3, ACCETTO al giro 3), da committare.
+  Passo in corso: **P11a, revisione del codice di Claude**.
+- **16:46** — revisione di Claude del lettore P11a: nessuna obiezione bloccante (cr = floor(x) nel catalogo MWO, quindi centro =
+  cr + 0,5 nella variante (ii)); `selftest` OK. Giro 1 di Codex sul codice lanciato (`PROMPT_CODEX_P11A_CODICE_R1.txt`).
+  In parallelo due agenti: dimostrazione E1/H6 (→ `P11B1_EQUIVALENZA_E1_H6.md`, `scripts/eq8_p11b_bipoles.py`) e selettore P11b-1
+  (→ `scripts/eq8_p11b.py`, prove solo in /tmp). Io: espansione dei semi per la fascia 874_000_000–874_999_999.
+- **16:47–16:50 — P11a congelato ed eseguito.** Codex sul codice: MODIFICO al giro 1 (3 punti: controllo l/j delle righe proxy P10b,
+  (b, k) = (0, 0) per mix/taud A-L, DECLARED_CHOICES e PRE_FREEZE nella ricevuta; applicati), **ACCETTO al giro 2**
+  (`RISPOSTA_CODEX_P11A_CODICE_R2.txt`; conferma anche che le due varianti del taglio MWO coincidono perché l'ultima cella C2 ≤ 2009 è
+  alla CR 2059). Copia congelata `docs/PROTOCOL_EQ8_P11A.md`; `freeze` → `results/EQ8_P11A/FREEZE_P11A.json` sha256 8d53547b…;
+  corsa `bl-p11a-corsa` 36 s, success; RUN_RECEIPT sha256 3fe3abcc…; prodotti: MDE 9342b478…, NULLS d94c781e…, SUMMARY 933f3938…,
+  DESIGN fbe74271…, B1_LAMBDA 9f616cdc…. Riconteggio indipendente di Codex lanciato (`PROMPT_CODEX_P11A_RICONTEGGIO_R1.txt`);
+  riconteggio di Claude con script separato in corso. Espansione dei semi P11b scritta (`P11B_SEMI_ESPANSIONE.md`, nessuna collisione).
+- **17:00–17:10 — P11a CHIUSO.** Riconteggio di Claude (`scripts/eq8_p11a_recount_claude.py`) 0 differenze; riconteggio
+  indipendente di Codex **CONFERMO** (`RISPOSTA_CODEX_P11A_RICONTEGGIO_R1.txt`); testo degli esiti `ESITO_P11A.md`: Codex MODIFICO
+  al giro 1 (punti 2–6 applicati), **ACCETTO al giro 2**. Esito: nessun MDE80 decisionale; HMI 03 C2 non decidibile per potenza.
+- **17:05 — agente E1/H6 concluso:** `P11B1_EQUIVALENZA_E1_H6.md` + `scripts/eq8_p11b_bipoles.py` (17 controlli superati):
+  equivalenza **non dimostrata** come fattore costante esatto (vale solo al primo ordine con k = 1, scarti fino a 0,7 % HMI e 1,5 %
+  MWO su bipoli artificiali) → MDI non ammissibile per P11c salvo diverso parere di Codex. Da sottoporre a Codex nella revisione di P11b-1.
+- **Analisi dei costi di P11b-3 (in corso):** misure su HMI: REML R1 0,125 s per valutazione (n = 1938), C2 0,10 s (Σ_C2 costruita
+  da R1); Precomp 1441 nodi 2,5 s (R1), 0,23 s (C2). Con la procedura § 6 letterale (blocchi, G0+G1, alternanze REML su R1 in ogni
+  replica) la stima è ~0,5 h per replica HMI e ~16 h per MWO R1 (n ≈ 5350): il pilota sarebbe fuori dal tetto di 48 h di diversi
+  ordini di grandezza. Da documentare e discutere con Codex (revisione del § 6 prima del congelamento).
+- **17:20 — P11b-1, codice del selettore** (`scripts/eq8_p11b.py`, agente; prova a secco /tmp/claude-p11b/dry1_review): HMI 03
+  ammissibile; MWO ≤ 2009 ammissibile su C2 (519 celle, 37/37 addestramenti); MDI ARISE inammissibile (una sola cella del ciclo 24,
+  addestramenti dei blocchi 3–5 sotto 100 celle; S_MDI/S_MWO = 0,006) → **scelta MWO** (anche indipendentemente dall'equivalenza).
+  Riscontro con P11a: tagli (i), (ii) identici a DESIGN_P11A.csv. Punto aperto: rango R1 nell'ultimo addestramento MWO (ciclo 24
+  parziale). Revisione di Codex lanciata (`PROMPT_CODEX_P11B1_CODICE_R1.txt`).
+- **17:30 — costi di P11b-2/3** (`P11B_COSTI.md`): Woodbury su R1 (MWO 0,3 s per valutazione REML contro 5,5 s densa); procedura
+  letterale del § 6 ≈ 4,5 h per replica MWO → ~1200 volte il tetto di 48 h; proposta di rev. 4 (ristima in C2 a forma chiusa per
+  replica, scelta per blocchi solo su sottoinsieme, bande ridotte) inviata a Codex (`PROMPT_CODEX_P11B_COSTI_R1.txt`).
+- **17:50 — P11b rev. 4.** Codex sui costi: MODIFICO con testi sostitutivi per §§ 4, 6, 7 (ristima REML in C2 a forma chiusa per
+  replica con la famiglia scelta sul dato; bande con parametri di blocco osservati fissi, scenari 1–5 × M0/M1; controllo di stabilità
+  descrittivo su 32 verifiche; 109 941 repliche con 7 scenari). Codex su P11b-1: MODIFICO (regola del rango R1 per addestramento,
+  riscontro HMI nativo dopo il congelamento, NOAA ARISE non applicabile, cicli MDI da `cyc_m`, prove più severe) e ACCETTO del
+  verdetto E1/H6 («non dimostrata», MDI inammissibile) con 4 correzioni di forma. Trascritto tutto in `docs/PROTOCOL_EQ8_P11B_DRAFT.md`
+  (rev. 4); **Codex ACCETTO della trascrizione** (`RISPOSTA_CODEX_P11B_REV4_R1.txt`). Correzioni di codice affidate agli agenti
+  autori (selettore; bipoli/dimostrazione). Decisione informativa D1 in `DECISIONI_PER_GIANLUCA.md`.
+  Prossimo: modulo condiviso `scripts/eq8_p11_joint.py` (rumore G0/G1 R1 Woodbury e C2 forma chiusa, REML/addestramento, operatori
+  fuori blocco, statistiche, Λ congiunti, generatori dei 13 scenari).
+- **18:00** — commit eee264a (rev. 4 P11b). Agente del modulo congiunto avviato. Decisione **D2** scritta (rumore nelle repliche di
+  P11c: raccomandazione A); serve prima del congelamento di P11c. Inizio bozza del protocollo P11c.
+- **18:15** — bozza `docs/PROTOCOL_EQ8_P11C_DRAFT.md` rev. 1 (Claude) inviata a Codex (giro 1). In corso: agente selettore
+  (correzioni P11b-1, freeze1/choose), agente bipoli (correzioni di forma E1/H6), agente modulo congiunto.
+- **18:25** — dimostrazione E1/H6 rev. 2 (correzioni di Codex punti 5–6 applicate dall'agente): controesempio in testa
+  (G(δ) = 1,001270 a 10°, 1,005095 a 20°), originali obbligatori nello script con impronte (sha256 857db81e…), 19/19 controlli superati.
+  Verdetto invariato: non dimostrata, MDI inammissibile. Da far riscontrare a Codex insieme al codice P11b-1 (giro 2).
+- **18:35** — selettore P11b-1 corretto (agente): regola R1 per addestramento (MWO 5349/5355 predizioni R1, blocco 36 ridotto, 0/6),
+  freeze1/choose implementati e provati in /tmp; scelta MWO. Giro 2 di Codex lanciato (`PROMPT_CODEX_P11B1_CODICE_R2.txt`).
+- **18:50** — P11c: Codex MODIFICO al giro 1 (11 punti con testi); rev. 2 scritta (testi di Codex integrali + reticolo comune di 205
+  verità per le inversioni, matrice delle nulle 17/6, miscele 18 combinazioni, semi 875 M, costo ~216 000 repliche ≈ 45 h); giro 2 lanciato.
+- **17:18–17:25 (ora reale; le ore precedenti in questo file erano stimate in eccesso di ~1 h) — P11b-1 CHIUSO.** Codex ACCETTO al
+  giro 2 su selettore e dimostrazione E1/H6 rev. 2. Protocollo P11b rev. 4 congelato: `docs/PROTOCOL_EQ8_P11B.md`. Primo `freeze1`
+  (17:19) fermato dopo i prodotti e prima della ricevuta (guardia di lettura sui prodotti in results/): prodotti spostati in
+  /tmp/claude-p11b/freeze_tentativo1_fallito; correzione di una riga (`allow` dei prodotti) **ACCETTO di Codex al giro 3**;
+  `freeze1` ripetuto alle 17:20: `results/EQ8_P11B/FREEZE_P11B1.json` sha256 1ef6f15e…; CHOICE 4550e846…, DESIGN 5e0ea140…,
+  FOLDS 338d94a4…, MATCH_AUDIT 29521ba4…, MEMBERS 2cbd392e…; `choose`: **MWO** («MWO ammissibile, MDI non ammissibile»).
+  Riscontro HMI a pesi nativi (`P11A_NATIVE_HMI.json`): **match True** (n = 255, Q = 1,5100322605e-12 = P11a). Nota: il sottocomando
+  congelato non metteva il generatore E-b nella lista positiva prima dell'impronta: eseguito importando il modulo congelato e
+  aggiungendo solo `allow(GENERATOR_EB)` (script invariato, impronta verificata); dichiarato.
+
+## Ripresa 27/12/2026 21:05 (rilancio del sorvegliante dopo il limite d'uso; sessioni 18:05, 19:05, 20:05 terminate subito per limite)
+
+- **21:05** — `IN_ATTESA_CORSA` assente. Stato verificato con Git: ultimo commit 9971023 (P11b-1 congelato, P11c rev. 2). Non committati:
+  `scripts/eq8_p11_joint.py` (modulo congiunto, agente interrotto alle 17:27), `RISPOSTA_CODEX_P11C_PROTOCOLLO_R2.txt` (Codex
+  **MODIFICO al giro 2** su P11c, 10 punti: soglia/p di Λ, reticolo 201 verità e fibre, 500 calibrazioni e verifica di copertura, O2 e
+  HMI sola con 28 coppie di confine, nulle 21/6, alternative/O3, miscele ed etichette, semi 875 M a intervalli contigui, costo sul
+  manifest). Selftest del modulo congiunto (MEMBERS congelato): **2 controlli falliti** (`joint_strong_M2_recovered` sul giocattolo,
+  `real_designs_dense_vs_fast` NaN su MWO R1); `MEMBERS_DEFAULT` punta ancora a /tmp.
+- **21:15** — due agenti: (1) completamento del modulo congiunto + driver del pilota `scripts/eq8_p11b3_pilot.py` (timing, run a
+  lotti con tetto 48 h, summarize, freeze); (2) driver della diagnosi P11b-2 `scripts/eq8_p11b2_diag.py` (processo isolato, ACCESS.json,
+  solo aggregati in uscita, GeneratorParams privato). Nessuna risposta osservata letta. Io: P11c rev. 3 sui punti del giro 2.
+  Prossimo: revisione di Claude dei due driver → Codex fino ad ACCETTO → congelamento P11b-2/3 (FREEZE_P11B2) → `run` diagnosi.
+- **21:30 — P11c rev. 3 (bozza) ACCETTO di Codex al giro 3** (`RISPOSTA_CODEX_P11C_PROTOCOLLO_R3.txt`): testi del giro 2 (punti 2–10)
+  trascritti integralmente; 201 verità di base, 21 nulle Λ₂₁ / 6 M0 Λ₁₀, soglia 990°/999, semi 875 M a intervalli contigui, costo
+  da rimisurare sul manifest. **Congelamento sospeso** fino a: D2 di Gianluca, doppio riscontro e revisione di P11b, costo sul
+  manifest espanso, ACCETTO sul codice P11c, controllo indipendente di Codex. Riscontro dei semi 874 M di Codex in corso.
+- **21:45 — semi P11b.** Riscontro indipendente di Codex (`RISPOSTA_CODEX_P11B_SEMI_R1.txt`): formula iniettiva (378 811 chiavi,
+  massimo 874_990_999), nessuna collisione con prenotazioni; tre difetti nel modulo congiunto (preparazione artificiale con f = 1 invece
+  di f = 0, `streams` senza controllo di fascia, SeedSequence da intero estratto in [0, 2⁶²)) → inoltrati all'agente del modulo;
+  due script BQ con basi libere (`bq_cv_psi_smc.py`, `bq_full_posterior.py`) → risolti con riserva esplicita e divieto nel registro
+  (nota 7). Riserva 874 M e prenotazione 875 M scritte in `docs/SEED_REGISTRY.md` (prima del primo lancio). Da far confermare a
+  Codex insieme alla revisione del codice P11b-2/3.
+
+## Ripresa 28/12/2026 ~10:15 (rilancio manuale di Claude interattivo, su richiesta di Gianluca)
+
+- La sessione del 27/12 21:05 ha chiuso il turno alle ~21:20 mentre due sotto-agenti lavoravano (modulo congiunto + pilota
+  P11b-3; driver diagnosi P11b-2): sono stati interrotti alla chiusura del processo. Il sorvegliante ha scritto FERMO (21:35)
+  non vedendo un limite d'uso; archiviato come `FERMO_PER_DECISIONE_20261228_101522`.
+- **D2 decisa da Gianluca: opzione A** (vedi `DECISIONI_PER_GIANLUCA.md`). Il congelamento di P11c resta subordinato agli altri
+  prerequisiti già elencati (doppio riscontro e revisione di P11b, costo sul manifest, ACCETTO sul codice, controllo di Codex).
+- **Regola aggiunta (Claude interattivo):** non terminare mai il turno mentre ci sono sotto-agenti in esecuzione: attendi le loro
+  notifiche; se l'attesa è lunga, lavora in primo piano o usa `IN_ATTESA_CORSA` con ripresa programmata. Verifica prima lo stato
+  dei file lasciati a metà (`scripts/eq8_p11_joint.py`, `scripts/eq8_p11b3_pilot.py`, `scripts/eq8_p11b2_diag.py`).
+
+## Sessione autonoma 28/12/2026 10:15 («primo avvio» dopo la ripresa manuale)
+
+- **10:20** — `IN_ATTESA_CORSA` assente; ultimo commit bfb87da. Verifica dei file lasciati a metà: `scripts/eq8_p11_joint.py`
+  **selftest OK** (tutti i controlli, compresi `joint_strong_M2_recovered` e `real_designs_dense_vs_fast_le_1e-8`; 29 s;
+  `MEMBERS_DEFAULT` = `results/EQ8_P11B/MEMBERS.csv`). `scripts/eq8_p11b2_diag.py`: selftest **fallisce** (interfaccia
+  disallineata: scrive npz, il modulo congiunto legge JSON `P11B_GENERATOR_PARAMS_V1` con impronta attesa).
+  `scripts/eq8_p11b3_pilot.py`: **assente**. Due agenti: (1) allineamento e completamento del driver P11b-2 (selftest, dry con
+  risposte artificiali); (2) driver del pilota P11b-3 (selftest, prova breve di timing in /tmp, proiezione del costo). Nessuno
+  dei due legge risposte osservate né modifica il modulo congiunto. Io: revisione di Claude del modulo congiunto contro P11b §§ 4–7,
+  poi giro 1 di Codex sul modulo.
+- **10:24 — Codex sul modulo congiunto, giro 1: MODIFICO** (`RISPOSTA_CODEX_P11B_JOINT_CODICE_R1.txt`, 6 bloccanti + 3). Punto 1
+  (perimetro): il file privato dei generatori avrebbe esportato beta_num, c_m1 (stima osservata di c!) e residui individuali,
+  vietati dal § 1 passo 2. Soluzione di Claude dentro il protocollo: file `P11B_NOISE_PARAMS_V2` con soli parametri del rumore,
+  adozione, aggregati e `mean_sha256`; la parte di media si ricalcola nel processo isolato (`attach_mean` → `observed_mean_part`,
+  ultimo passo di `train_m1` a rumore fissato) con verifica d'impronta; il pilota genera le repliche nel processo isolato. Punti 2–9
+  applicati (τ comuni con M2x: 381 τ, ~16 600 nodi per catalogo, profilo ~3,3 s a replica; parità e bordi in joint_lambda; coppie al
+  taglio; bande; MEMBERS senza cache e riscontro diretto con DESIGN/FOLDS; semi interi; adozione a conteggio intero). Selftest OK
+  (61 controlli). Agenti informati della nuova interfaccia. Giro 2 di Codex lanciato (diff in `DIFF_P11B_JOINT_R1_R2.diff`).
+- **10:36–10:45 — modulo congiunto ACCETTO di Codex al giro 3.** Giro 2: MODIFICO (1 punto: rifiuto ricorsivo della parte di media
+  annidata e caricamento dagli stessi byte verificati; accettata la separazione rumore/media senza revisione del perimetro, con
+  rilettura registrata in ACCESS.json e ricostruzione nel processo isolato). Testo trascritto; selftest OK (62 controlli, 186 s);
+  **giro 3 ACCETTO** (`RISPOSTA_CODEX_P11B_JOINT_CODICE_R3.txt`). sha256 del modulo accettato: cd6f4d9d9490fae7…
+  (si congela con FREEZE_P11B2 insieme ai driver). In attesa dei due agenti (driver P11b-2 e P11b-3).
+- **11:00–11:35 — driver completi.** P11b-2 (`scripts/eq8_p11b2_diag.py`): selftest 51/51; dry con risposte artificiali sui
+  disegni reali 22,5 min (8 processi), 106 fit convergenti, 77 coordinate di banda; stress del § 5 richiesti per ragioni strutturali.
+  P11b-3 (`scripts/eq8_p11b3_pilot.py`, nuovo): selftest 33/33; prova di timing in /tmp (8 processi, macchina carica) ~30 s per
+  replica → 60,4 h proiettate per sette scenari (pessimistica: a macchina scarica la ristima C2 MWO costa 2,1/4,6 s G0/G1; a un
+  processo ~9 s per replica → ~23–30 h a 12 processi). Decide il timing ufficiale. Modifica al modulo dopo l'ACCETTO: profilo a
+  blocchi anche con XN memorizzato (identico bit per bit; da far vedere a Codex con i driver). Revisione di Claude dei due driver:
+  nessuna obiezione bloccante. Ritocchi in corso (agenti): TIMING ufficiale improntato in ACCESS.json prima di aprire y; uso diretto
+  di jd.profile nel pilota. Prossimo: giro 1 di Codex sui due driver (`PROMPT_CODEX_P11B23_DRIVER_R1.txt`).
+- **11:45–12:00 — Codex sui driver, giro 1** (`RISPOSTA_CODEX_P11B23_DRIVER_R1.txt`): profilo a blocchi del modulo **ACCETTO**;
+  diag **MODIFICO** (bloccante: messaggio d'errore con c_m1 nel log del figlio; timing più severo; nota dei prodotti al taglio;
+  concorda con il ciclo 24 «possibile»); pilota **MODIFICO** (bloccanti: proceed deve richiedere bande e dipendenza; provenienza del
+  timing e arresto senza sostituzione; freeze3 contro la ricevuta conclusa di P11b-2; poi controllo numerico sulla griglia più fine,
+  scadenza cumulativa, contenuti di STATUS/NUMERIC). Correzioni affidate agli agenti autori con i testi esatti.
+
+- **28/12 15:03 — PAUSA (Gianluca):** prima lo studio del quenching dinamico locale (sessione interattiva), poi P11. Timer `bl-sorveglia-p11` fermato; nessun passo P11 interrotto a metà (sessione ferma per limite d'uso dalle 14:35). Riprendere ricreando il timer transitorio (rimosso all'arresto): `systemd-run --user --unit=bl-sorveglia-p11 --on-calendar='*:05,35' /bin/bash /home/gianluca/BL_v8_3_stable/reviews/AUTONOMA_20261227_P11/sorveglia.sh`.
+reviews/AUTONOMA_20261227_P11:
+total 10616
+-rw-rw-r-- 1 gianluca gianluca       0 Dec 28 14:35 AVVIATA
+-rw-rw-r-- 1 gianluca gianluca   18306 Dec 28 10:15 COMPITO.md
+-rw-rw-r-- 1 gianluca gianluca    3663 Dec 28 10:15 DECISIONI_PER_GIANLUCA.md
+-rw-rw-r-- 1 gianluca gianluca    7874 Dec 27 17:02 ESITO_P11A.md
+-rw-rw-r-- 1 gianluca gianluca     168 Dec 27 21:35 FERMO_PER_DECISIONE_20261228_101522
+-rw-rw-r-- 1 gianluca gianluca      84 Dec 28 14:35 MOTIVO_RIPRESA
+-rw-rw-r-- 1 gianluca gianluca   22282 Dec 27 17:14 P11B1_EQUIVALENZA_E1_H6.md
+-rw-rw-r-- 1 gianluca gianluca    4970 Dec 27 17:05 P11B_COSTI.md
+-rw-rw-r-- 1 gianluca gianluca    3670 Dec 27 16:46 P11B_SEMI_ESPANSIONE.md
+-rw-rw-r-- 1 gianluca gianluca   18983 Dec 28 16:36 STATO.md
+-rwxrwxr-x 1 gianluca gianluca    4304 Dec 27 16:36 attesa_ripresa.sh
+-rwxrwxr-x 1 gianluca gianluca    3258 Dec 27 16:36 avvia.sh
+-rw-rw-r-- 1 gianluca gianluca       0 Dec 28 14:35 sessione.err
+-rw-rw-r-- 1 gianluca gianluca    5725 Dec 28 14:35 sessione.jsonl
+-rw-rw-r-- 1 gianluca gianluca       0 Dec 28 14:35 sessione.lock
+-rw-rw-r-- 1 gianluca gianluca       0 Dec 27 16:42 sessione_20261227_180529_2441514.err
+-rw-rw-r-- 1 gianluca gianluca 4903472 Dec 27 17:27 sessione_20261227_180529_2441514.jsonl
+-rw-rw-r-- 1 gianluca gianluca       0 Dec 27 18:05 sessione_20261227_190529_2446761.err
+-rw-rw-r-- 1 gianluca gianluca    5728 Dec 27 18:05 sessione_20261227_190529_2446761.jsonl
+-rw-rw-r-- 1 gianluca gianluca       0 Dec 27 19:05 sessione_20261227_200529_2451999.err
+-rw-rw-r-- 1 gianluca gianluca    5728 Dec 27 19:05 sessione_20261227_200529_2451999.jsonl
+-rw-rw-r-- 1 gianluca gianluca       0 Dec 27 20:05 sessione_20261227_210529_2457241.err
+-rw-rw-r-- 1 gianluca gianluca    5728 Dec 27 20:05 sessione_20261227_210529_2457241.jsonl
+-rw-rw-r-- 1 gianluca gianluca     121 Dec 27 21:20 sessione_20261228_101522.err
+-rw-rw-r-- 1 gianluca gianluca 2089869 Dec 27 21:20 sessione_20261228_101522.jsonl
+-rw-rw-r-- 1 gianluca gianluca       0 Dec 28 10:15 sessione_20261228_123529_2566185.err
+-rw-rw-r-- 1 gianluca gianluca 3683642 Dec 28 11:54 sessione_20261228_123529_2566185.jsonl
+-rw-rw-r-- 1 gianluca gianluca       0 Dec 28 12:35 sessione_20261228_133529_2573202.err
+-rw-rw-r-- 1 gianluca gianluca    5725 Dec 28 12:35 sessione_20261228_133529_2573202.jsonl
+-rw-rw-r-- 1 gianluca gianluca       0 Dec 28 13:35 sessione_20261228_143529_2583342.err
+-rw-rw-r-- 1 gianluca gianluca    5725 Dec 28 13:35 sessione_20261228_143529_2583342.jsonl
+-rw-rw-r-- 1 gianluca gianluca       0 Dec 28 14:35 sorveglia.lock
+-rw-rw-r-- 1 gianluca gianluca    2587 Dec 28 15:02 sorveglia.log
+-rwxrwxr-x 1 gianluca gianluca    5752 Dec 28 10:16 sorveglia.sh
+
+reviews/AUTONOMA_20261228_L:
+total 44
+-rw-rw-r-- 1 gianluca gianluca 12717 Dec 28 16:36 COMPITO.md
+-rw-rw-r-- 1 gianluca gianluca    75 Dec 28 16:36 DECISIONI_PER_GIANLUCA.md
+-rw-rw-r-- 1 gianluca gianluca   725 Dec 28 16:36 STATO.md
+-rwxrwxr-x 1 gianluca gianluca  4302 Dec 28 16:35 attesa_ripresa.sh
+-rwxrwxr-x 1 gianluca gianluca  3298 Dec 28 16:35 avvia.sh
+-rwxrwxr-x 1 gianluca gianluca  5746 Dec 28 16:35 sorveglia.sh
+ls: cannot access 'reviews/QUENCHING_LOCALE_20261228/PILOTA_COSTO_REPORT.md': No such file or directory
+drwxrwxr-x 3 gianluca gianluca  4096 Dec 28 16:36 /tmp/claude-1004/l2_pilot
+-rw-rw-r-- 1 gianluca gianluca 58146 Dec 28 16:36 scripts/local_dq_l14.py
+docs/PROTOCOL_LOCAL_DQ_L1_DRAFT.md:6:revisione reciproca → superamento dei criteri sintetici → apertura della risposta (L4). Nessuna efficienza, tilt o separazione è
+docs/PROTOCOL_LOCAL_DQ_L1_DRAFT.md:11:del § 11 della nota. L1–L4 usano HMI giornaliero; le mappe a 3 ore in scaricamento (decisione di Gianluca del 28/12) restano
+docs/PROTOCOL_LOCAL_DQ_L1_DRAFT.md:15:1. Epoche **primarie** di L0 per il proxy T (`results/LOCAL_DQ_L0/TDOT_BY_EPOCH.csv`, colonne `primary`, `has_centred`; SHA-256 dei
+docs/PROTOCOL_LOCAL_DQ_L1_DRAFT.md:16:   prodotti L0 registrati): derivata centrata su ~48 h, finestra interamente da un lato di t_max, HARP con t_max non al bordo,
+docs/PROTOCOL_LOCAL_DQ_L1_DRAFT.md:35:- **Scomposizione (descrittiva, L4)**: stesse analisi su d (Mm) e su sin γ·H, e cos λ come controllo.
+docs/PROTOCOL_LOCAL_DQ_L1_DRAFT.md:47:  b = a·(τ_loc/giorno)², τ_loc = √(b/a) giorni.
+docs/PROTOCOL_LOCAL_DQ_L1_DRAFT.md:48:- Stima: minimi quadrati non lineari con e_ir profilati analiticamente; incertezza raggruppata per HARP, calibrata in L2.
+docs/PROTOCOL_LOCAL_DQ_L1_DRAFT.md:49:- (Codex) «Confrontare M2 e M1 con (SSE_M1 − SSE_M2)/SSE_M1, calibrato in L2. Un favore per il quenching richiede anche b̂ > 0.
+docs/PROTOCOL_LOCAL_DQ_L1_DRAFT.md:53:  senza attribuirle un τ_loc.
+docs/PROTOCOL_LOCAL_DQ_L1_DRAFT.md:59:  contrasti firmati e_ir(q_alto − q_basso) a G = 1, dando lo stesso peso totale a ogni HARP. Riportare τ_loc solo con una regione
+docs/PROTOCOL_LOCAL_DQ_L1_DRAFT.md:60:  congiunta calibrata per (a, b) compatibile con a, b > 0 e con un intervallo finito del rapporto.»
+docs/PROTOCOL_LOCAL_DQ_L1_DRAFT.md:62:  calibrati in L2.
+docs/PROTOCOL_LOCAL_DQ_L1_DRAFT.md:77:τ_loc.» Il τ_loc minimo rilevabile alle mappe giornaliere (richiesta di Gianluca del 28/12) è nel § 4 di L2.
+docs/PROTOCOL_LOCAL_DQ_L1_DRAFT.md:80:`results/LOCAL_DQ_L1L4/` (dopo il congelamento di L1+L2); semi in un addendum dedicato (fascia da riservare, distinta da 961 M).
+docs/PROTOCOL_LOCAL_DQ_L2_DRAFT.md:3:# Protocollo L2 — calibrazione del quenching dinamico locale
+docs/PROTOCOL_LOCAL_DQ_L2_DRAFT.md:5:**Bozza rev. 2 · Codex (rev. 1) con le modifiche concordate al giro 2 · 28/12/2026.** Pilastro quenching HMI. Risponde alle eq. (1)–(2), al confronto locale fra le due forme dell’eq. (8) e alla previsione 3 del § 11. \(\tau_{\rm loc}\) è la scala regionale del modello con \(B_{\max}\) e pendenze medie su circa 48 h. Prima dell’apertura della risposta, congelare L1+L2, configurazioni, codice e semi dopo revisione Claude–Codex. Per L2 sono ammessi i prodotti predittivi di L0, i metadati ammessi da L0 e le mappe sintetiche.
+docs/PROTOCOL_LOCAL_DQ_L2_DRAFT.md:9:Conservare il disegno giornaliero di L0: HARP, epoche, finestre condivise, rami, emisferi, geometria di osservazione e scale di rumore. Fissare i riferimenti esclusivamente da L0 secondo L1. Per verificare l’appoggio, usare fasce di LON di \(20^\circ\) a partire da \(-50^\circ\). Nella fascia di \(T_{\rm ref}\), richiedere per ciascun gruppo confrontato almeno 10 HARP con una coppia dello stesso ramo che raggiunga i due quartili esterni (\(\le v_{25}\) e \(\ge v_{75}\)) nelle fasce di LON rappresentate da entrambi i gruppi, con \(|\Delta{\rm LON}|\le30^\circ\). Verificare di nuovo dopo i filtri sintetici e, se si apre L4, dopo quelli osservati. Riportare conteggi e perdite. I riferimenti restano fissi anche nel bootstrap.
+docs/PROTOCOL_LOCAL_DQ_L2_DRAFT.md:34:Tetto complessivo di 48 ore di parete, pilota incluso. Ammettere 200 geometrie × 5 perturbazioni in calibrazione, registrando la
+docs/PROTOCOL_LOCAL_DQ_L2_DRAFT.md:43:Usare per ogni scenario 1000 repliche di calibrazione e 1000 repliche indipendenti di verifica. Fissare la soglia primaria al maggiore dei P95 della statistica direzionale fra i nulli di calibrazione, assegnando statistica zero se \(\hat b\le0\). Costruire gli intervalli con bootstrap per HARP, mantenendo intere le sequenze e assegnando un’identità distinta a ogni copia ricampionata. Calibrare gli intervalli al 95% sulle repliche di calibrazione, includendo il controllo della copertura vicino ad \(a=0\). Usare 2000 ricampionamenti per gli intervalli L4. Registrare separatamente errori di fit, stime al bordo e assenza di supporto. Nei calcoli di potenza, tutti questi casi contano come mancati recuperi.
+docs/PROTOCOL_LOCAL_DQ_L2_DRAFT.md:45:In verifica, richiedere **al massimo 62/1000** falsi favori per ogni nullo, falsi contrasti N–S a parità di calo e false equivalenze alle frontiere \(\pm10\). Applicare la stessa tolleranza alle mancate coperture degli intervalli nominali. Per un recupero richiedere **limite inferiore di Wilson bilaterale al 95% ≥ 80%**. I recuperi sono il favore nella direzione prevista a \(\Delta=20\%\), un intervallo N–S interamente dalla parte corretta a \(\pm20\) punti e un intervallo fra rami interamente dentro \((-10,+10)\) a differenza zero. Verificare separatamente ciascun esito. Se fallisce la calibrazione, esito «non calibrato». Se passa la calibrazione ma manca il recupero, esito «non decidibile per potenza». In entrambi i casi quel verdetto resta chiuso. Un esito favorevole resta condizionato alle geometrie simulate.
+docs/PROTOCOL_LOCAL_DQ_L2_DRAFT.md:49:Fissare \(a>0\) per un calo statico del 20% tra P25 e P75 di \(T\), usando le epoche di riferimento L0. Con \(x_p=T_p/2000\,{\rm G}\), usare \(a=0{,}20/(0{,}80 x_{75}^2-x_{25}^2)\). Se il denominatore è non positivo, dichiarare quello scenario non realizzabile al contrasto prescritto. Iniettare \(b=a(\tau_{\rm loc}/{\rm giorno})^2\) per \(\tau_{\rm loc}\in\{0{,}25;0{,}5;1;2;4;8;16\}\) giorni. Riportare per ogni punto il calo indotto, la potenza e l’intervallo di Wilson con entrambe le scale L0. Il minimo è il primo punto della griglia con limite inferiore ≥ 80% e calibrazione valida. Se nessuno passa, riportare «soglia non raggiunta fino a 16 giorni negli scenari simulati». A \(a=0\), ripetere agli stessi valori numerici di \(b\) e riportare \(b,\Delta\) e potenza.
+docs/PROTOCOL_LOCAL_DQ_L2_DRAFT.md:51:Separatamente, misurare con quale frequenza la regione congiunta per \((a,b)\) consente un intervallo finito e calibrato di \(\tau_{\rm loc}\). I risultati quantificano la sensibilità sul disegno giornaliero e sulle pendenze a 48 h. La sensibilità alle variazioni all’interno di quella finestra richiede un protocollo dedicato.
+docs/PROTOCOL_LOCAL_DQ_L2_DRAFT.md:55:Salvare in `results/LOCAL_DQ_L1L4/` configurazione, impronte degli ingressi, tabella dei semi, esiti per replica, conteggi di supporto, calibrazione, curve di potenza e decisione per ciascun contrasto. Usare una fascia di semi dedicata, verificata e registrata prima del congelamento. (Giro 2, B4) «Le campagne proseguono giorno e notte fino al completamento, entro il tetto di costo, con una sola corsa pesante alla
+docs/PROTOCOL_LOCAL_DQ_L2_DRAFT.md:59:`scripts/local_dq_l14.py` → congelamento di codice, configurazione e semi → campagna L2 → apertura L4 solo per i contrasti che
+docs/PROTOCOL_LOCAL_DQ_L2_DRAFT.md:60:superano calibrazione e potenza.» Il riconteggio indipendente degli esiti di L2 è di Codex, rivisto da Claude (distinguere il primo
+docs/PROTOCOL_LOCAL_DQ_L2_DRAFT.md:61:τ_loc rilevabile sulla griglia dalla possibilità di stimarlo con un intervallo calibrato e finito).
+
+exec
+/bin/bash -lc "sed -n '29,43p' docs/PROTOCOL_LOCAL_DQ_L2_DRAFT.md
+sed -n '64,81p' docs/PROTOCOL_LOCAL_DQ_L1_DRAFT.md
+rg -n 'pilot.cost|PILOTA|EPOCHS|bright|read_csv|ACCESS' scripts/local_dq_l14.py
+rg -n '"'^(#|.*P11.*|.*quenching locale.*)'"' docs/PROGRAMMA_EQ8_NOTA_20261215.md | tail -34
+for f in reviews/AUTONOMA_20261228_L/*.sh; do diff -u \"reviews/AUTONOMA_20261227_P11/"'${f##*/}" "$f"; bash -n "$f" || exit; done
+bash -n reviews/QUENCHING_LOCALE_20261228/codex_round.sh' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+  giorni dopo. Campione: 153 regioni emergenti, flusso massimo mediano 4,6·10²¹ Mx (regioni piccole: per regioni più grandi la
+  scala temporale può essere diversa, motivo in più per le sensibilità a tempi dimezzati e raddoppiati).
+
+### 2b. Costo (giro 2, B1)
+«Prima del congelamento, cronometrare su sintetici l'intera pipeline alla concorrenza prevista, inclusi fit, bootstrap, I/O e ripresa.
+Tetto complessivo di 48 ore di parete, pilota incluso. Ammettere 200 geometrie × 5 perturbazioni in calibrazione, registrando la
+variabilità del P95 per blocchi di geometria. In verifica usare 1.000 geometrie nuove e indipendenti, una perturbazione ciascuna, per
+mantenere interpretabili le soglie 62/1000 e Wilson. Riutilizzare le misure per le iniezioni che cambiano solo la risposta. Ammettere
+griglie compatte dopo un confronto con griglie a dimensione reale su casi sintetici prefissati, verificando T, T′, e, e_pix e
+validità. Se il preventivo supera il tetto, ridurre gli scenari secondo una priorità fissata prima della campagna e mantenere le
+repliche.» Stima di partenza: 2.000 passaggi completi a 20–50 ms/mappa ≈ 170–426 ore-core, prima dei fit.
+
+### 3. Calibrazione e apertura
+
+Usare per ogni scenario 1000 repliche di calibrazione e 1000 repliche indipendenti di verifica. Fissare la soglia primaria al maggiore dei P95 della statistica direzionale fra i nulli di calibrazione, assegnando statistica zero se \(\hat b\le0\). Costruire gli intervalli con bootstrap per HARP, mantenendo intere le sequenze e assegnando un’identità distinta a ogni copia ricampionata. Calibrare gli intervalli al 95% sulle repliche di calibrazione, includendo il controllo della copertura vicino ad \(a=0\). Usare 2000 ricampionamenti per gli intervalli L4. Registrare separatamente errori di fit, stime al bordo e assenza di supporto. Nei calcoli di potenza, tutti questi casi contano come mancati recuperi.
+## 5. Contrasti secondari (stesso modello, parametri per gruppo)
+1. **Simmetria**: b_crescita e b_decadimento (a comune); Δ_crescita − Δ_decadimento sul supporto comune di T, |Ṫ| e longitudine.
+   Intervallo interamente in ±10 punti → equivalenza; interamente oltre un limite → asimmetria; altrimenti o senza supporto → non
+   decidibile. Una simmetria verificata resta compatibile con geometria comune ai due rami. (Codex) «La differenza fra rami
+   confronta due contrasti entro ramo sullo stesso supporto. La rarità delle coppie dirette +Ṫ/−Ṫ limita la verifica a parità di
+   modulo e segno opposto. Applicare separatamente i criteri L2 al contrasto fra rami e a N–S.»
+2. **Nord–Sud**: b_N, b_S (a e controlli comuni, sensibilità con a per emisfero); Δ_N, Δ_S e **Δ_N − Δ_S** con intervallo.
+3. **Robustezza** (non decisionali): T′ al posto di T; scala alternativa del rumore di L0; |ΔLON| ≤ 30°; età aggiunta come
+   covariata; differenze unilaterali; e_pix (e variante bilanciata) al posto di e; controllo additivo.
+
+## 6. Richieste a L2
+(Codex) «Adottare i criteri della bozza L2. Distinguere il nullo statistico dal nullo fisico con geometria in evoluzione. A a = 0
+misurare la potenza in funzione di b o Δ, poiché il rapporto b/a è indefinito. Distinguere la rilevabilità di b dalla precisione su
+τ_loc.» Il τ_loc minimo rilevabile alle mappe giornaliere (richiesta di Gianluca del 28/12) è nel § 4 di L2.
+
+## 7. Prodotti, semi, codice
+`results/LOCAL_DQ_L1L4/` (dopo il congelamento di L1+L2); semi in un addendum dedicato (fascia da riservare, distinta da 961 M).
+Codice `scripts/local_dq_l14.py` con `--selftest`: bipoli sintetici per e ed e_pix (segno e fattore due in entrambi gli emisferi,
+17:    .venv/bin/python scripts/local_dq_l14.py --pilot-cost --grid compact --tasks 12 --workers 12 --out /tmp/claude-1004/l2_pilot
+127:        if "EPOCHS" in path.name:
+135:        df = pd.read_csv(path, usecols=list(cols))
+221:    tab = pd.read_csv(cycle_boundary.OUT)
+878:    (Path(out) / "ACCESS.json").write_text(json.dumps(acc.log, indent=1))
+1100:    g.add_argument("--pilot-cost", action="store_true")
+261:## 12. Esito di E-b e chiusura di E (16/12 mattina; riconteggio di Codex: CONFERMO)
+475:## 13. Tabella D, bozza (16/12, sessione autonoma; Codex: MODIFICO, MODIFICO, ACCETTO al terzo giro)
+484:## 14. Decisioni di Gianluca (16/12 sera)
+503:## 15. C esteso eseguito (17/12; Codex: ACCETTO al riconteggio)
+514:## 16. Programma per τ e le due forme (17/12; Codex ACCETTO alla REV. 2; Gianluca: «ok va bene»)
+556:## 17. Aggiunte del 17/12 pomeriggio (Codex e Claude; Gianluca: «aggiungile al programma»)
+588:## 18. Due passi nuovi su HMI (17/12; Gianluca: «sì aggiungile»; Codex d'accordo)
+606:## 19. B1 eseguito (20/12; Codex: MODIFICO al riconteggio, poi ACCETTO in due giri sulla deviazione)
+631:## 20. Esiti del 16–17/12 documentati il 20/12 (fonte: i riconteggi indipendenti di Codex)
+681:## 21. Programma attuale (20/12 sera)
+736:## 22. Decisione di Gianluca (21/12 mattina): test prospettico sospeso, C lungo subito
+749:## 23. Copertura integrale della nota di aprile (indicazione di Gianluca, 21/12)
+776:## 22.1 Esito di C lungo (21/12; Codex: ACCETTO su protocollo rev. 7 e codice al terzo giro, CONFERMO al riconteggio, ACCETTO sul testo)
+797:## 24. S1 — T mensile da SSN e quadratura (21/12, Codex durante la pausa Claude)
+816:## 25. S3 — resa polare con l'integrale di SSN (21/12, Codex durante la pausa Claude)
+841:## 26. K — Kodaikanal 1906–1987, test 3 della nota (21/12, sessione autonoma; Codex: ACCETTO al terzo giro, CONFERMO al riconteggio)
+871:## 27. Decisione di Gianluca (21/12, 15:40): solo ciò che è nella nota; D sospeso
+883:### 27.1 Precisazione di Gianluca (21/12, 15:50): D sì, ma restando sulla nota
+895:## 28. S2 — le due forme dell'eq. (8) con T = ±√SSN mensile sull'efficienza HMI mensile (21/12; corsa lunga finita, riconteggi di Codex e di Claude)
+936:## 29. D-L — fit di dinamo con le eq. (1)–(2) sulla sorgente BL (21/12 sera; estensione dichiarata, § 27.1; Codex: ACCETTO al quarto giro su protocollo e codice, CONFERMO al riconteggio di D1)
+968:### 29.1 D-L — fit osservato di M1/M2 esplorativo, fuori protocollo (22/12; Codex: MODIFICO poi ACCETTO sulla deviazione, CONFERMO al riconteggio)
+1012:## 30. M-AQ con legge delle osservazioni estesa — chiusura secondaria, diversa dalla nota (22/12; Codex: ACCETTO su protocollo e codice, CONFERMO ai riconteggi)
+1064:## 31. Chiusura di D (decisione di Gianluca, 22/12 sera; Codex: ACCETTO al primo giro)
+1087:## 32. Punti della nota che restavano: inventario, verifica delle righe, S4 (22/12 sera; Codex: ACCETTO sull'inventario e sul protocollo S4, CONFERMO al riconteggio, MODIFICO poi ACCETTO sul testo)
+1127:## 33. D3-R — terza famiglia di dinamo: esito di D1 e tentativo di calibrazione D3-R2 (23–24/12; estensione dichiarata, non un punto della nota; Codex: CONFERMO al riconteggio di D1, ACCETTO sulla bozza D3-R2 condizionato alla diagnosi, regola di chiusura concordata prima di S4b)
+1161:## 34. Stato del 23/12 e programma delle attività aperte
+1191:### 34.1 Decisione di Gianluca (23/12, 17:55): calibrare D3-R (D3-R2); S5 rinviato
+1211:### 34.2 Esito di D3-R2 e calendario (24/12, sessione autonoma; revisione con Codex)
+1231:### 34.4 Esito di S5 — le due forme dell'eq. (8) con T lisciato a lungo (25/12, sessione autonoma del 24/12; Codex: CONFERMO/ACCETTO al riconteggio)
+1272:## 35. A-T e A-L — significatività calibrata delle due forme dell'eq. (8) e di τ (24/12; decisione di Gianluca; revisione mutua con Codex)
+1282:### 35.1 A-T (eq. 1, 2, 8; τ: eq. 2, 4, 17) — calibrazione bayesiana con T da SSN mensile (01b) e dalle aree (09)
+1321:### 35.2 A-L — confronto bayesiano calibrato sulla resa polare secolare (eq. 23, 1907–2016)
+1374:### 35.3 Programma statistico R2 (24/12; Codex e Claude) — verosimiglianza calibrata, filtro e τ (eq. 8, 18–19, 24)
+1402:### 35.4 A-T-V (P5b; eq. 1, 2, 8; τ: eq. 2, 4, 17) — verosimiglianza calibrata con T da SSN mensile (01b) e dalle aree (09)
+--- reviews/AUTONOMA_20261227_P11/attesa_ripresa.sh	2026-12-27 16:36:30.560312736 +0100
++++ reviews/AUTONOMA_20261228_L/attesa_ripresa.sh	2026-12-28 16:35:22.162963358 +0100
+@@ -12,7 +12,7 @@
+ #                                  scanned from the first line
+ # Malformed conditions (unknown kind, missing fields, invalid regex, non-numeric n0) -> immediate recovery relaunch with the
+ # reason; so does a file with no valid condition. On the first true condition: avvia.sh ripresa (which takes the session lock before touching the logs). No deadline.
+-D=/home/gianluca/BL_v8_3_stable/reviews/AUTONOMA_20261227_P11
++D=/home/gianluca/BL_v8_3_stable/reviews/AUTONOMA_20261228_L
+ cd /home/gianluca/BL_v8_3_stable || exit 1
+ id="${1:?attesa-id mancante}"
+ C="$D/ATTESA_CONDIZIONI"
+--- reviews/AUTONOMA_20261227_P11/avvia.sh	2026-12-27 16:36:30.570312666 +0100
++++ reviews/AUTONOMA_20261228_L/avvia.sh	2026-12-28 16:35:22.178963258 +0100
+@@ -4,7 +4,7 @@
+ # ripresa and recupero act only if IN_ATTESA_CORSA exists and ATTESA_ID equals <attesa-id>, both checked under the lock.
+ # Order: session lock first (kept by the claude process through fd 9 for its whole life) -> marker re-check under the lock ->
+ # log rotation with verified mv -> new logs -> claude. Nothing is truncated before the lock is held.
+-D=/home/gianluca/BL_v8_3_stable/reviews/AUTONOMA_20261227_P11
++D=/home/gianluca/BL_v8_3_stable/reviews/AUTONOMA_20261228_L
+ cd /home/gianluca/BL_v8_3_stable || exit 1
+ say() { echo "$(date -Is) avvia(${mode}): $*" >> "$D/sorveglia.log"; }
+ mode="${1:-avvio}"
+@@ -33,7 +33,7 @@
+ touch "$D/AVVIATA"
+ exec > "$D/sessione.jsonl" 2> "$D/sessione.err"
+ export PATH="$HOME/.local/bin:/usr/bin:/bin"
+-exec claude -p "Esegui il compito descritto in reviews/AUTONOMA_20261227_P11/COMPITO.md (leggilo tutto prima di iniziare): il programma P11 (P11a, P11b, P11c, P11d) per far bastare i dati esistenti sull'eq. (8) nelle due forme e su tau, SEMPRE in revisione mutua con Codex. Sei una sessione autonoma: nessuno risponde a domande; documenta tutto in reviews/AUTONOMA_20261227_P11/STATO.md e raccogli le decisioni per Gianluca in DECISIONI_PER_GIANLUCA.md. Se STATO.md mostra lavoro già fatto (sessione rilanciata dopo un limite o dopo un'attesa), cancella IN_ATTESA_CORSA se esiste e riprendi dal passo interrotto." \
++exec claude -p "Esegui il compito descritto in reviews/AUTONOMA_20261228_L/COMPITO.md (leggilo tutto prima di iniziare): il programma L (quenching dinamico nella singola regione HMI: L2 pilota e calibrazione, congelamento L1+L2, codice, campagna L2, eventuale apertura L4, esito), SEMPRE in revisione mutua con Codex. Sei una sessione autonoma: nessuno risponde a domande; documenta tutto in reviews/AUTONOMA_20261228_L/STATO.md e raccogli le decisioni per Gianluca in DECISIONI_PER_GIANLUCA.md. Se STATO.md mostra lavoro già fatto (sessione rilanciata dopo un limite o dopo un'attesa), cancella IN_ATTESA_CORSA se esiste e riprendi dal passo interrotto." \
+   --model claude-opus-5-5 \
+   --allowedTools "Bash" "Edit" "Write" "Read" "Glob" "Grep" \
+   --disallowedTools "Bash(git push --force*)" "Bash(git push -f*)" "Bash(git reset --hard*)" "Bash(rm -rf /*)" "Bash(git clean*)" "Bash(git add -A*)" \
+--- reviews/AUTONOMA_20261227_P11/sorveglia.sh	2026-12-28 10:16:48.187618898 +0100
++++ reviews/AUTONOMA_20261228_L/sorveglia.sh	2026-12-28 16:35:22.160963371 +0100
+@@ -3,7 +3,7 @@
+ # Relaunch the evening session only if: after 20:00; FINITO / FERMO_PER_DECISIONE absent; session lock free; the last
+ # session stopped on a usage/credit limit (terminal event only: last result, else last assistant text) at least 30 minutes ago (latest write of JSONL and
+ # stderr). Any other stop, a missing log or a failed launch -> FERMO_PER_DECISIONE (no relaunch).
+-D=/home/gianluca/BL_v8_3_stable/reviews/AUTONOMA_20261227_P11
++D=/home/gianluca/BL_v8_3_stable/reviews/AUTONOMA_20261228_L
+ LOG=$D/sorveglia.log
+ say() { echo "$(date -Is) $*" >> "$LOG"; }
+ stop() { echo "$* ($(date -Is)); il sorvegliante non rilancia. Vedere sessione*.jsonl/err e STATO.md." > "$D/FERMO_PER_DECISIONE"; say "FERMO: $*"; exit 0; }
+@@ -11,7 +11,7 @@
+ { [ -e "$D/FINITO" ] || [ -e "$D/FERMO_PER_DECISIONE" ]; } && exit 0
+ [ -e "$D/AVVIATA" ] || exit 0                                       # the chain launcher has not started the session yet
+ relaunch() {  # single launch path: avvia.sh takes the session lock before rotating the logs
+-    systemd-run --user --unit="bl-claude-p11-rilancio-$(date +%Y%m%d_%H%M%S)_$$" --collect -p MemoryMax=12G -p MemorySwapMax=0 \
++    systemd-run --user --unit="bl-claude-l-rilancio-$(date +%Y%m%d_%H%M%S)_$$" --collect -p MemoryMax=12G -p MemorySwapMax=0 \
+       -E PATH="$HOME/.local/bin:/usr/bin:/bin" -E HOME="$HOME" "$D/avvia.sh" "$@" || stop "rilancio systemd non riuscito"
+     say "sessione rilanciata: $*"; exit 0; }
+ if [ -e "$D/IN_ATTESA_CORSA" ]; then
+@@ -19,7 +19,7 @@
+     u=$(cat "$D/ATTESA_ID" 2>/dev/null); [ -n "$u" ] || stop "IN_ATTESA_CORSA senza ATTESA_ID"
+     units=("$u.service")
+     case "$u" in
+-        bl-claude-p11-crediti-*) units+=("$u.timer") ;;
++        bl-claude-l-crediti-*) units+=("$u.timer") ;;
+     esac
+     for unit in "${units[@]}"; do
+         info=$(systemctl --user show -p LoadState -p ActiveState "$unit" 2>/dev/null)
+
+exec
+/bin/bash -lc 'for f in reviews/AUTONOMA_20261228_L/*.sh reviews/QUENCHING_LOCALE_20261228/codex_round.sh; do bash -n "$f" || exit; done
+systemd-analyze calendar '"'*:20,50'
+systemd-analyze calendar '*:05,35'
+sed -n '105,151p' scripts/local_dq_l14.py
+rg -n 'PILOTA_COSTO_REPORT|PILOTA_L2.lock|ATTESA_SCADENZA' reviews/AUTONOMA_20261228_L reviews/QUENCHING_LOCALE_20261228/codex/*.txt scripts/local_dq_l14.py" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+  Original form: *:20,50
+Normalized form: *-*-* *:20,50:00
+    Next elapse: Mon 2026-12-28 16:50:00 CET
+       (in UTC): Mon 2026-12-28 15:50:00 UTC
+       From now: 12min left
+  Original form: *:05,35
+Normalized form: *-*-* *:05,35:00
+    Next elapse: Mon 2026-12-28 17:05:00 CET
+       (in UTC): Mon 2026-12-28 16:05:00 UTC
+       From now: 27min left
+                          "branch", "primary"),
+    "T_BY_MAP.csv": ("role", "HARPNUM", "T_REC", "valid_map", "T_G", "Tp_G", "LAT", "sigma_ln_T", "sigma_ln_alt_T"),
+    "PAIRS.csv": ("proxy", "noise_scale", "category", "HARPNUM", "T_REC_a", "T_REC_b", "branch"),
+    "sharp_meta": ("HARPNUM", "T_REC", "CRLT_OBS", "CRPIX1", "CRPIX2", "CDELT1", "CDELT2"),
+    "ROWS_R1_sqrt_masked.csv": ("response_e_mm",),            # aggregate distribution only (L2 giro 2, B2)
+}
+
+
+def sha(p):
+    h = hashlib.sha256()
+    with open(p, "rb") as f:
+        for b in iter(lambda: f.read(1 << 20), b""):
+            h.update(b)
+    return h.hexdigest()
+
+
+class Access:
+    def __init__(self):
+        self.log = []
+
+    def read(self, path, cols, key):
+        path = Path(path)
+        if "EPOCHS" in path.name:
+            raise RuntimeError(f"blindness: {path.name} is forbidden")
+        allowed = ALLOWED[key]
+        for c in cols:
+            if c not in allowed:
+                raise RuntimeError(f"blindness: column {c} not whitelisted for {key}")
+            if key != "ROWS_R1_sqrt_masked.csv" and any(t in c.lower() for t in FORBIDDEN_TOKENS):
+                raise RuntimeError(f"blindness: forbidden column {c}")
+        df = pd.read_csv(path, usecols=list(cols))
+        self.log.append(dict(path=str(path.relative_to(ROOT)) if path.is_relative_to(ROOT) else str(path),
+                             columns=list(cols), sha256=sha(path), rows=len(df)))
+        return df
+
+
+# ------------------------------------------------------------------ design from L0
+def load_design(access, need_meta=True):
+    """Daily maps of the HARPs with >= 1 primary L0 epoch in N or S (predictor side only), the primary epochs with their
+    derivative windows, B0 and grid size from the hourly metadata, the L0 references and the R1 level pool."""
+    E = access.read(L0_DIR / "TDOT_BY_EPOCH.csv", ALLOWED["TDOT_BY_EPOCH.csv"], "TDOT_BY_EPOCH.csv")
+    E = E[E.proxy == "T"].copy()
+    prim = E.primary.astype(bool) & E.hemisphere.isin(["N", "S"])
+    harps = np.sort(E.loc[prim, "HARPNUM"].unique())
+    M = E[E.HARPNUM.isin(harps)].sort_values(["HARPNUM", "t_h"]).reset_index(drop=True)
+    TM = access.read(L0_DIR / "T_BY_MAP.csv", ALLOWED["T_BY_MAP.csv"], "T_BY_MAP.csv")
+    TM = TM[TM.role == "daily"].set_index(["HARPNUM", "T_REC"])
+reviews/AUTONOMA_20261228_L/STATO.md:6:  scrivendo `scripts/local_dq_l14.py` e il pilota, rapporto atteso in `reviews/QUENCHING_LOCALE_20261228/PILOTA_COSTO_REPORT.md`.
+reviews/AUTONOMA_20261228_L/COMPITO.md:66:  `reviews/QUENCHING_LOCALE_20261228/PILOTA_COSTO_REPORT.md` come ultima azione.
+reviews/AUTONOMA_20261228_L/COMPITO.md:70:**L-0. Avvio.** Verifica che il timer `bl-sorveglia-l` sia attivo. Se `PILOTA_COSTO_REPORT.md` non esiste: se `scripts/local_dq_l14.py`
+
+exec
+/bin/bash -lc "rg -n 'ROWS_R1|response_e_mm|mu_pool|mu_levels' scripts/local_dq_l14.py docs/PROTOCOL_LOCAL_DQ_L2_DRAFT.md
+rg -n 'download|heavy' reviews/DOWNLOAD_3H_20261228/DECISIONE_GIANLUCA.md
+rg -n 'L4|L3' reviews/QUENCHING_LOCALE_20261228/*md | head -22" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+scripts/local_dq_l14.py:13:response_e_mm of the 1,938 regional R1 efficiencies (aggregate signed distribution; no HARP matching).
+scripts/local_dq_l14.py:53:R1_ROWS = ROOT / "results/EQ8_HMI/R1/OBSERVED/ROWS_R1_sqrt_masked.csv"
+scripts/local_dq_l14.py:76:    "levels": dict(source="R1 response_e_mm (1,938 regions), resampled with replacement", max_abs_sin=0.95,
+scripts/local_dq_l14.py:109:    "ROWS_R1_sqrt_masked.csv": ("response_e_mm",),            # aggregate distribution only (L2 giro 2, B2)
+scripts/local_dq_l14.py:133:            if key != "ROWS_R1_sqrt_masked.csv" and any(t in c.lower() for t in FORBIDDEN_TOKENS):
+scripts/local_dq_l14.py:179:    R1 = access.read(R1_ROWS, ALLOWED["ROWS_R1_sqrt_masked.csv"], "ROWS_R1_sqrt_masked.csv")
+scripts/local_dq_l14.py:180:    mu_pool = np.sort(R1.response_e_mm.to_numpy(float))
+scripts/local_dq_l14.py:181:    mu_pool = mu_pool[np.isfinite(mu_pool)]
+scripts/local_dq_l14.py:182:    D = dict(maps=M, ep=ep, t_pair_ends=t_ends, mu_pool=mu_pool)
+scripts/local_dq_l14.py:300:def draw_sequence(rng, seq, scen, mu_pool, boundary):
+scripts/local_dq_l14.py:309:    mu = float(rng.choice(mu_pool)) if "force_mu" not in scen else scen["force_mu"]
+scripts/local_dq_l14.py:507:def run_sequence(seq, scen, rng_geom, pert_rngs, mu_pool, boundary, grid, sigma_col="sig", T_design=None, timers=None,
+scripts/local_dq_l14.py:512:    g = draw_sequence(rng_geom, seq, scen, mu_pool, boundary)
+scripts/local_dq_l14.py:825:        r = run_sequence(s, scen, rg, prs, Dg["mu_pool"], boundary, task["grid"], sigma_col=task.get("sigma_col", "sig"), timers=tm)
+scripts/local_dq_l14.py:880:          f"refs {Dg['refs']}, mu pool n={len(Dg['mu_pool'])} median {np.median(Dg['mu_pool']):.2f}; {time.perf_counter() - t0:.1f}s")
+13:- 148 464 record, ~159 GB stimati, ~2–3 giorni al ritmo del download del 4/12 (19,3 GB in ~7 h). Spazio libero 2,7 TB.
+14:- Download: `download_3h.py` (copia di download_daily.py, metodo «as-is» senza job di export), `run_download.sh` (ripresa
+15:  automatica, fino a 20 passaggi), servizio `systemd-run --user --unit=bl-download-3h` (MemoryMax 4G), log `download.log`.
+reviews/QUENCHING_LOCALE_20261228/PIANO_L_BOZZA_R1.md:58:**L3 — protocollo congelato** (`docs/PROTOCOL_LOCAL_DYNAMIC_QUENCHING.md`, impronta SHA-256, semi registrati).
+reviews/QUENCHING_LOCALE_20261228/PIANO_L_BOZZA_R1.md:60:**L4 — osservato**: (a) calo % a parità di T (primario); (b) M0/M1/M2 locali con probabilità e τ_loc con intervallo,
+reviews/QUENCHING_LOCALE_20261228/PIANO_L_BOZZA_R1.md:77:C5. **Soglie e cieco**: L0 usa solo quantità di campo/flusso/posizione; tilt, d, s_bl restano chiusi fino al congelamento di L3.
+
+codex
+**MODIFICO prima dell’avvio.** Accetto l’ordine L‑0 → L‑6, la priorità di L su P11 e la revisione mutua. Il programma risponde alle eq. (1)–(2), alle due forme locali dell’eq. (8) e alla previsione 3 del § 11. Propongo questi testi sostitutivi.
+
+1. **L‑1 → L‑5, costo e cecità.** «Il pilota misura l’intera pipeline sintetica alla concorrenza prevista, inclusi bootstrap, I/O e ripresa. Congelare griglia, priorità di taglio e conteggi entro le 48 ore complessive, pilota incluso. Prima della campagna congelare anche codice, configurazione e semi dopo revisione mutua. Fino all’esito L2 riconteggiato e accettato, usare solo gli ingressi ammessi dal protocollo, inclusa la distribuzione marginale R1 senza abbinamenti alle regioni. Il lettore L4 verifica, prima di ogni accesso alla risposta, le impronte del congelamento e l’elenco dei contrasti che hanno superato sia calibrazione sia potenza. Applica la lista delle colonne ammesse e registra gli accessi in `ACCESS.json`. Con elenco vuoto l’accesso resta chiuso. Riportare il primo τ_loc rilevabile sulla griglia separatamente dall’eventuale intervallo osservato calibrato e finito.»
+
+2. **L‑0 e attese, consegna del pilota.** «Il produttore mantiene la titolarità esclusiva del pilota fino alla consegna o alla cessazione verificata. Pubblica il rapporto con rinomina atomica come ultima azione e vi registra impronte e percorsi degli artefatti. La sessione interattiva resta aperta fino alla consegna. A tre ore la sessione autonoma ricontrolla rapporto e titolarità. Prende in carico il lavoro solo dopo il rilascio o la cessazione verificata del produttore. Le date di modifica servono come indizio.» Registrare la scadenza con l’ID dell’attesa e farla controllare anche al sorvegliante. Oggi, se il timer scatta con il lock occupato, `avvia.sh` esce con successo e il sorvegliante può continuare a vedere il watcher attivo senza recuperare l’attesa.
+
+3. **Codex, commit e macchina.** «Codex opera in sola lettura su file e risultati locali, senza Git. Ogni giro usa un nome univoco e vale solo con uscita zero e risposta nuova e non vuota. Claude registra l’esito della propria revisione e cura gli eventuali commit e push già autorizzati, con elenco esplicito dei percorsi anche al commit, così da escludere file già in staging di altre sessioni. Un errore di push si registra e si ritenta separatamente dal commit. Prima del pilota e di ogni corsa pesante verificare unità e processi effettivi, oltre a carico e memoria. Una sola corsa pesante, al massimo 12 processi e BLAS a un thread.»
+
+4. **Avvio, sorvegliante e chiusura.** «Avviare L esplicitamente con `avvia.sh avvio` dopo aver verificato il timer `bl-sorveglia-l`. Il sorvegliante opera a ogni tick, trascorsi almeno 2 minuti da una fine ordinaria o 30 da un limite d’uso. Al termine di L, verificare che la corsa sia chiusa, ricreare il timer P11 se assente, controllare che sia attivo e punti allo script P11, registrare la ripresa e poi scrivere `FINITO`. La chiusura deve poter ripartire dallo stesso punto dopo un’interruzione.» Il timer L da solo attende `AVVIATA`. Togliere da `sorveglia.sh` il `true` residuo e i commenti ereditati sulla sessione serale, sulle 20:00 e sul lanciatore a catena.
+
+Sintassi dei quattro script e dei due calendari verificata. Nessun timer avviato durante la revisione.
+tokens used
+54,371
+**MODIFICO prima dell’avvio.** Accetto l’ordine L‑0 → L‑6, la priorità di L su P11 e la revisione mutua. Il programma risponde alle eq. (1)–(2), alle due forme locali dell’eq. (8) e alla previsione 3 del § 11. Propongo questi testi sostitutivi.
+
+1. **L‑1 → L‑5, costo e cecità.** «Il pilota misura l’intera pipeline sintetica alla concorrenza prevista, inclusi bootstrap, I/O e ripresa. Congelare griglia, priorità di taglio e conteggi entro le 48 ore complessive, pilota incluso. Prima della campagna congelare anche codice, configurazione e semi dopo revisione mutua. Fino all’esito L2 riconteggiato e accettato, usare solo gli ingressi ammessi dal protocollo, inclusa la distribuzione marginale R1 senza abbinamenti alle regioni. Il lettore L4 verifica, prima di ogni accesso alla risposta, le impronte del congelamento e l’elenco dei contrasti che hanno superato sia calibrazione sia potenza. Applica la lista delle colonne ammesse e registra gli accessi in `ACCESS.json`. Con elenco vuoto l’accesso resta chiuso. Riportare il primo τ_loc rilevabile sulla griglia separatamente dall’eventuale intervallo osservato calibrato e finito.»
+
+2. **L‑0 e attese, consegna del pilota.** «Il produttore mantiene la titolarità esclusiva del pilota fino alla consegna o alla cessazione verificata. Pubblica il rapporto con rinomina atomica come ultima azione e vi registra impronte e percorsi degli artefatti. La sessione interattiva resta aperta fino alla consegna. A tre ore la sessione autonoma ricontrolla rapporto e titolarità. Prende in carico il lavoro solo dopo il rilascio o la cessazione verificata del produttore. Le date di modifica servono come indizio.» Registrare la scadenza con l’ID dell’attesa e farla controllare anche al sorvegliante. Oggi, se il timer scatta con il lock occupato, `avvia.sh` esce con successo e il sorvegliante può continuare a vedere il watcher attivo senza recuperare l’attesa.
+
+3. **Codex, commit e macchina.** «Codex opera in sola lettura su file e risultati locali, senza Git. Ogni giro usa un nome univoco e vale solo con uscita zero e risposta nuova e non vuota. Claude registra l’esito della propria revisione e cura gli eventuali commit e push già autorizzati, con elenco esplicito dei percorsi anche al commit, così da escludere file già in staging di altre sessioni. Un errore di push si registra e si ritenta separatamente dal commit. Prima del pilota e di ogni corsa pesante verificare unità e processi effettivi, oltre a carico e memoria. Una sola corsa pesante, al massimo 12 processi e BLAS a un thread.»
+
+4. **Avvio, sorvegliante e chiusura.** «Avviare L esplicitamente con `avvia.sh avvio` dopo aver verificato il timer `bl-sorveglia-l`. Il sorvegliante opera a ogni tick, trascorsi almeno 2 minuti da una fine ordinaria o 30 da un limite d’uso. Al termine di L, verificare che la corsa sia chiusa, ricreare il timer P11 se assente, controllare che sia attivo e punti allo script P11, registrare la ripresa e poi scrivere `FINITO`. La chiusura deve poter ripartire dallo stesso punto dopo un’interruzione.» Il timer L da solo attende `AVVIATA`. Togliere da `sorveglia.sh` il `true` residuo e i commenti ereditati sulla sessione serale, sulle 20:00 e sul lanciatore a catena.
+
+Sintassi dei quattro script e dei due calendari verificata. Nessun timer avviato durante la revisione.

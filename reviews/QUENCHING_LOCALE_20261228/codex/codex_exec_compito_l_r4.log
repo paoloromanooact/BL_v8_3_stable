@@ -1,0 +1,410 @@
+Reading additional input from stdin. Close stdin to start the turn.
+WARNING: This thread is configured to ask a human for approval. `codex exec` runs non-interactively and immediately rejects approval requests it receives.
+- To review requests yourself, run this turn from the TUI.
+- To change the thread's saved reviewer, pass `--approvals-reviewer auto-review` to `codex exec resume`.
+- To disable approval prompts for this and future turns, pass `--config 'approval_policy="never"'` to `codex exec resume`.
+OpenAI Codex v0.180.0
+--------
+workdir: /home/gianluca/BL_v8_3_stable
+model: gpt-6.2-sol
+provider: openai
+approval: on-request
+sandbox: read-only
+reasoning effort: medium
+reasoning summaries: none
+session id: 01a2bd4e-fd97-7000-9317-641fbff4ff37
+--------
+user
+Regola permanente: non eseguire comandi Git né usare strumenti Git, nemmeno in sola lettura. Lavori solo su file e risultati locali.
+
+Codex, compito della sessione autonoma L — giro 4. Applicate le due correzioni del giro 3:
+- COMPITO.md L-0: al riarmo sempre `file PILOTA_COSTO_REPORT.md` + scadenza 3 h; `file PILOTA_RILASCIATO` solo se ancora assente;
+- attesa_ripresa.sh: all'inizio di ogni giro del ciclo, esce se IN_ATTESA_CORSA manca o ATTESA_ID ≠ il proprio id.
+File: /home/gianluca/BL_v8_3_stable/reviews/AUTONOMA_20261228_L/{COMPITO.md,attesa_ripresa.sh}. ACCETTO/MODIFICO per l'avvio?
+Rispondi in italiano, conciso.
+codex
+Controllo le due correzioni nei file locali e verifico se il riarmo rispetta le condizioni concordate.
+exec
+/bin/bash -lc "for f in docs/BL_WORK_PLAN.md docs/HANDOFF.md README.md docs/PROJECT_STATUS.md docs/PROGRAMMA_EQ8_NOTA_20261215.md; do rg -n -m 5 '"'^#|AUTONOMA_20261228_L|giro 4'"' \""'$f"; done
+nl -ba reviews/AUTONOMA_20261228_L/COMPITO.md
+nl -ba reviews/AUTONOMA_20261228_L/attesa_ripresa.sh' in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+1:# Piano comune Codex–Claude — sorgente BL e quenching
+3:## Punti fissi del lavoro — decisione corrente dell'utente
+27:### Risultati sui dati e confronto con la letteratura — 2 dicembre
+40:### Priorità operativa BQ-HMI del 30 novembre
+59:### Finestra di calcolo condivisa da Codex e Claude
+1:# Cold restart — SHARP BL
+3:## Ripresa — 25 dicembre 2026, sessione autonoma del 24/12 (P4: esiti di S5)
+11:## Ripresa — 24 dicembre 2026, sessione autonoma (D3-R2: diagnosi, tentativo di calibrazione, chiusura di D3)
+24:## Ripresa — 22 dicembre 2026 sera, sessione autonoma (chiusura di D, punti restanti della nota, terza famiglia)
+38:## Ripresa — 22 dicembre 2026, sessione autonoma (fit esplorativo D-L, poi M-AQ con legge delle osservazioni estesa: chiuso)
+1:# SHARP BL — sorgente Babcock–Leighton e quenching del tilt con HMI
+18:## 1. Domanda scientifica e organizzazione
+64:## In una pagina: tutto quello che abbiamo fatto nel progetto
+99:## 2. Dati e misura (catalogo P1)
+119:### 2.1 Validazione esterna con BARD (P3)
+1:# Stato del progetto
+3:## Punti fissi correnti — fase solo HMI
+15:## Priorita correnti — 25 novembre 2026
+59:## Quadro storico del branch `v8.4-python-gianluca` (2026-11-15)
+100:## Stato della v8.3 (registrato il 2026-09-15, conservato)
+1:# Programma: la nota di aprile (5 pagine) e l'equazione (8) nelle sue due forme
+9:## 1. Che cosa chiede la nota
+25:## 2. Stato, voce per voce (variante A, HMI 2010–2026)
+43:## 3. Obiettivo
+49:## 4. Programma
+     1	# Compito della sessione Claude autonoma L (28/12/2026)
+     2	
+     3	Richiesta di Gianluca (28/12, ~16:40): «fai un programma che giri in automatico e nel quale vi revisionate mutuamente a vicenda tu e
+     4	Codex». Oggetto: il **programma L** — quenching dinamico nella singola regione HMI (M1 locale contro M2 locale con τ_loc² Ṫ_i²),
+     5	deciso da Gianluca il 28/12 con priorità sopra P11 («prima fai questo lavoro e dopo P11»). Questa sessione porta L dal pilota di
+     6	costo di L2 fino all'esito, poi riattiva P11. Stato e decisioni: `reviews/AUTONOMA_20261228_L/STATO.md` e `DECISIONI_PER_GIANLUCA.md`.
+     7	
+     8	Revisione di Codex del compito: giro 1 MODIFICO (`reviews/QUENCHING_LOCALE_20261228/codex/RISPOSTA_CODEX_COMPITO_L_R1.txt`), testi
+     9	sostitutivi trascritti alla lettera qui sotto (paragrafi «Codex, giro 1»).
+    10	
+    11	## Regole permanenti (non negoziabili)
+    12	
+    13	- Scrivi **sempre in italiano** (commenti nel codice e messaggi di commit possono essere in inglese).
+    14	- **Codex non usa mai Git**, nemmeno in sola lettura: ogni prompt per Codex inizia con «Regola permanente: non eseguire comandi Git né
+    15	  usare strumenti Git, nemmeno in sola lettura. Lavori solo su file e risultati locali.» Git (commit e push, mai force) spetta a Claude.
+    16	- **Revisione mutua con Codex** per ogni protocollo, codice, riconteggio e testo: scrivi
+    17	  `reviews/QUENCHING_LOCALE_20261228/codex/PROMPT_CODEX_NOME.txt`, poi `bash reviews/QUENCHING_LOCALE_20261228/codex_round.sh NOME`
+    18	  (scrive `RISPOSTA_CODEX_NOME.txt` nella stessa cartella), fino ad ACCETTO; copia ogni prompt anche in
+    19	  `reviews/NOTE_CODEX/QUENCHING_LOCALE_<NOME>_PER_CODEX.txt`. **Anche Claude rivede i prodotti di Codex** (riconteggi, testi, bozze) e
+    20	  lo scrive nel prompt del giro successivo. L'ambiente di Codex è **in sola lettura**: quando propone testi, li trascrive Claude alla
+    21	  lettera. **Nessuna deroga per autorevisione:** senza l'ACCETTO di Codex non si congela e non si corre. Prompt brevi e orientati alla
+    22	  decisione. Se Codex non ha crediti o il comando fallisce per limiti: attesa crediti (vedi «Attese»), poi riprova.
+    23	- **Pre-registrazione:** ogni regola nuova in un protocollo congelato (copia `docs/PROTOCOL_LOCAL_DQ_Lx.md`, ricevuta
+    24	  `docs/PROTOCOL_LOCAL_DQ_Lx_FREEZE.json` con SHA-256, semi in un addendum `docs/SEED_REGISTRY_ADDENDUM_<data>_LOCAL_DQ_Lx.md` dopo
+    25	  verifica con grep su `scripts/`, `python/`, `docs/` e sulle fasce di P11 874 M e 875 M, e L0 961 M) prima di qualunque corsa. Via
+    26	  permanente di Gianluca dopo l'ACCETTO di Codex (15/12): citala nella ricevuta. Dichiara sempre lo stato post hoc e non cieco.
+    27	- **Cecità della risposta:** le efficienze giornaliere osservate (tilt, sintilt, d_cm, s_bl, phi_mx, npos, nneg, hale_sign,
+    28	  valid_bl di `reviews/TILT_WITHIN_HARP_DAILY_20261204/RUN_20261204/risultati/EPOCHS.csv` e qualunque misura di polarità sulle mappe
+    29	  osservate del campione L) restano **chiuse** finché L2 non è congelato, eseguito, riconteggiato da Codex e superato. Si apre (L4)
+    30	  **solo** per i contrasti che hanno superato calibrazione e potenza, con lettore a colonne ammesse e `ACCESS.json`.
+    31	- **Letture neutre:** «non decidibile per potenza», «non calibrato», «evidenza non decisiva», «livello non dimostrato», «τ_loc non
+    32	  identificato sul dato» restano distinti; mai «escluso», mai «assenza dell'effetto»; un favore resta condizionato alle geometrie
+    33	  simulate. Parla di **associazione**, non di causa.
+    34	- Cita il punto della nota: eq. (1)–(2), le due forme dell'eq. (8), previsione 3 del § 11; τ_loc è distinto dal τ emisferico.
+    35	- **Mai** toccare il repository MWO (`/home/gianluca/MWO-HMI-MDI-Polar-Flux-Signed-Sunspots`, sola lettura). **Mai bozze di articolo.**
+    36	  Mai `SIGNED_CR_FINAL`.
+    37	- **Codice congelato non si modifica:** `scripts/local_dq_l0.py` (L0) e i moduli precedenti si importano; codice nuovo in file nuovi.
+    38	- **Macchina:** 16 core; una corsa pesante alla volta (il download `bl-download-3h` è solo rete e non conta); corse come unità systemd
+    39	  (`systemd-run --user --unit=bl-l2-corsa --collect -p MemoryMax=12G -p MemorySwapMax=0 …`), al più 12 processi, BLAS a un thread.
+    40	  Prima di ogni corsa: selftest, prova breve, controllo risorse (`uptime`, `free -g`). **Nessuna scadenza, nessuna finestra oraria:**
+    41	  ogni corsa parte appena congelata e gira giorno e notte fino alla fine, con checkpoint atomici per scenario e replica (decisione di
+    42	  Gianluca del 24/12). Per L2 vale il **tetto di 48 ore di parete**, pilota incluso (L2 § 2b).
+    43	- **Codex, commit e macchina (Codex, giro 1):** «Codex opera in sola lettura su file e risultati locali, senza Git. Ogni giro usa un
+    44	  nome univoco e vale solo con uscita zero e risposta nuova e non vuota. Claude registra l'esito della propria revisione e cura gli
+    45	  eventuali commit e push già autorizzati, con elenco esplicito dei percorsi anche al commit, così da escludere file già in staging di
+    46	  altre sessioni. Un errore di push si registra e si ritenta separatamente dal commit. Prima del pilota e di ogni corsa pesante
+    47	  verificare unità e processi effettivi, oltre a carico e memoria. Una sola corsa pesante, al massimo 12 processi e BLAS a un
+    48	  thread.» Forma del commit: `git commit -m "..." -- <percorsi>` (percorsi espliciti anche al commit).
+    49	- **Commit:** dopo ogni passo chiuso, `flock /home/gianluca/BL_v8_3_stable/reviews/GIT_COMMIT.lock -c 'git add -- <percorsi> &&
+    50	  git commit -m "..." -- <percorsi>'`, poi **separatamente** `git push origin HEAD` (un errore di push si registra in STATO.md e si
+    51	  ritenta più tardi senza rifare il commit); mai `git add -A`, `git add .` o `git commit -a`; aggiungi solo i tuoi file (altri file
+    52	  modificati da altre sessioni restano fuori); i `*.jsonl` di sessione e le repliche pesanti non si committano. Messaggi in inglese,
+    53	  chiusi da `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
+    54	- **Non chiudere mai il turno con sotto-agenti in esecuzione** (notte persa del 27/12): aspetta il loro esito o arma un'attesa.
+    55	
+    56	## Decisioni di Gianluca già prese (non riaprirle)
+    57	
+    58	- Programma L prima di P11 (28/12 15:00); P11 in pausa (timer `bl-sorveglia-p11` fermato a mano alle 15:03).
+    59	- L0: protocollo congelato (7c68c27), codice ACCETTO (5b177bb), esito CONFERMO di Codex (`reviews/QUENCHING_LOCALE_20261228/ESITO_L0.md`):
+    60	  coppie di intensità fattibili in tutte le celle N/S × ramo; +v/−v quasi assenti (simmetria solo con i cali per ramo); R non
+    61	  valutabile (scelta (a)); D-L1 «no».
+    62	- L2 deve misurare il **τ_loc minimo rilevabile alle mappe giornaliere** (28/12).
+    63	- **Mappe a 3 ore**: Gianluca ha deciso di scaricarle (servizio `bl-download-3h`, `reviews/DOWNLOAD_3H_20261228/DECISIONE_GIANLUCA.md`);
+    64	  **non** entrano in L1–L4. Qualunque uso richiede un protocollo nuovo (correzione dell'oscillazione orbitale di SDO a 12/24 h o
+    65	  differenze a 24 h esatte, fissata prima) e una decisione di Gianluca.
+    66	- Permanenti: via dopo ACCETTO di Codex; nessuna scadenza; una corsa pesante alla volta; mai articoli; P11 riprende dopo L.
+    67	
+    68	## Contesto (leggi prima)
+    69	
+    70	- `reviews/QUENCHING_LOCALE_20261228/` (piano R1–R2, risposte di Codex in `codex/`, `ESITO_L0.md`, `L0_CODICE_SCELTE.md`).
+    71	- Protocolli: `docs/PROTOCOL_LOCAL_DQ_L0.md` (congelato), `docs/PROTOCOL_LOCAL_DQ_L1_DRAFT.md` rev. 2 (**ACCETTO di Codex al giro 2**),
+    72	  `docs/PROTOCOL_LOCAL_DQ_L2_DRAFT.md` rev. 2 (bozza di Codex + giro 2 concordato; fonte Schunker et al. 2020 verificata da Claude).
+    73	- Prodotti L0: `results/LOCAL_DQ_L0/`. Codice L0: `scripts/local_dq_l0.py`.
+    74	- Pilota di costo: un sotto-agente della sessione interattiva sta scrivendo `scripts/local_dq_l14.py` (generatore sintetico, misura,
+    75	  fit, `--selftest`, `--pilot-cost`) con uscite in `/tmp/claude-1004/l2_pilot/`; scriverà il rapporto finale in
+    76	  `reviews/QUENCHING_LOCALE_20261228/PILOTA_COSTO_REPORT.md` come ultima azione.
+    77	
+    78	## Programma (in ordine)
+    79	
+    80	**Costo e cecità (Codex, giro 1):** «Il pilota misura l'intera pipeline sintetica alla concorrenza prevista, inclusi bootstrap, I/O e
+    81	ripresa. Congelare griglia, priorità di taglio e conteggi entro le 48 ore complessive, pilota incluso. Prima della campagna congelare
+    82	anche codice, configurazione e semi dopo revisione mutua. Fino all'esito L2 riconteggiato e accettato, usare solo gli ingressi
+    83	ammessi dal protocollo, inclusa la distribuzione marginale R1 senza abbinamenti alle regioni. Il lettore L4 verifica, prima di ogni
+    84	accesso alla risposta, le impronte del congelamento e l'elenco dei contrasti che hanno superato sia calibrazione sia potenza. Applica
+    85	la lista delle colonne ammesse e registra gli accessi in `ACCESS.json`. Con elenco vuoto l'accesso resta chiuso. Riportare il primo
+    86	τ_loc rilevabile sulla griglia separatamente dall'eventuale intervallo osservato calibrato e finito.»
+    87	
+    88	**Consegna del pilota (Codex, giro 1):** «Il produttore mantiene la titolarità esclusiva del pilota fino alla consegna o alla
+    89	cessazione verificata. Pubblica il rapporto con rinomina atomica come ultima azione e vi registra impronte e percorsi degli
+    90	artefatti. La sessione interattiva resta aperta fino alla consegna. A tre ore la sessione autonoma ricontrolla rapporto e titolarità.
+    91	Prende in carico il lavoro solo dopo il rilascio o la cessazione verificata del produttore. Le date di modifica servono come indizio.»
+    92	Cessazione verificata = nessun processo del sotto-agente attivo (`pgrep -af local_dq_l14`, nessuna scrittura in `scripts/local_dq_l14.py`
+    93	e `/tmp/claude-1004/l2_pilot/` da più di 30 minuti) **e** nota `reviews/QUENCHING_LOCALE_20261228/PILOTA_RILASCIATO` scritta dalla
+    94	sessione interattiva, oppure il rapporto pubblicato.
+    95	
+    96	**Avvio, sorvegliante e chiusura (Codex, giro 1):** «Avviare L esplicitamente con `avvia.sh avvio` dopo aver verificato il timer
+    97	`bl-sorveglia-l`. Il sorvegliante opera a ogni tick, trascorsi almeno 2 minuti da una fine ordinaria o 30 da un limite d'uso. Al
+    98	termine di L, verificare che la corsa sia chiusa, ricreare il timer P11 se assente, controllare che sia attivo e punti allo script
+    99	P11, registrare la ripresa e poi scrivere `FINITO`. La chiusura deve poter ripartire dallo stesso punto dopo un'interruzione.»
+   100	
+   101	**L-0. Avvio** (Codex, giro 2). Verifica che il timer `bl-sorveglia-l` sia attivo. Se `reviews/QUENCHING_LOCALE_20261228/
+   102	PILOTA_COSTO_REPORT.md` esiste → L-1. Altrimenti prendi in carico il pilota **solo se valgono tutte e tre** le condizioni: nessun
+   103	processo del produttore (`pgrep -af local_dq_l14` vuoto), nessuna scrittura in `scripts/local_dq_l14.py` e `/tmp/claude-1004/l2_pilot/`
+   104	da più di 30 minuti, e `reviews/QUENCHING_LOCALE_20261228/PILOTA_RILASCIATO` presente (le date di modifica da sole non bastano). In
+   105	ogni altro caso arma un'attesa con le condizioni `file reviews/QUENCHING_LOCALE_20261228/PILOTA_COSTO_REPORT.md` e
+   106	`file reviews/QUENCHING_LOCALE_20261228/PILOTA_RILASCIATO` e scadenza a 3 ore; alla scadenza ricontrolla e, se il passaggio resta
+   107	bloccato, riarma l'attesa (registrandolo in STATO.md). Al riarmo (Codex, giro 3) mantieni sempre `file …/PILOTA_COSTO_REPORT.md` e la
+   108	scadenza a 3 ore, e usa `file …/PILOTA_RILASCIATO` come condizione di risveglio **solo se è ancora assente** (altrimenti
+   109	scatterebbe subito, in un ciclo di rilanci, finché non sono trascorsi i 30 minuti senza scritture). Presa in carico: stesse specifiche (L1 §§ 2–4, 7; L2 §§ 2, 2b, 4), senza
+   110	duplicare ciò che esiste.
+   111	
+   112	**L-1. Pilota di costo e griglia definitiva.** Rivedi tu il rapporto e il codice (selftest, scelte PROVVISORIE: legge di evoluzione,
+   113	ampiezze delle perturbazioni, dimensioni, frazioni di scenario, livelli μ dalla distribuzione aggregata R1). Poi giro con Codex
+   114	(PILOTA_R1…) fino ad ACCETTO della griglia definitiva, delle priorità di taglio e del preventivo entro le 48 h.
+   115	
+   116	**L-2. Congelamento L1+L2.** Copie `docs/PROTOCOL_LOCAL_DQ_L1.md` e `docs/PROTOCOL_LOCAL_DQ_L2.md`, ricevuta congiunta, addendum dei semi
+   117	(fascia nuova verificata, p. es. 962 M, se libera), ACCETTO di Codex al congelamento.
+   118	
+   119	**L-3. Codice definitivo.** Completa `scripts/local_dq_l14.py` (campagna L2 con ripresa per scenario e replica, verifica indipendente,
+   120	τ_loc minimo, prodotti di L2 § 5; e il ramo L4 di apertura con lettore a colonne ammesse, che **non** si esegue prima dell'esito di
+   121	L2). Selftest, prova breve, revisione di Codex fino ad ACCETTO; congelamento di codice, configurazione e semi (ricevuta).
+   122	
+   123	**L-4. Campagna L2.** Unità systemd `bl-l2-corsa`, checkpoint atomici, attesa armata sulla fine. Alla fine: tuo controllo, poi
+   124	**riconteggio indipendente di Codex** (con tua revisione: distinguere il primo τ_loc rilevabile dalla possibilità di stimarlo con un
+   125	intervallo calibrato e finito), esito `reviews/QUENCHING_LOCALE_20261228/ESITO_L2.md` (testo ACCETTO di Codex): per ogni contrasto
+   126	(primario Δ, simmetria, N−S) «calibrato e con potenza» / «non calibrato» / «non decidibile per potenza»; tabella del τ_loc minimo.
+   127	
+   128	**L-5. Apertura L4 (solo per i contrasti che superano L2).** Lettura della risposta osservata secondo L1, stime, intervalli, M0/M1/M2,
+   129	Δ, contrasto firmato in Mm, scomposizione d / sin γ, controlli di robustezza; riconteggio di Codex; esito `ESITO_L4.md` ACCETTO.
+   130	Se nessun contrasto supera L2: niente apertura; l'esito lo dice con le diciture concordate.
+   131	
+   132	**L-6. Chiusura.** Sintesi per Gianluca in italiano (`reviews/QUENCHING_LOCALE_20261228/SINTESI_L.md`: domanda, cosa si può dire, τ_loc
+   133	minimo rilevabile, raccomandazione motivata sull'uso delle mappe a 3 ore — la decisione resta di Gianluca, in DECISIONI), testo
+   134	ACCETTO di Codex; nota per Codex; commit e push; poi **riattiva P11** (il timer era transitorio ed è stato rimosso all'arresto: va ricreato): `systemd-run --user --unit=bl-sorveglia-p11 --on-calendar='*:05,35' /bin/bash /home/gianluca/BL_v8_3_stable/reviews/AUTONOMA_20261227_P11/sorveglia.sh`, poi verifica con `systemctl --user list-timers | grep bl-sorveglia-p11`, annota in
+   135	`reviews/AUTONOMA_20261227_P11/STATO.md` la ripresa; infine scrivi `reviews/AUTONOMA_20261228_L/FINITO`.
+   136	
+   137	**In parallelo, a ogni ripresa:** controlla `bl-download-3h` (`systemctl --user is-active`, coda di `reviews/DOWNLOAD_3H_20261228/
+   138	download.log`). Se è fermo con «FERMO» o fallito, rilancialo con la stessa riga di `DECISIONE_GIANLUCA.md`; se ha scritto «FINITO»,
+   139	registra in STATO.md numero di record e GB. Non analizzare le mappe a 3 ore.
+   140	
+   141	**Decisioni per Gianluca:** scrivile in `DECISIONI_PER_GIANLUCA.md` con raccomandazione, e **continua** con ciò che non ne dipende.
+   142	`FERMO_PER_DECISIONE` solo se non esiste alcun passo indipendente (il sorvegliante non rilancia in quel caso).
+   143	
+   144	## Attese
+   145	
+   146	Quando l'unico passo possibile è attendere (una corsa, il rapporto del pilota, i crediti di Codex):
+   147	1. scrivi `reviews/AUTONOMA_20261228_L/ATTESA_CONDIZIONI` (una condizione per riga; vale la prima che si verifica):
+   148	   `file <percorso>` · `inattiva <unità>` · `riga <file> <n0> <inode> <regex>` con n0 = `wc -l < file` e inode = `stat -c %d:%i file`
+   149	   (oppure `-` se il file non esiste); includi sempre le condizioni d'errore della corsa (per esempio `inattiva bl-l2-corsa`);
+   150	2. `u=bl-claude-l-attesa-$(date +%Y%m%d_%H%M%S); echo "$u" > reviews/AUTONOMA_20261228_L/ATTESA_ID; touch reviews/AUTONOMA_20261228_L/IN_ATTESA_CORSA`;
+   151	3. `systemd-run --user --unit="$u" --collect -p MemoryMax=12G -p MemorySwapMax=0 -E PATH="$HOME/.local/bin:/usr/bin:/bin" -E HOME="$HOME" /home/gianluca/BL_v8_3_stable/reviews/AUTONOMA_20261228_L/attesa_ripresa.sh "$u"`,
+   152	   verifica con `systemctl --user is-active "$u"` (altrimenti cancella `IN_ATTESA_CORSA` e registra l'errore); per un'attesa senza
+   153	   condizione d'errore naturale (rapporto del pilota) arma anche un recupero temporizzato con lo stesso ID:
+   154	   `systemd-run --user --unit="$u-tempo" --on-active=3h --collect -E PATH="$HOME/.local/bin:/usr/bin:/bin" -E HOME="$HOME" /home/gianluca/BL_v8_3_stable/reviews/AUTONOMA_20261228_L/avvia.sh recupero "$u" "tempo massimo dell'attesa"`;
+   155	   scrivi anche la scadenza legata all'ID: `echo "$u $(date -d '+3 hours' +%s)" > reviews/AUTONOMA_20261228_L/ATTESA_SCADENZA` (il
+   156	   sorvegliante la applica solo se l'ID coincide con `ATTESA_ID`: un timer che scatta con il lock occupato esce senza effetto); registra l'attesa in STATO.md e termina.
+   157	Alla ripresa (`avvia.sh` scrive il motivo in `MOTIVO_RIPRESA`): cancella `IN_ATTESA_CORSA` e `ATTESA_SCADENZA`, leggi `MOTIVO_RIPRESA` e STATO.md, riprendi
+   158	dal passo interrotto; verifica sempre esito, ricevute, impronte e completezza delle chiavi prima di avanzare. Se Codex non ha crediti:
+   159	`u=bl-claude-l-crediti-$(date +%Y%m%d_%H%M%S)`, scrivi `ATTESA_ID` = `$u` e `IN_ATTESA_CORSA`, poi `systemd-run --user --unit="$u"
+   160	--on-active=30min --collect -E PATH="$HOME/.local/bin:/usr/bin:/bin" -E HOME="$HOME" /home/gianluca/BL_v8_3_stable/reviews/AUTONOMA_20261228_L/avvia.sh recupero "$u" "crediti Codex"`
+   161	e verifica che `"$u.timer"` sia attivo; scrivi anche `echo "$u $(date -d '+35 minutes' +%s)" > reviews/AUTONOMA_20261228_L/ATTESA_SCADENZA`
+   162	(stesso recupero del sorvegliante se il timer scatta con il lock occupato). Il sorvegliante (`bl-sorveglia-l`, ogni 30 minuti) rilancia la sessione dopo un limite d'uso di
+   163	Claude (30 minuti), dopo una fine ordinaria senza FINITO (2 minuti, al più 6 volte al giorno) e recupera le attese rimaste senza processo.
+     1	#!/bin/bash
+     2	# Generic resume watcher of the programme session (COMPITO, «Attese»). Usage: attesa_ripresa.sh <attesa-id> (= its unit name,
+     3	# also written by the session in ATTESA_ID). Reads ATTESA_CONDIZIONI, one condition per line (paths relative to the BL repository
+     4	# or absolute):
+     5	#   file <path>                    the file exists
+     6	#   inattiva <unit>                the systemd --user unit is inactive or failed (also when already collected: LoadState not-found);
+     7	#                                  a manager that cannot be queried or an activating/reloading/deactivating unit is NOT a match
+     8	#   riga <path> <n0> <inode> <regex>  a line matching the extended regex appears after the first <n0> lines of <path> (<n0> =
+     9	#                                  `wc -l`, <inode> = `stat -c %d:%i` when the wait was registered, or - if the file did not
+    10	#                                  exist). If the device:inode changes, the file has fewer than n0 lines, or its first n0
+    11	#                                  lines change (fingerprint taken at start), the file was rotated or truncated: it is then
+    12	#                                  scanned from the first line
+    13	# Malformed conditions (unknown kind, missing fields, invalid regex, non-numeric n0) -> immediate recovery relaunch with the
+    14	# reason; so does a file with no valid condition. On the first true condition: avvia.sh ripresa (which takes the session lock before touching the logs). No deadline.
+    15	D=/home/gianluca/BL_v8_3_stable/reviews/AUTONOMA_20261228_L
+    16	cd /home/gianluca/BL_v8_3_stable || exit 1
+    17	id="${1:?attesa-id mancante}"
+    18	C="$D/ATTESA_CONDIZIONI"
+    19	log() { echo "$(date -Is) attesa $id: $*" >> "$D/sorveglia.log"; }
+    20	bad() { log "condizioni non valide: $*"; exec "$D/avvia.sh" recupero "$id" "attesa $id con condizioni non valide: $*"; }
+    21	[ -e "$C" ] || bad "ATTESA_CONDIZIONI assente"
+    22	fp() { head -n "$2" "$1" 2>/dev/null | sha256sum | cut -c1-64; }
+    23	declare -A base h0 ino0
+    24	nvalid=0
+    25	while read -r kind a b c d || [ -n "$kind" ]; do
+    26	    [ -z "$kind" ] && continue
+    27	    case "$kind" in
+    28	        file|inattiva) [ -n "$a" ] && [ -z "$b" ] || bad "riga «$kind $a $b $c $d»" ;;
+    29	        riga) [ -n "$a" ] && [[ "$b" =~ ^[0-9]+$ ]] && [ -n "$c" ] && [ -n "$d" ] || bad "riga «$kind $a $b $c $d»"
+    30	              grep -qE -- "$d" /dev/null 2>/dev/null; [ $? -eq 2 ] && bad "regex non valida «$d»"
+    31	              ino=$(stat -c %d:%i "$a" 2>/dev/null || echo -); n=$(wc -l < "$a" 2>/dev/null || echo 0)
+    32	              if [ "$ino" = "$c" ] && [ "$n" -ge "$b" ]; then base[$a]=$b; else base[$a]=0; fi
+    33	              ino0[$a]=$ino                                    # the dev:inode that chose base (no second stat)
+    34	              h0[$a]=$(fp "$a" "${base[$a]}") ;;
+    35	        *) bad "tipo sconosciuto «$kind»" ;;
+    36	    esac
+    37	    nvalid=$((nvalid + 1))
+    38	done < "$C"
+    39	[ "$nvalid" -gt 0 ] || bad "nessuna condizione valida"
+    40	log "in attesa ($(tr '\n' ';' < "$C"))"
+    41	reason=""
+    42	while [ -z "$reason" ]; do
+    43	    # a superseded wait exits (Codex 28/12): new ATTESA_ID or IN_ATTESA_CORSA removed -> no accumulation of watchers
+    44	    [ -e "$D/IN_ATTESA_CORSA" ] && [ "$(cat "$D/ATTESA_ID" 2>/dev/null)" = "$id" ] || { log "attesa superata: uscita"; exit 0; }
+    45	    while read -r kind a b c d || [ -n "$kind" ]; do
+    46	        [ -z "$kind" ] && continue
+    47	        case "$kind" in
+    48	            file) [ -e "$a" ] && { reason="file presente: $a"; break; } ;;
+    49	            inattiva)
+    50	                st=$(systemctl --user show -p ActiveState -p LoadState -p Result "$a" 2>/dev/null) || continue
+    51	                as=$(sed -n 's/^ActiveState=//p' <<< "$st"); ls_=$(sed -n 's/^LoadState=//p' <<< "$st"); rs=$(sed -n 's/^Result=//p' <<< "$st")
+    52	                case "$as" in inactive|failed) reason="unità $a non più attiva (ActiveState=$as, LoadState=$ls_, Result=$rs)"; break ;; esac ;;
+    53	            riga)
+    54	                [ -e "$a" ] || continue
+    55	                ino=$(stat -c %d:%i "$a" 2>/dev/null || echo -); n=$(wc -l < "$a")
+    56	                if [ "$ino" != "${ino0[$a]}" ] || [ "$n" -lt "${base[$a]}" ] || [ "$(fp "$a" "${base[$a]}")" != "${h0[$a]}" ]; then
+    57	                    log "$a ruotato o troncato: riletto dalla prima riga"; base[$a]=0; h0[$a]=$(fp "$a" 0); ino0[$a]=$ino
+    58	                fi
+    59	                m=$(tail -n +"$(( ${base[$a]} + 1 ))" "$a" | grep -nE -- "$d" | tail -1)   # -n: empty matching lines count too
+    60	                [ -n "$m" ] && { reason="riga in $a: $m"; break; } ;;
+    61	        esac
+    62	    done < "$C"
+    63	    [ -n "$reason" ] || sleep 60
+    64	done
+    65	log "condizione verificata: $reason"
+    66	exec "$D/avvia.sh" ripresa "$id" "$reason"
+
+exec
+/bin/bash -lc "sed -n '1,30p' docs/BL_WORK_PLAN.md
+sed -n '1,13p' docs/HANDOFF.md
+sed -n '1,18p' README.md
+sed -n '1,15p' docs/PROJECT_STATUS.md
+rg -n 'ATTESA_ID|ATTESA_SCADENZA|flock|IN_ATTESA_CORSA' reviews/AUTONOMA_20261228_L/{avvia,sorveglia}.sh
+bash -n reviews/AUTONOMA_20261228_L/attesa_ripresa.sh
+rg --files reviews/QUENCHING_LOCALE_20261228/codex | rg 'COMPITO.*R3'" in /home/gianluca/BL_v8_3_stable
+ succeeded in 0ms:
+# Piano comune Codex–Claude — sorgente BL e quenching
+
+## Punti fissi del lavoro — decisione corrente dell'utente
+
+**Due pilastri, fase attuale solo HMI.** Questo riquadro prevale sugli ordini storici conservati sotto.
+
+1. **Sorgente BL regione per regione:** P1 e il prodotto osservativo gia costruito. La sua verifica e ancora
+   un obiettivo: mappa–bipolo dentro lo stesso SFT; confronto con osservazioni successive e ripetibilita C;
+   quindi BT, confronto bayesiano dei trasporti con un modello d'errore esplicito. Non presentare i piloti
+   pianificati o i test sintetici come validazione gia ottenuta contro il Sole. Il rapporto con i precedenti
+   bibliografici va dichiarato come replica/estensione, con le differenze di metodo documentate.
+2. **Quenching del tilt:** BQ-HMI confronta la dipendenza dall'attivita; BQ-D studia termini e forme predefiniti
+   (lineare, saturante o altre motivate prima dei nuovi fit), senza trasformare un'associazione in una causa.
+
+**BQ-M e rinviato:** HMI+MWO/eventuale MDI e ponte DPD appartengono alla fase multi-strumento futura, non
+alla fase solo HMI. Gli esiti HMI/MWO/MDI precedenti restano conservati e non vengono riabilitati dal piano.
+L'eventuale sintesi futura sorgente→campo polare (voce P gia pianificata sotto) appartiene al pilastro BL;
+non e un terzo obiettivo operativo ne una ricostruzione del campo polare gia validata.
+
+**Assegnazioni:** Claude implementa e completa i test in corso; Codex rivede metodi/codice e prepara controlli
+indipendenti, senza duplicare il lavoro. BQ-HMI prioritario; C e chiusura SFT procedono in parallelo come
+prerequisiti di BT. BQ-D richiede una specifica propria, non parte con una ricerca libera di modelli.
+Nests sospesi finche l'utente non li riattiva; SINDy e S42 completamente separati.
+Ogni nuovo compito dichiara il pilastro servito, il contributo aggiunto e lo stato (proposta, sintetici,
+misura osservata, verifica). Questo piano non congela protocolli o autorizza nuove corse/acquisizioni.
+
+### Risultati sui dati e confronto con la letteratura — 2 dicembre
+
+- Dare priorità a risultati quantitativi sui dati HMI che rispondano alle domande del piano. Usare le regole già
+  congelate e fare i controlli che servono al risultato. Nei resoconti separare misure osservate, esiti sintetici
+# Cold restart — SHARP BL
+
+## Ripresa — 25 dicembre 2026, sessione autonoma del 24/12 (P4: esiti di S5)
+
+- **S5** (lisciatura lunga di T come nella ricostruzione SINDy; protocollo congelato rev. 4) finito il 25/12 alle 06:34; riconteggi
+  indipendenti di Claude e Codex concordi (CONFERMO/ACCETTO). **Non decidibile per potenza** con SSN al Nord e al Sud e con B<sub>r</sub>
+  al Nord (O1 a δ = 20%: 8,5%, 6,5%, 12,5%); nessun margine, O3 non superato in nessuno dei 16 scenari, **fit non ammesso** (nessun fit osservato eseguito), τ non stimato; B<sub>r</sub> Sud senza
+  supporto. Programma della nota § 34.4, tabella D (riga S5; τ; §§ 9.5–9.7; § 10.5).
+- La catena S5 → A-T → A-L → A-T-V prosegue da sola (sessione `reviews/AUTONOMA_20261224_AT/`).
+
+## Ripresa — 24 dicembre 2026, sessione autonoma (D3-R2: diagnosi, tentativo di calibrazione, chiusura di D3)
+
+- **D3-R** (terza famiglia di dinamo, programma § 33): D1 «non calibrato» (28/200 fit falliti) e M1 non adeguato; D1b non
+# SHARP BL — sorgente Babcock–Leighton e quenching del tilt con HMI
+
+**Ultimo aggiornamento:** 11 dicembre 2026. Branch `v8.4-python-gianluca` (porting Python di Gianluca Santagati della
+pipeline SHARP BL v8.3 di Paolo Romano). Questo README spiega **che cosa abbiamo fatto, che cosa abbiamo ottenuto, come
+si confronta con la letteratura e che cosa si può migliorare**. La parte tecnica (installazione, avvio della pipeline,
+parametri) è in [docs/README_TECNICO.md](docs/README_TECNICO.md). Considerazioni e decisioni recenti dell'utente:
+[docs/RISULTATI_E_CONSIDERAZIONI.md](docs/RISULTATI_E_CONSIDERAZIONI.md). Piano operativo:
+[docs/BL_HMI_WORK_PLAN.md](docs/BL_HMI_WORK_PLAN.md); piano generale: [docs/BL_WORK_PLAN.md](docs/BL_WORK_PLAN.md);
+storia dettagliata: [docs/HANDOFF.md](docs/HANDOFF.md).
+
+**Come leggere i numeri.** Ogni risultato ha un'etichetta: *validato* (supera una validazione pre-registrata su
+simulazioni), *descrittivo* (stima con intervallo nominale, senza verdetto), *non rilevato*, *superato* (sostituito da
+un'analisi successiva). Un intervallo che contiene lo zero non è un limite all'effetto. Le fonti sono indicate con il
+file e il commit; i numeri sono quelli delle fonti (virgola decimale come nei documenti).
+
+---
+
+## 1. Domanda scientifica e organizzazione
+# Stato del progetto
+
+## Punti fissi correnti — fase solo HMI
+
+- **Sorgente BL:** P1 gia prodotto; mappa–bipolo, C ed evoluzione osservata in preparazione/verifica;
+  BT successivo con modello d'errore. Nessuna nuova validazione contro il Sole gia ottenuta dai sintetici.
+- **Quenching:** BQ-HMI in preparazione e prove sintetiche; BQ-D successivo con specifica propria.
+- **Fuori dalla fase attuale:** BQ-M rinviato, nests sospesi; SINDy e S42 separati.
+- Claude completa implementazione/test; Codex revisioni e controlli indipendenti. Nessun nuovo carico pesante
+  mentre le prove in corso saturano la macchina. [Piano autorevole](BL_WORK_PLAN.md).
+
+Le priorita storiche sotto non prevalgono su questo riquadro.
+
+
+## Priorita correnti — 25 novembre 2026
+reviews/AUTONOMA_20261228_L/avvia.sh:4:# ripresa and recupero act only if IN_ATTESA_CORSA exists and ATTESA_ID equals <attesa-id>, both checked under the lock.
+reviews/AUTONOMA_20261228_L/avvia.sh:12:flock -n 9 || { say "un'altra sessione tiene il lock: uscita"; exit 0; }
+reviews/AUTONOMA_20261228_L/avvia.sh:16:    ripresa) [ -e "$D/IN_ATTESA_CORSA" ] && [ "$(cat "$D/ATTESA_ID" 2>/dev/null)" = "$2" ] \
+reviews/AUTONOMA_20261228_L/avvia.sh:17:                 || { say "attesa $2 superata (IN_ATTESA_CORSA assente o ATTESA_ID diverso): uscita"; exit 0; }
+reviews/AUTONOMA_20261228_L/avvia.sh:19:    rilancio) [ -e "$D/IN_ATTESA_CORSA" ] && { say "in attesa: nessun rilancio"; exit 0; }; reason="rilancio del sorvegliante: $2" ;;
+reviews/AUTONOMA_20261228_L/avvia.sh:20:    recupero) [ -e "$D/IN_ATTESA_CORSA" ] && [ "$(cat "$D/ATTESA_ID" 2>/dev/null)" = "$2" ] \
+reviews/AUTONOMA_20261228_L/avvia.sh:21:                 || { say "recupero dell'attesa $2 superato (IN_ATTESA_CORSA assente o ATTESA_ID diverso): uscita"; exit 0; }
+reviews/AUTONOMA_20261228_L/avvia.sh:36:exec claude -p "Esegui il compito descritto in reviews/AUTONOMA_20261228_L/COMPITO.md (leggilo tutto prima di iniziare): il programma L (quenching dinamico nella singola regione HMI: L2 pilota e calibrazione, congelamento L1+L2, codice, campagna L2, eventuale apertura L4, esito), SEMPRE in revisione mutua con Codex. Sei una sessione autonoma: nessuno risponde a domande; documenta tutto in reviews/AUTONOMA_20261228_L/STATO.md e raccogli le decisioni per Gianluca in DECISIONI_PER_GIANLUCA.md. Se STATO.md mostra lavoro già fatto (sessione rilanciata dopo un limite o dopo un'attesa), cancella IN_ATTESA_CORSA se esiste e riprendi dal passo interrotto." \
+reviews/AUTONOMA_20261228_L/sorveglia.sh:5:# (ATTESA_SCADENZA, epoch seconds). Any other anomaly -> FERMO_PER_DECISIONE (no relaunch).
+reviews/AUTONOMA_20261228_L/sorveglia.sh:10:exec 7> "$D/sorveglia.lock"; flock -n 7 || exit 0                    # one watchdog at a time (whole run under this lock)
+reviews/AUTONOMA_20261228_L/sorveglia.sh:17:if [ -e "$D/IN_ATTESA_CORSA" ]; then
+reviews/AUTONOMA_20261228_L/sorveglia.sh:18:    # recovery of a wait left without a live watcher (failed start, or the session died before clearing IN_ATTESA_CORSA)
+reviews/AUTONOMA_20261228_L/sorveglia.sh:19:    u=$(cat "$D/ATTESA_ID" 2>/dev/null); [ -n "$u" ] || stop "IN_ATTESA_CORSA senza ATTESA_ID"
+reviews/AUTONOMA_20261228_L/sorveglia.sh:21:    dl_id=; dl=; [ -e "$D/ATTESA_SCADENZA" ] && read -r dl_id dl < "$D/ATTESA_SCADENZA"   # "<attesa-id> <epoch>": only for that wait
+reviews/AUTONOMA_20261228_L/sorveglia.sh:23:        exec 8> "$D/sessione.lock"; flock -n 8 || { say "scadenza dell'attesa $u superata ma sessione attiva"; exit 0; }
+reviews/AUTONOMA_20261228_L/sorveglia.sh:24:        flock -u 8; exec 8>&-
+reviews/AUTONOMA_20261228_L/sorveglia.sh:43:    exec 8> "$D/sessione.lock"; flock -n 8 || exit 0; flock -u 8; exec 8>&-
+reviews/AUTONOMA_20261228_L/sorveglia.sh:44:    relaunch recupero "$u" "attesa $u senza processo (ActiveState=$st) con IN_ATTESA_CORSA presente"
+reviews/AUTONOMA_20261228_L/sorveglia.sh:47:flock -n 8 || { say "sessione attiva (lock occupato)"; exit 0; }
+reviews/AUTONOMA_20261228_L/sorveglia.sh:48:flock -u 8; exec 8>&-
+reviews/AUTONOMA_20261228_L/sorveglia.sh:49:{ [ -e "$D/FINITO" ] || [ -e "$D/FERMO_PER_DECISIONE" ] || [ -e "$D/IN_ATTESA_CORSA" ]; } && exit 0  # re-checked after the lock test
+reviews/QUENCHING_LOCALE_20261228/codex/RISPOSTA_CODEX_COMPITO_L_R3.txt
+reviews/QUENCHING_LOCALE_20261228/codex/PROMPT_CODEX_COMPITO_L_R3.txt
+
+exec
+/bin/bash -lc 'cat reviews/QUENCHING_LOCALE_20261228/codex/RISPOSTA_CODEX_COMPITO_L_R3.txt
+ls -l reviews/QUENCHING_LOCALE_20261228/PILOTA_RILASCIATO reviews/QUENCHING_LOCALE_20261228/PILOTA_COSTO_REPORT.md reviews/AUTONOMA_20261228_L/attesa_ripresa.sh' in /home/gianluca/BL_v8_3_stable
+ exited 2 in 0ms:
+**MODIFICO prima dell’avvio.** Le tre correzioni del giro 2 sono presenti. In L‑0 resta un ciclo di rilanci: se `PILOTA_RILASCIATO` esiste ma i 30 minuti senza scritture non sono ancora trascorsi, il file fa scattare subito ogni attesa riarmata.
+
+Al riarmo, usa `PILOTA_RILASCIATO` come condizione di risveglio solo se è ancora assente. Mantieni sempre `PILOTA_COSTO_REPORT.md` e la scadenza a 3 ore. Fai anche uscire il vecchio `attesa_ripresa.sh` quando `ATTESA_ID` cambia o `IN_ATTESA_CORSA` scompare, così i riarmi non accumulano processi.ls: cannot access 'reviews/QUENCHING_LOCALE_20261228/PILOTA_RILASCIATO': No such file or directory
+ls: cannot access 'reviews/QUENCHING_LOCALE_20261228/PILOTA_COSTO_REPORT.md': No such file or directory
+-rwxrwxr-x 1 gianluca gianluca 4548 Dec 28 16:39 reviews/AUTONOMA_20261228_L/attesa_ripresa.sh
+
+codex
+**ACCETTO l’avvio della sessione L.** Al riarmo, L-0 mantiene il rapporto come condizione di risveglio e la scadenza a 3 ore. Aggiunge `PILOTA_RILASCIATO` solo se è ancora assente. A ogni iterazione, il processo di attesa esce se manca `IN_ATTESA_CORSA` o se `ATTESA_ID` è cambiato. Sintassi Bash verificata.
+tokens used
+19,814
+**ACCETTO l’avvio della sessione L.** Al riarmo, L-0 mantiene il rapporto come condizione di risveglio e la scadenza a 3 ore. Aggiunge `PILOTA_RILASCIATO` solo se è ancora assente. A ogni iterazione, il processo di attesa esce se manca `IN_ATTESA_CORSA` o se `ATTESA_ID` è cambiato. Sintassi Bash verificata.
