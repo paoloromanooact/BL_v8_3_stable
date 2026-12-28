@@ -83,7 +83,7 @@ CONFIG = {
                    daily_centre_jitter=0.05, inside_value=33, outside_value=1),
     "within_harp": dict(tilt_sd_deg=(5.0, 10.0, 15.0), tau_corr_d=2.0, sep_sd_frac=0.05),
     "perturbation": dict(gain_var_share=0.5, corr_length_Mm=2.0, coarse=4, k_eps=0.75,
-                         edge_harmonics=(2, 3, 4), edge_sd=0.03, edge_clip_sd=2.0, edge_shift_sd=0.02,
+                         edge_harmonics=(2, 3, 4), edge_sd=0.0025, edge_clip_sd=2.0, edge_shift_sd=0.02,
                          lon_double_deg=20.0),
     "grid": dict(pad_px=8, full_from="nx = 2 round(CRPIX1) - 1, ny = 2 round(CRPIX2) - 1 (metadata), enlarged if needed"),
     "fit": dict(eps_pos=0.01, max_iter=200, tol=1e-12),
@@ -1158,7 +1158,10 @@ def equiv_full(design_path, rho, seed=SEED_SCRATCH + 61, workers=8):
                                Xb["key"][Xb["sel"]], Xb["harp"][Xb["sel"]], refs=Dg["refs"]))
         out[f"v{v}_fit"] = {k: [fa[k] if not isinstance(fa[k], list) else fa[k][0], fb[k] if not isinstance(fb[k], list) else fb[k][0]]
                             for k in ("stat", "a", "b", "delta")}
-    out["passed"] = (not bad) and out["v0_selection_identical"] and out["v1_selection_identical"]
+        out[f"v{v}_fit_flags_equal"] = bool(fa["conv"] == fb["conv"] and fa["at_bound"] == fb["at_bound"])
+        out[f"v{v}_fit_within_tol"] = bool(all(abs(x - y) <= 1e-8 + 1e-6 * abs(x) for x, y in out[f"v{v}_fit"].values()))
+    out["passed"] = bool((not bad) and all(out[f"v{v}_{k}"] for v in (0, 1)
+                                           for k in ("selection_identical", "fit_flags_equal", "fit_within_tol")))
     return out
 
 
@@ -1383,7 +1386,25 @@ def delta_ref(a, b, refs):
 USE_FAST_FIT = False      # the campaign switches to the compiled fit (fit_fast), checked equal to fit
 
 
+def _subset(D, rows):
+    """FitData restricted to 'rows' (groups and HARPs re-indexed): the bootstrap fits only the drawn rows, so rows of weight
+    zero enter neither SSE, Jacobian, divisions nor positivity, exactly as with materialised resampling (CODICE_L3_R2)."""
+    E = copy.copy(D)
+    for k in ("y", "u", "v", "X", "bcode"):
+        setattr(E, k, getattr(D, k)[rows])
+    _, E.grp = np.unique(D.grp[rows], return_inverse=True)
+    E.ng = int(E.grp.max()) + 1
+    _, E.harp = np.unique(D.harp[rows], return_inverse=True)
+    E.nh = int(E.harp.max()) + 1
+    if hasattr(E, "_nb"):
+        del E._nb
+    return E
+
+
 def _fit(D, free, th0, w=None):
+    if w is not None and np.any(np.asarray(w) <= 0):
+        rows = np.flatnonzero(np.asarray(w) > 0)
+        D, w = _subset(D, rows), np.asarray(w, float)[rows]
     return fit_fast(D, free, th0, w) if (USE_FAST_FIT and K is not None) else fit(D, free, th0, w)
 
 

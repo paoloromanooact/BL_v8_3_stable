@@ -195,7 +195,7 @@ def analyse(X, y, refs, W, families=("P", "NS", "BR"), truth_ab=(0.0, 0.0), boot
             dB = S.delta_ref(TB[:, 0], TB[:, 1], refs)
             out["P"]["q"] = _quantiles(dB, W.shape[0])
             ok = np.all(np.isfinite(TB[:, :2]), axis=1)
-            if ok.sum() >= 0.95 * W.shape[0]:
+            if ok.sum() >= 0.95 * W.shape[0] and r["conv"] and not r["at_bound"] and sup["P"]:   # same rule as _avail
                 cov = np.cov(TB[ok, :2].T)
                 out["P"]["cov_ab"] = cov.tolist()
                 out["P"]["d2_true"] = _mahal2((r["a"], r["b"][0]), cov, truth_ab)
@@ -428,6 +428,9 @@ def build_tasks(out, scen_names=None, phases=(0, 1), limits=None):
 
 
 FREEZE_RECEIPTS = (S.ROOT / "docs/PROTOCOL_LOCAL_DQ_L1L2_FREEZE.json", S.ROOT / "docs/LOCAL_DQ_L14_CODE_FREEZE.json")
+REQUIRED_L2_FILES = ("docs/PROTOCOL_LOCAL_DQ_L1.md", "docs/PROTOCOL_LOCAL_DQ_L2.md", "scripts/local_dq_l14.py",
+                     "scripts/local_dq_l14_kernels.py", "scripts/local_dq_l14_campaign.py", "scripts/local_dq_l0.py",
+                     "python/sharpbl/measure.py", "python/sharpbl/geometry.py", "python/sharpbl/cycle.py")
 
 
 def freeze_gate():
@@ -447,6 +450,18 @@ def freeze_gate():
         cap = rec.get("wall_cap_hours", cap)
     if not (isinstance(cap, (int, float)) and cap > 0):
         probs.append("wall cap (D-L2-1) not recorded in the code receipt")
+    if FREEZE_RECEIPTS[1].exists():
+        rec = json.loads(FREEZE_RECEIPTS[1].read_text())
+        need = set(REQUIRED_L2_FILES) | {rec.get("campaign", {}).get("design", "?")}
+        absent = sorted(need - set(rec.get("files") or {}) - set(json.loads(FREEZE_RECEIPTS[0].read_text()).get("files") or {})
+                        if FREEZE_RECEIPTS[0].exists() else need)
+        if absent:
+            probs.append(f"mandatory fingerprints absent: {absent}")
+        if not any("LOCAL_DQ_L2" in f and "SEED_REGISTRY_ADDENDUM" in f for f in rec.get("files") or {}):
+            probs.append("seed addendum of L2 not fingerprinted")
+        for k in ("n_boot", "rho", "design", "workers"):
+            if k not in rec.get("campaign", {}):
+                probs.append(f"campaign.{k} missing in the code receipt")
     return cap, probs
 
 
@@ -608,6 +623,17 @@ def _q95(vals):
 EXPECTED = 1000                        # rows per null and phase (stat: 1000 reps; geom cal: 200 x 5; geom ver: 1000 x 1)
 
 
+def expected_keys(name, phase):
+    """Exact set of (replicate, version) identities of one null and phase (CODICE_L3_R2)."""
+    if name.startswith("stat_"):
+        return {(r, 0) for r in range(N_STAT)}
+    alt = name.endswith("_alt")
+    if phase == 0:
+        v0 = N_CAL_PERT if alt else 0
+        return {(g, v0 + v) for g in range(N_CAL_GEOM) for v in range(1, N_CAL_PERT + 1)}
+    return {(g, 2 if alt else 1) for g in range(N_VER)}
+
+
 def summary(out, expect=EXPECTED):
     rows = load_rows(out)
     R = {}
@@ -616,8 +642,16 @@ def summary(out, expect=EXPECTED):
     cal = {n: R.get((n, 0), []) for n in NULLS}
     ver = {n: R.get((n, 1), []) for n in NULLS}
     counts = {f"{n}|{ph}": len(R.get((n, ph), [])) for n in NULLS for ph in (0, 1)}
-    missing = {k: expect - v for k, v in counts.items() if v != expect}
-    inj_missing = {n: expect - sum(1 for r in ver[n] if r.get("inj")) for n in ("geom_nominal_sd10", "geom_nominal_sd10_alt")}
+    missing = {}
+    for n in NULLS:
+        for ph in (0, 1):
+            want = expected_keys(n, ph) if expect == EXPECTED else None
+            got = {(r["rep"], r["version"]) for r in R.get((n, ph), [])}
+            if (want is not None and got != want) or (want is None and len(got) != expect):
+                missing[f"{n}|{ph}"] = dict(n=len(got), absent=len(want - got) if want else None,
+                                            unexpected=len(got - want) if want else None)
+    inj_missing = {n: (N_VER if expect == EXPECTED else expect) - len({r["rep"] for r in ver[n] if r.get("inj")})
+                   for n in ("geom_nominal_sd10", "geom_nominal_sd10_alt")}
     complete_cal = all(len(cal[n]) == expect for n in NULLS)
     complete = complete_cal and not missing and not any(inj_missing.values())
     res = dict(counts=counts, missing=missing, injections_missing=inj_missing, complete=complete, expected_per_cell=expect)
@@ -641,7 +675,7 @@ def summary(out, expect=EXPECTED):
                 break
     res["alpha"] = alpha
     # ellipse threshold: max over nulls of the 950th ordered squared distance of the true pair (unavailable = inf)
-    d2q = {n: _q95([r["P"].get("d2_true", np.inf) if r.get("P") else np.inf for r in rr]) for n, rr in cal.items()}
+    d2q = {n: _q95([_d2(r.get("P")) for r in rr]) for n, rr in cal.items()}
     d2_star = max(d2q.values()) if complete_cal else np.inf
     res["d2_q95"], res["d2_star"] = d2q, d2_star
     # verification of every null
@@ -652,7 +686,7 @@ def summary(out, expect=EXPECTED):
             al = alpha[fam]
             v[f"miss_{fam}"] = None if al is None else sum(not _covers(r.get(fam), al, 0.0) for r in rr)
             v[f"unavailable_{fam}"] = sum(not _avail(r.get(fam)) for r in rr)
-        v["miss_ellipse"] = sum(not (r.get("P") and r["P"].get("d2_true", np.inf) <= d2_star) for r in rr)
+        v["miss_ellipse"] = sum(not (_d2(r.get("P")) <= d2_star) for r in rr)
         V[n] = v
     res["verification"] = V
     # injections on the nominal verification, both scales (Wilson: two-sided 95 % lower bound)
@@ -683,7 +717,7 @@ def summary(out, expect=EXPECTED):
         for t in TAU_GRID_D:
             ka = sum(_fav(r["inj"][f"TAU_a20_{t}"], s_star) for r in rr)
             k0 = sum(_fav(r["inj"][f"TAU_a0_{t}"], s_star) for r in rr)
-            cov_miss = sum(not (r["inj"][f"TAU_a20_{t}"].get("P", {}).get("d2_true", np.inf) <= d2_star) for r in rr)
+            cov_miss = sum(not (_d2(r["inj"][f"TAU_a20_{t}"].get("P")) <= d2_star) for r in rr)
             fin = sum(finite_tau(r["inj"][f"TAU_a20_{t}"].get("P"), d2_star) is not None for r in rr)
             g0 = rr[0]["inj"] if N else {}
             tau.append(dict(tau_d=t, b=g0.get(f"TAU_a20_{t}", {}).get("b_true", np.nan),
@@ -711,11 +745,18 @@ def ellipse_in_quadrant(P, d2_star):
     return bool(c[0] - np.sqrt(d2_star * V[0, 0]) > 0 and c[1] - np.sqrt(d2_star * V[1, 1]) > 0)
 
 
+def _d2(P):
+    """Squared distance of the true pair, inf when the region is unavailable (failed fit, bound, no support)."""
+    if not P or not P.get("conv") or P.get("at_bound") or not P.get("support", True):
+        return np.inf
+    return P.get("d2_true", np.inf)
+
+
 def finite_tau(P, d2_star):
     """Finite tau_loc interval only if the whole ellipse lies in a > 0, b > 0 (exact test); the extremes of b/a over the
     ellipse are the slopes r of the two lines b = r a through the origin tangent to it: with P = Sigma^-1, k = c'Pc - d2 > 0,
     u = (1, r): (u'Pc)^2 = k u'Pu, a quadratic in r. Interval = [sqrt(r_min), sqrt(r_max)] in days."""
-    if not ellipse_in_quadrant(P, d2_star):
+    if not P or not P.get("conv") or P.get("at_bound") or not P.get("support", True) or not ellipse_in_quadrant(P, d2_star):
         return None
     c, V = np.array([P["a"], P["b"]], float), np.array(P["cov_ab"], float)
     Pm = np.linalg.inv(V)
@@ -803,12 +844,16 @@ def selftest():
     check("support: >= 10 HARPs with a same-branch pair at the outer quartiles", support(mk(10), refs)["ok"]
           and not support(mk(9), refs)["ok"] and not support(mk(12, dlon=40.0), refs)["ok"])
     # ellipse: inside a>0, b>0 -> finite interval with the right ratio range; crossing a = 0 -> None
-    P = dict(a=1.0, b=4.0, cov_ab=[[0.01, 0.0], [0.0, 0.04]])
+    OK3 = dict(conv=True, at_bound=False, support=True)
+    P = dict(a=1.0, b=4.0, cov_ab=[[0.01, 0.0], [0.0, 0.04]], **OK3)
     ft = finite_tau(P, 1.0)
     check("finite tau_loc interval from the ellipse (sqrt(b/a) on its boundary)", ft is not None and ft[0] < 2.0 < ft[1]
           and abs(ft[0] - np.sqrt(3.8 / 1.1)) < 0.05, f"{ft}")
-    check("ellipse crossing a = 0 gives no finite interval", finite_tau(dict(a=0.05, b=4.0, cov_ab=[[0.01, 0], [0, 0.04]]), 1.0)
+    check("ellipse crossing a = 0 gives no finite interval", finite_tau(dict(a=0.05, b=4.0, cov_ab=[[0.01, 0], [0, 0.04]], **OK3), 1.0)
           is None)
+    check("a failed or at-bound fit gives no finite interval even inside the quadrant",
+          finite_tau(dict(P, conv=False), 1.0) is None and finite_tau(dict(P, at_bound=True), 1.0) is None
+          and _d2(dict(P, support=False, d2_true=0.1)) == np.inf)
     check("Mahalanobis distance", abs(_mahal2((1.0, 4.0), np.array([[0.01, 0], [0, 0.04]]), (1.1, 4.2)) - 2.0) < 1e-12)
     # quantiles: unavailable below 95 % finite resamples
     v = np.r_[np.arange(94.0), np.full(6, np.nan)]
@@ -818,10 +863,10 @@ def selftest():
     rows = []
     for n in NULLS:
         for ph in (0, 1):
-            for k in range(1000):
+            for k, (rep, ver) in enumerate(sorted(expected_keys(n, ph))):
                 st = (k % 1000) / 1000.0 * 0.01
                 q = {f"{al}": [-1.0, 1.0] if k >= 30 else [0.5, 1.0] for al in ALPHA_GRID}
-                rows.append(dict(scenario=n, phase=ph, rep=k, version=1, P=dict(stat=st, b=0.1, a=0.0, delta=0.0, conv=True,
+                rows.append(dict(scenario=n, phase=ph, rep=rep, version=ver, P=dict(stat=st, b=0.1, a=0.0, delta=0.0, conv=True,
                                  at_bound=False, support=True, q=q, d2_true=float(k % 100) / 10, cov_ab=None),
                                  NS=dict(q=q, conv=True, at_bound=False, support=True),
                                  BR=dict(q=q, conv=True, at_bound=False, support=True)))
@@ -846,7 +891,7 @@ def selftest():
     check("support counts distinct HARPs (5 HARPs in both branches -> 5, not enough)", sp["counts"][0] == 5 and not sp["ok"])
     # ellipse crossing b = 0 between angular samples is caught by the exact test
     check("ellipse crossing b = 0 (thin, tilted) -> no finite interval", finite_tau(dict(a=1.0, b=0.05, cov_ab=[[0.04, 0.0038],
-          [0.0038, 0.0004]]), 9.0) is None and ellipse_in_quadrant(dict(a=1.0, b=0.05, cov_ab=[[0.04, 0.0038], [0.0038, 0.0004]]),
+          [0.0038, 0.0004]], **OK3), 9.0) is None and ellipse_in_quadrant(dict(a=1.0, b=0.05, cov_ab=[[0.04, 0.0038], [0.0038, 0.0004]]),
                                                                     1.0))
     # weighted bootstrap fit = fit on the materialised resample (copies with distinct identities)
     rng = np.random.default_rng(5)
@@ -866,6 +911,14 @@ def selftest():
     Xm = {k: (v[idx] if isinstance(v, np.ndarray) else v) for k, v in Xb.items()}
     Xm.update(key=cid * 2, harp=cid, sel=np.ones(len(idx), bool))
     fm = S._fit(_fitdata(Xm, y[idx], refs=dict(T_ref=2500.0, v25=100.0, v75=300.0)), np.ones(5, bool), np.zeros(5))
+    D0 = _fitdata(Xb, y, refs=dict(T_ref=2500.0, v25=100.0, v75=300.0))
+    w0 = w.copy()
+    w0[0] = 0.0
+    D0.u = D0.u.copy()
+    D0.u[D0.harp == 0] = -1.0 / 0.1                     # den = 1 + a u = 0 at a = 0.1 on the rows of the undrawn HARP 0
+    fz = S._fit(D0, np.ones(5, bool), np.r_[0.1, 0, 0, 0, 0], w0[D0.harp])
+    check("zero-weight rows with a zero denominator do not enter the fit (finite SSE)", np.isfinite(fz["sse"]),
+          f"sse={fz['sse']:.4g}")
     check("weighted resample fit = materialised resample fit (distinct copies)", np.max(np.abs(fw["theta"] - fm["theta"])) < 1e-6,
           f"max |dtheta| = {np.max(np.abs(fw['theta'] - fm['theta'])):.1e}")
     print("SELFTEST", "PASSED" if ok_all else "FAILED")
@@ -919,9 +972,14 @@ def main():
     cap, probs = freeze_gate()
     if probs:
         raise SystemExit("--run is enabled only after the freeze of L1+L2, code, configuration and seeds: " + "; ".join(probs))
-    if Path(a.out).resolve() != (S.ROOT / "results/LOCAL_DQ_L1L4").resolve():
-        raise SystemExit("the campaign writes only to results/LOCAL_DQ_L1L4")
-    run(a.out, a.workers, SEED_BAND, cfg, a.scen, design=a.design, cap_hours=cap)
+    if any(v is not None for v in (a.design, a.rho, a.scen, a.limit_stat, a.limit_geom0, a.limit_geom1)) or a.n_boot != N_BOOT:
+        raise SystemExit("--run takes configuration, design, workers and cap from the code receipt only (CODICE_L3_R2)")
+    camp = json.loads(FREEZE_RECEIPTS[1].read_text())["campaign"]
+    out = S.ROOT / "results/LOCAL_DQ_L1L4"
+    cfg = dict(n_boot=camp["n_boot"], rho=camp["rho"], perturbation=camp.get("perturbation", {}))
+    if cfg["rho"] != S.JOY["rho"] or cfg["n_boot"] != N_BOOT:
+        raise SystemExit("receipt configuration differs from the frozen code constants")
+    run(out, camp["workers"], SEED_BAND, cfg, None, design=S.ROOT / camp["design"], cap_hours=cap)
     print(json.dumps(summary(a.out)["outcomes"], indent=1, default=float))
 
 

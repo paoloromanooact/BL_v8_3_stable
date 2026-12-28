@@ -96,3 +96,19 @@
   tabella τ con Δ anche per a20 (`L2_TAU_TABLE.csv`); dipoli per mappa salvati (`maps.npz`); L4: impronte obbligatorie
   (incluso il disegno aperto), solo famiglie ammesse, τ_loc subordinato a ellisse calibrata e appoggio. Selftest campagna
   14/14. **Joy (P4) concluso:** ρ = 0,040 (pendenza 15,80° in taratura; conferma 16,97°, scarto +0,92°; clipping 11,1 %).
+- **28/12 19:05 — P3 taratura del rumore: SUPERATA.** Scelta k_ε = 0,75, edge_sd = 0,0025 (obiettivo 0,016 in taratura: SD
+  1,016/1,015). Conferma su 500 HARP distinti: SD(z) 0,965 (primaria) e 0,958 (alternativa), MAD riscalata 0,89, |z|>4
+  0,21 %/0,17 %, max |z| 25,5/21,8; bordo tagliato (1 086 mappe) SD 1,34/1,28, altre 0,91/0,92. Valori scritti in `CONFIG`.
+- **28/12 19:08 — giro CODICE_L3_R2 di Codex: MODIFICO**, approva il congelamento in due tempi (L1+L2 e codice della campagna
+  ora; L4 completato durante la campagna con ricevuta propria prima di ogni accesso). Corretti: `--run` prende configurazione,
+  disegno, processi e tetto solo dalla ricevuta del codice (impronte obbligatorie, addendum dei semi di L2) e rifiuta le
+  opzioni da riga di comando; il fit bootstrap usa solo le righe estratte (`_subset`: nessuna riga a peso zero in SSE, Jacobiano,
+  divisioni, positività; selftest con denominatore nullo su HARP non estratto → SSE finito); regola di disponibilità anche per
+  distanza di Mahalanobis e intervallo di τ; riepilogo sugli insiemi esatti di chiavi attese; `equiv_full` passa solo con fit
+  entro tolleranza e indicatori uguali; L4 con ricevuta propria, addendum di L2 e controlli L1 § 5.3 per le sole famiglie
+  ammesse (T′, |ΔLON| ≤ 30°, età, differenze unilaterali, e_pix dai FITS con SHA-256, controllo additivo). Selftest 12/12 e
+  campagna 16/16.
+- **28/12 19:10 — controlli pre-congelamento in corso** (unità `bl-l2-prefreeze`, script `/tmp/claude-1004/l2_bench/
+  prefreeze_checks.sh`, semi pilota): equivalenza a tre vie sui casi prefissati e sul disegno intero con la configurazione
+  definitiva, P7, confronto B = 1000/2000, benchmark a 8 processi (2 compiti statistici × 2 fasi, tempi dimezzati 2 + 4, nominale
+  1 + 8 con iniezioni) e prova di ripresa.
