@@ -124,23 +124,31 @@
   decadimento; il confronto informa la scelta degli scenari senza essere una soglia (L2 § 2). **P6, B = 1000 contro 2000**
   (24 repliche prefissate, stessi primi 1 000 ricampionamenti): 5 cambi di classificazione su 24 × 39 chiavi (primario a
   α' = 0,01: 1; rami a α' = 0,05/0,03/0,02/0,01: 1 replica), nessun cambio di disponibilità né dell'intervallo finito di τ_loc.
-- **28/12 20:15 — benchmark a 8 processi concluso** (semi pilota, `/tmp/claude-1004/l2_bench/bench/run.log`): compito statistico
+- **28/12 ~19:55 — benchmark a 8 processi concluso** (semi pilota, `/tmp/claude-1004/l2_bench/bench/run.log`): compito statistico
   (10 repliche, B = 1000) ≈ 116 s; tempi dimezzati: calibrazione (1 geometria × 5 perturbazioni) ≈ 770 s, verifica ≈ 340–370 s;
   nominale: calibrazione (10 versioni, due scale) ≈ 1 464 s, verifica con iniezioni e griglia τ ≈ 780–910 s. Ripresa: rilancio
   identico → 10/10 compiti saltati in 2 s. Preventivo: **≈ 150–164 h (6,2–6,8 giorni)**; disco ≈ 3 GB. D-L2-1 aggiornata
   (raccomandazione A, tetto proposto 190 h). Controllo sul nominale di prova: Δ̂ iniezione 20 % = 19,7/20,2; griglia τ a20: Δ
   vero 0,2/2,4/8,9/26,9 % a τ = 1/4/8/16 giorni.
-- **28/12 ~21:00 — giri FREEZE_R1–R7 con Codex.** R1 MODIFICO (riepilogo a fine `--run`, N–S 20/20, chiave a sette campi,
+- **28/12 ~20:10 — giri FREEZE_R1–R7 con Codex.** R1 MODIFICO (riepilogo a fine `--run`, N–S 20/20, chiave a sette campi,
   impronte di `ACCESS.json` e dei file del ciclo, llvmlite, § 7.9; conferma 7 nulli, tetto proposto 190 h, testo § 7.10 sul
   limite P7); R2 MODIFICO (P95 con criterio di valutabilità, soglia infinita = mancata copertura, versioni nel cancello); R3–R6
   MODIFICO (validazione robusta della ricevuta: versioni complete, tipi JSON, radice oggetto, interi enormi, tetto finito
   ≤ 8 784 h, `perturbation` solo {}); **R7 ACCETTO del congelamento** (11 prove indipendenti del cancello). Ogni difetto
   riprodotto e corretto da Claude; selftest campagna 16/16 (nei prompt R3–R4 avevo scritto per errore 18/18, corretto in R5);
   `--dry-run-check` ok.
-- **28/12 ~21:05 — CONGELAMENTO L1+L2, codice della campagna, configurazione e semi** (commit 06a1c4a). Ricevute
+- **28/12 ~20:15 — CONGELAMENTO L1+L2, codice della campagna, configurazione e semi** (commit 06a1c4a). Ricevute
   `docs/PROTOCOL_LOCAL_DQ_L1L2_FREEZE.json` (protocolli congelati, bozze, addendum, risposte di Codex) e
   `docs/LOCAL_DQ_L14_CODE_FREEZE.json` (14 impronte obbligatorie: protocolli, codice L2, moduli P1 e ciclo, disegno e
   `ACCESS.json` in `results/LOCAL_DQ_L1L4/`, addendum; campaign n_boot 1000, ρ 0,040, workers 8; versioni numpy 2.2.6, scipy
   1.15.3, numba 0.68.1, llvmlite 0.50.0, pandas e python installati). Il ramo L4 è escluso (ricevuta propria prima di aprire).
   Verifica del cancello: tutte le impronte coincidono; unico impedimento il tetto (D-L2-1, decisione di Gianluca). Via
   permanente di Gianluca dopo l'ACCETTO di Codex (15/12) citata nelle ricevute. **La campagna non parte senza il tetto.**
+- **28/12 ~20:45 — ramo L4 (lavoro indipendente in attesa di D-L2-1).** Giro CODICE_L4_R1 di Codex: MODIFICO (differenze
+  unilaterali con il tempo effettivo di ciascun lato; controllo additivo per famiglia con interazioni; N–S con a per emisfero;
+  due epoche e appoggio ripetuti per variante, campione vuoto, perdite di L1 § 1; cancello con percorsi esatti, campi
+  obbligatori per ricevuta, seme e B; manifesto verificato contro la ricevuta e registro per epoca dei FITS). Tutto corretto;
+  bozza `docs/PROTOCOL_LOCAL_DQ_L4_DRAFT.md` (cancello, risposta e perdite, stime, otto controlli di robustezza, semi e
+  prodotti). Selftest L4 10/10 su dati sintetici (nessun dato osservato letto; e_pix provato su FITS sintetici scritti in una
+  cartella temporanea). La ricevuta L4 si scriverà solo a campagna finita (deve fotografare CONFIG.json, L2_RESULT.json e
+  l'accettazione dell'esito).

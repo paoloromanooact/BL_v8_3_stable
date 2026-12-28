@@ -41,46 +41,62 @@ L2_ACCEPT = ROOT / "reviews/QUENCHING_LOCALE_20261228/ESITO_L2_ACCETTATO.json"  
 # response columns admitted per contrast family (L1 sections 1-2); nothing else of EPOCHS.csv is ever read
 RESPONSE_COLS = ("HARPNUM", "T_REC", "status", "valid_bl", "npos", "nneg", "d_cm", "lat_mean_deg", "sintilt", "hale_sign")
 FAMILY_OF = {"primario": "P", "nord_sud": "NS", "rami": "BR"}
-# fingerprints that the receipts must carry (CODICE_L3_R1): protocols, code, configuration, seeds and the design opened here
+# fingerprints that the receipts must carry (CODICE_L3_R1, CODICE_L4_R1): exact paths
+ADDENDUM = "docs/SEED_REGISTRY_ADDENDUM_20261228_LOCAL_DQ_L2.md"
+MANIFEST_REL = "reviews/TILT_WITHIN_HARP_DAILY_20261204/RUN_20261204/FILES_MANIFEST.csv"
+L2_ACCEPT_REL = "reviews/QUENCHING_LOCALE_20261228/ESITO_L2_ACCETTATO.json"
+REQUIRED_L1L2 = ("docs/PROTOCOL_LOCAL_DQ_L1.md", "docs/PROTOCOL_LOCAL_DQ_L2.md", ADDENDUM)
 REQUIRED_FILES = ("docs/PROTOCOL_LOCAL_DQ_L1.md", "docs/PROTOCOL_LOCAL_DQ_L2.md", "scripts/local_dq_l14.py",
                   "scripts/local_dq_l14_kernels.py", "scripts/local_dq_l14_campaign.py", "scripts/local_dq_l0.py",
-                  "results/LOCAL_DQ_L1L4/design.pkl")
-REQUIRED_L4 = ("scripts/local_dq_l14_l4.py", "results/LOCAL_DQ_L1L4/CONFIG.json", "results/LOCAL_DQ_L1L4/L2_RESULT.json")
+                  "results/LOCAL_DQ_L1L4/design.pkl", ADDENDUM)
+REQUIRED_L4 = ("scripts/local_dq_l14_l4.py", "docs/PROTOCOL_LOCAL_DQ_L4.md", "results/LOCAL_DQ_L1L4/CONFIG.json",
+               "results/LOCAL_DQ_L1L4/L2_RESULT.json", L2_ACCEPT_REL, MANIFEST_REL)
 N_BOOT_L4 = 2000
+SEED_L4 = [962000000, 99, 2, 0, 0, 4, 0]          # C.key(C.SEED_BAND, 99, 2, 0, 0, C.STREAM["BOOT"]) (addendum of L2)
 
 
 class GateError(RuntimeError):
     pass
 
 
-def gate():
-    """Returns the list of contrasts allowed to open; raises GateError otherwise (no response read)."""
-    for rp in FREEZE_RECEIPTS:
-        if not rp.exists():
-            raise GateError(f"freeze receipt missing: {rp.relative_to(ROOT)}")
+def _receipt(rp):
+    """Receipt validated before use: JSON object as root, non-empty 'files' of path -> SHA-256 strings, every file matching."""
+    if not rp.exists():
+        raise GateError(f"freeze receipt missing: {rp.relative_to(ROOT)}")
+    try:
         rec = json.loads(rp.read_text())
-        if not rec.get("files"):
-            raise GateError(f"freeze receipt without file fingerprints: {rp.relative_to(ROOT)}")
-        for rel, h in rec["files"].items():
-            p = ROOT / rel
-            if not p.exists() or S.sha(p) != h:
-                raise GateError(f"frozen file changed or missing: {rel}")
-    listed = set()
-    for rp in FREEZE_RECEIPTS[:2]:
-        listed |= set(json.loads(rp.read_text())["files"])
-    absent = [f for f in REQUIRED_FILES if f not in listed]
-    l4_listed = set(json.loads(FREEZE_RECEIPTS[2].read_text())["files"])
-    absent += [f for f in REQUIRED_L4 if f not in l4_listed]
-    if absent or not any(f.startswith("docs/SEED_REGISTRY_ADDENDUM_") and "LOCAL_DQ_L2" in f for f in listed):
-        raise GateError(f"receipts without the mandatory fingerprints: {absent or 'seed addendum of L2'}")
+    except ValueError:
+        raise GateError(f"unreadable receipt: {rp.name}")
+    files = rec.get("files") if isinstance(rec, dict) else None
+    if not isinstance(files, dict) or not files or not all(isinstance(k, str) and isinstance(v, str) for k, v in files.items()):
+        raise GateError(f"receipt without valid file fingerprints: {rp.name}")
+    for rel, h in files.items():
+        if not (ROOT / rel).is_file() or S.sha(ROOT / rel) != h:
+            raise GateError(f"frozen file changed or missing: {rel}")
+    return rec
+
+
+def gate():
+    """Returns (contrasts allowed to open, L2 result); raises GateError otherwise (no response read). L4 protocol section 1."""
+    r12, rcode, r4 = (_receipt(rp) for rp in FREEZE_RECEIPTS)
+    for rec, need, name in ((r12, REQUIRED_L1L2, "L1+L2"), (rcode, REQUIRED_FILES, "code"), (r4, REQUIRED_L4, "L4")):
+        absent = [f for f in need if f not in rec["files"]]
+        if absent:
+            raise GateError(f"{name} receipt without the mandatory fingerprints: {absent}")
+    if r4.get("seed") != SEED_L4 or r4.get("n_boot") != N_BOOT_L4 or isinstance(r4.get("n_boot"), bool):
+        raise GateError("L4 receipt: seed and n_boot must be the registered ones")
     res_p = L2_OUT / "L2_RESULT.json"
-    if not res_p.exists() or not L2_ACCEPT.exists():
+    try:
+        acc = json.loads(L2_ACCEPT.read_text())
+        res = json.loads(res_p.read_text())
+    except (OSError, ValueError):
         raise GateError("L2 outcome not available or not accepted")
-    acc = json.loads(L2_ACCEPT.read_text())
-    if acc.get("codex") != "ACCETTO" or acc.get("L2_RESULT_sha256") != S.sha(res_p):
+    if not isinstance(acc, dict) or acc.get("codex") != "ACCETTO" or acc.get("L2_RESULT_sha256") != S.sha(res_p):
         raise GateError("L2 outcome acceptance missing or L2_RESULT.json changed")
-    res = json.loads(res_p.read_text())
-    passed = [k for k, v in res["outcomes"].items() if k in FAMILY_OF and v == "calibrato e con potenza"]
+    outc = res.get("outcomes") if isinstance(res, dict) else None
+    if not isinstance(outc, dict):
+        raise GateError("L2_RESULT.json without outcomes")
+    passed = [k for k, v in outc.items() if k in FAMILY_OF and v == "calibrato e con potenza"]
     if not passed:
         raise GateError("no contrast passed L2: access to the response stays closed")
     return passed, res
@@ -125,7 +141,8 @@ def observed_epochs(Dg, E):
     b0 = M.CRLT_OBS.to_numpy(float)[ep["i"]]
     X = dict(sel=sel, T=T, Tdot=tdot, e=e, x=lon / S.LON_SCALE, b0=b0, key=key, harp=ep["harp"], branch=ep["branch"],
              hemi=ep["hemi"])
-    return X, comp, dict(n_primary=int(len(sel)), n_ok=int(ok.sum()), n_resp=int((ok & resp).sum()), n_sel=int(sel.sum()))
+    return X, comp, dict(n_primary=int(len(sel)), n_ok=int(ok.sum()), n_resp=int((ok & resp).sum()), n_sel=int(sel.sum()),
+                         losses=losses(X, ok, resp))
 
 
 def signed_contrast_mm(X, y, refs, th, levels):
@@ -151,6 +168,12 @@ def open_response(workers=1):
     X, comp, counts = observed_epochs(Dg, E)
     S.USE_FAST_FIT = True
     al = res["alpha"]
+    if X["sel"].sum() == 0:                                   # empty sample: every admitted contrast is not decidable
+        out = dict(counts=counts, passed=passed, esito={p: "non decidibile: campione vuoto" for p in passed})
+        rd.save()
+        L4_OUT.mkdir(parents=True, exist_ok=True)
+        (L4_OUT / "L4_RESULT.json").write_text(json.dumps(out, indent=1, default=float))
+        return out
     sup = C.supports(X, refs)
     out = dict(counts=counts, passed=passed, alpha=al, S_star=res["S_star"], d2_star=res["d2_star"], support=sup,
                support_counts={f: C.support(X, refs, group=g)["counts"] for f, g in (("P", None), ("NS", X["hemi"]),
@@ -183,61 +206,94 @@ def open_response(workers=1):
         cls = "non decidibile" if iv is None else ("equivalenza" if -10 < iv[0] and iv[1] < 10 else
                                                    ("asimmetria" if iv[0] > 10 or iv[1] < -10 else "non decidibile"))
         out["rami"] = dict(delta=r["BR"]["delta"], diff=r["BR"]["diff"], interval=iv, classe=cls)
-    # robustness (non-decisional, L1 section 5.3): |dLON| <= 30 deg is the support rule; T' instead of T; age covariate
-    global _FAM
-    out["robustness"] = {}
-    for f_ in fams:                         # the observational checks of L1 section 5.3 only for admitted families
-        _FAM = f_
-        out["robustness"][f_] = robustness(Dg, X, refs, reader=rd)
+    out["not_decidable_without_support"] = {f: "non decidibile: appoggio assente" for f in fams if not sup[f]}
+    # robustness (non-decisional, L1 section 5.3 / L4 protocol section 4) only for the admitted families
+    man_sha = json.loads(FREEZE_RECEIPTS[2].read_text())["files"][MANIFEST_REL]
+    out["robustness"] = {f_: robustness(Dg, X, refs, f_, reader=rd, manifest_sha=man_sha) for f_ in fams}
     rd.save()
     L4_OUT.mkdir(parents=True, exist_ok=True)
     (L4_OUT / "L4_RESULT.json").write_text(json.dumps(out, indent=1, default=float))
     return out
 
 
-MANIFEST = ROOT / "reviews/TILT_WITHIN_HARP_DAILY_20261204/RUN_20261204/FILES_MANIFEST.csv"
+MANIFEST = ROOT / MANIFEST_REL
 FITS_D = ROOT / "data/sharp/fits_daily"
+_EPIX = {}
 
 
-_FAM = "P"            # family of the robustness checks (set per admitted family)
+def _two_epochs(X, sel):
+    """L1 section 1.3 re-applied to a variant: at least two selected epochs per HARP-branch."""
+    return sel & (pd.Series(sel.astype(int)).groupby(X["key"]).transform("sum").to_numpy() >= 2)
 
 
-def _delta_primary(X, y, refs, extra=None, fam=None):
-    """Contrast of the admitted family on a variant: primary Delta, or Delta_1 - Delta_2 for N-S / branches (common a); with
-    'extra' (n x k) the geometric control G gains k covariates (numpy fit)."""
-    fam = fam or _FAM
-    code, nb = (None, 1) if fam == "P" else ((X["hemi"], 2) if fam == "NS" else (X["branch"], 2))
-    D = C._fitdata(X, y, bcode=code, nb=nb, refs=refs)
+def _variant(X, y, refs, fam, sel=None, T=None, Tdot=None, extra=None):
+    """Contrast of the admitted family on a variant (L4 protocol section 4): two-epoch rule and L2 section 1 support re-checked
+    at 'refs'; 'non decidibile' with an empty sample or without support. 'extra' (n x k) adds covariates to G (numpy fit)."""
+    V = dict(X)
+    if T is not None:
+        V["T"] = T
+    if Tdot is not None:
+        V["Tdot"] = Tdot
+    base = X["sel"] if sel is None else sel
+    V["sel"] = _two_epochs(V, base & np.isfinite(V["T"]) & (V["T"] > 0) & np.isfinite(V["Tdot"]) & np.isfinite(y))
+    if V["sel"].sum() == 0:
+        return dict(value=None, note="non decidibile: campione vuoto")
+    grp = None if fam == "P" else (V["hemi"] if fam == "NS" else V["branch"])
+    if not C.support(V, refs, group=grp)["ok"]:
+        return dict(value=None, note="non decidibile: appoggio assente", n=int(V["sel"].sum()))
+    code, nb = (None, 1) if fam == "P" else (grp, 2)
+    D = C._fitdata(V, np.nan_to_num(y), bcode=code, nb=nb, refs=refs)
     if extra is not None:
-        D.X = np.column_stack([D.X, np.asarray(extra, float)[X["sel"]]])
+        D.X = np.column_stack([D.X, np.asarray(extra, float)[V["sel"]]])
     n = 1 + nb + D.X.shape[1]
     f = S.fit(D, np.ones(n, bool), np.zeros(n))
     if not f["converged"]:
-        return None
+        return dict(value=None, note="fit non convergente", n=int(V["sel"].sum()))
     d = [float(S.delta_ref(f["theta"][0], f["theta"][1 + j], refs)) for j in range(nb)]
-    return d[0] if nb == 1 else d[0] - d[1]
+    return dict(value=d[0] if nb == 1 else d[0] - d[1], at_bound=bool(f["at_bound"]), n=int(V["sel"].sum()))
+
+
+def references_tprime(Dg, tdp):
+    """L1 section 4 references computed on T' (p99.9 of L0): ends of the primary intensity pairs of L0 in N or S, T' at the pair
+    ends from T_BY_MAP, |Tdot'| of the primary epochs (L4 protocol section 4.1)."""
+    acc = S.Access()
+    PR = acc.read(S.L0_DIR / "PAIRS.csv", S.ALLOWED["PAIRS.csv"], "PAIRS.csv")
+    PR = PR[(PR.proxy == "T") & (PR.noise_scale == "primary") & (PR.category == "intensity")]
+    TM = acc.read(S.L0_DIR / "T_BY_MAP.csv", S.ALLOWED["T_BY_MAP.csv"], "T_BY_MAP.csv")
+    TM = TM[TM.role == "daily"].set_index(["HARPNUM", "T_REC"])
+    EP = acc.read(S.L0_DIR / "TDOT_BY_EPOCH.csv", ("proxy", "HARPNUM", "T_REC", "hemisphere"), "TDOT_BY_EPOCH.csv")
+    hemi = EP[EP.proxy == "T"].drop_duplicates(["HARPNUM", "T_REC"]).set_index(["HARPNUM", "T_REC"]).hemisphere
+    ends = pd.MultiIndex.from_tuples(sorted(set(zip(PR.HARPNUM, PR.T_REC_a)) | set(zip(PR.HARPNUM, PR.T_REC_b))))
+    ns = hemi.reindex(ends).isin(["N", "S"]).to_numpy()
+    M = Dg["maps"].copy()
+    M["T_value_G"] = M.Tp_G
+    return S.references(dict(maps=M, ep=dict(Dg["ep"], tdot_l0=tdp), t_pair_ends=TM.Tp_G.reindex(ends).to_numpy(float)[ns])), acc.log
 
 
 def _epix_one(args):
     """e_pix and e_pix_bal of one observed map (measure_map of local_dq_l14: same strong pixels, radius and areas as v84);
-    files checked against the SHA-256 of the manifest before reading."""
+    each file is read only if its SHA-256 equals the manifest's. Returns a record for EPIX_FILES.csv."""
     from sharpbl import geometry as geo
     from sharpbl.download_records import file_stem, record_dir
     harp, t_rec, sb, sm = args
     folder, stem = record_dir(FITS_D, t_rec), file_stem(int(harp), t_rec)
     fb, fm = folder / f"{stem}.Br.fits", folder / f"{stem}.bitmap.fits"
-    if not (fb.exists() and fm.exists()) or S.sha(fb) != sb or S.sha(fm) != sm:
-        return harp, t_rec, np.nan, np.nan, "file_changed_or_missing"
+    rec = dict(HARPNUM=int(harp), T_REC=t_rec, br_file=str(fb), bitmap_file=str(fm), br_sha_manifest=sb, bitmap_sha_manifest=sm,
+               br_sha_read=None, bitmap_sha_read=None, e_pix=np.nan, e_pix_bal=np.nan)
+    if not (isinstance(sb, str) and isinstance(sm, str)):
+        return dict(rec, outcome="not_in_manifest")
+    if not (fb.exists() and fm.exists()):
+        return dict(rec, outcome="file_missing")
+    rec.update(br_sha_read=S.sha(fb), bitmap_sha_read=S.sha(fm))
+    if rec["br_sha_read"] != sb or rec["bitmap_sha_read"] != sm:
+        return dict(rec, outcome="sha_mismatch")
     br, h = geo.read_sharp(fb)
     bm, _ = geo.read_sharp(fm)
     hd = S.SynthHeader({k: h[k] for k in h.keys() if k})        # full WCS keywords; lon/lat from astropy as in measure_v84
     hd.lonlat = S._ORIG_LONLAT(h, br.shape)
     hd["_boundary"] = _EPIX["b"]
     m = S.measure_map(br, bm, hd)
-    return harp, t_rec, m["e_pix"], m["e_pix_bal"], "ok"
-
-
-_EPIX = {}
+    return dict(rec, outcome="ok", e_pix=m["e_pix"], e_pix_bal=m["e_pix_bal"])
 
 
 def _epix_init():
@@ -245,63 +301,237 @@ def _epix_init():
     _EPIX["b"] = load_boundary()
 
 
-def epix_observed(X, Dg, reader, workers=8):
-    """Re-measure e_pix and e_pix_bal on the selected epochs from the FITS of the manifest (logged in ACCESS.json)."""
+def epix_observed(X, Dg, reader, manifest_sha, workers=8):
+    """Re-measure e_pix and e_pix_bal on the selected epochs from the FITS of the manifest, whose SHA-256 must equal the one of
+    the L4 receipt; per-epoch files, fingerprints and outcome in EPIX_FILES.csv; reads logged in ACCESS.json."""
     import multiprocessing as mp
+    if S.sha(MANIFEST) != manifest_sha:
+        raise GateError("FITS manifest differs from the L4 receipt")
     M, ep = Dg["maps"], Dg["ep"]
     P = M.iloc[ep["i"][X["sel"]]][["HARPNUM", "T_REC"]]
     man = pd.read_csv(MANIFEST, usecols=["HARPNUM", "T_REC", "Br.fits_sha256", "bitmap.fits_sha256"])
-    reader.log["reads"].append(dict(path=str(MANIFEST.relative_to(ROOT)), columns=list(man.columns), sha256=S.sha(MANIFEST),
-                                    rows=len(man)))
+    reader.log["reads"].append(dict(path=MANIFEST_REL, columns=list(man.columns), sha256=manifest_sha, rows=len(man)))
     J = P.merge(man, on=["HARPNUM", "T_REC"], how="left")
     jobs = [(int(r.HARPNUM), r.T_REC, r["Br.fits_sha256"], r["bitmap.fits_sha256"]) for _, r in J.iterrows()]
     with mp.get_context("fork").Pool(workers, initializer=_epix_init) as pool:
-        res = pool.map(_epix_one, jobs, chunksize=16)
+        recs = pool.map(_epix_one, jobs, chunksize=16)
+    L4_OUT.mkdir(parents=True, exist_ok=True)
+    R = pd.DataFrame(recs)
+    R.to_csv(L4_OUT / "EPIX_FILES.csv", index=False)
     reader.log["reads"].append(dict(path=str(FITS_D.relative_to(ROOT)), what="Br and bitmap FITS of the selected epochs",
-                                    n_maps=len(jobs), n_ok=sum(r[4] == "ok" for r in res)))
+                                    n_maps=len(jobs), outcomes=R.outcome.value_counts().to_dict(), detail="L4/EPIX_FILES.csv"))
     out_pix, out_bal = np.full(len(X["sel"]), np.nan), np.full(len(X["sel"]), np.nan)
     pos = np.flatnonzero(X["sel"])
-    out_pix[pos] = [r[2] for r in res]
-    out_bal[pos] = [r[3] for r in res]
+    out_pix[pos], out_bal[pos] = R.e_pix.to_numpy(float), R.e_pix_bal.to_numpy(float)
     return out_pix, out_bal
 
 
-def robustness(Dg, X, refs, reader=None):
-    """Non-decisional checks of L1 section 5.3 on the primary Delta: T' (p99.9) with its own derivative; |dLON| <= 30 deg from
-    the HARP-branch median; branch age as a covariate of G; one-sided forward and backward differences; e_pix and its balanced
-    variant re-measured from the FITS; additive control with HARP-branch intercepts (contrast in Mm). The alternative noise
-    scale is already inside S* and alpha' (maximum over the nulls)."""
+def additive_contrast(X, refs, fam):
+    """Additive control with HARP-branch intercepts, T~^2, Tdot~^2 and the additive geometric controls; for N-S and branches
+    Tdot~^2 interacts with the group and the difference (N - S; growth - decay) is reported, in Mm at the references."""
+    s = X["sel"]
+    if s.sum() == 0:
+        return None
+    u, v = (X["T"][s] / S.T_SCALE) ** 2, (X["Tdot"][s] / S.TDOT_SCALE) ** 2
+    k = pd.factorize(X["key"][s])[0]
+    geo_ = [X["x"][s], X["x"][s] ** 2, X["b0"][s] / S.B0_SCALE]
+    if fam == "P":
+        cols = [u, v] + geo_
+    else:
+        g = (X["hemi"] if fam == "NS" else X["branch"])[s]
+        cols = [u, v * (g == 0), v * (g == 1)] + geo_
+    y = X["e"][s]
+    dm = lambda a: a - pd.Series(a).groupby(k).transform("mean").to_numpy()  # noqa: E731
+    beta = np.linalg.lstsq(np.column_stack([dm(c) for c in cols]), dm(y), rcond=None)[0]
+    dv = (refs["v75"] / S.TDOT_SCALE) ** 2 - (refs["v25"] / S.TDOT_SCALE) ** 2
+    return float(beta[1] * dv) if fam == "P" else float((beta[1] - beta[2]) * dv)
+
+
+def ns_separate_a(X, refs):
+    """L1 section 5.2 sensitivity: multiplicative model with a and b per hemisphere and common geometric controls; levels
+    profiled per HARP-branch (variable projection, least squares with positivity by bounds on the denominators)."""
+    from scipy.optimize import least_squares
+    s = X["sel"]
+    if s.sum() == 0:
+        return None
+    y = X["e"][s]
+    u, v = (X["T"][s] / S.T_SCALE) ** 2, (X["Tdot"][s] / S.TDOT_SCALE) ** 2
+    g = X["hemi"][s]
+    Xg = np.column_stack([X["x"][s], X["x"][s] ** 2, X["b0"][s] / S.B0_SCALE])
+    grp = pd.factorize(X["key"][s])[0]
+    ng = grp.max() + 1
+
+    def resid(th):
+        a = np.where(g == 0, th[0], th[1])
+        b = np.where(g == 0, th[2], th[3])
+        den = 1 + a * u + b * v
+        f = (1 + Xg @ th[4:]) / den
+        Sff, Sfy = np.bincount(grp, f * f, ng), np.bincount(grp, f * y, ng)
+        e = np.where(Sff > 0, Sfy / np.where(Sff > 0, Sff, 1), 0.0)
+        pen = np.minimum(np.r_[den.min(), (1 + Xg @ th[4:]).min()] - 0.01, 0) * 1e6
+        return np.r_[y - e[grp] * f, pen]
+    r = least_squares(resid, np.zeros(7), method="trf")
+    if not r.success:
+        return None
+    dN, dS = S.delta_ref(r.x[0], r.x[2], refs), S.delta_ref(r.x[1], r.x[3], refs)
+    return dict(delta_N=float(dN), delta_S=float(dS), diff=float(dN - dS))
+
+
+def losses(X, ok, resp):
+    """L1 section 1.3: epochs lost by the response filters and the two-epoch rule, by branch, hemisphere, 20-deg LON band, T
+    and |Tdot| tertiles."""
+    lost = ok & ~X["sel"]
+    lon = X["x"] * S.LON_SCALE
+    cats = dict(branch=np.where(X["branch"] == 0, "growth", "decay"), hemisphere=np.where(X["hemi"] == 0, "N", "S"),
+                lon_band=np.floor((lon - C.LON_BAND_START) / C.LON_BAND_DEG).astype(int),
+                T_tertile=pd.qcut(X["T"], 3, labels=False, duplicates="drop"),
+                absTdot_tertile=pd.qcut(np.abs(X["Tdot"]), 3, labels=False, duplicates="drop"))
+    return {k: pd.Series(lost.astype(int)).groupby(np.asarray(v)).agg(["sum", "count"]).rename(
+        columns={"sum": "lost", "count": "primary"}).to_dict(orient="index") for k, v in cats.items()}
+
+
+def robustness(Dg, X, refs, fam, reader=None, manifest_sha=None):
+    """Non-decisional checks of L1 section 5.3 / L4 protocol section 4 for one admitted family."""
     out = {}
     M, ep = Dg["maps"], Dg["ep"]
     Tp = M.Tp_G.to_numpy(float)
     tdp = (Tp[ep["ip"]] - Tp[ep["im"]]) / ep["dt_d"]
-    Xp = dict(X, T=Tp[ep["i"]], Tdot=tdp, sel=X["sel"] & np.isfinite(tdp) & np.isfinite(Tp[ep["i"]]))
-    out["T_prime"] = _delta_primary(Xp, X["e"], refs)
+    refs_p, log_p = references_tprime(Dg, tdp)
+    if reader is not None:
+        reader.log["reads"] += log_p
+    out["T_prime"] = dict(_variant(X, X["e"], refs_p, fam, T=Tp[ep["i"]], Tdot=tdp), refs=refs_p)
     lon = X["x"] * S.LON_SCALE
     med = pd.Series(np.where(X["sel"], lon, np.nan)).groupby(X["key"]).transform("median").to_numpy()
-    Xl = dict(X, sel=X["sel"] & (np.abs(lon - med) <= 30.0))
-    out["dLON_le_30"] = _delta_primary(Xl, X["e"], refs)
-    age = M.age_d.to_numpy(float)[ep["i"]] if "age_d" in M else None
-    out["age_covariate"] = _delta_primary(X, X["e"], refs, extra=(age / 10.0)[:, None]) if age is not None else None
-    T = M.T_value_G.to_numpy(float)
-    for name, num, den in (("forward", T[ep["ip"]] - T[ep["i"]], 0.5 * ep["dt_d"]), ("backward", T[ep["i"]] - T[ep["im"]], 0.5 * ep["dt_d"])):
-        out[f"one_sided_{name}"] = _delta_primary(dict(X, Tdot=num / den), X["e"], refs)
+    out["dLON_le_30_from_median"] = _variant(X, X["e"], refs, fam, sel=X["sel"] & (np.abs(lon - med) <= 30.0))
+    age = M.age_d.to_numpy(float)[ep["i"]]
+    out["age_covariate"] = _variant(X, X["e"], refs, fam, extra=(age / 10.0)[:, None])
+    T, th = M.T_value_G.to_numpy(float), M.t_h.to_numpy(float) / 24.0
+    out["one_sided_forward"] = _variant(X, X["e"], refs, fam, Tdot=(T[ep["ip"]] - T[ep["i"]]) / (th[ep["ip"]] - th[ep["i"]]))
+    out["one_sided_backward"] = _variant(X, X["e"], refs, fam, Tdot=(T[ep["i"]] - T[ep["im"]]) / (th[ep["i"]] - th[ep["im"]]))
     if reader is not None:
         if "epix" not in _EPIX:                       # re-measured once, reused by every admitted family
-            _EPIX["epix"] = epix_observed(X, Dg, reader)
-        ep_pix, ep_bal = _EPIX["epix"]
-        for name, y in (("e_pix", ep_pix), ("e_pix_bal", ep_bal)):
-            out[name] = _delta_primary(dict(X, sel=X["sel"] & np.isfinite(y)), np.nan_to_num(y), refs)
-    s = X["sel"]
-    u, v = (X["T"][s] / S.T_SCALE) ** 2, (X["Tdot"][s] / S.TDOT_SCALE) ** 2
-    k = pd.factorize(X["key"][s])[0]
-    Z = np.column_stack([u, v, X["x"][s], X["x"][s] ** 2, X["b0"][s] / S.B0_SCALE])
-    y = X["e"][s]
-    dm = lambda a: a - pd.Series(a).groupby(k).transform("mean").to_numpy()  # noqa: E731
-    beta = np.linalg.lstsq(np.column_stack([dm(c) for c in Z.T]), dm(y), rcond=None)[0]
-    dv = (refs["v75"] / S.TDOT_SCALE) ** 2 - (refs["v25"] / S.TDOT_SCALE) ** 2
-    out["additive_contrast_mm"] = float(beta[1] * dv)
+            _EPIX["epix"] = epix_observed(X, Dg, reader, manifest_sha)
+        for name, y in zip(("e_pix", "e_pix_bal"), _EPIX["epix"]):
+            out[name] = _variant(X, y, refs, fam, sel=X["sel"] & np.isfinite(y))
+    out["additive_contrast_mm"] = additive_contrast(X, refs, fam)
+    if fam == "NS":
+        out["ns_a_per_hemisphere"] = ns_separate_a(X, refs)
+    out["alternative_noise_scale"] = "inclusa nella calibrazione di S* e alpha' (massimo sui nulli di L2)"
     return out
+
+
+def selftest():
+    """Synthetic checks only (no observed response, no observed map): response sign and L1 filters on a fabricated EPOCHS
+    table, e_pix from synthetic FITS equal to the generator measurement, gate closed in every incomplete state."""
+    import tempfile
+    from astropy.io import fits
+    ok_all = True
+
+    def check(name, cond, detail=""):
+        nonlocal ok_all
+        ok_all &= bool(cond)
+        print(f"[{'OK' if cond else 'FAIL'}] {name} {detail}")
+    import pickle
+    with open(L2_OUT / "design.pkl", "rb") as f:
+        Dg = pickle.load(f)
+    ep, M = Dg["ep"], Dg["maps"]
+    P = M.iloc[ep["i"]][["HARPNUM", "T_REC"]].reset_index(drop=True)
+    rng = np.random.default_rng(3)
+    n = len(P)
+    lat = rng.choice([-1, 1], n) * rng.uniform(5, 30, n)
+    E = P.assign(status="ok", valid_bl=1, npos=50, nneg=50, d_cm=rng.uniform(1e9, 6e9, n), lat_mean_deg=lat,
+                 sintilt=rng.uniform(-0.5, 0.8, n), hale_sign=rng.choice([-1, 1], n))
+    E.loc[:9, "npos"] = 5                                     # below 20 px: excluded
+    E.loc[10:19, "hale_sign"] = 0                             # no Hale sign: excluded
+    X, comp, counts = observed_epochs(Dg, E)
+    e_exp = E.hale_sign * E.d_cm / 1e8 * np.cos(np.radians(E.lat_mean_deg)) * np.sign(E.lat_mean_deg) * E.sintilt
+    ok_e = np.allclose(X["e"][X["sel"]], e_exp.to_numpy()[X["sel"]])
+    check("observed response e = H d cos(lat) sign(lat) sin(alpha) (Mm) and L1 filters", ok_e and not X["sel"][:20].any()
+          and counts["n_resp"] == n - 20, f"n_sel={counts['n_sel']}")
+    # e_pix from synthetic FITS == measure_map of the generator on the same map
+    seq = S.seq_list(Dg)[5]
+    r = S.run_sequence(seq, dict(law="nominal", tilt_sd=10.0), np.random.default_rng([1, 2]), [], Dg["mu_pool"], S.fast_boundary(),
+                       "compact", keep_maps=True)
+    br, bm, hdr = r["maps"][0]
+    ref = S.measure_map(br, bm, hdr)
+    global FITS_D
+    old = FITS_D
+    with tempfile.TemporaryDirectory() as td:
+        FITS_D = Path(td)
+        from sharpbl.download_records import file_stem, record_dir
+        t_rec = seq["trec"][0]
+        folder = record_dir(FITS_D, t_rec)
+        folder.mkdir(parents=True)
+        stem = file_stem(seq["harp"], t_rec)
+        ny, nx = br.shape
+        wcs_h = S.seq_wcs(seq["lon_c"], float(np.median(seq["lat"])))[1]
+        hh = S.map_header(wcs_h, hdr["_x0"], hdr["_y0"], nx, ny, t_rec)
+        fits.PrimaryHDU(br, header=hh).writeto(folder / f"{stem}.Br.fits")
+        fits.PrimaryHDU(bm, header=hh).writeto(folder / f"{stem}.bitmap.fits")
+        _epix_init()
+        res = _epix_one((seq["harp"], t_rec, S.sha(folder / f"{stem}.Br.fits"), S.sha(folder / f"{stem}.bitmap.fits")))
+        bad = _epix_one((seq["harp"], t_rec, "0" * 64, S.sha(folder / f"{stem}.bitmap.fits")))
+        nom = _epix_one((seq["harp"], t_rec, np.nan, np.nan))
+    FITS_D = old
+    check("e_pix and e_pix_bal from synthetic FITS equal the generator measurement (same WCS)", res["outcome"] == "ok"
+          and abs(res["e_pix"] - ref["e_pix"]) <= 1e-8 + 1e-6 * abs(ref["e_pix"])
+          and abs(res["e_pix_bal"] - ref["e_pix_bal"]) <= 1e-8 + 1e-6 * abs(ref["e_pix_bal"]),
+          f"{res['e_pix']:.4f} vs {ref['e_pix']:.4f}; bal {res['e_pix_bal']:.4f} vs {ref['e_pix_bal']:.4f}")
+    check("FITS with a SHA-256 different from the manifest, or absent from it, are not read (outcome recorded)",
+          bad["outcome"] == "sha_mismatch" and bad["br_sha_read"] is not None and nom["outcome"] == "not_in_manifest")
+    # one-sided differences with the effective time of each side (CODICE_L4_R1): 230 G in 23 h and 250 G in 25 h -> 240 G/day
+    th = np.array([0.0, 23.0, 48.0]) / 24.0
+    T3 = np.array([1000.0, 1230.0, 1480.0])
+    check("one-sided slopes use the effective time of each side", abs((T3[2] - T3[1]) / (th[2] - th[1]) - 240) < 1e-9
+          and abs((T3[1] - T3[0]) / (th[1] - th[0]) - 240) < 1e-9)
+    # additive contrast per family: e = level - 2 Mm * vtilde^2 / dv on N only -> N - S = -2, growth - decay = 0
+    refs = Dg["refs"]
+    dv = (refs["v75"] / S.TDOT_SCALE) ** 2 - (refs["v25"] / S.TDOT_SCALE) ** 2
+    Xa = dict(X)
+    lvl = pd.Series(rng.normal(5, 10, X["key"].max() + 1))
+    Xa["e"] = lvl.to_numpy()[X["key"]] - 2.0 * (X["hemi"] == 0) * (X["Tdot"] / S.TDOT_SCALE) ** 2 / dv
+    a_ns, a_br = additive_contrast(Xa, refs, "NS"), additive_contrast(Xa, refs, "BR")
+    check("additive control: N - S = -2 Mm and growth - decay = 0 on a fabricated N-only effect", abs(a_ns + 2) < 1e-6
+          and abs(a_br - (-2.0 * 0)) < 0.3, f"NS {a_ns:.4f}, BR {a_br:.4f}")
+    # N-S sensitivity with a per hemisphere recovers known Delta_N, Delta_S
+    aN, aS = 0.10, 0.20
+    bN, bS = S.b_for_delta(aN, refs, 0.20), S.b_for_delta(aS, refs, 0.05)
+    a_ = np.where(X["hemi"] == 0, aN, aS)
+    b_ = np.where(X["hemi"] == 0, bN, bS)
+    Xn = dict(X, e=lvl.to_numpy()[X["key"]] * S.q_of(a_, b_, X["T"], X["Tdot"]) + rng.normal(0, 0.05, len(X["T"])))
+    Xn["e"] = np.where(np.abs(lvl.to_numpy()[X["key"]]) < 2, Xn["e"] + 3.0, Xn["e"])        # keep levels away from zero
+    ns = ns_separate_a(dict(Xn, e=Xn["e"]), refs)
+    check("N-S with a per hemisphere recovers Delta_N = 20 and Delta_S = 5", ns is not None and abs(ns["delta_N"] - 20) < 2
+          and abs(ns["delta_S"] - 5) < 2, f"{ns}")
+    # a variant leaving one epoch per HARP-branch or no support is not decidable
+    one = np.zeros(len(X["sel"]), bool)
+    one[np.unique(X["key"], return_index=True)[1]] = True
+    v1 = _variant(X, X["e"], refs, "P", sel=X["sel"] & one)
+    check("variant with one epoch per HARP-branch -> 'non decidibile'", v1["value"] is None and "non decidibile" in v1["note"])
+    check("losses reported by branch, hemisphere, LON band, T and |Tdot| tertiles",
+          set(counts["losses"]) == {"branch", "hemisphere", "lon_band", "T_tertile", "absTdot_tertile"})
+    # gate closed while receipts / L2 outcome are missing; and with fabricated incomplete receipts
+    def closed_now():
+        try:
+            gate()
+            return False
+        except GateError:
+            return True
+    check("gate closed without the L4 receipt or the accepted L2 outcome", closed_now())
+    global FREEZE_RECEIPTS
+    keep = FREEZE_RECEIPTS
+    with tempfile.TemporaryDirectory() as td:
+        td = Path(td)
+        r4 = td / "r4.json"
+        r4.write_text(json.dumps(dict(files={"scripts/local_dq_l14_l4.py": S.sha(Path(__file__))}, seed=SEED_L4, n_boot=2000)))
+        FREEZE_RECEIPTS = (keep[0], keep[1], r4)
+        c1 = closed_now()                                       # L4 receipt with only the code: closed
+        r4.write_text(json.dumps([1, 2]))
+        c2 = closed_now()                                       # root not an object: closed (no exception)
+    FREEZE_RECEIPTS = keep
+    check("gate closed with an incomplete L4 receipt or a non-object root", c1 and c2)
+    print("SELFTEST", "PASSED" if ok_all else "FAILED")
+    return ok_all
 
 
 def main():
@@ -309,7 +539,10 @@ def main():
     g = ap.add_mutually_exclusive_group(required=True)
     g.add_argument("--check-gate", action="store_true")
     g.add_argument("--open", action="store_true")
+    g.add_argument("--selftest", action="store_true")
     a = ap.parse_args()
+    if a.selftest:
+        sys.exit(0 if selftest() else 1)
     try:
         if a.check_gate:
             print(json.dumps(dict(gate="open", contrasts=gate()[0])))

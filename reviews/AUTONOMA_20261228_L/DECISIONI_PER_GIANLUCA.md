@@ -29,7 +29,7 @@ priorità fissata e mantenere le repliche», ma anche il solo nullo nominale sup
 programma completo con i sette nulli geometrici (≈ 24 h per nullo). L'opzione A significa quindi rinviare P11 di circa 11 giorni.
 Il numero esatto arriverà dal benchmark della pipeline completa.
 
-**Aggiornamento 28/12 20:15 — preventivo esatto dal benchmark** (pipeline completa a 8 processi con bootstrap B = 1000, iniezioni,
+**Aggiornamento 28/12 19:55 — preventivo esatto dal benchmark** (pipeline completa a 8 processi con bootstrap B = 1000, iniezioni,
 I/O e ripresa; `reviews/QUENCHING_LOCALE_20261228/PREFREEZE/`): nulli statistici ≈ 6,4 h; ciascuno dei sei nulli geometrici
 non nominali ≈ 18–20 h; nominale alle due scale con iniezioni e griglia τ ≈ 38 h. **Totale ≈ 150–164 h, cioè 6,2–6,8 giorni**
 (prima delle ottimizzazioni ≈ 1 218 h). Disco ≈ 3 GB. La ripresa funziona (i compiti già fatti si saltano).
@@ -37,6 +37,14 @@ non nominali ≈ 18–20 h; nominale alle due scale con iniezioni e griglia τ �
 fine (circa l'8 gennaio se la campagna parte il 29–30 dicembre). Se il tetto scade prima della fine, i nulli incompleti lasciano i
 contrasti «non calibrati» (nessuna conclusione forzata). **Come rispondere:** scrivi qui «D-L2-1: A, tetto 190 h» (o un altro
 numero di ore, oppure B o C). Senza risposta la campagna non parte.
+
+**Stato 28/12 20:20 — pronto a partire.** Protocolli L1+L2, codice della campagna, configurazione e semi sono **congelati**
+(ACCETTO di Codex al giro FREEZE_R7; ricevute `docs/PROTOCOL_LOCAL_DQ_L1L2_FREEZE.json` e `docs/LOCAL_DQ_L14_CODE_FREEZE.json`).
+Il cancello della campagna verifica tutte le impronte e manca solo il tetto. **Per far partire la campagna basta aggiungere in
+fondo a questo file una riga che inizia con `D-L2-1:`** (per esempio `D-L2-1: A, tetto 190 h`): la sessione autonoma si riattiva
+da sola, registra il tetto in `docs/LOCAL_DQ_L2_CAP_DECISION.json` e avvia la corsa (≈ 6–7 giorni, giorno e notte, scenari più
+avversi per primi). Con C la campagna non parte e la sessione riattiva P11; con B serve prima un protocollo ridotto, rivisto
+con Codex, e la campagna ridotta parte dopo il suo congelamento.
 
 **Cosa faccio intanto (non dipende dalla scelta).** Percorso veloce dei pixel con prove di equivalenza, tarature (rumore, Joy,
 livello di iniezione), confronto descrittivo con L0-A1, benchmark sul disegno intero e preventivo esatto; poi revisione di Codex
