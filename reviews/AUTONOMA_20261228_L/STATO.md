@@ -212,3 +212,17 @@
   (batch 704/2970, 35,20 GB). Macchina libera: carico 0,2, memoria disponibile 15 GB, nessuna corsa BL pesante attiva. Attesa
   riarmata: `bl-claude-l-attesa-20261229_114130` (riga `^D-L2-1:` dopo la riga 59; recupero `…-tempo.timer` alle ~14:41),
   entrambe attive.
+- **29/12 14:01 — ripresa: decisione di Gianluca D-L2-1 arrivata** (riga in fondo a `DECISIONI_PER_GIANLUCA.md`: «D-L2-1: A, tetto
+  190 h», trascritta dalla sessione interattiva dalla chat). Cancellati `IN_ATTESA_CORSA` e `ATTESA_SCADENZA`, fermato il timer di
+  recupero superato. Scritto `docs/LOCAL_DQ_L2_CAP_DECISION.json` (decided_by "Gianluca", source = la riga alla lettera,
+  wall_cap_hours 190.0, opzione A; SHA-256 fda4d9a4…0deb5). `freeze_gate()` → tetto 190 h, nessun problema (impronte e versioni
+  coincidono). Selftest generatore e campagna PASSED; `--dry-run-check` ok (`/tmp/claude-1004/l2_dryrun_140215`). Risorse: carico
+  1,3, 14 GB disponibili, nessuna corsa BL pesante (solo `bl-download-3h`, rete).
+- **29/12 14:03 — giro AVVIO_L2_R1 di Codex: ACCETTO dell'avvio** (`codex/RISPOSTA_CODEX_AVVIO_L2_R1.txt`): file del tetto e comando
+  conformi al congelamento; prima del via verificare unità libera e nessuna corsa pesante (fatto); per dichiarare la fine attendere
+  l'uscita dell'unità e controllare esito e journal; un eventuale rilancio conserva `FIRST_START.json` e `CONFIG.json` e passa
+  prima da revisione.
+- **29/12 14:04 — L-4, CAMPAGNA L2 AVVIATA**: unità `bl-l2-corsa` (8 processi, BLAS a un thread, MemoryMax 12G, MemorySwapMax 0),
+  `.venv/bin/python scripts/local_dq_l14_campaign.py --run`, uscite in `results/LOCAL_DQ_L1L4/` (stdout in `stdout.log`, avanzamento
+  in `run.log`). `FIRST_START.json` 2026-12-29T14:03:59 → scadenza del tetto ≈ 06/01/2027 ore 00:04 (preventivo 150–164 h, fine
+  attesa 4–5 gennaio). Download a 3 ore attivo (batch 805/2970, 41,28 GB).

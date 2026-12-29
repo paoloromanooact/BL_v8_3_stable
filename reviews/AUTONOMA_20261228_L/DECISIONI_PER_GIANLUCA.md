@@ -57,3 +57,5 @@ un lavoro esterno a BL (`~/multibanking_ms`, 13 processi): se scegli A, la campa
 
 **Nota 29/12 05:40.** Ancora nessuna risposta. Il lavoro esterno `~/multibanking_ms` è terminato (carico 0,2, 14 GB disponibili):
 con «D-L2-1: A, tetto 190 h» la campagna può partire subito.
+
+D-L2-1: A, tetto 190 h (Gianluca in chat, 29/12 ~14:00: «ok va bene 6-7 giorni di macchina»; trascritto da Claude interattivo; 190 h = preventivo 150–164 h più il margine raccomandato)

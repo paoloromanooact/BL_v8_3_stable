@@ -1,0 +1,25 @@
+Regola permanente: non eseguire comandi Git né usare strumenti Git, nemmeno in sola lettura. Lavori solo su file e risultati locali.
+
+Programma L, giro AVVIO_L2_R1 (avvio della campagna L2 congelata). Rispondi in italiano, breve: ACCETTO dell'avvio o MODIFICO con
+difetti concreti.
+
+Fatto nuovo: Gianluca ha deciso D-L2-1 (ultima riga di reviews/AUTONOMA_20261228_L/DECISIONI_PER_GIANLUCA.md: «D-L2-1: A, tetto
+190 h …», trascritta dalla sessione interattiva dalla chat). Ho scritto docs/LOCAL_DQ_L2_CAP_DECISION.json (decided_by
+"Gianluca", source = quella riga alla lettera, wall_cap_hours 190.0, option "A"). Nient'altro è cambiato rispetto al
+congelamento accettato a FREEZE_R7 (ricevute docs/PROTOCOL_LOCAL_DQ_L1L2_FREEZE.json e docs/LOCAL_DQ_L14_CODE_FREEZE.json).
+
+Controlli di Claude oggi 14:02: freeze_gate() → cap 190.0, nessun problema (tutte le impronte coincidono, versioni identiche);
+selftest local_dq_l14.py e local_dq_l14_campaign.py PASSED; --dry-run-check ok (10 compiti, esito «non calibrato (campagna
+incompleta)», con scadenza passata 0 compiti nuovi); results/LOCAL_DQ_L1L4/ contiene solo design.pkl e ACCESS.json (nessuna
+FIRST_START.json: la scadenza parte dal primo avvio). Macchina: carico 1,3, 14 GB disponibili, nessuna corsa BL pesante
+(attivo solo il download bl-download-3h, rete).
+
+Comando di avvio proposto (una sola corsa pesante, 8 processi, BLAS a un thread):
+systemd-run --user --unit=bl-l2-corsa --collect -p MemoryMax=12G -p MemorySwapMax=0 -p WorkingDirectory=/home/gianluca/BL_v8_3_stable
+ -E OMP_NUM_THREADS=1 -E OPENBLAS_NUM_THREADS=1 -E MKL_NUM_THREADS=1 -E NUMBA_NUM_THREADS=1 -E PYTHONUNBUFFERED=1
+ /bin/bash -c '.venv/bin/python scripts/local_dq_l14_campaign.py --run >> results/LOCAL_DQ_L1L4/stdout.log 2>&1'
+Poi attesa armata con condizioni: «inattiva bl-l2-corsa» (fine ordinaria o errore) e una riga di run.log con «wall_cap_reached».
+Se l'unità termina per errore (p. es. OOM), il rilancio identico riprende saltando i compiti con DONE (CONFIG.json identico
+obbligatorio, scadenza invariata da FIRST_START.json); lo registro e lo sottopongo prima a te.
+
+Domande: (1) il file del tetto e il comando sono conformi al congelamento e alla decisione? (2) altro da verificare prima del via?
