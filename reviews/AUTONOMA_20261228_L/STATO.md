@@ -226,3 +226,12 @@
   `.venv/bin/python scripts/local_dq_l14_campaign.py --run`, uscite in `results/LOCAL_DQ_L1L4/` (stdout in `stdout.log`, avanzamento
   in `run.log`). `FIRST_START.json` 2026-12-29T14:03:59 → scadenza del tetto ≈ 06/01/2027 ore 00:04 (preventivo 150–164 h, fine
   attesa 4–5 gennaio). Download a 3 ore attivo (batch 805/2970, 41,28 GB).
+- **29/12 14:06 — controllo dei primi compiti:** 8 compiti statistici chiusi in 119 s (≈ 111 s ciascuno, come nel benchmark),
+  checkpoint `DONE` atomici in `results/LOCAL_DQ_L1L4/tasks/`, memoria dell'unità ≈ 1 GB, carico 7. **ATTESA sulla fine della
+  campagna**: `bl-claude-l-attesa-20261229_140616` (condizioni: `inattiva bl-l2-corsa`; `inattiva bl-download-3h`; riga «FERMO» o
+  «FINITO» nuova in `download.log` dopo la riga 816), attiva. Su indicazione di Codex la fine si dichiara solo all'uscita dell'unità
+  (le righe `wall_cap_reached` indicano solo lo stop dei compiti nuovi). **Alla ripresa:** se è il download → registrarlo (FINITO:
+  record e GB) o rilanciarlo (FERMO/fallito, riga di `DECISIONE_GIANLUCA.md`) e riarmare con le condizioni rimaste; se è la
+  corsa → esito dell'unità e journal, `run.log` (compiti fatti/saltati), `--summary`, poi controllo di Claude e riconteggio
+  indipendente di Codex (L-4); se l'unità è uscita per errore → nessun rilancio prima della revisione di Codex, conservando
+  `FIRST_START.json` e `CONFIG.json`.

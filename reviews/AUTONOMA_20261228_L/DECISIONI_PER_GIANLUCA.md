@@ -59,3 +59,6 @@ un lavoro esterno a BL (`~/multibanking_ms`, 13 processi): se scegli A, la campa
 con «D-L2-1: A, tetto 190 h» la campagna può partire subito.
 
 D-L2-1: A, tetto 190 h (Gianluca in chat, 29/12 ~14:00: «ok va bene 6-7 giorni di macchina»; trascritto da Claude interattivo; 190 h = preventivo 150–164 h più il margine raccomandato)
+
+**Registrata 29/12 14:04.** Tetto in `docs/LOCAL_DQ_L2_CAP_DECISION.json`; avvio accettato da Codex (AVVIO_L2_R1); campagna L2
+partita alle 14:04 (unità `bl-l2-corsa`, scadenza del tetto ≈ 6/1 ore 00:04, fine attesa 4–5 gennaio). Nessuna decisione aperta.
