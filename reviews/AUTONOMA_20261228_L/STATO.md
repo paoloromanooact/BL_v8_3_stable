@@ -201,3 +201,8 @@
   `~/multibanking_ms` è terminato: carico 0,2, memoria disponibile 14 GB, nessuna corsa BL pesante attiva; aggiunta una nota in
   DECISIONI (la campagna può partire subito con A). Attesa riarmata: `bl-claude-l-attesa-20261229_054044` (riga `^D-L2-1:` dopo
   la riga 59; recupero `…-tempo.timer` alle ~08:40), entrambe attive.
+- **29/12 08:40 — ripresa per recupero temporizzato** (attesa `bl-claude-l-attesa-20261229_054044`, 3 h scadute). Cancellati
+  `IN_ATTESA_CORSA` e `ATTESA_SCADENZA`. **Nessuna riga `D-L2-1:`** in `DECISIONI_PER_GIANLUCA.md` (59 righe, invariato; nessuna
+  risposta in altri file recenti): la campagna non parte, nessun passo indipendente rimasto. Download a 3 ore attivo (batch
+  573/2970, 27,55 GB). Macchina libera: carico 0,1, memoria disponibile 14 GB, nessuna corsa BL pesante attiva. Attesa riarmata:
+  `bl-claude-l-attesa-20261229_084111` (riga `^D-L2-1:` dopo la riga 59; recupero `…-tempo.timer` alle ~11:41).
