@@ -195,3 +195,9 @@
   313/2970, 15,38 GB). Macchina ancora occupata dal lavoro esterno `~/multibanking_ms` (13 processi `multiseed.py` a nice 10,
   carico 14,0, memoria disponibile 11 GB). Attesa riarmata (stessa condizione, recupero a 3 h).
   Attesa: `bl-claude-l-attesa-20261229_024017` (riga `^D-L2-1:` dopo la riga 56; recupero `…-tempo.timer` alle ~05:40), entrambe attive.
+- **29/12 05:40 — ripresa per recupero temporizzato** (attesa `bl-claude-l-attesa-20261229_024017`, 3 h scadute). Cancellati
+  `IN_ATTESA_CORSA` e `ATTESA_SCADENZA`. **Nessuna riga `D-L2-1:`** in `DECISIONI_PER_GIANLUCA.md` (56 righe, invariato): la
+  campagna non parte, nessun passo indipendente rimasto. Download a 3 ore attivo (batch 442/2970, 23,37 GB). Il lavoro esterno
+  `~/multibanking_ms` è terminato: carico 0,2, memoria disponibile 14 GB, nessuna corsa BL pesante attiva; aggiunta una nota in
+  DECISIONI (la campagna può partire subito con A). Attesa riarmata: `bl-claude-l-attesa-20261229_054044` (riga `^D-L2-1:` dopo
+  la riga 59; recupero `…-tempo.timer` alle ~08:40), entrambe attive.

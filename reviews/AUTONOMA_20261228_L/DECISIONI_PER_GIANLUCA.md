@@ -54,3 +54,6 @@ avviare la campagna. **Come rispondere:** scrivi in questo file «D-L2-1: A» (o
 **Nota 28/12 23:40.** Ancora nessuna risposta: la sessione resta in attesa (ricontrollo ogni 3 h). La macchina è ora occupata da
 un lavoro esterno a BL (`~/multibanking_ms`, 13 processi): se scegli A, la campagna parte appena quel lavoro libera i core
 (oppure dimmi qui se va avviata comunque in parallelo).
+
+**Nota 29/12 05:40.** Ancora nessuna risposta. Il lavoro esterno `~/multibanking_ms` è terminato (carico 0,2, 14 GB disponibili):
+con «D-L2-1: A, tetto 190 h» la campagna può partire subito.
