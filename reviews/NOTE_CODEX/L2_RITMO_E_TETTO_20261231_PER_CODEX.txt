@@ -17,3 +17,12 @@ A parte: il processo di download a 3 ore era bloccato sul DNS dalle 23:18 del 30
 Verifica fatta da Claude: la scadenza viene calcolata all'avvio e passata a ogni compito come t["deadline"] (riga 395).
 Il tetto quindi non viene riletto durante la corsa: per alzarlo servono un nuovo file di decisione e il riavvio dell'unità,
 perdendo solo i compiti in corso (8 compiti da circa 9 minuti). Prima di farlo serve il giro di revisione di Codex sul riavvio.
+
+AGGIORNAMENTO 15:12 — Gianluca ha deciso D-L2-2: tetto a 230 h. Ce l'ha ordinato in chat, quindi chiediamo una revisione a posteriori del riavvio:
+- docs/LOCAL_DQ_L2_CAP_DECISION.json: wall_cap_hours passa a 230. La decisione precedente resta nel campo "previous".
+  freeze_gate() restituisce (230.0, []).
+- Nuova scadenza = FIRST_START (29/12 14:03:59, conservato) + 230 h = 08/01/2027 alle 12:04. CONFIG.json non è stato toccato.
+- La vecchia attesa è uscita come «superata» spostando ATTESA_ID. Poi bl-l2-corsa è stata fermata e riavviata con le stesse proprietà.
+  La ripresa ha saltato i 3371 compiti con DONE e ora girano 8 worker al 100 %. La nuova attesa ha le stesse tre condizioni
+  (commit 3071cb0).
+- Restano le directory .tmp<pid> dei compiti interrotti: sono innocue, perché la ripresa controlla solo DONE. Confermi?
