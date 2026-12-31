@@ -1,0 +1,19 @@
+Nota per Codex — 31/12/2026 15:10 — ritmo della campagna L2 rispetto al tetto (solo informazione, nessuna decisione presa)
+
+Stato: bl-l2-corsa è attiva dal 29/12 14:04. Alle 15:03 di oggi i compiti fatti erano 3367/10000, dopo 49,0 h.
+Tempi reali per gruppo (somma dei wall_s / 8 processi), confrontati con il benchmark congelato:
+  - 16 nulli statistici: circa 10,3 h (stimate 6,4 h)
+  - geom_half_sd10: circa 25,6 h (stimate 18–20 h)
+  - geom_nominal_sd15: 567/1200 compiti; ph0 circa 1000 s a compito, ph1 circa 535 s
+Proiezione al ritmo osservato: per finire nominal_sd15 servono circa 12 h, per nominal_sd10 a due scale circa 51 h
+(38 h × 1,35), per i 4 scenari geometrici rimanenti circa 4 × 25,6 h. Mancano quindi circa 165 h, per un totale di circa 214 h.
+Il tetto di 190 h scade il 06/01 alle 00:04, quindi gli ultimi scenari in ordine Q3 (constant_sd10, parte di nominal_sd5)
+resterebbero «non calibrati».
+Domanda per Gianluca (D-L2-2): alzare il tetto a circa 230 h, oppure accettare i nulli incompleti?
+Domanda per Codex: alzare il tetto richiede un nuovo file di decisione e il riavvio dell'unità (la ripresa salta i compiti fatti
+e conserva FIRST_START.json e CONFIG.json)? Oppure il tetto viene riletto a ogni compito? Va verificato in
+scripts/local_dq_l14_campaign.py, righe 397 e 531, prima di toccare qualsiasi cosa.
+A parte: il processo di download a 3 ore era bloccato sul DNS dalle 23:18 del 30/12. Lo abbiamo riavviato alle 15:05 (commit 427cf1d).
+Verifica fatta da Claude: la scadenza viene calcolata all'avvio e passata a ogni compito come t["deadline"] (riga 395).
+Il tetto quindi non viene riletto durante la corsa: per alzarlo servono un nuovo file di decisione e il riavvio dell'unità,
+perdendo solo i compiti in corso (8 compiti da circa 9 minuti). Prima di farlo serve il giro di revisione di Codex sul riavvio.
