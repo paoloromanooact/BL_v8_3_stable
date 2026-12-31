@@ -250,3 +250,10 @@
   3371 compiti con `DONE`; nuova attesa armata con le stesse tre condizioni. Codex aveva chiesto una revisione prima di ogni rilancio:
   Gianluca l'ha ordinato in chat, quindi la revisione si fa a posteriori (nota per Codex). **Alla prossima ripresa:** nessuna azione
   sul tetto.
+- **31/12 15:35 — correzione sul download a 3 ore (sessione interattiva):** non è un problema di DNS. Dalle 23:18 del 30/12 JSOC
+  risponde `NoDataDirectory` come percorso di ogni segmento, anche per un record già scaricato in passato
+  (`hmi.sharp_cea_720s[377][2011.02.15_00:00:00_TAI]`), e alcune interrogazioni vanno in timeout. `download_records.py` costruisce
+  l'URL come `JSOC + percorso`, quindi chiede `http://jsoc.stanford.eduNoDataDirectory`, e l'errore `gaierror -2` viene da lì.
+  È un'interruzione dell'archivio di JSOC, non di questa macchina. Il riavvio delle 15:05 era innocuo ma inutile. Il servizio resta attivo:
+  ritenta da solo, i batch falliti si rifanno nella passata successiva e il carico su JSOC è minimo (un'interrogazione ogni ~30 min).
+  Nessuna azione finché JSOC non torna online. Il download non serve a L1–L4.
