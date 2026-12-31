@@ -235,3 +235,9 @@
   corsa → esito dell'unità e journal, `run.log` (compiti fatti/saltati), `--summary`, poi controllo di Claude e riconteggio
   indipendente di Codex (L-4); se l'unità è uscita per errore → nessun rilancio prima della revisione di Codex, conservando
   `FIRST_START.json` e `CONFIG.json`.
+- **31/12 15:05 — intervento della sessione interattiva (download a 3 ore):** il processo `download_3h.py` (passata 1, attivo dal
+  28/12) falliva ogni risoluzione DNS dalle 23:18 del 30/12 (batch 2271–2276 FAILED, fermo a 2270/2970, 114,47 GB), mentre un
+  processo nuovo risolveva `jsoc.stanford.edu` e interrogava `drms` senza errori. Terminato con SIGTERM (exit 143): `run_download.sh`
+  avvia la passata 2 dopo 600 s e salta i file già presenti. Campagna `bl-l2-corsa` non toccata: alle 15:03 i compiti fatti erano 3367/10000 dopo 49,0 h
+  (nulli statistici ≈ 10,3 h contro le 6,4 h stimate; `geom_half_sd10` ≈ 25,6 h contro 18–20 h). Al ritmo osservato servono altre ≈ 165 h,
+  per un totale di ≈ 214 h, sopra il tetto di 190 h: segnalato a Gianluca.
