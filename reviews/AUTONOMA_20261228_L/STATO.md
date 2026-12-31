@@ -241,3 +241,12 @@
   avvia la passata 2 dopo 600 s e salta i file già presenti. Campagna `bl-l2-corsa` non toccata: alle 15:03 i compiti fatti erano 3367/10000 dopo 49,0 h
   (nulli statistici ≈ 10,3 h contro le 6,4 h stimate; `geom_half_sd10` ≈ 25,6 h contro 18–20 h). Al ritmo osservato servono altre ≈ 165 h,
   per un totale di ≈ 214 h, sopra il tetto di 190 h: segnalato a Gianluca.
+- **31/12 15:10 — D-L2-2 di Gianluca: tetto alzato a 230 h e campagna riavviata (sessione interattiva).** Riga «D-L2-2: tetto 230 h» in
+  `DECISIONI_PER_GIANLUCA.md`; `docs/LOCAL_DQ_L2_CAP_DECISION.json` aggiornato (`wall_cap_hours` 230, la decisione precedente in
+  `previous`); `freeze_gate()` → (230.0, nessun problema). Nuova scadenza = FIRST_START (29/12 14:03:59) + 230 h = **08/01/2027 12:04**.
+  `FIRST_START.json` e `CONFIG.json` conservati. Sequenza: `ATTESA_ID` spostato su `bl-claude-l-attesa-20261231_151005` (la vecchia
+  attesa è uscita alle 15:10:23 come «superata», senza svegliare la sessione); `bl-l2-corsa` fermata (persi solo gli 8 compiti in corso)
+  e riavviata con lo stesso comando e le stesse proprietà (MemoryMax 12G, MemorySwapMax 0, BLAS a un thread); la ripresa ha saltato i
+  3371 compiti con `DONE`; nuova attesa armata con le stesse tre condizioni. Codex aveva chiesto una revisione prima di ogni rilancio:
+  Gianluca l'ha ordinato in chat, quindi la revisione si fa a posteriori (nota per Codex). **Alla prossima ripresa:** nessuna azione
+  sul tetto.
