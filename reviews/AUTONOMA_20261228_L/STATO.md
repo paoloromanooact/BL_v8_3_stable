@@ -257,3 +257,17 @@
   È un'interruzione dell'archivio di JSOC, non di questa macchina. Il riavvio delle 15:05 era innocuo ma inutile. Il servizio resta attivo:
   ritenta da solo, i batch falliti si rifanno nella passata successiva e il carico su JSOC è minimo (un'interrogazione ogni ~30 min).
   Nessuna azione finché JSOC non torna online. Il download non serve a L1–L4.
+- **01/01 19:23 — ripresa: il download a 3 ore ha scritto «FERMO after 20 passes»** (attesa `bl-claude-l-attesa-20261231_151005`,
+  condizione `inattiva bl-download-3h`). Cancellati `IN_ATTESA_CORSA` e `ATTESA_SCADENZA`. La passata 2 (31/12 15:15 → 01/01 09:38)
+  ha completato tutti i batch dopo il ritorno in linea di JSOC: **148 432 record su 148 464, 152 GB** in `fits_3h`. Mancano **32
+  record**, tutti di agosto 2014 (HARP 4455 il 24/08; 4466 dal 27/08 03:00 al 28/08 00:00; 4469 dal 19/08 03:00 al 22/08 06:00):
+  nelle passate 3–20 l'unico batch ha fallito sempre (prima `gaierror`, cioè `NoDataDirectory`, poi timeout). Il guasto è
+  sistematico e locale a quei record: è probabile che siano unità d'archivio JSOC fuori linea. Applicata la regola del compito
+  (FERMO → rilancio con la stessa riga): `systemd-run --user --unit=bl-download-3h -p MemoryMax=4G …/run_download.sh`, attivo alle
+  19:23 (solo rete, carico su JSOC minimo). Se anche questo giro finisce FERMO con gli stessi 32, lo registrerò senza rilanciarlo
+  all'infinito e lo segnalerò a Gianluca (32 su 148 464, 0,02 %; le mappe a 3 ore non entrano in L1–L4).
+- **01/01 19:24 — campagna L2 in corso** (`bl-l2-corsa` attiva): 4 403/10 000 compiti dopo 77,3 h di parete da FIRST_START.
+  Chiusi tutti i nulli statistici, `geom_half_sd10` e `geom_nominal_sd15` (6,8 h + 18,7 h ciascuno) e la fase 0 di
+  `geom_nominal_sd10` (11,0 h, due scale); la fase 1 di `geom_nominal_sd10` è a 204/1000 (≈ 25 h totali). Proiezione: ≈ 20 h più
+  4 scenari × ≈ 25,5 h ≈ 122 h rimanenti, **≈ 199 h in totale, sotto il tetto di 230 h** (scadenza 08/01 12:04; fine prevista
+  ≈ 06/01 sera; margine ≈ 30 h, se `londouble` non è più pesante). Carico 8,3, memoria disponibile 12 GB.
