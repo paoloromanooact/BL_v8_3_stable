@@ -271,3 +271,9 @@
   `geom_nominal_sd10` (11,0 h, due scale); la fase 1 di `geom_nominal_sd10` è a 204/1000 (≈ 25 h totali). Proiezione: ≈ 20 h più
   4 scenari × ≈ 25,5 h ≈ 122 h rimanenti, **≈ 199 h in totale, sotto il tetto di 230 h** (scadenza 08/01 12:04; fine prevista
   ≈ 06/01 sera; margine ≈ 30 h, se `londouble` non è più pesante). Carico 8,3, memoria disponibile 12 GB.
+- **01/01 19:25 — ATTESA riarmata sulla fine della campagna**: `bl-claude-l-attesa-20270101_192445` (condizioni: `inattiva
+  bl-l2-corsa`; `inattiva bl-download-3h`; riga «FERMO» o «FINITO» nuova in `download.log` dopo la riga 3214), attiva. **Alla
+  ripresa:** se è il download e ha finito di nuovo FERMO con gli stessi 32 record → nessun altro rilancio, nota in DECISIONI
+  (informativa, nessuna decisione bloccante) e riarmo senza `inattiva bl-download-3h`; se FINITO → registrare record e GB; se è
+  la corsa → seguire le istruzioni della voce del 29/12 14:06 (esito e journal, `run.log`, `--summary`, controllo di Claude,
+  riconteggio indipendente di Codex).
