@@ -277,3 +277,18 @@
   (informativa, nessuna decisione bloccante) e riarmo senza `inattiva bl-download-3h`; se FINITO → registrare record e GB; se è
   la corsa → seguire le istruzioni della voce del 29/12 14:06 (esito e journal, `run.log`, `--summary`, controllo di Claude,
   riconteggio indipendente di Codex).
+- **02/01 05:30 — ripresa: il download a 3 ore ha scritto di nuovo «FERMO after 20 passes»** (attesa
+  `bl-claude-l-attesa-20270101_192445`, condizione `inattiva bl-download-3h`). Cancellati `IN_ATTESA_CORSA` e `ATTESA_SCADENZA`.
+  Il rilancio dell'01/01 19:23 ha fatto 20 passate (19:23 → 05:29): ciascuna ha selezionato gli stessi 32 record in un solo batch,
+  fallito dopo 5 tentativi (`gaierror`, cioè `NoDataDirectory` di JSOC); **stato finale 148 432/148 464 record, 152 GB**. Come
+  previsto alla voce precedente: nessun altro rilancio, nota informativa in DECISIONI (02/01 05:35). Le mappe a 3 ore non entrano
+  in L1–L4 e non sono state analizzate.
+- **02/01 05:30 — campagna L2 in corso** (`bl-l2-corsa` attiva): 4 805/10 000 compiti dopo 87,4 h di parete da FIRST_START; fase 1
+  di `geom_nominal_sd10` a 605/1000 (≈ 40 compiti/h, ≈ 10 h alla fine della fase). Proiezione invariata: ≈ 10 h + 4 scenari × ≈ 25,5 h
+  ≈ 112 h rimanenti, **≈ 199 h in totale, sotto il tetto di 230 h** (scadenza 08/01 12:04; fine prevista ≈ 06/01 sera). Carico 8,0,
+  memoria disponibile 12 GB.
+- **02/01 05:31 — ATTESA riarmata sulla sola fine della campagna**: `bl-claude-l-attesa-20270102_053050` (condizione unica
+  `inattiva bl-l2-corsa`; il download è chiuso e non si rilancia), attiva. **Alla ripresa:** seguire le istruzioni della voce del
+  29/12 14:06 (esito dell'unità e journal, `run.log` con compiti fatti/saltati, `--summary`, controllo di Claude, poi riconteggio
+  indipendente di Codex e verifica dell'appoggio a due gruppi come concordato in CODICE_L4_R4); se l'unità è uscita per errore →
+  nessun rilancio prima della revisione di Codex, conservando `FIRST_START.json` e `CONFIG.json`.

@@ -63,3 +63,10 @@ D-L2-1: A, tetto 190 h (Gianluca in chat, 29/12 ~14:00: «ok va bene 6-7 giorni 
 **Registrata 29/12 14:04.** Tetto in `docs/LOCAL_DQ_L2_CAP_DECISION.json`; avvio accettato da Codex (AVVIO_L2_R1); campagna L2
 partita alle 14:04 (unità `bl-l2-corsa`, scadenza del tetto ≈ 6/1 ore 00:04, fine attesa 4–5 gennaio). Nessuna decisione aperta.
 D-L2-2: tetto 230 h (Gianluca in chat, 31/12 ~15:10: «ma aumentalo ti ho detto il tetto e fai ripartire il download»; trascritto da Claude interattivo; 230 h = proiezione al ritmo osservato ≈ 214 h più margine; sostituisce le 190 h di D-L2-1)
+
+**Nota 02/01 05:35 (informativa, nessuna decisione bloccante).** Il download a 3 ore si è fermato di nuovo («FERMO after 20
+passes», 05:29) con **148 432 record su 148 464 (152 GB)**: mancano sempre gli stessi 32 record di agosto 2014 (HARP 4455, 4466,
+4469), il cui unico batch fallisce a ogni passata dal 31/12 (risposta `NoDataDirectory` di JSOC, probabilmente unità d'archivio
+fuori linea). Non lo rilancio più: 32 su 148 464 (0,02 %), e le mappe a 3 ore non entrano in L1–L4. Se vuoi ritentare più avanti
+basta la riga di rilancio in `reviews/DOWNLOAD_3H_20261228/DECISIONE_GIANLUCA.md` (salta i file già presenti). La campagna L2
+prosegue (4 805/10 000 compiti, fine prevista ≈ 6/1 sera, sotto il tetto di 230 h).
