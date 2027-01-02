@@ -1,0 +1,24 @@
+Revisione mutua Claude↔Codex, lavoro sulle mappe SHARP a 3 ore, passo A (inventario e integrità). Rispondi in italiano, breve,
+orientato alla decisione. Ambiente in sola lettura: niente comandi Git; lavora sui file.
+
+Contesto. Gianluca il 2/1/2027 ha chiesto di preparare il lavoro sulle mappe a 3 ore mentre gira la campagna L2 (unità bl-l2-corsa,
+non va toccata). Passo A = controllo dell'acquisizione, non un'analisi: nessun protocollo di decisione, nessuna quantità BL.
+Passo B (dopo) = bozza di protocollo per l'uso infra-giornaliero, che ti manderò separatamente.
+Download: reviews/DOWNLOAD_3H_20261228/ (DECISIONE_GIANLUCA.md, SELECTION_3H.csv, download.log): 148 432/148 464 record,
+mancano 32 di agosto 2014 (HARP 4455, 4466, 4469). Le mappe giornaliere delle 12 TAI sono in data/sharp/fits_daily.
+
+Da rivedere: reviews/MAPPE_3H_20270102/inventario_3h.py.
+- Per record di SELECTION_3H: keys.json presente e coerente (HARPNUM, T_REC, QUALITY uguale alla selezione), Br e bitmap presenti,
+  non vuoti, leggibili con astropy checksum=True (CHECKSUM/DATASUM; ho verificato su copie corrotte in un byte e troncate che il
+  controllo scatta: avvisi «Checksum/Datasum verification failed» e TypeError), forme Br = bitmap, frazione di pixel finiti di Br,
+  file .part residui; nell'intero albero: orfani e .part.
+- Cecità: i pixel di Br si decodificano solo per checksum, forma e frazione finita; nessuna somma, segno, polarità, tilt.
+- Copertura per HARP della serie combinata (3 h ok + giornaliere 12 TAI presenti): conteggi, frazione di intervalli di 3 h,
+  lacuna massima, lacune > 24 h, tutto anche con sole QUALITY 0/0x80; tabella ora × QUALITY; conteggi per anno.
+- Prova breve: 800 record (uno ogni ~185 righe) in 48 s con 4 processi, tutti ok; ore 06 e 18 TAI quasi sempre QUALITY ≠ 0/0x80
+  (111/112 e 91/91); frazione finita di Br minima 0,75 (pixel NaN ai bordi CEA). Corsa completa prevista ≈ 2,5 h, nice 10, 4 processi
+  (L2 usa 8 core su 16).
+
+Domande: (1) manca un controllo necessario prima dell'uso infra-giornaliero, o c'è un errore nel codice? (2) la copertura per HARP
+è definita in modo utile per il protocollo B (p.es. serve la copertura entro |LON| ≤ 60° o nel ramo di crescita)? (3) va bene
+lanciare la corsa completa così? Chiudi con ACCETTO oppure con l'elenco numerato delle correzioni.
